@@ -117,6 +117,7 @@ func build() -> void:
 	_build_mirror_gallery()
 	await world.build_pause()
 	_build_shadow_theatre()
+	_build_rift_gate()
 	await world.build_pause()
 	_build_pitches()
 	await world.build_pause()
@@ -407,6 +408,48 @@ func _build_shadow_theatre() -> void:
 	Props.trunk(detail, Vector3(10.75, world.GROUND_Y, -4.75), -PI * 0.5, Props.RED, 2)
 	detail.box(Vector3(10.7, world.GROUND_Y + 0.3, -4.2), Vector3(0.6, 0.6, 0.5), Props.PALE_WOOD.darkened(0.1), Basis(Vector3.UP, 0.2))
 	kit.blocker(Vector3(10.7, world.GROUND_Y + 1.0, -4.6), Vector3(0.5, 2.0, 1.3))
+
+## 鏡背舞台's gate: a giant arched mirror turned round so the walk sees its back,
+## plum boards with braces, a little curtained door glowing from the stage
+## behind, a name board and marquee bulbs around the gilt rim.
+func _build_rift_gate() -> void:
+	var detail := kit.detail
+	var size := Vector2(2.1, 3.1)
+	# The glass faces away to the north-east; its back faces the point.
+	var frame := Transform3D(Basis(Vector3.UP, 2.5), world.RIFT_GATE)
+	Props.mirror_stand(detail, frame, size.x, 0.3)
+	var lifted := frame * Transform3D(Basis.IDENTITY, Vector3(0, 0.3, 0))
+	Props.mirror(detail, null, lifted, "arch", size, Color(0.5, 0.5, 0.5), Props.PLUM)
+	detail.frame = lifted
+	# Back boards and two diagonal braces.
+	for plank in 5:
+		detail.box(Vector3(-0.8 + plank * 0.4, 1.45, -0.1), Vector3(0.36, 2.7, 0.03), Props.WOOD.lightened(0.08 * float(plank % 2)))
+	for side: float in [-1.0, 1.0]:
+		detail.box(Vector3(side * 0.42, 2.35, -0.13), Vector3(0.1, 1.2, 0.04), Props.WOOD.darkened(0.2), Basis(Vector3.BACK, side * 0.6))
+	# The door: a gilt frame, velvet drawn back to a warm gap.
+	for side: float in [-1.0, 1.0]:
+		detail.box(Vector3(side * 0.5, 0.88, -0.15), Vector3(0.1, 1.76, 0.06), Props.GOLD)
+		for fold in 3:
+			detail.box(Vector3(side * (0.42 - fold * 0.1), 0.85, -0.14), Vector3(0.1, 1.66, 0.04), Props.RED.darkened(0.12 * float(fold % 2)))
+		detail.box(Vector3(side * 0.3, 0.8, -0.16), Vector3(0.06, 0.1, 0.06), Props.GOLD)
+	detail.box(Vector3(0, 1.8, -0.15), Vector3(1.1, 0.12, 0.07), Props.GOLD)
+	detail.box(Vector3(0, 0.03, -0.15), Vector3(1.0, 0.06, 0.1), Props.NIGHT)
+	# The name board under the arch head.
+	detail.box(Vector3(0, 2.42, -0.15), Vector3(1.5, 0.36, 0.05), Props.NIGHT)
+	for edge: float in [-1.0, 1.0]:
+		detail.box(Vector3(0, 2.42 + edge * 0.2, -0.16), Vector3(1.56, 0.05, 0.06), Props.GOLD)
+	detail.frame = Transform3D.IDENTITY
+	kit.glow.frame = lifted
+	kit.glow.box(Vector3(0, 0.85, -0.12), Vector3(0.36, 1.6, 0.02), Kit.WARM_GLOW)
+	# Bulbs round the rim, a little proud of the back.
+	var outline := Props.mirror_outline("arch", size)
+	for index in range(0, outline.size(), 1):
+		var point := outline[index] * 1.08
+		kit.glow.tube(Vector3(point.x, point.y + 0.04, -0.12), 0.06, 0.06, 0.08, Kit.WARM_GLOW, 6)
+	kit.glow.frame = Transform3D.IDENTITY
+	var title: Label3D = world._local_label("鏡背舞台", lifted * Vector3(0, 2.42, -0.4), 22, Props.CREAM)
+	photo_clutter.append(title)
+
 
 func _build_pitches() -> void:
 	var taken: Dictionary = {}

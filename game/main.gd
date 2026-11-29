@@ -102,6 +102,12 @@ const RIFTS := {
 		"intro": "門後是午夜移動市，攤車照著時刻表滑來滑去，燈燈提著燈籠巡夜。\n躲在攤車後面別被燈光照到，繞到牠背後拍拍牠的肩。",
 		"won": "燈燈點亮了整條街！", "lost": "被燈籠照個正著", "kept": "整條街亮起來的照片收進相簿的小惡魔頁了。", "again": "夜市又亮了一次。",
 		"fail_kept": "你被掛成一盞燈籠了，這張照片也收進相簿。", "retry": "等燈光掃過去再走，躲在攤車的影子裡。"},
+	"circus": {"id": "rift-circus", "mode": "mirror_echo", "arcade": true, "name": "鏡中回拍", "zone": "circus",
+		"goal": "照拍子擺回雙雙的姿勢，打下六片鏡片", "instructions": "方向鍵擺姿勢：左、右、上、蹲", "devil_hint": "", "devil": "", "ordinary": "",
+		"place": "鏡背舞台", "music": "game-060", "assist": "輔助進入（鼓聲放慢、拍點寬一點）",
+		"intro": "門後是大鏡子的背面，一座只為兩個人亮燈的小舞台。鏡中雜技員雙雙站在鼓台上等你。\n牠在前三拍擺姿勢，你在下一小節的同三拍擺回去。",
+		"won": "鏡子碎了，雙雙認輸！", "lost": "被關進鏡子裡了", "kept": "兩人一起謝幕的照片收進相簿的小惡魔頁了。", "again": "又把鏡子打碎了一次。",
+		"fail_kept": "你被關進鏡子裡了，這張照片也收進相簿。", "retry": "先看完牠的三拍，換你時跟著鼓聲擺。"},
 }
 ## The finale's closing picture (curtain call or keepsake of a loss), grabbed while it is on screen.
 var rift_shot: Image
@@ -1789,6 +1795,7 @@ func _interact(id: String, title: String) -> void:
 			"circus:auditorium": _notice("沿中央通道向北可到砲彈安全墊。")
 			"circus:shadow": _notice(place.switch_projection())
 			"circus:mats": _notice("站進表演圈，聚光燈和鼓聲會跟著你。向南接觀眾席。")
+			"circus:rift": _open_rift("circus",title)
 		return
 	if here=="nightmarket":
 		if id.begins_with("game-") and Catalog.identity(id).get("zone", "") == here:

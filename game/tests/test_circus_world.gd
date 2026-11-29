@@ -32,7 +32,9 @@ func _run() -> void:
 	await _check_life()
 	_check(_world.current_area == "馬戲團入口" and _world.player.is_on_floor(), "spawn lands on the physical entry")
 	var initial_map: Dictionary = _world.map_snapshot()
-	_check(initial_map.areas.size() == 5 and initial_map.points.size() == 8 + World.PITCH_GAMES.size()
+	# Eight fixed points plus the 鏡背舞台 gate's, and one per game.
+	_check(initial_map.areas.size() == 5 and initial_map.points.size() == 9 + World.PITCH_GAMES.size()
+		and _world._safe_footing(World.RIFT_POINT) and _world._area_at_position(World.RIFT_POINT) == "影子台"
 		and _world._point_by_id("circus:story").get("position") == World.STORY_POINT,
 		"five physical areas and the on-duty welcome station appear in the floor plan")
 	_check(_world._point_by_id("game-049").get("position") == World.PHOTO_BOOTH_POINT

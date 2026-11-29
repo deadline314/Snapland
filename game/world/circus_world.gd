@@ -23,6 +23,10 @@ const PHOTO_BOOTH := Vector3(-3.30, GROUND_Y, 6.25)
 const PHOTO_BOOTH_POINT := Vector3(-2.50, GROUND_Y, 7.85)
 const REFLECTION_STAND := Vector3(-10.90, GROUND_Y, 3.20)
 const REFLECTION_POINT := Vector3(-10.90, GROUND_Y, 4.85)
+## 鏡背舞台: a big mirror turned to show its back, standing in the yard just off
+## the shadow-stage floor and angled toward the point in front of it.
+const RIFT_GATE := Vector3(12.95, 0.14, 1.55)
+const RIFT_POINT := Vector3(11.55, GROUND_Y, 2.35)
 const BOUNDS := Rect2(-12.25, -12.0, 24.5, 21.5)
 ## `tile` is a surface from the shared material atlas; -1 is the ring's sawdust.
 const AREAS: Array[Dictionary] = [
@@ -103,6 +107,7 @@ func _build_region_geometry() -> void:
 	_point("circus:auditorium", "觀眾席 · 走中央通道", AUDITORIUM)
 	_point("circus:shadow", "影子台 · 切換左／右燈", SHADOW_STAGE)
 	_point("circus:mats", "砲彈安全墊 · 站上表演圈", MATS)
+	_point("circus:rift", "查看鏡背舞台", RIFT_POINT)
 	_npc(STORY_HOST, VELVET, "小角")
 	_point(RegionalVisit.CIRCUS_POINT, "馬戲團迎賓 · 和小角合照", STORY_POINT)
 	_point("game-049", "哈哈鏡大頭貼 · 按一下停一格", PHOTO_BOOTH_POINT)
