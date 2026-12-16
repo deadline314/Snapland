@@ -16,6 +16,10 @@ extends RefCounted
 const Kit := preload("res://game/world/scenery_kit.gd")
 const DistrictBand := preload("res://game/world/district_band.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
+const Seating := preload("res://game/world/show_seating.gd")
+const SetArt := preload("res://game/world/painted_set.gd")
+const VELVET_WEAVE := preload("res://game/world/house_carpet.gdshader")
+const POOL := preload("res://game/world/theatre_pool.gdshader")
 const PAINTED := preload("res://game/world/painted_finish.gdshader")
 ## Floors are drawn a little wider than they can be walked.
 const LIP := 0.22
@@ -48,7 +52,7 @@ const LAMPS := [
 	[Vector3(0.2, 2.4, 11.4), 8.0, Color("#ffd2a0"), 1.6, true],
 ]
 ## Area signs on the theatre's level: area id, x, z.
-const SIGNS := [["backstage", -23.0, 13.6], ["house", -19.6, 9.4], ["pit", -13.8, 3.6], ["stage", -17.4, -1.6], ["bow", 4.2, -3.9]]
+const SIGNS := [["backstage", -23.2, 9.1], ["house", -19.6, 9.4], ["pit", -13.8, 3.6], ["stage", -17.4, -1.6], ["bow", 4.2, -3.9]]
 ## Seat blocks either side of the middle aisle: x from, x to; and the rows: floor id, z offset from its front.
 const SEAT_BLOCKS := [[-19.4, -11.8], [-9.2, -1.6]]
 const SEAT_ROWS := [["stalls", 1.7], ["stalls", 2.8], ["tier1", 0.42], ["tier2", 0.42]]
@@ -88,6 +92,9 @@ var footlights: Array[Vector3] = []
 ## The islet bulbs' glow for the hour; a flash of the marquee rises above it.
 var glow_base := 0.35
 var _band := DistrictBand.new()
+var _islet_paint: SetArt
+var _house_paint: SetArt
+var _pool := ShaderMaterial.new()
 
 func _init(owner: Node3D, surface_kit: Kit, theatre_kit: Kit) -> void:
 	world = owner
@@ -104,6 +111,13 @@ func _init(owner: Node3D, surface_kit: Kit, theatre_kit: Kit) -> void:
 func apply_time_of_day(lamp_level: float) -> void:
 	glow_base = 0.35 + lamp_level * 2.6
 	kit_up.set_glow(glow_base)
+	if _islet_paint: _islet_paint.set_lamps(lamp_level)
+	if _house_paint: _house_paint.set_lamps(0.4 + lamp_level * 0.6)
+	if _pool.shader: _pool.set_shader_parameter("lamps", clampf(lamp_level, 0.0, 1.0))
+
+
+func move_water(clock: float) -> void:
+	_pool.set_shader_parameter("clock", clock)
 
 func _painted() -> ShaderMaterial:
 	if painted == null:
@@ -135,6 +149,14 @@ func build_surface() -> void:
 	_build_bridge()
 	_build_playbill()
 	_build_islet_dressing()
+	_islet_paint = SetArt.new(kit_up, SetArt.THEATRE)
+	_islet_paint.place("mask", Vector3(world.STAIR_X, world.WELL_Y, -9.0), 5.84, 6.45)
+	for side: float in [-1.0, 1.0]:
+		var x: float = world.STAIR_X + side * 3.64
+		_islet_paint.place("crystal", Vector3(x, world.ISLET_Y - 0.08, -7.2), 4.15, 3.62, -0.11 * side, side < 0.0)
+		_islet_paint.place("lanterns", Vector3(x, world.ISLET_Y - 0.08, -3.4), 2.46, 2.98, -0.25 * side, side < 0.0)
+		_islet_paint.place("crystal", Vector3(world.STAIR_X + side * 4.1, world.ISLET_Y - 0.08, 2.82), 0.93, 1.08)
+	_islet_paint.finish()
 	world._mesh(structure_up.mesh(), Vector3.ZERO, _painted()).name = "TheatreIsletStructure"
 
 ## Standing alone the islet sits in open water past anything the camera shows;
@@ -175,7 +197,7 @@ func _build_islet() -> void:
 		if at.x > 2.0 and absf(at.z) < 2.8: continue
 		stones.add(at, Vector3(size * 1.2, size * 0.8, size), Basis(Vector3.UP, float(index) * 1.3))
 	# The knoll the marquee is cut into, and a few crags on the shelves.
-	for spec: Vector4 in [Vector4(x - 2.2, -10.4, 2.4, 2.6), Vector4(x - 4.2, -10.6, 2.0, 1.8), Vector4(x + 3.6, -10.6, 2.2, 2.4), Vector4(x + 5.6, -9.8, 1.6, 1.6),
+	for spec: Vector4 in [Vector4(x - 3.5, -10.8, 1.75, 2.1), Vector4(x - 4.2, -10.6, 2.0, 1.8), Vector4(x + 3.6, -10.6, 2.2, 2.4), Vector4(x + 5.6, -9.8, 1.6, 1.6),
 			Vector4(-12.4, -6.4, 1.2, 1.2), Vector4(-3.2, -6.8, 1.3, 1.2), Vector4(x, -12.0, 2.2, 3.4)]:
 		var base := Vector3(spec.x, high, spec.y)
 		structure_up.tube(base + Vector3(0, spec.w * 0.5, 0), spec.z, spec.z * 0.55, spec.w, ROCK, 7, Basis(Vector3.UP, spec.x))
@@ -193,13 +215,15 @@ func _kit(below: bool) -> Kit:
 	return kit_down if below else kit_up
 
 func _build_floors(below: bool) -> void:
+	var pile := ShaderMaterial.new()
+	pile.shader = VELVET_WEAVE
 	var tops := {
 		"paving": world._coastal_surface(0, 1.3, Color("#d9c9b0")),
 		"boards": world._coastal_surface(1, 1.1, Color("#a98663")),
-		"stage": world._coastal_surface(1, 0.9, Color("#4a3a36")),
+		"stage": world._coastal_surface(1, 0.9, Color("#bd8f75")),
 		"bow": world._coastal_surface(4, 1.2, Color("#f0dcc0")),
-		"pit": world._coastal_surface(1, 1.0, Color("#6a4b3a")),
-		"carpet": world._coastal_surface(6, 0.9, Color("#a8303f")),
+		"pit": world._coastal_surface(1, 1.0, Color("#946950")),
+		"carpet": pile,
 	}
 	var sides: Material = world._coastal_surface(4, 1.3, Color("#8a7a8c")) if below else world._coastal_surface(4, 1.2, Color("#b8a890"))
 	for entry: Dictionary in world.PADS:
@@ -210,7 +234,7 @@ func _build_floors(below: bool) -> void:
 		_kit(below).surface(tops[entry.top]).add(Vector3(rect.get_center().x, y - 0.05, rect.get_center().y), Vector3(rect.size.x, 0.1, rect.size.y))
 		var body_height: float = y - 0.1 - foot
 		if body_height > 0.12:
-			var body: Material = world._coastal_surface(6, 0.9, VELVET_DARK) if entry.top == "stage" else sides
+			var body: Material = world._coastal_surface(1, 1.2, Color("#972a48")) if entry.top == "stage" else sides
 			_kit(below).surface(body).add(Vector3(rect.get_center().x, (y - 0.1 + foot) * 0.5, rect.get_center().y), Vector3(rect.size.x - 0.06, body_height, rect.size.y - 0.06))
 		_floor_body(entry.rect, y)
 		if entry.top == "carpet":
@@ -350,7 +374,7 @@ func _build_marquee() -> void:
 		structure_up.box(spot, Vector3(0.42, 0.18, 0.22), GOLD, Basis(Vector3.BACK, angle - PI * 0.5))
 		kit_up.glow.ball(spot + Vector3(0, 0, 0.13), 0.06, Color(1.0, 0.88, 0.55), Color.TRANSPARENT, 6, 3)
 	# The marquee board with a frame of bulbs.
-	var board := at + Vector3(0, 4.0, 0.1)
+	var board := at + Vector3(0, 3.75, 0.64)
 	structure_up.box(board, Vector3(4.4, 1.0, 0.24), PLUM)
 	structure_up.box(board + Vector3(0, -0.58, 0.04), Vector3(4.6, 0.14, 0.3), GOLD.darkened(0.1))
 	structure_up.box(board + Vector3(0, 0.58, 0.04), Vector3(4.6, 0.14, 0.3), GOLD.darkened(0.1))
@@ -358,15 +382,15 @@ func _build_marquee() -> void:
 		var x := -2.1 + float(bulb) * 0.3
 		for edge: float in [-0.42, 0.42]:
 			kit_up.glow.ball(board + Vector3(x, edge, 0.14), 0.055, Color(1.0, 0.9, 0.6), Color.TRANSPARENT, 6, 3)
-	var title: Label3D = world._local_label("地底惡魔劇場", board + Vector3(0, 0.02, 0.16), 30, CREAM)
+	var title: Label3D = world._local_label("地底惡魔劇場", board + Vector3(0, 0.02, 0.16), 42, CREAM)
 	title.outline_modulate = VELVET_DARK
 	title.pixel_size = 0.0105
 	title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	title.name = "TheatreMarquee"
 	title.set_meta(world.SIGN_TITLE, true)
-	var hint: Label3D = world._local_label("首演 · 往下走", at + Vector3(0, 2.25, 0.2), 20, GOLD)
+	var hint: Label3D = world._local_label("首演 · 往下走", at + Vector3(0, 2.25, 0.6), 25, GOLD)
 	hint.outline_modulate = NIGHT
-	hint.pixel_size = 0.0105
+	hint.pixel_size = 0.0125
 	hint.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	# A devil mask crowns the board: a grin, two eyes and two little horns.
 	var mask := board + Vector3(0, 1.0, 0.0)
@@ -396,6 +420,7 @@ func _build_booth() -> void:
 	structure_up.tube(at + Vector3(0, 2.85, 0), 0.06, 0.02, 0.4, GOLD, 6)
 	structure_up.ball(at + Vector3(0, 3.08, 0), 0.1, GOLD, Color.TRANSPARENT, 6, 3)
 	kit_up.glow.ball(at + Vector3(0.2, 1.45, 0.62), 0.07, WARM, Color.TRANSPARENT, 6, 3)
+	kit_up.contact(at, 2.3, 2.25)
 	kit_up.blocker(at + Vector3(0, 1.0, 0), Vector3(1.5, 2.0, 1.5))
 	var sign: Label3D = world._local_label("售票亭", at + Vector3(0, 2.5, 0.9), 22, CREAM)
 	sign.outline_modulate = VELVET_DARK
@@ -494,6 +519,7 @@ static func _palette(region: String) -> Array:
 # =============================================================================
 
 func build_underground() -> void:
+	_house_paint = SetArt.new(kit_down, SetArt.THEATRE, true)
 	_build_cavern()
 	_build_floors(true)
 	_build_links(true)
@@ -511,6 +537,8 @@ func build_underground() -> void:
 	_build_signs()
 	_build_sites()
 	_build_lamps()
+	_dress_house()
+	_house_paint.finish()
 	world._mesh(structure_down.mesh(), Vector3.ZERO, _painted()).name = "TheatreStructure"
 
 ## A wide rock floor past anything the camera shows, a towering rock face
@@ -518,7 +546,9 @@ func build_underground() -> void:
 func _build_cavern() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(120, 120)
-	var ground: MeshInstance3D = world._mesh(plane, Vector3(-11, world.CAVERN_Y, 4), world._coastal_surface(4, 2.6, Color("#7a6a80")))
+	_pool.shader = POOL
+	move_water(0.0)
+	var ground: MeshInstance3D = world._mesh(plane, Vector3(-11, world.CAVERN_Y, 4), _pool)
 	ground.name = "TheatreCavern"
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var face: Material = world._coastal_surface(4, 2.2, Color("#7a6c84"))
@@ -541,6 +571,48 @@ func _build_cavern() -> void:
 	for index in 26:
 		var x := -40.0 + float(index) * 2.3
 		structure_down.tube(Vector3(x, world.FLOOR + 12.4, -10.8), 0.9, 0.2, 1.6 + fposmod(float(index) * 0.61, 1.0) * 1.4, ROCK_DARK, 6)
+
+## Warm light at the exits, cooler mineral pools outside the house.
+## Flank the central flats without touching the moving drapes or the stairs.
+func _dress_house() -> void:
+	var water_y: float = world.CAVERN_Y + 0.025
+	for side: float in [-1.0, 1.0]:
+		var x := -30.9 if side < 0.0 else 8.3
+		for i in 9:
+			var z := -8.0 + 3.72 * float(i)
+			var height := 3.7 + sin(float(i) * 2.12 + side) * 1.2
+			var base := Vector3(x + side * 1.2 * cos(z), water_y, z)
+			_house_paint.place("crystal", base, height, height, -0.32 * side, i % 2 == 0)
+			_house_paint.place("lanterns", base + Vector3(side * -0.7, 0, 0.95), 1.82, 2.12, -0.42 * side, i % 2 != 0)
+		_house_paint.place("balcony", Vector3(-9.4 + side * 7.35, world.FLOOR + 1.8, -10.26), 5.4, 4.4, -0.15 * side, side > 0)
+		_house_paint.place("balcony", Vector3(-10.5 + side * 11.75, world.CAVERN_Y, 2.42), 4.65, 2.59, -0.43 * side, side > 0)
+		_house_paint.place("lanterns", Vector3(3.0 + side * 1.32, world.FLOOR + 1.7, -7.78), 1.04, 1.08, -0.22 * side, side > 0)
+	for i in 13:
+		var base := Vector3(-29.1 + float(i) * 2.97, water_y, 21.5 + sin(float(i) * 2.5))
+		_house_paint.place("lanterns" if i % 3 else "crystal", base, 1.75 + sin(float(i)) * 0.63, 2.65, 0.0, i % 2 == 0)
+	_house_paint.place("crystal", Vector3(5.75, water_y, -2.8), 2.64, 2.0, -0.2)
+	_house_paint.place("lanterns", Vector3(5.5, water_y, -1.55), 2.06, 2.42, -0.42)
+	_house_paint.place("organ", Vector3(2.83, world.FLOOR + 0.8, -10.06), 7.55, 6.7)
+	_house_paint.place("organ", Vector3(-20.45, world.FLOOR, -10.05), 5.8, 4.4)
+	_house_paint.place("mirror", Vector3(-26.29, world.FLOOR, 3.91), 2.58, 1.6, 0.44)
+	_house_paint.place("mirror", Vector3(-26.26, world.FLOOR, 14.55), 2.57, 1.68, 0.42, true)
+	for i in 4:
+		_house_paint.place("lanterns", Vector3(-21.1, water_y, -4.2 + 1.7 * float(i)), 1.0 + 0.3 * i, 1.75, 0.0, i % 2 == 1)
+	# Pools of brass around the centre aisle, repeated on each step.
+	for pad_id: String in ["stalls", "tier1", "tier2"]:
+		var floor: Dictionary = world.pad(pad_id)
+		var bounds: Rect2 = floor.rect
+		for side: float in [-1.0, 1.0]:
+			var lip := Vector3(-10.5 + side * 1.08, floor.y + 0.012, bounds.get_center().y)
+			structure_down.box(lip, Vector3(0.042, 0.02, bounds.size.y), GOLD)
+			for i in 3:
+				kit_down.glow.ball(lip + Vector3(0, 0.03, (float(i) - 1.0) * bounds.size.y * 0.36), 0.044, WARM, Color.TRANSPARENT, 5, 2)
+	# Dressing-room route. The strips are inset, without raised collisions.
+	for x: float in [-25.0, -23.14]:
+		structure_down.box(Vector3(x, world.FLOOR + 0.018, 4.0), Vector3(0.042, 0.024, 26.8), BRASS)
+	for j in 6:
+		_star_flat(structure_down, Vector3(-24.1, world.FLOOR + 0.027, -7.0 + float(j) * 4.4), 0.23, GOLD)
+
 
 ## The stage: a velvet skirt with a gold fringe, a row of hooded footlights, a
 ## star cloth at the back, the valance over the curtain line with the theatre's
@@ -731,6 +803,7 @@ func _build_pit() -> void:
 		kit_down.glow.ball(at + Vector3(0, 1.16, 0.0), 0.05, WARM, Color.TRANSPARENT, 6, 3)
 	# Conductor's podium facing the stage.
 	var podium := Vector3(-12.6, y, 2.3)
+	kit_down.contact(podium, 1.44, 1.26)
 	structure_down.box(podium + Vector3(0, 0.12, 0), Vector3(0.9, 0.24, 0.7), DARK_WOOD)
 	structure_down.box(podium + Vector3(0, 0.75, -0.3), Vector3(0.5, 0.06, 0.36), DARK_WOOD, Basis(Vector3.RIGHT, -0.3))
 	kit_down.blocker(podium + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.7))
@@ -738,14 +811,7 @@ func _build_pit() -> void:
 ## Velvet seats in rows on the stalls and the tiers, facing the stage, with the
 ## aisles left open; one seat at the back keeps a little lamp lit.
 func _build_seats() -> void:
-	var seat := Kit.Sculpt.new()
-	seat.box(Vector3(0, 0.24, 0), Vector3(0.48, 0.12, 0.44), Color.WHITE)
-	seat.box(Vector3(0, 0.52, 0.2), Vector3(0.48, 0.5, 0.1), Color.WHITE)
-	seat.ball(Vector3(0, 0.76, 0.2), 0.24, Color.WHITE, Color.TRANSPARENT, 8, 3, 0.35, true)
-	for side: float in [-1.0, 1.0]:
-		seat.box(Vector3(side * 0.27, 0.32, 0.02), Vector3(0.05, 0.16, 0.46), Color(0.82, 0.66, 0.36))
-	seat.box(Vector3(0, 0.09, 0.05), Vector3(0.12, 0.18, 0.12), Color(0.3, 0.26, 0.3))
-	var seats := kit_down.batch("theatre-seats", seat.mesh(), world._vertex_color_material("theatre-seats"))
+	var seats := Seating.seats(kit_down)
 	for row_index in SEAT_ROWS.size():
 		var row: Array = SEAT_ROWS[row_index]
 		var floor: Dictionary = world.pad(row[0])
@@ -757,7 +823,7 @@ func _build_seats() -> void:
 			var count := int((to - from) / SEAT_PITCH)
 			for index in count:
 				var x := from + (float(index) + 0.5) * (to - from) / float(count)
-				var tone := VELVET.lightened(0.05 * float((index + row_index) % 3))
+				var tone := Seating.tone(index + row_index)
 				seats.add(Vector3(x, floor.y, z), Vector3.ONE, Basis.IDENTITY, tone)
 				if [row_index, block_index, index] == LIT_SEAT:
 					kit_down.glow.ball(Vector3(x + 0.27, floor.y + 0.5, z - 0.05), 0.07, Color(1.0, 0.86, 0.56), Color.TRANSPARENT, 6, 3)
@@ -797,6 +863,7 @@ func _build_corridor() -> void:
 		structure_down.box(rail + Vector3(0, 0.95, end * 1.25), Vector3(0.06, 1.9, 0.06), BRASS.darkened(0.2))
 		structure_down.box(rail + Vector3(0, 0.05, end * 1.25), Vector3(0.5, 0.1, 0.1), BRASS.darkened(0.3))
 	structure_down.box(rail + Vector3(0, 1.88, 0), Vector3(0.05, 0.05, 2.6), BRASS)
+	kit_down.contact(rail, 1.17, 3.38)
 	kit_down.blocker(rail + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 2.7))
 	# Crates and rope coils between the stand sites.
 	var crate: Material = world._coastal_surface(1, 0.7, Color("#b08a5e"))
@@ -880,7 +947,7 @@ func _build_signs() -> void:
 		structure_down.box(at + Vector3(0.6, 3.2, 0), Vector3(0.03, 1.1, 0.03), Color("#8a7a6a"))
 		var title: Label3D = world._local_label(world._area_label(String(spec[0])), at + Vector3(0, 2.4, 0.06), 22, CREAM)
 		title.outline_modulate = NIGHT
-		title.pixel_size = 0.0105
+		title.pixel_size = 0.0125
 		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		title.name = "TheatreSign_" + String(spec[0])
 
@@ -904,6 +971,7 @@ func _build_sites() -> void:
 		structure_down.box(tag + Vector3(0, 0.36, 0), Vector3(0.05, 0.72, 0.05), DARK_WOOD)
 		structure_down.box(tag + Vector3(0, 0.78, 0), Vector3(0.6, 0.3, 0.05), CREAM, turn)
 		site_tags.append(world.StandSites.tag(world, tag + Vector3(0, 0.78, 0.08), VELVET_DARK, CREAM))
+		kit_down.contact(at, 2.1, 1.45)
 		kit_down.blocker(at + Vector3(0, 1.0, 0), world.ArcadeStands.FOOTPRINT)
 		index += 1
 

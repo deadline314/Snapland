@@ -11,6 +11,8 @@ extends RefCounted
 ## the crane and the rewinding flat are cinema_life.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
+const Seating := preload("res://game/world/show_seating.gd")
+const SetArt := preload("res://game/world/painted_set.gd")
 const PAINTED := preload("res://game/world/painted_finish.gdshader")
 ## Floors are drawn a little wider than they can be walked, so feet never hang over water.
 const LIP := 0.22
@@ -48,7 +50,7 @@ const SEAT_PITCH := 0.56
 ## Paparazzi cutouts beside the carpet: x, z, facing yaw.
 const PAPARAZZI := [[4.6, -11.5, 0.5], [5.2, -7.3, 2.7], [12.0, -11.0, 0.9], [12.4, -6.6, 2.5]]
 ## The painted flats along the backlot street: x from, x to, height, look.
-const FLATS := [[-12.9, -10.7, 3.0, "saloon"], [-10.6, -8.4, 3.6, "castle"], [-7.4, -3.8, 3.2, "gate"], [-3.6, -1.3, 2.8, "teahouse"], [-1.1, 0.9, 3.1, "shop"]]
+const FLATS := [[-13.3, -10.7, 3.8, "saloon"], [-10.6, -8.4, 3.6, "castle"], [-7.4, -3.8, 3.2, "gate"], [-3.6, 0.9, 4.2, "terrace"]]
 const FLAT_Z := 6.55
 ## Where the stair from the projector deck crosses the line of flats.
 const STAIR_X := -5.6
@@ -58,6 +60,8 @@ var kit: Kit
 ## Large painted pieces: structures, frames, flats, trim.
 var structure := Kit.Sculpt.new()
 var painted: ShaderMaterial
+var lot: SetArt
+var castle: SetArt
 var site_tags: Array[Label3D] = []
 var floor_body: StaticBody3D
 ## Where each paparazzo's flash bulb sits (sky-side of their camera).
@@ -69,6 +73,8 @@ var stage_lamps_from := 0
 func _init(owner: Node3D, scenery_kit: Kit) -> void:
 	world = owner
 	kit = scenery_kit
+	lot = SetArt.new(kit, SetArt.CINEMA)
+	castle = SetArt.new(kit, SetArt.CINEMA)
 
 func build() -> void:
 	painted = world.material_cache.get("cinema:painted")
@@ -101,12 +107,15 @@ func build() -> void:
 	_build_stage()
 	_build_signposts()
 	_build_sites()
+	lot.finish()
 	await world.build_pause()
 	_commit()
 
 ## Marquee bulbs, lanterns and lamp bodies glow with the lamps.
 func apply_time_of_day(lamp_level: float) -> void:
 	kit.set_glow(0.15 + lamp_level * 2.8)
+	lot.set_lamps(lamp_level)
+	castle.set_lamps(lamp_level)
 
 # --- Water and sandbars --------------------------------------------------------
 
@@ -142,7 +151,7 @@ func _build_floors() -> void:
 		"tier": world._coastal_surface(4, 1.2, Color("#c9b49a")),
 		"street": world._coastal_surface(0, 1.6, Color("#d8b98c")),
 		"planks": world._coastal_surface(1, 1.0, Color("#e6c79a")),
-		"stage": world._coastal_surface(1, 0.9, Color("#5a5260")),
+		"stage": world._coastal_surface(1, 0.9, Color("#8c756c")),
 	}
 	for entry: Dictionary in world.PADS:
 		var rect: Rect2 = (entry.rect as Rect2).grow(LIP)
@@ -288,10 +297,16 @@ func _rails(from: Vector3, to: Vector3, across: Vector3, width: float, spacing: 
 ## The red-carpet ramp: marble steps under a velvet runner, brass stanchions
 ## and sagging velvet ropes either side, standing on piles over the water.
 func _carpet_ramp(from: Vector3, to: Vector3, across: Vector3, width: float) -> void:
-	_steps(from, to, across, width, 0.45, [MARBLE, MARBLE.darkened(0.06)], GOLD.darkened(0.2), true)
 	var span := to - from
 	var look := Basis.looking_at(span.normalized(), Vector3.UP)
-	structure.box((from + to) * 0.5 + Vector3(0, 0.012, 0), Vector3(width * 0.62, 0.025, span.length() + 0.4), VELVET, look)
+	var middle := (from + to) * 0.5
+	structure.box(middle - look.y * 0.12, Vector3(width, 0.24, span.length() + 0.12), MARBLE, look)
+	structure.box(middle + look.y * 0.018, Vector3(width * 0.62, 0.035, span.length() + 0.08), VELVET, look)
+	for side: float in [-1.0, 1.0]:
+		var border := middle + across * side * 0.82
+		structure.box(border + look.y * 0.018, Vector3(0.06, 0.036, span.length() + 0.10), GOLD, look)
+		for t: float in [0.16, 0.84]:
+			_pile(from.lerp(to, t) + across * side * (width * 0.5 - 0.19) - Vector3.UP * 0.15)
 	_stanchions(from, to, across, width * 0.5 - 0.12)
 
 ## Brass posts with velvet ropes between them along both sides of a line.
@@ -455,14 +470,9 @@ func _build_screen() -> void:
 ## Rows of red velvet seats on both tiers, facing the screen, with the aisle
 ## between the blocks left open; the front of the house has beanbags.
 func _build_seats() -> void:
-	var seat := Kit.Sculpt.new()
-	seat.box(Vector3(0, 0.22, 0), Vector3(0.46, 0.12, 0.44), Color.WHITE)
-	seat.box(Vector3(0, 0.5, 0.2), Vector3(0.46, 0.5, 0.1), Color.WHITE)
-	seat.ball(Vector3(0, 0.74, 0.2), 0.23, Color.WHITE, Color.TRANSPARENT, 8, 3, 0.35, true)
-	for side: float in [-1.0, 1.0]:
-		seat.box(Vector3(side * 0.26, 0.3, 0.02), Vector3(0.05, 0.16, 0.46), Color(0.55, 0.45, 0.3))
-	seat.box(Vector3(0, 0.08, 0.05), Vector3(0.12, 0.16, 0.12), Color(0.35, 0.3, 0.32))
-	var seats := kit.batch("cinema-seats", seat.mesh(), world._vertex_color_material("cinema-seats"))
+	lot.place("popcorn", Vector3(-4.1, world.GROUND_Y, -12.2), 2.85, 2.36)
+	kit.blocker(Vector3(-4.1, world.GROUND_Y + 1.0, -12.25), Vector3(2.0, 2.0, 0.44))
+	var seats := Seating.seats(kit)
 	for tier_id: String in ["tier1", "tier2"]:
 		var tier: Dictionary = world.pad(tier_id)
 		var rect: Rect2 = tier.rect
@@ -473,7 +483,7 @@ func _build_seats() -> void:
 			var count := int((to - from) / SEAT_PITCH)
 			for index in count:
 				var x := from + (float(index) + 0.5) * (to - from) / float(count)
-				var tone := VELVET.lightened(0.06 * float((index + int(tier.y * 10.0)) % 3))
+				var tone := Seating.tone(index + int(tier.y * 10.0))
 				seats.add(Vector3(x, tier.y, z), Vector3.ONE, Basis.IDENTITY, tone)
 			kit.blocker(Vector3((from + to) * 0.5, tier.y + 1.0, z + 0.02), Vector3(to - from + 0.1, 2.0, 1.0))
 	# Beanbags in front of the screen, for the ones who sit right up close.
@@ -489,6 +499,7 @@ func _build_seats() -> void:
 ## beam are cinema_life.
 func _build_projector() -> void:
 	var at: Vector3 = world.PROJECTOR
+	kit.contact(at, 2.68, 1.98)
 	structure.box(at + Vector3(0, 0.1, 0), Vector3(1.1, 0.2, 0.9), NIGHT)
 	structure.tube(at + Vector3(0, 0.55, 0), 0.24, 0.3, 0.7, Color("#4b4552"), 10)
 	structure.box(at + Vector3(0, 1.12, 0), Vector3(0.9, 0.5, 0.6), Color("#3f5f78"))
@@ -523,23 +534,9 @@ func _build_premiere() -> void:
 	kit.surface(wall).add(Vector3(door.x, y + 2.3, face_z - 0.4), Vector3(5.6, 4.6, 0.8))
 	kit.surface(wall).add(Vector3(door.x, y + 5.0, face_z - 0.4), Vector3(3.2, 0.9, 0.7))
 	structure.box(Vector3(door.x, y + 0.12, face_z), Vector3(6.0, 0.24, 0.5), VELVET_DARK)
-	# Fluted columns either side of the doors and at the corners.
-	for x: float in [-2.6, -1.3, 1.3, 2.6]:
-		var foot := Vector3(door.x + x, y, face_z + 0.12)
-		structure.box(foot + Vector3(0, 0.2, 0), Vector3(0.6, 0.4, 0.5), GOLD.darkened(0.2))
-		structure.tube(foot + Vector3(0, 2.0, 0), 0.22, 0.2, 3.2, Color("#f8ecd8"), 10)
-		for flute in 3:
-			structure.box(foot + Vector3(-0.1 + float(flute) * 0.1, 2.0, 0.2), Vector3(0.025, 3.0, 0.02), Color("#d9c6a8"))
-		structure.box(foot + Vector3(0, 3.72, 0), Vector3(0.58, 0.24, 0.5), GOLD)
-	# Stepped crown and a sunburst over the marquee.
-	structure.box(Vector3(door.x, y + 4.72, face_z + 0.02), Vector3(5.8, 0.2, 0.3), GOLD)
-	for ray in 9:
-		var angle := PI * (0.12 + 0.76 * float(ray) / 8.0)
-		var tip := Vector3(door.x + cos(angle) * 1.5, y + 5.0 + sin(angle) * 1.3, face_z + 0.05)
-		structure.sheet(Vector3(door.x - 0.16, y + 5.0, face_z + 0.05), Vector3(door.x + 0.16, y + 5.0, face_z + 0.05), tip, GOLD if ray % 2 == 0 else Color("#f6d27a"))
-	structure.ball(Vector3(door.x, y + 5.0, face_z + 0.08), 0.36, GOLD.lightened(0.1), Color.TRANSPARENT, 10, 3, 1.0, true)
+	lot.place("palace", Vector3(door.x, y, face_z + 0.025), 7.45, 6.6)
 	# The marquee: a deep box of bulbs with the name on its face.
-	var marquee := Vector3(door.x, y + 3.95, face_z + 0.55)
+	var marquee := Vector3(door.x, y + 3.42, face_z + 0.55)
 	structure.box(marquee, Vector3(4.2, 0.9, 0.5), NIGHT)
 	structure.box(marquee + Vector3(0, 0.5, 0.04), Vector3(4.4, 0.12, 0.6), GOLD)
 	structure.box(marquee + Vector3(0, -0.5, 0.04), Vector3(4.4, 0.12, 0.6), GOLD)
@@ -606,10 +603,11 @@ func _build_flats() -> void:
 		var to: float = spec[1]
 		var height: float = spec[2]
 		var look: String = spec[3]
-		if look == "castle":
-			_flat_braces(from, to, height)
-			continue
-		_flat(from, to, height, look)
+		if look == "gate":
+			_gate(from, to, height)
+		elif look != "castle":
+			lot.place(look, Vector3((from + to) * 0.5, world.GROUND_Y, FLAT_Z), height, to - from + 0.1)
+			kit.blocker(Vector3((from + to) * 0.5, world.GROUND_Y + 1.0, FLAT_Z), Vector3(to - from, 2.0, 0.18))
 		_flat_braces(from, to, height)
 	# A spare flat leans sideways at the west end, its bracing in full view.
 	var spare := Vector3(-13.6, world.GROUND_Y, 8.4)
@@ -631,55 +629,23 @@ func _build_flats() -> void:
 
 ## One flat: a timber frame faced with painted canvas, cut out where its
 ## windows and doors are, so the braces behind show through.
-func _flat(from: float, to: float, height: float, look: String) -> void:
+func _gate(from: float, to: float, height: float) -> void:
 	var base := Vector3((from + to) * 0.5, world.GROUND_Y, FLAT_Z)
 	var width := to - from
-	var palette := {
-		"saloon": [Color("#c98d5a"), Color("#8a5a3a"), Color("#f2d6a0")],
-		"gate": [Color("#d9cdb4"), Color("#8f8574"), Color("#e2795e")],
-		"teahouse": [Color("#c9584a"), Color("#3f6f5f"), Color("#f2c75a")],
-		"shop": [Color("#7fb0c8"), Color("#3f5f78"), Color("#fff1d6")],
-	}
-	var colors: Array = palette.get(look, palette.saloon)
-	var face: Color = colors[0]
-	var trim: Color = colors[1]
-	var accent: Color = colors[2]
-	# Holes in the face: Rect2 in metres from the flat's bottom-left corner.
-	var holes: Array[Rect2] = []
-	match look:
-		"saloon": holes = [Rect2(0.35, 1.5, 0.5, 0.6), Rect2(1.35, 1.5, 0.5, 0.6), Rect2(0.85, 0.0, 0.5, 1.0)]
-		"gate": holes = [Rect2(width * 0.5 - 1.1, 0.0, 2.2, 2.6)]
-		"teahouse": holes = [Rect2(0.3, 0.9, 0.7, 0.8), Rect2(1.4, 0.9, 0.7, 0.8)]
-		"shop": holes = [Rect2(0.3, 1.6, 0.55, 0.55), Rect2(1.15, 1.6, 0.55, 0.55)]
+	var face := Color("#d9cdb4")
+	var trim := Color("#8f8574")
+	var accent := Color("#e2795e")
+	var holes: Array[Rect2] = [Rect2(width * 0.5 - 1.1, 0.0, 2.2, 2.6)]
 	_holed_panel(base + Vector3(-width * 0.5, 0, 0.02), width, height, holes, face)
 	# Painted trim: a cornice, frames round each hole, and a shopfront sign.
 	structure.box(base + Vector3(0, height - 0.08, 0.06), Vector3(width + 0.12, 0.16, 0.08), trim)
-	if look == "saloon":
-		# A stepped false front.
-		structure.box(base + Vector3(0, height + 0.3, 0.02), Vector3(width * 0.6, 0.6, 0.06), face)
-		structure.box(base + Vector3(0, height + 0.62, 0.06), Vector3(width * 0.64, 0.1, 0.08), trim)
-		structure.box(base + Vector3(0, 1.0, 0.25), Vector3(width, 0.08, 0.4), trim)
-	elif look == "gate":
-		# A rounded arch with keystone over the opening.
-		for brick in 9:
-			var angle := PI * float(brick) / 8.0
-			structure.box(base + Vector3(cos(angle) * 1.25, 2.6 + sin(angle) * 0.5, 0.06), Vector3(0.3, 0.22, 0.1), accent if brick == 4 else trim, Basis(Vector3.BACK, angle - PI * 0.5))
-		for course in 5:
-			structure.box(base + Vector3(-width * 0.5 + 0.35, 0.4 + float(course) * 0.55, 0.05), Vector3(0.5, 0.04, 0.03), trim)
-			structure.box(base + Vector3(width * 0.5 - 0.35, 0.4 + float(course) * 0.55, 0.05), Vector3(0.5, 0.04, 0.03), trim)
-	elif look == "teahouse":
-		# A swept roof with upturned eaves, half shingled: the rest is bare battens.
-		for side: float in [-1.0, 1.0]:
-			structure.sheet(base + Vector3(0, height + 0.7, 0.1), base + Vector3(side * (width * 0.5 + 0.4), height + 0.1, 0.1), base + Vector3(side * (width * 0.5 + 0.55), height + 0.35, 0.1), accent)
-		structure.box(base + Vector3(-width * 0.2, height + 0.38, 0.08), Vector3(width * 0.6, 0.5, 0.05), trim)
-		for batten in 4:
-			structure.box(base + Vector3(width * 0.22, height + 0.18 + float(batten) * 0.13, 0.08), Vector3(width * 0.45, 0.035, 0.03), RAW_WOOD)
-		for lantern: float in [-0.7, 0.7]:
-			kit.glow.ball(base + Vector3(lantern, height - 0.45, 0.25), 0.13, Color(1.0, 0.45, 0.3), Color.TRANSPARENT, 8, 4, 1.25)
-	elif look == "shop":
-		structure.box(base + Vector3(0, 1.1, 0.22), Vector3(width + 0.1, 0.06, 0.5), accent, Basis(Vector3.RIGHT, 0.25))
-		for stripe in 5:
-			structure.box(base + Vector3(-width * 0.5 + 0.2 + float(stripe) * (width - 0.4) / 4.0, 1.12, 0.24), Vector3(0.18, 0.07, 0.5), CORAL, Basis(Vector3.RIGHT, 0.25))
+	# A rounded arch with keystone over the opening.
+	for brick in 9:
+		var angle := PI * float(brick) / 8.0
+		structure.box(base + Vector3(cos(angle) * 1.25, 2.6 + sin(angle) * 0.5, 0.06), Vector3(0.3, 0.22, 0.1), accent if brick == 4 else trim, Basis(Vector3.BACK, angle - PI * 0.5))
+	for course in 5:
+		structure.box(base + Vector3(-width * 0.5 + 0.35, 0.4 + float(course) * 0.55, 0.05), Vector3(0.5, 0.04, 0.03), trim)
+		structure.box(base + Vector3(width * 0.5 - 0.35, 0.4 + float(course) * 0.55, 0.05), Vector3(0.5, 0.04, 0.03), trim)
 	for hole in holes:
 		var centre := base + Vector3(-width * 0.5 + hole.get_center().x, hole.get_center().y, 0.06)
 		if hole.position.y > 0.01:
@@ -767,6 +733,8 @@ func _build_stage() -> void:
 	var rect: Rect2 = stage.rect
 	# Backdrop along the north edge, west of the crane.
 	var drop := Vector3(rect.position.x + 2.6, y, rect.position.y - 0.1)
+	lot.place("camera", Vector3(16.92, y, 2.0), 2.75, 2.0, -0.55, true)
+	kit.blocker(Vector3(16.92, y + 1.0, 2.0), Vector3(0.84, 2.0, 0.7))
 	var night_sky := Color("#2f4a7a")
 	structure.box(drop + Vector3(0, 1.6, 0), Vector3(4.4, 3.2, 0.06), night_sky)
 	structure.box(drop + Vector3(0, 0.45, 0.04), Vector3(4.4, 0.9, 0.02), Color("#3f6f9a"))
@@ -790,6 +758,7 @@ func _build_stage() -> void:
 	kit.lamp_light(Vector3(rect.get_center().x - 0.6, y + 2.6, rect.end.y - 3.0), 7.5, Color("#fff0d8"))
 	# The crane's turntable and post.
 	var crane: Vector3 = world.CRANE
+	kit.contact(crane, 2.2, 2.0)
 	structure.tube(crane + Vector3(0, 0.1, 0), 0.7, 0.75, 0.2, Color("#3a3640"), 14)
 	structure.tube(crane + Vector3(0, 0.24, 0), 0.5, 0.5, 0.08, Color("#e2b54f"), 14)
 	structure.tube(crane + Vector3(0, 0.95, 0), 0.14, 0.18, 1.4, Color("#4b4552"), 10)
@@ -817,7 +786,8 @@ func _build_signposts() -> void:
 		structure.box(at + Vector3(0, 2.32, 0.0), Vector3(1.44, 0.18, 0.05), INK)
 		var title: Label3D = world._local_label(world._area_label(String(spec[0])), at + Vector3(0, 1.95, 0.1), 24, CREAM)
 		title.outline_modulate = NIGHT
-		title.pixel_size = 0.0115
+		title.pixel_size = 0.0125
+		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		title.name = "CinemaSignpost_" + String(spec[0])
 		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45))
 	for spot: Vector2 in LAMP_POSTS:
@@ -846,6 +816,7 @@ func _build_sites() -> void:
 		structure.box(tag + Vector3(0, 0.36, 0), Vector3(0.05, 0.72, 0.05), DARK_WOOD)
 		structure.box(tag + Vector3(0, 0.78, 0), Vector3(0.6, 0.3, 0.05), CREAM, turn)
 		site_tags.append(world.StandSites.tag(world, tag + Vector3(0, 0.78, 0.08), VELVET_DARK, CREAM))
+		kit.contact(at, 2.1, 1.45)
 		kit.blocker(at + Vector3(0, 1.0, 0), world.ArcadeStands.FOOTPRINT)
 		index += 1
 

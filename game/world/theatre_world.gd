@@ -155,6 +155,10 @@ var _air_house := -1.0
 var _billed := -2
 
 
+func exploration_height() -> float:
+	return 13.6 if is_underground() else 16.9
+
+
 func _build_region_geometry() -> void:
 	_surface = Node3D.new()
 	_surface.name = "TheatreSurface"
@@ -173,7 +177,7 @@ func _build_region_geometry() -> void:
 	await build_pause()
 	first = get_child_count()
 	await _scenery.build_underground()
-	ArcadeStands.build(self, "theatre")
+	ArcadeStands.build(self, "theatre", _kit_down)
 	_life = Life.new(self, _scenery)
 	_life.build()
 	_kit_down.finish()
@@ -544,8 +548,8 @@ func _air(_phase: String, island: Dictionary) -> Dictionary:
 	return {
 		"sky": Color("#0b0712"),
 		"fog": Color("#3a2848").lerp(Color("#1c1426"), _house),
-		"ambient": Color("#b8a2d4").lerp(Color("#7a64a0"), _house),
-		"ambient_energy": lerpf(0.95, 0.4, _house),
+		"ambient": Color("#eddbff").lerp(Color("#bfb2ed"), _house),
+		"ambient_energy": lerpf(1.03, 0.57, _house),
 		"sun_energy": 0.0,
 		"glow": 0.16,
 		"saturation": 1.08,

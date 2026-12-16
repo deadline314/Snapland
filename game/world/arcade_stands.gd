@@ -172,12 +172,15 @@ static func rows(region: String) -> Array:
 	return STANDS.get(region, [])
 
 
-static func build(world: Node3D, region: String) -> void:
+static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 	for row: Dictionary in rows(region):
 		var at: Vector3 = row.stand
 		var sculpt := Kit.Sculpt.new()
 		sculpt.frame = Transform3D(Basis.IDENTITY, at)
 		_booth(sculpt, row.paint)
+		if kit != null:
+			_premiere_trim(sculpt, row.paint)
+			kit.contact(at, 2.28, 1.55)
 		match str(row.prop):
 			"windup": _windup_prop(sculpt)
 			"cuckoo": _cuckoo_prop(sculpt)
@@ -257,7 +260,12 @@ static func build(world: Node3D, region: String) -> void:
 		body.position = at + Vector3(0, FOOTPRINT.y * 0.5, 0)
 		body.add_child(shape)
 		stand.add_child(body)
-		world._local_label(str(row.title), at + Vector3(0, 2.16, -0.2), 26, CREAM).pixel_size = 0.0125
+		# The lettering shares the sign plane. A camera-facing label cuts
+		# diagonally through the board and loses its last characters.
+		var title: Label3D = world._local_label(str(row.title), at + Vector3(0, 2.16, -0.18), 30, CREAM)
+		title.pixel_size = minf(0.0125, 1.76 / (30.0 * maxi(1, str(row.title).length())))
+		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		title.outline_modulate = DARK
 		world._point(str(row.id), str(row.prompt), row.point)
 
 
@@ -272,6 +280,21 @@ static func _booth(sculpt: Kit.Sculpt, paint: Color) -> void:
 		sculpt.box(Vector3(side * 0.62, 1.5, -0.34), Vector3(0.1, 1.1, 0.1), TIMBER)
 	sculpt.box(Vector3(0, 2.16, -0.3), Vector3(1.9, 0.44, 0.1), DARK)
 	sculpt.box(Vector3(0, 1.92, -0.25), Vector3(1.9, 0.05, 0.05), BRASS)
+
+
+## Two gold rails, brass rivets and lacquered corners. Merge all trim
+## into the stand, preserving its existing footprint and hit area.
+static func _premiere_trim(sculpt: Kit.Sculpt, paint: Color) -> void:
+	sculpt.box(Vector3(0, 0.035, 0), Vector3(1.61, 0.062, 1.12), Color("#302237"))
+	sculpt.box(Vector3(0, 0.21, 0), Vector3(1.4, 0.068, 0.915), BRASS)
+	sculpt.box(Vector3(0, 0.838, 0), Vector3(1.39, 0.075, 0.91), DARK)
+	sculpt.box(Vector3(0, 2.405, -0.29), Vector3(1.99, 0.059, 0.14), BRASS)
+	for side: float in [-1.0, 1.0]:
+		var post := Vector3(side * 0.638, 0.52, 0.408)
+		sculpt.box(post, Vector3(0.082, 0.54, 0.074), paint.darkened(0.38))
+		sculpt.box(post + Vector3(0, 0, 0.042), Vector3(0.035, 0.54, 0.012), BRASS)
+		for edge: float in [-1.0, 1.0]:
+			sculpt.ball(Vector3(side * 0.91, 2.16 + edge * 0.15, -0.228), 0.038, CREAM, Color.TRANSPARENT, 5, 2)
 
 
 ## A butterfly key on the roof and a tin cat waiting on its race mat.

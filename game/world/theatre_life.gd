@@ -345,6 +345,7 @@ func _apply_flare() -> void:
 
 func animate(delta: float, walker: Vector3) -> void:
 	_time += delta
+	if world.is_underground(): scenery.move_water(_time)
 	beam_material.set_shader_parameter("motion", 1.0)
 	# Curtains: open while the walker is near the front of the stage on the theatre's level.
 	var near := wants_curtain_open(walker)

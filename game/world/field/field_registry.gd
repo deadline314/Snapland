@@ -240,8 +240,8 @@ const TOYS := {
 		{"id": "garden-sunflower", "kind": "sunflower", "prompt": "和向日葵打招呼", "at": Vector3(-11.0, 0, 27.0)},
 	],
 	"cinema": [
-		{"id": "cinema-popcorn", "kind": "popcorn_cart", "prompt": "爆一鍋爆米花", "at": Vector3(0.4, 0, -6.6)},
-		{"id": "cinema-clapper", "kind": "clapperboard", "prompt": "打一下場記板", "at": Vector3(12.6, 0, 9.4)},
+		{"id": "cinema-popcorn", "kind": "popcorn_cart", "prompt": "爆一鍋爆米花", "at": Vector3(1.65, 0, -6.6)},
+		{"id": "cinema-clapper", "kind": "clapperboard", "prompt": "打一下場記板", "at": Vector3(-3.8, 0, 8.5)},
 	],
 }
 

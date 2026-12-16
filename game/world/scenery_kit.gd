@@ -178,6 +178,17 @@ func batch(key: String, mesh: Mesh, material: Material) -> Batch:
 		_batches[key] = created
 	return _batches[key]
 
+## Share contacts within one level only. An underground batch is hidden
+## independently from the islet above it.
+func contact(ground: Vector3, width: float, depth: float, rotation := Basis.IDENTITY) -> void:
+	const KEY := "painted-footing"
+	if not _batches.has(KEY):
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ONE
+		batch(KEY, plane, world.contact_shadow_material).painted = true
+	_batches[KEY].add(ground + Vector3.UP * 0.018, Vector3(width, 1.0, depth), rotation)
+
+
 ## Unit boxes sharing one textured surface, such as decks, copings and counters.
 func surface(material: Material) -> Batch:
 	return batch("box:%d" % material.get_instance_id(), unit_box, material)

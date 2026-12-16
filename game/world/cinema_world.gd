@@ -100,12 +100,16 @@ var _recoveries := 0
 var _reel := 0
 
 
+func exploration_height() -> float:
+	return 13.6
+
+
 func _build_region_geometry() -> void:
 	_kit = Kit.new(self)
 	_scenery = Scenery.new(self, _kit)
 	await _scenery.build()
 	await build_pause()
-	ArcadeStands.build(self, "cinema")
+	ArcadeStands.build(self, "cinema", _kit)
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()

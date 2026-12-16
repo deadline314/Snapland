@@ -39,6 +39,12 @@ func _run() -> void:
 	_check(_world.coastal_play == null and _world.npc_activity == null, "the cinema does not inherit Welcome activities")
 	_check(_world.current_area == "紅毯" and _world.player.is_on_floor(), "spawn lands on the red carpet plaza at the pier's foot")
 	_check_landmarks()
+	_check(_world.has_node("PaintedSet") and _world.has_node("CinemaRewindFlat/CastleFace"), "the new street set keeps its working rewind hinge")
+	_check(_world.exploration_height() < _world.ISLAND_VIEW_HEIGHT, "the sound stage has a closer exploration view")
+	for title: Label3D in _world.local_sign_labels:
+		for stand: Dictionary in _world.ArcadeStands.rows("cinema"):
+			if title.text == stand.title:
+				_check(title.billboard == BaseMaterial3D.BILLBOARD_DISABLED, "the board and lettering stay parallel for " + title.text)
 	_check_plan()
 	_check_sites()
 	_check_lamps()

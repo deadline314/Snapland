@@ -200,38 +200,17 @@ func _build_rewind_flat() -> void:
 	var at: Vector3 = world.REWIND_FLAT
 	rewind_flat.position = Vector3(at.x, at.y, Scenery.FLAT_Z)
 	world.add_child(rewind_flat)
-	var s := Kit.Sculpt.new()
-	var stone := Color("#b8b4c8")
-	var mortar := Color("#8e8aa2")
-	var width := 2.2
-	var height := 3.6
-	# Face round an arched window hole.
-	s.quad(Vector3(-width * 0.5, 0, 0.02), Vector3(width * 0.5, 0, 0.02), Vector3(width * 0.5, 1.9, 0.02), Vector3(-width * 0.5, 1.9, 0.02), stone)
-	s.quad(Vector3(-width * 0.5, 2.8, 0.02), Vector3(width * 0.5, 2.8, 0.02), Vector3(width * 0.5, height, 0.02), Vector3(-width * 0.5, height, 0.02), stone)
-	for side: float in [-1.0, 1.0]:
-		s.quad(Vector3(side * width * 0.5, 1.9, 0.02), Vector3(side * 0.35, 1.9, 0.02), Vector3(side * 0.35, 2.8, 0.02), Vector3(side * width * 0.5, 2.8, 0.02), stone)
-	s.box(Vector3(0, 1.88, 0.05), Vector3(0.84, 0.08, 0.08), mortar)
-	for brick in 5:
-		var angle := PI * float(brick) / 4.0
-		s.box(Vector3(cos(angle) * 0.38, 2.62 + sin(angle) * 0.22, 0.05), Vector3(0.18, 0.12, 0.08), mortar, Basis(Vector3.BACK, angle - PI * 0.5))
-	for course in 6:
-		s.box(Vector3(0, 0.3 + float(course) * 0.6, 0.04), Vector3(width - 0.1, 0.035, 0.02), mortar)
-		for joint in 3:
-			s.box(Vector3(-0.7 + float(joint) * 0.7 + 0.35 * float(course % 2), 0.6 + float(course) * 0.6, 0.04), Vector3(0.035, 0.6, 0.02), mortar)
-	for merlon in 4:
-		s.box(Vector3(-width * 0.5 + 0.28 + float(merlon) * (width - 0.56) / 3.0, height + 0.2, 0.0), Vector3(0.34, 0.4, 0.08), stone)
-	s.box(Vector3(0, height * 0.5, -0.04), Vector3(width, height, 0.04), Color("#c9a273"))
-	s.box(Vector3(0.6, height + 0.9, 0), Vector3(0.04, 1.2, 0.04), Color("#6e4c32"))
-	s.sheet(Vector3(0.62, height + 1.45, 0), Vector3(0.62, height + 1.1, 0), Vector3(1.2, height + 1.28, 0), Color("#e2795e"))
-	_child_mesh(rewind_flat, s.mesh(), world.material_cache["cinema:painted"]).name = "CastleFace"
+	scenery.castle.place("castle", Vector3.ZERO, 4.7, 3.0, 0.0, false, false)
+	scenery.castle.finish(rewind_flat, "CastleFace")
 
 ## The palace's gold double doors, hinged at their outer edges.
 func _build_doors() -> void:
 	var at: Vector3 = world.DOORS
 	var s := Kit.Sculpt.new()
-	s.box(Vector3(0.43, 1.22, 0), Vector3(0.86, 2.44, 0.08), Color("#e8b54f"))
+	s.box(Vector3(0.43, 1.22, 0), Vector3(0.86, 2.44, 0.08), Color("#77243e"))
 	for panel in 3:
-		s.box(Vector3(0.43, 0.45 + float(panel) * 0.75, 0.05), Vector3(0.6, 0.55, 0.02), Color("#c99a45"))
+		s.box(Vector3(0.43, 0.45 + float(panel) * 0.75, 0.05), Vector3(0.6, 0.55, 0.02), Color("#b53832"))
+	s.box(Vector3(0.79, 1.25, 0.075), Vector3(0.035, 2.35, 0.02), Color("#e6a543"))
 	s.ball(Vector3(0.74, 1.2, 0.08), 0.05, Color("#fff1d6"), Color.TRANSPARENT, 6, 3)
 	var leaf := s.mesh()
 	for side: float in [-1.0, 1.0]:

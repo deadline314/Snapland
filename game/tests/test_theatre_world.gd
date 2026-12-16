@@ -46,6 +46,12 @@ func _run() -> void:
 	_check(_world.current_area == "劇場入口" and _world.player.is_on_floor() and not _world.is_underground(), "spawn lands on the islet plaza at the bridge's foot")
 	_check(_node("TheatreSurface").visible and not _node("TheatreUnderground").visible, "on the islet only the islet is shown")
 	_check_landmarks()
+	_check(_world.exploration_height() < _world.ISLAND_VIEW_HEIGHT, "the surface camera frames the stair and marquee")
+	_check(_node("TheatreSurface").find_child("PaintedSet", true, false) != null and _node("TheatreUnderground").find_child("PaintedSet", true, false) != null, "each level has independent scenery")
+	var pool: ShaderMaterial = _node("TheatreCavern").material_override
+	var frozen: float = pool.get_shader_parameter("clock")
+	_world._life.hold_still()
+	_check(is_equal_approx(pool.get_shader_parameter("clock"), frozen), "holding still freezes the reflections")
 	_check_plan()
 	_check_sites()
 	_check_reach(false, World.ENTRY)
@@ -269,6 +275,7 @@ func _descend() -> void:
 		"walking off the foot of the grand stair takes the walker down to the backstage corridor")
 	_check(faded > 0.9 and World.FADE_OUT + World.FADE_IN < 1.0 and ticks - started < 60, "the way down is a short, clear fade (%.2f)" % faded)
 	_check(not _node("TheatreSurface").visible and _node("TheatreUnderground").visible, "below ground only the theatre is shown")
+	_check(_world.exploration_height() < _world.ISLAND_VIEW_HEIGHT, "the underground camera fits the house")
 	await _frames(6)
 
 

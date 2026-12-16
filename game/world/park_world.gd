@@ -152,6 +152,7 @@ var points: Array[Dictionary] = []
 var district_labels: Array[Label3D] = []
 var local_sign_labels: Array[Label3D] = []
 var daily_pick_ribbons: Array[Label3D] = []
+var _ribbon_count := 0
 var component_motion: Node
 var npc_activity: Node
 var story_landmarks: Node3D
@@ -207,6 +208,9 @@ const WALK_STRIDE_LIMITS := Vector2(0.3, 3.0)
 const WALK_DIRECTION_HYSTERESIS := deg_to_rad(5.0)
 const WALK_DISTANCE_EPSILON := 0.0005
 const CAMERA_OFFSET := Vector3(3.5,16.5,25.0)
+const ISLAND_VIEW_HEIGHT := 21.0
+var _follow_height := ISLAND_VIEW_HEIGHT
+var _follow_was_cut := false
 const FOLLOW_CADENCE_TICKS := 30
 const FOLLOW_INTERPOLATION_START_RATIO := 1.50
 const FOLLOW_INTERPOLATION_STOP_RATIO := 1.23
@@ -1105,6 +1109,21 @@ func _district_label(text: String, pos: Vector3, size: int, color: Color) -> Lab
 	district_labels.append(label)
 	return label
 
+## Local signs should disappear as a whole at the edge of an orthographic
+## view. Keep the top corners clear for the location and album controls.
+func _sign_fits_view(label: Label3D) -> bool:
+	if camera == null or camera.projection != Camera3D.PROJECTION_ORTHOGONAL: return true
+	var size := get_viewport().get_visible_rect().size
+	var pos := camera.unproject_position(label.global_position)
+	var px := size.y * label.pixel_size * label.font_size / camera.size
+	var margin := Vector2(5.0 + px * (0.55 * label.text.length() + 0.35), 6.0 + px * 0.8)
+	if pos.x < margin.x or size.x - pos.x < margin.x: return false
+	if pos.y < margin.y or size.y - pos.y < margin.y: return false
+	if pos.y - margin.y < size.y * 0.14 and (pos.x - margin.x < size.x * 0.28 or pos.x + margin.x > size.x * 0.79):
+		return false
+	return true
+
+
 func _update_district_label_visibility() -> void:
 	if not is_instance_valid(player): return
 	var player_x := player.global_position.x
@@ -1113,7 +1132,7 @@ func _update_district_label_visibility() -> void:
 		if not is_instance_valid(label): continue
 		var dx := label.global_position.x-player_x
 		var dz := label.global_position.z-player_z
-		label.visible=dx*dx+dz*dz<=100.0
+		label.visible=dx*dx+dz*dz<=100.0 and absf(label.global_position.y - player.global_position.y) < 12.0 and _sign_fits_view(label)
 	if is_instance_valid(story_landmarks):
 		story_landmarks.update_signpost_visibility(player.position)
 	if is_instance_valid(district_host):
@@ -1244,6 +1263,7 @@ func mark_daily_picks(game_ids: Array) -> void:
 		ribbon.position = top + Vector3(0, 1.3, 0)
 		ribbon.show()
 		shown += 1
+	_ribbon_count = shown
 	for index in range(shown, daily_pick_ribbons.size()):
 		daily_pick_ribbons[index].hide()
 
@@ -2945,7 +2965,7 @@ func _build_player_floor() -> void:
 func _build_camera() -> void:
 	camera=Camera3D.new()
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
-	camera.size=21.0
+	camera.size=ISLAND_VIEW_HEIGHT
 	camera.far=200
 	camera.position=player.position+CAMERA_OFFSET
 	add_child(camera)
@@ -3026,6 +3046,7 @@ func _sync_external_avatar_reposition() -> void:
 		return
 	var externally_repositioned := current_position.distance_to(avatar_last_physics_position)>AVATAR_EXTERNAL_REPOSITION_THRESHOLD
 	if externally_repositioned and not is_riding():
+		_follow_was_cut = true
 		if is_instance_valid(avatar_hair_rig): avatar_hair_rig.reset_motion()
 		# Keep relocation handling independent from the optional gait rig: the
 		# camera must snap and stale velocity must not turn a teleport into a walk.
@@ -3118,6 +3139,27 @@ func staging_photo() -> bool:
 		for region: String in district_host.districts:
 			if district_host.districts[region].staging_photo(): return true
 	return false
+
+func exploration_height() -> float:
+	return ISLAND_VIEW_HEIGHT
+
+
+## Match the scale to the compact sound stages. Honour camera sizes
+## explicitly set by photographs, the prologue or a review scene.
+func _frame_exploration(delta: float) -> void:
+	if camera == null or blocked or not camera.current or not is_instance_valid(district_host): return
+	if not is_equal_approx(camera.size, _follow_height): return
+	for i in _ribbon_count:
+		var ribbon := daily_pick_ribbons[i]
+		ribbon.visible = _sign_fits_view(ribbon) and absf(ribbon.global_position.y - player.global_position.y) < 12.0
+	var active: Node3D = district_host.built(district_host.standing)
+	var target: float = active.exploration_height() if is_instance_valid(active) else ISLAND_VIEW_HEIGHT
+	if _follow_height != target:
+		_follow_height = target if reduced_motion or _follow_was_cut else move_toward(_follow_height, target, delta * 10.0)
+		camera.size = _follow_height
+		camera.v_offset = clampf((ISLAND_VIEW_HEIGHT - _follow_height) * 0.17, 0.0, 0.95)
+	_follow_was_cut = false
+
 
 func _physics_process(delta: float) -> void:
 	if embedded_in != null or not is_instance_valid(player) or staging_photo(): return
@@ -3255,6 +3297,7 @@ func _physics_process(delta: float) -> void:
 	_update_sprite_grounding()
 	_update_npc_name_labels()
 	if is_instance_valid(district_host): district_host.track(player.position, delta)
+	_frame_exploration(delta)
 	var area := _area_at_position(player.position)
 	if area!=current_area:
 		current_area=area
