@@ -198,5 +198,25 @@
       "mascot",
       "bench"
     ]
+  },
+  {
+    "id": "game-095",
+    "mode": "lost_drawers",
+    "zone": "hotel",
+    "local_index": 11,
+    "arcade": true,
+    "name": "失物伸縮櫃",
+    "goal": "失物招領櫃的抽屜一格一格打開又關上，在時間內翻開兩個相同的失物配成一對。抽屜越來越多，有的失物會自己換位置。",
+    "instructions": "用方向鍵或手把十字鍵選抽屜，按空白鍵或 A 鈕翻開。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，連續翻出兩件相同的失物並拿到金牌",
+    "ordinary": "連續翻出兩件相同的失物，拿到銅牌",
+    "attraction_tag": "失物招領處",
+    "island_invitation": "聽到抽屜咯吱響就看仔細，兩件失物偷偷換了房間！",
+    "retake_props": [
+      "mascot",
+      "sign",
+      "lantern"
+    ]
   }
 ]
