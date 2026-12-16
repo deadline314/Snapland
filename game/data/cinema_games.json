@@ -118,5 +118,25 @@
       "lantern",
       "mascot"
     ]
+  },
+  {
+    "id": "game-115",
+    "mode": "rain_console",
+    "zone": "cinema",
+    "local_index": 7,
+    "arcade": true,
+    "name": "雨景控台",
+    "goal": "拍雨戲時演員在街上走，按住開人造雨，演員撐傘時要下雨、收傘時要停。演員開收傘越來越快，偶爾假裝要收傘又撐回去。",
+    "instructions": "按住空白鍵、手把 A 鈕或畫面開雨，放開就停。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓降雨跟著傘面開合並拿到金牌",
+    "ordinary": "讓降雨跟著傘面開合，拿到銅牌",
+    "attraction_tag": "片場後街",
+    "island_invitation": "這條街每一滴雨都歸你管。小心，她有時只是抖抖傘上的水！",
+    "retake_props": [
+      "camera",
+      "lantern",
+      "sign"
+    ]
   }
 ]
