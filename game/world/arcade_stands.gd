@@ -86,6 +86,8 @@ const STANDS := {
 			"stand": Vector3(-7.4, 0.2, 4.4), "point": Vector3(-6.45, 0.2, 5.75), "prop": "teacup_waltz", "paint": Color("#437f92")},
 		{"id": "game-095", "title": "失物伸縮櫃", "prompt": "失物伸縮櫃 · 配對失物",
 			"stand": Vector3(5.5, 0.2, 6.8), "point": Vector3(6.45, 0.2, 8.15), "prop": "lost_drawers", "paint": Color("#8d5440")},
+		{"id": "game-096", "title": "晚安拍枕", "prompt": "晚安拍枕 · 丟枕頭",
+			"stand": Vector3(-1.6, 0.2, 8.2), "point": Vector3(-0.65, 0.2, 9.55), "prop": "pillow_toss", "paint": Color("#614883")},
 	],
 	# Sky stands use the kept sites in sky_world.STAND_SITES (stand and point copied).
 	"sky": [
@@ -148,6 +150,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"pillow_toss": _pillow_toss_prop(sculpt)
 			"lost_drawers": _lost_drawers_prop(sculpt)
 			"teacup_waltz": _teacup_waltz_prop(sculpt)
 			"slipper_seek": _slipper_seek_prop(sculpt)
@@ -1016,3 +1019,15 @@ static func _lost_drawers_prop(sculpt: Kit.Sculpt) -> void:
 	for x in [-0.24, 0.24]:
 		sculpt.tube(Vector3(x, 1.06, 0.08), 0.15, 0.15, 0.2, CREAM, 12)
 		sculpt.tube(Vector3(x, 1.16, 0.08), 0.064, 0.064, 0.02, DARK, 10)
+
+
+static func _pillow_toss_prop(sculpt: Kit.Sculpt) -> void:
+	var lilac := Color("#bbacd8")
+	var turn := Basis(Vector3.BACK, 0.23)
+	sculpt.box(Vector3(0, 2.49, -0.25), Vector3(0.44, 0.24, 0.22), BRASS)
+	sculpt.box(Vector3(0, 2.82, -0.25), Vector3(0.92, 0.49, 0.24), CREAM, turn)
+	for side in [-1, 1]:
+		sculpt.box(Vector3(0, 2.82, -0.22) + turn * Vector3(side * 0.33, 0, 0), Vector3(0.06, 0.5, 0.25), lilac, turn)
+	sculpt.ball(Vector3(0, 1.22, 0.04), 0.23, CREAM, Color.TRANSPARENT, 10, 5, 1.2)
+	for side in [-1, 1]:
+		sculpt.ball(Vector3(side * 0.08, 1.24, 0.26), 0.035, DARK)

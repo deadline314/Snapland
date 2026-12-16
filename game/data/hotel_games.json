@@ -218,5 +218,25 @@
       "sign",
       "lantern"
     ]
+  },
+  {
+    "id": "game-096",
+    "mode": "pillow_toss",
+    "zone": "hotel",
+    "local_index": 12,
+    "arcade": true,
+    "name": "晚安拍枕",
+    "goal": "枕頭像鐘擺一樣左右晃，看準時機按鍵丟出去，打中從床上冒出來的小鬼。小鬼出現時間越來越短，有的會躲到床柱後。",
+    "instructions": "按空白鍵、手把 A 鈕或點畫面，丟出枕頭。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，打中冒出來的小鬼並拿到金牌",
+    "ordinary": "打中冒出來的小鬼，拿到銅牌",
+    "attraction_tag": "旅館睡前劇場",
+    "island_invitation": "最後醒著的小鬼想多玩五分鐘。它最愛躲在床柱後面！",
+    "retake_props": [
+      "mascot",
+      "bench",
+      "lantern"
+    ]
   }
 ]
