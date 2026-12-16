@@ -113,6 +113,8 @@ const STANDS := {
 			"stand": Vector3(-7.6, 1.30, 2.4), "point": Vector3(-6.65, 1.30, 3.75), "prop": "cloud_carpet", "paint": Color("#a73964")},
 		{"id": "game-102", "title": "飛輪借席", "prompt": "飛輪借席 · 開門讓乘客上車",
 			"stand": Vector3(15.0, 0.2, -11.6), "point": Vector3(15.95, 0.2, -10.25), "prop": "wheel_boarding", "paint": Color("#355a8e")},
+		{"id": "game-108", "title": "天空慢降", "prompt": "天空慢降 · 撐傘抱蛋落地",
+			"stand": Vector3(10.6, 2.35, 13.4), "point": Vector3(11.55, 2.35, 14.75), "prop": "soft_landing", "paint": Color("#a23c51")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -156,6 +158,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"soft_landing": _soft_landing_prop(sculpt)
 			"wheel_boarding": _wheel_boarding_prop(sculpt)
 			"cloud_carpet": _cloud_carpet_prop(sculpt)
 			"wind_chimes": _wind_chimes_prop(sculpt)
@@ -1081,3 +1084,13 @@ static func _wheel_boarding_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.box(hub + spin * Vector3(0.48, -0.04, 0.1), Vector3(0.17, 0.18, 0.16), paint)
 	sculpt.ball(hub + Vector3(0, 0, 0.08), 0.115, BRASS)
 	sculpt.box(Vector3(0, 1.08, 0), Vector3(0.4, 0.22, 0.23), Color("#a73964"))
+
+
+static func _soft_landing_prop(sculpt: Kit.Sculpt) -> void:
+	sculpt.ball(Vector3(0, 3.33, -0.34), 0.59, Color("#e55767"), CREAM, 12, 7, 0.55, true)
+	for side in [-1, 1]:
+		sculpt.box(Vector3(side * 0.31, 3.02, -0.3), Vector3(0.025, 0.65, 0.025), DARK, Basis(Vector3.BACK, -side * 0.61))
+	sculpt.ball(Vector3(0, 2.72, -0.26), 0.21, CREAM, Color.TRANSPARENT, 9, 7, 1.16)
+	for i in 3:
+		sculpt.ball(Vector3(0.16 * (i - 1), 1.09, 0), 0.15, CREAM)
+	sculpt.ball(Vector3(0, 1.21, 0), 0.14, BRASS)

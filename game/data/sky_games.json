@@ -218,5 +218,25 @@
       "mascot",
       "bench"
     ]
+  },
+  {
+    "id": "game-108",
+    "mode": "soft_landing",
+    "zone": "sky",
+    "local_index": 12,
+    "arcade": true,
+    "name": "天空慢降",
+    "goal": "抱著一顆蛋從雲上跳下，按住開傘減速、放開收傘加速，在移動的雲台上輕輕落地。雲台越來越小並左右漂移，中途有風把傘吹偏。",
+    "instructions": "左右鍵或手把方向鍵移動，按住空白鍵或 A 鈕開傘，放開收傘。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把蛋輕放在移動的雲台上並拿到金牌",
+    "ordinary": "把蛋輕放在移動的雲台上，拿到銅牌",
+    "attraction_tag": "雲上拍照點",
+    "island_invitation": "早餐吃什麼？要是落地太快，我就知道答案了。",
+    "retake_props": [
+      "mascot",
+      "balloon",
+      "camera"
+    ]
   }
 ]
