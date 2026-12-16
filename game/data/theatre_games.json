@@ -118,5 +118,25 @@
       "balloon",
       "lantern"
     ]
+  },
+  {
+    "id": "game-127",
+    "mode": "finale_queue",
+    "zone": "theatre",
+    "local_index": 7,
+    "arcade": true,
+    "name": "終幕調度",
+    "goal": "演員在左右兩側排隊等上台，按左或右放行，讓台上的人數剛好填滿聚光燈圈，不能擠成一團或空著。燈圈數量會變，後段有演員插隊或突然下台。",
+    "instructions": "按鍵盤或手把左右方向，放行該側隊首的整組演員。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓每個燈圈剛好站一位演員並拿到金牌",
+    "ordinary": "讓每個燈圈剛好站一位演員，拿到銅牌",
+    "attraction_tag": "主舞台兩翼",
+    "island_invitation": "兩邊的演員都在等你點頭，這一幕要幾位？",
+    "retake_props": [
+      "lantern",
+      "mascot",
+      "sign"
+    ]
   }
 ]
