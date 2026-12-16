@@ -1,7 +1,7 @@
 extends "res://game/minigames/arcade/theatre_view.gd"
 
 const DECK := 523.0
-const MEMORIES := ["迎賓", "碼頭", "糖果", "夜市", "馬戲", "玩具", "溫室", "旅館", "雲端", "影城"]
+const Art = preload("res://game/ui/district_art.gd")
 
 
 func _init() -> void:
@@ -61,7 +61,7 @@ func _obstacle(foot: Vector2, gate: Dictionary) -> void:
 		panel(Rect2(foot - Vector2(88, 49), Vector2(176, 43)), "planks", TEAL, MINT)
 		direction_mark(foot - Vector2(0, 99), Vector2.DOWN, MINT, 5)
 	marquee(root, cue, 144, trim)
-	label(root - Vector2(0, 51), MEMORIES[gate.zone], 20, CREAM)
+	label(root - Vector2(0, 51), Art.PARKS[gate.zone], 20, CREAM)
 
 
 func _shadow(foot: Vector2, length: float) -> void:

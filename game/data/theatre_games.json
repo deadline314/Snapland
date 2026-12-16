@@ -38,5 +38,25 @@
       "hat",
       "lantern"
     ]
+  },
+  {
+    "id": "game-123",
+    "mode": "cart_call",
+    "zone": "theatre",
+    "local_index": 3,
+    "arcade": true,
+    "name": "萬用道具箱",
+    "goal": "道具從大箱子裡一件件彈出（糖果、齒輪、風箏、膠卷…），旁白喊下一場是哪一區，用左右把道具丟進那一區的道具車。彈出越來越快，後段旁白會一次喊兩區或喊錯再改口。",
+    "instructions": "按鍵盤或手把的左、右方向，將箱子裡的道具往該側拋出。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把道具送上喊到的那一區的車並拿到金牌",
+    "ordinary": "把道具送上喊到的那一區的車，拿到銅牌",
+    "attraction_tag": "後台走廊",
+    "island_invitation": "道具箱裡裝著十區的回憶，下一幕要搬去哪裡？",
+    "retake_props": [
+      "balloon",
+      "mascot",
+      "camera"
+    ]
   }
 ]
