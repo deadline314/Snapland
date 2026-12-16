@@ -78,5 +78,25 @@
       "balloon",
       "flower_horn"
     ]
+  },
+  {
+    "id": "game-125",
+    "mode": "rotating_sets",
+    "zone": "theatre",
+    "local_index": 5,
+    "arcade": true,
+    "name": "回憶接景",
+    "goal": "旋轉舞台一直轉，上面是十區的布景；某一區的角色走上台時，在他家鄉的布景轉到正面的瞬間按鍵停住。轉速越來越快，後段兩位角色同時上台或布景反向轉。",
+    "instructions": "按空白鍵、手把 A 鈕或點畫面停住旋轉舞台。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，演員和上方布景的地名相同時停住並拿到金牌",
+    "ordinary": "演員和上方布景的地名相同時停住，拿到銅牌",
+    "attraction_tag": "主舞台兩翼",
+    "island_invitation": "十個家鄉只隔著一圈，讓站在台上的朋友回家吧！",
+    "retake_props": [
+      "mascot",
+      "sign",
+      "lantern"
+    ]
   }
 ]

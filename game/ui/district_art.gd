@@ -1,6 +1,7 @@
 extends RefCounted
 ## Pack the ten districts in park order. A view owns its one sheet reference
 ## and releases it on exit. Cells are sampled in-place from the atlas.
+const FLATS := "res://assets/minigames/backdrops/district-flats.webp"
 const PARKS := ["迎賓", "碼頭", "糖果", "夜市", "馬戲", "玩具", "溫室", "旅館", "雲端", "影城"]
 
 
