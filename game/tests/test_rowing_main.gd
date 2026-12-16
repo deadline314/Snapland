@@ -1,5 +1,6 @@
 extends Node
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
 const Commands = preload("res://game/tests/rowing_input_route.gd").SessionCommands
 const Solver = preload("res://game/tests/rowing_input_route.gd")
 var failures: Array[String] = []
@@ -31,7 +32,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(main.definitions.size() == 12, "welcome definitions stay twelve")
 	check(main._definition("game-013").get("mode", "") == "rowing_cargo", "Main resolves global13")
-	check(main._definition("game-120").is_empty(), "Main refuses an undelivered game")
+	check(main._definition(Boundary.undelivered()).is_empty(), "Main refuses an undelivered game")
 	if not failures.is_empty():
 		main.audio.shutdown()
 		main.queue_free()

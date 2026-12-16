@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
 const Session = preload("res://game/minigames/session.gd")
 const View = preload("res://game/minigames/rowing_cargo_view.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
@@ -140,7 +141,7 @@ func _run() -> void:
 	key(s, KEY_D)
 	old_view = s.presentation
 	s.set_paused(true)
-	s.start("game-120")
+	s.start(Boundary.undelivered())
 	expect(s.ended and s.game_id.is_empty() and s.active_driver == null and s.presentation == null, "unknown active start tears down previous game")
 	expect(driver.snapshot().rudder == 0 and (old_view == null or old_view.is_queued_for_deletion()), "unknown start releases old input and view")
 	var result_count := results.size()

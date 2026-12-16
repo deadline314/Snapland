@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
 const Session = preload("res://game/minigames/session.gd")
 const View = preload("res://game/minigames/tide_sandbar_view.gd")
 const Route = preload("res://game/tests/tide_sandbar_route.gd")
@@ -115,7 +116,7 @@ func _run() -> void:
 	expect(s.ended and not driver.snapshot().moving and driver.snapshot().elapsed == old_elapsed and results.size() == count, "leave cancels without completion")
 	s.start("game-013")
 	expect(s.mode == "rowing_cargo" and s.active_driver != driver, "switching to rowing releases the sandbar driver")
-	s.start("game-120")
+	s.start(Boundary.undelivered())
 	expect(s.ended and s.game_id.is_empty() and s.active_driver == null, "undelivered game is refused")
 	s.start("game-014")
 	s._process(0.1)

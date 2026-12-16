@@ -1,5 +1,6 @@
 extends Node
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
 const NativeReviewBase = preload("res://game/tests/native_review.gd")
 var failures: Array[String] = []
 
@@ -19,7 +20,7 @@ func _run() -> void:
 	progress.reset_progress()
 	_check(not progress.has_seen_tutorial("game-001"), "new profile sees the first game tutorial")
 	_check(not progress.mark_game_tutorial_seen("game-000"), "unknown game IDs cannot be marked learned")
-	_check(not progress.mark_game_tutorial_seen("game-120"), "out-of-range game IDs cannot be marked learned")
+	_check(not progress.mark_game_tutorial_seen(Boundary.undelivered()), "out-of-range game IDs cannot be marked learned")
 	_check(progress.mark_game_tutorial_seen("game-001"), "valid game can be marked learned")
 	_check(progress.mark_game_tutorial_seen("game-001"), "marking the same game learned is idempotent")
 	_check(progress.tutorial_seen_games == ["game-001"], "seen state contains one canonical ID")
@@ -32,6 +33,19 @@ func _run() -> void:
 	_check(mixed.get("tutorial_seen_games", []) == ["game-001", "game-012"], "unknown or malformed IDs are discarded from valid arrays")
 	var wrong_type: Dictionary = progress._validated_payload({"tutorial_seen_games": {"game-001": true}}, "fixture")
 	_check(not wrong_type.has("tutorial_seen_games"), "wrong-type seen state falls back to empty defaults")
+	# The last cinema slot used to be the negative fixture. Exercise both
+	# sides of the actual catalog boundary, including a process-style reload.
+	for number in range(120, 129):
+		var game := "game-%03d" % number
+		_check(progress.mark_game_tutorial_seen(game) and progress.complete_game(game, false), game + " can be learned and rewarded")
+	var after: int = progress.coins
+	progress._reset_memory()
+	progress.load_progress()
+	for number in range(120, 129):
+		var game := "game-%03d" % number
+		_check(progress.has_seen_tutorial(game) and progress.wardrobe_rewarded_games.has(game), game + " keeps both receipts")
+		_check(progress.complete_game(game, false) and progress.coins == after, game + " cannot pay twice")
+	_check(not progress.complete_game(Boundary.undelivered(), false) and progress.coins == after, "next slot cannot pay")
 	var native_helper := NativeReviewBase.new()
 	var prepared_main: Node = native_helper._instantiate_main()
 	for number in range(1, 13):

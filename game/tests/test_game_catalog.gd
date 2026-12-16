@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
+
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -251,7 +253,7 @@ func _run() -> void:
 	_check(catalog.identity("game-048") == loadout and catalog.identity("stall_loadout") == loadout and nightmarket[11].name == "收攤套疊", "stall loadout has stable night market identities")
 	_check(catalog.identity("game-012").photo_id == "photo-welcome-game-12", "welcome identity retains local numbering")
 	_check(catalog.find("rowing_cargo") == harbor[0], "mode lookup returns a runtime definition")
-	for invalid in ["game-129", "game-000", "game-14", "game-001 ", "", "res://game/minigames/session.gd"]:
+	for invalid in [Boundary.undelivered(), "game-000", "game-14", "game-001 ", "", "res://game/minigames/session.gd"]:
 		_check(catalog.find(invalid).is_empty() and catalog.identity(invalid).is_empty(), "unknown or malformed catalog key is rejected: " + invalid)
 	welcome[0].name = "mutated"
 	harbor[0].name = "mutated"

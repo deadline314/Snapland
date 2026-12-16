@@ -1,5 +1,6 @@
 extends Node
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
 const Route = preload("res://game/tests/anchor_chain_route.gd")
 var failures: Array[String] = []
 var main: Node
@@ -25,7 +26,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(main.definitions.size() == 12, "welcome definitions stay twelve")
 	check(main._definition("game-022").get("mode", "") == "anchor_chain", "Main resolves global22")
-	check(main._definition("game-120").is_empty(), "Main refuses an undelivered game")
+	check(main._definition(Boundary.undelivered()).is_empty(), "Main refuses an undelivered game")
 	# Synthetic harbor admission only; the game022 cards are earned through Session inputs.
 	for i in range(1, 7): Progress.grant_photo("photo-welcome-game-%d" % i)
 	check(main._travel_to_region("harbor"), "six welcome cards admit harbor")

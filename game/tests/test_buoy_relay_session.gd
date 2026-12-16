@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Boundary = preload("res://game/tests/catalog_boundary.gd")
 const Session = preload("res://game/minigames/session.gd")
 const Route = preload("res://game/tests/buoy_relay_route.gd")
 var checks := 0
@@ -87,7 +88,7 @@ func _run() -> void:
 	s._leave_from_hud()
 	s._process(99.0)
 	expect(s.ended and driver.snapshot().ring.is_empty() and results.size() == count, "leave cancels without throwing or completion")
-	s.start("game-120")
+	s.start(Boundary.undelivered())
 	expect(s.ended and s.game_id.is_empty() and s.active_driver == null, "undelivered game is refused")
 	s.start("game-019")
 	s._process(0.1)
