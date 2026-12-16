@@ -86,6 +86,13 @@ var _pose_vertical_offsets: Array[int] = []
 var _atlas_valid := false
 const BoardwalkSteps = preload("res://game/world/boardwalk_steps.gd")
 var island_steps: BoardwalkSteps
+const Lookups = preload("res://game/world/avatar_lookups.gd")
+const Dyes = preload("res://game/world/avatar_dyes.gd")
+var lookups := Lookups.new()
+var _dyes := Dyes.new()
+var _parts: Dictionary = {}
+var _crowns: Dictionary = {}
+var _side_material_version := 0
 var _cache: Dictionary = {}
 var _cache_order: Array[String] = []
 var _warned_missing := false
@@ -129,6 +136,7 @@ static var _shared_sources: Dictionary = {}
 ## Forget the shared sources so the next renderer reloads them from disk.
 static func clear_shared_sources() -> void:
 	_shared_sources.clear()
+	Lookups.clear()
 
 func _init() -> void:
 	_load_sources_once()
@@ -147,6 +155,7 @@ func _init() -> void:
 			# JSON numbers are floats; Array equality would reject [280.0,360.0].
 			if canvas is Array and canvas.size()==2 and (canvas[0] is int or canvas[0] is float) and (canvas[1] is int or canvas[1] is float) and float(canvas[0])==280.0 and float(canvas[1])==360.0:
 				_side_coat_owners = materials.owners
+				_side_material_version = hash(_side_coat_owners)
 
 func _load_sources_once() -> void:
 	if not _shared_sources.is_empty():
@@ -176,10 +185,7 @@ func _source_property_values() -> Dictionary:
 	return values
 
 func head_source_signature(source: Image) -> String:
-	var context := HashingContext.new()
-	context.start(HashingContext.HASH_SHA256)
-	context.update(source.get_data())
-	return context.finish().hex_encode()
+	return Lookups.digest(source.get_data())
 
 func has_head_material_owner(source: Image) -> bool:
 	return _head_material_owners.get(head_source_signature(source),{}).has("hair_owner_spans")
@@ -369,9 +375,9 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	var prop_indices := PackedInt32Array()
 	var camera_heading := safe_direction in ["front", "front_left", "front_right", "left", "right"]
 	var camera_action := safe_action in ["walk", "idle", "settle", "depart"] or (safe_action == "celebrate" and has_manifest_frame)
-	if safe_action == "pivot_depth" or (camera_heading and camera_action):
+	if has_hair_overlay and (safe_action == "pivot_depth" or (camera_heading and camera_action)):
 		prop_indices = prop_foreground.indices(image)
-		if has_hair_overlay and prop_indices.is_empty():
+		if prop_indices.is_empty():
 			has_hair_overlay=false
 			use_replacement_hair=false
 	if has_hair_overlay:
@@ -790,6 +796,12 @@ func walk_head_anchor(direction: String, frame: int) -> Vector2i:
 	if _walk_head_anchor_cache.has(cache_key):
 		return _walk_head_anchor_cache[cache_key]
 	var image := _walk_pose_image(direction, frame)
+	var source_key := "anchor/" + direction + "/" + head_source_signature(image)
+	var baked := lookups.find(source_key)
+	if baked.get("anchor") is Vector2i and baked.get("width") is int:
+		_walk_head_anchor_cache[cache_key] = baked.anchor
+		_walk_head_width_cache[cache_key] = baked.width
+		return baked.anchor
 	var hair_top := image.get_height()
 	var hair_left := image.get_width()
 	var hair_right := -1
@@ -821,6 +833,7 @@ func walk_head_anchor(direction: String, frame: int) -> Vector2i:
 	var head_left := mini(hair_left, face_left) if face_right >= face_left else hair_left
 	var head_right := maxi(hair_right, face_right) if face_right >= face_left else hair_right
 	_walk_head_width_cache[cache_key] = maxi(1, head_right - head_left + 1)
+	lookups.record(source_key, {"anchor":result, "width":_walk_head_width_cache[cache_key]})
 	return result
 
 func walk_head_width(direction: String, frame: int) -> int:
@@ -857,27 +870,14 @@ func _apply_palette(image: Image, appearance: Dictionary, outfit_id: String, dir
 	var skin_target: Color = SKIN_COLORS.get(str(appearance.get("skin", "warm")), SKIN_COLORS.warm)
 	var hair_target: Color = HAIR_COLORS.get(str(appearance.get("hair_color", "ink")), HAIR_COLORS.ink)
 	var coat_target: Color = OUTFIT_COLORS.get(outfit_id, OUTFIT_COLORS["outfit-tide"])
-	var skin_source := Color("#fdbb7b")
 	var hair_source := Color("#2a2b48")
-	var coat_source := Color("#267e83")
-	# Reviewed side-view cloth indices replace the front-shirt cutout. Keep
-	# other source families on the existing path until individually authored.
-	var side_coat := _side_coat_mask(image) if direction in ["left","right"] else PackedByteArray()
-	var owned_hair := PackedByteArray()
-	owned_hair.resize(image.get_width()*image.get_height())
-	for index in (coat_exclusion_indices if not coat_exclusion_indices.is_empty() else source_hair_indices): owned_hair[index] = 1
-	var coat_excluded := owned_hair.duplicate()
-	for index in foreground_indices: coat_excluded[index]=1
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			var color := image.get_pixel(x, y)
-			if color.a < 0.05: continue
-			var skin_zone := (y >= image.get_height() * 0.16 and y <= image.get_height() * 0.57) or (y >= image.get_height() * 0.62 and y <= image.get_height() * 0.87)
-			var coat_zone := y >= image.get_height() * 0.35 and y <= image.get_height() * 0.78 and not (x >= image.get_width() * 0.40 and x <= image.get_width() * 0.61 and y >= image.get_height() * 0.54)
-			if skin_zone and owned_hair[y*image.get_width()+x] == 0 and _is_color_family(color, skin_source, 0.055, 0.35):
-				image.set_pixel(x, y, _shade_preserving(color, skin_source, skin_target))
-			elif (not side_coat.is_empty() and side_coat[y*image.get_width()+x] != 0) or (side_coat.is_empty() and coat_zone and coat_excluded[y*image.get_width()+x] == 0 and _is_color_family(color, coat_source, 0.075, 0.12)):
-				image.set_pixel(x, y, _shade_preserving(color, coat_source, coat_target))
+	var exclusion := coat_exclusion_indices if not coat_exclusion_indices.is_empty() else source_hair_indices
+	var key := ""
+	if image.get_format() == Image.FORMAT_RGBA8 and not image.has_mipmaps() and image.get_size() == CANVAS_SIZE:
+		var fabric_id := _side_material_version if direction in ["left","right"] else 0
+		key = "dye/%s/%s/%s/%s" % [head_source_signature(image), fabric_id, hash(exclusion), hash(foreground_indices)]
+	if not _dyes.apply(image, lookups.find(key), skin_target, coat_target):
+		_paint_materials(image, direction, skin_target, coat_target, exclusion, foreground_indices, key)
 	if not use_hair_overlay and not source_hair_indices.is_empty() and hair_target != HAIR_COLORS.ink:
 		var width := image.get_width()
 		for index in source_hair_indices:
@@ -886,6 +886,35 @@ func _apply_palette(image: Image, appearance: Dictionary, outfit_id: String, dir
 			var color := image.get_pixel(x, y)
 			if color.a > 0.05:
 				image.set_pixel(x, y, _shade_preserving(color, hair_source, hair_target))
+
+
+func _paint_materials(image: Image, direction: String, skin_target: Color, coat_target: Color, exclusion: PackedInt32Array, foreground_indices: PackedInt32Array, key: String) -> void:
+	var skin := PackedInt32Array()
+	var coat := PackedInt32Array()
+	var width := image.get_width()
+	var writing := lookups.writer.is_valid()
+	# Reviewed side-view cloth indices replace the front-shirt cutout. Keep
+	# other source families on the existing path until individually authored.
+	var side_coat := _side_coat_mask(image) if direction in ["left","right"] else PackedByteArray()
+	var owned_hair := PackedByteArray()
+	owned_hair.resize(image.get_width()*image.get_height())
+	for index in exclusion: owned_hair[index] = 1
+	var coat_excluded := owned_hair.duplicate()
+	for index in foreground_indices: coat_excluded[index]=1
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var color := image.get_pixel(x, y)
+			if color.a < 0.05: continue
+			var skin_zone := (y >= image.get_height() * 0.16 and y <= image.get_height() * 0.57) or (y >= image.get_height() * 0.62 and y <= image.get_height() * 0.87)
+			var coat_zone := y >= image.get_height() * 0.35 and y <= image.get_height() * 0.78 and not (x >= image.get_width() * 0.40 and x <= image.get_width() * 0.61 and y >= image.get_height() * 0.54)
+			if skin_zone and owned_hair[y*image.get_width()+x] == 0 and _is_color_family(color, Dyes.SKIN, 0.055, 0.35):
+				if writing: Dyes.include_pixel(skin, y * width + x)
+				image.set_pixel(x, y, _shade_preserving(color, Dyes.SKIN, skin_target))
+			elif (not side_coat.is_empty() and side_coat[y*image.get_width()+x] != 0) or (side_coat.is_empty() and coat_zone and coat_excluded[y*image.get_width()+x] == 0 and _is_color_family(color, Dyes.COAT, 0.075, 0.12)):
+				if writing: Dyes.include_pixel(coat, y * width + x)
+				image.set_pixel(x, y, _shade_preserving(color, Dyes.COAT, coat_target))
+	if writing: lookups.record(key, {"skin":skin, "coat":coat})
+
 
 func _side_coat_mask(image: Image) -> PackedByteArray:
 	if image.get_size() != CANVAS_SIZE: return PackedByteArray()
@@ -1227,7 +1256,13 @@ func _walk_source_hair_metrics(direction: String, frame: int, source: Image) -> 
 		return _walk_source_metrics_cache[key]
 	var guide := _walk_pose_image(direction, 0 if canonical else walk_idle_frame(direction))
 	# One immutable head owns one rig/face mask. Moving limbs cannot alter it.
-	var metrics := _build_source_hair_metrics(guide if canonical else source, direction, guide, 20)
+	var signature := head_source_signature(guide)
+	var owner: Dictionary = _head_material_owners.get(signature, {})
+	var source_key := "head/%s/%s/%s" % [direction, signature, hash(owner)] if canonical and not owner.is_empty() else ""
+	var metrics := lookups.find(source_key)
+	if metrics.is_empty():
+		metrics = _build_source_hair_metrics(guide if canonical else source, direction, guide, 20)
+		lookups.record(source_key, metrics)
 	_walk_source_metrics_cache[key] = metrics
 	_source_metrics_build_count += 1
 	assert(_walk_source_metrics_cache.size() <= WALK_SOURCE_METRICS_LIMIT)
@@ -1646,44 +1681,46 @@ func _cached_hair_cut(hair_style: String, direction: String, hair_color: Color) 
 			hair = _diagonal_hair_regions[style_row][direction_index].duplicate()
 			if direction == "front_right": hair.flip_x()
 			if style_row == 1: source_base = Color("#6a4137")
-		for y in range(hair.get_height()):
-			for x in range(hair.get_width()):
-				var pixel := hair.get_pixel(x, y)
-				if pixel.a < 0.4:
-					hair.set_pixel(x, y, Color.TRANSPARENT)
-		var variants: Dictionary = {}
-		for color_name in HAIR_COLORS:
-			var tint: Color = HAIR_COLORS[color_name]
-			var tinted: Image = hair.duplicate()
-			for y in range(tinted.get_height()):
-				for x in range(tinted.get_width()):
-					var pixel: Color = tinted.get_pixel(x, y)
-					if pixel.a < 0.4: continue
-					if cardinal:
-						if _is_dark_blue(pixel, Color("#2a2b48")):
-							tinted.set_pixel(x, y, _shade_preserving(pixel, Color("#2a2b48"), tint))
-					elif pixel.a >= 0.4:
-						tinted.set_pixel(x, y, _recolor_hair_shade(pixel, source_base, tint))
-			variants[color_name] = tinted
-		var opening := _hair_face_opening(hair)
-		entry = {
-			"used": hair.get_used_rect(),
-			"opening": opening,
-			"opening_mask": _hair_face_opening_mask(hair,opening),
-			"face_opening_valid": not _connected_face_opening_mask(hair,opening).is_empty(),
-			"size": hair.get_size(),
-			"variants": variants,
-		}
+		hair.convert(Image.FORMAT_RGBA8)
+		var lookup := "cut/%s/%s" % [key, head_source_signature(hair)]
+		entry = lookups.find(lookup)
+		if entry.get("size") != hair.get_size() or not entry.get("clear_pixels") is PackedInt32Array or not entry.get("dye_pixels") is PackedInt32Array:
+			entry = _prepare_cut(hair.duplicate(), cardinal, source_base)
+			lookups.record(lookup, entry)
+		entry.original = hair
 		_hair_cut_cache[key] = entry
 		_hair_cut_build_count += 1
 		assert(_hair_cut_cache.size() <= HAIR_CUT_CACHE_LIMIT)
-	var color_key := "ink"
-	for candidate in HAIR_COLORS:
-		if HAIR_COLORS[candidate] == hair_color:
-			color_key = str(candidate)
-			break
-	var variants: Dictionary = entry.variants
-	return {"image": variants[color_key].duplicate(), "used": entry.used, "opening": entry.opening,"opening_mask":entry.opening_mask,"size":entry.size,"face_opening_valid":entry.face_opening_valid}
+	if hair_color not in HAIR_COLORS.values(): hair_color = HAIR_COLORS.ink
+	if entry.get("last_color") != hair_color:
+		var tinted := _dyes.haircut(entry.original, entry, hair_color)
+		if tinted == null: return {}
+		entry.last_color = hair_color
+		entry.tinted = tinted
+	return {"image":entry.tinted.duplicate(), "used":entry.used, "opening":entry.opening, "opening_mask":entry.opening_mask, "size":entry.size, "face_opening_valid":entry.face_opening_valid}
+
+
+func _prepare_cut(hair: Image, cardinal: bool, source_base: Color) -> Dictionary:
+	var clear_pixels := PackedInt32Array()
+	var dye_pixels := PackedInt32Array()
+	var width := hair.get_width()
+	for y in range(hair.get_height()):
+		for x in range(width):
+			var pixel := hair.get_pixel(x, y)
+			if pixel.a < 0.4:
+				Dyes.include_pixel(clear_pixels, y * width + x)
+				hair.set_pixel(x, y, Color.TRANSPARENT)
+			elif not cardinal or _is_dark_blue(pixel, source_base):
+				Dyes.include_pixel(dye_pixels, y * width + x)
+	var opening := _hair_face_opening(hair)
+	return {
+		"used": hair.get_used_rect(),
+		"opening": opening,
+		"opening_mask": _hair_face_opening_mask(hair,opening),
+		"face_opening_valid": not _connected_face_opening_mask(hair,opening).is_empty(),
+		"size": hair.get_size(), "clear_pixels": clear_pixels, "dye_pixels": dye_pixels,
+		"base": source_base, "floor_light": 0.48 if cardinal else 0.18,
+	}
 
 func _recolor_hair_shade(pixel: Color, source_base: Color, target_base: Color) -> Color:
 	var shade := clampf(pixel.v / maxf(source_base.v, 0.08), 0.18, 1.65)
@@ -1891,10 +1928,17 @@ func _hair_color_matches(color: Color, hair_color: Color) -> bool:
 	return color.a>0.63 and color.s>0.15 and (minf(distance,1.0-distance)<0.065 or _is_source_hair(color))
 
 func _strong_hair_crown(image: Image, hair_color: Color) -> Rect2i:
+	var limit := roundi(image.get_height() * 0.35)
+	var strip := image.get_region(Rect2i(0, 0, image.get_width(), mini(image.get_height(), limit + 50)))
+	var key := [head_source_signature(strip), hair_color]
+	if _crowns.has(key): return _crowns[key]
 	var top := image.get_height()
-	for y in range(roundi(image.get_height()*0.35)):
+	for y in range(limit):
 		for x in range(image.get_width()):
-			if _hair_color_matches(image.get_pixel(x,y),hair_color): top = mini(top,y)
+			if _hair_color_matches(image.get_pixel(x,y),hair_color):
+				top = y
+				break
+		if top == y: break
 	if top==image.get_height(): return Rect2i()
 	var left := image.get_width()
 	var right := -1
@@ -1903,7 +1947,9 @@ func _strong_hair_crown(image: Image, hair_color: Color) -> Rect2i:
 			if _hair_color_matches(image.get_pixel(x,y),hair_color):
 				left = mini(left,x)
 				right = maxi(right,x)
-	return Rect2i(left,top,right-left+1,50)
+	if _crowns.size() >= 16: _crowns.erase(_crowns.keys()[0])
+	_crowns[key] = Rect2i(left,top,right-left+1,50)
+	return _crowns[key]
 
 func _crown_root(image: Image, target_x: int, crown: Rect2i, hair_color: Color) -> Vector2i:
 	for offset in range(13):
@@ -1956,7 +2002,14 @@ func _blend_species_part(image: Image, source_region: Rect2i, target_width: int,
 	image.blend_rect(part,Rect2i(Vector2i.ZERO,Vector2i(part.get_width(),part.get_height())),target_position)
 
 func _species_part_image(source_region: Rect2i, target_width: int, skin_color: Color, flip_horizontal: bool = false) -> Image:
+	var key := [source_region, target_width, skin_color, flip_horizontal]
+	if _parts.has(key): return _parts[key]
+	# Nearest sampling commutes with a per-pixel tint. Process the final
+	# small ears and horns instead of rescanning a whole source region.
 	var part := _species_atlas_image.get_region(source_region)
+	var resize_ratio := float(target_width) / float(part.get_width())
+	var target_height := maxi(1, roundi(float(part.get_height()) * resize_ratio))
+	part.resize(target_width, target_height, Image.INTERPOLATE_NEAREST)
 	for y in range(part.get_height()):
 		for x in range(part.get_width()):
 			var pixel := part.get_pixel(x, y)
@@ -1964,10 +2017,9 @@ func _species_part_image(source_region: Rect2i, target_width: int, skin_color: C
 				part.set_pixel(x, y, Color.TRANSPARENT)
 			elif skin_color != Color.WHITE and _is_color_family(pixel, Color("#f0ac7d"), 0.11, 0.2):
 				part.set_pixel(x, y, _shade_preserving(pixel, Color("#f0ac7d"), skin_color))
-	var resize_ratio := float(target_width) / float(part.get_width())
-	var target_height := maxi(1, roundi(float(part.get_height()) * resize_ratio))
-	part.resize(target_width, target_height, Image.INTERPOLATE_NEAREST)
 	if flip_horizontal: part.flip_x()
+	if _parts.size() >= 16: _parts.erase(_parts.keys()[0])
+	_parts[key] = part
 	return part
 
 func _is_source_hair(color: Color) -> bool:
@@ -2052,13 +2104,13 @@ func _apply_hat_atlas(image: Image, row: int, column: int, vertical_offset: int,
 	var resize_ratio: float = target_width / row_average_width
 	var scaled_region_size := Vector2(region.size.x * resize_ratio, region.size.y * scale_y * resize_ratio * HAT_VERTICAL_SCALE[row])
 	var hat := _hat_atlas_image.get_region(region)
+	var resized := Vector2i(maxi(1, roundi(scaled_region_size.x)), maxi(1, roundi(scaled_region_size.y)))
+	hat.resize(resized.x, resized.y, Image.INTERPOLATE_NEAREST)
 	# Keep generated semitransparent dust transparent so it cannot make a dark halo.
 	for y in range(hat.get_height()):
 		for x in range(hat.get_width()):
 			var pixel := hat.get_pixel(x, y)
 			if pixel.a < 0.4: hat.set_pixel(x, y, Color.TRANSPARENT)
-	var resized := Vector2i(maxi(1, roundi(scaled_region_size.x)), maxi(1, roundi(scaled_region_size.y)))
-	hat.resize(resized.x, resized.y, Image.INTERPOLATE_NEAREST)
 	var crown_offset := roundi(HAT_CROWN_OFFSETS[row] * _part_scale * float(image.get_height()) / CANVAS_SIZE.y)
 	var crown_y := maxi(roundi(2.0 * float(image.get_height()) / CANVAS_SIZE.y), vertical_offset + crown_offset)
 	var position := Vector2i((image.get_width() - resized.x) / 2 + head_shift_x, crown_y)

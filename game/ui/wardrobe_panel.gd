@@ -7,7 +7,8 @@ const Collage = preload("res://game/ui/collage_kit.gd")
 
 var host: Node
 var body: VBoxContainer
-var renderer := AvatarRenderer.new()
+var renderer: AvatarRenderer
+var _waiting: Array[Dictionary] = []
 var preview: TextureRect
 var preview_caption: Label
 var balance_label: Label
@@ -48,6 +49,9 @@ const CATEGORY_NAMES := {
 func open(main: Node, modal_body: VBoxContainer) -> void:
 	host=main
 	body=modal_body
+	# Validate once for this wearer. Saving an outfit can then reuse both
+	# the exact preview and the verified family on the island.
+	renderer=main.world.avatar_renderer
 	draft_appearance=Progress.appearance.duplicate(true)
 	draft_equipped=Progress.equipped.duplicate(true)
 	_build()
@@ -57,6 +61,28 @@ func open(main: Node, modal_body: VBoxContainer) -> void:
 		root_viewport.size_changed.connect(_queue_responsive_profile)
 	if not body.tree_exiting.is_connected(_disconnect_responsive_profile):
 		body.tree_exiting.connect(_disconnect_responsive_profile)
+
+func prepare_clothes() -> void:
+	var garments: RefCounted = renderer.garment_overlays
+	if not garments.complete():
+		garments.prepare(renderer, 5500)
+		if not garments.complete(): return
+	if _waiting.is_empty(): return
+	# Only refresh current rows. A tab switch can dispose old previews
+	# while the source checks are still in progress.
+	for job in _waiting:
+		var target := job.widget.get_ref() as TextureRect
+		if not is_instance_valid(target) or target == preview or not target.is_inside_tree(): continue
+		for child in target.get_children():
+			if child.name == "ClothWait": child.queue_free()
+		target.texture = renderer.texture(draft_appearance, job.clothes, "front", 0, "idle")
+	_waiting.clear()
+	_refresh_preview()
+
+
+func _needs_cloth(clothes: Dictionary) -> bool:
+	return clothes.get("outfit") == renderer.garment_overlays.OUTFIT and not renderer.garment_overlays.complete()
+
 
 func _build() -> void:
 	main_row=HBoxContainer.new()
@@ -156,6 +182,7 @@ func _build() -> void:
 	_apply_responsive_profile(Paper.physical_scale(body))
 
 func _show_tab(tab_id: String) -> void:
+	_waiting.clear()
 	var turned := tab_id!=current_tab
 	_item_page_revision+=1
 	current_tab=tab_id
@@ -378,9 +405,22 @@ func _set_item_page(page_index: int) -> void:
 		call_deferred("_align_item_page_after_layout",target_id,_item_page_revision)
 	if is_instance_valid(host): host.call_deferred("_adapt_open_menu")
 
+## Resize, a new category and closing the wardrobe can all invalidate a
+## deferred layout pass. Keep only the original list for the wait.
+static func _settled_layout(panel: RefCounted, frames: int) -> bool:
+	# The parameter keeps the panel alive only for these frames. Host and rows
+	# are Nodes, so they can still exit the tree immediately.
+	var source := panel.item_scroll as ScrollContainer
+	if not is_instance_valid(source) or not source.is_inside_tree(): return false
+	var tree := source.get_tree()
+	for step in frames:
+		await tree.process_frame
+		if not is_instance_valid(source) or source != panel.item_scroll or not source.is_visible_in_tree(): return false
+	return is_instance_valid(panel.host) and panel.host.is_inside_tree()
+
+
 func _measure_item_page_capacity() -> void:
-	await host.get_tree().process_frame
-	await host.get_tree().process_frame
+	if not await _settled_layout(self, 2): return
 	if current_tab=="appearance" or not is_instance_valid(item_scroll) or not is_instance_valid(item_page_list): return
 	var rows: Array[Control]=[]
 	var row_extent := 62.0
@@ -454,8 +494,7 @@ func _measure_item_page_capacity() -> void:
 
 func _align_item_page_after_layout(item_id: String, revision: int) -> void:
 	if not _item_alignment_is_current(item_id,revision): return
-	await host.get_tree().process_frame
-	await host.get_tree().process_frame
+	if not await _settled_layout(self, 2): return
 	if not _item_alignment_is_current(item_id,revision): return
 	var item_button := content.find_child("WardrobeItem_"+item_id,true,false) as Button
 	if item_button==null: return
@@ -465,7 +504,7 @@ func _align_item_page_after_layout(item_id: String, revision: int) -> void:
 	item_scroll.scroll_vertical=0 if _item_page_at_origin else maxi(offset,0)
 	# The scroll offset sorts its child on the next frame. Ensuring visibility
 	# against the previous global rect would apply the same movement a second time.
-	await host.get_tree().process_frame
+	if not await _settled_layout(self, 1): return
 	if _item_alignment_is_current(item_id,revision) and is_instance_valid(item_button) and item_scroll.is_ancestor_of(item_button):
 		item_scroll.ensure_control_visible(item_button)
 
@@ -507,7 +546,14 @@ func _add_item_row(list: VBoxContainer, item: Dictionary) -> void:
 	preview_equipped[str(item.slot)]=str(item.id)
 	var item_preview := TextureRect.new()
 	item_preview.name="ClothingPreview_"+str(item.id)
-	item_preview.texture=renderer.texture(draft_appearance,preview_equipped,"front",0,"idle")
+	if _needs_cloth(preview_equipped):
+		var wait := Paper.icon("clock", 26, Paper.TEAL)
+		wait.name = "ClothWait"
+		item_preview.add_child(wait)
+		wait.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_waiting.append({"widget": weakref(item_preview), "clothes":preview_equipped})
+	else:
+		item_preview.texture=renderer.texture(draft_appearance,preview_equipped,"front",0,"idle")
 	item_preview.custom_minimum_size=Vector2(48,58)
 	item_preview.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	item_preview.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -575,13 +621,12 @@ func _select_item(item: Dictionary) -> void:
 func _focus_selected_item_after_layout(item_id: String) -> void:
 	# _select_item rebuilds the list. Wait for those new rows to acquire their final
 	# layout before scrolling; otherwise focus may remain on an offscreen row.
-	await host.get_tree().process_frame
-	await host.get_tree().process_frame
+	if not await _settled_layout(self, 2): return
 	if selected_item_id!=item_id or not is_instance_valid(item_scroll): return
 	var item_button := content.find_child("WardrobeItem_"+item_id,true,false) as Button
 	if item_button==null: return
 	item_scroll.ensure_control_visible(item_button)
-	await host.get_tree().process_frame
+	if not await _settled_layout(self, 1): return
 	if selected_item_id!=item_id or not is_instance_valid(item_scroll) or not is_instance_valid(item_button): return
 	item_scroll.ensure_control_visible(item_button)
 	item_button.grab_focus()
@@ -600,7 +645,7 @@ func _apply_current_responsive_profile() -> void:
 		call_deferred("_focus_selected_item_after_layout",selected_item_id)
 
 func _disconnect_responsive_profile() -> void:
-	if not is_instance_valid(host): return
+	if not is_instance_valid(host) or not host.is_inside_tree(): return
 	var root_viewport := host.get_tree().root
 	var callback := Callable(self,"_queue_responsive_profile")
 	if root_viewport.size_changed.is_connected(callback):
@@ -687,6 +732,11 @@ func _purchase_selected() -> void:
 	_show_status("已收藏「%s」，可到衣櫃穿戴。"%bought_name,Paper.TEAL)
 
 func _wear_selected() -> void:
+	if selected_item_id == renderer.garment_overlays.OUTFIT:
+		if _needs_cloth(draft_equipped): return
+		if not renderer.garment_overlays.ready(renderer):
+			_show_status("衣料缺圖，保留原穿搭。", Paper.CORAL)
+			return
 	if selected_item_id.is_empty():
 		_show_status("先選一件衣物。",Paper.CORAL)
 		return
@@ -742,6 +792,18 @@ func _refresh_ledger() -> void:
 
 func _refresh_preview() -> void:
 	if not is_instance_valid(preview): return
+	var wear := action_row.find_child("WearSelected", false, false) as Button
+	var pending := _needs_cloth(draft_equipped)
+	if wear != null:
+		wear.disabled = pending
+		wear.tooltip_text = "正在準備衣料" if pending else "穿上選取的單品"
+	if pending:
+		preview_caption.text = "正在準備衣料…"
+		if _waiting.is_empty(): _waiting.append({"widget": weakref(preview), "clothes":draft_equipped.duplicate()})
+		return
+	if draft_equipped.get("outfit") == renderer.garment_overlays.OUTFIT and not renderer.garment_overlays.ready(renderer):
+		preview_caption.text = "衣料缺圖，保留原穿搭。"
+		return
 	preview.texture=renderer.texture(draft_appearance,draft_equipped,preview_direction,0,"idle")
 	preview_caption.text="%s  ·  %s"%[
 		str(Progress.wardrobe_item(str(draft_equipped.get("outfit",""))).get("name","海港旅人")),

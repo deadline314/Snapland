@@ -29,3 +29,13 @@
 - [Dead Cells 美術作者的流程分享](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)：實際讀到關鍵姿勢與可修改的動畫流程；採用先核對步態和服飾對齊再接入遊戲的流程，沒有照搬其角色或強制改為 3D 烘圖。
 
 以上與前三個角色外觀、衣櫃介面、世界風格方向共六個來源；元件動畫的更多取捨另見 component-animation.md。
+
+## 角色合成與試衣
+
+`assets/characters/costume-lookups-v1.json` 保存原圖的頭部範圍、髮型開口、配件錨點及可染色像素的起迄位置。膚色、布料和髮色由玩家當下的選擇決定。每筆資料由來源和遮罩識別，載入時核對壓縮內容。沒有對應資料就從原圖重新辨識。不要手改這份檔案。
+
+更新步行、待機、起停圖、髮型或材質分區後，從根目錄執行 `godot --headless --path . --script res://tools/island_avatar/bake_costume_lookups.gd`。調整判讀規則時同步更新查找資料的版本。接著執行 `python tools/run_game_tests.py --only "costume lookup tests" --only "fitting room tests"`，比較有無查找資料的像素、切換分頁與保存穿搭。
+
+衣櫃用所在園區的角色繪製器試穿。長背心在開啟衣櫃後分幀檢查全部 216 個動作來源，完成前保留現有預覽，不能把半套素材當作有效衣物。切換分頁會取消舊清單的畫面更新，已驗證的資料仍可繼續使用。讀取已穿長背心的存檔時會同步核對，避免進場時短暫換錯衣服。
+
+服裝使用圖片解碼和顯示資源。參照 [Godot 執行緒安全文件](https://docs.godotengine.org/en/stable/tutorials/performance/thread_safe_apis.html)，這些操作留在主執行緒，每幀檢查少量來源。單張圖的載入不能中途切開，因此每幀的預算是軟上限。

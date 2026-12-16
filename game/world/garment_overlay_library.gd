@@ -9,6 +9,14 @@ const MAX_LAYER_FILE_BYTES := 2 * 1024 * 1024
 const CANVAS := Vector2i(280,360)
 var _checked := false
 var _ready := false
+# Avoid holding the renderer itself. A scan is resumed only for its owner.
+var _owner_id := 0
+var _rows: Array = []
+var _expected: Dictionary = {}
+var _pending: Dictionary = {}
+var _verified_files: Dictionary = {}
+var _decoded_hashes: Dictionary = {}
+var _legacy_signature := ""
 var _records: Dictionary = {}
 var _layers: Dictionary = {}
 var _layer_order: Array[String] = []
@@ -24,9 +32,48 @@ func _key(action: String, direction: String, frame: int) -> String:
 	return "%s/%s/%d" % [action,direction,frame]
 
 func ready(avatar: RefCounted) -> bool:
-	if _checked: return _ready
+	if not _checked: prepare(avatar, 0)
+	return _ready
+
+
+func complete() -> bool:
+	return _checked
+
+
+## A zero budget is the blocking path for tools and saves already wearing
+## this coat. The wardrobe can validate a few cels between UI frames instead.
+## Never publish a partial family, even if the last source is corrupt.
+func prepare(avatar: RefCounted, budget_usec: int) -> void:
+	if _checked: return
+	var deadline := Time.get_ticks_usec() + budget_usec
+	if avatar == null:
+		_reject("Missing garment wearer")
+		return
+	if _owner_id != avatar.get_instance_id():
+		_reset_scan()
+		_owner_id = avatar.get_instance_id()
+		if not _begin(avatar): return
+	while _pending.size() < _rows.size():
+		if not _validate_row(avatar, _rows[_pending.size()]): return
+		if budget_usec > 0 and Time.get_ticks_usec() >= deadline: return
+	_records = _pending
+	_pending = {}
+	_reset_scan()
 	_checked = true
-	if avatar == null: return _reject("Missing garment wearer")
+	_ready = true
+
+
+func _reset_scan() -> void:
+	_owner_id = 0
+	_rows.clear()
+	_expected.clear()
+	_pending.clear()
+	_verified_files.clear()
+	_decoded_hashes.clear()
+	_legacy_signature = ""
+
+
+func _begin(avatar: RefCounted) -> bool:
 	if not FileAccess.file_exists(manifest_path): return _reject("Missing garment family")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
 	if not parsed is Dictionary or parsed.get("schema_version",0)!=1 or parsed.get("outfit","")!=OUTFIT or parsed.get("canvas",[])!=[280.0,360.0] or parsed.get("encoding","")!="png_bytes_without_import_conversion":
@@ -45,45 +92,45 @@ func ready(avatar: RefCounted) -> bool:
 		for direction in required[action]:
 			for frame in int(required[action][direction]): expected[_key(action,direction,frame)] = true
 	if expected.size()!=216 or rows.size()!=expected.size(): return _reject("Incomplete garment family")
-	var pending: Dictionary = {}
-	var verified_files := {}
-	var decoded_hashes := {}
-	var legacy_celebration_signature := ""
-	for row in rows:
-		if not row is Dictionary: return _reject("Invalid garment cel")
-		var action := str(row.get("action",""))
-		var direction := str(row.get("direction",""))
-		var index: Variant = row.get("frame",null)
-		if not (index is float or index is int) or not is_finite(float(index)) or float(index)!=floor(float(index)): return _reject("Invalid garment frame")
-		var key := _key(action,direction,int(index))
-		if not expected.has(key) or pending.has(key): return _reject("Unknown or duplicate garment cel")
-		var legacy_celebration: bool = action == "celebrate" and not avatar.has_authored_action(action, direction)
-		if row.get("source_kind","")!=("runtime_fallback" if legacy_celebration else "authored"): return _reject("Mixed original and legacy coverage")
-		var signature := legacy_celebration_signature if legacy_celebration else ""
-		if signature.is_empty():
-			var source: Image = avatar.original_garment_pose(action, direction, int(index))
-			if source == null: return _reject("Original wearer changed: " + key)
-			signature = avatar.head_source_signature(source)
-			# The legacy atlas uses one celebration pose across directions and indices.
-			if legacy_celebration: legacy_celebration_signature = signature
-		if signature != str(row.get("source_pixel_sha256", "")): return _reject("Original wearer changed: " + key)
-		var path := str(row.get("path",""))
-		if not path.begins_with("res://assets/characters/rainvest-v1/") or not path.ends_with(".pngdata") or ".." in path:
-			return _reject("Invalid garment image path: "+key)
-		var digest := str(row.get("png_sha256", ""))
-		var record := {"path":path,"sha256":digest}
-		# Verify each file before sharing the result of decoding identical PNG bytes.
-		if not verified_files.has(path) or verified_files[path] != digest:
-			var bytes := _verified_png(record, key)
-			if bytes.is_empty(): return false
-			if not decoded_hashes.has(digest):
-				if _decode_layer(bytes, key) == null: return false
-				decoded_hashes[digest] = true
-			verified_files[path] = digest
-		pending[key] = record
-	_records = pending
-	_ready = true
+	_expected = expected
+	_rows = rows
 	return true
+
+
+func _validate_row(avatar: RefCounted, row: Variant) -> bool:
+	if not row is Dictionary: return _reject("Invalid garment cel")
+	var action := str(row.get("action",""))
+	var direction := str(row.get("direction",""))
+	var index: Variant = row.get("frame",null)
+	if not (index is float or index is int) or not is_finite(float(index)) or float(index)!=floor(float(index)): return _reject("Invalid garment frame")
+	var key := _key(action,direction,int(index))
+	if not _expected.has(key) or _pending.has(key): return _reject("Unknown or duplicate garment cel")
+	var legacy_celebration: bool = action == "celebrate" and not avatar.has_authored_action(action, direction)
+	if row.get("source_kind","")!=("runtime_fallback" if legacy_celebration else "authored"): return _reject("Mixed original and legacy coverage")
+	var signature := _legacy_signature if legacy_celebration else ""
+	if signature.is_empty():
+		var source: Image = avatar.original_garment_pose(action, direction, int(index))
+		if source == null: return _reject("Original wearer changed: " + key)
+		signature = avatar.head_source_signature(source)
+		# The legacy atlas uses one celebration pose across directions and indices.
+		if legacy_celebration: _legacy_signature = signature
+	if signature != str(row.get("source_pixel_sha256", "")): return _reject("Original wearer changed: " + key)
+	var path := str(row.get("path",""))
+	if not path.begins_with("res://assets/characters/rainvest-v1/") or not path.ends_with(".pngdata") or ".." in path:
+		return _reject("Invalid garment image path: "+key)
+	var digest := str(row.get("png_sha256", ""))
+	var record := {"path":path,"sha256":digest}
+	# Verify each file before sharing the result of decoding identical PNG bytes.
+	if not _verified_files.has(path) or _verified_files[path] != digest:
+		var bytes := _verified_png(record, key)
+		if bytes.is_empty(): return false
+		if not _decoded_hashes.has(digest):
+			if _decode_layer(bytes, key) == null: return false
+			_decoded_hashes[digest] = true
+		_verified_files[path] = digest
+	_pending[key] = record
+	return true
+
 
 func apply(avatar: RefCounted, target: Image, action: String, direction: String, frame: int) -> bool:
 	if not ready(avatar) or target == null or target.get_size() != CANVAS: return false
@@ -159,6 +206,8 @@ func cache_snapshot() -> Dictionary:
 		"decoded_image_limit":DECODED_CACHE_LIMIT}
 
 func _reject(message: String) -> bool:
+	_checked = true
+	_reset_scan()
 	diagnostics.append(message)
 	_records.clear()
 	clear_cache()

@@ -1078,6 +1078,7 @@ func _refresh_quest_line() -> void:
 
 func _process(delta: float) -> void:
 	if quitting or changing_region: return
+	if modal_kind=="wardrobe" and wardrobe_panel!=null: wardrobe_panel.prepare_clothes()
 	if cue_hold_left>0.0:
 		cue_hold_left-=delta
 		if cue_hold_left<=0.0: _end_cue_hold()
