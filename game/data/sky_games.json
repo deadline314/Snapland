@@ -100,6 +100,26 @@
     ]
   },
   {
+    "id": "game-102",
+    "mode": "wheel_boarding",
+    "zone": "sky",
+    "local_index": 6,
+    "arcade": true,
+    "name": "飛輪借席",
+    "goal": "摩天輪不停轉，月台上排著不同顏色的乘客，在同色車廂經過月台的瞬間按鍵開門讓乘客上車。摩天輪會變速，後段一次來兩位乘客或有車廂故障不能坐。",
+    "instructions": "按空白鍵、手把 A 鈕或點畫面開門。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓圖案相同的乘客上車並拿到金牌",
+    "ordinary": "讓圖案相同的乘客上車，拿到銅牌",
+    "attraction_tag": "摩天輪月台",
+    "island_invitation": "穿星星外套的要搭星星車，穿愛心的呢？別把自己掛在門外了！",
+    "retake_props": [
+      "mascot",
+      "balloon",
+      "camera"
+    ]
+  },
+  {
     "id": "game-103",
     "mode": "shuttle_updraft",
     "zone": "sky",
