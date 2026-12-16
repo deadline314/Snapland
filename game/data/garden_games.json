@@ -218,5 +218,25 @@
       "hat",
       "bench"
     ]
+  },
+  {
+    "id": "game-084",
+    "mode": "leaf_blower",
+    "zone": "garden",
+    "local_index": 12,
+    "arcade": true,
+    "name": "溫室通風",
+    "goal": "推著吹葉機在溫室裡跑，把落到苗床上的葉子吹走，別讓苗床被蓋住。落葉越掉越快，偶爾吹進一陣大風把葉子吹回來。",
+    "instructions": "左右移動，按住空白鍵或手把 A 鈕吹葉。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，吹走苗床上的落葉並拿到金牌",
+    "ordinary": "吹走苗床上的落葉，拿到銅牌",
+    "attraction_tag": "玻璃花房",
+    "island_invitation": "吹葉機有個怪脾氣，葉子堆滿五盆，它就會把你吸成盆栽！",
+    "retake_props": [
+      "flower_horn",
+      "hat",
+      "bench"
+    ]
   }
 ]

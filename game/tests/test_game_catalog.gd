@@ -22,10 +22,20 @@ func _run() -> void:
 	var sky: Array = catalog.definitions("sky")
 	var all_games: Array = catalog.all_definitions()
 	_check(welcome == JSON.parse_string(FileAccess.get_file_as_string("res://game/data/welcome_games.json")), "default definitions preserve the original welcome row shape and order")
-	_check(welcome.size() == 12 and harbor.size() == 12 and candy.size() == 12 and nightmarket.size() == 12 and circus.size() == 12 and toy.size() == 12 and garden.size() == 11 and hotel.size() == 8 and sky.size() == 8 and all_games.size() == 99, "only the 99 delivered games are exposed")
+	_check(welcome.size() == 12 and harbor.size() == 12 and candy.size() == 12 and nightmarket.size() == 12 and circus.size() == 12 and toy.size() == 12 and garden.size() == 12 and hotel.size() == 8 and sky.size() == 8 and all_games.size() == 100, "only the 100 delivered games are exposed")
 	for index in range(welcome.size()):
 		_check(welcome[index].id == "game-%03d" % (index + 1), "welcome numbering stays ordered")
 	_check(all_games == welcome + harbor + candy + nightmarket + circus + toy + garden + hotel + sky and catalog.definitions("cinema").is_empty(), "games retain global order and future regions remain unavailable")
+	for definition: Dictionary in all_games:
+		var key := str(definition.id)
+		var number := key.right(3).to_int()
+		var place := (number - 1) % 12 + 1
+		var area := str(definition.get("zone", "welcome"))
+		var identity: Dictionary = catalog.identity(key)
+		_check(identity == catalog.identity(definition.mode) and identity.get("zone") == area and identity.get("local_index") == place
+			and identity.get("photo_id") == "photo-%s-game-%d" % [area, place]
+			and identity.get("devil_photo_id") == "photo-%s-devil-%d" % [area, place]
+			and identity.get("achievement_id") == "ACH_GAME_%03d" % number, key + " retains all fixed identities")
 	var booth := {"id":"game-049", "mode":"funhouse_booth", "zone":"circus", "local_index":1, "photo_id":"photo-circus-game-1", "devil_photo_id":"photo-circus-devil-1", "achievement_id":"ACH_GAME_049"}
 	_check(catalog.identity("game-049") == booth and catalog.identity("funhouse_booth") == booth and circus[0].name == "哈哈鏡大頭貼" and circus[0].arcade == true, "first circus game has stable identities and the arcade flow flag")
 	var reflection := {"id":"game-050", "mode":"fake_reflection", "zone":"circus", "local_index":2, "photo_id":"photo-circus-game-2", "devil_photo_id":"photo-circus-devil-2", "achievement_id":"ACH_GAME_050"}

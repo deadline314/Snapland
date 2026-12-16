@@ -62,6 +62,7 @@ func _run() -> void:
 ## Every delivered game has a stand the visitor can walk up to; coordinates live in the stand table.
 ## Stands beyond the fountain are walked to along the east side of the sun floor, as visitors do.
 const STAND_ROUTES := {
+	"game-084": [Vector2(0, 4.65), Vector2(4.0, 4.65), Vector2(4.0, -6.15), Vector2(0, -6.15), Vector2(0, -9.0)],
 	"game-077": [Vector2(0, 4.65), Vector2(4.0, 4.65), Vector2(4.0, -6.15)],
 	"game-080": [Vector2(0, 4.65), Vector2(4.0, 4.65), Vector2(4.0, -6.15)],
 	"game-076": [Vector2(0, 4.65), Vector2(-7.2, 4.65), Vector2(-7.2, -5.4)],

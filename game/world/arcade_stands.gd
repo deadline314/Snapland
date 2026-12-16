@@ -59,6 +59,8 @@ const STANDS := {
 			"stand": Vector3(8.45, 1.12, -7.0), "point": Vector3(8.1, 1.12, -5.6), "prop": "leafboat", "paint": Color("#3f7f8a")},
 		{"id": "game-083", "title": "花粉拓印", "prompt": "花粉拓印 · 看準時機蓋印章",
 			"stand": Vector3(-9.6, 0.2, -10.0), "point": Vector3(-8.3, 0.2, -8.9), "prop": "stamp", "paint": Color("#a8486a")},
+		{"id": "game-084", "title": "溫室通風", "prompt": "溫室通風 · 吹走落葉",
+			"stand": Vector3(-5.0, 0.2, -10.55), "point": Vector3(-4.05, 0.2, -9.25), "prop": "leaf_blower", "paint": Color("#37795b")},
 	],
 	# Hotel stands use the kept sites in hotel_world.STAND_SITES (stand and point copied).
 	"hotel": [
@@ -140,6 +142,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"leaf_blower": _leaf_blower_prop(sculpt)
 			"book": _book_prop(sculpt)
 			"sheep": _sheep_prop(sculpt)
 			"sleeper": _sleeper_prop(sculpt)
@@ -946,3 +949,20 @@ static func _sheep_prop(sculpt: Kit.Sculpt) -> void:
 	sculpt.box(Vector3(0.32, 3.34, -0.28), Vector3(0.08, 0.08, 0.02), Color("#ffd98a"), Basis(Vector3.BACK, 0.785))
 	sculpt.tube(Vector3(-0.26, 1.04, 0.1), 0.1, 0.02, 0.2, Color("#5b3f74"), 8, Basis(Vector3.BACK, 0.5))
 	sculpt.box(Vector3(0.28, 1.06, 0.06), Vector3(0.3, 0.2, 0.03), Color("#2a2a32"), Basis(Vector3.RIGHT, -0.3))
+
+
+static func _leaf_blower_prop(sculpt: Kit.Sculpt) -> void:
+	var jade := Color("#379688")
+	var front := Basis(Vector3.RIGHT, PI * 0.5)
+	sculpt.box(Vector3(0, 2.52, -0.3), Vector3(0.21, 0.26, 0.18), BRASS)
+	sculpt.tube(Vector3(0, 2.85, -0.32), 0.38, 0.38, 0.25, jade, 16, front)
+	sculpt.tube(Vector3(0, 2.85, -0.16), 0.3, 0.3, 0.08, DARK, 16, front)
+	for i in 4:
+		var angle := i * TAU / 4.0
+		var rotor := Basis(Vector3.BACK, angle)
+		sculpt.box(Vector3(0, 2.85, -0.1) + rotor * Vector3(0.15, 0, 0), Vector3(0.2, 0.085, 0.04), CREAM, rotor)
+	sculpt.ball(Vector3(0, 2.85, -0.08), 0.1, BRASS)
+	for i in 3:
+		var x := i * 0.32 - 0.32
+		sculpt.tube(Vector3(x, 1.08, 0.09), 0.1, 0.14, 0.22, Color("#b05238"), 8)
+		sculpt.ball(Vector3(x, 1.24, 0.09), 0.13, jade.lightened(0.1 * i))
