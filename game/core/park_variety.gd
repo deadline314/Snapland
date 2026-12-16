@@ -4,6 +4,7 @@ extends RefCounted
 ## Main owns the screens and Progress owns every coin.
 
 const GameCatalog = preload("res://game/core/game_catalog.gd")
+const ArcadeScripts = preload("res://game/core/arcade_scripts.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 
 const DAILY_PICKS := 3
@@ -90,10 +91,10 @@ static func marathon_lines(games: Array) -> Array[int]:
 
 static func marathon_driver(id: String) -> RefCounted:
 	var definition := GameCatalog.find(id)
-	var path := "res://game/minigames/arcade/%s_driver.gd" % str(definition.get("mode", ""))
-	if not bool(definition.get("arcade", false)) or not ResourceLoader.exists(path):
-		return null
-	var driver: RefCounted = (load(path) as Script).new()
+	if not bool(definition.get("arcade", false)): return null
+	var script := ArcadeScripts.resolve(str(definition.get("mode", "")))
+	if script == null: return null
+	var driver: RefCounted = script.new()
 	driver.round_scale = MARATHON_ROUND_SCALE
 	return driver
 

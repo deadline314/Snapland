@@ -4,11 +4,14 @@ extends Node
 const MAIN_SCENE := preload("res://game/main.tscn")
 const ParkVariety = preload("res://game/core/park_variety.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
-const Session = preload("res://game/minigames/session.gd")
+const ArcadeDriver := preload("res://game/minigames/arcade/arcade_driver.gd")
+const ArcadeScripts := preload("res://game/core/arcade_scripts.gd")
+const Release := preload("res://game/tests/audio_playback_release.gd")
 
 var failures: Array[String] = []
 var progress: Node
 var main: Node
+var retired: Array[WeakRef] = []
 
 
 func _ready() -> void:
@@ -28,10 +31,14 @@ func _run() -> void:
 	_marathon_rules()
 	await _marathon_flow()
 	if is_instance_valid(main):
+		var playbacks := Release.capture(main.audio)
 		main.audio.shutdown()
-		await get_tree().create_timer(0.15).timeout
+		_check(await Release.wait_for_release(get_tree(), playbacks), "the last marathon audio releases")
 		main.queue_free()
 		await get_tree().process_frame
+		await get_tree().process_frame
+		_check(not is_instance_valid(main), "leaving releases the park")
+		_check(not retired.any(func(ref: WeakRef): return ref.get_ref() != null), "all rounds, drivers and views are released, including abandoned games")
 	for failure in failures:
 		push_error("FAIL: " + failure)
 	if failures.is_empty():
@@ -141,39 +148,50 @@ func _marathon_flow() -> void:
 	_check(start != null and main.overlay.find_child("DailyPicksLine", true, false) != null, "the ticket shows today's picks and the marathon entry")
 	start.pressed.emit()
 	_check(main.marathon.games.size() == 5 and main.session != null and main.session.game_id == main.marathon.games[0], "starting the marathon opens its first game")
+	_check(ArcadeScripts.resolve("../session") == null and ArcadeScripts.resolve("missing_booth") == null, "bad mode names do not load a script")
+	print("Review marathon ", main.marathon.games)
 	var coins: int = progress.coins
 	for round_index in 5:
+		_track_round()
 		var driver: RefCounted = main.session.active_driver
 		var expected := ParkVariety.marathon_driver(main.session.game_id)
 		expected.reset(false, "noon")
+		_check(expected.get_script() == driver.get_script() and expected != driver, "preview and play share a class but never a driver")
 		_check(is_equal_approx(driver.round_seconds, expected.round_seconds) and driver.round_seconds <= 30.0, "game %d runs on the shortened clock" % (round_index + 1))
 		if round_index == 0:
 			_run_session(3.0)
-			driver.add_score(100000)
+			_award_test_points(driver)
 		_run_session(40.0)
 		if round_index < 4:
 			_check(main.modal_kind == "marathon" and main.marathon.index == round_index + 1, "a slim card follows game %d" % (round_index + 1))
 			_check((main.overlay.find_child("MarathonRunningTotal", true, false) as Label).text == "目前總分 %d" % int(main.marathon.total), "the card shows the running total")
+			if round_index == 0: await _capture("break")
 			(main.overlay.find_child("MarathonNextGame", true, false) as Button).pressed.emit()
 	_check(main.modal_kind == "marathon_result" and main.marathon.is_empty(), "the fifth game ends on one result card")
+	await _capture("final")
 	var record: Dictionary = progress.field_records.get(ParkVariety.MARATHON_RECORD, {})
 	_check(int(record.get("best", 0)) >= 50000 and int(record.get("medal", 0)) == 3, "the best total and medal are kept: %s" % record)
 	_check(progress.coins == coins + 70 * ParkVariety.MARATHON_COIN_SCALE, "the first gold pays every medal tier once")
 	_check(progress.photos.size() == photos_before, "the marathon never grants stickers")
 	main._close()
 	main._start_marathon()
+	_track_round()
 	_run_session(3.0)
-	main.session.active_driver.add_score(100000)
+	_award_test_points(main.session.active_driver)
 	_run_session(40.0)
 	(main.overlay.find_child("MenuBackButton", true, false) as Button).pressed.emit()
 	_check(main.marathon.is_empty() and main.session == null and main.modal_kind == "", "giving up on the card returns to the park")
 	main._start_marathon()
+	_track_round()
+	main.session.set_paused(true)
+	main.session.set_paused(false)
 	main.session._leave_from_hud()
 	_check(main.marathon.is_empty() and main.session == null, "giving up mid-game returns to the park")
 	main._start_marathon()
 	for _round in 5:
+		_track_round()
 		_run_session(3.0)
-		main.session.active_driver.add_score(100000)
+		_award_test_points(main.session.active_driver)
 		_run_session(40.0)
 		var next := main.overlay.find_child("MarathonNextGame", true, false) as Button
 		if next != null:
@@ -182,6 +200,42 @@ func _marathon_flow() -> void:
 	progress.load_progress()
 	_check(int(progress.field_records.get(ParkVariety.MARATHON_RECORD, {}).get("medal", 0)) == 3, "the marathon record survives a reload")
 	main._close()
+
+
+func _track_round() -> void:
+	retired.append(weakref(main.session))
+	retired.append(weakref(main.session.active_driver))
+	if DisplayServer.get_name() != "headless":
+		_check(is_instance_valid(main.session.presentation), "a native round displays a view")
+		if is_instance_valid(main.session.presentation): retired.append(weakref(main.session.presentation))
+
+
+func _award_test_points(driver: RefCounted) -> void:
+	# Start with an accepted control even for booths with a participation gate.
+	# This fixture exercises reward accounting. Per-booth tests play for score.
+	var buttons := [&"action", &"left"] if driver.participation_buttons.is_empty() else [driver.participation_buttons[0]]
+	for button in buttons:
+		var key := InputEventKey.new()
+		key.keycode = ArcadeDriver.KEYS.find_key(button)
+		key.pressed = true
+		driver.handle_input(key, Vector2.ZERO)
+		key.pressed = false
+		driver.handle_input(key, Vector2.ZERO)
+	_check(driver.touched, "a valid control reaches the active driver")
+	driver.add_score(100000)
+	_check(driver.score >= 100000, "the medal fixture passes the booth's participation gate")
+
+
+func _capture(label: String) -> void:
+	var out := OS.get_environment("SNAPLAND_CAPTURE_DIR")
+	if DisplayServer.get_name() == "headless" or not out.is_absolute_path(): return
+	if label == "final":
+		await get_tree().create_timer(0.8).timeout
+		var score := main.overlay.find_child("ArcadeResultScore", true, false) as Label
+		_check(score.text == "%d 分" % int(progress.field_records[ParkVariety.MARATHON_RECORD].best), "the first result counts up to the saved score")
+	for _frame in 3: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_check(get_viewport().get_texture().get_image().save_png(out.path_join(label + ".png")) == OK, "capture " + label)
 
 
 func _run_session(seconds: float) -> void:

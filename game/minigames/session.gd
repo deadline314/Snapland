@@ -32,6 +32,7 @@ const MinigameHUDScript = preload("res://game/ui/minigame_hud.gd")
 const MinigameAtmosphereScript = preload("res://game/ui/minigame_atmosphere.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
+const ArcadeScripts = preload("res://game/core/arcade_scripts.gd")
 const DRIVERS := {"stall_loadout": preload("res://game/minigames/stall_loadout_driver.gd"), "sugar_lantern": preload("res://game/minigames/sugar_lantern_driver.gd"), "cart_passing": preload("res://game/minigames/cart_passing_driver.gd"), "soup_tray": preload("res://game/minigames/soup_tray_driver.gd"), "umbrella_lights": preload("res://game/minigames/umbrella_lights_driver.gd"), "pancake_fold": preload("res://game/minigames/pancake_fold_driver.gd"), "banner_cart": preload("res://game/minigames/banner_cart_driver.gd"), "scent_trail": preload("res://game/minigames/scent_trail_driver.gd"), "coin_bank_shot": preload("res://game/minigames/coin_bank_shot_driver.gd"), "lantern_crossing": preload("res://game/minigames/lantern_crossing_driver.gd"), "skewer_grill": preload("res://game/minigames/skewer_grill_driver.gd"), "rain_courier": preload("res://game/minigames/rain_courier_driver.gd"), "sugar_draw": preload("res://game/minigames/sugar_draw_driver.gd"), "bubble_lift": preload("res://game/minigames/bubble_lift_driver.gd"), "paper_glide": preload("res://game/minigames/paper_glide_driver.gd"), "filling_press": preload("res://game/minigames/filling_press_driver.gd"), "ice_slide": preload("res://game/minigames/ice_slide_driver.gd"), "bean_seesaw": preload("res://game/minigames/bean_seesaw_driver.gd"), "cotton_wind": preload("res://game/minigames/cotton_wind_driver.gd"), "chocolate_etching": preload("res://game/minigames/chocolate_etching_driver.gd"), "jelly_trampoline": preload("res://game/minigames/jelly_trampoline_driver.gd"), "syrup_flood": preload("res://game/minigames/syrup_flood_driver.gd"), "cookie_mold": preload("res://game/minigames/cookie_mold_driver.gd"), "sugar_bridge": preload("res://game/minigames/sugar_bridge_driver.gd"), "rowing_cargo": preload("res://game/minigames/rowing_cargo_driver.gd"), "tide_sandbar": preload("res://game/minigames/tide_sandbar_driver.gd"), "lighthouse_prism": preload("res://game/minigames/lighthouse_prism_driver.gd"), "rope_tug": preload("res://game/minigames/rope_tug_driver.gd"), "crab_marbles": preload("res://game/minigames/crab_marbles_driver.gd"), "cargo_balance": preload("res://game/minigames/cargo_balance_driver.gd"), "buoy_relay": preload("res://game/minigames/buoy_relay_driver.gd"), "sail_chase": preload("res://game/minigames/sail_chase_driver.gd"), "shell_tide": preload("res://game/minigames/shell_tide_driver.gd"), "anchor_chain": preload("res://game/minigames/anchor_chain_driver.gd"), "gull_glide": preload("res://game/minigames/gull_glide_driver.gd"), "tide_lock": preload("res://game/minigames/tide_lock_driver.gd")}
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const FountainJumpViewScript = preload("res://game/minigames/fountain_jump_view.gd")
@@ -93,7 +94,6 @@ static var _prop_textures: Dictionary = {}
 static var _props_checked := false
 static var _props_available := false
 static var _props_warning_emitted := false
-static var _arcade_scripts: Dictionary = {}
 
 var game_id := ""
 var mode := ""
@@ -261,14 +261,6 @@ var flower_cells: Array[int] = []
 static func definitions(zone: String = "welcome") -> Array:
 	return GameCatalog.definitions(zone)
 
-## Arcade games need no table row: game/minigames/arcade/<mode>_driver.gd.
-## Found scripts stay loaded, like the preloaded drivers above.
-static func _arcade_driver_script(arcade_mode: String) -> Script:
-	if not _arcade_scripts.has(arcade_mode):
-		var path := "res://game/minigames/arcade/%s_driver.gd" % arcade_mode
-		_arcade_scripts[arcade_mode] = load(path) as Script if ResourceLoader.exists(path) else null
-	return _arcade_scripts[arcade_mode]
-
 func start(id: String, assisted_mode: bool = false) -> void:
 	_launch_notice=""
 	_launch_notice_until_msec=0
@@ -300,7 +292,7 @@ func start(id: String, assisted_mode: bool = false) -> void:
 		if DRIVERS.has(mode):
 			active_driver = DRIVERS[mode].new()
 		elif bool(item.get("arcade", false)):
-			var arcade_script := _arcade_driver_script(mode)
+			var arcade_script := ArcadeScripts.resolve(mode)
 			if arcade_script == null:
 				push_warning("Arcade game %s has no driver script." % game_id)
 				game_id = ""
