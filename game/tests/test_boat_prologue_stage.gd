@@ -7,9 +7,11 @@ var failures: Array[String] = []
 
 class CountingRenderer extends AvatarRenderer:
 	var requests := 0
-	func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "front", frame: int = 0, action: String = "idle") -> Texture2D:
+	var last_exposure := -1
+	func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "front", frame: int = 0, action: String = "idle", walk_exposure: int = -1) -> Texture2D:
 		requests += 1
-		return super.texture(appearance, equipped, direction, frame, action)
+		last_exposure = walk_exposure
+		return super.texture(appearance, equipped, direction, frame, action, walk_exposure)
 
 func _initialize() -> void:
 	if not SaveGuard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
@@ -29,7 +31,10 @@ func _run() -> void:
 	world.set_process(false)
 	world.set_physics_process(false)
 	var renderer := CountingRenderer.new()
+	renderer.island_steps = AvatarRenderer.BoardwalkSteps.new()
 	world.avatar_renderer = renderer
+	var step := renderer.texture({}, {}, "left", 1, "walk", 3)
+	_check(renderer.last_exposure == 3 and step != renderer.texture({}, {}, "left", 1, "walk", 2), "the counter forwards both walk exposures")
 	var marker := world.get_node_or_null("FerryDeckStageAnchor") as Marker3D
 	_check(marker != null and marker.position == Vector3(5.5, 1.04, 22.65), "existing ferry owns the forward deck marker")
 	if marker == null:
@@ -65,6 +70,7 @@ func _run() -> void:
 	_check(world.player.transform == original_player and world.facing == original_facing, "real location and facing stay untouched")
 	var sprite := stage.get_child(0) as Sprite3D
 	_check(stage.get_child_count() == 1 and sprite != null, "one complete temporary sprite")
+	_check(renderer.last_exposure == -1, "the ferry preview requests a complete pose without walking")
 	_check(sprite.pixel_size == world.avatar.pixel_size and sprite.texture == renderer.texture(appearance, equipped, "front", 0, "idle"), "preview shares approved complete textures and original scale")
 	var feet := sprite.global_position - world.camera.global_basis.y.normalized() * (AvatarRenderer.FEET_BASELINE - AvatarRenderer.CANVAS_SIZE.y * 0.5) * sprite.pixel_size
 	_check(feet.distance_to(marker.global_position) < 0.00001, "feet coincide with marker along camera up")
