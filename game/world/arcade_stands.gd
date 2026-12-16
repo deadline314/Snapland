@@ -149,6 +149,8 @@ const STANDS := {
 			"stand": Vector3(-25.9, -40.0, 6.8), "point": Vector3(-24.95, -40.0, 8.15), "prop": "baton_band", "paint": Color("#364f89")},
 		{"id": "game-123", "title": "萬用道具箱", "prompt": "萬用道具箱 · 把道具丟上指定的車",
 			"stand": Vector3(-25.9, -40.0, 1.6), "point": Vector3(-24.95, -40.0, 2.95), "prop": "cart_call", "paint": Color("#92532b")},
+		{"id": "game-124", "title": "潮雲共航", "prompt": "潮雲共航 · 搭浪頭越過紙礁",
+			"stand": Vector3(-25.9, -40.0, -3.6), "point": Vector3(-24.95, -40.0, -2.25), "prop": "cloth_sail", "paint": Color("#254369")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -192,6 +194,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"cloth_sail": _cloth_sail_prop(sculpt)
 			"cart_call": _cart_call_prop(sculpt)
 			"baton_band": _baton_band_prop(sculpt)
 			"shadow_cross": _shadow_cross_prop(sculpt)
@@ -1306,3 +1309,12 @@ static func _cart_call_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.ball(Vector3(0.245*side,2.99,-0.22),0.185,Color("#cd5b89") if side<0 else CREAM)
 	sculpt.box(Vector3(0,1.19,0.05),Vector3(0.46,0.22,0.25),DARK)
 	sculpt.ball(Vector3(0.04,1.17,0.19),0.12,BRASS)
+
+
+static func _cloth_sail_prop(sculpt: Kit.Sculpt) -> void:
+	for side in [-1,1]:
+		sculpt.box(Vector3(side*0.34,2.83,-0.34), Vector3(0.82,0.22,0.28),CREAM,Basis(Vector3.BACK,0.39*side))
+	sculpt.box(Vector3(-0.10,3.09,-0.3),Vector3(0.05,0.99,0.06),TIMBER)
+	sculpt.box(Vector3(0.11,3.45,-0.3),Vector3(0.46,0.24,0.11),Color("#d6413e"))
+	for x in [-0.32,0.0,0.32]:
+		sculpt.ball(Vector3(x,1.12+0.16*absf(x),0.0),0.21,Color("#428ebe"),Color.TRANSPARENT,10,5,0.52)

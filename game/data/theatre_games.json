@@ -58,5 +58,25 @@
       "mascot",
       "camera"
     ]
+  },
+  {
+    "id": "game-124",
+    "mode": "cloth_sail",
+    "zone": "theatre",
+    "local_index": 4,
+    "arcade": true,
+    "name": "潮雲共航",
+    "goal": "紙船在工作人員手搖的藍布海浪上前進，在浪頭升到最高的瞬間按鍵讓船躍過紙礁石。浪越搖越快、礁石越來越密，偶爾有一隻吊在線上的海鷗要壓低躲過。",
+    "instructions": "按空白鍵或手把 A 鈕跳起，遇到海鷗按住下方向伏低。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，趁浪最高時讓紙船跳過紙礁並拿到金牌",
+    "ordinary": "趁浪最高時讓紙船跳過紙礁，拿到銅牌",
+    "attraction_tag": "後台走廊",
+    "island_invitation": "兩個人在幕後搖海浪，別讓紙船也搖翻了！",
+    "retake_props": [
+      "mascot",
+      "balloon",
+      "flower_horn"
+    ]
   }
 ]
