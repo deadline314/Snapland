@@ -36,7 +36,7 @@ const MIRROR_GAP := 1.7
 var actor_lookup: Callable
 ## (role, action) -> Texture2D: the front pose a reflection strikes; set by the caller.
 var pose_lookup: Callable
-## (role, action) -> bool: plays the role's authored action; false when nothing played.
+## (role, action) -> bool: true if the actor owns its visual, including a safe fallback.
 var react: Callable
 var _posed: Dictionary = {}
 var _turned: Dictionary = {}
@@ -101,10 +101,9 @@ func apply(cue: Dictionary, speaker_id: String) -> float:
 			var double := _actor(action_on) as Sprite3D
 			var pose: Variant = pose_lookup.call(action_on.trim_suffix("_mirror"), action) if pose_lookup.is_valid() else null
 			if double != null and pose is Texture2D: double.texture = pose
-		else:
-			if react.is_valid(): react.call(action_on, action)
-			# Also hold the key pose for this beat: a district's resting host has no animation to
-			# play it, and an animated one simply draws over it on its next frame.
+		elif not react.is_valid() or not react.call(action_on, action):
+			# Only static hosts need a key pose. Saving and later restoring a live
+			# actor's texture here would rewind its settling step or damaged-cel recovery.
 			var sprite := _actor(action_on) as Sprite3D
 			var pose: Variant = pose_lookup.call(action_on, action) if pose_lookup.is_valid() else null
 			if sprite != null and pose is Texture2D and not _posed.has(sprite):

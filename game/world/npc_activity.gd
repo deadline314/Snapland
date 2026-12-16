@@ -249,6 +249,14 @@ func register_actor(
 	return true
 
 
+func owns_actor(target: Sprite3D) -> bool:
+	if not is_instance_valid(target): return false
+	var instance_id := target.get_instance_id()
+	for record in _records:
+		if int(record.instance_id) == instance_id and bool(record.active): return true
+	return false
+
+
 func request_action(target: Sprite3D, action: String, direction: String = "front", after_settle: bool = false) -> bool:
 	var instance_id := target.get_instance_id() if is_instance_valid(target) else 0
 	for index in range(_records.size()):

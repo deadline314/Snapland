@@ -1687,12 +1687,12 @@ func _stage_actor(id: String, _action := "") -> Node3D:
 	if not is_instance_valid(place) or not place.has_method("story_actor"): return null
 	return place.story_actor(id)
 
-## Plays a role's authored action; false when nothing here can play it.
+## True when the stage or live actor owns the pose, even during recovery.
 func _stage_react(id: String, action: String) -> bool:
 	if not is_instance_valid(world): return false
 	if is_instance_valid(boat_stage): return boat_stage.actor(id,action)!=null
 	var place := region_world()
-	return is_instance_valid(place) and place.has_method("react_story_npc") and place.react_story_npc(id,action)
+	return is_instance_valid(place) and place.has_method("stage_story_npc") and place.stage_story_npc(id,action)
 
 func _end_cue_hold() -> void:
 	cue_hold_left=0.0

@@ -193,6 +193,9 @@ func _check_walking_dialogue(main: Node) -> void:
 			_check(main.modal_kind == "dialogue" and world.blocked, label + " shows dialogue immediately")
 			var begun := _activity_record(main, role)
 			_check(begun.action == "settle" and begun.direction == direction, label + " uses the authored side settle before its front gesture")
+			_check(not is_instance_valid(main.stage_cues) or not main.stage_cues._posed.has(sprite), label + " staging leaves the live actor in charge of its cels")
+			if role == "ticket" and mode == "complete":
+				await _capture("settle-" + direction)
 			if mode != "complete":
 				if mode == "reduce":
 					world.apply_settings({"reduced_motion": true})
@@ -222,6 +225,9 @@ func _check_walking_dialogue(main: Node) -> void:
 				_check(sources_match and cels.size() == clip.frames.size(), label + " uses every complete authored settling cel")
 			var greeting := _activity_record(main, role)
 			_check(greeting.action == action and greeting.direction == "front", label + " enters its existing front dialogue gesture")
+			if role == "ticket" and mode == "complete":
+				activity._process(0.24)
+				await _capture("greet-" + direction)
 			var point_after: Vector3 = world._point_by_id(point_id).position
 			_check(anchor.global_position.is_equal_approx(root_before) and point_after.is_equal_approx(point_before), label + " keeps both actor and dialogue point planted")
 			main._cancel_dialogue()
@@ -257,11 +263,20 @@ func _check_unavailable_action(main: Node, role: String, point_id: String, actio
 	record = _activity_record(main, role)
 	_check(main.modal_kind == "dialogue" and main.world.npc_dialogue_hold, role + " damaged front source still opens actual Main dialogue")
 	_check(String(record.action) == "stand" and record.action_sequence.is_empty() and sprite.texture == record.baseline_texture and sprite.visible, role + " damaged front source restores the complete actor instead of retaining a gesture")
+	_check(not is_instance_valid(main.stage_cues) or not main.stage_cues._posed.has(sprite), role + " damaged source cannot acquire a stale stage pose")
 	_check(activity.coverage_report().missing_requests[role].has(action + "/front"), role + " damaged front source remains explicitly reported")
 	main._cancel_dialogue()
 	activity._animation_library = previous_library
 	await _frames(2)
 	_check(main.modal_kind == "" and not main.world.blocked and not main.world.npc_dialogue_hold and activity._player.is_playing(), role + " damaged-source dialogue cancels and releases safely")
+
+
+func _capture(label: String) -> void:
+	var out := OS.get_environment("SNAPLAND_CAPTURE_DIR")
+	if DisplayServer.get_name() == "headless" or not out.is_absolute_path(): return
+	await get_tree().create_timer(0.52).timeout
+	await RenderingServer.frame_post_draw
+	_check(get_viewport().get_texture().get_image().save_png(out.path_join(label + ".png")) == OK, "capture " + label)
 
 
 func _actor_record(main: Node, role: String) -> Dictionary:

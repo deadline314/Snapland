@@ -3469,7 +3469,15 @@ func react_story_npc(role: String, action: String) -> bool:
 	var sprite := _npc_record_for_role(role).get("sprite") as Sprite3D
 	if not is_instance_valid(sprite) or not is_instance_valid(npc_activity):
 		return false
-	return npc_activity.request_action(sprite, action, "front")
+	return npc_activity.request_action(sprite, action, "front", npc_dialogue_hold)
+
+## A registered actor manages even a missing gesture (it restores standing).
+## Only unregistered hosts need the stage's temporary texture override.
+func stage_story_npc(role: String, action: String) -> bool:
+	var sprite := story_actor(role) as Sprite3D
+	if not is_instance_valid(npc_activity) or not npc_activity.owns_actor(sprite): return false
+	npc_activity.request_action(sprite, action, "front", npc_dialogue_hold)
+	return true
 
 ## The sprite standing in for a story role here (null when the role is absent).
 func story_actor(role: String) -> Node3D:
