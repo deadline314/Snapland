@@ -133,6 +133,8 @@ const STANDS := {
 			"stand": Vector3(2.0, 0.2, 8.0), "point": Vector3(2.95, 0.2, 9.35), "prop": "rain_console", "paint": Color("#296a8b")},
 		{"id": "game-116", "title": "追車縮景", "prompt": "追車縮景 · 跟著模型車調車速",
 			"stand": Vector3(2.6, 0.2, -3.6), "point": Vector3(3.55, 0.2, -2.25), "prop": "mini_chase", "paint": Color("#375183")},
+		{"id": "game-117", "title": "變焦借景", "prompt": "變焦借景 · 讓遠景跟演員一樣高",
+			"stand": Vector3(6.4, 0.2, -7.6), "point": Vector3(7.35, 0.2, -6.25), "prop": "zoom_match", "paint": Color("#524987")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -176,6 +178,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"zoom_match": _zoom_match_prop(sculpt)
 			"mini_chase": _mini_chase_prop(sculpt)
 			"rain_console": _rain_console_prop(sculpt)
 			"film_splice": _film_splice_prop(sculpt)
@@ -1210,3 +1213,14 @@ static func _mini_chase_prop(sculpt: Kit.Sculpt) -> void:
 		for side in [-1,1]:
 			sculpt.ball(Vector3(x+side*0.2, y-0.09, -0.105), 0.105, DARK)
 	sculpt.box(Vector3(0, 1.12, 0), Vector3(0.56, 0.16, 0.28), BRASS)
+
+
+static func _zoom_match_prop(sculpt: Kit.Sculpt) -> void:
+	var face := Basis(Vector3.RIGHT, PI * 0.5)
+	for i in 3:
+		var radius := 0.48 - 0.093*i
+		var tone: Color = [DARK, BRASS, Color("#64cddd")][i]
+		sculpt.tube(Vector3(-0.05, 3.04, -0.3+i*0.082), radius, radius, 0.13, tone, 14, face)
+	sculpt.box(Vector3(0.36, 2.68, -0.21), Vector3(0.54, 0.12, 0.17), TIMBER, Basis(Vector3.BACK, -0.78))
+	sculpt.ball(Vector3(-0.16, 3.17, -0.036), 0.062, CREAM)
+	sculpt.ball(Vector3(0, 1.16, 0), 0.18, BRASS)

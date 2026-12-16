@@ -158,5 +158,25 @@
       "sign",
       "balloon"
     ]
+  },
+  {
+    "id": "game-117",
+    "mode": "zoom_match",
+    "zone": "cinema",
+    "local_index": 9,
+    "arcade": true,
+    "name": "變焦借景",
+    "goal": "旁白要求讓遠方的城堡和演員看起來一樣高，按住拉近、放開拉遠，在大小剛好對齊時停住。目標物會換成月亮、恐龍等，後段遠景會慢慢漂移。",
+    "instructions": "按住空白鍵、手把 A 鈕或畫面拉近，放開拉遠。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把遠景頂端對準演員頭上的線並拿到金牌",
+    "ordinary": "把遠景頂端對準演員頭上的線，拿到銅牌",
+    "attraction_tag": "紅毯廣場",
+    "island_invitation": "借個角度拍一張，連月亮都能跟你一樣高！",
+    "retake_props": [
+      "camera",
+      "mascot",
+      "balloon"
+    ]
   }
 ]
