@@ -125,6 +125,8 @@ const STANDS := {
 			"stand": Vector3(-12.0, 0.2, 9.6), "point": Vector3(-11.05, 0.2, 10.95), "prop": "hide_flats", "paint": Color("#455a87")},
 		{"id": "game-112", "title": "道具接戲", "prompt": "道具接戲 · 把道具拋給演員",
 			"stand": Vector3(6.4, 0.2, -11.6), "point": Vector3(7.35, 0.2, -10.25), "prop": "prop_relay", "paint": Color("#b73954")},
+		{"id": "game-113", "title": "定格小怪", "prompt": "定格小怪 · 照剪影擺好小怪",
+			"stand": Vector3(14.6, 1.10, 7.4), "point": Vector3(15.55, 1.10, 8.75), "prop": "clay_pose", "paint": Color("#287870")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -168,6 +170,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"clay_pose": _clay_pose_prop(sculpt)
 			"prop_relay": _prop_relay_prop(sculpt)
 			"hide_flats": _hide_flats_prop(sculpt)
 			"foley_room": _foley_room_prop(sculpt)
@@ -1153,3 +1156,15 @@ static func _prop_relay_prop(sculpt: Kit.Sculpt) -> void:
 	sculpt.box(Vector3(-0.18, 2.62, -0.3), Vector3(0.07, 0.17, 0.07), BRASS)
 	sculpt.box(Vector3(0, 1.11, 0), Vector3(0.34, 0.18, 0.22), Color("#217c77"))
 	sculpt.box(Vector3(0, 1.28, 0), Vector3(0.39, 0.07, 0.17), DARK)
+
+
+static func _clay_pose_prop(sculpt: Kit.Sculpt) -> void:
+	var green := Color("#37ba9d")
+	sculpt.ball(Vector3(0, 2.95, -0.31), 0.4, green, Color.TRANSPARENT, 12, 8, 1.1)
+	for side in [-1, 1]:
+		sculpt.tube(Vector3(0.26*side, 3.28, -0.32), 0.115, 0.0, 0.35, BRASS, 8)
+		sculpt.ball(Vector3(0.15*side, 3, 0.055), 0.13, CREAM)
+		sculpt.ball(Vector3(0.15*side, 3, 0.15), 0.07, DARK)
+		sculpt.box(Vector3(side*0.45, 2.9+0.16*side, -0.3), Vector3(0.43, 0.12, 0.13), green, Basis(Vector3.BACK, 0.58))
+		sculpt.ball(Vector3(side*0.61, 2.9+0.27*side, -0.3), 0.14, green)
+		sculpt.ball(Vector3(0.21*side, 1.1, 0), 0.14, Color("#ce77c3"))

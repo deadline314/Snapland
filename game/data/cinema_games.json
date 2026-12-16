@@ -78,5 +78,25 @@
       "hat",
       "sign"
     ]
+  },
+  {
+    "id": "game-113",
+    "mode": "clay_pose",
+    "zone": "cinema",
+    "local_index": 5,
+    "arcade": true,
+    "name": "定格小怪",
+    "goal": "黏土小怪要擺出剪影上的姿勢，按住讓它的手臂慢慢轉，放開時停在剪影的角度，拍下一格。轉速逐漸加快，後段要連擺兩隻手並配合不同剪影。",
+    "instructions": "按住空白鍵或手把 A 鈕轉動手臂，對準後放開。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把小怪的姿勢擺成剪影的樣子並拿到金牌",
+    "ordinary": "把小怪的姿勢擺成剪影的樣子，拿到銅牌",
+    "attraction_tag": "攝影棚",
+    "island_invitation": "小怪捏好了，現在欠它一段舞！先把這隻手轉到圈裡吧。",
+    "retake_props": [
+      "camera",
+      "hat",
+      "mascot"
+    ]
   }
 ]
