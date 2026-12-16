@@ -3,6 +3,7 @@ extends SceneTree
 const ProgressScript = preload("res://game/core/progress.gd")
 const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const INVALID_REGIONS := [null, true, 12, 1.5, [], {}, "", "moon", "theater", "WELCOME", " harbor "]
+const PHOTO_ROLLBACK_ZONES := ["nightmarket", "garden"]
 const ROLLBACK_DESTINATIONS := {"welcome": "circus", "harbor": "welcome", "candy": "harbor", "nightmarket": "candy", "circus": "toy", "toy": "garden", "garden": "welcome"}
 var failures: Array[String] = []
 var save_path := ""
@@ -129,7 +130,7 @@ func _test_diagnostics(progress: Node) -> void:
 		_check(_read_json(save_path) == original, "rollback preserves full normalized memory payload")
 		progress.load_progress()
 		_check(progress.get("current_region") == previous, "failed destination never survives reload")
-	for region in ["nightmarket", "garden"]:
+	for region in PHOTO_ROLLBACK_ZONES:
 		_test_region_story_photo_rollback(progress, region)
 
 func _test_region_story_photo_rollback(progress: Node, region: String) -> void:
@@ -147,12 +148,18 @@ func _test_region_story_photo_rollback(progress: Node, region: String) -> void:
 	changes = 0
 	progress.changed.connect(_on_changed)
 	_check(not progress.record_region_story_visit(region, thumbnail, original), "story save reports real IO failure")
+	_check(not progress.record_postcard("photo-%s-explore-1" % region, thumbnail, original), "exposure reports a real IO failure")
+	_check(not progress.record_postcard("photo-%s-quest-2" % region, thumbnail, original), "local quest cannot acknowledge a failed save")
 	_check(progress.photos == previous_photos and progress.visited == previous_visited and changes == 0,
 		"failed story save restores both fields without signaling")
 	_check(FileAccess.get_file_as_string(save_path) == before and FileAccess.get_file_as_string(save_path + ".bak") == backup,
 		"failed story save preserves the previous durable profile")
 	progress.changed.disconnect(_on_changed)
 	_check(DirAccess.remove_absolute(save_path + ".tmp") == OK, "remove the story save blocker")
+	_check(not progress.record_postcard("photo-harbor-explore-1", thumbnail, original), "cannot claim a card from a different zone")
+	_check(not progress.record_postcard("photo-%s-story-1" % region, thumbnail, original), "a greeting cannot bypass the visit transaction")
+	_check(not progress.record_postcard("photo-%s-explore-4" % region, thumbnail, original), "unknown slot is rejected")
+	_check(not progress.record_postcard("photo-%s-quest-2" % region, "", original), "a missing miniature cannot produce a receipt")
 
 func _test_diagnostic_process() -> void:
 	var child_path := save_path.get_base_dir().path_join("region-diagnostics-child/progress.json")
@@ -163,7 +170,8 @@ func _test_diagnostic_process() -> void:
 	var expected: Array[String] = []
 	for value: Variant in INVALID_REGIONS:
 		expected.append("WARNING: Invalid 'current_region' field in progress file '%s'; using welcome." % child_path)
-	for _attempt in ROLLBACK_DESTINATIONS.size() + 2:
+	# Three independent rejected writes per zone (greeting, discovery and request).
+	for _attempt in ROLLBACK_DESTINATIONS.size() + 3 * PHOTO_ROLLBACK_ZONES.size():
 		expected.append("ERROR: Cannot write progress temporary file '%s.tmp': Can't open file" % child_path)
 	var diagnostics: Array[String] = []
 	var passed := false

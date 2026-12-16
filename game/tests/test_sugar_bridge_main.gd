@@ -131,7 +131,7 @@ func _retake_after_reset() -> void:
 	main._show_album()
 	await _frames()
 	var book = _book(main.overlay)
-	check(book != null and book._entries().size() == Catalog.definitions("candy").size(), "candy album matches the current regional catalog")
+	check(book != null and book._entries().size() == Catalog.definitions("candy").size() + 6, "candy album matches the current regional catalog")
 	if book != null:
 		for devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-025"),Catalog.identity("game-025"),devil)

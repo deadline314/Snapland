@@ -5,6 +5,11 @@ extends RefCounted
 ## a hat brim. Nothing here names who it is (see design/03-story/staging-research.md).
 
 const PAGES := {
+	"photo-harbor-story-1": {"page": 6, "clue": "glove", "text": "第六幕　船笛響一聲。海鷗答一聲。\n如果台下沒人答，就把這一段放兩遍。"},
+	"photo-candy-story-1": {"page": 7, "clue": "hat", "text": "第七幕　第一排的餅乾是台詞，第二排才是點心。\n備忘，兩排不可以放在同一個盤子。"},
+	"photo-hotel-story-1": {"page": 8, "clue": "cape", "text": "第八幕　睡不著的時候，先數十區的燈。\n數到第十盞，就輪到我說『晚安』。"},
+	"photo-sky-story-1": {"page": 9, "clue": "hat", "text": "第九幕　風把話送得太遠，我再練小聲一點。\n如果還有人聽到，請對著風笑一下。"},
+	"photo-cinema-story-1": {"page": 10, "clue": "glove", "text": "第十幕　最後一格不要剪。\n跑慢一點也沒關係，大家說會等我。"},
 	"photo-welcome-story-1": {"page": 1, "clue": "cape", "text": "第一幕　客人上岸。\n燈要亮，船笛要短，讓客人自己走上棧橋。\n（我站在旁邊就好。旁邊的旁邊。）"},
 	"photo-nightmarket-story-1": {"page": 2, "clue": "glove", "text": "第二幕　夜市的燈牌借三分鐘當開場燈。\n宵夜的鈴聲＝開演鈴？\n開場白寫在點心紙上了——不要被外送拿走！"},
 	"photo-circus-story-1": {"page": 3, "clue": "cape", "text": "第三幕　鏡子會先鞠躬，演員不要搶拍。\n開場白還沒寫完……\n第一句：「歡迎來到——」（後面忘了）"},

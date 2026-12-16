@@ -27,6 +27,9 @@ const SettingsPanel = preload("res://game/ui/settings_panel.gd")
 const TutorialPanelScript = preload("res://game/ui/tutorial_panel.gd")
 const RetakePanelScript = preload("res://game/ui/retake_panel.gd")
 const RetakeLessons = preload("res://game/ui/tutorial_catalog.gd")
+const PostcardStops = preload("res://game/story/postcard_stops.gd")
+const PostcardGuide = preload("res://game/ui/postcard_guide.gd")
+const PostcardPanel = preload("res://game/ui/postcard_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
 const RegionalVisitPhotoPanel = preload("res://game/ui/regional_visit_photo_panel.gd")
@@ -138,6 +141,8 @@ var reveal_hold := 0.0
 var dialogue_clock_msec := 100000
 var definitions: Array=[]
 var dialogue_skip_label := ""
+var postcard_guide: PostcardGuide
+var postcard_panel: PostcardPanel
 var visit_photo_panel: RegionalVisitPhotoPanel
 var visit_photo_from_album := false
 ## The open regional photo stage is for the host's errand, not the greeting.
@@ -637,6 +642,9 @@ func _build_ui() -> void:
 	# the button keeps its text, hit area and focus.
 	Collage.dress(context_action,"stub",6,"grab",Paper.CORAL,-1.5)
 	context_bar.visible=false
+	postcard_guide = PostcardGuide.new()
+	postcard_guide.requested.connect(_try_postcard)
+	hud.add_child(postcard_guide)
 	# Notices arrive as a cream voyage ticket so they read over any scene.
 	toast=Paper.label("",21,Paper.TICKET_INK)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -896,6 +904,10 @@ func _close() -> void:
 		_finish_dialogue()
 		return
 	_dispose_region_story_photo()
+	if is_instance_valid(postcard_panel):
+		postcard_panel.hide()
+		postcard_panel.queue_free()
+		postcard_panel = null
 	if modal_kind == "time":
 		time_capture_token += 1
 	# Leaving the between-games card gives the marathon up.
@@ -1076,6 +1088,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(world) and modal_kind=="" and session==null and not world.nearest.is_empty():
 		_errand_event("reach",str(world.nearest.get("id","")))
 	if is_instance_valid(world) and modal_kind=="" and session==null:
+		postcard_guide.update_nearby(world, world_region, delta)
 		var has_context: bool = not world.nearest.is_empty() or world.is_riding()
 		var context_appeared := has_context and not context_bar.visible
 		context_bar.visible=has_context
@@ -1125,6 +1138,13 @@ func _input(event: InputEvent) -> void:
 	# Any key or click finishes a running celebration; the press still counts.
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
+	if modal_kind == "postcard":
+		return
+	var photo_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R
+	var photo_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X
+	if (photo_key or photo_pad) and _try_postcard():
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
 		if modal_kind == "time":
 			_close()
@@ -1140,6 +1160,8 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
+	if modal_kind == "postcard":
+		return
 	if event.is_action_pressed("pause"):
 		if modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
 		elif modal_kind=="" and session==null and is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.end_control(): pass
@@ -1976,6 +1998,102 @@ func _errand_event(kind: String, point: String) -> void:
 			_refresh_quest_line()
 			return
 
+func _pin_postcard(id: String) -> void:
+	var stop := PostcardStops.lookup(id)
+	if modal_kind not in ["album", "tasks"] or stop.is_empty():
+		return
+	postcard_guide.pin(stop)
+	_close()
+	if world_region != stop.region:
+		_notice("用航海旅券前往%s，再跟著箭頭找%s。" % [RegionRoutes.title(stop.region), stop.spot])
+
+
+func _try_postcard() -> bool:
+	if quitting or changing_region or modal_kind != "" or session != null or _transition_busy():
+		return false
+	var stop := PostcardGuide.nearby(world, world_region)
+	if stop.is_empty():
+		return false
+	var needed := RegionRoutes.threshold(world_region) - Progress.normal_count()
+	if needed > 0:
+		_notice("再集 %d 張不同普通拍貼就能合照。" % needed)
+		return true
+	_open_postcard(stop)
+	return true
+
+
+func _open_postcard(stop: Dictionary, replay := false) -> void:
+	world.blocked = true
+	world.sync_activity_pause()
+	hud.hide()
+	modal_kind = "postcard"
+	postcard_panel = PostcardPanel.new()
+	postcard_panel.setup(stop, world, audio, STAGE_ACTOR_BY_SPEAKER, replay)
+	postcard_panel.cancelled.connect(_exit_postcard)
+	postcard_panel.shutter.connect(_take_postcard)
+	ui.add_child(postcard_panel)
+
+
+func _exit_postcard() -> void:
+	var back := is_instance_valid(postcard_panel) and postcard_panel.replay
+	_close()
+	if back and not quitting and not changing_region:
+		_show_album(world_region)
+
+
+func _owns_postcard(owner: PostcardPanel) -> bool:
+	return not quitting and not changing_region and modal_kind == "postcard" and is_instance_valid(owner) and owner == postcard_panel
+
+
+func _take_postcard() -> void:
+	var owner := postcard_panel
+	if not _owns_postcard(owner) or not owner.take.done():
+		return
+	var stop := owner.take.stop
+	if owner.replay:
+		_exit_postcard()
+		return
+	if stop.region != world_region or Progress.current_region != world_region or DisplayServer.get_name() == "headless":
+		owner.retry()
+		return
+	audio.play_sfx("shutter")
+	await get_tree().process_frame
+	if not _owns_postcard(owner):
+		return
+	await RenderingServer.frame_post_draw
+	if not _owns_postcard(owner):
+		return
+	var replay := Progress.photos.has(stop.id)
+	if not replay:
+		var viewport := get_viewport()
+		var image := viewport.get_texture().get_image()
+		if image == null or image.is_empty():
+			owner.retry()
+			return
+		var rect := owner.stage.get_global_rect()
+		var scale := Vector2(image.get_size()) / viewport.get_visible_rect().size
+		var frame := Rect2i((rect.position * scale).round(), (rect.size * scale).round())
+		if not Rect2i(Vector2i.ZERO, image.get_size()).encloses(frame) or not frame.has_area():
+			owner.retry()
+			return
+		if not _save_region_story_photo(world_region, stop.id, image.get_region(frame)):
+			owner.retry()
+			return
+	elif stop.kind == "story" and not Progress.record_region_story_visit(world_region, "", ""):
+		owner.retry()
+		return
+	var notice := RegionalVisit.saved_notice(world_region) if stop.kind == "story" else "「%s」已收進相簿。" % stop.title
+	owner.show_print("已重拍，原照留在相簿裡。" if replay else notice)
+	_refresh_quest_line()
+
+
+func _record_local_frame(region: String, id: String, thumbnail: String, original: String) -> bool:
+	if id == Errands.photo_id(region):
+		return Progress.record_errand_photo(region, thumbnail, original)
+	if id == RegionalVisit.photo_id(region):
+		return Progress.record_region_story_visit(region, thumbnail, original)
+	return Progress.record_postcard(id, thumbnail, original)
+
 func _start_region_story_visit(region: String, from_album := false, errand := false) -> void:
 	var photo_id := Errands.photo_id(region) if errand else RegionalVisit.photo_id(region)
 	var lines := Errands.finale(region) if errand else RegionalVisit.lines(region)
@@ -1994,6 +2112,10 @@ func _start_region_story_visit(region: String, from_album := false, errand := fa
 		return
 	if not from_album and Progress.normal_count() < RegionRoutes.threshold(region):
 		_notice("集滿 %d 張不同普通拍貼，就能在這裡合照。" % RegionRoutes.threshold(region))
+		return
+	var stop := PostcardStops.lookup(photo_id)
+	if not stop.is_empty():
+		_open_postcard(stop, from_album)
 		return
 	_start_dialogue(lines, _open_region_story_photo.bind(region, from_album, errand), back_to_album, "略過到合照")
 
@@ -2123,7 +2245,7 @@ func _save_region_story_photo(region: String, source_id: String, image: Image) -
 	var prepared := _prepare_photo_original(image)
 	if (_save_bounded_photo_image(prepared, original)
 		and _save_bounded_photo_image(_prepare_photo_thumbnail(prepared), thumbnail)
-		and (Progress.record_errand_photo(region, thumbnail, original) if source_id == Errands.photo_id(region) else Progress.record_region_story_visit(region, thumbnail, original))):
+		and _record_local_frame(region, source_id, thumbnail, original)):
 		return true
 	_remove_photo_paths([thumbnail, original])
 	return false
@@ -2655,6 +2777,7 @@ func _show_album(album_region := "") -> void:
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region)
+	book.postcard_pinned.connect(_pin_postcard)
 	book.story_replay_requested.connect(_start_region_story_visit.bind(true))
 	book.errand_replay_requested.connect(_start_region_story_visit.bind(true,true))
 	book.retake_requested.connect(_request_retake)
@@ -2757,8 +2880,19 @@ func _show_tasks() -> void:
 			var errand_card := Paper.label(_errand_status(world_region),22)
 			errand_card.name="ErrandStatus"
 			harbor_body.add_child(errand_card)
+		if world_region == Programme.REGION:
+			harbor_body.add_child(Paper.label("首演共八幕。到後台看節目單，或回地面接續居民委託。", 22))
 		else:
-			harbor_body.add_child(Paper.label(_region_name()+"目前沒有當地任務。小角和阿浪的既有委託仍在迎賓大道，進度會保留。",22))
+			harbor_body.add_child(Paper.label("選一個地點跟著箭頭走。到站按 R 或手把 X 開始。", 19, Paper.TEAL))
+			for stop in PostcardStops.for_region(world_region):
+				if stop.kind != "quest":
+					continue
+				var kept := Progress.photos.has(stop.id)
+				var button := Paper.button("%s  ·  %s" % [stop.title, stop.spot], _pin_postcard.bind(stop.id), harbor_body)
+				button.name = "Errand_" + str(stop.id)
+				button.tooltip_text = "重訪委託" if kept else "顯示方向"
+				if kept:
+					button.text += "  已收藏"
 		Paper.button("免費返回迎賓大道",func(): _travel_to_region("welcome"),harbor_body)
 		_back(harbor_body)
 		return
@@ -3553,6 +3687,7 @@ func _adapt_hud() -> void:
 	context_bar.offset_left=-context_extent.x*0.5
 	context_bar.offset_right=context_extent.x*0.5
 	context_bar.offset_top=context_bar.offset_bottom-context_extent.y
+	if is_instance_valid(postcard_guide): postcard_guide._layout()
 	toast.offset_left=-250.0/scale_factor
 	toast.offset_right=250.0/scale_factor
 	toast.offset_top=190.0/scale_factor

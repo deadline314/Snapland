@@ -1,6 +1,7 @@
 extends Control
 signal retake_requested(game_id: String, devil: bool)
 signal practice_requested(game_id: String, devil: bool)
+signal postcard_pinned(id: String)
 signal story_replay_requested(region: String)
 signal errand_replay_requested(region: String)
 ## A paged paper book over the existing photo and achievement records.
@@ -11,6 +12,7 @@ const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const ScriptPages = preload("res://game/story/script_pages.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
+const PostcardStops = preload("res://game/story/postcard_stops.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const ResidentErrands = preload("res://game/story/resident_errands.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
@@ -428,6 +430,9 @@ func _entries() -> Array[Dictionary]:
 			var errand := ResidentErrands.entry(_region)
 			if not errand.is_empty():
 				entries.append(errand)
+			for stop in PostcardStops.for_region(_region):
+				if stop.kind != "story":
+					entries.append(_entry(stop.id, stop.title, stop.instructions))
 		"devil":
 			for game in _definitions:
 				var identity := GameCatalog.identity(str(game.get("id","")))
@@ -473,8 +478,9 @@ func _category_prompt() -> String:
 		"time": return "四時明信片與事件拍貼｜切換時段或遇到島上事件，留下那一刻的實際照片。"
 		"fail": return "失敗拍貼｜每款街機第一次的好笑失敗；選取可以重播，不計入收藏數。"
 		_:
-			if _region=="toy": return "普通拍貼｜遊戲拿到銅牌即可收藏；也可往入口東側找阿浪拍車站合照。"
-			return "普通拍貼｜參與操作後正常結算不限勝負；選取缺卡可先練習或免費補拍。" if _region=="candy" else "普通拍貼｜正式遊玩自然結束不限勝負；選取缺卡可先練習或免費補拍。"
+			if _region == "welcome":
+				return "普通拍貼｜遊戲可練習或免費補拍。選取其他缺卡查看取得方式。"
+			return "普通拍貼｜12 款遊戲、3 個探索、1 張合照、2 個委託。選缺卡可看地點或補拍。"
 
 func _game_entry(game: Dictionary, identity: Dictionary, devil: bool) -> Dictionary:
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
@@ -563,7 +569,10 @@ func _photo_tile(entry: Dictionary) -> Control:
 	tile.focus_mode=Control.FOCUS_ALL
 	tile.mouse_filter=Control.MOUSE_FILTER_STOP
 	tile.text=""
+	var stop := PostcardStops.lookup(entry.id)
 	tile.tooltip_text=str(entry.instructions)
+	if not stop.is_empty():
+		tile.tooltip_text = "查看原圖" if collected else "指引到" + str(stop.spot)
 	if entry.has("game_id"):
 		tile.tooltip_text="查看原圖" if collected else ("免費補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練習再免費補拍")
 	var inset := MarginContainer.new()
@@ -640,6 +649,8 @@ func _photo_tile(entry: Dictionary) -> Control:
 	if not collected and entry.has("game_id"):
 		status.text="免費補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練習再補拍"
 	if collected: status.add_theme_color_override("font_color",Collage.INK_TEAL)
+	if not stop.is_empty() and not collected:
+		status.text = PostcardStops.TYPES[stop.kind] + " · " + str(stop.spot)
 	status.name="AlbumPhotoStatus"
 	(copy_column if compact_layout else content_row).add_child(status)
 	var method := Paper.label(str(entry.instructions),16,Paper.INK)
@@ -673,7 +684,9 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 			else:
 				practice_requested.emit(str(entry.game_id),bool(entry.devil))
 			return
-		_photo_details.text=str(entry.instructions) if entry.has("story_region") or entry.has("story_errand") else "這張照片還在等你，完成遊園後再回來翻看。"
+		_photo_details.text = str(entry.instructions)
+		if not PostcardStops.lookup(entry.id).is_empty():
+			postcard_pinned.emit(str(entry.id))
 		return
 	var photo_id := str(entry.id)
 	var has_original := _has_original_photo_path(photo_id)

@@ -61,8 +61,8 @@ func _run() -> void:
 	await frames()
 	var entries: Array = album._entries()
 	var harbor_count: int = Catalog.definitions("harbor").size()
-	expect(entries.size() == harbor_count and entries[0].id == "photo-harbor-game-1" and entries[0].title == "浪間小艇" and entries[1].title == "潮汐沙路", "region switch resolves harbor locals in global order")
-	if entries.size() != harbor_count:
+	expect(entries.size() == harbor_count + 6 and entries[0].id == "photo-harbor-game-1" and entries[0].title == "浪間小艇" and entries[1].title == "潮汐沙路", "region switch resolves harbor locals in global order")
+	if entries.size() != harbor_count + 6:
 		overlay.free()
 		quit(1)
 		return
@@ -96,7 +96,7 @@ func _run() -> void:
 	album._set_category("time")
 	selector.select(1)
 	selector.item_selected.emit(1)
-	expect(album._category == "normal" and album._entries().size() == harbor_count, "switching from welcome time cannot leak postcards into harbor")
+	expect(album._category == "normal" and album._entries().size() == harbor_count + 6, "switching from welcome time cannot leak postcards into harbor")
 	expect(progress.photos == before, "album browsing changes no collection records")
 	var capture := OS.get_environment("HARBOR_COLLECTION_CAPTURE")
 	if not capture.is_empty() and DisplayServer.get_name() != "headless":

@@ -218,7 +218,7 @@ func _check_book() -> void:
 	await _frames()
 	var book := _find_book(main.overlay)
 	check(book != null and book._definitions.size() == Catalog.definitions("candy").size() and book._definitions[5] == Catalog.all_definitions()[29]
-		and book._definitions[5].id == GAME and book._entries().size() == Catalog.definitions("candy").size(),
+		and book._definitions[5].id == GAME and book._entries().size() == Catalog.definitions("candy").size() + 6,
 		"existing collection book maps global row 30 to the sixth factory card")
 	if book != null:
 		var ordinary: Dictionary = book._game_entry(Catalog.find(GAME), Catalog.identity(GAME), false)

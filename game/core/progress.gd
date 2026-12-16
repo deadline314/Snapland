@@ -33,6 +33,7 @@ const TimeOfDay = preload("res://game/core/time_of_day.gd")
 const TestSaveGuard = preload("res://game/core/test_save_guard.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
+const PostcardStops = preload("res://game/story/postcard_stops.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const ResidentErrands = preload("res://game/story/resident_errands.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
@@ -99,6 +100,7 @@ var arrival_stamps: Dictionary = {}
 var _extra_fields: Dictionary = {}
 var _loading := false
 var _suppress_changed_save := false
+static var _normal_sources := {}
 var _game_photo_decoder_invocations := 0
 var _game_photo_original_decoder_invocations := 0
 
@@ -147,6 +149,29 @@ func record_region_story_visit(region: String, thumbnail: String, original: Stri
 	changed.emit()
 	_suppress_changed_save = previous_suppression
 	return true
+
+## Only the non-story stops get here. A greeting also commits the visit
+## flag, so it uses record_region_story_visit even on the postcard stage.
+func record_postcard(id: String, thumbnail: String, original: String) -> bool:
+	var stop := PostcardStops.lookup(id)
+	if stop.is_empty() or stop.region != current_region or stop.kind == "story":
+		return false
+	if photos.has(id):
+		return true
+	if thumbnail.is_empty() or original.is_empty():
+		return false
+	if _read_game_photo_image(id, thumbnail, {}) == null or _read_game_photo_original_image(id, original) == null:
+		return false
+	photos[id] = {"landmark":stop.anchor, "frames":[thumbnail], "original_frames":[original]}
+	if not save_progress():
+		photos.erase(id)
+		return false
+	var previous_suppression := _suppress_changed_save
+	_suppress_changed_save = true
+	changed.emit()
+	_suppress_changed_save = previous_suppression
+	return true
+
 
 func errand_step(region: String) -> int:
 	return int(errands.get(region, -1))
@@ -1137,21 +1162,23 @@ func _has_complete_game_set(zone: String, devil: bool) -> bool:
 	return true
 
 func _is_canonical_normal_photo(source_id: String, only_zone := "") -> bool:
-	for zone in ZONES:
-		if not only_zone.is_empty() and zone != only_zone:
-			continue
-		for index in range(1, 13):
-			if source_id == "photo-%s-game-%d" % [zone, index]:
-				return true
-		if not source_id.is_empty() and (source_id == RegionalVisit.photo_id(zone) or source_id == ResidentErrands.photo_id(zone)):
-			return true
-		if zone == "welcome":
-			for index in range(1, 4):
-				if source_id == "photo-welcome-explore-%d" % index:
-					return true
-			if source_id in ["photo-welcome-story-1", "photo-welcome-quest-1", "photo-welcome-quest-2"]:
-				return true
-	return false
+	# Build from playable sources once. The eight premiere acts, demon
+	# variants, postcards of the day and misspelled legacy keys never enter.
+	if _normal_sources.is_empty():
+		for zone in ZONES:
+			for game in GameCatalog.definitions(zone):
+				var identity := GameCatalog.identity(game.id)
+				if not identity.is_empty() and identity.zone == zone:
+					_normal_sources[identity.photo_id] = zone
+			for id in [RegionalVisit.photo_id(zone), ResidentErrands.photo_id(zone)]:
+				if not id.is_empty():
+					_normal_sources[id] = zone
+			for stop in PostcardStops.for_region(zone):
+				_normal_sources[stop.id] = zone
+		for suffix in ["explore-1", "explore-2", "explore-3", "story-1", "quest-1", "quest-2"]:
+			_normal_sources["photo-welcome-" + suffix] = "welcome"
+	var region := str(_normal_sources.get(source_id, ""))
+	return not region.is_empty() and (only_zone.is_empty() or only_zone == region)
 
 func _save_path() -> String:
 	var override_path := OS.get_environment("SNAPLAND_SAVE_PATH")

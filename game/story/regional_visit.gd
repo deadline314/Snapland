@@ -14,6 +14,71 @@ const GARDEN := "garden"
 const GARDEN_POINT := "garden:story"
 const GARDEN_PHOTO := "photo-garden-story-1"
 const VISITS := {
+	"harbor": {
+		"id": "photo-harbor-story-1", "point": "harbor:story", "host": "阿浪",
+		"anchor": "harbor:ferry:shore", "spot": "岸邊渡船", "art": 1,
+		"title": "給海鷗留一個音", "instructions": "到潮汐碼頭的岸邊渡船按 R，和阿浪合照。",
+		"saved_notice": "潮汐碼頭造訪已登記，合照收進本子裡。",
+		"lines": [
+			{"speaker": "阿浪", "text": "抓住汽笛聲！"},
+			{"speaker": "阿浪", "text": "我答應幕幕，開演前只鳴一聲。"},
+			{"speaker": "主角", "text": "剛才明明有兩聲。"},
+			{"speaker": "阿浪", "text": "第二聲是海鷗回的。牠連試音都到了。"},
+			{"speaker": "阿浪", "text": "拍吧！把右邊空給牠，免得牠又抗議。"},
+		],
+	},
+	"candy": {
+		"id": "photo-candy-story-1", "point": "candy:story", "host": "小角",
+		"anchor": "candy:info:workbench", "spot": "材料工作台", "art": 8,
+		"title": "請勿食用的台詞", "instructions": "到糖果工廠的材料工作台按 R，和小角合照。",
+		"saved_notice": "糖果工廠造訪已登記，合照收進本子裡。",
+		"lines": [
+			{"speaker": "小角", "text": "翻過餅乾看看。"},
+			{"speaker": "小角", "text": "幕幕把怕忘的台詞，印在餅乾背面。"},
+			{"speaker": "主角", "text": "上面怎麼只剩一個『好』？"},
+			{"speaker": "小角", "text": "他念一句，我就吃一片。剛才我們排練得很順。"},
+			{"speaker": "小角", "text": "快拍下來！這是最後一片了。"},
+		],
+	},
+	"hotel": {
+		"id": "photo-hotel-story-1", "point": "hotel:story", "host": "票票",
+		"anchor": "hotel:bell", "spot": "櫃檯服務鈴", "art": 18,
+		"title": "給空房的早安", "instructions": "到幽幽旅館的櫃檯服務鈴按 R，和票票合照。",
+		"saved_notice": "幽幽旅館造訪已登記，合照收進本子裡。",
+		"lines": [
+			{"speaker": "票票", "text": "樓上有人在打呵欠。"},
+			{"speaker": "票票", "text": "幕幕訂了十間房，睡前卻挨個跟門說晚安。"},
+			{"speaker": "主角", "text": "房客呢？"},
+			{"speaker": "票票", "text": "都還在路上。門先睡了，明天才有精神為他們打開。"},
+			{"speaker": "票票", "text": "輕輕地，跟我拍一張早安照。"},
+		],
+	},
+	"sky": {
+		"id": "photo-sky-story-1", "point": "sky:story", "host": "阿浪",
+		"anchor": "sky:wheel", "spot": "摩天輪", "art": 22,
+		"title": "開場白的回音", "instructions": "到雲端遊樂場的摩天輪按 R，和阿浪合照。",
+		"saved_notice": "雲端遊樂場造訪已登記，合照收進本子裡。",
+		"lines": [
+			{"speaker": "阿浪", "text": "聽，上面那一座車廂。"},
+			{"speaker": "阿浪", "text": "幕幕搭到最高點才敢試開場白，說這樣誰都聽不見。"},
+			{"speaker": "主角", "text": "那我們剛剛聽見的……"},
+			{"speaker": "阿浪", "text": "是風幫他再說了一遍，連結巴都學得很像。"},
+			{"speaker": "阿浪", "text": "朝風笑一下。這張是寄給他的回信。"},
+		],
+	},
+	"cinema": {
+		"id": "photo-cinema-story-1", "point": "cinema:story", "host": "小角",
+		"anchor": "cinema:carpet", "spot": "紅毯", "art": 26,
+		"title": "鏡頭後的空位", "instructions": "到星光影城的紅毯按 R，和小角合照。",
+		"saved_notice": "星光影城造訪已登記，合照收進本子裡。",
+		"lines": [
+			{"speaker": "小角", "text": "等一下，先別收腳架！"},
+			{"speaker": "小角", "text": "第一次開園的照片，十個人，九張臉。"},
+			{"speaker": "主角", "text": "剩下的那個人呢？"},
+			{"speaker": "小角", "text": "幕幕在按快門。每次說好輪流，他都跑去掌鏡。"},
+			{"speaker": "小角", "text": "這回按定時。還有個空位，等他自己走進來。"},
+		],
+	},
 	NIGHTMARKET: {
 		"id": NIGHTMARKET_PHOTO,
 		"point": NIGHTMARKET_POINT,
