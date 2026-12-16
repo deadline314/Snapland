@@ -178,5 +178,25 @@
       "lantern",
       "bench"
     ]
+  },
+  {
+    "id": "game-094",
+    "mode": "teacup_waltz",
+    "zone": "hotel",
+    "local_index": 10,
+    "arcade": true,
+    "name": "茶杯慢舞",
+    "goal": "交替按左右鍵轉動茶杯，讓轉速一直停在指示的範圍裡，範圍會慢慢移動。範圍越來越窄、移動越來越快，偶爾突然停拍。",
+    "instructions": "左右鍵或手把十字鍵交替按，停拍時放手。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓茶匙留在兩顆星之間並拿到金牌",
+    "ordinary": "讓茶匙留在兩顆星之間，拿到銅牌",
+    "attraction_tag": "幽靈茶座",
+    "island_invitation": "茶杯只跳雙人舞，左一下、右一下。聽到休止符，記得停！",
+    "retake_props": [
+      "lantern",
+      "mascot",
+      "bench"
+    ]
   }
 ]

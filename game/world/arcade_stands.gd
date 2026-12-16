@@ -82,6 +82,8 @@ const STANDS := {
 			"stand": Vector3(7.4, 0.2, 3.4), "point": Vector3(8.35, 0.2, 4.75), "prop": "sheep", "paint": Color("#3e4380")},
 		{"id": "game-093", "title": "床底尋聲", "prompt": "床底尋聲 · 夾回拖鞋",
 			"stand": Vector3(0.4, 0.2, 4.6), "point": Vector3(1.35, 0.2, 5.95), "prop": "slipper_seek", "paint": Color("#885979")},
+		{"id": "game-094", "title": "茶杯慢舞", "prompt": "茶杯慢舞 · 轉動茶杯",
+			"stand": Vector3(-7.4, 0.2, 4.4), "point": Vector3(-6.45, 0.2, 5.75), "prop": "teacup_waltz", "paint": Color("#437f92")},
 	],
 	# Sky stands use the kept sites in sky_world.STAND_SITES (stand and point copied).
 	"sky": [
@@ -144,6 +146,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"teacup_waltz": _teacup_waltz_prop(sculpt)
 			"slipper_seek": _slipper_seek_prop(sculpt)
 			"leaf_blower": _leaf_blower_prop(sculpt)
 			"book": _book_prop(sculpt)
@@ -981,3 +984,16 @@ static func _slipper_seek_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.box(Vector3(0.22 * side, 1.01, 0), Vector3(0.25, 0.09, 0.45), CREAM)
 		sculpt.ball(Vector3(0.22 * side, 1.08, 0.1), 0.15, lilac, Color.TRANSPARENT, 8, 4, 0.65)
 	sculpt.ball(Vector3(0, 2.71, 0.09), 0.04, CREAM)
+
+
+static func _teacup_waltz_prop(sculpt: Kit.Sculpt) -> void:
+	var glaze := Color("#5c9dad")
+	var side := Basis(Vector3.RIGHT, PI * 0.5)
+	sculpt.tube(Vector3(0, 2.44, -0.3), 0.48, 0.5, 0.1, CREAM, 16)
+	sculpt.tube(Vector3(0, 2.72, -0.3), 0.27, 0.41, 0.49, glaze, 16)
+	sculpt.tube(Vector3(0, 2.97, -0.3), 0.42, 0.42, 0.045, BRASS, 16)
+	sculpt.tube(Vector3(0.43, 2.72, -0.3), 0.19, 0.19, 0.09, BRASS, 12, side)
+	sculpt.tube(Vector3(0.43, 2.72, -0.24), 0.11, 0.11, 0.09, DARK, 12, side)
+	for x in [-0.25, 0.25]:
+		sculpt.tube(Vector3(x, 1.08, 0), 0.1, 0.155, 0.22, CREAM, 12)
+		sculpt.tube(Vector3(x, 1.19, 0), 0.14, 0.14, 0.025, TIMBER, 12)
