@@ -18,5 +18,25 @@
       "lantern",
       "sign"
     ]
+  },
+  {
+    "id": "game-122",
+    "mode": "baton_band",
+    "zone": "theatre",
+    "local_index": 2,
+    "arcade": true,
+    "name": "惡魔合奏機",
+    "goal": "十區的小惡魔樂隊各拿一樣樂器，音符沿著譜線滑向指揮棒，在音符經過指揮棒的瞬間按鍵敲出那一拍。連續對拍時樂隊一位位加入、曲子越來越熱鬧，後段出現連打與切分拍。",
+    "instructions": "按空白鍵、手把 A 鈕或點畫面敲拍子。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，音符碰到指揮棒的金環時敲拍並拿到金牌",
+    "ordinary": "音符碰到指揮棒的金環時敲拍，拿到銅牌",
+    "attraction_tag": "後台走廊",
+    "island_invitation": "小角想指揮十區的樂隊，先借你他的指揮棒！",
+    "retake_props": [
+      "mascot",
+      "hat",
+      "lantern"
+    ]
   }
 ]

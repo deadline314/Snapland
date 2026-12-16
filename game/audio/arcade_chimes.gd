@@ -2,6 +2,7 @@ extends RefCounted
 ## Arcade drivers send chromatic (MIDI) pitches. A few short, original bell
 ## samples cover the range without stretching a high chime into a long bass
 ## drone. Allocate the four voices once and steal the oldest at saturation.
+const Orchestra = preload("res://game/audio/theatre_instruments.gd")
 const LOW := 33
 const HIGH := 105
 const CENTERS := [42, 60, 78, 96]
@@ -13,6 +14,7 @@ const TRIM_DB := -4.0
 var voices: Array[AudioStreamPlayer] = []
 var samples: Array[AudioStreamWAV] = []
 var _foley := preload("res://game/audio/arcade_foley.gd").new()
+var _orchestra := Orchestra.new()
 var _next := 0
 var _paused := false
 var _muted := false
@@ -33,14 +35,18 @@ func setup(parent: Node) -> void:
 func play(note: int) -> void:
 	if _paused or _muted or samples.is_empty():
 		return
-	var effect := _foley.sample(note) if note > 127 else null
+	var instrument := Orchestra.accepts(note)
+	var effect := _orchestra.sample(note) if instrument else (_foley.sample(note) if note > 127 else null)
 	if effect == null and (note < LOW or note > HIGH):
 		return
 	var bank := mini(CENTERS.size() - 1, (note - LOW) / 18)
 	var voice := voices[_next]
 	_next = (_next + 1) % VOICES
 	voice.stream = effect if effect else samples[bank]
-	voice.pitch_scale = 1.0 if effect else pow(2.0, (note - CENTERS[bank]) / 12.0)
+	if instrument:
+		voice.pitch_scale = Orchestra.pitch(note)
+	else:
+		voice.pitch_scale = 1.0 if effect else pow(2.0, (note - CENTERS[bank]) / 12.0)
 	voice.play()
 
 
@@ -70,6 +76,7 @@ func shutdown() -> void:
 	set_paused(false)
 	samples.clear()
 	_foley.samples.clear()
+	_orchestra.samples.clear()
 
 
 static func _chime(center: int) -> AudioStreamWAV:

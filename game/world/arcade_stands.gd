@@ -145,6 +145,8 @@ const STANDS := {
 	"theatre": [
 		{"id": "game-121", "title": "逆幕渡台", "prompt": "逆幕渡台 · 切換實體和影子",
 			"stand": Vector3(-25.9, -40.0, 12.6), "point": Vector3(-24.95, -40.0, 13.95), "prop": "shadow_cross", "paint": Color("#493f79")},
+		{"id": "game-122", "title": "惡魔合奏機", "prompt": "惡魔合奏機 · 指揮棒碰到音符就敲",
+			"stand": Vector3(-25.9, -40.0, 6.8), "point": Vector3(-24.95, -40.0, 8.15), "prop": "baton_band", "paint": Color("#364f89")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -188,6 +190,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"baton_band": _baton_band_prop(sculpt)
 			"shadow_cross": _shadow_cross_prop(sculpt)
 			"carpet_pose": _carpet_pose_prop(sculpt)
 			"focus_ring": _focus_ring_prop(sculpt)
@@ -1280,3 +1283,13 @@ static func _shadow_cross_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.box(Vector3(0,y,-0.3),Vector3(1.1,0.065,0.09),BRASS)
 	sculpt.box(Vector3(0.0,1.14,0.02),Vector3(0.62,0.06,0.31),CREAM)
 	sculpt.ball(Vector3(0.0,1.21,0.02),0.13,DARK,Color.TRANSPARENT,10,6,0.49)
+
+
+static func _baton_band_prop(sculpt: Kit.Sculpt) -> void:
+	for i in 2:
+		var p := Vector3(-0.34 + 0.62 * i, 2.71+0.10*i, -0.32)
+		sculpt.ball(p,0.184,BRASS,Color.TRANSPARENT,10,6,0.8)
+		sculpt.box(p+Vector3(0.134,0.34,0),Vector3(0.073,0.74,0.11),BRASS)
+	sculpt.box(Vector3(0.10,3.39,-0.32),Vector3(0.69,0.17,0.11),BRASS,Basis(Vector3.BACK,0.15))
+	sculpt.tube(Vector3(0,1.21,0.04),0.27,0.27,0.29,Color("#b64c44"),12)
+	sculpt.tube(Vector3(0,1.37,0.04),0.29,0.29,0.047,CREAM,12)

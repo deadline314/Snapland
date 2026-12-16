@@ -1,6 +1,7 @@
 extends SceneTree
 const Director = preload("res://game/audio/audio_director.gd")
 const Session = preload("res://game/minigames/session.gd")
+const Pit = preload("res://game/audio/theatre_instruments.gd")
 const Foley = preload("res://game/audio/arcade_foley.gd")
 const Chimes = preload("res://game/audio/arcade_chimes.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
@@ -27,6 +28,9 @@ func _run() -> void:
 	session._unhandled_input(key)
 	session._process(0.05)
 	_check(bank.voices[0].playing and session.score > 0, "the blower sends an audible pitch through the session")
+	_check(not session.owns_music(), "ordinary games retain shared music")
+	session.start("game-122")
+	_check(session.owns_music(), "conductor replaces the generic track")
 	session.free()
 	bank.stop()
 	for pitch in [-1, 4, 12, Chimes.LOW - 1, Chimes.HIGH + 1, 255]:
@@ -53,6 +57,18 @@ func _run() -> void:
 			fingerprints[hash(fx.data)] = true
 			_check(fx == bank._foley.sample(cue) and fx.get_length() < 0.7, "reuse short sounds")
 	_check(fingerprints.size() == Foley.SECONDS.size(), "distinct sound per cue")
+	fingerprints.clear()
+	for instrument in Pit.COUNT:
+		var slot := bank._next
+		audio.play_note(Pit.cue(instrument, 12))
+		var voice := bank.voices[slot]
+		var sample := voice.stream as AudioStreamWAV
+		_check(voice.playing and sample != null and voice.pitch_scale == 2.0, "up an octave")
+		if sample:
+			fingerprints[hash(sample.data)] = true
+			_check(sample == bank._orchestra.sample(Pit.cue(instrument)), "same sample per instrument")
+	_check(fingerprints.size() == Pit.COUNT and bank._orchestra.samples.size() == Pit.COUNT, "ten timbres, ten small buffers")
+	_check(bank._orchestra.sample(Pit.BASE + Pit.STEPS * Pit.COUNT) == null and Pit.cue(-1) == -1, "invalid instrument is silent")
 	var count := audio.get_child_count()
 	for i in 72:
 		audio.play_note(Chimes.LOW + i)
@@ -73,7 +89,7 @@ func _run() -> void:
 	_check(bank.voices.all(func(v): return v.stream == null), "leaving the game stops feedback")
 	var playbacks := Release.capture(audio)
 	audio.shutdown()
-	_check(bank.samples.is_empty() and bank._foley.samples.is_empty(), "release PCM on teardown")
+	_check(bank.samples.is_empty() and bank._foley.samples.is_empty() and bank._orchestra.samples.is_empty(), "release PCM on teardown")
 	audio.free()
 	_check(await Release.wait_for_release(self, playbacks), "audio server releases all players")
 	for msg in errors:
