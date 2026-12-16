@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('validator', ROOT / 'tools/verify_design.py')
@@ -85,9 +86,22 @@ class GameTests(unittest.TestCase):
                     v.validate_games(broken, self.refs)
 
     def test_unbuilt_games_cannot_claim_runtime(self):
-        candidate = next(row for row in self.data['games'] if row['implementation'] == 'design_only_not_playtested')
-        candidate['implementation'] = 'single_player_runtime_needs_full_acceptance'
-        with self.assertRaisesRegex(ValueError, rf"{candidate['id']}.*scope"):
+        # Simulate one missing delivery even when every catalogue slot is live.
+        start, numbers = v.LATER_ZONES['theatre']
+        candidate = next(row for row in self.data['games'] if row['id'] == 'game-128')
+        missing = tuple(number for number in numbers if number != 128)
+        with patch.dict(v.LATER_ZONES, {'theatre': (start, missing)}):
+            candidate['implementation'] = 'design_only_not_playtested'
+            v.validate_games(self.data, self.refs)
+            candidate['implementation'] = 'single_player_runtime_needs_full_acceptance'
+            with self.assertRaisesRegex(ValueError, 'game-128.*implementation scope'):
+                v.validate_games(self.data, self.refs)
+        v.validate_games(self.data, self.refs)
+
+    def test_delivered_game_cannot_regress_to_design_only(self):
+        candidate = next(row for row in self.data['games'] if row['id'] == 'game-128')
+        candidate['implementation'] = 'design_only_not_playtested'
+        with self.assertRaisesRegex(ValueError, 'game-128.*implementation scope'):
             v.validate_games(self.data, self.refs)
 
     def test_prototypes_must_be_six_distinct_existing_games(self):
