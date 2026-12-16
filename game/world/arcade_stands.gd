@@ -121,6 +121,8 @@ const STANDS := {
 			"stand": Vector3(10.4, 1.10, 0.9), "point": Vector3(11.35, 1.10, 2.25), "prop": "dolly_take", "paint": Color("#2a6573")},
 		{"id": "game-110", "title": "擬音工房", "prompt": "擬音工房 · 跟著畫面敲音效",
 			"stand": Vector3(10.6, 1.10, 6.6), "point": Vector3(11.55, 1.10, 7.95), "prop": "foley_room", "paint": Color("#75467b")},
+		{"id": "game-111", "title": "布景穿幫", "prompt": "布景穿幫 · 把穿幫的布景推回去",
+			"stand": Vector3(-12.0, 0.2, 9.6), "point": Vector3(-11.05, 0.2, 10.95), "prop": "hide_flats", "paint": Color("#455a87")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -164,6 +166,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"hide_flats": _hide_flats_prop(sculpt)
 			"foley_room": _foley_room_prop(sculpt)
 			"dolly_take": _dolly_take_prop(sculpt)
 			"soft_landing": _soft_landing_prop(sculpt)
@@ -1125,3 +1128,16 @@ static func _foley_room_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.box(Vector3(0.29 + 0.12*i, 3.05, -0.02), Vector3(0.05, 0.72, 0.05), TIMBER, Basis(Vector3.BACK, i*-0.51))
 		sculpt.ball(Vector3(0.29+0.29*i, 3.35, -0.02), 0.1, CREAM)
 	sculpt.tube(Vector3(0, 1.1, 0), 0.2, 0.3, 0.24, Color("#3982ab"), 10)
+
+
+static func _hide_flats_prop(sculpt: Kit.Sculpt) -> void:
+	for i in 3:
+		var tone: Color = [Color("#388073"), Color("#b6495c"), Color("#507aac")][i]
+		var x := (i - 1) * 0.39
+		var y := 2.85 + i * 0.06
+		sculpt.box(Vector3(x, y, -0.3), Vector3(0.36, 0.64, 0.18), tone)
+		sculpt.box(Vector3(x, y + 0.09, -0.19), Vector3(0.25, 0.26, 0.04), CREAM)
+		sculpt.tube(Vector3(x, y + 0.37, -0.3), 0.284, 0.0, 0.21, BRASS, 4)
+	sculpt.ball(Vector3(0, 1.13, 0), 0.21, Color("#ed9856"))
+	for ear in [-1, 1]:
+		sculpt.tube(Vector3(ear * 0.13, 1.33, 0), 0.093, 0.0, 0.16, Color("#e88238"), 5)
