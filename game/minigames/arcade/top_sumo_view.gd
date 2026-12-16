@@ -93,14 +93,22 @@ func _screen(flat: Vector2) -> Vector2:
 
 ## Tin outside the rope darkens as the ring closes in, so the safe floor reads at a glance.
 func _draw_shrink(rim: float, start: float) -> void:
-	if rim >= start - 2.0:
-		return
-	var points := PackedVector2Array()
-	for step in 49:
-		points.append(_screen(Vector2.from_angle(step * TAU / 48.0) * start * 0.97))
-	for step in range(48, -1, -1):
-		points.append(_screen(Vector2.from_angle(step * TAU / 48.0) * rim))
-	draw_colored_polygon(points, Color(0.12, 0.06, 0.1, 0.32 * clampf((start - rim) / 30.0, 0.0, 1.0)))
+	var band := shrink_band(rim, start)
+	if band.y <= 0.0: return
+	var tint := Color(0.12, 0.06, 0.1, 0.32 * clampf((start - rim) / 30.0, 0.0, 1.0))
+	# A thick circle has a real hole. A filled polygon joining two closed
+	# outlines has a doubled seam which can defeat the triangulator.
+	draw_set_transform(CENTER, 0.0, SQUASH)
+	draw_arc(Vector2.ZERO, band.x, 0.0, TAU, 65, tint, band.y)
+	draw_set_transform(Vector2.ZERO)
+
+
+## x is the centreline, y the stroke width. The painted lip stays exposed.
+static func shrink_band(rim: float, start: float) -> Vector2:
+	var outer := start * 0.97
+	if not is_finite(rim) or not is_finite(outer) or rim <= 0.0 or outer - rim < 0.5:
+		return Vector2.ZERO
+	return Vector2((outer + rim) * 0.5, outer - rim)
 
 
 ## The straw rope ring in braided segments; the far half is drawn under the tops, the near half over them.

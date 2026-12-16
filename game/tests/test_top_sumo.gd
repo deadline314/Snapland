@@ -22,6 +22,7 @@ func _run() -> void:
 	_rams_and_knockouts()
 	_falling_and_toppling()
 	_the_round_escalates()
+	_shrinking_dish()
 	_variants_change_the_dish()
 	_plays_full_rounds_through_the_session()
 	for failure in failures:
@@ -29,6 +30,20 @@ func _run() -> void:
 	if failures.is_empty():
 		print("PASS: top sumo steering, spin loss, rams, knockouts, combos, falls, topples, shrinking rim, rivals, variants, bronze and gold rounds")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _shrinking_dish() -> void:
+	for rim in [Game.RIM_START, Game.RIM_START * 0.97, 0.0, -1.0, NAN]:
+		_check(Game.View.shrink_band(rim, Game.RIM_START) == Vector2.ZERO, "no inverted or invalid shadow")
+	for tick in range(451):
+		var rim := lerpf(Game.RIM_START, Game.RIM_END, tick / 450.0)
+		var band := Game.View.shrink_band(rim, Game.RIM_START)
+		var outer := Game.RIM_START * 0.97
+		if outer - rim < 0.5:
+			_check(band == Vector2.ZERO, "no flash before the rope leaves the painted lip")
+			continue
+		_check(band.y > 0 and is_equal_approx(band.x - band.y * 0.5, rim)
+			and is_equal_approx(band.x + band.y * 0.5, outer), "ring keeps the safe centre open")
 
 
 func _countdown_demonstrates_the_push() -> void:
