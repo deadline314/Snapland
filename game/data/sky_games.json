@@ -80,6 +80,26 @@
     ]
   },
   {
+    "id": "game-101",
+    "mode": "cloud_carpet",
+    "zone": "sky",
+    "local_index": 5,
+    "arcade": true,
+    "name": "雲毯捲路",
+    "goal": "主角站在浮島邊，按住把雲毯往前捲出，放開時毯子落下，長度要剛好搭到下一座島。島與島的距離忽遠忽近，後段的島會上下浮動。",
+    "instructions": "按住空白鍵或手把 A 鈕鋪毯，放開讓毯子落下。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把毯尾搭在島上並拿到金牌",
+    "ordinary": "把毯尾搭在島上，拿到銅牌",
+    "attraction_tag": "浮島織毯站",
+    "island_invitation": "新一卷雲毯，剛好能走到對面。拉太長就只能飛了！",
+    "retake_props": [
+      "balloon",
+      "sign",
+      "bench"
+    ]
+  },
+  {
     "id": "game-103",
     "mode": "shuttle_updraft",
     "zone": "sky",

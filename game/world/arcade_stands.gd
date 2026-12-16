@@ -109,6 +109,8 @@ const STANDS := {
 			"stand": Vector3(3.0, 0.20, -8.4), "point": Vector3(3.95, 0.20, -7.05), "prop": "pump", "paint": Color("#d2554a")},
 		{"id": "game-100", "title": "風鈴擺陣", "prompt": "風鈴擺陣 · 敲回旋律",
 			"stand": Vector3(-7.6, 0.2, -12.8), "point": Vector3(-6.65, 0.2, -11.45), "prop": "wind_chimes", "paint": Color("#337e91")},
+		{"id": "game-101", "title": "雲毯捲路", "prompt": "雲毯捲路 · 鋪雲毯",
+			"stand": Vector3(-7.6, 1.30, 2.4), "point": Vector3(-6.65, 1.30, 3.75), "prop": "cloud_carpet", "paint": Color("#a73964")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -152,6 +154,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"cloud_carpet": _cloud_carpet_prop(sculpt)
 			"wind_chimes": _wind_chimes_prop(sculpt)
 			"pillow_toss": _pillow_toss_prop(sculpt)
 			"lost_drawers": _lost_drawers_prop(sculpt)
@@ -1047,3 +1050,17 @@ static func _wind_chimes_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.tube(Vector3(x, 2.81, -0.32), 0.15, 0.08, 0.23, paint, 12)
 		sculpt.ball(Vector3(x, 2.65, -0.32), 0.046, BRASS)
 		sculpt.tube(Vector3(x, 1.04, 0.02), 0.11, 0.11, 0.15, paint, 12)
+
+
+static func _cloud_carpet_prop(sculpt: Kit.Sculpt) -> void:
+	var velvet := Color("#be4871")
+	var front := Basis(Vector3.RIGHT, PI * 0.5)
+	for side in [-1, 1]:
+		sculpt.ball(Vector3(side * 0.48, 2.52, -0.3), 0.29, CREAM, Color.TRANSPARENT, 10, 4, 0.5)
+	sculpt.box(Vector3(0, 2.68, -0.3), Vector3(1.34, 0.12, 0.3), velvet)
+	sculpt.tube(Vector3(0.33, 2.91, -0.3), 0.24, 0.24, 0.4, velvet, 16, front)
+	sculpt.tube(Vector3(0.33, 2.91, -0.09), 0.16, 0.16, 0.03, BRASS, 16, front)
+	sculpt.tube(Vector3(0.33, 2.91, -0.06), 0.07, 0.07, 0.03, velvet, 12, front)
+	sculpt.box(Vector3(0, 0.98, 0.13), Vector3(0.62, 0.03, 0.62), velvet)
+	for x in [-0.22, 0.22]:
+		sculpt.box(Vector3(x, 1, 0.13), Vector3(0.035, 0.02, 0.62), BRASS)
