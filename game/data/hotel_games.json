@@ -158,5 +158,25 @@
       "lantern",
       "bench"
     ]
+  },
+  {
+    "id": "game-093",
+    "mode": "slipper_seek",
+    "zone": "hotel",
+    "local_index": 9,
+    "arcade": true,
+    "name": "床底尋聲",
+    "goal": "按住把夾子伸進床底，放手收回，夾到拖鞋得分，別夾到捕鼠器。床底的東西會移動，後段出現會逃跑的拖鞋。",
+    "instructions": "按住空白鍵或手把 A 鈕伸長夾子，放開收回。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，夾到兔子拖鞋並拿到金牌",
+    "ordinary": "夾到兔子拖鞋，拿到銅牌",
+    "attraction_tag": "旅館床邊",
+    "island_invitation": "床底傳來沙沙聲。伸手慢一點，有一雙拖鞋會逃跑！",
+    "retake_props": [
+      "mascot",
+      "lantern",
+      "bench"
+    ]
   }
 ]
