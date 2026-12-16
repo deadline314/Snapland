@@ -42,17 +42,17 @@ func _draw_backdrop() -> void:
 
 ## A coral dress, a tam and a star brooch distinguish the lead from the crew.
 ## The boot on the ground sweeps backwards as the opposite arm comes forward.
-func lead(feet: Vector2, unit := 3.0, travel := 0.0, facing := 1, mood := "plain", angle := 0.0) -> void:
+func lead(feet: Vector2, unit := 3.0, travel := 0.0, facing := 1, mood := "plain", angle := 0.0, reaching := false) -> void:
 	var step := 0 if reduced_motion else posmod(roundi(travel / (3 * unit)), 8)
 	var mirror := -1 if facing < 0 else 1
 	ground_shadow(feet, Vector2(12, 2.3) * unit)
 	draw_set_transform(feet.round(), 0.0 if reduced_motion else angle, Vector2(mirror, 1))
-	stamp(_performer(step, mood), Vector2(-19, -48) * unit, unit)
+	stamp(_performer(step, mood, reaching), Vector2(-19, -48) * unit, unit)
 	draw_set_transform(Vector2.ZERO)
 
 
-func _performer(step: int, mood: String) -> Texture2D:
-	return Pixels.bake("studio-lead|%d|%s" % [step, mood], Vector2i(36, 47), func(x: int, y: int) -> Color:
+func _performer(step: int, mood: String, reaching: bool) -> Texture2D:
+	return Pixels.bake("studio-lead|%d|%s|%s" % [step, mood, reaching], Vector2i(36, 47), func(x: int, y: int) -> Color:
 		var phase := step * PI / 4.0
 		var dx := x - 17
 		var dy := y + roundi(absf(sin(phase)))
@@ -89,9 +89,9 @@ func _performer(step: int, mood: String) -> Texture2D:
 			return Pixels.grainy(POPPY.lightened(0.14) if dx < 0 else POPPY, x, y)
 		for side in [-1, 1]:
 			var reach := Vector2(12 * side - 3 * sin(phase) * side, 34)
-			if (p - reach).length() <= 2.5:
+			if not (reaching and side > 0) and (p - reach).length() <= 2.5:
 				return skin
-			if p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(6 * side, 28), reach)) < 2:
+			if not (reaching and side > 0) and p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(6 * side, 28), reach)) < 2:
 				return POPPY
 			var foot := Vector2(4 * side + 4.0 * side * sin(phase), 45 - 3 * maxf(0, cos(phase) * side) * absf(sin(phase)))
 			if (Vector2(x - 18, y) - foot).length() < 3 and y < 47:

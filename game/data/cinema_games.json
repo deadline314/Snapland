@@ -58,5 +58,25 @@
       "sign",
       "hat"
     ]
+  },
+  {
+    "id": "game-112",
+    "mode": "prop_relay",
+    "zone": "cinema",
+    "local_index": 4,
+    "arcade": true,
+    "name": "道具接戲",
+    "goal": "首映台上的演員伸手要道具（雨傘、花束、電話），在對的道具從輸送台經過時按鍵丟過去。道具輸送越來越快，演員會臨時改口要別的東西。",
+    "instructions": "道具進入交接區時按空白鍵、手把 A 鈕或點一下畫面。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把指定的道具送上台並拿到金牌",
+    "ordinary": "把指定的道具送上台，拿到銅牌",
+    "attraction_tag": "紅毯廣場",
+    "island_invitation": "雨傘、電話、花束都準備好了。她要是突然改口，先看她的新要求！",
+    "retake_props": [
+      "camera",
+      "hat",
+      "sign"
+    ]
   }
 ]

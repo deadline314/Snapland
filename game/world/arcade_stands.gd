@@ -123,6 +123,8 @@ const STANDS := {
 			"stand": Vector3(10.6, 1.10, 6.6), "point": Vector3(11.55, 1.10, 7.95), "prop": "foley_room", "paint": Color("#75467b")},
 		{"id": "game-111", "title": "布景穿幫", "prompt": "布景穿幫 · 把穿幫的布景推回去",
 			"stand": Vector3(-12.0, 0.2, 9.6), "point": Vector3(-11.05, 0.2, 10.95), "prop": "hide_flats", "paint": Color("#455a87")},
+		{"id": "game-112", "title": "道具接戲", "prompt": "道具接戲 · 把道具拋給演員",
+			"stand": Vector3(6.4, 0.2, -11.6), "point": Vector3(7.35, 0.2, -10.25), "prop": "prop_relay", "paint": Color("#b73954")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -166,6 +168,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"prop_relay": _prop_relay_prop(sculpt)
 			"hide_flats": _hide_flats_prop(sculpt)
 			"foley_room": _foley_room_prop(sculpt)
 			"dolly_take": _dolly_take_prop(sculpt)
@@ -1141,3 +1144,12 @@ static func _hide_flats_prop(sculpt: Kit.Sculpt) -> void:
 	sculpt.ball(Vector3(0, 1.13, 0), 0.21, Color("#ed9856"))
 	for ear in [-1, 1]:
 		sculpt.tube(Vector3(ear * 0.13, 1.33, 0), 0.093, 0.0, 0.16, Color("#e88238"), 5)
+
+
+static func _prop_relay_prop(sculpt: Kit.Sculpt) -> void:
+	sculpt.box(Vector3(0, 2.89, -0.3), Vector3(0.07, 0.77, 0.07), DARK)
+	sculpt.ball(Vector3(0, 3.05, -0.29), 0.61, Color("#df485e"), CREAM, 12, 6, 0.71, true)
+	sculpt.box(Vector3(-0.09, 2.57, -0.3), Vector3(0.24, 0.08, 0.09), BRASS)
+	sculpt.box(Vector3(-0.18, 2.62, -0.3), Vector3(0.07, 0.17, 0.07), BRASS)
+	sculpt.box(Vector3(0, 1.11, 0), Vector3(0.34, 0.18, 0.22), Color("#217c77"))
+	sculpt.box(Vector3(0, 1.28, 0), Vector3(0.39, 0.07, 0.17), DARK)
