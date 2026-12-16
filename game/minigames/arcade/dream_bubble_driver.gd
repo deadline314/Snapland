@@ -79,6 +79,7 @@ var _restart_pending := false
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "頂著夢泡泡走到對面，別走太快、別被碰破！"
 	hint = [["← →", "走路"]]
 	round_seconds = 45.0

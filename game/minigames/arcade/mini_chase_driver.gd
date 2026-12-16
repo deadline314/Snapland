@@ -14,6 +14,7 @@ var _inside := 0.0
 
 
 func _init() -> void:
+	participation_buttons = [&"action"]
 	verb = "調車速，把模型車都留在框裡！"
 	hint = [["按住空白鍵", "加速"], ["放開", "減速"]]
 	round_seconds = 38.0
@@ -30,6 +31,9 @@ func _start() -> void:
 
 
 func _resume_play() -> void:
+	# A new take starts in frame. Only a player actually driving this take
+	# gets credit for keeping the cars together, including a held accelerator.
+	touched = held(&"action")
 	speed = 204
 	lead_speed = 252
 	gap = 0

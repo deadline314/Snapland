@@ -56,6 +56,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = [&"action", &"down", &"up", &"second"]
 	verb = "按住澆水，水到刻線就放手！"
 	hint = [["空白鍵", "按住澆水"]]
 	round_seconds = 45.0

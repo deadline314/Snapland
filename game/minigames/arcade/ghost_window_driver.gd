@@ -71,6 +71,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = STEER_INPUT
 	verb = "移動抹布擦掉霧氣，在小鬼淡掉前把他擦出來！"
 	hint = [["← → ↑ ↓", "移動抹布"]]
 	round_seconds = 45.0

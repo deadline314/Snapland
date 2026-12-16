@@ -66,6 +66,7 @@ var _jump_counted := false
 
 
 func _init() -> void:
+	participation_buttons = [&"action", &"up"]
 	verb = "書頁闔起來的瞬間跳起來，別被夾成書籤！"
 	hint = [["空白鍵", "跳"]]
 	round_seconds = 45.0

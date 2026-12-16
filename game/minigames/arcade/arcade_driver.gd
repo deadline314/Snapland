@@ -52,9 +52,12 @@ var round_seed := -1
 ## The arcade marathon plays every game at half length this way.
 var round_scale := 1.0
 var assisted := false
-## Whether the player has pressed anything since play began. No input means no
-## points: a game whose rules can pay on their own (a walker that walks, a rival
-## that bounces off you) only pays once this is set.
+## Only a control that belongs to this game can arm passive scoring. Empty
+## means every mapped input is valid (e.g. a game with multiple verbs).
+## Apply the same filter during the demo so held keys cannot bypass it.
+const HORIZONTAL_INPUT := [&"left", &"right"]
+const STEER_INPUT := [&"left", &"right", &"up", &"down"]
+var participation_buttons: Array = []
 var touched := false
 var variant: Dictionary = {}
 var score := 0
@@ -280,7 +283,7 @@ func sound(note: int) -> void:
 
 func _route(button: StringName, pressed: bool, source: String) -> void:
 	if pressed:
-		if _held.has(source):
+		if _held.has(source) or (not participation_buttons.is_empty() and button not in participation_buttons):
 			return
 		_held[source] = button
 		if stage == "play":

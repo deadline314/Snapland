@@ -66,6 +66,7 @@ var _serial := 0
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "按住 ← → 傾斜機翼，從峽口的風環穿過去！"
 	hint = [["← →", "傾斜機翼"]]
 	round_seconds = 45.0

@@ -61,6 +61,7 @@ var _held_right := false
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "按左右撐住平衡桿，讓小丑走過鋼索！"
 	hint = [["← →", "往那邊撐住平衡"]]
 	round_seconds = 50.0

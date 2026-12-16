@@ -46,6 +46,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = [&"action", &"up"]
 	verb = "真的羊跳過柵欄時按一下數羊，小鬼羊別數！"
 	hint = [["空白鍵", "數一隻"]]
 	round_seconds = 45.0

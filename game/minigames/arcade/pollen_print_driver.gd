@@ -60,6 +60,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = [&"action", &"down", &"up", &"second"]
 	verb = "印章擺到框框正上方時按下，把花印在框裡！"
 	hint = [["空白鍵", "蓋印章"]]
 	round_seconds = 45.0

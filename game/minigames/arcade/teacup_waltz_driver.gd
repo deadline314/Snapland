@@ -13,6 +13,7 @@ var _bank := 0.0
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "左右輪流轉，讓茶匙留在星星之間！"
 	hint = [["← →", "輪流轉杯"], ["停拍", "先別按"]]
 	round_seconds = 35.0

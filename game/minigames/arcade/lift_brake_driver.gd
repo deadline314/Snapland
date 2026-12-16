@@ -59,6 +59,7 @@ var _settled := false
 
 
 func _init() -> void:
+	participation_buttons = [&"action", &"down"]
 	verb = "按住鍵剎車，讓電梯剛好停在有客人的樓層！"
 	hint = [["空白鍵", "按住剎車"]]
 	round_seconds = 45.0

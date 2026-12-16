@@ -60,6 +60,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = STEER_INPUT
 	verb = "用方向鍵推陀螺，把對手撞出圓盤！"
 	hint = [["方向鍵", "推自己的陀螺"]]
 	round_seconds = 45.0

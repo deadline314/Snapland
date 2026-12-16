@@ -287,6 +287,9 @@ func _quiet(assisted := false) -> Game:
 	game._drop_due = 999.0
 	game.drops.clear()
 	_tap(game, KEY_UP)
+	_check(not game.touched, "up cannot activate horizontal steering")
+	_tap(game, KEY_LEFT)
+	_check(game.touched, "a horizontal control activates the prepared round")
 	return game
 
 

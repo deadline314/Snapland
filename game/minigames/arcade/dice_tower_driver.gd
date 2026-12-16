@@ -68,6 +68,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "傾斜骰塔，把骰子送進同點數的杯子！"
 	hint = [["← →", "傾斜骰塔"]]
 	round_seconds = 45.0

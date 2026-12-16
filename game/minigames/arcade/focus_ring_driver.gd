@@ -11,6 +11,7 @@ var _exposed := 0.0
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "左右轉對焦環，讓指針追著白線！"
 	hint = [["← →", "轉對焦環"], ["有飛蛾", "稍等"]]
 	round_seconds = 37.0

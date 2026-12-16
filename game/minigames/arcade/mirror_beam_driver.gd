@@ -67,6 +67,7 @@ var _held_right := false
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "左右轉鏡子，把光反射到氣球上！"
 	hint = [["← →", "轉鏡子"]]
 	round_seconds = 45.0

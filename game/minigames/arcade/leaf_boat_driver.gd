@@ -72,6 +72,7 @@ var _demo := false
 
 
 func _init() -> void:
+	participation_buttons = HORIZONTAL_INPUT
 	verb = "← → 交替划槳，載螞蟻順著溪流走！"
 	hint = [["← →", "划槳"]]
 	round_seconds = 45.0
