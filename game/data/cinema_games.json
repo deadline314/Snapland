@@ -198,5 +198,25 @@
       "camera",
       "hat"
     ]
+  },
+  {
+    "id": "game-119",
+    "mode": "focus_ring",
+    "zone": "cinema",
+    "local_index": 11,
+    "arcade": true,
+    "name": "對焦放映",
+    "goal": "銀幕畫面會慢慢失焦，左右轉放映機的對焦環讓畫面一直保持清楚。焦點漂移越來越快，偶爾鏡頭被飛蛾擋住要等牠飛走。",
+    "instructions": "按鍵盤或手把左右方向轉動鏡頭。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓指針留在白線旁的亮帶並拿到金牌",
+    "ordinary": "讓指針留在白線旁的亮帶，拿到銅牌",
+    "attraction_tag": "放映廳",
+    "island_invitation": "看到燈塔上的小燈泡了嗎？對好焦才看得清楚！",
+    "retake_props": [
+      "camera",
+      "lantern",
+      "mascot"
+    ]
   }
 ]
