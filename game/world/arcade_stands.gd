@@ -153,6 +153,8 @@ const STANDS := {
 			"stand": Vector3(-25.9, -40.0, -3.6), "point": Vector3(-24.95, -40.0, -2.25), "prop": "cloth_sail", "paint": Color("#254369")},
 		{"id": "game-125", "title": "回憶接景", "prompt": "回憶接景 · 停在演員的故鄉",
 			"stand": Vector3(-16.9, -38.8, -8.75), "point": Vector3(-15.95, -38.8, -7.4), "prop": "rotating_sets", "paint": Color("#694387")},
+		{"id": "game-126", "title": "星火借力", "prompt": "星火借力 · 在最高點綻放煙火",
+			"stand": Vector3(-16.9, -38.8, -3.8), "point": Vector3(-15.95, -38.8, -2.45), "prop": "sky_bloom", "paint": Color("#233569")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -196,6 +198,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"sky_bloom": _sky_bloom_prop(sculpt)
 			"rotating_sets": _rotating_sets_prop(sculpt)
 			"cloth_sail": _cloth_sail_prop(sculpt)
 			"cart_call": _cart_call_prop(sculpt)
@@ -1333,3 +1336,14 @@ static func _rotating_sets_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.ball(pos + basis.z * 0.035,0.13,CREAM)
 	sculpt.tube(Vector3(0,1.15,0.01), 0.24,0.22,0.18,DARK,10)
 	sculpt.ball(Vector3(0.02,1.31,0.03), 0.115,BRASS)
+
+
+static func _sky_bloom_prop(sculpt: Kit.Sculpt) -> void:
+	for j in 8:
+		var theta := TAU * j / 8
+		var tip := Vector3(cos(theta),sin(theta),0)
+		var color: Color = [Color("#e66669"),Color("#65d9cc"),BRASS][j%3]
+		sculpt.box(Vector3(0,3.05,-0.28)+tip*0.32,Vector3(0.24,0.057,0.08),color,Basis(Vector3.BACK,theta))
+		sculpt.ball(Vector3(0,3.05,-0.28)+tip*0.5,0.068,color)
+	sculpt.ball(Vector3(0,3.05,-0.28),0.146,CREAM)
+	sculpt.ball(Vector3(0,1.21,0.0),0.174,Color("#e36651"))
