@@ -130,6 +130,19 @@ class RuntimeShardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "matched no runtime suite"):
             runner.select_checks(self.checks, only=["not-a-suite"])
 
+    def test_shell_selection_visits_each_rules_context_exactly_once(self) -> None:
+        rows = runner.select_checks(self.checks, only=["pixel UI shell tests"])[1:]
+        self.assertEqual(rows[0][1][-2:], ["--", "--shell-only"])
+        self.assertEqual(len(rows), 7)
+        pairs = []
+        for label, command in rows[1:]:
+            self.assertEqual(command[-5:-2], [runner.RULE_SCENE, "--", "--rules-batch"])
+            size, parity = command[-2:]
+            pairs.append((size, parity))
+            self.assertEqual(runner.PASS_MARKERS[label], f"PASS: rules layout {size} part {parity}")
+        self.assertCountEqual(pairs, [(size, part) for size in ("800x600", "1152x648", "1280x720")
+                                      for part in ("0", "1")])
+
     def test_invalid_shard_options_fail_before_engine_discovery(self) -> None:
         cases = (["--shard-index", "0"], ["--shard-count", "4"],
                  ["--shard-index", "0", "--shard-count", "0"],

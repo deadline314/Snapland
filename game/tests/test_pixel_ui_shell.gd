@@ -1,5 +1,6 @@
 extends Node
 
+const RULE_SIZES := [Vector2i(1280, 720), Vector2i(1152, 648), Vector2i(800, 600)]
 const MainScene = preload("res://game/main.tscn")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const RulesReview = preload("res://game/tests/native_game_rules_layout_review.gd")
@@ -33,6 +34,19 @@ func _run() -> void:
 	_main=MainScene.instantiate()
 	get_tree().root.add_child(_main)
 	await _frames(3)
+	var args := OS.get_cmdline_user_args()
+	if args.size() == 3 and args[0] == "--rules-batch":
+		var dimensions := Vector2i.ZERO
+		for candidate: Vector2i in RULE_SIZES:
+			if "%dx%d" % [candidate.x, candidate.y] == args[1]:
+				dimensions = candidate
+		if dimensions == Vector2i.ZERO or args[2] not in ["0", "1"]:
+			_check(false, "unknown rules batch")
+		else:
+			await _check_rules_catalog([dimensions], int(args[2]))
+		await _finish("PASS: rules layout %s part %s" % [args[1], args[2]])
+		return
+	_check(args.is_empty() or args == PackedStringArray(["--shell-only"]), "unexpected shell arguments")
 	_check(not _main.hud.get_node("ParkKeepsakeBanner").find_child("ParkCollectionDetails",true,false).visible,"park exploration keeps collection totals in the travel tools instead of the permanent HUD")
 	var window := get_window()
 	window.content_scale_size=Vector2i(1280,720)
@@ -260,12 +274,22 @@ func _run() -> void:
 		_main._cancel_dialogue()
 		await _frames(2)
 		_check(_main.modal_kind=="" and not _main.world.blocked,"dialogue cancellation restores world input")
-	await _check_rules_catalog()
+	# A direct scene run remains exhaustive. The suite runs the same catalog
+	# separately and keeps the real keyboard, pointer and session flows here.
+	if args.is_empty():
+		await _check_rules_catalog(RULE_SIZES)
+	else:
+		await _rules_size(Vector2i(800, 600))
+	await _check_rules_callbacks()
 	var theme := Paper.theme()
 	var disabled := theme.get_stylebox("disabled","Button") as Paper.Board
 	_check(_contrast(theme.get_color("font_disabled_color","Button"),disabled.bg_color)>=4.5,"default disabled button meets 4.5 contrast")
 	_check(Paper.PRICE_INK==Color("#8d3c33"),"price ink keeps its light-plate contract")
 	_check(Paper.text_scale()>=1.0 and Paper.text_scale()<=1.25,"text scale remains within its persisted accessible range")
+	await _finish("PASS: pixel shell pause, ticket, controls, three explorations, synthetic result and Main dialogue; geometry, Tab and pointer return at 800/1280/1920")
+
+
+func _finish(marker: String) -> void:
 	_main.quitting=true
 	var playbacks: Array[WeakRef]=Release.capture(_main.audio)
 	_main.audio.shutdown()
@@ -273,7 +297,7 @@ func _run() -> void:
 	await _frames(2)
 	_check(await Release.wait_for_release(get_tree(),playbacks),"pixel UI releases stopped audio playback before exit")
 	if _failures.is_empty():
-		print("PASS: pixel shell pause, ticket, controls, three explorations, synthetic result and Main dialogue; geometry, Tab and pointer return at 800/1280/1920")
+		print(marker)
 		get_tree().quit(0)
 	else:
 		for failure in _failures: push_error(failure)
@@ -436,20 +460,31 @@ func _click_control(control: Control) -> void:
 		get_viewport().push_input(event,true)
 		await _frames(1)
 
-func _check_rules_catalog() -> void:
+func _rules_size(dimensions: Vector2i) -> void:
 	var window := get_window()
-	window.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	window.content_scale_size = dimensions
+	window.size = dimensions
+	Progress.settings["ui_scale"] = 1.25 if dimensions.x == 800 else 1.0
+	Progress.settings["reduced_motion"] = dimensions.x == 800
+	_main._refresh()
+	await _frames(4)
+	_check(get_viewport().get_visible_rect().size == Vector2(dimensions), "rules uses requested viewport %s" % dimensions)
+
+
+func _check_rules_catalog(sizes: Array, parity := -1) -> void:
 	var cases := 0
-	for dimensions in [Vector2i(1280,720),Vector2i(1152,648),Vector2i(800,600)]:
-		window.content_scale_size=dimensions
-		window.size=dimensions
-		Progress.settings["ui_scale"]=1.25 if dimensions.x==800 else 1.0
-		Progress.settings["reduced_motion"]=dimensions.x==800
-		_main._refresh()
-		await _frames(4)
-		_check(get_viewport().get_visible_rect().size==Vector2(dimensions),"rules uses actual requested viewport %s"%dimensions)
-		for definition: Dictionary in Catalog.all_definitions():
+	var games := Catalog.all_definitions()
+	var first := maxi(0, parity)
+	var stride := 1 if parity < 0 else 2
+	var expected_contexts := ceili(float(games.size() - first) / stride) * sizes.size() * 5
+	var contexts := 0
+	for dimensions: Vector2i in sizes:
+		await _rules_size(dimensions)
+		for game_index in range(first, games.size(), stride):
+			var definition: Dictionary = games[game_index]
 			for context in 5:
+				contexts += 1
 				RulesReview.set_context(definition.id,context)
 				_main._show_game_rules(definition.id)
 				await _frames(4)
@@ -482,8 +517,8 @@ func _check_rules_catalog() -> void:
 						_check(_main.overlay.find_child("GameRulesExtraDetailsNext",true,false).disabled,"catalog final page disables Next")
 				_main._close()
 				_check(_main.modal_kind=="" and _main.hud.visible,"catalog rules close restores HUD")
-	print("Rules catalog geometry: %d games / 3 viewports / 4 synthetic ownership combinations plus unattempted missing pair / %d note pages"%[Catalog.all_definitions().size(),cases])
-	await _check_rules_callbacks()
+	_check(expected_contexts > 0 and contexts == expected_contexts and cases >= 2 * expected_contexts, "complete rules matrix, including goal and instruction pages")
+	print("Rules geometry: %s, part %d, %d ownership cases, %d pages" % [str(sizes), parity, contexts, cases])
 
 func _rules_action(text: String) -> Button:
 	for action: Button in _main.modal_footer.find_children("*","Button",true,false):

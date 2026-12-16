@@ -30,7 +30,16 @@ SUITE_TIMEOUT_SECONDS = {
     "retake panel tests": 180,
 }
 
+# Each half visits the entire range of districts, so adding a new district
+# cannot make a single trailing batch responsible for every long rule sheet.
+RULE_BATCHES = tuple(
+    (size, parity) for size in ("1280x720", "1152x648", "800x600") for parity in range(2)
+)
+RULE_SCENE = "res://game/tests/test_pixel_ui_shell.tscn"
+
 PASS_MARKERS = {
+    **{f"pixel UI shell tests / rules {size} part {parity}": f"PASS: rules layout {size} part {parity}"
+       for size, parity in RULE_BATCHES},
     "bean seesaw gameplay tests": "Bean seesaw gameplay: 38 checks, 0 failures",
     "sugar lantern driver tests": "PASS: sugar lantern pointer, keyboard reach and shared lift hold",
     "stall loadout model tests": "PASS: stall loadout fit, nesting, strap geometry, and pot extraction",
@@ -833,7 +842,10 @@ def build_checks(executable: str) -> list[tuple[str, list[str]]]:
         ("audio playback release tests", common + ["--script", "res://game/tests/test_audio_playback_release.gd"]),
         ("island audio dynamics tests", common + ["--script", "res://game/tests/test_audio_dynamics.gd"]),
         ("main scene integration tests", common + ["res://game/tests/test_integration.tscn"]),
-        ("pixel UI shell tests", common + ["res://game/tests/test_pixel_ui_shell.tscn"]),
+        ("pixel UI shell tests", common + [RULE_SCENE, "--", "--shell-only"]),
+        *((f"pixel UI shell tests / rules {size} part {parity}",
+           common + [RULE_SCENE, "--", "--rules-batch", size, str(parity)])
+          for size, parity in RULE_BATCHES),
         ("pixel UI popup tests", common + ["--script", "res://game/tests/test_pixel_ui_popup_bounds.gd"]),
         ("pixel UI button depth tests", common + ["--script", "res://game/tests/test_pixel_button_depth.gd"]),
         ("interface motion tests", common + ["--script", "res://game/tests/test_ui_motion.gd"]),
