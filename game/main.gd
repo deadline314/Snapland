@@ -1,5 +1,6 @@
 extends Node
 const WorldScene = preload("res://game/world/park_world.gd")
+const Programme = preload("res://game/core/theatre_programme.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
@@ -59,6 +60,7 @@ var breadcrumbs: Array[Label] = []
 var context_action: Button
 var context_bar: PanelContainer
 var ticket_button: Button
+var premiere_stub: Button
 var toast: Label
 var field_chip: FieldGameChip
 ## The masked thief who roams the island world; null in a world of its own.
@@ -245,6 +247,7 @@ func _on_district_changed(region: String) -> void:
 		world_region=previous
 		return
 	_stamp_arrival(region)
+	_refresh_collection_labels()
 	_hud_seen=_collection_totals()
 	_refresh_quest_line()
 	_sync_audio_environment()
@@ -271,6 +274,7 @@ func _region_name() -> String:
 func _on_world_area_changed(area: String, source: Node3D) -> void:
 	if quitting or changing_region or source!=world: return
 	area_label.text=area
+	_update_premiere_visibility()
 	_update_breadcrumb(area)
 	_sync_audio_environment()
 	if session==null: audio.play_context(_island_audio_context())
@@ -590,6 +594,13 @@ func _build_ui() -> void:
 	ticket_button.custom_minimum_size=Vector2(198,48)
 	# A hanging voyage ticket stub; the button keeps its text and hit area.
 	Collage.dress(ticket_button,"stub",4,"ticket",Color("#4f9fc4"),2.0)
+	premiere_stub=Paper.button("",_show_album.bind(Programme.REGION),hud)
+	premiere_stub.name="TheatreProgramme"
+	premiere_stub.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	premiere_stub.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	premiere_stub.custom_minimum_size=Vector2(198,46)
+	premiere_stub.hide()
+	Collage.dress(premiere_stub,"stub",7,"album",Color("#98364a"),-1.0)
 	quest_label=Paper.label("",18,Color("#fffaf0"))
 	quest_label.position=Vector2(28,80)
 	quest_label.size=Vector2(376,48)
@@ -914,7 +925,27 @@ func _close() -> void:
 	if not practice_return.is_empty():
 		_request_retake(str(practice_return.id),bool(practice_return.devil))
 
+func _update_premiere_visibility() -> void:
+	if not is_instance_valid(premiere_stub):
+		return
+	var theatre := region_world() if world_region == Programme.REGION else null
+	premiere_stub.visible = theatre != null and theatre.has_method("is_below") and theatre.is_below(world.player.global_position.y)
+
+func _refresh_collection_labels() -> void:
+	if world_region == Programme.REGION:
+		normal_count_label.text = Localization.text("hud.premiere", {"count":Programme.count(Progress.photos),"total":Programme.ACTS})
+		devil_count_label.text = Localization.text("hud.premiere_devil", {"count":Programme.count(Progress.photos,true),"total":Programme.ACTS})
+		premiere_stub.text = normal_count_label.text
+		premiere_stub.tooltip_text = Localization.text("hud.premiere_tip")
+	else:
+		normal_count_label.text=Localization.text("hud.normal_count", {"count": Progress.normal_count_for_zone(world_region)})
+		devil_count_label.text=Localization.text("hud.devil_count", {"count": Progress.devil_count(world_region)})
+	coin_count_label.text=Localization.text("hud.coins", {"count": Progress.coins})
+	_update_premiere_visibility()
+
 func _collection_totals() -> Dictionary:
+	if world_region==Programme.REGION:
+		return {"normal":Programme.count(Progress.photos),"devil":Programme.count(Progress.photos,true),"coins":Progress.coins}
 	return {"normal":Progress.normal_count(),"devil":Progress.devil_count(world_region),"coins":Progress.coins}
 
 ## Show what was collected while the HUD was hidden: each new sticker peels off
@@ -943,6 +974,8 @@ func _gain_notes(gains: Dictionary) -> void:
 		var gained := int(gains.get(entry[0],0))
 		if gained<=0: continue
 		var text := str(entry[1])%[gained,Progress.normal_count()] if entry[0]=="normal" else str(entry[1])%gained
+		if world_region == Programme.REGION and entry[0]=="normal":
+			text = "+%d 首演拍貼  ·  %s" % [gained, Programme.number(Progress.photos)]
 		var note := Paper.label(text,20,entry[2])
 		note.name="CollectionGainNote"
 		note.add_theme_color_override("font_shadow_color",Paper.DEEP)
@@ -993,9 +1026,7 @@ func _refresh() -> void:
 	if is_instance_valid(ui): ui.layout_direction=Control.LAYOUT_DIRECTION_RTL if Localization.is_rtl() else Control.LAYOUT_DIRECTION_LTR
 	_adapt_hud()
 	_adapt_open_menu()
-	normal_count_label.text=Localization.text("hud.normal_count", {"count": Progress.normal_count_for_zone(world_region)})
-	devil_count_label.text=Localization.text("hud.devil_count", {"count": Progress.devil_count(world_region)})
-	coin_count_label.text=Localization.text("hud.coins", {"count": Progress.coins})
+	_refresh_collection_labels()
 	var phase := TimeOfDay.phase_for_id(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE))
 	phase_label.text="%s %s"%[str(phase.get("label","中午")),str(phase.get("clock","12:00"))]
 	_refresh_quest_line()
@@ -1376,7 +1407,10 @@ func _show_pause() -> void:
 	collection.name="PauseCollectionStatus"
 	collection.add_theme_constant_override("separation",2)
 	island.add_child(collection)
-	for stat in [["拍貼","%d / 18"%Progress.normal_count_for_zone(world_region),Collage.INK_BRASS],["小惡魔","%d / 12"%Progress.devil_count(world_region),Collage.INK_CORAL],["遊園幣","%d"%Progress.coins,Collage.INK_BRASS]]:
+	var in_theatre := world_region == Programme.REGION
+	var normal := Programme.number(Progress.photos) if in_theatre else "%d / 18" % Progress.normal_count_for_zone(world_region)
+	var devil := Programme.number(Progress.photos, true) if in_theatre else "%d / 12" % Progress.devil_count(world_region)
+	for stat in [["首演" if in_theatre else "拍貼",normal,Collage.INK_BRASS],["小惡魔",devil,Collage.INK_CORAL],["遊園幣","%d"%Progress.coins,Collage.INK_BRASS]]:
 		var stat_row := HBoxContainer.new()
 		stat_row.add_theme_constant_override("separation",8)
 		collection.add_child(stat_row)
@@ -3503,6 +3537,11 @@ func _adapt_hud() -> void:
 	var ticket_extent := ticket_button.get_combined_minimum_size().max(Vector2(198,48)/scale_factor)
 	ticket_button.offset_left=ticket_button.offset_right-ticket_extent.x
 	ticket_button.offset_bottom=ticket_button.offset_top+ticket_extent.y
+	var stub_extent := premiere_stub.get_combined_minimum_size().max(Vector2(198,46)/scale_factor)
+	premiere_stub.offset_right=ticket_button.offset_right
+	premiere_stub.offset_left=premiere_stub.offset_right-stub_extent.x
+	premiere_stub.offset_top=ticket_button.offset_bottom+10.0/scale_factor
+	premiere_stub.offset_bottom=premiere_stub.offset_top+stub_extent.y
 	quest_label.position=Vector2(28,80)/scale_factor
 	quest_label.size=Vector2(376,48)/scale_factor
 	context_bar.offset_left=-200.0/scale_factor

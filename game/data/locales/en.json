@@ -228,6 +228,18 @@
       "text": "Little devils {count} / 12",
       "source": "小惡魔 {count} / 12"
     },
+    "hud.premiere": {
+      "text": "Acts {count} / {total}",
+      "source": "首演 {count} / {total}"
+    },
+    "hud.premiere_devil": {
+      "text": "Devils {count} / {total}",
+      "source": "小惡魔 {count} / {total}"
+    },
+    "hud.premiere_tip": {
+      "text": "Earn bronze or retake a photo. Open the programme.",
+      "source": "銅牌或補拍點亮一幕。點開節目單。"
+    },
     "hud.coins": {
       "text": "{count} coins",
       "source": "{count} 幣"

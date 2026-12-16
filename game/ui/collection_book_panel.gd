@@ -9,6 +9,7 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const TimeOfDay = preload("res://game/core/time_of_day.gd")
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const ScriptPages = preload("res://game/story/script_pages.gd")
+const Programme = preload("res://game/core/theatre_programme.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const ResidentErrands = preload("res://game/story/resident_errands.gd")
@@ -234,22 +235,14 @@ func _refresh_book() -> void:
 	if _progress==null or not is_instance_valid(_spread):
 		return
 	_photo_details.text = _category_prompt()
-	_normal_button.text="普通拍貼  %d / 18" % int(_progress.normal_count_for_zone(_region))
-	_devil_button.text="小惡魔  %d / 12" % int(_progress.devil_count(_region))
-	var time_count := _time_count()
-	_time_button.text="四時與事件  %d / %d" % [time_count,_time_total()]
-	_collection_state.visible=int(_progress.normal_count_for_zone(_region))+int(_progress.devil_count(_region))+(time_count if _region=="welcome" else 0)==0 and _category!="fail"
-	_collection_state.text="收藏簿還是空白的。拍照留下第一筆記錄。"
-	if Paper.physical_scale(self)<0.9:
-		_normal_button.text="普通 %d / 18" % int(_progress.normal_count_for_zone(_region))
-		_devil_button.text="小惡魔 %d / 12" % int(_progress.devil_count(_region))
-		_time_button.text="四時 %d / %d" % [time_count,_time_total()]
+	var any_photos := _set_tab_labels(Paper.physical_scale(self))
+	_collection_state.visible = not any_photos and _category != "fail"
+	_collection_state.text = "拿到銅牌就能留下第一幕。" if _region == Programme.REGION else "收藏簿還是空白的。拍照留下第一筆記錄。"
 	_time_button.visible=_region=="welcome"
 	for tab in [_normal_button,_devil_button,_time_button,_fail_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
 		if art!=null: art.set_chosen(str(tab.name)=="AlbumTab_"+_category)
 	_fail_button.visible=not _arcade_games().is_empty()
-	_fail_button.text=("失敗 %d / %d" if Paper.physical_scale(self)<0.9 else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
 	_empty_message.text="這一類還沒有收藏；拍照或完成挑戰後，照片會出現在本頁。"
 	var entries := _entries()
 	if _region=="nightmarket" and entries.is_empty():
@@ -267,7 +260,7 @@ func _refresh_book() -> void:
 	elif _region=="cinema" and entries.is_empty():
 		_empty_message.text="星光影城可自由探索，小遊戲攤位準備中。"
 	elif _region=="theatre" and entries.is_empty():
-		_empty_message.text="地底惡魔劇場的八款短遊戲準備中；收齊一百八十張普通拍貼後開放。"
+		_empty_message.text="劇場的八幕首演另冊收藏。"
 	var capacity := _page_capacity()
 	var page_count := maxi(1,ceili(float(entries.size())/float(capacity)))
 	_page=clampi(_page,0,page_count-1)
@@ -308,17 +301,28 @@ func _on_viewport_size_changed() -> void:
 	_apply_responsive_spread_columns()
 	call_deferred("_fit_album_cards_to_available_height")
 
-func _set_tab_labels(scale_factor: float) -> void:
-	if not is_instance_valid(_normal_button):
-		return
-	var normal_count := int(_progress.normal_count_for_zone(_region)) if _progress != null else 0
-	var devil_count := int(_progress.devil_count(_region)) if _progress != null else 0
-	var time_count := _time_count() if _progress != null else 0
-	_normal_button.text=("普通 %d / 18" if scale_factor<0.9 else "普通拍貼  %d / 18") % normal_count
-	_devil_button.text=("小惡魔 %d / 12" if scale_factor<0.9 else "小惡魔  %d / 12") % devil_count
-	_time_button.text=("四時 %d / %d" if scale_factor<0.9 else "四時與事件  %d / %d") % [time_count,_time_total()]
+## Return whether the selected district already has a collectible. This also
+## keeps both full and compact tab labels in sync after a resize or a switch.
+func _set_tab_labels(scale_factor: float) -> bool:
+	if not is_instance_valid(_normal_button) or _progress == null:
+		return false
+	var compact := scale_factor < 0.9
+	var special := _region == Programme.REGION
+	var normal := Programme.count(_progress.photos) if special else int(_progress.normal_count_for_zone(_region))
+	var devil := Programme.count(_progress.photos, true) if special else int(_progress.devil_count(_region))
+	var time_count := _time_count() if _region == "welcome" else 0
+	if special:
+		_normal_button.text = ("首演 " if compact else "首演拍貼  ") + "%d / %d" % [normal, Programme.ACTS]
+		_devil_button.text = "小惡魔 %d / %d" % [devil, Programme.ACTS]
+	else:
+		_normal_button.text = ("普通 %d / 18" if compact else "普通拍貼  %d / 18") % normal
+		_devil_button.text = ("小惡魔 %d / 12" if compact else "小惡魔  %d / 12") % devil
+	_normal_button.tooltip_text = Programme.HINT if special else ""
+	_devil_button.tooltip_text = Programme.ENCORE_HINT if special else ""
+	_time_button.text = ("四時 %d / %d" if compact else "四時與事件  %d / %d") % [time_count,_time_total()]
 	if is_instance_valid(_fail_button):
-		_fail_button.text=("失敗 %d / %d" if scale_factor<0.9 else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
+		_fail_button.text = ("失敗 %d / %d" if compact else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
+	return normal + devil + time_count > 0
 
 func _apply_responsive_spread_columns() -> void:
 	if not is_instance_valid(_spread):
@@ -462,6 +466,8 @@ func _entries() -> Array[Dictionary]:
 	return collected
 
 func _category_prompt() -> String:
+	if _region == Programme.REGION and _category == "normal":
+		return "首演節目單｜銅牌或補拍收錄一幕，八幕另冊收藏。"
 	match _category:
 		"devil": return "小惡魔拍貼｜實際技巧與免費補拍分開記錄；選取缺卡進入補拍。"
 		"time": return "四時明信片與事件拍貼｜切換時段或遇到島上事件，留下那一刻的實際照片。"
