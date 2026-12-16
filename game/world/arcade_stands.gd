@@ -139,6 +139,8 @@ const STANDS := {
 			"stand": Vector3(-2.4, 0.2, -11.2), "point": Vector3(-1.45, 0.2, -9.85), "prop": "caption_catch", "paint": Color("#ab4757")},
 		{"id": "game-119", "title": "對焦放映", "prompt": "對焦放映 · 追著白線轉對焦環",
 			"stand": Vector3(-12.6, 1.10, 1.1), "point": Vector3(-11.65, 1.10, 2.45), "prop": "focus_ring", "paint": Color("#203866")},
+		{"id": "game-120", "title": "紅毯即興", "prompt": "紅毯即興 · 燈亮擺姿勢",
+			"stand": Vector3(14.6, 1.00, -8.2), "point": Vector3(15.55, 1.00, -6.85), "prop": "carpet_pose", "paint": Color("#94284d")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -182,6 +184,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"carpet_pose": _carpet_pose_prop(sculpt)
 			"focus_ring": _focus_ring_prop(sculpt)
 			"caption_catch": _caption_catch_prop(sculpt)
 			"zoom_match": _zoom_match_prop(sculpt)
@@ -1253,3 +1256,12 @@ static func _focus_ring_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.tube(hub + Vector3(0, 0, 0.1), 0.11, 0.11, 0.05, DARK, 10, face)
 	sculpt.tube(Vector3(0.51,2.83,-0.28),0.11,0.21,0.31,CREAM,12,Basis(Vector3.BACK,-PI * 0.5))
 	sculpt.ball(Vector3(0,1.19,0.02),0.18,BRASS)
+
+
+static func _carpet_pose_prop(sculpt: Kit.Sculpt) -> void:
+	sculpt.box(Vector3(0, 2.91, -0.26), Vector3(1, 0.59, 0.27), DARK)
+	sculpt.tube(Vector3(0, 2.92, -0.055), 0.24, 0.24, 0.19, BRASS, 12, Basis(Vector3.RIGHT, PI * 0.5))
+	sculpt.ball(Vector3(0, 2.92, 0.03), 0.17, Color("#54c6d5"))
+	sculpt.box(Vector3(0.32, 3.32, -0.25), Vector3(0.39,0.26,0.19),CREAM)
+	sculpt.box(Vector3(-0.14,1.092,0.09), Vector3(0.55,0.05,0.38),CREAM)
+	sculpt.ball(Vector3(0.23,1.18,0.0),0.16,BRASS)

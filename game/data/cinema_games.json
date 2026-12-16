@@ -218,5 +218,25 @@
       "lantern",
       "mascot"
     ]
+  },
+  {
+    "id": "game-120",
+    "mode": "carpet_pose",
+    "zone": "cinema",
+    "local_index": 12,
+    "arcade": true,
+    "name": "紅毯即興",
+    "goal": "走紅毯時記者喊出姿勢（揮手、比讚、轉圈），在閃光燈亮的瞬間按對應方向擺好姿勢。喊的速度越來越快，後段記者會喊兩個連續姿勢或故意喊錯又改口。",
+    "instructions": "按鍵盤或手把的左、上、右方向擺姿勢。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，燈亮時按下對應的方向並拿到金牌",
+    "ordinary": "燈亮時按下對應的方向，拿到銅牌",
+    "attraction_tag": "紅毯廣場",
+    "island_invitation": "揮手、比讚、轉圈！他們的相機全都對準你了。",
+    "retake_props": [
+      "camera",
+      "mascot",
+      "hat"
+    ]
   }
 ]
