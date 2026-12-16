@@ -388,6 +388,10 @@ func _candy_ui() -> void:
 			var hotel_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
 			_check(hotel_ids.has("photo-hotel-game-1") and _labels(book).contains("折頁走廊"),
 				"Hotel album lists its delivered game under its own slot number")
+		elif book._region == "cinema":
+			var cinema_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
+			for row: Dictionary in Catalog.definitions("cinema"):
+				_check(cinema_ids.has(Catalog.identity(row.id).photo_id) and _labels(book).contains(row.name), "Cinema album includes " + row.id)
 		elif book._region == "sky":
 			var sky_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
 			_check(sky_ids.has("photo-sky-game-1") and sky_ids.has("photo-sky-game-2") and sky_ids.has("photo-sky-game-3") and sky_ids.has("photo-sky-game-7") and sky_ids.has("photo-sky-game-8") and sky_ids.has("photo-sky-game-9") and sky_ids.has("photo-sky-game-10") and sky_ids.has("photo-sky-game-11")

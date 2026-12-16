@@ -1,0 +1,22 @@
+[
+  {
+    "id": "game-109",
+    "mode": "dolly_take",
+    "zone": "cinema",
+    "local_index": 1,
+    "arcade": true,
+    "name": "一鏡走位",
+    "goal": "演員照著地上的標記在片場走位，左右推動軌道上的攝影推車，讓演員一直待在取景框正中央。演員會突然停下、折返或小跑，後段軌道出現彎道。",
+    "instructions": "按左右鍵或手把方向鍵推動攝影車。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓演員留在取景框中央並拿到金牌",
+    "ordinary": "讓演員留在取景框中央，拿到銅牌",
+    "attraction_tag": "攝影棚",
+    "island_invitation": "她追著海風走。你能拍到她的帽子差點飛掉的那一刻嗎？",
+    "retake_props": [
+      "camera",
+      "sign",
+      "mascot"
+    ]
+  }
+]

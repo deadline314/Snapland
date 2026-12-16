@@ -116,6 +116,10 @@ const STANDS := {
 		{"id": "game-108", "title": "天空慢降", "prompt": "天空慢降 · 撐傘抱蛋落地",
 			"stand": Vector3(10.6, 2.35, 13.4), "point": Vector3(11.55, 2.35, 14.75), "prop": "soft_landing", "paint": Color("#a23c51")},
 	],
+	"cinema": [
+		{"id": "game-109", "title": "一鏡走位", "prompt": "一鏡走位 · 把演員留在框裡",
+			"stand": Vector3(10.4, 1.10, 0.9), "point": Vector3(11.35, 1.10, 2.25), "prop": "dolly_take", "paint": Color("#2a6573")},
+	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
 const DARK := Color("#343b42")
@@ -158,6 +162,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"dolly_take": _dolly_take_prop(sculpt)
 			"soft_landing": _soft_landing_prop(sculpt)
 			"wheel_boarding": _wheel_boarding_prop(sculpt)
 			"cloud_carpet": _cloud_carpet_prop(sculpt)
@@ -1094,3 +1099,15 @@ static func _soft_landing_prop(sculpt: Kit.Sculpt) -> void:
 	for i in 3:
 		sculpt.ball(Vector3(0.16 * (i - 1), 1.09, 0), 0.15, CREAM)
 	sculpt.ball(Vector3(0, 1.21, 0), 0.14, BRASS)
+
+
+static func _dolly_take_prop(sculpt: Kit.Sculpt) -> void:
+	var front := Basis(Vector3.RIGHT, PI * 0.5)
+	sculpt.box(Vector3(-0.07, 2.78, -0.33), Vector3(0.72, 0.46, 0.35), DARK)
+	for x in [-0.3, 0.15]:
+		sculpt.tube(Vector3(x, 3.15, -0.33), 0.225, 0.225, 0.26, BRASS, 12, front)
+		for index in 4:
+			var d := Vector2.from_angle(PI * 0.5 * index) * 0.115
+			sculpt.tube(Vector3(x + d.x, 3.15 + d.y, -0.19), 0.045, 0.045, 0.05, DARK, 6, front)
+	sculpt.tube(Vector3(0.44, 2.79, -0.33), 0.12, 0.23, 0.32, DARK, 9, Basis(Vector3.BACK, -PI*0.5))
+	sculpt.box(Vector3(0, 1.04, 0), Vector3(0.62, 0.13, 0.32), BRASS)

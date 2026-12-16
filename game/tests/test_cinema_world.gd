@@ -159,10 +159,18 @@ func _check_sites() -> void:
 			_check(not box.grow(1.0).has_point(Vector2(spec[1], spec[2])), "site %d stays off the %s signpost" % [index, spec[0]])
 		for landmark: Vector3 in [World.SCREEN, World.PROJECTOR, World.DOORS, World.REWIND_FLAT, World.CRANE]:
 			_check(not box.grow(1.4).has_point(Vector2(landmark.x, landmark.z)), "site %d keeps clear of the landmarks" % index)
+		var occupants := World.ArcadeStands.rows("cinema").filter(func(row: Dictionary) -> bool: return row.stand.is_equal_approx(stand))
+		_check(occupants.size() <= 1, "only one cabinet occupies site %d" % index)
+		var own_points := 0
 		for entry: Dictionary in _world.points:
 			var at: Vector3 = entry.position
+			if occupants.size() == 1 and entry.id == occupants[0].id:
+				own_points += 1
+				_check(point.is_equal_approx(at), "the game uses site %d's interaction point" % index)
+				continue
 			_check(not box.grow(1.2).has_point(Vector2(at.x, at.z)) and Vector2(at.x, at.z).distance_to(Vector2(point.x, point.z)) >= 1.6,
 				"site %d stays clear of %s" % [index, entry.id])
+		_check(own_points == occupants.size(), "one interaction per active cabinet at site %d" % index)
 		for toy: Dictionary in Registry.toys("cinema"):
 			var at: Vector3 = toy.at
 			_check(not box.grow(1.2).has_point(Vector2(at.x, at.z)) and Vector2(at.x, at.z).distance_to(Vector2(point.x, point.z)) >= 1.6,
