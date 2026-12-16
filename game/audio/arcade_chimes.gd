@@ -12,6 +12,7 @@ const TRIM_DB := -4.0
 
 var voices: Array[AudioStreamPlayer] = []
 var samples: Array[AudioStreamWAV] = []
+var _foley := preload("res://game/audio/arcade_foley.gd").new()
 var _next := 0
 var _paused := false
 var _muted := false
@@ -30,13 +31,16 @@ func setup(parent: Node) -> void:
 
 
 func play(note: int) -> void:
-	if _paused or _muted or samples.is_empty() or note < LOW or note > HIGH:
+	if _paused or _muted or samples.is_empty():
+		return
+	var effect := _foley.sample(note) if note > 127 else null
+	if effect == null and (note < LOW or note > HIGH):
 		return
 	var bank := mini(CENTERS.size() - 1, (note - LOW) / 18)
 	var voice := voices[_next]
 	_next = (_next + 1) % VOICES
-	voice.stream = samples[bank]
-	voice.pitch_scale = pow(2.0, (note - CENTERS[bank]) / 12.0)
+	voice.stream = effect if effect else samples[bank]
+	voice.pitch_scale = 1.0 if effect else pow(2.0, (note - CENTERS[bank]) / 12.0)
 	voice.play()
 
 
@@ -65,6 +69,7 @@ func shutdown() -> void:
 	stop()
 	set_paused(false)
 	samples.clear()
+	_foley.samples.clear()
 
 
 static func _chime(center: int) -> AudioStreamWAV:

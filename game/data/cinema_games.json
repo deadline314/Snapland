@@ -18,5 +18,25 @@
       "sign",
       "mascot"
     ]
+  },
+  {
+    "id": "game-110",
+    "mode": "foley_room",
+    "zone": "cinema",
+    "local_index": 2,
+    "arcade": true,
+    "name": "擬音工房",
+    "goal": "銀幕上播著無聲片，在片中開門、踩水、打雷的瞬間，按對應方向敲出那個音效道具。片子越放越快，後段同一拍要配兩種聲音。",
+    "instructions": "鍵盤或手把按左開門、上踩水、右打雷。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，在光圈合起時配對聲音並拿到金牌",
+    "ordinary": "在光圈合起時配對聲音，拿到銅牌",
+    "attraction_tag": "攝影棚",
+    "island_invitation": "演員已經伸手碰到門把，等她轉開的那一格，換你上場。",
+    "retake_props": [
+      "camera",
+      "flower_horn",
+      "mascot"
+    ]
   }
 ]

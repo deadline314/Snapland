@@ -119,6 +119,8 @@ const STANDS := {
 	"cinema": [
 		{"id": "game-109", "title": "一鏡走位", "prompt": "一鏡走位 · 把演員留在框裡",
 			"stand": Vector3(10.4, 1.10, 0.9), "point": Vector3(11.35, 1.10, 2.25), "prop": "dolly_take", "paint": Color("#2a6573")},
+		{"id": "game-110", "title": "擬音工房", "prompt": "擬音工房 · 跟著畫面敲音效",
+			"stand": Vector3(10.6, 1.10, 6.6), "point": Vector3(11.55, 1.10, 7.95), "prop": "foley_room", "paint": Color("#75467b")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -162,6 +164,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"foley_room": _foley_room_prop(sculpt)
 			"dolly_take": _dolly_take_prop(sculpt)
 			"soft_landing": _soft_landing_prop(sculpt)
 			"wheel_boarding": _wheel_boarding_prop(sculpt)
@@ -1111,3 +1114,14 @@ static func _dolly_take_prop(sculpt: Kit.Sculpt) -> void:
 			sculpt.tube(Vector3(x + d.x, 3.15 + d.y, -0.19), 0.045, 0.045, 0.05, DARK, 6, front)
 	sculpt.tube(Vector3(0.44, 2.79, -0.33), 0.12, 0.23, 0.32, DARK, 9, Basis(Vector3.BACK, -PI*0.5))
 	sculpt.box(Vector3(0, 1.04, 0), Vector3(0.62, 0.13, 0.32), BRASS)
+
+
+static func _foley_room_prop(sculpt: Kit.Sculpt) -> void:
+	sculpt.tube(Vector3(-0.18, 2.89, -0.34), 0.38, 0.41, 0.43, Color("#b54852"), 10)
+	for y in [2.69, 3.1]:
+		sculpt.tube(Vector3(-0.18, y, -0.34), 0.42, 0.42, 0.065, BRASS, 10)
+	sculpt.tube(Vector3(-0.18, 3.14, -0.34), 0.38, 0.38, 0.036, CREAM, 12)
+	for i in [-1,1]:
+		sculpt.box(Vector3(0.29 + 0.12*i, 3.05, -0.02), Vector3(0.05, 0.72, 0.05), TIMBER, Basis(Vector3.BACK, i*-0.51))
+		sculpt.ball(Vector3(0.29+0.29*i, 3.35, -0.02), 0.1, CREAM)
+	sculpt.tube(Vector3(0, 1.1, 0), 0.2, 0.3, 0.24, Color("#3982ab"), 10)

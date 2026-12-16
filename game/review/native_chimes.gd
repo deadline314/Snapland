@@ -2,6 +2,7 @@ extends Node
 ## Isolated Master output, no microphone, playback device or player profile.
 const Director = preload("res://game/audio/audio_director.gd")
 const Session = preload("res://game/minigames/session.gd")
+const Foley = preload("res://game/audio/arcade_foley.gd")
 
 
 func _ready() -> void:
@@ -29,6 +30,8 @@ func _ready() -> void:
 		if not _verify_mix(recording, pitch) or recording.save_to_wav(dir.path_join("note-%d.wav" % pitch)) != OK:
 			ok = false
 	audio.apply_settings({"sfx":1.0})
+	if not await _foley_check(audio, recorder, dir):
+		ok = false
 	var game := Session.new()
 	add_child(game)
 	game.set_process(false)
@@ -61,6 +64,30 @@ func _ready() -> void:
 	audio.shutdown()
 	await get_tree().create_timer(0.15).timeout
 	get_tree().quit(int(not ok))
+
+
+func _foley_check(audio: Node, recorder: AudioEffectRecord, dir: String) -> bool:
+	var ok := true
+	for cue: int in Foley.SECONDS:
+		recorder.set_recording_active(true)
+		await get_tree().create_timer(0.06).timeout
+		audio.play_note(cue)
+		await get_tree().create_timer(Foley.SECONDS[cue] + 0.16).timeout
+		recorder.set_recording_active(false)
+		var mix := recorder.get_recording()
+		if mix == null or mix.format != AudioStreamWAV.FORMAT_16_BITS:
+			push_error("No Foley mix for %d" % cue)
+			ok = false
+			continue
+		var peak := 0
+		var pcm := mix.data
+		for i in range(0, pcm.size(), 2):
+			peak = maxi(peak, absi(pcm.decode_s16(i)))
+		if peak < 256 or peak == 32767 or peak == 32768 or mix.save_to_wav(dir.path_join("foley-%d.wav" % cue)) != OK:
+			push_error("Foley cue %d was silent, clipped or could not be saved" % cue)
+			ok = false
+		print("Review cue ", cue, " peak ", peak)
+	return ok
 
 
 ## Positive-going crossings in the audible part of the first bell. Relative

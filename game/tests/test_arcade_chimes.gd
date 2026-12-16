@@ -1,6 +1,7 @@
 extends SceneTree
 const Director = preload("res://game/audio/audio_director.gd")
 const Session = preload("res://game/minigames/session.gd")
+const Foley = preload("res://game/audio/arcade_foley.gd")
 const Chimes = preload("res://game/audio/arcade_chimes.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
 var errors: Array[String] = []
@@ -41,6 +42,17 @@ func _run() -> void:
 		var base := int(Chimes.CENTERS[bank.samples.find(voice.stream)])
 		var actual := base + 12.0 * log(voice.pitch_scale) / log(2.0)
 		_check(voice.playing and absf(actual - (48 + 12 * i)) < 0.001, "voices retain independent pitches")
+	var fingerprints := {}
+	for cue: int in Foley.SECONDS:
+		var slot := bank._next
+		audio.play_note(cue)
+		var voice := bank.voices[slot]
+		var fx := voice.stream as AudioStreamWAV
+		_check(voice.playing and fx != null and voice.pitch_scale == 1.0, "play Foley with no inherited pitch shift")
+		if fx:
+			fingerprints[hash(fx.data)] = true
+			_check(fx == bank._foley.sample(cue) and fx.get_length() < 0.7, "reuse short sounds")
+	_check(fingerprints.size() == Foley.SECONDS.size(), "distinct sound per cue")
 	var count := audio.get_child_count()
 	for i in 72:
 		audio.play_note(Chimes.LOW + i)
@@ -61,7 +73,7 @@ func _run() -> void:
 	_check(bank.voices.all(func(v): return v.stream == null), "leaving the game stops feedback")
 	var playbacks := Release.capture(audio)
 	audio.shutdown()
-	_check(bank.samples.is_empty(), "release PCM on teardown")
+	_check(bank.samples.is_empty() and bank._foley.samples.is_empty(), "release PCM on teardown")
 	audio.free()
 	_check(await Release.wait_for_release(self, playbacks), "audio server releases all players")
 	for msg in errors:

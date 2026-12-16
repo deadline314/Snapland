@@ -54,6 +54,8 @@ func exercise(driver: Script, player: Script, marker: String) -> void:
 			var result := game.snapshot()
 			var label := "%s / %s / %d points" % [game.variant.id, test, game.score]
 			check(result.ended and game.clock <= 65.0, label + " ends on time")
+			check(result.success == (result.medal >= 1) and result.ordinary_eligible == result.success, label + " artwork preserves the earned result")
+			check(is_zero_approx(result.remaining), label + " round clock reaches zero")
 			match test:
 				"idle": check(game.score == 0 and not result.ordinary_eligible, label + " idle pays nothing")
 				"miss": check(game.fail_at > 0 and heard, label + " comic miss recorded")
@@ -99,7 +101,7 @@ func _play_and_reload(driver: Script, player: Script) -> void:
 		session._process(1.0 / 60.0)
 	session.free()
 	if results.size() != 1 or not results[0].ordinary_eligible or not results[0].devil:
-		failures.append("Session did not finish with both rewards")
+		failures.append("Session %s emitted %d results after %s, score %d, misses %d, expected both rewards" % [identity.id, results.size(), game.stage, game.score, game.mistakes])
 		return
 	var progress := root.get_node("Progress")
 	check(progress.complete_game(identity.id, results[0].devil), "save the earned stickers")
