@@ -178,5 +178,25 @@
       "mascot",
       "balloon"
     ]
+  },
+  {
+    "id": "game-118",
+    "mode": "caption_catch",
+    "zone": "cinema",
+    "local_index": 10,
+    "arcade": true,
+    "name": "字幕接球",
+    "goal": "台詞字幕從畫面上方飄下來，左右移動把每句字幕接到正確的說話者嘴邊。字幕越飄越快，後段有三個角色同時說話。",
+    "instructions": "按鍵盤或手把左右方向移動最下方的字幕。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，讓字幕落在正確的角色面前並拿到金牌",
+    "ordinary": "讓字幕落在正確的角色面前，拿到銅牌",
+    "attraction_tag": "放映廳",
+    "island_invitation": "公主弄丟了王冠。別把她的台詞送給小狗，牠只會汪汪叫！",
+    "retake_props": [
+      "mascot",
+      "camera",
+      "hat"
+    ]
   }
 ]

@@ -135,6 +135,8 @@ const STANDS := {
 			"stand": Vector3(2.6, 0.2, -3.6), "point": Vector3(3.55, 0.2, -2.25), "prop": "mini_chase", "paint": Color("#375183")},
 		{"id": "game-117", "title": "變焦借景", "prompt": "變焦借景 · 讓遠景跟演員一樣高",
 			"stand": Vector3(6.4, 0.2, -7.6), "point": Vector3(7.35, 0.2, -6.25), "prop": "zoom_match", "paint": Color("#524987")},
+		{"id": "game-118", "title": "字幕接球", "prompt": "字幕接球 · 把字幕送到說話者嘴邊",
+			"stand": Vector3(-2.4, 0.2, -11.2), "point": Vector3(-1.45, 0.2, -9.85), "prop": "caption_catch", "paint": Color("#ab4757")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -178,6 +180,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"caption_catch": _caption_catch_prop(sculpt)
 			"zoom_match": _zoom_match_prop(sculpt)
 			"mini_chase": _mini_chase_prop(sculpt)
 			"rain_console": _rain_console_prop(sculpt)
@@ -1224,3 +1227,15 @@ static func _zoom_match_prop(sculpt: Kit.Sculpt) -> void:
 	sculpt.box(Vector3(0.36, 2.68, -0.21), Vector3(0.54, 0.12, 0.17), TIMBER, Basis(Vector3.BACK, -0.78))
 	sculpt.ball(Vector3(-0.16, 3.17, -0.036), 0.062, CREAM)
 	sculpt.ball(Vector3(0, 1.16, 0), 0.18, BRASS)
+
+
+static func _caption_catch_prop(sculpt: Kit.Sculpt) -> void:
+	for i in 3:
+		var pos := Vector3((i-1)*0.16, 2.69+0.29*i, -0.33)
+		var color: Color = [Color("#b14358"),Color("#ae6343"),Color("#3f6598")][i]
+		sculpt.box(pos,Vector3(0.91,0.24,0.18),color)
+		for j in 3:
+			sculpt.box(pos+Vector3((j-1)*0.19,0,0.11),Vector3(0.11,0.09,0.03),CREAM)
+	sculpt.ball(Vector3(0, 1.15, 0), 0.18, BRASS)
+	for side in [-1,1]:
+		sculpt.ball(Vector3(0.18*side, 1.16, 0), 0.082, TIMBER, Color.TRANSPARENT, 8, 6, 1.4)
