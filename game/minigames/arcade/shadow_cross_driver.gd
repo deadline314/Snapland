@@ -28,10 +28,13 @@ func _start() -> void:
 
 
 func _resume_play() -> void:
-	shade = false
 	_switched = -5
 	gates.clear()
 	_queue(536)
+	# Preserve the opening demonstration. After a fall, stage the new
+	# approach in the opposite form, with the full cue distance. A released
+	# button must never score a chain of free platforms on later restarts.
+	shade = false if misses == 0 else not gates[0].bars
 	_fill()
 
 
