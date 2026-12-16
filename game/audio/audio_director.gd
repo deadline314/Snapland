@@ -52,6 +52,7 @@ var _music_players: Array[AudioStreamPlayer] = []
 var _ambience: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
 var _notes: AudioStreamPlayer
+var _chimes := preload("res://game/audio/arcade_chimes.gd").new()
 var _note_streams: Array[AudioStreamWAV] = []
 var _dialogue_beep_player: AudioStreamPlayer
 var _dialogue_beep_streams: Dictionary = {}
@@ -101,6 +102,7 @@ func _ready() -> void:
 		_notes = AudioStreamPlayer.new()
 		_notes.max_polyphony = 4
 		add_child(_notes)
+	_chimes.setup(self)
 	if not is_instance_valid(_dialogue_beep_player):
 		_dialogue_beep_player = AudioStreamPlayer.new()
 		_dialogue_beep_player.name = "DialogueBeepPlayer"
@@ -165,6 +167,7 @@ func _exit_tree() -> void:
 	shutdown()
 
 func shutdown() -> void:
+	_chimes.shutdown()
 	if _fade_tween and _fade_tween.is_valid(): _fade_tween.kill()
 	if _ambience_tween and _ambience_tween.is_valid(): _ambience_tween.kill()
 	if _scene_tween and _scene_tween.is_valid(): _scene_tween.kill()
@@ -209,6 +212,8 @@ func play_context(name: String, game_id: String = "") -> void:
 		return
 	var music_path: String = MUSIC_PATHS[name]
 	var context_key := name
+	if name != "game" or game_id != active_game_profile_id():
+		_chimes.stop()
 	if name == "game":
 		var profile: Dictionary = _game_profiles.get(game_id, {})
 		_active_game_profile = {"id": game_id, "sfx": profile.get("sfx", {})}
@@ -360,10 +365,14 @@ func apply_settings(settings: Dictionary) -> void:
 		_sfx.volume_db = _sfx_volume_db()
 	if _notes:
 		_notes.volume_db = _sfx_volume_db()
+	_chimes.set_gain(_sfx_volume_db())
 	if _dialogue_beep_player:
 		_dialogue_beep_player.volume_db = _sfx_volume_db() - 8.0
 
 func play_note(note: int) -> void:
+	if note >= 4:
+		_chimes.play(note)
+		return
 	if note < 0 or note >= _note_streams.size() or _note_streams[note] == null: return
 	_notes.stream = _note_streams[note]
 	_notes.volume_db = _sfx_volume_db()
@@ -415,6 +424,7 @@ func _make_dialogue_beep(frequency: float) -> AudioStreamWAV:
 
 func set_paused(paused: bool) -> void:
 	_paused = paused
+	_chimes.set_paused(paused)
 	if _fade_tween and _fade_tween.is_valid():
 		if paused:
 			if _fade_tween.is_running():

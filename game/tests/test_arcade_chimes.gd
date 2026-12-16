@@ -1,0 +1,76 @@
+extends SceneTree
+const Director = preload("res://game/audio/audio_director.gd")
+const Session = preload("res://game/minigames/session.gd")
+const Chimes = preload("res://game/audio/arcade_chimes.gd")
+const Release = preload("res://game/tests/audio_playback_release.gd")
+var errors: Array[String] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var audio := Director.new()
+	root.add_child(audio)
+	var bank: Chimes = audio._chimes
+	var session := Session.new()
+	root.add_child(session)
+	session.set_process(false)
+	session.note_played.connect(audio.play_note)
+	session.start("game-084")
+	session._process(2.41)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_SPACE
+	key.pressed = true
+	session._unhandled_input(key)
+	session._process(0.05)
+	_check(bank.voices[0].playing and session.score > 0, "the blower sends an audible pitch through the session")
+	session.free()
+	bank.stop()
+	for pitch in [-1, 4, 12, Chimes.LOW - 1, Chimes.HIGH + 1, 255]:
+		audio.play_note(pitch)
+	_check(not bank.voices.any(func(v): return v.playing), "unassigned numbers ignored")
+	for index in 4:
+		audio.play_note(index)
+		_check(audio._notes.stream == audio._note_streams[index] and audio._notes.pitch_scale == 1, "old note still plays")
+	for note in [48, 60, 72, 84]:
+		audio.play_note(note)
+	for i in 4:
+		var voice := bank.voices[i]
+		var base := int(Chimes.CENTERS[bank.samples.find(voice.stream)])
+		var actual := base + 12.0 * log(voice.pitch_scale) / log(2.0)
+		_check(voice.playing and absf(actual - (48 + 12 * i)) < 0.001, "voices retain independent pitches")
+	var count := audio.get_child_count()
+	for i in 72:
+		audio.play_note(Chimes.LOW + i)
+	_check(audio.get_child_count() == count and bank.voices.size() == 4, "a burst has bounded polyphony")
+	audio.set_paused(true)
+	var next := bank._next
+	audio.play_note(80)
+	_check(bank._next == next and bank.voices.all(func(v): return v.stream_paused), "pause freezes and blocks new hits")
+	audio.set_paused(false)
+	audio.apply_settings({"master":0.45, "sfx":0.6})
+	_check(is_equal_approx(bank.voices[0].volume_db, linear_to_db(0.27) + Chimes.TRIM_DB), "master and effects multiply")
+	audio.apply_settings({"sfx":0.0})
+	audio.play_note(60)
+	_check(bank.voices.all(func(v): return v.volume_linear == 0 and not v.playing), "mute clears tails")
+	audio.apply_settings({"sfx":1.0})
+	audio.play_note(64)
+	audio.play_context("plaza")
+	_check(bank.voices.all(func(v): return v.stream == null), "leaving the game stops feedback")
+	var playbacks := Release.capture(audio)
+	audio.shutdown()
+	_check(bank.samples.is_empty(), "release PCM on teardown")
+	audio.free()
+	_check(await Release.wait_for_release(self, playbacks), "audio server releases all players")
+	for msg in errors:
+		push_error(msg)
+	if errors.is_empty():
+		print("PASS: arcade chimes, live pitch routing, independent voices, mute, pause and teardown")
+	quit(int(not errors.is_empty()))
+
+
+func _check(ok: bool, msg: String) -> void:
+	if not ok:
+		errors.append(msg)
