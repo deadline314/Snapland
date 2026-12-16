@@ -98,5 +98,25 @@
       "hat",
       "mascot"
     ]
+  },
+  {
+    "id": "game-114",
+    "mode": "film_splice",
+    "zone": "cinema",
+    "local_index": 6,
+    "arcade": true,
+    "name": "膠卷拼時",
+    "goal": "放映中的膠卷不時出現斷口，在斷口經過接合器的瞬間按鍵把它接上，讓電影不停播。膠卷越轉越快，後段斷口連續出現或有假的刮痕。",
+    "instructions": "紅色鋸齒進入夾框時按空白鍵、手把 A 鈕或點畫面。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，接起經過夾框的膠卷並拿到金牌",
+    "ordinary": "接起經過夾框的膠卷，拿到銅牌",
+    "attraction_tag": "放映廳",
+    "island_invitation": "這場戲只能往前演！補好破掉的膠卷，別讓主角倒著走回家。",
+    "retake_props": [
+      "camera",
+      "lantern",
+      "mascot"
+    ]
   }
 ]

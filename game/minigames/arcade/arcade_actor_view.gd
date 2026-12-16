@@ -13,6 +13,12 @@ func actor(feet: Vector2, unit := 3.0, pose: StringName = &"idle", mood := "plai
 	draw_set_transform(Vector2.ZERO)
 
 
+func walking_actor(feet: Vector2, distance: float, unit := 3.0, mood := "plain") -> void:
+	var step := 0 if reduced_motion else roundi(distance / (3.0 * unit))
+	ground_shadow(feet, Vector2(13.0, 2.6) * unit)
+	stamp(Hero.walk(step, mood), feet.round() - Hero.FEET * unit, unit)
+
+
 func sprite(texture: Texture2D, center: Vector2, unit := 4.0, angle := 0.0, tint := Color.WHITE, shadow := true, stretch := Vector2.ONE) -> void:
 	var origin := -(texture.get_size() - Vector2(2, 2)) * unit * 0.5
 	draw_set_transform(center.round(), angle, stretch)

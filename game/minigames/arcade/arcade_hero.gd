@@ -49,7 +49,18 @@ static func texture(pose: StringName, front: bool, mood := "plain", outfit := ""
 		return painted.get_pixel(x, y))
 
 
-static func _paint(pose: StringName, front: bool, mood: String, outfit := "") -> Image:
+## Eight distance-indexed drawings. Keep the planted boot down while the
+## trailing knee rises. Reading the same cels backwards reverses the walk.
+static func walk(frame: int, mood := "plain") -> Texture2D:
+	var step := posmod(frame, 8)
+	var painted: Image = null
+	return Pixels.bake("arcade-step|%d|%s" % [step, mood], SIZE, func(x: int, y: int) -> Color:
+		if painted == null:
+			painted = _paint(&"idle", true, mood, "", step)
+		return painted.get_pixel(x, y))
+
+
+static func _paint(pose: StringName, front: bool, mood: String, outfit := "", step := -1) -> Image:
 	if not _ramp_sets.has(outfit):
 		var ramps: Array = []
 		var swaps: Dictionary = OUTFITS.get(outfit, {})
@@ -63,10 +74,20 @@ static func _paint(pose: StringName, front: bool, mood: String, outfit := "") ->
 	var ids := PackedByteArray()
 	ids.resize(SIZE.x * SIZE.y)
 	var lean := -1 if pose == &"left" else (1 if pose == &"right" else 0)
-	_fill(ids, 15, 39, 17, 40, SKIN)
-	_fill(ids, 23, 39, 25, 40, SKIN)
-	_fill(ids, 13, 41, 18, 45, BOOTS)
-	_fill(ids, 22, 41, 27, 45, BOOTS)
+	if step < 0:
+		_fill(ids, 15, 39, 17, 40, SKIN)
+		_fill(ids, 23, 39, 25, 40, SKIN)
+		_fill(ids, 13, 41, 18, 45, BOOTS)
+		_fill(ids, 22, 41, 27, 45, BOOTS)
+	else:
+		for side in [-1, 1]:
+			var tick := posmod(step + (4 if side == 1 else 0), 8)
+			var dx: int = [6, 3, 0, -3, -6, -4, 0, 4][tick]
+			var lift: int = [0, 0, 0, 0, 0, 2, 3, 2][tick]
+			var ankle: int = 20 + 3 * side + dx
+			_segment(ids, Vector2(20 + side * 4, 37), Vector2(ankle, 42 - lift), 1.7, SKIN)
+			_fill(ids, ankle - 2, 41 - lift, ankle + 2, 45 - lift, BOOTS)
+			_fill(ids, ankle + 2, 43 - lift, ankle + 4, 45 - lift, BOOTS)
 	_fill(ids, 14, 35, 26, 38, SHORTS)
 	_fill(ids, 12, 22, 28, 31, COAT)
 	_fill(ids, 11, 32, 29, 34, COAT)
@@ -76,6 +97,10 @@ static func _paint(pose: StringName, front: bool, mood: String, outfit := "") ->
 	else:
 		_fill(ids, 14, 23, 26, 33, BAG)
 	var hands := [Vector2(10, 33), Vector2(30, 33)]
+	if step >= 0:
+		var swing := cos(step * PI / 4)
+		hands[0] += Vector2(-5 * swing, -3.0 * absf(swing))
+		hands[1] += Vector2(5 * swing, -3.0 * absf(swing))
 	match pose:
 		&"left":
 			hands[0] = Vector2(2.5, 22)

@@ -127,6 +127,8 @@ const STANDS := {
 			"stand": Vector3(6.4, 0.2, -11.6), "point": Vector3(7.35, 0.2, -10.25), "prop": "prop_relay", "paint": Color("#b73954")},
 		{"id": "game-113", "title": "定格小怪", "prompt": "定格小怪 · 照剪影擺好小怪",
 			"stand": Vector3(14.6, 1.10, 7.4), "point": Vector3(15.55, 1.10, 8.75), "prop": "clay_pose", "paint": Color("#287870")},
+		{"id": "game-114", "title": "膠卷拼時", "prompt": "膠卷拼時 · 按下接合器補斷口",
+			"stand": Vector3(-14.2, 0.2, -11.2), "point": Vector3(-13.25, 0.2, -9.85), "prop": "film_splice", "paint": Color("#63427e")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -170,6 +172,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"film_splice": _film_splice_prop(sculpt)
 			"clay_pose": _clay_pose_prop(sculpt)
 			"prop_relay": _prop_relay_prop(sculpt)
 			"hide_flats": _hide_flats_prop(sculpt)
@@ -1168,3 +1171,14 @@ static func _clay_pose_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.box(Vector3(side*0.45, 2.9+0.16*side, -0.3), Vector3(0.43, 0.12, 0.13), green, Basis(Vector3.BACK, 0.58))
 		sculpt.ball(Vector3(side*0.61, 2.9+0.27*side, -0.3), 0.14, green)
 		sculpt.ball(Vector3(0.21*side, 1.1, 0), 0.14, Color("#ce77c3"))
+
+
+static func _film_splice_prop(sculpt: Kit.Sculpt) -> void:
+	var face := Basis(Vector3.RIGHT, PI * 0.5)
+	var center := Vector3(-0.06, 3.0, -0.33)
+	sculpt.tube(center, 0.52, 0.52, 0.21, BRASS, 16, face)
+	for i in 6:
+		var offset := Vector2.from_angle(i * TAU / 6) * 0.31
+		sculpt.tube(center + Vector3(offset.x, offset.y, 0.108), 0.126, 0.126, 0.04, DARK, 8, face)
+	sculpt.tube(center + Vector3(0, 0, 0.12), 0.12, 0.12, 0.055, CREAM, 8, face)
+	sculpt.box(Vector3(0, 1.1, 0), Vector3(0.51, 0.2, 0.26), Color("#be5748"))
