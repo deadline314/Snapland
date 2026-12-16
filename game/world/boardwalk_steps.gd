@@ -7,6 +7,12 @@ const TILE := Vector2i(112, 52)
 const CANVAS := Vector2i(280, 360)
 const DEST := Vector2i(28, 248)
 const HEM := 268
+# Keep the tips of the jacket and the hand on the outside of the
+# drawing. The cuffs meet the inside of each original jacket at the waist.
+const FRONT_EDGE := [
+	Vector2i(106, 173), Vector2i(106, 173), Vector2i(107, 176), Vector2i(104, 177),
+	Vector2i(108, 174), Vector2i(107, 174), Vector2i(108, 176), Vector2i(105, 177),
+]
 const CLEAR := Rect2i(0, HEM, CANVAS.x, CANVAS.y - HEM)
 const CLOTH := Rect2i(0, 262, CANVAS.x, CANVAS.y - 262)
 const KEYS := 16
@@ -38,6 +44,31 @@ static func balance(view: String, pose: int) -> Vector2:
 	return Vector2(roundf(cos(row * PI / 4) * SHIFT[pose]), HEIGHT[pose % 8])
 
 
+func _clear_previous(canvas: Image, row: int, frame: int) -> void:
+	var left := 0
+	var right := CANVAS.x
+	var height := 0
+	if row == 0:
+		var edges: Vector2i = FRONT_EDGE[frame]
+		left = edges.x
+		right = edges.y
+		height = 11
+	elif row == 1 and frame in [4, 7]:
+		left = 96
+		height = 4
+	elif row == 5 and frame in [0, 3, 4]:
+		left = 100
+		height = 2
+	elif row == 7 and frame in [3, 7]:
+		right = 186
+		height = 5
+	if height > 0:
+		canvas.fill_rect(Rect2i(left, HEM, right - left, height), Color.TRANSPARENT)
+		canvas.fill_rect(Rect2i(0, HEM + height, CANVAS.x, CANVAS.y - HEM - height), Color.TRANSPARENT)
+	else:
+		canvas.fill_rect(CLEAR, Color.TRANSPARENT)
+
+
 func draw_pose(canvas: Image, view: String, pose: int, skin: Color, coat: Image = null) -> void:
 	var row := VIEWS.find(view)
 	if sheet == null or row < 0 or pose < 0 or pose >= KEYS or canvas.get_size() != CANVAS: return
@@ -54,6 +85,6 @@ func draw_pose(canvas: Image, view: String, pose: int, skin: Color, coat: Image 
 		pixels[a] = 255
 	cel.set_data(TILE.x, TILE.y, false, Image.FORMAT_RGBA8, pixels)
 	cel.resize(TILE.x * 2, TILE.y * 2, Image.INTERPOLATE_NEAREST)
-	canvas.fill_rect(CLEAR, Color.TRANSPARENT)
+	_clear_previous(canvas, row, pose / 2)
 	canvas.blend_rect(cel, Rect2i(Vector2i.ZERO, TILE * 2), DEST)
 	if coat != null: canvas.blend_rect(coat, CLOTH, CLOTH.position)

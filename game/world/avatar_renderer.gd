@@ -431,7 +431,9 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	_apply_palette(image, normalized_appearance, body_outfit, pose_direction, has_hair_overlay, hair_recolor_indices,source_metrics.get("palette_hair_indices",PackedInt32Array()),source_metrics.get("foreground_indices",PackedInt32Array()))
 	if garment_selected and not inspect_authored_idle_sources:
 		var garment_direction := safe_direction if legacy_source.is_empty() else requested_direction
-		garment_overlays.apply(self,image,safe_action,garment_direction,idle_frame if registered_idle else walk_frame if safe_action=="walk" else safe_frame)
+		var fabric_frame := idle_frame if registered_idle else walk_frame if safe_action == "walk" else safe_frame
+		var fabric_height := BoardwalkSteps.CLOTH.position.y if stride else image.get_height()
+		garment_overlays.apply(self, image, safe_action, garment_direction, fabric_frame, fabric_height)
 	if has_hair_overlay:
 		face_backdrop = image.duplicate()
 		source_hair_mask = source_metrics.source_hair_mask

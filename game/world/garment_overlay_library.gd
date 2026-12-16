@@ -132,7 +132,7 @@ func _validate_row(avatar: RefCounted, row: Variant) -> bool:
 	return true
 
 
-func apply(avatar: RefCounted, target: Image, action: String, direction: String, frame: int) -> bool:
+func apply(avatar: RefCounted, target: Image, action: String, direction: String, frame: int, height: int = CANVAS.y) -> bool:
 	if not ready(avatar) or target == null or target.get_size() != CANVAS: return false
 	var key := _key(action,direction,frame)
 	if not _records.has(key): return false
@@ -149,7 +149,9 @@ func apply(avatar: RefCounted, target: Image, action: String, direction: String,
 	_layer_order.append(key)
 	while _layer_order.size() > DECODED_CACHE_LIMIT:
 		_layers.erase(_layer_order.pop_front())
-	target.blend_rect(layer,Rect2i(Vector2i.ZERO,CANVAS),Vector2i.ZERO)
+	# On extended walk cels the hem is composited once, after the boots.
+	var clip := Vector2i(CANVAS.x, clampi(height, 0, CANVAS.y))
+	target.blend_rect(layer, Rect2i(Vector2i.ZERO, clip), Vector2i.ZERO)
 	return true
 
 ## Reuse exactly the same validated cloth over extended walk exposures.

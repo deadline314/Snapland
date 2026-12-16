@@ -32,6 +32,7 @@ func _initialize() -> void:
 			_check(result != base and result == actor.texture({}, {}, view, frame, "walk", exposure), "separate cached source " + key)
 			var top := Rect2i(0, 0, 280, 262)
 			_check(pose.get_region(top).get_data() == base.get_image().get_region(top).get_data(), "rigid face, hands and camera " + key)
+			_check_seams(pose, base.get_image(), view, frame, key)
 			var lower := pose.get_region(Rect2i(0, 262, 280, 98))
 			var rect := lower.get_used_rect()
 			_check(rect.end.y <= 86 and rect.end.y > 60 and rect.position.x > 0 and rect.end.x < 280, "boot clearance " + key)
@@ -62,9 +63,27 @@ func _initialize() -> void:
 	quit(0 if failures == 0 else 1)
 
 
+func _check_seams(pose: Image, base: Image, view: String, frame: int, key: String) -> void:
+	# Original hands are beside the waistband on these low swings.
+	var tip := Rect2i()
+	if view == "front" and frame in [2, 3, 6, 7]: tip = Rect2i(72, 262, 22, 13)
+	if view == "front_right" and frame in [4, 7]: tip = Rect2i(77, 262, 18, 10)
+	if view == "front_left" and frame in [3, 7]: tip = Rect2i(187, 262, 18, 10)
+	if tip.has_area():
+		_check(pose.get_region(tip).get_data() == base.get_region(tip).get_data(), "complete hand " + key)
+	# The upper six-pixel strip and waistband must be solid, even when the
+	# crown of a raised boot or a foreshortened knee passes under a cuff.
+	# Original shaded cloth includes coverage 252–254 at the upper edge.
+	var waist := pose.get_region(Rect2i(126, 262, 28, 10)).get_data()
+	for at in range(3, waist.size(), 4):
+		if waist[at] < 250:
+			_check(false, "trouser seam " + key)
+			break
+
+
 func _check_clothing(actor: RefCounted) -> void:
 	var outfit := {"hat":"hat-sailor", "outfit":"outfit-rainvest"}
-	for view in ["front", "back", "left", "front_right"]:
+	for view in Step.VIEWS:
 		var look := {"skin":"deep","hair":"curly","species":"human"}
 		var base: Image = actor.texture(look, {"hat":"hat-sailor","outfit":"outfit-tide"}, view, 2, "walk", 4).get_image().duplicate()
 		var worn: Image = actor.texture(look, outfit, view, 2, "walk", 4).get_image()
@@ -73,7 +92,7 @@ func _check_clothing(actor: RefCounted) -> void:
 		if layer == null: continue
 		base.blend_rect(layer, Rect2i(0, 0, 280, 360), Vector2i.ZERO)
 		var count := 0
-		for y in range(268, 314, 2):
+		for y in range(262, 314, 2):
 			for x in range(46, 234, 2):
 				if layer.get_pixel(x, y).a < 0.5: continue
 				_check(worn.get_pixel(x, y) == base.get_pixel(x, y), "coat above gaiters " + view)
