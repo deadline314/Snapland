@@ -157,6 +157,8 @@ const STANDS := {
 			"stand": Vector3(-16.9, -38.8, -3.8), "point": Vector3(-15.95, -38.8, -2.45), "prop": "sky_bloom", "paint": Color("#233569")},
 		{"id": "game-127", "title": "終幕調度", "prompt": "終幕調度 · 左右放行，填滿燈圈",
 			"stand": Vector3(-3.2, -38.8, -8.75), "point": Vector3(-4.15, -38.8, -7.4), "prop": "finale_queue", "paint": Color("#146c79")},
+		{"id": "game-128", "title": "全員謝幕照", "prompt": "全員謝幕照 · 全員看鏡頭就拍",
+			"stand": Vector3(-3.2, -38.8, -3.8), "point": Vector3(-4.15, -38.8, -2.45), "prop": "cast_photo", "paint": Color("#ae3752")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -200,6 +202,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"cast_photo": _cast_photo_prop(sculpt)
 			"finale_queue": _finale_queue_prop(sculpt)
 			"sky_bloom": _sky_bloom_prop(sculpt)
 			"rotating_sets": _rotating_sets_prop(sculpt)
@@ -1362,3 +1365,13 @@ static func _finale_queue_prop(sculpt: Kit.Sculpt) -> void:
 	sculpt.box(Vector3(0,1.16,0.01),Vector3(0.52,0.21,0.28),DARK)
 	for x in [-0.14,0.14]:
 		sculpt.ball(Vector3(x,1.29,0.01),0.082,BRASS)
+
+
+static func _cast_photo_prop(sculpt: Kit.Sculpt) -> void:
+	sculpt.box(Vector3(0,2.99,-0.23),Vector3(1.08,0.83,0.19),CREAM)
+	sculpt.box(Vector3(0,3.05,-0.126),Vector3(0.94,0.57,0.05),DARK)
+	for n in 5:
+		var color: Color = [Color("#bf4048"), Color("#5192c0"), Color("#e969ae"),BRASS, Color("#5db87d")][n]
+		sculpt.ball(Vector3((n-2)*0.176, 3.02+(n%2)*0.123,-0.09),0.089,color)
+	sculpt.box(Vector3(0,1.16,0.05),Vector3(0.5,0.27,0.23),Color("#bd3b3e"))
+	sculpt.ball(Vector3(0.05,1.15,0.17),0.118,BRASS)

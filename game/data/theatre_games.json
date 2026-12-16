@@ -138,5 +138,25 @@
       "mascot",
       "sign"
     ]
+  },
+  {
+    "id": "game-128",
+    "mode": "cast_photo",
+    "zone": "theatre",
+    "local_index": 8,
+    "arcade": true,
+    "name": "全員謝幕照",
+    "goal": "各區角色一個個跳上謝幕台階擺姿勢，在所有人都看鏡頭、沒有人眨眼的瞬間按下快門。台上的人越來越多，後段有人打噴嚏、轉頭或偷偷做鬼臉。",
+    "instructions": "按空白鍵、手把 A 鈕或點畫面拍一張合照。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，等每個人都睜眼看鏡頭時拍照並拿到金牌",
+    "ordinary": "等每個人都睜眼看鏡頭時拍照，拿到銅牌",
+    "attraction_tag": "主舞台兩翼",
+    "island_invitation": "喀嚓！這一次連幕後的朋友都要拍進去，一個也不能少。",
+    "retake_props": [
+      "camera",
+      "mascot",
+      "lantern"
+    ]
   }
 ]

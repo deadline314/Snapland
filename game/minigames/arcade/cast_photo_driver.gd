@@ -1,0 +1,103 @@
+extends "res://game/minigames/arcade/arcade_challenge.gd"
+
+const View = preload("res://game/minigames/arcade/cast_photo_view.gd")
+const Mood = View.Mood
+var cast: Array[int] = []
+var moods: Array[int] = []
+var shot := 0
+var elapsed := 0.0
+var posing := 0.0
+var time_limit := 0.0
+var freeze := 0.0
+var _slow := 0
+var _face := 1
+
+
+func _init() -> void:
+	verb = "所有人睜眼看鏡頭就拍！"
+	hint = [["空白鍵", "拍一張"]]
+	round_seconds = 38.0
+	thresholds = [36, 94, 148]
+	verdicts = ["這次只有我睜著眼。", "一張清楚的合照！", "沒人躲過鏡頭。", "十區同框，明年再見！"]
+	variants = [{"id":"stage", "label":"從前排開始", "first":0,"step":1}, {"id":"wings", "label":"從後台溜進來", "first":9,"step":-1}]
+	view_script = View
+
+
+func _start() -> void:
+	cast.clear()
+	shot = 0
+	_add_member()
+	_add_member()
+	_resume_play()
+
+
+func _add_member() -> void:
+	if cast.size() < 10:
+		cast.append(posmod(int(variant.first) + int(variant.step) * cast.size(), 10))
+
+
+func _resume_play() -> void:
+	elapsed = 0
+	freeze = 0
+	posing = rng.randf_range(1.0, 1.48) - 0.23 * heat()
+	time_limit = posing + window(0.81 - 0.41 * heat())
+	_slow = rng.randi_range(0, cast.size() - 1)
+	_face = Mood.BLINK if cast.size() <= 4 else 1 + shot % 4
+	moods.resize(cast.size())
+	_expressions()
+
+
+func _expressions() -> void:
+	moods.fill(Mood.READY)
+	if elapsed >= posing:
+		return
+	var remaining := (posing - elapsed) / posing
+	moods[_slow] = _face
+	if remaining > 0.47:
+		moods[(_slow + 1) % cast.size()] = Mood.TURN if cast.size() > 3 else Mood.BLINK
+	if remaining < 0.81 and remaining > 0.20 and cast.size() >= 6:
+		moods[(_slow + 3) % cast.size()] = Mood.BLINK
+
+
+func ready_count() -> int:
+	return moods.count(Mood.READY)
+
+
+func _warm_up(delta: float) -> void:
+	elapsed += delta
+	_expressions()
+	if elapsed >= posing + 0.39:
+		freeze = 0.4
+
+
+func _advance(delta: float) -> void:
+	if freeze > 0:
+		freeze -= delta
+		if freeze <= 0:
+			_add_member()
+			_resume_play()
+		return
+	elapsed += pace(delta)
+	_expressions()
+	if elapsed >= time_limit:
+		stumble("眨眼了！", 1.72)
+
+
+func _push(button: StringName) -> void:
+	if button != &"action" or freeze > 0:
+		return
+	if ready_count() != cast.size():
+		stumble("再一張！", 1.72)
+		return
+	shot += 1
+	freeze = 0.52
+	reward(9 + int(cast.size() / 4.0), "", 84)
+	sound(67)
+
+
+func _picture(into: Dictionary) -> void:
+	into.cast = cast
+	into.moods = moods
+	into.ready_total = ready_count()
+	into.time = elapsed
+	into.snap = freeze
