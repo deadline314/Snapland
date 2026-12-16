@@ -200,11 +200,19 @@ func _check_sites() -> void:
 		for landmark: Vector3 in [World.COSTUME_RAIL, World.PHOTO_SPOT, World.STAGE_CENTRE, World.DOWN_ARRIVAL]:
 			_check(not box.grow(1.0).has_point(Vector2(landmark.x, landmark.z)), "site %d keeps clear of the landmarks" % index)
 		_check(Vector2(stand.x, stand.z).distance_to(Vector2(World.STAGE_CENTRE.x, World.STAGE_CENTRE.z)) > 4.0 or stand.z < -8.0, "site %d leaves the middle of the stage to the show" % index)
+		var occupants := World.ArcadeStands.rows("theatre").filter(func(row: Dictionary) -> bool: return row.stand.is_equal_approx(stand))
+		_check(occupants.size() <= 1, "only one cabinet occupies site %d" % index)
+		var own_points := 0
 		for entry: Dictionary in _world.points:
 			var at: Vector3 = entry.position
 			if not World.is_below(at.y): continue
+			if occupants.size() == 1 and entry.id == occupants[0].id:
+				own_points += 1
+				_check(point.is_equal_approx(at), "the game uses site %d's interaction point" % index)
+				continue
 			_check(not box.grow(1.2).has_point(Vector2(at.x, at.z)) and Vector2(at.x, at.z).distance_to(Vector2(point.x, point.z)) >= 1.6,
 				"site %d stays clear of %s" % [index, entry.id])
+		_check(own_points == occupants.size(), "one interaction per active cabinet at site %d" % index)
 	_check(int(per_area.get("backstage", 0)) == 4 and int(per_area.get("stage", 0)) == 4, "four sites backstage and four in the stage's wings")
 	var open := World.open_sites()
 	_check(open.size() == 8 - World.ArcadeStands.rows("theatre").size(), "a site shows its tag until a game stands on it")
@@ -398,7 +406,10 @@ func _check_map() -> void:
 	_place(World.DOWN_ARRIVAL)
 	var snapshot := _world.map_snapshot()
 	_check(snapshot.below and snapshot.areas.size() == 7 and snapshot.links.size() == World.LINKS.size() - 2 and snapshot.sites.size() == 8
-		and snapshot.points.size() == 4, "the theatre's plan lists its floors, slopes, stand sites and points")
+		and snapshot.points.size() == 4 + World.ArcadeStands.rows("theatre").size(), "the theatre's plan lists its floors, slopes, stand sites and points")
+	for cabinet: Dictionary in World.ArcadeStands.rows("theatre"):
+		var markers: Array = snapshot.points.filter(func(pin: Dictionary) -> bool: return pin.id == cabinet.id)
+		_check(markers.size() == 1 and markers[0].position.is_equal_approx(cabinet.point), "one underground marker for " + cabinet.id)
 	for area: Dictionary in snapshot.areas:
 		_check(World.BOUNDS.encloses(area.rect) and float(area.y) > -1.0 and float(area.y) < 3.0, "the plan keeps %s inside the claim at a printable height" % area.id)
 	var map := MapPanel.new()

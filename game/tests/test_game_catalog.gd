@@ -21,12 +21,13 @@ func _run() -> void:
 	var hotel: Array = catalog.definitions("hotel")
 	var sky: Array = catalog.definitions("sky")
 	var cinema: Array = catalog.definitions("cinema")
+	var theatre: Array = catalog.definitions("theatre")
 	var all_games: Array = catalog.all_definitions()
 	_check(welcome == JSON.parse_string(FileAccess.get_file_as_string("res://game/data/welcome_games.json")), "default definitions preserve the original welcome row shape and order")
-	_check(welcome.size() == 12 and harbor.size() == 12 and candy.size() == 12 and nightmarket.size() == 12 and circus.size() == 12 and toy.size() == 12 and garden.size() == 12 and hotel.size() == 12 and sky.size() == 12 and cinema.size() == 12 and all_games.size() == 120, "only the 120 delivered games are exposed")
+	_check(welcome.size() == 12 and harbor.size() == 12 and candy.size() == 12 and nightmarket.size() == 12 and circus.size() == 12 and toy.size() == 12 and garden.size() == 12 and hotel.size() == 12 and sky.size() == 12 and cinema.size() == 12 and theatre.size() == 1 and all_games.size() == 121, "only the 121 delivered games are exposed")
 	for index in range(welcome.size()):
 		_check(welcome[index].id == "game-%03d" % (index + 1), "welcome numbering stays ordered")
-	_check(all_games == welcome + harbor + candy + nightmarket + circus + toy + garden + hotel + sky + cinema and catalog.definitions("theatre").is_empty(), "games retain global order and future regions remain unavailable")
+	_check(all_games == welcome + harbor + candy + nightmarket + circus + toy + garden + hotel + sky + cinema + theatre, "games retain global order through the theatre finale")
 	for definition: Dictionary in all_games:
 		var key := str(definition.id)
 		var number := key.right(3).to_int()
@@ -183,7 +184,7 @@ func _run() -> void:
 	var sheep_count := {"id":"game-092", "mode":"sheep_count", "zone":"hotel", "local_index":8, "photo_id":"photo-hotel-game-8", "devil_photo_id":"photo-hotel-devil-8", "achievement_id":"ACH_GAME_092"}
 	_check(catalog.identity("game-092") == sheep_count and catalog.identity("sheep_count") == sheep_count and hotel[7].name == "窗簾星圖" and hotel[7].arcade == true,
 		"hotel slot 8 keeps its own global number and the arcade flow flag")
-	_check(all_games.filter(func(row: Dictionary) -> bool: return row.has("arcade") and row.zone not in ["circus", "toy", "garden", "hotel", "sky", "cinema"]).is_empty(), "earlier games keep their own flow")
+	_check(all_games.filter(func(row: Dictionary) -> bool: return row.has("arcade") and row.zone not in ["circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]).is_empty(), "earlier games keep their own flow")
 	_check(harbor[0].name == "浪間小艇" and harbor[0].instructions == "划槳、轉舵並側滑靠岸" and harbor[0].ordinary == "載三箱到兩座浮碼頭" and harbor[0].devil == "用浪峰側滑靠岸不撞箱", "harbor row uses the approved concise copy")
 	var expected := {"id": "game-013", "mode": "rowing_cargo", "zone": "harbor", "local_index": 1, "photo_id": "photo-harbor-game-1", "devil_photo_id": "photo-harbor-devil-1", "achievement_id": "ACH_GAME_013"}
 	_check(catalog.identity("game-013") == expected and catalog.identity("rowing_cargo") == expected, "global and mode lookup produce the same regional identity")
@@ -260,7 +261,7 @@ func _run() -> void:
 	var identity: Dictionary = catalog.identity("game-013")
 	identity.zone = "mutated"
 	_check(catalog.definitions()[0].name == "氣球快遞" and catalog.definitions("harbor")[0].name == "浪間小艇" and catalog.identity("game-013").zone == "harbor", "all catalog APIs return deep copies")
-	var sources := {"welcome": catalog.definitions(), "harbor": catalog.definitions("harbor"), "candy": catalog.definitions("candy"), "nightmarket": catalog.definitions("nightmarket"), "circus": catalog.definitions("circus"), "toy": catalog.definitions("toy"), "garden": catalog.definitions("garden"), "hotel": catalog.definitions("hotel"), "sky": catalog.definitions("sky"), "cinema": catalog.definitions("cinema")}
+	var sources := {"welcome": catalog.definitions(), "harbor": catalog.definitions("harbor"), "candy": catalog.definitions("candy"), "nightmarket": catalog.definitions("nightmarket"), "circus": catalog.definitions("circus"), "toy": catalog.definitions("toy"), "garden": catalog.definitions("garden"), "hotel": catalog.definitions("hotel"), "sky": catalog.definitions("sky"), "cinema": catalog.definitions("cinema"), "theatre": catalog.definitions("theatre")}
 	_check(catalog._validated_catalog(sources) == sources, "explicit parser boundary accepts delivered data")
 	var invalid_sources: Array = []
 	var bad: Dictionary = sources.duplicate(true)
@@ -320,7 +321,7 @@ func _run() -> void:
 		bad = sources.duplicate(true)
 		bad.hotel[0][field_value[0]] = field_value[1]
 		invalid_sources.append(bad)
-	for zone: String in ["circus", "toy", "garden", "hotel", "sky", "cinema"]:
+	for zone: String in ["circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]:
 		bad = sources.duplicate(true)
 		bad.erase(zone)
 		invalid_sources.append(bad)

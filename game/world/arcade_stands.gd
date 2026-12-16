@@ -142,6 +142,10 @@ const STANDS := {
 		{"id": "game-120", "title": "紅毯即興", "prompt": "紅毯即興 · 燈亮擺姿勢",
 			"stand": Vector3(14.6, 1.00, -8.2), "point": Vector3(15.55, 1.00, -6.85), "prop": "carpet_pose", "paint": Color("#94284d")},
 	],
+	"theatre": [
+		{"id": "game-121", "title": "逆幕渡台", "prompt": "逆幕渡台 · 切換實體和影子",
+			"stand": Vector3(-25.9, -40.0, 12.6), "point": Vector3(-24.95, -40.0, 13.95), "prop": "shadow_cross", "paint": Color("#493f79")},
+	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
 const DARK := Color("#343b42")
@@ -184,6 +188,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"shadow_cross": _shadow_cross_prop(sculpt)
 			"carpet_pose": _carpet_pose_prop(sculpt)
 			"focus_ring": _focus_ring_prop(sculpt)
 			"caption_catch": _caption_catch_prop(sculpt)
@@ -1265,3 +1270,13 @@ static func _carpet_pose_prop(sculpt: Kit.Sculpt) -> void:
 	sculpt.box(Vector3(0.32, 3.32, -0.25), Vector3(0.39,0.26,0.19),CREAM)
 	sculpt.box(Vector3(-0.14,1.092,0.09), Vector3(0.55,0.05,0.38),CREAM)
 	sculpt.ball(Vector3(0.23,1.18,0.0),0.16,BRASS)
+
+
+static func _shadow_cross_prop(sculpt: Kit.Sculpt) -> void:
+	for i in 5:
+		sculpt.box(Vector3(-0.48+i*0.24,2.96,-0.3), Vector3(0.071,0.74,0.074),DARK)
+		sculpt.ball(Vector3(-0.48+i*0.24,3.35,-0.3),0.071,BRASS)
+	for y in [2.67,3.19]:
+		sculpt.box(Vector3(0,y,-0.3),Vector3(1.1,0.065,0.09),BRASS)
+	sculpt.box(Vector3(0.0,1.14,0.02),Vector3(0.62,0.06,0.31),CREAM)
+	sculpt.ball(Vector3(0.0,1.21,0.02),0.13,DARK,Color.TRANSPARENT,10,6,0.49)

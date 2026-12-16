@@ -1,0 +1,22 @@
+[
+  {
+    "id": "game-121",
+    "mode": "shadow_cross",
+    "zone": "theatre",
+    "local_index": 1,
+    "arcade": true,
+    "name": "逆幕渡台",
+    "goal": "主角自動走過後台走廊，按鍵在「實體」與「影子」之間切換：只有影子穿得過欄杆的縫，只有實體踩得住活動踏板。切換點越來越密，後段欄杆和踏板交錯連續出現。",
+    "instructions": "按空白鍵、手把 A 鈕或點畫面切換形態。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，變影子穿欄杆，變實體踩踏板並拿到金牌",
+    "ordinary": "變影子穿欄杆，變實體踩踏板，拿到銅牌",
+    "attraction_tag": "後台走廊",
+    "island_invitation": "把影子借我一下！這條走廊只讓影子從縫裡穿過去。",
+    "retake_props": [
+      "mascot",
+      "lantern",
+      "sign"
+    ]
+  }
+]

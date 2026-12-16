@@ -1,0 +1,85 @@
+extends "res://game/minigames/arcade/arcade_challenge.gd"
+
+const View = preload("res://game/minigames/arcade/shadow_cross_view.gd")
+const START := 348.0
+var shade := false
+var distance := 0.0
+var gates: Array[Dictionary] = []
+var _index := 0
+var _last := false
+var _switched := -5.0
+
+
+func _init() -> void:
+	verb = "變影子穿欄杆，變實體踩踏板！"
+	hint = [["空白鍵", "切換形態"]]
+	round_seconds = 38.0
+	thresholds = [44, 132, 242]
+	verdicts = ["影子被當成地毯了。", "第一道門通過！", "每一步都踩得穩。", "影子也會跟你謝幕！"]
+	variants = [{"id":"fence", "label":"連排欄杆", "bars":true}, {"id":"step", "label":"相連踏板", "bars":false}]
+	view_script = View
+
+
+func _start() -> void:
+	distance = 0
+	_index = 0
+	_last = false
+	_resume_play()
+
+
+func _resume_play() -> void:
+	shade = false
+	_switched = -5
+	gates.clear()
+	_queue(536)
+	_fill()
+
+
+func _queue(gap: float) -> void:
+	_index += 1
+	if _index <= 2:
+		_last = variant.bars
+	elif heat() > 0.56 or _index % 3 == 0 or rng.randf() < 0.58:
+		_last = not _last
+	gates.append({"gap":gap, "bars":_last, "zone":(_index - 1) % 10})
+
+
+func _fill() -> void:
+	while float(gates.back().gap) < 1070.0:
+		var space := rng.randf_range(427, 513) - heat() * 158
+		_queue(float(gates.back().gap) + window(space))
+
+
+func _warm_up(delta: float) -> void:
+	distance += delta * 194
+	gates[0].gap = 536 - distance
+	shade = clock >= 1.0 and gates[0].bars
+
+
+func _push(button: StringName) -> void:
+	if button == &"action":
+		shade = not shade
+		_switched = clock
+		sound(60 if shade else 72)
+
+
+func _advance(delta: float) -> void:
+	var travel := delta * pace(275 + 221 * heat())
+	distance += travel
+	for gate in gates:
+		gate.gap -= travel
+	if gates[0].gap <= 0.0:
+		if gates[0].bars != shade:
+			stumble("收工！", 1.92)
+			return
+		gates.pop_front()
+		reward(11, "", 75 if shade else 71)
+	_fill()
+
+
+func _picture(into: Dictionary) -> void:
+	into.gates = gates
+	into.shade = shade
+	into.travel = distance
+	into.switched = _switched
+	into.start = START

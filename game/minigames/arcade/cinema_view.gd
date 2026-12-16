@@ -13,13 +13,7 @@ var _has_set := false
 
 
 func _ready() -> void:
-	var tex := load(ATLAS) as Texture2D if ResourceLoader.exists(ATLAS) else null
-	if tex:
-		var half := tex.get_size() * 0.5
-		var origin := Vector2(location % 2, int(location / 2.0)) * half
-		_has_set = use_backdrop_art(ATLAS, Rect2(origin, half).grow(-2.0))
-		if _has_set:
-			$BackdropArt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_has_set = use_set_quadrant(ATLAS, location)
 
 
 func _draw_backdrop() -> void:

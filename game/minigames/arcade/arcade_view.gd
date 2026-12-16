@@ -120,6 +120,22 @@ func use_backdrop_art(path: String, region: Rect2, tint := Color.WHITE) -> bool:
 	return true
 
 
+## The cinema and theatre pack four landscape sets into one atlas each.
+## Exclude the separator pixels and retain the original hard texel edges.
+func use_set_quadrant(path: String, location: int) -> bool:
+	if not ResourceLoader.exists(path) or location < 0 or location >= 4:
+		return false
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return false
+	var half := tex.get_size() * 0.5
+	var origin := Vector2(location % 2, int(location / 2.0)) * half
+	if not use_backdrop_art(path, Rect2(origin, half).grow(-2.0)):
+		return false
+	$BackdropArt.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return true
+
+
 ## Stage boards from `top` to the bottom edge, with haze where they meet the wall.
 func stage_floor(top: float, wood: Color, seam: Color) -> void:
 	for band in 4:
