@@ -60,6 +60,26 @@
     ]
   },
   {
+    "id": "game-100",
+    "mode": "wind_chimes",
+    "zone": "sky",
+    "local_index": 4,
+    "arcade": true,
+    "name": "風鈴擺陣",
+    "goal": "風吹過三串風鈴響出一小段旋律，用左、中、右依序敲出同一段旋律。旋律一回比一回長，偶爾有一陣怪風多吹響一顆假鈴。",
+    "instructions": "按左、空白鍵、右敲三顆鈴，手把中鈴用 A 鈕。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，按順序敲完一段旋律並拿到金牌",
+    "ordinary": "按順序敲完一段旋律，拿到銅牌",
+    "attraction_tag": "摩天輪風鈴架",
+    "island_invitation": "左低右高，中間還有一聲。聽到怪風混進來，記得跳過那一顆！",
+    "retake_props": [
+      "lantern",
+      "balloon",
+      "bench"
+    ]
+  },
+  {
     "id": "game-103",
     "mode": "shuttle_updraft",
     "zone": "sky",
