@@ -42,22 +42,14 @@ static var _ramp_sets: Dictionary = {}
 ## park figure on the same build (see OUTFITS); empty is the traveller.
 static func texture(pose: StringName, front: bool, mood := "plain", outfit := "") -> Texture2D:
 	var key := "arcade-hero|%s|%s|%s|%s" % [pose, front, mood, outfit]
-	var painted: Image = null
-	return Pixels.bake(key, SIZE, func(x: int, y: int) -> Color:
-		if painted == null:
-			painted = _paint(pose, front, mood, outfit)
-		return painted.get_pixel(x, y))
+	return Pixels.bake_image(key, _paint.bind(pose, front, mood, outfit))
 
 
 ## Eight distance-indexed drawings. Keep the planted boot down while the
 ## trailing knee rises. Reading the same cels backwards reverses the walk.
 static func walk(frame: int, mood := "plain") -> Texture2D:
 	var step := posmod(frame, 8)
-	var painted: Image = null
-	return Pixels.bake("arcade-step|%d|%s" % [step, mood], SIZE, func(x: int, y: int) -> Color:
-		if painted == null:
-			painted = _paint(&"idle", true, mood, "", step)
-		return painted.get_pixel(x, y))
+	return Pixels.bake_image("arcade-step|%d|%s" % [step, mood], _paint.bind(&"idle", true, mood, "", step))
 
 
 static func _paint(pose: StringName, front: bool, mood: String, outfit := "", step := -1) -> Image:

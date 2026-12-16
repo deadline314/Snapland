@@ -16,6 +16,15 @@ const NEIGHBOURS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0,
 static var _cache: Dictionary = {}
 
 
+## A whole-image artist runs once on a cache miss. Pixel samplers cannot
+## carry a lazy local Image across calls, so bind the finished image here.
+static func bake_image(key: String, build: Callable) -> ImageTexture:
+	if _cache.has(key):
+		return _cache[key]
+	var image: Image = build.call()
+	return bake(key, image.get_size(), image.get_pixel)
+
+
 ## `paint.call(x, y)` returns the local colour of a texel, or CLEAR outside the
 ## shape. The texture is one texel larger on every side (the outline).
 static func bake(key: String, size: Vector2i, paint: Callable) -> ImageTexture:

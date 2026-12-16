@@ -5,6 +5,8 @@ const Base = preload("res://game/minigames/arcade/arcade_driver.gd")
 const Session = preload("res://game/minigames/session.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Medal = preload("res://game/ui/arcade_medal.gd")
+const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
+const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 
 class Probe extends "res://game/minigames/arcade/arcade_driver.gd":
 	var log: Array[String] = []
@@ -54,6 +56,7 @@ func _run() -> void:
 	_medals_and_assist()
 	_variants_are_seeded()
 	_input_routes_to_hooks()
+	_paint_once()
 	_session_finds_arcade_games()
 	_untouched_rounds_earn_nothing()
 	for failure in failures:
@@ -61,6 +64,22 @@ func _run() -> void:
 	if failures.is_empty():
 		print("PASS: arcade countdown, clock, medal lines, assist, seeded variants, input and one-row summary")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _paint_once() -> void:
+	var calls := [0]
+	var build := func() -> Image:
+		calls[0] += 1
+		var image := Image.create(40, 46, false, Image.FORMAT_RGBA8)
+		image.set_pixel(17, 26, Color.WHITE)
+		return image
+	var tex := Pixels.bake_image("test-artist", build)
+	_check(tex == Pixels.bake_image("test-artist", build) and calls[0] == 1, "one source image for all pixels and draws")
+	_check(tex.get_size() == Vector2(42, 48) and tex.get_image().get_pixel(17, 27).a == 1, "whole-image path keeps the outline")
+	for pose: StringName in [&"idle", &"up", &"left"]:
+		var original := Hero._paint(pose, true, "plain")
+		var expected := Pixels.bake("reference-" + str(pose), Hero.SIZE, original.get_pixel)
+		_check(Hero.texture(pose, true).get_image().get_data() == expected.get_image().get_data(), "shared body keeps pixel colours")
 
 
 func _countdown_and_clock() -> void:
