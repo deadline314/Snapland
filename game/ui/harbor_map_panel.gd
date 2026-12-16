@@ -44,6 +44,28 @@ class TerrainChart extends Control:
 		"pit": Color("#4e3a46"), "stage": Color("#5a4650"), "bow": Color("#a8864a"),
 	}
 	var data: Dictionary
+	var hot := -1
+	var markers := PackedVector2Array()
+	var marker_radius := 0.0
+
+	func highlight(index: int) -> void:
+		if hot != index:
+			hot = index
+			queue_redraw()
+
+	func _pin_at(at: Vector2) -> int:
+		for i in markers.size():
+			if markers[i].distance_squared_to(at) <= pow(marker_radius + 3, 2):
+				return i
+		return -1
+
+	func _get_tooltip(at: Vector2) -> String:
+		var i := _pin_at(at)
+		return str(data.points[i].label) if i >= 0 else ""
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseMotion:
+			highlight(_pin_at(event.position))
 	## Cream guide sheet showing round each printed plan (the compass sits on it).
 	const SHEET_MARGIN := 16.0
 
@@ -156,17 +178,9 @@ class TerrainChart extends Control:
 				var at := origin + Vector2(site.x, site.z) * unit
 				draw_rect(Rect2(at - Vector2(0.75, 0.5) * unit, Vector2(1.5, 1.0) * unit), ink, false, 1.0)
 		var radius := clampf(unit * 1.07, 4.4, 8.0)
-		var font_size := mini(roundi(radius * 2.0), roundi(14.0 * Paper.text_scale() / Paper.physical_scale(self)))
-		for index in data.points.size():
-			var point: Dictionary = data.points[index]
-			var location: Vector3 = point.position
-			var pin := origin + Vector2(location.x, location.z) * unit
-			_draw_pick(pin, radius, str(point.get("id", "")))
-			_sticker(pin, radius + 2.0)
-			draw_circle(pin, radius, Color("#2e243a"), true, -1.0, true)
-			draw_circle(pin, radius * 0.38, ROOM_PLAN_INK, true, -1.0, true)
-			draw_string(Paper.font(), pin + Vector2(radius + 2.0, font_size * 0.34), str(index + 1),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ROOM_PLAN_INK)
+		var player: Vector3 = data.player
+		var traveler := origin + Vector2(player.x, player.z) * unit
+		_draw_room_numbers(origin, unit, panel, traveler)
 		if data.has("errand"):
 			# Stops outside the floor plan (games on the meadow) sit on the plan's rim.
 			var target: Vector3 = data.errand.position
@@ -175,13 +189,59 @@ class TerrainChart extends Control:
 			draw_circle(flag, radius * 1.7, Color(Paper.CORAL, 0.28), true, -1.0, true)
 			draw_line(flag + Vector2(-1.5, radius), flag + Vector2(-1.5, -radius * 1.6), ROOM_PLAN_INK, 1.4, true)
 			draw_colored_polygon(PackedVector2Array([flag + Vector2(-1.5, -radius * 1.6), flag + Vector2(radius * 1.3, -radius), flag + Vector2(-1.5, -radius * 0.4)]), Paper.CORAL)
-		var player: Vector3 = data.player
-		var traveler := origin + Vector2(player.x, player.z) * unit
 		_sticker(traveler, radius * 1.05)
 		draw_circle(traveler, radius * 0.63, backing, true, -1.0, true)
 		draw_arc(traveler, radius * 0.74, 0.0, TAU, 14, Paper.GOLD, 1.8, true)
 		_tape_over(panel)
 		_draw_market_north(panel.position - Vector2(13.0, -8.0))
+
+	## A numbered disc stays on the stop when space permits. A short leader
+	## keeps the actual stop visible in a cluster or under the player's ring.
+	func _draw_room_numbers(origin: Vector2, unit: float, panel: Rect2, traveler: Vector2) -> void:
+		var font_size := roundi(13 * Paper.text_scale() / Paper.physical_scale(self))
+		marker_radius = maxf(9.0, font_size * 0.69)
+		var room := panel.grow(-marker_radius - 2)
+		var anchors := PackedVector2Array()
+		markers.clear()
+		for point: Dictionary in data.points:
+			var pos: Vector3 = point.position
+			var anchor := origin + Vector2(pos.x, pos.z) * unit
+			var at := _free_spot(anchor, room, traveler)
+			anchors.append(anchor)
+			markers.append(at)
+		for i in markers.size():
+			if markers[i].distance_to(anchors[i]) > marker_radius:
+				draw_line(anchors[i], markers[i], Collage.INK, 4)
+				draw_line(anchors[i], markers[i], ROOM_PLAN_INK, 2)
+				draw_circle(anchors[i], 3.0, ROOM_PLAN_INK)
+		for i in markers.size():
+			var pin := markers[i]
+			var active := hot == i
+			_draw_pick(pin, marker_radius, str(data.points[i].get("id", "")))
+			_sticker(pin, marker_radius + 1.5)
+			draw_circle(pin, marker_radius, Paper.GOLD if active else Color("#28233f"), true, -1, true)
+			draw_string(Paper.font(), pin + Vector2(-marker_radius, font_size * 0.36), str(i+1),
+				HORIZONTAL_ALIGNMENT_CENTER, marker_radius * 2, font_size, Collage.INK if active else Collage.CREAM)
+		if hot >= 0 and hot < markers.size():
+			draw_arc(markers[hot], marker_radius + 4, 0, TAU, 24, Paper.GOLD, 3, true)
+
+	func _free_spot(anchor: Vector2, room: Rect2, traveler: Vector2) -> Vector2:
+		var best := anchor.clamp(room.position, room.end)
+		var gap := -INF
+		var distance := 2 * marker_radius + 4
+		for attempt in 49:
+			var d := Vector2.from_angle(attempt * TAU / 12.0)
+			var shift := ceilf(attempt / 12.0) * marker_radius * 1.27
+			var trial := (anchor + shift * d).clamp(room.position, room.end)
+			var nearest := trial.distance_to(traveler)
+			for taken in markers:
+				nearest = minf(nearest, trial.distance_to(taken))
+			if nearest >= distance:
+				return trial
+			if nearest > gap:
+				best = trial
+				gap = nearest
+		return best
 
 	func _draw_garden_terrain(origin: Vector2, unit: float) -> void:
 		var water: Rect2 = data.water
@@ -503,6 +563,13 @@ func _ready() -> void:
 		var errand := Paper.label("小旗：委託目標｜" + str(snapshot.errand.goal), 17, Paper.CORAL)
 		errand.name = prefix + "Errand"
 		add_child(errand)
+	var split := region not in ["harbor", "candy", "nightmarket"]
+	var line: BoxContainer = self
+	if split:
+		line = HBoxContainer.new()
+		line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		line.add_theme_constant_override("separation", 12)
+		add_child(line)
 	var chart := TerrainChart.new()
 	chart.name=prefix+"Terrain"
 	chart.data=snapshot
@@ -512,11 +579,15 @@ func _ready() -> void:
 	chart.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	chart.resized.connect(chart.queue_redraw)
 	chart.texture_repeat=CanvasItem.TEXTURE_REPEAT_ENABLED
-	add_child(chart)
-	var legend := Paper.label(_legend_text(region),16,Paper.INK)
+	chart.mouse_exited.connect(chart.highlight.bind(-1))
+	line.add_child(chart)
+	var description := _legend_text(region)
+	var legend := Paper.label(description.replace("\n", "") if split else description,16,Paper.INK)
 	legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	legend.add_theme_color_override("font_color",Collage.INK)
 	add_child(legend)
+	if split:
+		move_child(legend, line.get_index())
 	Collage.backing(legend,"chip",2,Collage.CREAM,4.0)
 	var locations := HFlowContainer.new()
 	locations.name=prefix+"Locations"
@@ -524,18 +595,27 @@ func _ready() -> void:
 	locations.z_index=2
 	# Each place is a small paper label; the gap keeps the labels apart.
 	locations.add_theme_constant_override("h_separation",12)
-	locations.add_theme_constant_override("v_separation",6)
-	add_child(locations)
+	locations.add_theme_constant_override("v_separation",5 if split else 6)
+	if split:
+		locations.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		locations.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(locations)
 	for index in range(snapshot.points.size()):
 		var point: Dictionary=snapshot.points[index]
 		var picked: bool=snapshot.get("daily_picks",[]).has(str(point.get("id","")))
-		var label := Paper.label("%s%d %s" % ["★" if picked else "",index+1,str(point.label)],14,Paper.GOLD if picked else Paper.DEEP_TEAL)
+		var title := str(point.label).get_slice(" · ", 0) if split else str(point.label)
+		var label := Paper.label("%s%d %s" % ["★" if picked else "",index+1,title],14,Paper.GOLD if picked else Paper.DEEP_TEAL)
+		if split:
+			label.custom_minimum_size.x = 146.0
+			label.mouse_filter = Control.MOUSE_FILTER_STOP
+			label.mouse_entered.connect(chart.highlight.bind(index))
+			label.mouse_exited.connect(chart.highlight.bind(-1))
 		label.autowrap_mode=TextServer.AUTOWRAP_OFF
 		label.tooltip_text=str(point.label)+("｜今日推薦" if picked else "")
 		label.add_theme_color_override("font_color",Collage.INK_BRASS if picked else Collage.INK)
 		label.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		locations.add_child(label)
-		Collage.backing(label,"chip",index,Collage.PAPERS[index%Collage.PAPERS.size()],3.0)
+		Collage.backing(label,"chip",index,Collage.PAPERS[index%Collage.PAPERS.size()],1.5 if split else 3.0)
 
 func _status_text(region: String) -> String:
 	match region:
@@ -560,18 +640,13 @@ func _legend_text(region: String) -> String:
 	match region:
 		"candy": return "金點：你的位置　珊瑚編號：入口、觀察台與工作台\n主輸送廊連接各工作台；溫度觀察不影響進度。返回迎賓大道永久免費。"
 		"nightmarket": return "金點是你。綠色為雨棚巷，淡紫為屋頂。\n攤街可繞行，北邊斜坡通往屋頂。返回迎賓大道免費。"
-		"circus": return "金環是你。中央通道通往北側安全墊。\n兩側步道可繞回入口，返回迎賓大道免費。"
+		"circus": return "金環是你。中央通道往安全墊，兩側步道回入口。"
 		"toy": return "金環是你；實線為選中岔道，方點是列車。\n積木街連到維修台，返回迎賓大道免費。"
 		"garden": return "金環是你，植床上的光圈是日照位置。\n西側走木棧道，東側可上葉臺或沿寬路繞行。"
-		"cinema": return "金環是你，越亮的地板越高；紅線是紅毯坡道。
-座位階梯、樓梯和燈架步道連起各區，返回迎賓大道免費。"
+		"cinema": return "金環是你。淺色地板較高，紅毯坡道通往首映台。"
 		"theatre":
-			if snapshot.get("below", false): return "金環是你，越亮的地板越高。
-後台坡道上舞台，舞台兩側的樓梯下到觀眾席；南端出口回到地面。"
-			return "金環是你。棧橋連到島上的柵門，
-大階梯往下走就進地底劇場；返回迎賓大道免費。"
-		"sky": return "金環是你，越亮的平台越高。
-斜坡與長雲梯連起各區，不必跳躍；返回迎賓大道免費。"
-		"hotel": return "金環是你，金色圓牌是房號路標。
-四間房都向南開到外廊，北邊大門通往海岸環線，返回迎賓大道免費。"
+			if snapshot.get("below", false): return "金環是你。後台坡道上舞台，兩側樓梯往觀眾席，南端回地面。"
+			return "金環是你。走過棧橋，沿大階梯下到地底劇場。"
+		"sky": return "金環是你。淺色平台較高，沿斜坡或雲梯走就能上去。"
+		"hotel": return "金環是你，金牌是房號。往南到外廊，北門通往海岸環線。"
 	return "金點：你的位置　珊瑚編號：互動地點\n環岸步道全年可通；兩端免費渡船在漲退潮都可使用。返回迎賓大道永久免費。"
