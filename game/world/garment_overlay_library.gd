@@ -105,6 +105,10 @@ func apply(avatar: RefCounted, target: Image, action: String, direction: String,
 	target.blend_rect(layer,Rect2i(Vector2i.ZERO,CANVAS),Vector2i.ZERO)
 	return true
 
+## Reuse exactly the same validated cloth over extended walk exposures.
+func layer_for(action: String, direction: String, frame: int) -> Image:
+	return _layers.get(_key(action, direction, frame)) if _ready else null
+
 func _verified_layer(record: Dictionary, key: String) -> Image:
 	var bytes := _verified_png(record, key)
 	return null if bytes.is_empty() else _decode_layer(bytes, key)

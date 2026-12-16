@@ -5,7 +5,7 @@ func _capture(label: String) -> void:
 	if main.world.facing=="right" and main.world.avatar_equipped.get("outfit","")=="outfit-coral":
 		var actual: Image = main.world.avatar.texture.get_image()
 		if main.world.avatar_is_walking:
-			var expected: Image = main.world.avatar_renderer.texture(main.world.avatar_appearance,main.world.avatar_equipped,"right",main.world.last_avatar_frame,"walk").get_image()
+			var expected: Image = main.world.avatar_renderer.texture(main.world.avatar_appearance,main.world.avatar_equipped,"right",main.world.last_avatar_frame,"walk", main.world.last_step_exposure).get_image()
 			var body := Rect2i(120,207,40,55)
 			if actual.get_region(body).get_data()!=expected.get_region(body).get_data():
 				await _fail("native hair viewport changed protected jacket/hand pixels during "+label)

@@ -540,7 +540,7 @@ func _hero_sprite_source_consistent() -> bool:
 	var direction: String = _world.last_avatar_direction
 	if action not in ["walk", "idle"] and not _library.has_frame("traveller", action, direction): return false
 	var source_frame := 0 if action in ["depart", "pivot", "pivot_depth"] else int(_world.last_avatar_frame)
-	var expected: Texture2D = _world.avatar_renderer.texture(_world.avatar_appearance, _world.avatar_equipped, direction, source_frame, action)
+	var expected: Texture2D = _world.avatar_renderer.texture(_world.avatar_appearance, _world.avatar_equipped, direction, source_frame, action, _world.last_step_exposure)
 	var rig: SubViewport = _world.avatar_hair_rig
 	if not is_instance_valid(rig) or not bool(rig.active):
 		return expected != null and _same_texture_pixels(_world.avatar.texture, expected)

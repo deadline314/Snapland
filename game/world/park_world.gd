@@ -141,6 +141,7 @@ var _avatar_pivot_target := ""
 var _warned_missing_avatar_actions: Dictionary = {}
 var last_avatar_direction := ""
 var last_avatar_frame := -1
+var last_step_exposure := -1
 var last_avatar_action := ""
 var last_avatar_source_action := ""
 var _avatar_idle_started_at := 0.0
@@ -2905,6 +2906,7 @@ func _character_texture(role: String, accent: Color, direction: String, frame: i
 
 func _build_player() -> void:
 	avatar_renderer=AvatarRenderer.new()
+	avatar_renderer.island_steps = AvatarRenderer.BoardwalkSteps.new()
 	player=CharacterBody3D.new()
 	# Ramps keep the requested ground speed; otherwise gravity bleeds uphill travel and the
 	# distance-driven walk cycle visibly slows mid-climb.
@@ -3687,11 +3689,17 @@ func _refresh_avatar_texture(frame: int) -> void:
 			# The built-in fallback has only three authored-looking poses. Advance
 			# those safely instead of leaving it on the unrelated walk phase.
 			display_frame=0 if reduced_motion else mini(floori(maxf(0.0,avatar_action_elapsed)*3.0),2)
-	if last_avatar_direction == direction and last_avatar_frame == display_frame and last_avatar_action == action and last_avatar_source_action == texture_action: return
+	var exposure := -1
+	if texture_action == "walk" and action == "walk" and avatar_renderer.island_steps != null and avatar_renderer.island_steps.sheet != null and avatar_renderer.walk_frame_count(direction) == 8:
+		exposure = AvatarRenderer.BoardwalkSteps.exposure(walk_distance_phase, WALK_STRIDE_DISTANCE)
+	var between := exposure >= 0 and exposure % 2 == 1
+	avatar.offset = AvatarRenderer.BoardwalkSteps.balance(direction, exposure) if exposure >= 0 and not reduced_motion else Vector2.ZERO
+	if last_avatar_direction == direction and last_avatar_frame == display_frame and last_avatar_action == action and last_avatar_source_action == texture_action and last_step_exposure == exposure: return
+	last_step_exposure = exposure
 	var source_frame := 0 if texture_action in [AVATAR_DEPARTURE_ACTION, AVATAR_PIVOT_ACTION, AVATAR_DEPTH_PIVOT_ACTION] else display_frame
-	avatar.texture=avatar_renderer.texture(avatar_appearance,avatar_equipped,direction,source_frame,texture_action)
+	avatar.texture=avatar_renderer.texture(avatar_appearance,avatar_equipped,direction,source_frame,texture_action,exposure)
 	if is_instance_valid(avatar_hair_rig):
-		avatar.texture=avatar_hair_rig.sync_pose(avatar.texture,avatar_renderer,avatar_appearance,avatar_equipped,direction,source_frame,texture_action)
+		avatar.texture=avatar_hair_rig.sync_pose(avatar.texture,avatar_renderer,avatar_appearance,avatar_equipped,direction,source_frame,texture_action,between)
 	var avatar_material := avatar.material_override as ShaderMaterial
 	if avatar_material != null:
 		avatar_material.set_shader_parameter("texture_albedo",avatar.texture)

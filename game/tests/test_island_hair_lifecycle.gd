@@ -31,8 +31,9 @@ func _run() -> void:
 		world.apply_settings({"reduced_motion": false})
 		_check(world.last_avatar_frame == 5 and world.walk_distance_phase == phase, "restoring motion must retain actual walk phase")
 		if DisplayServer.get_name() == "headless":
-			var expected: Image = world.avatar_renderer.texture(look, clothes, "left", 5, "walk").get_image()
-			_check(world.avatar.texture.get_image().get_data() == expected.get_data(), "no graphics device must use complete original cel five")
+			_check(world.last_step_exposure == 10, "the displayed transfer phase survives the setting changes")
+			var expected: Image = world.avatar_renderer.texture(look, clothes, "left", 5, "walk", 10).get_image()
+			_check(world.avatar.texture.get_image().get_data() == expected.get_data(), "no graphics device must use complete dressed cel five")
 			_check(not world.avatar_hair_rig.active, "headless source checks cannot pretend to render bones")
 	world.free()
 	if failures.is_empty(): print("PASS: island hair lifecycle retains live walk phase through appearance, motion and reduced-motion changes")

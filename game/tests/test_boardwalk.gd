@@ -1,0 +1,131 @@
+extends SceneTree
+## Check visible pixels after actual skin, accessories, camera and cloth passes.
+const Avatar = preload("res://game/world/avatar_renderer.gd")
+const Step = preload("res://game/world/boardwalk_steps.gd")
+const World = preload("res://game/world/park_world.gd")
+const Guard = preload("res://game/core/test_save_guard.gd")
+var failures := 0
+
+
+func _initialize() -> void:
+	if not Guard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
+		quit(2)
+		return
+	var actor := Avatar.new()
+	actor.island_steps = Step.new()
+	if actor.island_steps.sheet == null:
+		push_error("boardwalk outfit unavailable")
+		quit(1)
+		return
+	_check(Step.exposure(NAN, 0.0) == 0 and Step.exposure(-0.01, 1.0) == 15 and Step.exposure(1.0, 1.0) == 0, "phase limits")
+	var different := 0
+	var strides := World.load_walk_strides(World.WALK_STRIDE_CALIBRATION_PATH)
+	for view: String in Step.VIEWS:
+		var seen := {}
+		var plant_x: Array[float] = []
+		for exposure in 16:
+			var frame := exposure / 2
+			var base := actor.texture({}, {}, view, frame, "walk")
+			var result := actor.texture({}, {}, view, frame, "walk", exposure)
+			var pose := result.get_image()
+			var key := "%s/%d" % [view, exposure]
+			_check(result != base and result == actor.texture({}, {}, view, frame, "walk", exposure), "separate cached source " + key)
+			var top := Rect2i(0, 0, 280, 262)
+			_check(pose.get_region(top).get_data() == base.get_image().get_region(top).get_data(), "rigid face, hands and camera " + key)
+			var lower := pose.get_region(Rect2i(0, 262, 280, 98))
+			var rect := lower.get_used_rect()
+			_check(rect.end.y <= 86 and rect.end.y > 60 and rect.position.x > 0 and rect.end.x < 280, "boot clearance " + key)
+			_check(_attached(lower), "joined clothing and shoes " + key)
+			seen[hash(lower.get_data())] = true
+			var offset := Step.balance(view, exposure)
+			var planting: bool = (view == "right" and exposure in [1,2,3,4,5,6]) or (view == "left" and exposure in [9,10,11,12,13,14])
+			if planting:
+				var sign_x := 1 if view == "right" else -1
+				var motion := sign_x * float(strides[view]) * (360 / 2.4) / 16.0
+				plant_x.append(_sole_x(lower, rect) + offset.x + motion * exposure)
+			if view in ["front", "back"] and exposure in [1, 9]:
+				var left := _sole_x(lower, rect) < 140
+				# Facing away swaps left/right and puts the trailing foot nearest us.
+				_check(left == (exposure == 1), "alternating legs " + key)
+		different += seen.size()
+		_check(seen.size() == 16, "two distinct steps in " + view)
+		if not plant_x.is_empty():
+			var slip := float(plant_x.max()) - float(plant_x.min())
+			print("Review ",view," side contact error ", snappedf(slip,0.01)," px")
+			_check(slip < 2.5, "projected sole slips less than 2.5 source pixels during support " + view)
+		_check(actor.cached_texture_count() <= Avatar.CACHE_LIMIT, "bounded cache across directions")
+	_check_clothing(actor)
+	actor.island_steps = Step.new("res://missing-boot-art.png")
+	_check(actor.texture({}, {}, "right", 0, "walk", 0) == actor.texture({}, {}, "right", 0, "walk"), "missing art gives a full source pose")
+	if failures == 0 and different == 128:
+		print("PASS: 128 grounded boardwalk poses, alternate contacts, independent skin and coat, fallback")
+	quit(0 if failures == 0 else 1)
+
+
+func _check_clothing(actor: RefCounted) -> void:
+	var outfit := {"hat":"hat-sailor", "outfit":"outfit-rainvest"}
+	for view in ["front", "back", "left", "front_right"]:
+		var look := {"skin":"deep","hair":"curly","species":"human"}
+		var base: Image = actor.texture(look, {"hat":"hat-sailor","outfit":"outfit-tide"}, view, 2, "walk", 4).get_image().duplicate()
+		var worn: Image = actor.texture(look, outfit, view, 2, "walk", 4).get_image()
+		var layer: Image = actor.garment_overlays.layer_for("walk", view, 2)
+		_check(layer != null, "verified coat " + view)
+		if layer == null: continue
+		base.blend_rect(layer, Rect2i(0, 0, 280, 360), Vector2i.ZERO)
+		var count := 0
+		for y in range(268, 314, 2):
+			for x in range(46, 234, 2):
+				if layer.get_pixel(x, y).a < 0.5: continue
+				_check(worn.get_pixel(x, y) == base.get_pixel(x, y), "coat above gaiters " + view)
+				count += 1
+		_check(count > 12, "visible coat hem " + view)
+	var bare := Image.create(280, 360, false, Image.FORMAT_RGBA8)
+	var deep := bare.duplicate()
+	actor.island_steps.draw_pose(bare, "front", 1, Avatar.SKIN_COLORS.warm)
+	actor.island_steps.draw_pose(deep, "front", 1, Avatar.SKIN_COLORS.deep)
+	_check(bare.get_data() != deep.get_data(), "skin ownership preserved")
+	var bottom := Rect2i(0, 314, 280, 40)
+	_check(bare.get_region(bottom).get_data() == deep.get_region(bottom).get_data(), "boot highlights never use skin colors")
+
+
+func _sole_x(lower: Image, rect: Rect2i) -> float:
+	var total := 0
+	var count := 0
+	for y in range(rect.end.y - 3, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			if lower.get_pixel(x, y).a >= 0.5:
+				total += x
+				count += 1
+	return float(total) / maxi(1, count)
+
+
+func _attached(lower: Image) -> bool:
+	# Flood from the entire waistband, independently of per-view joint data.
+	var pixels := lower.get_data()
+	var width := lower.get_width()
+	var open := PackedInt32Array()
+	var remain := 0
+	for i in range(3, pixels.size(), 4):
+		if pixels[i] < 128: continue
+		if i < width * 4:
+			open.append(i)
+			pixels[i] = 0
+		else:
+			remain += 1
+	var step := width * 4
+	var n := 0
+	while n < open.size():
+		var i := open[n]
+		n += 1
+		for p in [i - step, i - 4, i + 4, i + step]:
+			if p < 0 or p >= pixels.size() or pixels[p] < 128: continue
+			pixels[p] = 0
+			open.append(p)
+			remain -= 1
+	return remain == 0
+
+
+func _check(ok: bool, context: String) -> void:
+	if ok: return
+	failures += 1
+	if failures <= 12: push_error("Boardwalk " + context)

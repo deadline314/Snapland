@@ -84,6 +84,8 @@ var _canvas_height := 360
 var _pose_visible_bottoms: Array[int] = []
 var _pose_vertical_offsets: Array[int] = []
 var _atlas_valid := false
+const BoardwalkSteps = preload("res://game/world/boardwalk_steps.gd")
+var island_steps: BoardwalkSteps
 var _cache: Dictionary = {}
 var _cache_order: Array[String] = []
 var _warned_missing := false
@@ -252,7 +254,7 @@ func figure_source(action: String, direction: String, authored: bool) -> String:
 	if authored: return "manifest:%s:%s" % [action, direction]
 	return "pose:" + action if ACTIONS.has(action) else ""
 
-func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "front", frame: int = 0, action: String = "idle") -> Texture2D:
+func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "front", frame: int = 0, action: String = "idle", walk_exposure: int = -1) -> Texture2D:
 	var requested_direction := direction if WALK_DIRECTIONS.has(direction) else "front"
 	var safe_direction := requested_direction
 	var authored_action: bool = animation_library != null and animation_library.has_action("traveller", action, safe_direction)
@@ -302,6 +304,11 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	# for cold/warm caches without applying back-facing hair to that portrait.
 	if not legacy_source.is_empty(): pose_key += ":legacy:%d:%s" % [legacy_heads.get_instance_id(),requested_direction]
 	var key := "%s|%s|%s" % [JSON.stringify(render_appearance), outfit + ":" + hat + garment_cache_tag, pose_key]
+	var stride := (walk_exposure >= 0 and walk_exposure < BoardwalkSteps.KEYS and walk_exposure / 2 == walk_frame
+		and island_steps != null and island_steps.sheet != null and safe_action == "walk"
+		and use_walk_source and walk_frame_count(safe_direction) == 8)
+	var base_key := key
+	if stride: key += ":step1" if walk_exposure % 2 else ":step0"
 	if _cache.has(key):
 		_cache_order.erase(key)
 		_cache_order.append(key)
@@ -457,7 +464,20 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	_part_scale = 1.0
 	# Hair, hats and ears are already composed, so they shrink with the figure.
 	if not figure_fit.is_empty(): image = FigureScaleScript.refit(image, figure_fit, safe_frame)
+	if stride:
+		# Both exposures share one pass for the expensive face and equipment.
+		var cloth: Image = garment_overlays.layer_for("walk", safe_direction, walk_frame) if garment_selected else null
+		for sub in 2:
+			var canvas: Image = image.duplicate() if sub == 0 else image
+			island_steps.draw_pose(canvas, safe_direction, walk_frame * 2 + sub, SKIN_COLORS.get(normalized_appearance.skin, SKIN_COLORS.warm), cloth)
+			_remember(base_key + ":step" + str(sub), canvas)
+		return _cache[key]
+	return _remember(key, image)
+
+
+func _remember(key: String, image: Image) -> Texture2D:
 	var result := ImageTexture.create_from_image(image)
+	if _cache.has(key): _cache_order.erase(key)
 	_cache[key] = result
 	_cache_order.append(key)
 	while _cache_order.size() > CACHE_LIMIT:
