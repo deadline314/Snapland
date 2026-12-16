@@ -89,6 +89,8 @@ var island_steps: BoardwalkSteps
 const Lookups = preload("res://game/world/avatar_lookups.gd")
 const Dyes = preload("res://game/world/avatar_dyes.gd")
 var lookups := Lookups.new()
+const Hats = preload("res://game/world/tide_hats.gd")
+var tide_hats := Hats.new()
 var _dyes := Dyes.new()
 var _parts: Dictionary = {}
 var _crowns: Dictionary = {}
@@ -137,6 +139,7 @@ static var _shared_sources: Dictionary = {}
 static func clear_shared_sources() -> void:
 	_shared_sources.clear()
 	Lookups.clear()
+	Hats._shared = null
 
 func _init() -> void:
 	_load_sources_once()
@@ -224,12 +227,14 @@ func hair_motion_attachment_guard(direction: String, frame: int, action: String,
 	# Rasterize rigid headwear in precisely the body's fixed canvas.
 	var guard := Image.create(_canvas_width, _canvas_height, false, Image.FORMAT_RGBA8)
 	guard.fill(Color.TRANSPARENT)
+	if walk_frame_count(direction) <= 0: return guard
 	var index := clampi(frame, 0, walk_frame_count(direction) - 1) if action == "walk" else walk_idle_frame(direction)
 	var head := walk_head_anchor(direction, index)
 	var shift := head.x - _canvas_width / 2
 	var hat := str(equipped.get("hat", "hat-none"))
-	if DIRECTIONS.has(direction): _apply_hat(guard, hat, direction, head.y, shift)
-	else: _apply_diagonal_hat(guard, hat, direction, head.y, shift)
+	if hat != "hat-none":
+		var metrics := _walk_source_hair_metrics(direction, index, _walk_pose_image(direction, index))
+		_fit_hat(guard, hat, direction, head.y, shift, metrics)
 	var original := original_garment_pose(action,direction,frame)
 	for pixel in prop_foreground.indices(original): guard.set_pixel(pixel%280,pixel/280,Color.WHITE)
 	return guard
@@ -460,11 +465,10 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 		ear_layer.blend_rect(image,Rect2i(Vector2i.ZERO,Vector2i(image.get_width(),image.get_height())),Vector2i.ZERO)
 		image = ear_layer
 		_restore_face_features(image,selected_face_backdrop,source_metrics.face_mask,source_metrics.face_indices)
-	_apply_species_horns(image,species,pose_direction,vertical_offset,species_head_shift_x,selected_hair_color)
-	if DIRECTIONS.has(safe_direction):
-		_apply_hat(image, hat, safe_direction, hair_hat_offset, head_shift_x)
-	elif has_hat_overlay:
-		_apply_diagonal_hat(image, hat, safe_direction, hair_hat_offset, head_shift_x)
+	if hat != "hat-none" and (DIRECTIONS.has(safe_direction) or has_hat_overlay):
+		_fit_hat(image, hat, safe_direction, hair_hat_offset, head_shift_x, source_metrics, species, selected_hair_color)
+	else:
+		_apply_species_horns(image, species, pose_direction, vertical_offset, species_head_shift_x, selected_hair_color)
 	if face_backdrop != null and has_manifest_frame:
 		_restore_authored_foreground(image, face_backdrop, safe_action, safe_direction, safe_frame)
 	_part_scale = 1.0
@@ -1982,6 +1986,27 @@ func _apply_species_horns(image: Image, species: String, direction: String, vert
 		position.y = maxi(0,position.y)
 		image.blend_rect(part,Rect2i(Vector2i.ZERO,Vector2i(part.get_width(),part.get_height())),position)
 
+## A tailored hat has two openings, with just the nearer one visible in
+## profile. Keep the face badge and the wearer's horns readable together.
+func _thread_horns(image: Image, worn: Rect2i, direction: String, hat: String) -> void:
+	var profile := direction in ["left", "right"]
+	var rear := direction.begins_with("back")
+	var spread := 0.20 if hat == "hat-straw" else 0.26
+	var side_shift := 0.0
+	if direction.ends_with("_left"): side_shift = 0.08 if rear else -0.08
+	if direction.ends_with("_right"): side_shift = -0.08 if rear else 0.08
+	var anchor_y := worn.position.y + roundi(worn.size.y * (0.58 if hat == "hat-flower" else 0.51))
+	for index in (1 if profile else 2):
+		var u := 0.5 if profile else 0.5 + side_shift + (-spread if index == 0 else spread)
+		var region: Rect2i = IMP_HORN_REGIONS[0 if profile else (3 if rear else 1)]
+		var flip := direction == "right" if profile else index == 1
+		var part := _species_part_image(region, clampi(roundi(worn.size.y * 0.27), 15, 30), Color.WHITE, flip)
+		var anchor := Vector2i(worn.position.x + roundi(worn.size.x * u), anchor_y)
+		var pos := anchor - _strong_part_base(part)
+		pos.y = maxi(2, pos.y)
+		image.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), pos)
+
+
 func _strong_part_base(part: Image) -> Vector2i:
 	var bottom := -1
 	for y in range(part.get_height()):
@@ -2065,6 +2090,17 @@ func _apply_face_shape(image: Image, expression: String, sx: float, sy: float) -
 		_draw_line(image, Vector2i(roundi(24.0*sx), closed_eye_y), Vector2i(roundi(27.0*sx), closed_eye_y), dark, line_width)
 		_draw_line(image, Vector2i(roundi(37.0*sx), closed_eye_y), Vector2i(roundi(40.0*sx), closed_eye_y), dark, line_width)
 		_draw_line(image, Vector2i(roundi(30.0*sx), mouth_y), Vector2i(roundi(34.0*sx), mouth_y+roundi(0.6*sy)), Color("#9b5152"), line_width)
+
+## Live frames and their motion guards use an identical headwear placement.
+func _fit_hat(image: Image, hat: String, direction: String, top: int, shift: int, metrics: Dictionary, species := "human", hair_color := Color("#293b50")) -> void:
+	var worn := tide_hats.apply(image, hat, direction, metrics)
+	if worn.has_area():
+		if species == "imp" and _species_atlas_valid: _thread_horns(image, worn, direction, hat)
+		return
+	_apply_species_horns(image, species, _closest_cardinal(direction), top, shift, hair_color)
+	if DIRECTIONS.has(direction): _apply_hat(image, hat, direction, top, shift)
+	else: _apply_diagonal_hat(image, hat, direction, top, shift)
+
 
 func _apply_hat(image: Image, hat: String, direction: String, vertical_offset: int, head_shift_x: int = 0) -> void:
 	if hat == "hat-none": return

@@ -102,7 +102,11 @@ func _initialize() -> void:
 	var straw_head: Vector2i = renderer.walk_head_anchor("front", renderer.walk_idle_frame("front"))
 	# The fixed y=38 probe belonged to earlier source art. Read the current authored head anchor instead.
 	var crown_probe := Rect2i(authored_head.x - 95, authored_head.y - 8, 190, 20)
-	var hat_envelope := Rect2i(authored_head.x - 110, authored_head.y - 6, 220, 65)
+	# The full crown and pompom extend above the hair. This envelope is
+	# measured from the actual scalp, independent of the cheek centroid.
+	var hat_envelope := Rect2i(38, authored_head.y - 52, 208, 102)
+	assert(_first_opaque_row(straw_hat) <= authored_head.y - 42, "the boater has an elevated crown")
+	assert(_region_difference_count(base, straw_hat, Rect2i(63, 97, 160, 18)) > 1400, "the full brim overlaps the scalp")
 	assert(straw_head == authored_head and _region_difference_count(base, straw_hat, crown_probe) > 0, "straw crown adds pixels immediately around the current authored source head without moving its anchor")
 	assert(_last_opaque_row(base) == _last_opaque_row(straw_hat), "adding the straw hat leaves the authored feet baseline unchanged")
 	assert(_difference_outside_region_count(base, straw_hat, hat_envelope) == 0, "straw hat changes pixels only within its head-anchored overlay envelope")
@@ -110,6 +114,7 @@ func _initialize() -> void:
 	changed_equipped.hat = "hat-sailor"
 	var sailor_hat: Texture2D = renderer.texture(appearance, changed_equipped)
 	assert(renderer.walk_head_anchor("front", renderer.walk_idle_frame("front")) == authored_head and _region_difference_count(base, sailor_hat, crown_probe) > 0, "sailor crown uses the same current source head without moving its anchor")
+	assert(_first_opaque_row(sailor_hat) <= authored_head.y - 42, "the sailor cap has room above the hair for its pompom")
 	assert(_last_opaque_row(base) == _last_opaque_row(sailor_hat), "adding the sailor hat leaves the authored feet baseline unchanged")
 	assert(_difference_outside_region_count(base, sailor_hat, hat_envelope) == 0, "sailor hat changes pixels only within its head-anchored overlay envelope")
 	assert(_region_difference_count(base, sailor_hat, Rect2i(80, 126, 120, 54)) == 0, "sailor brim stays above the new front eye and face landmarks")
@@ -275,6 +280,10 @@ func _image_has_clear_margin(image: Image, margin: int) -> bool:
 			if image.get_pixel(inset, y).a >= 0.5 or image.get_pixel(image.get_width() - 1 - inset, y).a >= 0.5:
 				return false
 	return true
+
+func _first_opaque_row(texture: Texture2D) -> int:
+	return texture.get_image().get_used_rect().position.y
+
 
 func _last_opaque_row(texture: Texture2D) -> int:
 	return _last_opaque_image_row(texture.get_image())
