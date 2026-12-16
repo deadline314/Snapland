@@ -2,6 +2,7 @@ extends RefCounted
 ## Tolerant loader for authored, frame-aligned character atlases.
 
 const MANIFEST_PATH := "res://assets/characters/complete-animation-regions.json"
+const AtlasScan = preload("res://game/world/atlas_scan.gd")
 const AnimationTiming = preload("res://game/world/character_animation_timing.gd")
 const FigureScale = preload("res://game/world/figure_scale.gd")
 const TEXTURE_CACHE_LIMIT := 96
@@ -161,14 +162,14 @@ func sequence_duration(actor: String, action: String, direction: String) -> floa
 func frame_for_time(actor: String, action: String, direction: String, elapsed: float, reduced_motion: bool = false) -> int:
 	return AnimationTiming.frame_at_time(_entry(actor, action, direction), elapsed, reduced_motion)
 
-func original_frame_image(actor: String, action: String, direction: String, frame_index: int) -> Image:
+func original_frame_image(actor: String, action: String, direction: String, frame_index: int, scan: AtlasScan = null) -> Image:
 	var frames := _frames(actor, action, direction)
 	if frames.is_empty(): return null
 	var index := posmod(frame_index, frames.size())
 	if not frames[index] is Dictionary:
 		_diagnostic(_context(actor, action, direction, index), "frame entry must be an object")
 		return null
-	return _compose_frame(actor, action, direction, index, frames[index], {}, false, {})
+	return _compose_frame(actor, action, direction, index, frames[index], {}, false, {}, scan)
 
 func texture(actor: String, action: String, direction: String, frame_index: int, equipped: Dictionary = {}) -> Texture2D:
 	var frames := _frames(actor, action, direction)
@@ -238,7 +239,7 @@ func _render_frame(actor: String, action: String, direction: String, index: int,
 		_textures.erase(_texture_order.pop_front())
 	return result
 
-func _compose_frame(actor: String, action: String, direction: String, index: int, frame: Dictionary, equipped: Dictionary, inspection: bool, layout: Dictionary) -> Image:
+func _compose_frame(actor: String, action: String, direction: String, index: int, frame: Dictionary, equipped: Dictionary, inspection: bool, layout: Dictionary, scan: AtlasScan = null) -> Image:
 	var entry := _entry(actor, action, direction)
 	var fps_value: Variant = entry.get("fps", 1.0)
 	if not (fps_value is int or fps_value is float) or not is_finite(float(fps_value)):
@@ -257,7 +258,7 @@ func _compose_frame(actor: String, action: String, direction: String, index: int
 	if not (source_scale_value is int or source_scale_value is float) or not is_finite(float(source_scale_value)) or float(source_scale_value) < 0.01 or float(source_scale_value) > 4.0:
 		_diagnostic(_context(actor, action, direction, index), "source_scale must be a finite number between 0.01 and 4.0")
 		return null
-	var source_image := _image(str(frame.get("source", "")), actor, action, direction, index)
+	var source_image := _image(str(frame.get("source", "")), actor, action, direction, index, scan)
 	if not _valid_number_array(frame.get("region", []), 4):
 		_diagnostic(_context(actor, action, direction, index), "body region must be numeric [x,y,w,h]")
 		return null
@@ -311,7 +312,7 @@ func _compose_frame(actor: String, action: String, direction: String, index: int
 		if bool(drawable.get("body", false)):
 			output.blit_rect(source_image, region, Vector2i.ZERO)
 			continue
-		var layer_image := _image(str(drawable.get("source", "")), actor, action, direction, index)
+		var layer_image := _image(str(drawable.get("source", "")), actor, action, direction, index, scan)
 		var layer_rect := _rect(drawable.get("region", []))
 		if layer_image == null or not _inside(layer_image, layer_rect) or layer_rect.size.x > 2048 or layer_rect.size.y > 2048 or layer_rect.size.x * layer_rect.size.y > 4194304:
 			_diagnostic(_context(actor, action, direction, index), "layer '%s' has invalid source region" % str(drawable.get("slot", "?")))
@@ -520,7 +521,10 @@ func _entry(actor: String, action: String, direction: String) -> Dictionary:
 		return {}
 	return entry
 
-func _image(path: String, actor: String, action: String, direction: String, frame: int) -> Image:
+func _image(path: String, actor: String, action: String, direction: String, frame: int, scan: AtlasScan = null) -> Image:
+	if scan != null:
+		var inspected := scan.find(path)
+		if inspected != null: return inspected
 	if _images.has(path):
 		_image_order.erase(path)
 		_image_order.append(path)
@@ -543,6 +547,7 @@ func _image(path: String, actor: String, action: String, direction: String, fram
 	if image.get_width() > 4096 or image.get_height() > 4096 or image.get_width() * image.get_height() > 8388608:
 		_diagnostic(_context(actor, action, direction, frame), "source exceeds the 4096 edge / 8 megapixel safety limit")
 		return null
+	if scan != null: return scan.keep(path, image)
 	_images[path] = image
 	_image_order.append(path)
 	while _image_order.size() > IMAGE_CACHE_LIMIT:

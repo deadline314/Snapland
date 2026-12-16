@@ -62,12 +62,18 @@ func open(main: Node, modal_body: VBoxContainer) -> void:
 	if not body.tree_exiting.is_connected(_disconnect_responsive_profile):
 		body.tree_exiting.connect(_disconnect_responsive_profile)
 
+func stop_preparing() -> void:
+	_waiting.clear()
+	renderer.garment_overlays.pause_scan()
+
+
 func prepare_clothes() -> void:
+	# Browsing hair or colours never requests a full wardrobe validation.
+	if _waiting.is_empty(): return
 	var garments: RefCounted = renderer.garment_overlays
 	if not garments.complete():
 		garments.prepare(renderer, 5500)
 		if not garments.complete(): return
-	if _waiting.is_empty(): return
 	# Only refresh current rows. A tab switch can dispose old previews
 	# while the source checks are still in progress.
 	for job in _waiting:
@@ -182,7 +188,7 @@ func _build() -> void:
 	_apply_responsive_profile(Paper.physical_scale(body))
 
 func _show_tab(tab_id: String) -> void:
-	_waiting.clear()
+	stop_preparing()
 	var turned := tab_id!=current_tab
 	_item_page_revision+=1
 	current_tab=tab_id
@@ -645,6 +651,7 @@ func _apply_current_responsive_profile() -> void:
 		call_deferred("_focus_selected_item_after_layout",selected_item_id)
 
 func _disconnect_responsive_profile() -> void:
+	stop_preparing()
 	if not is_instance_valid(host) or not host.is_inside_tree(): return
 	var root_viewport := host.get_tree().root
 	var callback := Callable(self,"_queue_responsive_profile")

@@ -7,6 +7,7 @@ const OUTFIT := "outfit-rainvest"
 const DECODED_CACHE_LIMIT := 12
 const MAX_LAYER_FILE_BYTES := 2 * 1024 * 1024
 const CANVAS := Vector2i(280,360)
+var _scan := preload("res://game/world/atlas_scan.gd").new()
 var _checked := false
 var _ready := false
 # Avoid holding the renderer itself. A scan is resumed only for its owner.
@@ -63,7 +64,13 @@ func prepare(avatar: RefCounted, budget_usec: int) -> void:
 	_ready = true
 
 
+func pause_scan() -> void:
+	# Keep completed checks and hashes, release the last source texture.
+	_scan.release()
+
+
 func _reset_scan() -> void:
+	pause_scan()
 	_owner_id = 0
 	_rows.clear()
 	_expected.clear()
@@ -109,7 +116,7 @@ func _validate_row(avatar: RefCounted, row: Variant) -> bool:
 	if row.get("source_kind","")!=("runtime_fallback" if legacy_celebration else "authored"): return _reject("Mixed original and legacy coverage")
 	var signature := _legacy_signature if legacy_celebration else ""
 	if signature.is_empty():
-		var source: Image = avatar.original_garment_pose(action, direction, int(index))
+		var source: Image = avatar.original_garment_pose(action, direction, int(index), _scan)
 		if source == null: return _reject("Original wearer changed: " + key)
 		signature = avatar.head_source_signature(source)
 		# The legacy atlas uses one celebration pose across directions and indices.

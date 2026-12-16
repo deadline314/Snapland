@@ -24,11 +24,22 @@ func _run() -> void:
 	var family = main.world.avatar_renderer.garment_overlays
 	_check(panel.renderer == main.world.avatar_renderer, "fitting and island share the same renderer")
 	_check(not family.complete(), "the first coat check is lazy")
+	for _i in 5: await get_tree().process_frame
+	_check(family._pending.is_empty(), "appearance does not read the long vest")
+	var seen := _sources(panel.renderer)
 	panel._show_tab("closet")
 	(main.overlay.find_child("WardrobeItem_outfit-rainvest", true, false) as Button).pressed.emit()
 	_check((main.overlay.find_child("WearSelected", true, false) as Button).disabled, "wear waits for the complete coat")
 	await get_tree().process_frame
 	_check(not family.complete() and family.cache_snapshot().validated_cels == 0, "a partly checked family stays hidden")
+	var checked: int = family._pending.size()
+	_check(checked > 0, "the requested item starts its check")
+	main._close()
+	for _i in 3: await get_tree().process_frame
+	_check(family._scan._sheet == null, "no inspection sheet held while away")
+	_check(family._pending.size() == checked and _sources(panel.renderer) == seen, "close pauses the scan without filling live caches")
+	main._show_wardrobe()
+	panel = main.wardrobe_panel
 	panel._show_tab("shop")
 	panel._show_tab("closet")
 	(main.overlay.find_child("WardrobeItem_outfit-rainvest", true, false) as Button).pressed.emit()
@@ -45,6 +56,7 @@ func _run() -> void:
 		await get_tree().process_frame
 	main.set_process(true)
 	_check(slices > 1 and family.complete() and family.cache_snapshot().validated_cels == 216, "all cels verified in bounded steps")
+	_check(_sources(panel.renderer) == seen, "costume validation does not stock unused walk drawings")
 	_check(Progress.equipped.outfit != "outfit-rainvest", "preparing a preview does not equip the garment")
 	var wear := main.overlay.find_child("WearSelected", true, false) as Button
 	_check(not wear.disabled and panel.preview_caption.text.contains("海風長背心"), "ready to wear without a second selection")
@@ -65,6 +77,11 @@ func _run() -> void:
 	print("Review garment slices ", slices, " max us ", peak)
 	if failures == 0: print("PASS: fitting room prepares all 216 poses across tab changes, previews and equips once")
 	get_tree().quit(int(failures > 0))
+
+
+func _sources(renderer: RefCounted) -> Array:
+	return [renderer._walk_source_image_cache.size(), renderer._stable_walk_pixels.images.size(),
+			renderer._stable_idle_pixels.images.size(), renderer.animation_library._images.size()]
 
 
 func _capture(label: String) -> void:

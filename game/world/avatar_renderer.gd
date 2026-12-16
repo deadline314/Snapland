@@ -84,6 +84,7 @@ var _canvas_height := 360
 var _pose_visible_bottoms: Array[int] = []
 var _pose_vertical_offsets: Array[int] = []
 var _atlas_valid := false
+const AtlasScan = preload("res://game/world/atlas_scan.gd")
 const BoardwalkSteps = preload("res://game/world/boardwalk_steps.gd")
 var island_steps: BoardwalkSteps
 const Lookups = preload("res://game/world/avatar_lookups.gd")
@@ -251,11 +252,11 @@ func authored_action_fps(action: String, direction: String = "front") -> float:
 	var safe_direction := direction if WALK_DIRECTIONS.has(direction) else "front"
 	return animation_library.frame_fps("traveller", action, safe_direction) if animation_library != null else 0.0
 
-func original_garment_pose(action: String, direction: String, frame: int) -> Image:
-	if action=="walk": return _walk_pose_image(direction,frame)
-	if action=="idle": return _stable_idle_pixels.frame("hero-idle",direction,frame)
+func original_garment_pose(action: String, direction: String, frame: int, scan: AtlasScan = null) -> Image:
+	if action=="walk": return _walk_pose_image(direction, frame, scan)
+	if action=="idle": return _stable_idle_pixels.frame("hero-idle", direction, frame, {}, null, scan)
 	if animation_library.has_frame("traveller",action,direction):
-		return animation_library.original_frame_image("traveller",action,direction,frame)
+		return animation_library.original_frame_image("traveller", action, direction, frame, scan)
 	var cardinal := direction if DIRECTIONS.has(direction) else _closest_cardinal(direction)
 	return _atlas_pose_image(_pose_index(cardinal,frame,action)) if _atlas_valid else null
 
@@ -762,12 +763,13 @@ func _is_finite_json_number(value: Variant) -> bool:
 func _is_json_integer(value: Variant) -> bool:
 	return _is_finite_json_number(value) and floorf(float(value)) == float(value)
 
-func _walk_pose_image(direction: String, frame: int) -> Image:
+func _walk_pose_image(direction: String, frame: int, scan: AtlasScan = null) -> Image:
 	var cache_key := "%s:%d" % [direction, frame]
 	if _walk_source_image_cache.has(cache_key):
 		return _walk_source_image_cache[cache_key].duplicate()
-	var registered: Image = _stable_walk_pixels.frame("hero",direction,frame)
+	var registered: Image = _stable_walk_pixels.frame("hero", direction, frame, {}, null, scan)
 	if registered!=null:
+		if scan != null: return registered
 		_walk_source_image_cache[cache_key]=registered.duplicate()
 		_walk_source_image_build_count+=1
 		return registered
@@ -788,6 +790,7 @@ func _walk_pose_image(direction: String, frame: int) -> Image:
 	var source_feet := float(anchor.feet_y) * scale
 	var offset := Vector2i(roundi(float(_canvas_width) * 0.5 - source_center), roundi(float(FEET_BASELINE) - source_feet))
 	image.blend_rect(cell, Rect2i(Vector2i.ZERO, resized), offset)
+	if scan != null: return image
 	_walk_source_image_cache[cache_key] = image.duplicate()
 	_walk_source_image_build_count += 1
 	assert(_walk_source_image_cache.size() <= WALK_SOURCE_METRICS_LIMIT)

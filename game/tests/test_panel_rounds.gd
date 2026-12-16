@@ -8,6 +8,8 @@ extends Node
 ## no texture memory to read; native_panel_texture_probe.tscn measures that on
 ## a GPU.
 
+const Release = preload("res://game/tests/audio_playback_release.gd")
+const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const ROUNDS := 6
 ## Rounds 0 and 1 may still fill caches; later rounds compare against round 1.
 const REFERENCE_ROUND := 1
@@ -21,7 +23,7 @@ var failures: Array[String] = []
 
 
 func _ready() -> void:
-	if not OS.get_environment("SNAPLAND_SAVE_PATH").is_absolute_path():
+	if not SaveGuard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
 		push_error("Panel rounds require an absolute isolated save")
 		get_tree().quit(1)
 		return
@@ -70,6 +72,8 @@ func _run() -> void:
 			if panel == "district_map": main._on_district_changed("welcome")
 			await _frames()
 		await _frames(10)
+		if not main.world.avatar_renderer.garment_overlays._pending.is_empty():
+			failures.append("round %d inspected unused clothes on the appearance tab" % round)
 		var now := _counts()
 		print("[panel rounds] round %d %s orphans %d" % [round, now, Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
 		if round <= REFERENCE_ROUND:
@@ -78,6 +82,11 @@ func _run() -> void:
 		if now.nodes != first.nodes: failures.append("round %d keeps %d nodes, round 1 left %d" % [round, now.nodes, first.nodes])
 		if now.pixels != first.pixels: failures.append("round %d grew the pixel cache to %d (round 1: %d)" % [round, now.pixels, first.pixels])
 		if now.objects > first.objects + OBJECT_SLACK: failures.append("round %d holds %d objects, round 1 left %d" % [round, now.objects, first.objects])
+	var playbacks := Release.capture(main.audio)
+	main.audio.shutdown()
+	main.queue_free()
+	await _frames(2)
+	if not await Release.wait_for_release(get_tree(), playbacks): failures.append("panel playback retained")
 	if failures.is_empty():
 		print("PASS: six panels open and close %d rounds with flat nodes, objects and caches" % ROUNDS)
 	for failure in failures: push_error(failure)

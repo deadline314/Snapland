@@ -1,5 +1,6 @@
 extends RefCounted
 ## Reviewed fixed-root canvases; no runtime color or anatomy inference.
+const AtlasScan = preload("res://game/world/atlas_scan.gd")
 const MANIFEST := "res://assets/characters/walk-stability-v1/manifest.json"
 var manifest: Dictionary = {}
 var images: Dictionary = {}
@@ -9,7 +10,7 @@ func _init(path: String = MANIFEST) -> void:
     if value is Dictionary and int(value.get("schema_version",0))==1:
         manifest=value.get("sequences",{})
     else:push_error("Missing or invalid reviewed walk stability manifest")
-func frame(actor: String, view: String, index: int, source_binding: Dictionary = {}, source_image: Image = null) -> Image:
+func frame(actor: String, view: String, index: int, source_binding: Dictionary = {}, source_image: Image = null, scan: AtlasScan = null) -> Image:
     var key := actor+"/"+view
     if not manifest.has(key):return null
     var spec: Dictionary = manifest[key]
@@ -32,16 +33,18 @@ func frame(actor: String, view: String, index: int, source_binding: Dictionary =
             _source_hashes[image_id]=context.finish().hex_encode()
         if binding.get("image_sha256","") != _source_hashes[image_id]:return null
     var path := str(spec.source)
-    if not images.has(path):
+    var source: Image = images.get(path)
+    if source == null and scan != null: source = scan.find(path)
+    if source == null:
         var texture := load(path) as Texture2D
         if texture==null:push_error("Missing reviewed walk pixels: "+path);return null
-        var source := texture.get_image()
-        if source.is_compressed():source.decompress()
+        source = texture.get_image()
+        if source == null or source.is_empty() or (source.is_compressed() and source.decompress() != OK): return null
         source.convert(Image.FORMAT_RGBA8)
         if source.get_size()!=Vector2i(int(spec.canvas[0])*count,int(spec.canvas[1])):
             push_error("Reviewed walk atlas dimensions disagree: "+path);return null
-        images[path]=source
-    var source: Image=images[path]
+        if scan == null: images[path]=source
+        else: scan.keep(path, source)
     return source.get_region(Rect2i(index*int(spec.canvas[0]),0,int(spec.canvas[0]),int(spec.canvas[1])))
 
 func head_anchor(actor: String, view: String) -> Vector2i:
