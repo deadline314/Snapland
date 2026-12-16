@@ -3,6 +3,8 @@ extends Control
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 
+var source_label := "原始照片"
+var focus_resolver := Callable()
 var _texture: Texture2D
 var _photo_title := ""
 var _focus_origin: Control
@@ -55,7 +57,7 @@ func _ready() -> void:
 	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
-	heading.add_child(Paper.label("原始照片",14,Paper.GOLD))
+	heading.add_child(Paper.label(source_label,14,Paper.GOLD))
 	var picture_frame := PanelContainer.new()
 	picture_frame.name="PhotoViewerPictureFrame"
 	picture_frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -87,7 +89,7 @@ func _ready() -> void:
 	if _replay_action.is_valid():
 		var replay := Paper.button("重看故事", _replay, controls)
 		replay.name = "PhotoViewerReplayStory"
-		replay.tooltip_text = "重看對話，在夜市可再演一次合照"
+		replay.tooltip_text = "原地重演，跨區看照片與對白"
 	var close_button := Paper.button("返回相簿",_close,controls)
 	close_button.name="PhotoViewerClose"
 	close_button.custom_minimum_size=Vector2(156,48)
@@ -143,18 +145,30 @@ func _fit() -> void:
 		panel.custom_minimum_size=Vector2(maxf(280,view_size.x-inset*2),maxf(220,view_size.y-inset*2))
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode==KEY_ESCAPE or event.is_action_pressed("ui_cancel")):
+	if not is_visible_in_tree() or is_queued_for_deletion(): return
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
 		_close()
 		get_viewport().set_input_as_handled()
 
 func _replay() -> void:
 	if not _replay_action.is_valid():
 		return
-	hide()
-	queue_free()
+	if _back_card != null and _texture != null:
+		_show_back(false)
 	_replay_action.call()
 
+
+func photo_source() -> TextureRect:
+	return _image_rect
+
+
+func refocus() -> void:
+	var button := find_child("PhotoViewerReplayStory", true, false) as Button
+	if button != null and button.is_visible_in_tree(): button.grab_focus()
+
 func _close() -> void:
+	if (not is_instance_valid(_focus_origin) or not _focus_origin.is_visible_in_tree()) and focus_resolver.is_valid():
+		_focus_origin = focus_resolver.call()
 	if is_instance_valid(_focus_origin) and _focus_origin.is_visible_in_tree() and _focus_origin.focus_mode!=Control.FOCUS_NONE:
 		_focus_origin.call_deferred("grab_focus")
 	queue_free()

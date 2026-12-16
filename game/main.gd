@@ -32,6 +32,8 @@ const PostcardGuide = preload("res://game/ui/postcard_guide.gd")
 const PostcardPanel = preload("res://game/ui/postcard_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
+const AlbumMemory = preload("res://game/ui/album_memory.gd")
+const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const RegionalVisitPhotoPanel = preload("res://game/ui/regional_visit_photo_panel.gd")
 const DialoguePanelScript = preload("res://game/ui/dialogue_panel.gd")
 const BoatPrologueStage = preload("res://game/story/boat_prologue_stage.gd")
@@ -145,6 +147,8 @@ var postcard_guide: PostcardGuide
 var postcard_panel: PostcardPanel
 var visit_photo_panel: RegionalVisitPhotoPanel
 var visit_photo_from_album := false
+var album_memory: AlbumMemory
+var _shelved_album := false
 ## The open regional photo stage is for the host's errand, not the greeting.
 var visit_photo_errand := false
 var capture_mode := false
@@ -684,6 +688,7 @@ func _update_breadcrumb(current: String) -> void:
 		breadcrumbs[i].add_theme_font_size_override("font_size",14 if i==active else 12)
 
 func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
+	_discard_memory()
 	var was_open := overlay.visible and modal_kind!=""
 	# Re-rendering the panel that is already showing (paging, tabs) must not replay its entrance.
 	var same_panel := was_open and modal_kind==kind
@@ -894,6 +899,7 @@ func _adapt_content_pagers(compact: bool) -> void:
 			_render_content_page(node,floori(float(first)/desired),true)
 
 func _close() -> void:
+	if modal_kind == "album" or changing_region or quitting: _discard_memory()
 	if modal_kind=="region_games" and not changing_region and not quitting:
 		_show_map()
 		return
@@ -904,10 +910,7 @@ func _close() -> void:
 		_finish_dialogue()
 		return
 	_dispose_region_story_photo()
-	if is_instance_valid(postcard_panel):
-		postcard_panel.hide()
-		postcard_panel.queue_free()
-		postcard_panel = null
+	_dispose_postcard()
 	if modal_kind == "time":
 		time_capture_token += 1
 	# Leaving the between-games card gives the marathon up.
@@ -1139,6 +1142,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
 	if modal_kind == "postcard":
+		return
+	if is_instance_valid(album_memory) and modal_kind in ["dialogue", "visit_photo"] and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)):
+		if modal_kind == "dialogue": _cancel_dialogue()
+		else: _exit_region_story_photo()
+		get_viewport().set_input_as_handled()
 		return
 	var photo_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R
 	var photo_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X
@@ -1603,7 +1611,7 @@ func _render_dialogue() -> void:
 		dialogue_panel.cancel_button.tooltip_text="略過船上序章，接續碼頭導覽。" if boat_first_run else "略過這次重播，回到原地繼續探索。"
 	elif not dialogue_skip_label.is_empty():
 		dialogue_panel.cancel_button.text=dialogue_skip_label
-		dialogue_panel.cancel_button.tooltip_text="跳過剩下的對話"
+		dialogue_panel.cancel_button.tooltip_text="回到這張照片" if is_instance_valid(album_memory) and dialogue_skip_label in ["略過", "回相簿"] else "跳過剩下的對話"
 	else:
 		dialogue_panel.cancel_button.text="結束對話"
 		dialogue_panel.cancel_button.tooltip_text=""
@@ -2034,11 +2042,19 @@ func _open_postcard(stop: Dictionary, replay := false) -> void:
 	ui.add_child(postcard_panel)
 
 
+func _dispose_postcard() -> void:
+	if is_instance_valid(postcard_panel):
+		postcard_panel.hide()
+		postcard_panel.queue_free()
+		postcard_panel = null
+
+
 func _exit_postcard() -> void:
-	var back := is_instance_valid(postcard_panel) and postcard_panel.replay
-	_close()
-	if back and not quitting and not changing_region:
-		_show_album(world_region)
+	if is_instance_valid(postcard_panel) and postcard_panel.replay:
+		_dispose_postcard()
+		_restore_album(world_region)
+	else:
+		_close()
 
 
 func _owns_postcard(owner: PostcardPanel) -> bool:
@@ -2094,21 +2110,68 @@ func _record_local_frame(region: String, id: String, thumbnail: String, original
 		return Progress.record_region_story_visit(region, thumbnail, original)
 	return Progress.record_postcard(id, thumbnail, original)
 
+func _discard_memory() -> void:
+	if is_instance_valid(album_memory): album_memory.dispose()
+	album_memory = null
+	_shelved_album = false
+
+
+func _begin_album_memory(remote: bool) -> void:
+	_discard_memory()
+	_shelved_album = modal_kind == "album" and overlay.visible
+	if not _shelved_album: return
+	var viewer := overlay.get_node_or_null("PhotoViewer") as PhotoViewer
+	# Keep the original book, focused card, page and viewer. Closing or
+	# rebuilding it here would re-read the files and reset the user's page.
+	if viewer != null:
+		album_memory = AlbumMemory.new()
+		ui.add_child(album_memory)
+		album_memory.begin(viewer.photo_source(), remote, bool(Progress.settings.get("reduced_motion", false)))
+	overlay.hide()
+	modal_kind = ""
+
+
+func _restore_album(region: String) -> void:
+	if quitting or changing_region or session != null or not is_inside_tree():
+		_discard_memory()
+		return
+	if not _shelved_album or not overlay.has_node("AdaptiveMenuCenter"):
+		_show_album(region)
+		return
+	_shelved_album = false
+	world.blocked = true
+	world.sync_activity_pause()
+	hud.hide()
+	modal_kind = "album"
+	overlay.show()
+	var viewer := overlay.get_node_or_null("PhotoViewer") as PhotoViewer
+	if viewer != null: viewer.refocus()
+	if is_instance_valid(album_memory): album_memory.finish()
+
+
 func _start_region_story_visit(region: String, from_album := false, errand := false) -> void:
+	var welcome := from_album and region == "welcome" and not errand
 	var photo_id := Errands.photo_id(region) if errand else RegionalVisit.photo_id(region)
 	var lines := Errands.finale(region) if errand else RegionalVisit.lines(region)
+	if welcome:
+		photo_id = "photo-welcome-story-1"
+		lines = story.main_lines()
 	if photo_id.is_empty() or (from_album and not Progress.photos.has(photo_id)):
 		return
 	if modal_kind not in ["", "album"]:
 		return
-	if modal_kind == "album":
+	var back_to_album := _restore_album.bind(region) if from_album else Callable()
+	if from_album:
+		_begin_album_memory(world_region != region)
+	elif modal_kind == "album":
 		_close()
-	var back_to_album := _show_album.bind(region) if from_album else Callable()
 	if world_region != region:
-		# An archived story may be reviewed elsewhere while the live set stays in its region:
-		# only its words travel, since its staging names actors who are not here.
+		# Keep remote dialogue over this card and never direct local actors.
 		if from_album:
 			_start_dialogue(_unstaged(lines), back_to_album, back_to_album, "略過")
+		return
+	if welcome:
+		_start_dialogue(lines, back_to_album, back_to_album, "回相簿")
 		return
 	if not from_album and Progress.normal_count() < RegionRoutes.threshold(region):
 		_notice("集滿 %d 張不同普通拍貼，就能在這裡合照。" % RegionRoutes.threshold(region))
@@ -2132,7 +2195,10 @@ func _open_region_story_photo(region: String, from_album: bool, errand := false)
 	if quitting or changing_region or session != null or modal_kind != "" or world_region != region:
 		return
 	if not region_world().has_method("begin_story_photo") or not region_world().begin_story_photo():
-		_notice("相機尚未就緒，請再和%s交談。" % RegionalVisit.host_name(region))
+		if from_album:
+			_restore_album(region)
+		else:
+			_notice("相機尚未就緒，請再和%s交談。" % RegionalVisit.host_name(region))
 		return
 	visit_photo_from_album = from_album
 	visit_photo_errand = errand
@@ -2141,6 +2207,7 @@ func _open_region_story_photo(region: String, from_album: bool, errand := false)
 	hud.hide()
 	modal_kind = "visit_photo"
 	visit_photo_panel = RegionalVisitPhotoPanel.new()
+	visit_photo_panel.replay = from_album
 	visit_photo_panel.photo_title = Errands.title(region) if errand else RegionalVisit.title(region)
 	visit_photo_panel.shutter_requested.connect(_take_region_story_photo)
 	visit_photo_panel.cancel_requested.connect(_exit_region_story_photo)
@@ -2172,11 +2239,11 @@ func _plant_frame_clue(region: String) -> void:
 	frame_clue=clue
 
 func _exit_region_story_photo() -> void:
-	var return_to_album := visit_photo_from_album
-	var region := world_region
-	_close()
-	if return_to_album and not quitting and not changing_region:
-		_show_album(region)
+	if visit_photo_from_album:
+		_dispose_region_story_photo()
+		_restore_album(world_region)
+	else:
+		_close()
 
 func _dispose_region_story_photo() -> void:
 	if not is_instance_valid(visit_photo_panel):
@@ -2193,6 +2260,10 @@ func _dispose_region_story_photo() -> void:
 
 func _take_region_story_photo() -> void:
 	if quitting or modal_kind != "visit_photo" or not is_instance_valid(visit_photo_panel) or not visit_photo_panel.visible:
+		return
+	if visit_photo_from_album:
+		audio.play_sfx("shutter")
+		_exit_region_story_photo()
 		return
 	var owner := visit_photo_panel
 	if DisplayServer.get_name() == "headless":

@@ -36,10 +36,10 @@
     {"speaker": "票票", "text": "他在大道左側。先逛一圈，想幫忙或補拍都隨時可以回來。", "cue": {"frame": "ticket", "zoom": 0.6, "emote": "sweat"}}
   ],
   "main_lines": [
-    {"speaker": "票票", "text": "迎賓大道的設施都能重玩。拍貼也能補拍，不必趕行程。"},
-    {"speaker": "阿浪", "text": "我剛核對過入口方向，入口在前方——這次我看過牌子才播。"},
-    {"speaker": "小角", "text": "我還在構思尾巴彩帶主題。先看看長椅的拍照構圖，再用你的角色幫我試拍吧。"},
-    {"speaker": "阿浪", "text": "人潮交給我。若我又把出口說成入口，請直接提醒我。"}
+    {"speaker": "票票", "text": "迎賓大道的設施都能重玩。拍貼也能補拍，不必趕行程。", "cue": {"frame": "ticket", "zoom": 0.44, "action": "greet"}},
+    {"speaker": "阿浪", "text": "我剛核對過入口方向，入口在前方——這次我看過牌子才播。", "cue": {"frame": "announcer", "zoom": 0.46, "emote": "!"}},
+    {"speaker": "小角", "text": "我還在構思尾巴彩帶主題。先看看長椅的拍照構圖，再用你的角色幫我試拍吧。", "cue": {"frame": "imp", "zoom": 0.40, "emote": "♪", "action": "greet"}},
+    {"speaker": "阿浪", "text": "人潮交給我。若我又把出口說成入口，請直接提醒我。", "cue": {"frame": "announcer", "zoom": 0.48, "emote": "sweat"}}
   ],
   "quest_missions": {
     "quest-001": {

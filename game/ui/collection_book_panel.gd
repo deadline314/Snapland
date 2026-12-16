@@ -8,6 +8,9 @@ signal errand_replay_requested(region: String)
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const TimeOfDay = preload("res://game/core/time_of_day.gd")
+const DistrictArt := preload("res://game/ui/district_art.gd")
+const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
+const WELCOME_STORY := "photo-welcome-story-1"
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const ScriptPages = preload("res://game/story/script_pages.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
@@ -423,7 +426,9 @@ func _entries() -> Array[Dictionary]:
 				entries.append(_game_entry(game,identity,false))
 			var explorations := [{"id":"photo-welcome-explore-1","name":"花壇會眨眼","how":"選表情並拍照。"},{"id":"photo-welcome-explore-2","name":"歡迎字樣的影子","how":"把字樣投影對準牆上空框後拍照。"},{"id":"photo-welcome-explore-3","name":"長椅雙人份","how":"借立牌、坐上長椅後按快門。"},{"id":"photo-welcome-story-1","name":"照片多了一條尾巴","how":"完成迎賓主線對話。"},{"id":"photo-welcome-quest-1","name":"吉祥物的尾巴危機","how":"完成小角的三步委託。"},{"id":"photo-welcome-quest-2","name":"廣播即興救場","how":"完成阿浪的三步委託。"}] if _region=="welcome" else []
 			for exploration in explorations:
-				entries.append(_entry(str(exploration.id),str(exploration.name),str(exploration.how)))
+				var item := _entry(str(exploration.id),str(exploration.name),str(exploration.how))
+				if item.id == WELCOME_STORY: item.story_region = "welcome"
+				entries.append(item)
 			var regional_story := RegionalVisit.entry(_region)
 			if not regional_story.is_empty():
 				entries.append(regional_story)
@@ -639,6 +644,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	var status := Paper.label("已收藏" if collected else "尚未收藏",16,Paper.TEAL if collected else Paper.INK)
 	if collected and entry.has("story_region"):
 		status.text="已收藏 · 主線"
+		tile.tooltip_text="翻看照片與故事"
 	if collected and entry.has("story_errand"):
 		status.text="已收藏 · 委託"
 	if entry.has("fail_game"):
@@ -691,12 +697,26 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	var photo_id := str(entry.id)
 	var has_original := _has_original_photo_path(photo_id)
 	var texture := _saved_original_texture(photo_id)
+	var original := texture != null
 	if texture == null:
 		texture = _saved_texture(photo_id)
 		if texture != null and not has_original:
 			_photo_details.text = str(entry.title) + "｜完整尺寸照片沒有留下來，先看看相簿畫格。"
 		elif texture != null:
 			_photo_details.text = str(entry.title) + "｜原尺寸照片暫時無法打開，先看看相簿畫格。"
+	var illustration := texture != null and texture.resource_path == WELCOME_PRINT
+	# Welcome has always awarded a story card, without a frame file.
+	# For an unreadable old regional card never invent a saved photograph.
+	if texture == null and (entry.has("story_region") or entry.has("story_errand")):
+		var district := str(entry.get("story_region", entry.get("story_errand", "")))
+		var index: int = RegionRoutes.ORDER.find(district)
+		var sheet := DistrictArt.open(DistrictArt.FLATS)
+		if index >= 0 and sheet != null:
+			var backdrop := AtlasTexture.new()
+			backdrop.atlas = sheet
+			backdrop.region = DistrictArt.cell(sheet, index, 2.0)
+			texture = backdrop
+			illustration = true
 	var back := ScriptPages.page(photo_id)
 	if texture == null and back.is_empty():
 		if entry.has("story_region"):
@@ -716,8 +736,23 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		replay = func(): story_replay_requested.emit(str(entry.story_region))
 	elif entry.has("story_errand"):
 		replay = func(): errand_replay_requested.emit(str(entry.story_errand))
+	if illustration: viewer.source_label = "故事插畫"
+	elif not original and texture != null: viewer.source_label = "相簿畫格"
+	viewer.focus_resolver = _resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,replay,back)
 	modal_overlay.add_child(viewer)
+
+## Resizing can change a spread from four slots to two while a photo is
+## open. Resolve the replacement by id, including its new page.
+func _resolve_origin(card_name: StringName) -> Control:
+	var tile := _spread.get_node_or_null(NodePath(card_name)) as Control
+	if tile == null: return null
+	if not tile.visible:
+		_page = floori(float(tile.get_index()) / _page_capacity())
+		_refresh_book()
+		tile = _spread.get_node_or_null(NodePath(card_name)) as Control
+	return tile
+
 
 func _open_fail_replay(entry: Dictionary, tile: Button) -> void:
 	var game_id := str(entry.fail_game)
@@ -781,6 +816,13 @@ func _blank_tile() -> Control:
 	return blank
 
 func _saved_texture(photo_id: String) -> Texture2D:
+	var saved := _read_thumbnail(photo_id)
+	if saved == null and photo_id == WELCOME_STORY and ResourceLoader.exists(WELCOME_PRINT):
+		return load(WELCOME_PRINT) as Texture2D
+	return saved
+
+
+func _read_thumbnail(photo_id: String) -> Texture2D:
 	var photo: Variant=_progress.photos.get(photo_id,{})
 	if not photo is Dictionary:
 		return null
