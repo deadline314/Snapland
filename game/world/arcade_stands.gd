@@ -131,6 +131,8 @@ const STANDS := {
 			"stand": Vector3(-14.2, 0.2, -11.2), "point": Vector3(-13.25, 0.2, -9.85), "prop": "film_splice", "paint": Color("#63427e")},
 		{"id": "game-115", "title": "雨景控台", "prompt": "雨景控台 · 傘開下雨，傘收就停",
 			"stand": Vector3(2.0, 0.2, 8.0), "point": Vector3(2.95, 0.2, 9.35), "prop": "rain_console", "paint": Color("#296a8b")},
+		{"id": "game-116", "title": "追車縮景", "prompt": "追車縮景 · 跟著模型車調車速",
+			"stand": Vector3(2.6, 0.2, -3.6), "point": Vector3(3.55, 0.2, -2.25), "prop": "mini_chase", "paint": Color("#375183")},
 	],
 }
 const FOOTPRINT := Vector3(1.5, 2.0, 1.0)
@@ -174,6 +176,7 @@ static func build(world: Node3D, region: String) -> void:
 			"roots": _roots_prop(sculpt)
 			"leafboat": _leafboat_prop(sculpt)
 			"stamp": _stamp_prop(sculpt)
+			"mini_chase": _mini_chase_prop(sculpt)
 			"rain_console": _rain_console_prop(sculpt)
 			"film_splice": _film_splice_prop(sculpt)
 			"clay_pose": _clay_pose_prop(sculpt)
@@ -1195,3 +1198,15 @@ static func _rain_console_prop(sculpt: Kit.Sculpt) -> void:
 		sculpt.ball(Vector3(x, 2.94+0.1*(i%2), -0.29), 0.079, Color("#80dcfa"), Color.TRANSPARENT, 7, 5, 1.66)
 	sculpt.tube(Vector3(0, 1.11, 0), 0.24, 0.2, 0.24, Color("#227876"), 9)
 	sculpt.ball(Vector3(-0.07, 1.3, 0.08), 0.11, Color("#dd4761"))
+
+
+static func _mini_chase_prop(sculpt: Kit.Sculpt) -> void:
+	for i in 2:
+		var x := -0.21 if i == 0 else 0.24
+		var y := 2.8 + i * 0.44
+		var color := Color("#e0544f") if i == 0 else Color("#3474ce")
+		sculpt.box(Vector3(x, y, -0.26), Vector3(0.75, 0.19, 0.31), color)
+		sculpt.box(Vector3(x-0.05, y+0.15, -0.26), Vector3(0.43, 0.17, 0.3), CREAM)
+		for side in [-1,1]:
+			sculpt.ball(Vector3(x+side*0.2, y-0.09, -0.105), 0.105, DARK)
+	sculpt.box(Vector3(0, 1.12, 0), Vector3(0.56, 0.16, 0.28), BRASS)

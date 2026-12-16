@@ -138,5 +138,25 @@
       "lantern",
       "sign"
     ]
+  },
+  {
+    "id": "game-116",
+    "mode": "mini_chase",
+    "zone": "cinema",
+    "local_index": 8,
+    "arcade": true,
+    "name": "追車縮景",
+    "goal": "微縮城市裡兩台模型車在追逐，按住讓攝影車加速、放開減速，讓兩台車同時留在畫面裡。前車忽快忽慢並會鑽小巷，後段出現第三台車。",
+    "instructions": "按住空白鍵、手把 A 鈕或畫面加速，放開減速。",
+    "devil_hint": "不開輔助，一回合拿到金牌。",
+    "devil": "不開輔助，把每一台模型車都留在同一個取景框裡並拿到金牌",
+    "ordinary": "把每一台模型車都留在同一個取景框裡，拿到銅牌",
+    "attraction_tag": "片場後街",
+    "island_invitation": "這座城市只有鞋盒那麼大，追起車來可一點都不慢！",
+    "retake_props": [
+      "camera",
+      "sign",
+      "balloon"
+    ]
   }
 ]
