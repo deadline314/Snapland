@@ -181,7 +181,8 @@ func _input(event: InputEvent) -> void:
 		if busy:
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		var pad_back: bool = event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B
+		if pad_back or event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 			close()
 		elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or (event is InputEventKey and event.keycode == KEY_P):
 			confirm()

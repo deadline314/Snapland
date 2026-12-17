@@ -1,36 +1,15 @@
-extends Control
-## A full photograph (16:9). The controls always sit outside the print.
+extends "res://game/ui/ensemble_stage.gd"
 const Party := preload("res://game/story/closing_party.gd")
-const Paper := preload("res://game/ui/paper_ui.gd")
-const Art := preload("res://game/ui/district_art.gd")
 const SET := "res://assets/ui/moon-pier.webp"
-const CREW := "res://assets/characters/after-hours.webp"
-const PROPS := "res://assets/ui/after-hours-props.webp"
 const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
-const Cast = preload("res://game/world/cast_proportions.gd")
-const PLAYER_HEIGHT := 263.0
-const FRAME := Vector2(1280, 720)
-const INK := Color("#261934")
-const TRIM := Color("#ffce72")
-const CREAM := Color("#ffedba")
-# Individual anchors keep hats, shoe soles and the director's outstretched
-# glove within their own frame. All three rows use the same art source.
-const DIRECTOR := [Rect2(68,0,166,260), Rect2(298,0,222,260), Rect2(578,0,218,260)]
-const BAKER := [Rect2(50,273,190,283), Rect2(309,273,208,283), Rect2(589,273,180,283)]
-const LULU := [Rect2(56,560,188,276), Rect2(317,560,189,276), Rect2(581,560,196,276)]
 const CAKE := Rect2(38,10,216,272)
-const CAMERA := Rect2(347,9,163,273)
 const STOOL := Rect2(42,350,208,202)
 const BELL := Rect2(336,299,176,259)
 const PLACES := [322.0, 640.0, 958.0]
 const HOLD := 0.86
 var party: Party
-var art: Texture2D
-var crew: Texture2D
-var props: Texture2D
 var print_texture: Texture2D
 var actual_photo := false
-var visitors := {}
 var _source := ""
 var _lit := -1
 var _slide := 1.0
@@ -41,19 +20,7 @@ var _fanfare := 1.0
 func prepare(story: Party, world: Node3D) -> void:
 	party = story
 	art = Art.open(SET)
-	crew = Art.open(CREW)
-	props = Art.open(PROPS)
-	clip_contents = true
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var actor = world.avatar_renderer
-	visitors.hero = actor.texture(Progress.appearance, Progress.equipped, "front", 0, "idle")
-	visitors.wave = actor.texture(Progress.appearance, Progress.equipped, "front", 2, "wave")
-	for role: String in ["ticket","announcer","imp"]:
-		visitors[role] = world.story_pose(role, "idle")
-		visitors[role + "_greet"] = world.story_pose(role, "greet")
-	visitors.reach = world.story_pose("imp", "interact")
-	set_process(false)
+	prepare_cast(world)
 
 
 func refresh() -> void:
@@ -195,30 +162,3 @@ func _ribbons() -> void:
 		var color: Color = [TRIM, Color("#53e6c5"), Color("#f97979"), CREAM][i % 4]
 		color.a = clampf(6 * (1.0 - t), 0, 1)
 		draw_line(Vector2(x,y), Vector2(x,y) + Vector2.from_angle(t * 12.0 + i) * 13, color, 5)
-
-
-func _prop(rect: Rect2, x: float, y: float, height: float, shadow: bool) -> void:
-	if props == null: return
-	if shadow: _shadow(x, y, height * 0.6)
-	var w := height * rect.size.x / rect.size.y
-	draw_texture_rect_region(props, Rect2(x - w * 0.5, y - height, w, height), rect)
-
-
-func _actor(texture: Texture2D, x: float, base: float, height: float, feet := 0.974) -> void:
-	if texture == null: return
-	_person(texture, Rect2(Vector2.ZERO, texture.get_size()), x, base, height, feet)
-
-
-func _person(texture: Texture2D, from: Rect2, x: float, base: float, height: float, feet := 0.985) -> void:
-	if texture == null: return
-	var w := height * from.size.x / from.size.y
-	_shadow(x, base, w * 0.44)
-	var rect := Rect2(roundf(x - w * 0.5), roundf(base - height * feet), roundf(w), height)
-	draw_texture_rect_region(texture, rect, from)
-
-
-func _shadow(x: float, y: float, radius: float) -> void:
-	draw_set_transform(Vector2(x, y) * size / FRAME, 0, size / FRAME * Vector2(1.0, 0.18))
-	for ring in 4:
-		draw_circle(Vector2.ZERO, radius * (1.0 - ring * 0.14), Color(0.18,0.06,0.15,0.14))
-	draw_set_transform(Vector2.ZERO, 0.0, size / FRAME)

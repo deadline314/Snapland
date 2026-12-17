@@ -1,0 +1,188 @@
+extends "res://game/review/ending_check.gd"
+const Finale = preload("res://game/story/theatre_finale.gd")
+const Programme = preload("res://game/core/theatre_programme.gd")
+const Pages = preload("res://game/story/script_pages.gd")
+const Beat = Finale.Beat
+var reel: FileAccess
+
+
+func _ready() -> void:
+	if not prepare(): return
+	Progress._is_canonical_normal_photo(Party.WELCOME)
+	for id in Progress._normal_sources: Progress.photos[id] = {}
+	for zone in Progress.ZONES: Progress.visited[zone] = true
+	Progress.current_region = Programme.REGION
+	Progress.player_position = Vector3.INF
+	for number in range(1, Programme.ACTS + 1):
+		Progress.photos["photo-theatre-game-%d" % number] = {}
+	_check(Progress.normal_count() == 180 and not Finale.ready(Progress), "180 plus premiere without the party")
+	_check(Finale.hint(Progress).contains("月影劇台"), "party route")
+	Progress.photos[Party.ID] = {}
+	Progress.photos.erase("photo-theatre-game-8")
+	Progress.photos["photo-theatre-devil-8"] = {}
+	_check(not Finale.ready(Progress) and Finale.hint(Progress).contains("1 幕"), "a demon card cannot replace an act")
+	Progress.photos.erase("photo-theatre-devil-8")
+	await launch()
+	await run_finale()
+	if reel != null: reel.close()
+	await finish("PASS: curtain call eligibility, audience, autograph, rollback and immutable encore")
+
+
+func run_finale() -> void:
+	var place = main.region_world()
+	if main.world_region != Programme.REGION:
+		_check(false,"restore theatre")
+		return
+	place.pass_through(true)
+	for i in 90:
+		if not place._passing: break
+		await get_tree().process_frame
+	await _settle()
+	if not await approach(Finale.POINT): return
+	_key(KEY_E)
+	await _settle()
+	_check(main.modal_kind == "" and not Progress.photos.has(Finale.ID), "practice open at seven")
+	_check(Progress.complete_game("game-128", false), "fill the eighth slot")
+	_check(Finale.ready(Progress) and Programme.count(Progress.photos, true) == 0, "no extra difficulty or score required")
+	_check(not Finale.validate(Progress, {"scenery": "theatre"}) and not Finale.validate(Progress, {"scenery": 1}), "reject invalid setups")
+	_check(not Progress.record_finale_photo({"scenery": "toy"}, "", ""), "no empty file record")
+	await _settle()
+	if not await enter_bow("PractiseBow"): return
+	_check(main.modal_kind == "" and not main.world.blocked, "keep rehearsal")
+	if not await enter_bow(): return
+	_pad(JOY_BUTTON_X)
+	_pad(JOY_BUTTON_B)
+	await _settle()
+	_check(main.modal_kind == "" and not Progress.photos.has(Finale.ID), "cancel without writing")
+	if native and not target.is_empty() and OS.get_environment("SNAPLAND_REEL") == "1":
+		reel = FileAccess.open(target.path_join("stride.mjpeg"), FileAccess.WRITE)
+		_check(reel != null, "can open review reel")
+	if not await enter_bow(): return
+	var owner = main.ensemble_panel
+	if not is_instance_valid(owner):
+		_check(false, "mounted the group photo")
+		return
+	var scene = owner.stage
+	_check(scene.art != null and scene.audience != null and scene.flats != null and scene.loans != null, "all stage sets loaded")
+	_check(scene.visitors.hero != null and scene.visitors.wave != null and scene.crew != null, "cast and dressed hero present")
+	await linger("invite", 68)
+	_key(KEY_SPACE)
+	_check(owner.story.beat == Beat.SCENERY, "manual scenery selection")
+	await linger("scenery", 47)
+	_pad(JOY_BUTTON_DPAD_LEFT)
+	_check(owner.story.index == 9, "wrap to cinema")
+	await linger("", 26)
+	_pad(JOY_BUTTON_DPAD_UP)
+	_check(owner.story.index == 4, "jump to circus")
+	await linger("", 25)
+	_click(scene.get_global_rect().position + scene.size * Vector2(0.88,0.18))
+	_key(KEY_RIGHT)
+	_check(owner.story.details().scenery == "garden", "choose the garden")
+	await linger("garden", 33)
+	_pad(JOY_BUTTON_A)
+	await linger("lens", 58)
+	_key(KEY_SPACE)
+	_check(owner.story.beat == Beat.CALL and scene.is_processing() != small, "reveal the audience")
+	await linger("audience", 87)
+	_click(scene.get_global_rect().position + scene.size * Vector2(0.02,0.59))
+	_check(owner.story.beat == Beat.JOIN and scene.is_processing() != small, "call the director at the left edge")
+	await linger("join", 81)
+	_key(KEY_SPACE)
+	_check(owner.story.beat == Beat.SHUTTER and not scene.is_processing(), "all players settled")
+	await linger("shutter", 61)
+	if owner.story.beat != Beat.SHUTTER: return
+	_key(KEY_P)
+	if native:
+		_key(KEY_ESCAPE)
+		_check(owner.busy and main.modal_kind == "finale", "input locked during exposure")
+	else:
+		_check(owner.retrying and not Progress.photos.has(Finale.ID), "no invented headless photo")
+		var sample := await picture()
+		confirm_rollback(Finale.ID, sample)
+		_check(main._save_region_story_photo(Programme.REGION, Finale.ID, sample), "retry with fixture")
+		_key(KEY_P)
+	await _settle()
+	_check(owner.story.beat == Beat.SIGNED and Progress.photos.has(Finale.ID), "finale exposed")
+	if not Progress.photos.has(Finale.ID): return
+	await linger("signed", 70)
+	_pad(JOY_BUTTON_X)
+	_check(owner.story.beat == Beat.END, "skip to signature")
+	await linger("end", 60)
+	_pad(JOY_BUTTON_A)
+	await _settle()
+	Progress.load_progress()
+	var photo: Dictionary = Progress.photos.get(Finale.ID, {}).duplicate(true)
+	_check(photo.get("scenery") == "garden" and Progress.normal_count() == 180 and Programme.count(Progress.photos) == 8, "choices and counts survive reload")
+	if not photo.has("original_frames"): return
+	var original := FileAccess.get_sha256(photo.original_frames[0])
+	_check(original.length() == 64, "original intact")
+	await read_signature()
+	if not await enter_bow(): return
+	var repeat = main.ensemble_panel
+	_check(repeat.story.old_print and repeat.story.index == 6, "restore original scenery")
+	for i in 6:
+		if repeat.story.beat == Beat.SCENERY: _key(KEY_LEFT)
+		_key(KEY_SPACE)
+	_check(repeat.story.beat == Beat.SIGNED and Progress.photos[Finale.ID] == photo and FileAccess.get_sha256(photo.original_frames[0]) == original, "first negative survives replay")
+	_key(KEY_ESCAPE)
+	await _settle()
+	_check(main.modal_kind == "" and not main.world.blocked and main.ensemble_panel == null, "leave freely")
+
+
+func enter_bow(button := "StartCurtainCall") -> bool:
+	_key(KEY_E)
+	await _settle()
+	var start: Button = main.overlay.find_child(button, true, false)
+	if main.modal_kind != "bow" or start == null:
+		_check(false, "interaction opens bow choices at eight acts · " + main.modal_kind)
+		return false
+	if reel != null: await linger("entrance", 38)
+	start.pressed.emit()
+	await _settle()
+	return true
+
+
+func read_signature() -> void:
+	_check(Pages.page(Party.registration("harbor")).page == 6, "keep the harbor story")
+	_check(Pages.clue_for(Finale.ID).is_empty() and Pages.page(Finale.ID).text.contains("——幕幕"), "no edge clue on the signed page")
+	main._show_album()
+	await _settle()
+	var next: Button = main.overlay.find_child("AlbumNextPage",true,false)
+	for i in Programme.ACTS:
+		if next == null or next.disabled: break
+		next.pressed.emit()
+		await _settle()
+	var card: Button = main.overlay.find_child("AlbumPhoto_" + Finale.ID,true,false)
+	_check(card != null and card.is_visible_in_tree() and card.tooltip_text == "查看原圖", "last page beside premiere acts")
+	if card:
+		card.pressed.emit()
+		await _settle()
+		await linger("print", 45)
+		var flip: Button = main.overlay.find_child("PhotoViewerFlip", true, false)
+		_check(flip != null, "flip control")
+		if flip:
+			flip.pressed.emit()
+			_check(flip.text == "翻回正面", "show the signed page")
+			await linger("signature", 78)
+	if reel != null:
+		_check(reel.get_error() == OK, "reel written")
+		reel.close()
+		reel = null
+	main._close()
+	await _settle()
+
+
+func linger(key: String, count: int) -> void:
+	if main.ensemble_panel != null: check_layout(main.ensemble_panel)
+	if reel != null:
+		for i in count:
+			await RenderingServer.frame_post_draw
+			var image := get_viewport().get_texture().get_image()
+			if not reel.store_buffer(image.save_jpg_to_buffer(0.93)):
+				_check(false, "reel frame")
+				return
+	elif native and main.ensemble_panel != null:
+		for i in 80:
+			if not main.ensemble_panel.stage.is_processing(): break
+			await get_tree().process_frame
+	if not key.is_empty(): await _snap(key)

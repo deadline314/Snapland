@@ -131,7 +131,7 @@ const HOUSE_DARK := {"backstage": 0.0, "house": 1.0, "pit": 1.0, "stage": 0.7, "
 const HOUSE_FADE := 1.6
 const LINK_OVERLAP := 0.6
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, 0.30)]
-const PROGRAMME := "節目單上寫著：「今晚的節目，是你一路收集來的整本相冊。」十區的拍貼排成十幕，最後一頁空著，留給謝幕的合照。"
+const PROGRAMME := "節目單上寫著：「今晚的節目，是你一路收集來的整本相冊。」最後一頁空著，鉛筆字和劇本一樣：「謝幕照，大家都在框裡。」"
 const COSTUMES := ["迎賓大道的彩帶披肩", "潮汐碼頭的水手領巾", "糖果工廠的糖霜圍裙", "霓虹夜市的燈籠斗篷", "鏡之馬戲團的亮片背心",
 	"發條玩具城的發條背包", "苔光溫室的花瓣帽", "幽幽旅館的門僮帽", "雲端遊樂場的雲朵圍巾", "星光影城的導演帽"]
 
@@ -190,7 +190,7 @@ func _build_region_geometry() -> void:
 	_point("theatre:costumes", "後台 · 翻翻十區的戲服", COSTUME_POINT)
 	_point("theatre:pit", "樂池 · 請樂團起個音", PIT_POINT)
 	_point("theatre:spotlight", "舞台 · 站上聚光燈", SPOTLIGHT_POINT)
-	_point("theatre:bow", "謝幕台 · 練習謝幕", BOW_POINT)
+	_point("theatre:bow", "謝幕台 · 練習與合照", BOW_POINT)
 	_show_level(false)
 	current_area = _area_at_position(ENTRY)
 
@@ -455,7 +455,7 @@ func read_programme() -> String:
 func rummage_costumes() -> String:
 	_costume = (_costume + 1) % COSTUMES.size()
 	_life.swing_costumes(_costume)
-	return "衣架上掛滿十區借來的戲服。你翻到一件%s，上面還留著那天的味道。" % COSTUMES[_costume]
+	return "十區的戲服掛滿衣架。%s旁邊有一套披風、手套和帽子，和照片邊角的一模一樣。" % COSTUMES[_costume]
 
 
 func costume_index() -> int:
@@ -475,7 +475,7 @@ func take_spotlight() -> String:
 func practise_bow() -> String:
 	_life.shower_petals()
 	_host().play_action("celebrate")
-	return "你對著空空的觀眾席深深一鞠躬，花瓣從頂上灑下來。謝幕合照就站在這顆金星上。"
+	return "你練習謝幕，金星上灑滿花瓣。"
 
 
 func _process(delta: float) -> void:

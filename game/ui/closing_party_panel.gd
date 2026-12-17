@@ -1,53 +1,28 @@
-extends "res://game/ui/keepsake_panel.gd"
+extends "res://game/ui/ensemble_panel.gd"
 const Party := preload("res://game/story/closing_party.gd")
 const Stage := preload("res://game/ui/closing_stage.gd")
-var story := Party.new()
-var pier: Stage
 
 
-func setup(world: Node3D, sound: Node) -> void:
+func _init() -> void:
 	name = "ClosingParty"
-	story.begin(Progress)
-	pier = Stage.new()
-	pier.prepare(story, world)
-	mount(pier, sound)
-	skip.tooltip_text = "略過這段對話 · X"
-	_refresh()
+	story = Party.new()
 
 
-func _refresh() -> void:
-	pier.refresh()
-	var tip := story.tip()
-	if story.beat == Party.Beat.PRINT and not pier.actual_photo:
+func make_stage() -> Control:
+	return Stage.new()
+
+
+func caption(words: Array, tip: String) -> void:
+	if story.beat == Party.Beat.PRINT and not stage.actual_photo:
 		tip = "故事插畫　·　" + tip
-	var picking := story.beat in [Party.Beat.PRINT, Party.Beat.CAKE]
-	var can_skip := story.beat in [Party.Beat.INVITE, Party.Beat.COUNT, Party.Beat.JOIN, Party.Beat.SIGNED]
-	var words := story.line()
-	if busy: words[2] = "沖印中…"
-	if retrying: words[2] = "再試一次"
+	var picking: bool = story.beat in [Party.Beat.PRINT, Party.Beat.CAKE]
+	var can_skip: bool = story.beat in [Party.Beat.INVITE, Party.Beat.COUNT, Party.Beat.JOIN, Party.Beat.SIGNED]
 	say(words, tip, picking, can_skip)
 	previous.tooltip_text = "上一張" if story.beat == Party.Beat.PRINT else "往左放"
 	next.tooltip_text = "下一張" if story.beat == Party.Beat.PRINT else "往右放"
 
 
-func move(direction: int, jump: bool) -> void:
-	if busy or not previous.visible: return
-	story.choose(direction, jump)
-	audio.play_sfx("interact")
-	_refresh()
-
-
-func confirm() -> void:
-	if busy: return
-	if story.beat == Party.Beat.END:
-		close()
-		return
-	if story.beat == Party.Beat.SHUTTER:
-		busy = true
-		retrying = false
-		_refresh()
-		shutter.emit()
-		return
+func cue() -> void:
 	if story.beat == Party.Beat.CALL:
 		audio.play_note(79)
 		audio.play_note(86)
@@ -55,23 +30,6 @@ func confirm() -> void:
 		audio.play_note(72)
 	else:
 		audio.play_sfx("interact")
-	story.beat += 1
-	_refresh()
-
-
-func finish(saved: bool) -> void:
-	busy = false
-	retrying = not saved
-	if saved:
-		story.beat = Party.Beat.SIGNED
-		audio.play_sfx("quest_complete")
-	_refresh()
-
-
-func skip_lines() -> void:
-	if busy or not skip.visible: return
-	story.skip_lines()
-	_refresh()
 
 
 func _gui_input(event: InputEvent) -> void:

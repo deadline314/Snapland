@@ -58,19 +58,19 @@ func run_party() -> void:
 	await _settle()
 	_check(main.modal_kind == "party" and main.world.blocked, "start from actual camera")
 	if main.modal_kind != "party": return
-	check_layout(main.party_panel)
+	check_layout(main.ensemble_panel)
 	_key(KEY_X)
-	_check(main.party_panel.story.beat == Beat.PRINT, "skip to operation")
+	_check(main.ensemble_panel.story.beat == Beat.PRINT, "skip to operation")
 	_key(KEY_ESCAPE)
 	await _settle()
 	_check(main.modal_kind == "" and not main.world.blocked and not Progress.photos.has(Party.ID), "cancel cleanly")
 	_key(KEY_E)
 	await _settle()
-	var owner = main.party_panel
+	var owner = main.ensemble_panel
 	if not is_instance_valid(owner):
 		_check(false, "return after cancel")
 		return
-	var stage = owner.pier
+	var stage = owner.stage
 	_check(stage.crew != null and stage.props != null and stage.art != null, "new art")
 	for role: String in stage.visitors:
 		_check(stage.visitors[role] != null, "live costume and pose " + role)
@@ -154,8 +154,8 @@ func run_party() -> void:
 	await _settle()
 	_key(KEY_E)
 	await _settle()
-	if is_instance_valid(main.party_panel):
-		var repeat = main.party_panel
+	if is_instance_valid(main.ensemble_panel):
+		var repeat = main.ensemble_panel
 		_check(repeat.story.old_print and repeat.story.seat == 2 and repeat.story.source_id() == source, "hear the same story")
 		for i in 7:
 			if repeat.story.beat in [Beat.PRINT, Beat.CAKE]: _key(KEY_RIGHT)

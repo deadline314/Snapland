@@ -4,6 +4,7 @@ extends RefCounted
 ## edge of the frame that does not belong to the shot: a cape corner, a glove,
 ## a hat brim. Nothing here names who it is (see design/03-story/staging-research.md).
 
+const Finale = preload("res://game/story/theatre_finale.gd")
 const PAGES := {
 	"photo-harbor-story-1": {"page": 6, "clue": "glove", "text": "第六幕　船笛響一聲。海鷗答一聲。\n如果台下沒人答，就把這一段放兩遍。"},
 	"photo-candy-story-1": {"page": 7, "clue": "hat", "text": "第七幕　第一排的餅乾是台詞，第二排才是點心。\n備忘，兩排不可以放在同一個盤子。"},
@@ -19,6 +20,7 @@ const PAGES := {
 const CLUES := ["cape", "glove", "hat"]
 
 static func page(photo_id: String) -> Dictionary:
+	if photo_id == Finale.ID: return Finale.PAGE.duplicate()
 	return (PAGES.get(photo_id, {}) as Dictionary).duplicate()
 
 ## The edge clue for a district's greeting photo ("" when it has none).

@@ -308,6 +308,7 @@ PASS_MARKERS = {
     "cinema world tests": "PASS: cinema floors, slopes without jumps, caught steps, kept stand sites, the show and truthful map",
     "theatre world tests": "PASS: theatre islet and two levels, passages, slopes without jumps, kept stand sites, the show, house lights and truthful map",
     "postcard route tests": "PASS: postcard route at permanent landmarks, navigation and shutter lifecycle",
+    "curtain call tests": "PASS: curtain call eligibility, audience, autograph, rollback and immutable encore",
     "closing party tests": "PASS: closing party eligibility, staging, controls, save, album and replay",
     "postcard sources tests": "PASS: 180 normal sources, 47 landmarks, ten districts and replayable actions",
     "theatre programme tests": "PASS: theatre programme, album, counters, persistence and exit",
@@ -470,7 +471,7 @@ def result_error(label: str, result: subprocess.CompletedProcess[str], expected_
     if result.returncode:
         return f"{label} exited {result.returncode}:\n{output.strip()[-6000:]}"
     engine_errors = [line for line in output.splitlines() if "ERROR:" in line]
-    rollback_probe = label in {"boat prologue state tests", "closing party tests"}
+    rollback_probe = label in {"boat prologue state tests", "closing party tests", "curtain call tests"}
     if rollback_probe:
         # Each suite deliberately blocks exactly its own profile's .tmp write.
         expected = rf"ERROR: Cannot write progress temporary file '{re.escape(expected_save_path or '')}\.tmp': Can't open file"
@@ -524,6 +525,7 @@ def build_checks(executable: str) -> list[tuple[str, list[str]]]:
         ("cinema world tests", common + ["--fixed-fps", "60", "--script", "res://game/tests/test_cinema_world.gd"]),
         ("theatre world tests", common + ["--fixed-fps", "60", "--script", "res://game/tests/test_theatre_world.gd"]),
         ("postcard route tests", common + ["--fixed-fps", "60", "res://game/review/postcard_route.tscn"]),
+        ("curtain call tests", common + ["--fixed-fps", "60", "res://game/review/curtain_call.tscn"]),
         ("closing party tests", common + ["--fixed-fps", "60", "res://game/review/closing_night.tscn"]),
         ("postcard sources tests", common + ["--script", "res://game/tests/test_postcard_sources.gd"]),
         ("theatre programme tests", common + ["res://game/review/theatre_programme.tscn"]),

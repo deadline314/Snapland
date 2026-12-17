@@ -36,6 +36,7 @@ const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const PostcardStops = preload("res://game/story/postcard_stops.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
+const Finale = preload("res://game/story/theatre_finale.gd")
 const ClosingParty = preload("res://game/story/closing_party.gd")
 const ResidentErrands = preload("res://game/story/resident_errands.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
@@ -165,6 +166,11 @@ func record_postcard(id: String, thumbnail: String, original: String) -> bool:
 func record_party_photo(details: Dictionary, thumbnail: String, original: String) -> bool:
 	if photos.has(ClosingParty.ID) or not ClosingParty.validate(self, details): return false
 	return _store_keepsake(ClosingParty.ID, {"print": details.print, "seat": details.seat}, thumbnail, original)
+
+
+func record_finale_photo(details: Dictionary, thumbnail: String, original: String) -> bool:
+	if photos.has(Finale.ID) or not Finale.validate(self, details): return false
+	return _store_keepsake(Finale.ID, {"scenery": details.scenery}, thumbnail, original)
 
 
 func _store_keepsake(id: String, record: Dictionary, thumbnail: String, original: String) -> bool:

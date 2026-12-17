@@ -31,6 +31,9 @@ const PostcardStops = preload("res://game/story/postcard_stops.gd")
 const PostcardGuide = preload("res://game/ui/postcard_guide.gd")
 const PostcardPanel = preload("res://game/ui/postcard_panel.gd")
 const ClosingParty = preload("res://game/story/closing_party.gd")
+const EnsemblePanel = preload("res://game/ui/ensemble_panel.gd")
+const Finale = preload("res://game/story/theatre_finale.gd")
+const FinalePanel = preload("res://game/ui/finale_panel.gd")
 const ClosingPartyPanel = preload("res://game/ui/closing_party_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
@@ -117,7 +120,7 @@ var dialogue_skip_label := ""
 var encounter := preload("res://game/story/encounter_shot.gd").new()
 var postcard_guide: PostcardGuide
 var postcard_panel: PostcardPanel
-var party_panel: ClosingPartyPanel
+var ensemble_panel: EnsemblePanel
 var visit_photo_panel: RegionalVisitPhotoPanel
 var visit_photo_from_album := false
 var album_memory: AlbumMemory
@@ -493,7 +496,7 @@ func _exit_tree() -> void:
 func _quit_game() -> void:
 	if quitting: return
 	quitting=true
-	_dispose_party()
+	_dispose_ensemble()
 	_dispose_retake()
 	_clear_boat_prologue()
 	world.blocked=true
@@ -915,7 +918,7 @@ func _close() -> void:
 		return
 	_dispose_region_story_photo()
 	_dispose_postcard()
-	_dispose_party()
+	_dispose_ensemble()
 	if modal_kind == "time":
 		time_capture_token += 1
 	# Leaving the between-games card gives the marathon up.
@@ -1082,6 +1085,8 @@ func _refresh_quest_line() -> void:
 			break
 	if quest_label.text.is_empty() and not Progress.photos.has(ClosingParty.ID) and ClosingParty.ready(Progress):
 		quest_label.text = "閉園派對 · 月影劇台" if world_region == "welcome" else "派對開場 · 回迎賓大道"
+	if world_region == Programme.REGION and not Progress.photos.has(Finale.ID) and Finale.ready(Progress):
+		quest_label.text = "謝幕合照 · 找謝幕台金星"
 	quest_label.visible=not quest_label.text.is_empty()
 
 func _process(delta: float) -> void:
@@ -1150,7 +1155,7 @@ func _input(event: InputEvent) -> void:
 	# Any key or click finishes a running celebration; the press still counts.
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind in ["postcard", "party"]:
+	if modal_kind in ["postcard", "party", "finale"]:
 		return
 	if is_instance_valid(album_memory) and modal_kind in ["dialogue", "visit_photo"] and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)):
 		if modal_kind == "dialogue": _cancel_dialogue()
@@ -1177,9 +1182,9 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind in ["postcard", "party"]:
+	if modal_kind in ["postcard", "party", "finale"]:
 		return
-	var back_from_show: bool = modal_kind in ["album", "rift"] and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+	var back_from_show: bool = modal_kind in ["album", "rift", "bow"] and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
 	if event.is_action_pressed("pause") or back_from_show:
 		if modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
 		elif modal_kind=="" and session==null and is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.end_control(): pass
@@ -1846,7 +1851,7 @@ func _interact(id: String, title: String) -> void:
 			"theatre:costumes": _notice(place.rummage_costumes())
 			"theatre:pit": _notice(place.strike_up())
 			"theatre:spotlight": _notice(place.take_spotlight())
-			"theatre:bow": _notice(place.practise_bow())
+			Finale.POINT: _open_bow()
 		return
 	if here=="cinema":
 		match id:
@@ -2035,49 +2040,88 @@ func _start_party() -> void:
 		Paper.button("看看相簿", _show_album, body)
 		_back(body)
 		return
+	_start_ensemble(ClosingPartyPanel.new(), "party")
+
+
+func _open_bow() -> void:
+	if world_region != Programme.REGION or modal_kind != "" or session != null: return
+	if not Finale.ready(Progress):
+		_practise_bow()
+		return
+	var body := _open("謝幕台", "CURTAIN CALL", "bow")
+	var replay := Progress.photos.has(Finale.ID)
+	body.add_child(Paper.section_title("一本相冊，一整晚的故事"))
+	body.add_child(Paper.label("重演可以換布景，第一張合照會保留。" if replay else "十區的布景都到了。把最後一頁留給大家。", 21, Paper.TEAL))
+	var button := Paper.button("重演謝幕" if replay else "拍謝幕照", _start_finale, body)
+	button.name = "StartCurtainCall"
+	button.tooltip_text = "選布景，拍一張全員合照"
+	var practise := Paper.button("練習謝幕", _practise_bow, body)
+	practise.name = "PractiseBow"
+	practise.tooltip_text = "鞠躬，灑花瓣"
+	_back(body)
+
+
+func _practise_bow() -> void:
+	if modal_kind == "bow": _close()
+	if world_region != Programme.REGION or modal_kind != "": return
+	var report: String = region_world().practise_bow()
+	if not Finale.ready(Progress): report += " " + Finale.hint(Progress)
+	_notice(report)
+
+
+func _start_finale() -> void:
+	if modal_kind != "bow" or world_region != Programme.REGION or not Finale.ready(Progress): return
+	_close()
+	_start_ensemble(FinalePanel.new(), "finale")
+
+
+func _start_ensemble(panel: EnsemblePanel, kind: String) -> void:
 	world.blocked = true
 	world.sync_activity_pause()
 	hud.hide()
-	modal_kind = "party"
+	modal_kind = kind
 	audio.set_dialogue_active(true)
-	party_panel = ClosingPartyPanel.new()
-	party_panel.setup(world, audio)
-	party_panel.cancelled.connect(_close)
-	party_panel.shutter.connect(_take_party_photo)
-	ui.add_child(party_panel)
+	ensemble_panel = panel
+	panel.setup(world, audio)
+	panel.cancelled.connect(_close)
+	panel.shutter.connect(_take_group_photo.bind(panel))
+	ui.add_child(panel)
 
 
-func _dispose_party() -> void:
-	if not is_instance_valid(party_panel): return
-	party_panel.hide()
-	party_panel.queue_free()
-	party_panel = null
+func _dispose_ensemble() -> void:
+	if not is_instance_valid(ensemble_panel): return
+	ensemble_panel.hide()
+	ensemble_panel.queue_free()
+	ensemble_panel = null
 	audio.set_dialogue_active(false)
 
 
-func _owns_party(owner: ClosingPartyPanel) -> bool:
-	return not quitting and not changing_region and modal_kind == "party" and is_instance_valid(owner) and owner == party_panel
+func _owns_ensemble(owner: EnsemblePanel) -> bool:
+	return not quitting and not changing_region and is_instance_valid(owner) and owner == ensemble_panel \
+			and ((modal_kind == "party" and owner is ClosingPartyPanel) or (modal_kind == "finale" and owner is FinalePanel))
 
 
-func _take_party_photo() -> void:
-	var owner := party_panel
-	if not _owns_party(owner) or owner.story.beat != ClosingParty.Beat.SHUTTER or not owner.busy: return
-	if not ClosingParty.validate(Progress, owner.story.details()):
+func _take_group_photo(owner: EnsemblePanel) -> void:
+	if not _owns_ensemble(owner) or not owner.busy or owner.story.beat != owner.story.Beat.SHUTTER: return
+	var details: Dictionary = owner.story.details()
+	var eligible := ClosingParty.validate(Progress, details) if owner is ClosingPartyPanel else Finale.validate(Progress, details)
+	if not eligible:
 		owner.finish(false)
 		return
 	audio.play_sfx("shutter")
-	if Progress.photos.has(ClosingParty.ID):
+	var id: String = owner.story.ID
+	if Progress.photos.has(id):
 		owner.finish(true)
 		return
 	if DisplayServer.get_name() == "headless":
 		owner.finish(false)
 		return
 	await get_tree().process_frame
-	if not _owns_party(owner): return
+	if not _owns_ensemble(owner): return
 	await RenderingServer.frame_post_draw
-	if not _owns_party(owner): return
+	if not _owns_ensemble(owner): return
 	var picture := _read_stage_picture(owner.stage)
-	owner.finish(picture != null and _save_region_story_photo(world_region, ClosingParty.ID, picture))
+	owner.finish(picture != null and _save_region_story_photo(world_region, id, picture))
 
 
 func _read_stage_picture(stage: Control) -> Image:
@@ -2179,8 +2223,11 @@ func _take_postcard() -> void:
 
 
 func _record_local_frame(region: String, id: String, thumbnail: String, original: String) -> bool:
-	if id == ClosingParty.ID:
-		return _owns_party(party_panel) and Progress.record_party_photo(party_panel.story.details(), thumbnail, original)
+	if id in [ClosingParty.ID, Finale.ID]:
+		if not _owns_ensemble(ensemble_panel) or ensemble_panel.story.ID != id or world_region != region: return false
+		var details: Dictionary = ensemble_panel.story.details()
+		if id == Finale.ID: return Progress.record_finale_photo(details, thumbnail, original)
+		return Progress.record_party_photo(details, thumbnail, original)
 	if id == Errands.photo_id(region):
 		return Progress.record_errand_photo(region, thumbnail, original)
 	if id == RegionalVisit.photo_id(region):

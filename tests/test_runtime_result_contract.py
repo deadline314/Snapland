@@ -15,7 +15,7 @@ LABEL = "authored idle hair attachment tests"
 ACTUAL_IDLE_COMPLETION = "PASS: source-atlas closed-eye attachment availability (not production idle playback)"
 
 
-WRITE_FAILURE_SUITES = ("boat prologue state tests", "closing party tests")
+WRITE_FAILURE_SUITES = ("boat prologue state tests", "closing party tests", "curtain call tests")
 
 
 def simulated_stderr(label: str, save: str | Path) -> str:

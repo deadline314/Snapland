@@ -15,6 +15,7 @@ const WELCOME_STORY := "photo-welcome-story-1"
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const ScriptPages = preload("res://game/story/script_pages.gd")
 const ClosingParty = preload("res://game/story/closing_party.gd")
+const Finale = preload("res://game/story/theatre_finale.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const PostcardStops = preload("res://game/story/postcard_stops.gd")
@@ -446,6 +447,8 @@ func _entries() -> Array[Dictionary]:
 				var identity := GameCatalog.identity(str(game.get("id","")))
 				if identity.get("zone", "") != _region: continue
 				entries.append(_game_entry(game,identity,false))
+			if _region == Programme.REGION and _progress != null and _progress.photos.has(Finale.ID):
+				entries.append(_entry(Finale.ID, "謝幕 · 最後一頁", "翻面讀署名，回謝幕台可重演。"))
 			var explorations := [{"id":"photo-welcome-explore-1","name":"花壇會眨眼","how":"選表情並拍照。"},{"id":"photo-welcome-explore-2","name":"歡迎字樣的影子","how":"把字樣投影對準牆上空框後拍照。"},{"id":"photo-welcome-explore-3","name":"長椅雙人份","how":"借立牌、坐上長椅後按快門。"},{"id":"photo-welcome-story-1","name":"照片多了一條尾巴","how":"完成迎賓主線對話。"},{"id":"photo-welcome-quest-1","name":"吉祥物的尾巴危機","how":"完成小角的三步委託。"},{"id":"photo-welcome-quest-2","name":"廣播即興救場","how":"完成阿浪的三步委託。"}] if _region=="welcome" else []
 			for exploration in explorations:
 				var item := _entry(str(exploration.id),str(exploration.name),str(exploration.how))
@@ -501,7 +504,7 @@ func _entries() -> Array[Dictionary]:
 
 func _category_prompt() -> String:
 	if _region == Programme.REGION and _category == "normal":
-		return "首演節目單｜銅牌或補拍收錄一幕，八幕另冊收藏。"
+		return "首演節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
 	match _category:
 		"devil": return "小惡魔拍貼｜實際技巧與免費補拍分開記錄；選取缺卡進入補拍。"
 		"time": return "四時明信片與事件拍貼｜切換時段或遇到島上事件，留下那一刻的實際照片。"
@@ -599,7 +602,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	tile.mouse_filter=Control.MOUSE_FILTER_STOP
 	tile.text=""
 	var stop := PostcardStops.lookup(entry.id)
-	tile.tooltip_text = "查看原圖" if collected and entry.id == ClosingParty.ID else str(entry.instructions)
+	tile.tooltip_text = "查看原圖" if collected and entry.id in [ClosingParty.ID, Finale.ID] else str(entry.instructions)
 	if not stop.is_empty():
 		tile.tooltip_text = "查看原圖" if collected else "指引到" + str(stop.spot)
 	if entry.has("game_id"):
@@ -666,7 +669,9 @@ func _photo_tile(entry: Dictionary) -> Control:
 	else:
 		content_row.add_child(title)
 	var status := Paper.label("已收藏" if collected else "尚未收藏",16,Paper.TEAL if collected else Paper.INK)
-	if collected and entry.has("story_region"):
+	if collected and entry.id == Finale.ID:
+		status.text = "已收藏 · 謝幕"
+	elif collected and entry.has("story_region"):
 		status.text="已收藏 · 主線"
 		tile.tooltip_text="翻看照片與故事"
 	if collected and entry.has("story_errand"):
