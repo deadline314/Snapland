@@ -1091,9 +1091,9 @@ func _process(delta: float) -> void:
 		cue_hold_left-=delta
 		if cue_hold_left<=0.0: _end_cue_hold()
 	if is_instance_valid(world) and _on_island(world_region): Progress.player_position=world.player.global_position
-	if session!=null and rift_shot==null and session.game_id.begins_with("rift-") and DisplayServer.get_name()!="headless" and bool(session._driver_state.get("photo_ready",false)):
+	if session!=null and not session.paused and rift_shot==null and session.game_id.begins_with("rift-") and DisplayServer.get_name()!="headless" and bool(session._driver_state.get("photo_ready",false)):
 		rift_shot=Image.new()
-		_grab_rift_shot.call_deferred()
+		_grab_rift_shot.call_deferred(session.get_instance_id())
 	if session!=null and DisplayServer.get_name()!="headless" and session.elapsed>=next_snapshot and not session.ended:
 		next_snapshot=session.elapsed+0.9
 		_sample_photo.call_deferred()
@@ -2690,10 +2690,14 @@ func _launch_rift(zone: String, assisted := false) -> void:
 		return
 	audio.play_context("game",str(rift.music))
 
-func _grab_rift_shot() -> void:
+func _grab_rift_shot(owner_id: int) -> void:
 	await RenderingServer.frame_post_draw
-	if session!=null and session.game_id.begins_with("rift-"):
-		rift_shot=get_viewport().get_texture().get_image()
+	if session == null or session.get_instance_id() != owner_id: return
+	if session.paused or not bool(session._driver_state.get("photo_ready", false)):
+		rift_shot = null
+		return
+	rift_shot = get_viewport().get_texture().get_image()
+
 
 func _rift_finished(result: Dictionary) -> void:
 	var zone := rift_zone

@@ -67,8 +67,10 @@ const PINWHEELS := [[-13.6, -19.2, 2.4], [1.9, -19.2, 2.2], [14.0, -21.6, 2.6], 
 const JACK_AT := Vector3(-3.2, 0.2, 6.0)
 const JACK_SIZE := 0.9
 const TOP_AT := Vector3(2.9, 0.2, -0.4)
-## Two paved bays kept clear for the minigame stands that later tickets add.
-const STAND_BAYS: Array[Rect2] = [Rect2(-4.3, -10.75, 2.5, 1.9), Rect2(12.1, 4.15, 2.6, 3.5)]
+## The parade performs beside the clock. The east bay stays open for a future stand.
+const PARADE_BAY := Rect2(-4.3, -10.75, 2.5, 1.9)
+const EAST_BAY := Rect2(12.1, 4.15, 2.6, 3.5)
+const STAND_BAYS: Array[Rect2] = [EAST_BAY]
 ## Rail yard bed; the tail siding reaches south between the two control desks.
 const YARD_BED := Rect2(4.75, -6.2, 6.8, 7.35)
 const YARD_TAIL := Rect2(7.5, 1.15, 1.2, 0.75)
@@ -198,7 +200,7 @@ func _build_kerbs() -> void:
 	const STEP := 0.62
 	var paints: Array[Color] = [Props.RED, Props.YELLOW, Props.BLUE, Props.GREEN]
 	var runs: Array = KERBS.duplicate()
-	var bay := STAND_BAYS[1]
+	var bay := EAST_BAY
 	runs.append_array([[bay.position.x, bay.position.y, bay.end.x, bay.position.y, 0, -1], [bay.end.x, bay.position.y, bay.end.x, bay.end.y, 1, 0], [bay.position.x, bay.end.y, bay.end.x, bay.end.y, 0, 1]])
 	var laid := 0
 	for run: Array in runs:
@@ -574,7 +576,7 @@ func _build_town() -> void:
 ## corners. Anything south of the yard stays low enough not to cover the walker.
 func _build_planting() -> void:
 	# Crayon fence down the east side, pencils along the south, hedges to the west.
-	var bay := STAND_BAYS[1]
+	var bay := EAST_BAY
 	for index in range(15):
 		var z := -3.45 + 0.82 * float(index)
 		if z > bay.position.y - 0.4 and z < bay.end.y + 0.4: continue

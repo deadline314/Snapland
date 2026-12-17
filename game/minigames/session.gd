@@ -568,7 +568,10 @@ func set_paused(value: bool, focus_lost: bool = false) -> void:
 	if entering_pause or (value and focus_lost):
 		_sync_presentation()
 	if minigame_hud != null:
+		if value: minigame_hud.show()
 		minigame_hud.set_paused(value)
+		if not value and not encounter.is_empty() and bool(_driver_state.get("photo_ready", false)):
+			minigame_hud.hide()
 	_refresh_hud(true)
 
 func _clear_legacy_holds() -> void:
@@ -2339,6 +2342,8 @@ func _shadow_pointer_target(point: Vector2) -> Vector2:
 
 func _sync_driver_state(state: Dictionary) -> void:
 	_driver_state = state
+	if not encounter.is_empty() and minigame_hud != null:
+		minigame_hud.visible = paused or not bool(state.get("photo_ready", false))
 	# Drivers that sound notes hand them over once; Main routes them to the shared audio.
 	if active_driver != null and active_driver.has_method("consume_notes"):
 		for note: int in active_driver.consume_notes():

@@ -42,7 +42,8 @@ func _run() -> void:
 	await _check_arcade_stands()
 	await _reach([Vector2(0, 4.45), Vector2(-8, 4.45), Vector2(-8, 2.2)], "toy:blocks", "積木街")
 	await _reach([Vector2(-7.6, -6.95)], "toy:repair", "維修台")
-	await _reach([Vector2(-4.8, -6.95), Vector2(0, -6.95), Vector2(0, -7.6)], "toy:tower", "發條鐘樓")
+	await _reach([Vector2(-3.05, -6.95), Vector2(-3.05, -8.20)], "toy:rift", "發條鐘樓")
+	await _reach([Vector2(-3.05, -6.95), Vector2(0, -6.95), Vector2(0, -7.6)], "toy:tower", "發條鐘樓")
 	var hour := _world._clock_hour.rotation.z
 	_world.set_time_of_day("dusk")
 	_check(_world.tower_clock() == "18:15" and _world._clock_hour.rotation.z != hour, "clock face follows the actual selected park phase")
@@ -157,6 +158,7 @@ func _check_surround() -> void:
 	for point: Dictionary in _world.points:
 		var at := Vector2(point.position.x, point.position.z)
 		_check(not obstacles.any(func(rect: Rect2) -> bool: return rect.grow(0.42).has_point(at)), "%s has room to stand" % point.id)
+	_check(obstacles.any(func(area: Rect2) -> bool: return Scenery.PARADE_BAY.encloses(area)), "backstage door fits the old tower bay")
 	for bay: Rect2 in Scenery.STAND_BAYS:
 		_check(not obstacles.any(func(rect: Rect2) -> bool: return rect.intersects(bay))
 			and not _world.points.any(func(point: Dictionary) -> bool: return bay.grow(1.2).has_point(Vector2(point.position.x, point.position.z))),
@@ -267,7 +269,7 @@ func _check_map() -> void:
 	root.add_child(map)
 	var locations := map.find_child("ToyMapLocations", true, false)
 	var status := map.find_child("ToyMapStatus", true, false) as Label
-	_check(snapshot.region == "toy" and snapshot.player == _world.player.position and snapshot.points.size() == 7 + ArcadeStands.rows("toy").size()
+	_check(snapshot.region == "toy" and snapshot.player == _world.player.position and snapshot.points.size() == 8 + ArcadeStands.rows("toy").size()
 		and snapshot.areas.size() == 5 and locations != null and locations.get_child_count() == snapshot.points.size() and status != null
 		and status.text.contains("逐站") and map.find_child("ToyMapTerrain", true, false) != null,
 		"shared map records real player, switches and stops")

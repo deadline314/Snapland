@@ -1,0 +1,50 @@
+extends RefCounted
+## Small proscenium for a backstage entrance. All scenery and lit bulbs join
+## the host's existing batches. Only the closed curtain needs a solid body.
+const Kit = preload("res://game/world/scenery_kit.gd")
+const Shows = preload("res://game/core/rift_catalog.gd")
+const GOLD := Color("#eab250")
+const PALE := Color("#ffe8a7")
+const INK := Color("#302343")
+const AXLE := Basis(Vector3.RIGHT, PI * 0.5)
+const REACH := 1.60
+
+
+static func place(kit: Kit, zone: String, point: Vector3, velvet: Color, frame: Color) -> void:
+	var ground := point - Vector3(0, 0, REACH)
+	var trim := kit.detail
+	var shine := kit.glow
+	kit.world._point(Shows.point_id(zone), "查看" + str(Shows.SHOWS[zone].place), point)
+	kit.blocker(ground + Vector3(0, 1.22, 0), Vector3(2.08, 2.44, 0.65))
+	kit.contact(ground, 2.6, 1.23)
+	trim.box(ground + Vector3(0, 0.085, 0), Vector3(2.22, 0.17, 0.92), frame)
+	trim.box(ground + Vector3(0, 0.19, 0), Vector3(2.20, 0.06, 0.94), GOLD)
+	trim.box(ground + Vector3(0, 1.24, -0.15), Vector3(1.82, 2.06, 0.29), INK)
+	for side: float in [-1.0, 1.0]:
+		var base := ground + Vector3(side * 0.94, 0, 0)
+		trim.tube(base + Vector3.UP * 1.26, 0.13, 0.115, 2.18, frame)
+		for y in [0.32, 2.23]:
+			trim.tube(base + Vector3.UP * y, 0.18, 0.17, 0.22, GOLD)
+		for fold in 4:
+			var at := ground + Vector3(side * (0.185 + 0.165 * fold), 1.23, 0.08)
+			trim.tube(at, 0.107, 0.138, 2.03, velvet.darkened(0.19 if fold % 2 == 0 else 0.0), 8)
+		trim.ball(base + Vector3.UP * 2.63, 0.135, GOLD)
+		shine.ball(base + Vector3.UP * 2.79, 0.085, PALE, Color.TRANSPARENT, 8, 4)
+	trim.box(ground + Vector3(0, 2.41, 0), Vector3(2.29, 0.28, 0.74), frame)
+	trim.box(ground + Vector3(0, 2.57, 0), Vector3(2.33, 0.07, 0.8), GOLD)
+	for bulb in 10:
+		shine.ball(ground + Vector3((bulb - 4.5) * 0.22, 2.41, 0.37), 0.064, PALE, Color.TRANSPARENT, 8, 4)
+	var center := ground + Vector3(0, 1.49, 0.30)
+	trim.tube(center, 0.63, 0.63, 0.13, GOLD, 16, AXLE)
+	trim.tube(center + Vector3.BACK * 0.08, 0.545, 0.545, 0.06, INK, 16, AXLE)
+	_emblem(trim, zone, center + Vector3.BACK * 0.135)
+
+
+static func _emblem(trim: Kit.Sculpt, zone: String, at: Vector3) -> void:
+	match zone:
+		"toy":
+			trim.box(at + Vector3.DOWN * 0.12, Vector3(0.11, 0.57, 0.05), GOLD)
+			for side: float in [-1.0, 1.0]:
+				var hole := at + Vector3(side * 0.19, 0.14, 0)
+				trim.tube(hole, 0.22, 0.22, 0.07, GOLD, 12, AXLE)
+				trim.tube(hole + Vector3.BACK * 0.045, 0.10, 0.10, 0.025, INK, 10, AXLE)
