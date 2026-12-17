@@ -309,45 +309,6 @@ static func key_mesh() -> ArrayMesh:
 	sculpt.box(Vector3(0, 0, 0.2), Vector3(0.14, 0.1, 0.05), BRASS.lightened(0.1))
 	return sculpt.mesh()
 
-## Tin soldier facing +Z, 1.55 m tall, without his saluting arm.
-static func soldier_mesh() -> ArrayMesh:
-	var sculpt := Kit.Sculpt.new()
-	var coat := Color("#d2463e")
-	var trousers := Color("#2f4a78")
-	var skin := Color("#f2c9a0")
-	var black := Color("#2a2a30")
-	sculpt.tube(Vector3(0, 0.025, 0), 0.27, 0.27, 0.05, LEAF_DARK, 10)
-	for side: float in [-1.0, 1.0]:
-		sculpt.box(Vector3(side * 0.09, 0.36, 0), Vector3(0.13, 0.4, 0.15), trousers)
-		sculpt.box(Vector3(side * 0.09, 0.11, 0.02), Vector3(0.14, 0.12, 0.2), black)
-		sculpt.box(Vector3(side * 0.12, 1.13, 0.125), Vector3(0.04, 0.04, 0.02), black)
-		sculpt.box(Vector3(side * 0.1, 1.05, 0.125), Vector3(0.05, 0.035, 0.02), PINK)
-	sculpt.box(Vector3(0, 0.77, 0), Vector3(0.4, 0.42, 0.24), coat)
-	sculpt.box(Vector3(0, 0.6, 0), Vector3(0.42, 0.07, 0.26), CREAM)
-	sculpt.box(Vector3(0, 0.78, 0.125), Vector3(0.05, 0.5, 0.02), CREAM, Basis(Vector3.BACK, 0.62))
-	sculpt.box(Vector3(0, 0.78, 0.125), Vector3(0.05, 0.5, 0.02), CREAM, Basis(Vector3.BACK, -0.62))
-	sculpt.box(Vector3(0, 0.78, 0.14), Vector3(0.07, 0.07, 0.02), YELLOW)
-	sculpt.box(Vector3(0, 0.99, 0), Vector3(0.46, 0.06, 0.26), YELLOW)
-	sculpt.box(Vector3(0, 1.1, 0), Vector3(0.26, 0.22, 0.24), skin)
-	sculpt.box(Vector3(0, 1.045, 0.125), Vector3(0.14, 0.03, 0.02), black)
-	sculpt.tube(Vector3(0, 1.39, 0), 0.15, 0.14, 0.36, black, 10)
-	sculpt.tube(Vector3(0, 1.23, 0), 0.165, 0.165, 0.05, YELLOW, 10)
-	sculpt.box(Vector3(0, 1.22, 0.14), Vector3(0.22, 0.03, 0.1), black)
-	sculpt.box(Vector3(0, 1.62, 0), Vector3(0.07, 0.12, 0.07), coat)
-	# Left arm at his side, holding the rifle upright.
-	sculpt.box(Vector3(0.26, 0.76, 0), Vector3(0.1, 0.42, 0.12), coat)
-	sculpt.box(Vector3(0.26, 0.52, 0.02), Vector3(0.11, 0.1, 0.13), CREAM)
-	sculpt.box(Vector3(0.3, 0.95, 0.1), Vector3(0.05, 0.95, 0.05), DARK_WOOD)
-	sculpt.box(Vector3(0.3, 1.5, 0.1), Vector3(0.025, 0.2, 0.025), STEEL)
-	return sculpt.mesh()
-
-## The soldier's right arm, hanging from its shoulder at the origin.
-static func soldier_arm_mesh() -> ArrayMesh:
-	var sculpt := Kit.Sculpt.new()
-	sculpt.box(Vector3(0, -0.2, 0), Vector3(0.1, 0.42, 0.12), Color("#d2463e"))
-	sculpt.box(Vector3(0, -0.44, 0.01), Vector3(0.11, 0.1, 0.13), CREAM)
-	return sculpt.mesh()
-
 ## Jack-in-the-box parts: the lid hinged at its origin, a unit-high spring and the head.
 static func jack_lid_mesh(size: float) -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()

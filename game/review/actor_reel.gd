@@ -22,6 +22,10 @@ var sequence: Array[String] = []
 var start_position := POSITION
 
 
+func _make_world() -> Park:
+	return Park.new()
+
+
 func _ready() -> void:
 	if DisplayServer.get_name() == "headless" or not Guard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
 		_abort("Use the isolated native runner")
@@ -37,7 +41,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "arch" in args: start_position.z = -15.0
 	get_window().content_scale_size = get_window().size
-	world = Park.new()
+	world = _make_world()
 	add_child(world)
 	world.allow_follow_interpolation = false
 	world.camera.size = 5.7

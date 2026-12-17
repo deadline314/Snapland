@@ -1,5 +1,6 @@
 extends SceneTree
 
+const March = preload("res://game/world/tin_guard.gd")
 const World = preload("res://game/world/toy_world.gd")
 const Visit = preload("res://game/story/regional_visit.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
@@ -61,6 +62,7 @@ func _run() -> void:
 	_world._constrain_player(_world.player.position)
 	_check(_world.player.position == World.ENTRY and _world.player.velocity == Vector3.ZERO, "invalid footing safely recovers")
 	await _check_life()
+	_check_parade()
 	_world.free()
 	for error in _errors:
 		push_error(error)
@@ -260,6 +262,49 @@ func _check_life() -> void:
 	_world.set_time_of_day("noon")
 	_check(_world.find_children("*", "Node", true, false).size() == count and _world.material_cache.size() == materials,
 		"settings, time of day and play add no nodes or materials")
+
+
+func _check_parade() -> void:
+	var troupe: March = _world._life.soldiers
+	troupe.reset()
+	var far := Vector2(0, -7)
+	var stride := March.STEP
+	var slide := 0.0
+	var separation := 0.0
+	var above := 0.0
+	var knees := 0.0
+	for pace in 20:
+		var support := pace % 2
+		var mark := March.step_offset(support, pace, 0.0, stride, 20).x
+		for tick in 25:
+			var t := tick / 24.0
+			var hold := March.step_offset(support, pace, t, stride, 20)
+			var swing := March.step_offset(1 - support, pace, t, stride, 20)
+			slide = maxf(slide, absf(hold.x + t * stride - mark))
+			separation = maxf(separation, absf(hold.y))
+			above = maxf(above, swing.y)
+			var h := March.HIP - 0.013 * (1.0 - sin(PI * t)) - March.Parts.ANKLE
+			knees = maxf(knees, maxf((hold - Vector2(0, h)).length(), (swing - Vector2(0, h)).length()))
+			if tick == 24 and pace < 19:
+				var land := March.step_offset(1 - support, pace + 1, 0, stride, 20)
+				separation = maxf(separation, land.distance_to(swing))
+	_check(slide < 0.0001 and separation < 0.0001, "planted shoes stay in place, new support meets the ground")
+	_check(above > 0.095 and knees <= 2.0 * March.Parts.JOINT + 0.0001, "a swing clears the lawn without detaching the leg")
+	var start := troupe.position(4)
+	var half := 5.4 / March.SPEED
+	troupe.advance(far, half)
+	var other := troupe.position(4)
+	troupe.advance(far, March.TURN_SECONDS * 0.8)
+	_check(is_equal_approx(start.distance_to(other), 5.4) and troupe.position(4).is_equal_approx(other), "turn on the end mark")
+	troupe.advance(far, March.TURN_SECONDS + 0.7)
+	var returning := troupe.position(4)
+	_check(returning.x > other.x and is_equal_approx(troupe.position(0).x, -3.7), "patrol reverses while guards are posted")
+	for tick in 35: troupe.advance(Vector2(returning.x, returning.z + 1.0), 1.0 / 60)
+	troupe.pose(false)
+	_check(troupe.position(4).is_equal_approx(returning) and troupe.salute[4] > 0.95, "halt and salute")
+	for tick in 96: troupe.advance(far, 1.0 / 60)
+	_check(troupe.position(4).x > returning.x and troupe.salute[4] < 0.01, "resume in the same direction")
+	_check(troupe.coats.instance_count == 6 and troupe.boots.instance_count == 12, "one batch per part shared across the six guards")
 
 
 func _check_map() -> void:

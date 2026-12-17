@@ -40,8 +40,8 @@ const TOWN := [
 	[-9.5, -24.4, 2.6, 2.0, 3.6, Props.PURPLE, Props.YELLOW, "gable", 2, false, false], [-4.8, -24.6, 2.4, 2.0, 3.2, Props.TEAL, Props.RED, "cone", 2, false, false],
 	[0.0, -24.5, 3.2, 2.2, 4.2, Props.ORANGE, Props.BLUE, "gable", 3, true, false], [5.4, -24.6, 2.4, 2.0, 3.3, Props.RED, Props.CREAM, "flat", 2, false, false],
 	[10.2, -24.4, 2.6, 2.0, 3.7, Props.YELLOW, Props.PURPLE, "gable", 2, true, false], [-24.0, -17.4, 2.4, 2.0, 2.6, Props.CREAM, Props.GREEN, "gable", 2, true, false],
-	[25.0, -19.0, 2.4, 2.0, 2.5, Props.YELLOW, Props.BLUE, "gable", 2, false, false], [-9.2, 14.8, 2.5, 2.0, 2.3, Props.RED, Props.YELLOW, "gable", 2, true, false],
-	[9.4, 15.6, 2.4, 2.0, 2.5, Props.BLUE, Props.RED, "gable", 2, false, true], [-16.8, 13.0, 2.2, 1.8, 2.0, Props.YELLOW, Props.BLUE, "flat", 2, false, false],
+	[25.0, -19.0, 2.4, 2.0, 2.5, Props.YELLOW, Props.BLUE, "gable", 2, false, false], [-9.2, 17.1, 2.5, 2.0, 2.3, Props.RED, Props.YELLOW, "gable", 2, true, false],
+	[9.4, 17.5, 2.4, 2.0, 2.5, Props.BLUE, Props.RED, "gable", 2, false, true], [-16.8, 13.0, 2.2, 1.8, 2.0, Props.YELLOW, Props.BLUE, "flat", 2, false, false],
 	[-6.8, 21.8, 2.4, 2.0, 2.6, Props.GREEN, Props.ORANGE, "gable", 2, true, false], [7.4, 22.8, 2.6, 2.0, 2.4, Props.PINK, Props.BLUE, "cone", 1, false, false],
 	[-21.0, 21.0, 2.4, 2.0, 2.4, Props.TEAL, Props.RED, "gable", 2, false, false], [21.0, 23.0, 2.4, 2.0, 2.6, Props.ORANGE, Props.GREEN, "gable", 2, true, false],
 ]
@@ -597,6 +597,8 @@ func _build_planting() -> void:
 			var seed_value := float(column) * 7.3 + float(row) * 13.1
 			if _scatter(seed_value) > 0.42: continue
 			var spot := Vector2(float(column) * 3.0 + (_scatter(seed_value + 1.0) - 0.5) * 2.2, float(row) * 3.0 + (_scatter(seed_value + 2.0) - 0.5) * 2.2)
+			# Keep both patrol lanes and the low camera's sightline clear.
+			if absf(spot.x) >= 4.5 and absf(spot.x) <= 12.2 and spot.y >= 9.4 and spot.y < 15.5: continue
 			if yard.has_point(spot) or (absf(spot.x) < 3.6 and spot.y > 8.0) or on_slope(spot): continue
 			if _footprints.any(func(taken: Rect2) -> bool: return taken.grow(0.9).has_point(spot)): continue
 			var height := 1.7 + 1.5 * _scatter(seed_value + 3.0)

@@ -20,10 +20,7 @@ const GEAR_SPEED := 0.42
 const WIND_SECONDS := 4.0
 ## Tin soldiers: post x and z, then how far a patrol marches either side (0 stands guard).
 const SOLDIERS := [[-3.7, 10.2, 0.0], [3.7, 10.2, 0.0], [-2.75, 19.4, 0.0], [2.75, 19.4, 0.0], [-8.3, 10.6, 2.7], [8.3, 10.6, 2.7]]
-const SALUTE_DISTANCE := 4.8
-const SALUTE_ANGLE := -2.88
-const SHOULDER := Vector3(-0.26, 0.97, 0)
-const MARCH_SPEED := 0.7
+const TinGuard = preload("res://game/world/tin_guard.gd")
 const JACK_NEAR := 3.3
 const JACK_FAR := 4.6
 const JACK_REACH := 0.6
@@ -49,11 +46,7 @@ var _carousel: MeshInstance3D
 var _kites: Array[MeshInstance3D] = []
 var _marbles: MultiMesh
 var _marble_lengths := PackedFloat32Array()
-var _soldier_bodies: MultiMesh
-var _soldier_arms: MultiMesh
-var _salute := PackedFloat32Array()
-var _march := PackedFloat32Array()
-var _yaw := PackedFloat32Array()
+var soldiers: TinGuard
 var _jack_lid: MeshInstance3D
 var _jack_spring: MeshInstance3D
 var _jack_head: MeshInstance3D
@@ -92,11 +85,7 @@ func build() -> void:
 	for index in range(1, scenery.marble_path.size()):
 		travelled += scenery.marble_path[index - 1].distance_to(scenery.marble_path[index])
 		_marble_lengths.append(travelled)
-	_soldier_bodies = _crowd(Props.soldier_mesh(), SOLDIERS.size(), paint, "ToySoldiers").multimesh
-	_soldier_arms = _crowd(Props.soldier_arm_mesh(), SOLDIERS.size(), paint, "ToySoldierArms").multimesh
-	_salute.resize(SOLDIERS.size())
-	_march.resize(SOLDIERS.size())
-	_yaw.resize(SOLDIERS.size())
+	soldiers = TinGuard.new(SOLDIERS, Scenery.LAWN_Y, scenery.kit, _crowd, paint)
 	var box_top := Scenery.JACK_AT + Vector3(0, Scenery.JACK_SIZE, 0)
 	_jack_lid = _part(Props.jack_lid_mesh(Scenery.JACK_SIZE), box_top + Vector3(0, 0, -Scenery.JACK_SIZE * 0.5), paint, "ToyJackLid")
 	_jack_spring = _part(Props.jack_spring_mesh(), box_top + Vector3(0, -0.1, 0), paint, "ToyJackSpring")
@@ -138,7 +127,7 @@ func step_piano() -> void:
 
 ## How far soldier `index` has raised his salute, 0 to 1.
 func salute(index: int) -> float:
-	return _salute[index]
+	return soldiers.salute[index]
 
 ## How far the jack-in-the-box is out of its box; about 1 when fully popped.
 func jack_pop() -> float:
@@ -150,7 +139,7 @@ func gear_phase() -> float:
 
 ## Where soldier `index` stands on the lawn right now.
 func soldier_position(index: int) -> Vector3:
-	return Vector3(_soldier_x(index), Scenery.LAWN_Y, float(SOLDIERS[index][1]))
+	return soldiers.position(index)
 
 func _part(mesh: Mesh, at: Vector3, material: Material, label: String) -> MeshInstance3D:
 	var part: MeshInstance3D = world._mesh(mesh, at, material)
@@ -210,19 +199,7 @@ func _react(delta: float) -> void:
 	if not is_instance_valid(player): return
 	var spot: Vector3 = world.player_spot()
 	var at := Vector2(spot.x, spot.z)
-	for index in range(SOLDIERS.size()):
-		var post: Array = SOLDIERS[index]
-		var stand := Vector2(_soldier_x(index), float(post[1]))
-		var noticed := stand.distance_to(at) < SALUTE_DISTANCE
-		_salute[index] = move_toward(_salute[index], 1.0 if noticed else 0.0, delta * (5.0 if noticed else 2.5))
-		var reach := float(post[2])
-		var heading := 0.0
-		if _salute[index] > 0.02:
-			heading = atan2(at.x - stand.x, at.y - stand.y)
-		elif reach > 0.0:
-			_march[index] = fposmod(_march[index] + delta * MARCH_SPEED / (4.0 * reach), 1.0)
-			heading = -PI * 0.5 if _march[index] < 0.5 else PI * 0.5
-		_yaw[index] = lerp_angle(_yaw[index], heading, minf(1.0, delta * 8.0))
+	soldiers.advance(at, delta)
 	var jack_distance := Vector2(Scenery.JACK_AT.x, Scenery.JACK_AT.z).distance_to(at)
 	if not _jack_out and jack_distance < JACK_NEAR:
 		_jack_out = true
@@ -237,10 +214,6 @@ func _react(delta: float) -> void:
 	for key in range(_piano_press.size()):
 		_piano_press[key] = maxf(0.0, _piano_press[key] - delta * 2.5)
 
-func _soldier_x(index: int) -> float:
-	var post: Array = SOLDIERS[index]
-	return float(post[0]) + float(post[2]) * (4.0 * absf(_march[index] - 0.5) - 1.0)
-
 func _pose(still: bool) -> void:
 	_posed_still = still
 	if still:
@@ -250,9 +223,7 @@ func _pose(still: bool) -> void:
 		_jack_velocity = 0.0
 		_jack_out = false
 		_top_lean = 0.0
-		_salute.fill(0.0)
-		_march.fill(0.0)
-		_yaw.fill(0.0)
+		soldiers.reset()
 		_piano_press.fill(0.0)
 	var time: float = 0.0 if still else world.time
 	for gear in _gears:
@@ -275,15 +246,7 @@ func _pose(still: bool) -> void:
 	for index in range(_kites.size()):
 		_kites[index].basis = Basis(Vector3.BACK, 0.07 * sin(time * 0.9 + float(index) * 2.0)) * Basis(Vector3.RIGHT, 0.05 * sin(time * 0.63 + float(index)))
 	_pose_marbles(time)
-	for index in range(SOLDIERS.size()):
-		var marching := float(SOLDIERS[index][2]) > 0.0 and _salute[index] <= 0.02 and not still
-		var step := time * 6.0 + float(index)
-		var body := Transform3D(Basis(Vector3.UP, _yaw[index]) * Basis(Vector3.BACK, 0.05 * sin(step) if marching else 0.0),
-			Vector3(_soldier_x(index), Scenery.LAWN_Y + (absf(sin(step)) * 0.035 if marching else 0.0), float(SOLDIERS[index][1])))
-		var raised := smoothstep(0.0, 1.0, _salute[index])
-		var arm := lerpf(0.5 * sin(step) if marching else 0.0, SALUTE_ANGLE, raised)
-		_soldier_bodies.set_instance_transform(index, body)
-		_soldier_arms.set_instance_transform(index, body * Transform3D(Basis(Vector3.RIGHT, arm), SHOULDER))
+	soldiers.pose(still)
 	var box_top := Scenery.JACK_AT.y + Scenery.JACK_SIZE
 	_jack_lid.rotation.x = -2.1 * clampf(_jack * 1.6, 0.0, 1.0)
 	_jack_head.position.y = lerpf(box_top - 0.75, box_top + JACK_REACH, _jack)
