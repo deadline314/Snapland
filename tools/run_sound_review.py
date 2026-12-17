@@ -33,6 +33,7 @@ CASES = {
     "seams": Review("tests/native_cc0_audio_review", 1200, "MIC-3-native-mix.wav", "MIC-3-native-timeline.json"),
     "coast": Review("tests/native_island_audio_dynamics", 95, "MIC-2-main-master-mix.wav",
                     "MIC-2-audio-dynamics-report.json"),
+    "ensemble": Review("review/ensemble_voices", 110, "ensemble.wav", "ensemble.json"),
     "voices": Review("review/island_voices", 95, "voices.wav", "voices.json"),
     "controls": Review("review/booth_soundcheck", 150, "soundcheck.wav", "soundcheck.json"),
     "games": Review("tests/native_game_audio_review", 285, "game-audio-mix.wav", "game-audio-timeline.json"),

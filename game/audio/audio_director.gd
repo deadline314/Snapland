@@ -38,18 +38,7 @@ const DIALOGUE_ATTACK_SECONDS := 0.1
 const SFX_REPEAT_GATE_MSEC := 40
 const SILENCE_DB := -INF
 const DEFAULT_SETTINGS := {"master": 1.0, "music": 0.8, "sfx": 0.9}
-const DIALOGUE_BEEP_SAMPLE_RATE := 22050
-const DIALOGUE_BEEP_SECONDS := 0.035
-const DIALOGUE_BEEP_PITCH_HZ := {"票票": 760.0, "小角": 910.0, "阿浪": 620.0, "主角": 700.0}
-## Relative second/third partials and final bend (Hz). Keep the onset stable
-## so old and new recordings can both be matched to the speaker's pitch.
-const DIALOGUE_TIMBRE := {
-	"票票": Vector3(0.32, 0.06, 105.0),
-	"小角": Vector3(0.08, 0.25, -205.0),
-	"阿浪": Vector3(0.42, 0.16, -72.0),
-	"主角": Vector3(0.06, 0.03, 160.0),
-}
-const DIALOGUE_BEEP_INTERVAL_MSEC := {"票票": 54, "小角": 42, "阿浪": 50, "主角": 48}
+const Voices = preload("res://game/audio/cast_voices.gd")
 const DIALOGUE_PUNCTUATION := "，。！？；：、…—,.!?;:·「」『』（）()《》〈〉“”‘’\"'～~・　"
 const SETTING_KEYS := {
 	"master": "master_volume",
@@ -67,6 +56,8 @@ var _chimes := preload("res://game/audio/arcade_chimes.gd").new()
 var _note_streams: Array[AudioStreamWAV] = []
 var _dialogue_beep_player: AudioStreamPlayer
 var _dialogue_beep_streams: Dictionary = {}
+var _dialogue_phrases: Dictionary = {}
+var _speaking_phrase := false
 var _last_dialogue_beep_msec := -100000
 var _dialogue_beeps_started := 0
 var _active_music := -1
@@ -126,8 +117,9 @@ func _ready() -> void:
 		_dialogue_beep_player.max_polyphony = 1
 		add_child(_dialogue_beep_player)
 	_dialogue_beep_streams.clear()
-	for speaker: String in DIALOGUE_BEEP_PITCH_HZ:
-		_dialogue_beep_streams[speaker] = _make_dialogue_beep(DIALOGUE_BEEP_PITCH_HZ[speaker], DIALOGUE_TIMBRE.get(speaker, Vector3.ZERO))
+	_dialogue_phrases.clear()
+	for speaker: String in Voices.CAST:
+		_dialogue_beep_streams[speaker] = Voices.syllable(speaker)
 	_note_streams.clear()
 	for index in range(4):
 		var note_path := "res://assets/audio/note_%d.wav" % index
@@ -206,6 +198,7 @@ func shutdown() -> void:
 		_dialogue_beep_player.stop()
 		_dialogue_beep_player.stream = null
 	_dialogue_beep_streams.clear()
+	_dialogue_phrases.clear()
 	_note_streams.clear()
 	_active_context = ""
 	_active_music = -1
@@ -217,6 +210,7 @@ func shutdown() -> void:
 	_island_area = ""
 	_time_phase = ""
 	_dialogue_active = false
+	_speaking_phrase = false
 	_scene_tween_paused = false
 	_last_sfx_msec.clear()
 	_active_game_profile = {}
@@ -300,6 +294,7 @@ func set_dialogue_active(active: bool) -> void:
 	if _dialogue_active == active:
 		return
 	_dialogue_active = active
+	if not active: stop_dialogue_phrase()
 	_retarget_scene_gains(DIALOGUE_ATTACK_SECONDS if active else FADE_SECONDS)
 
 ## A minigame with its own beat-locked music (彩帶節拍) asks the shared track to
@@ -392,6 +387,7 @@ func apply_settings(settings: Dictionary) -> void:
 	_chimes.set_gain(_sfx_volume_db())
 	if _dialogue_beep_player:
 		_dialogue_beep_player.volume_db = _sfx_volume_db() - 8.0
+		if _settings.master * _settings.sfx <= 0.000001: stop_dialogue_phrase()
 
 func play_note(note: int) -> void:
 	if note >= 4:
@@ -413,14 +409,41 @@ func play_dialogue_beep(speaker: String, character: String, clock_msec: int = -1
 	var now := clock_msec if clock_msec >= 0 else Time.get_ticks_msec()
 	var elapsed := now - _last_dialogue_beep_msec
 	# A negative gap means the caller switched clocks; it never blocks a beep.
-	if elapsed >= 0 and elapsed < int(DIALOGUE_BEEP_INTERVAL_MSEC[speaker]):
+	if elapsed >= 0 and elapsed < int(Voices.CAST[speaker].gap):
 		return false
 	_last_dialogue_beep_msec = now
+	_speaking_phrase = false
 	if _dialogue_beep_player.stream != _dialogue_beep_streams[speaker]:
 		_dialogue_beep_player.stream = _dialogue_beep_streams[speaker]
 	_dialogue_beep_player.play()
 	_dialogue_beeps_started += 1
 	return true
+
+## An instant caption has no reveal clock. Schedule all syllables in a
+## single buffer so dropping frames or skipping cannot queue up voices.
+func play_dialogue_phrase(speaker: String, line: String) -> bool:
+	stop_dialogue_phrase()
+	if not _dialogue_active or _paused or _settings.master * _settings.sfx <= 0.000001: return false
+	if not _dialogue_beep_streams.has(speaker): return false
+	var spoken := false
+	for character in line:
+		if _is_dialogue_beep_glyph(character):
+			spoken = true
+			break
+	if not spoken: return false
+	if not _dialogue_phrases.has(speaker): _dialogue_phrases[speaker] = Voices.phrase(speaker)
+	_speaking_phrase = true
+	_dialogue_beep_player.stream = _dialogue_phrases[speaker]
+	_dialogue_beep_player.play()
+	return true
+
+
+func stop_dialogue_phrase() -> void:
+	if _speaking_phrase and _dialogue_beep_player:
+		_speaking_phrase = false
+		_dialogue_beep_player.stop()
+		_dialogue_beep_player.stream = null
+
 
 ## Total beeps actually started since the last shutdown; reviews read this instead of
 ## sampling the player, which a short beep can slip between.
@@ -429,27 +452,6 @@ func dialogue_beeps_started() -> int:
 
 static func _is_dialogue_beep_glyph(character: String) -> bool:
 	return not character.strip_edges().is_empty() and not DIALOGUE_PUNCTUATION.contains(character)
-
-static func _make_dialogue_beep(frequency: float, timbre: Vector3) -> AudioStreamWAV:
-	var sample_count := int(DIALOGUE_BEEP_SAMPLE_RATE * DIALOGUE_BEEP_SECONDS)
-	var samples := PackedByteArray()
-	samples.resize(sample_count * 2)
-	var duration := float(sample_count - 1) / DIALOGUE_BEEP_SAMPLE_RATE
-	var bend_start := 0.016
-	var gain := 8250.0 / sqrt(1.0 + timbre.x * timbre.x + timbre.y * timbre.y)
-	for index in range(sample_count):
-		var t := float(index) / DIALOGUE_BEEP_SAMPLE_RATE
-		var bend := maxf(t - bend_start, 0.0)
-		var phase := TAU * (frequency * t + 0.5 * timbre.z * bend * bend / (duration - bend_start))
-		var fade := smoothstep(0.0, 0.003, t) * smoothstep(0.0, 0.014, duration - t)
-		var tone := sin(phase) + (timbre.x * sin(2.0 * phase) + timbre.y * sin(3.0 * phase)) * (1.0 - t / duration)
-		samples.encode_s16(index * 2, roundi(tone * gain * fade))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = DIALOGUE_BEEP_SAMPLE_RATE
-	stream.stereo = false
-	stream.data = samples
-	return stream
 
 func set_paused(paused: bool) -> void:
 	_paused = paused

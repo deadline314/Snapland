@@ -90,13 +90,13 @@ func _run() -> void:
 	assert(_audio.play_dialogue_beep("阿浪", "好", 1060), "the next beep follows the speaker's own game-time interval")
 	await get_tree().create_timer(0.1).timeout
 	assert(_audio._dialogue_beep_streams["票票"].data != _audio._dialogue_beep_streams["小角"].data, "each actor uses a distinct synthesized pitch")
-	assert(_audio.DIALOGUE_BEEP_INTERVAL_MSEC["票票"] != _audio.DIALOGUE_BEEP_INTERVAL_MSEC["小角"], "each actor has a distinct but bounded beep cadence")
-	assert(_audio._dialogue_beep_streams.size() == 4)
+	assert(_audio.Voices.CAST["票票"].gap != _audio.Voices.CAST["小角"].gap, "each actor has a distinct but bounded beep cadence")
+	assert(_audio._dialogue_beep_streams.size() == 8)
 	assert(_audio._dialogue_beep_player.max_polyphony == 1)
 	for actor: String in _audio._dialogue_beep_streams:
 		var voice: AudioStreamWAV = _audio._dialogue_beep_streams[actor]
 		var pcm := voice.data
-		assert(voice.get_length() * 1000 < _audio.DIALOGUE_BEEP_INTERVAL_MSEC[actor])
+		assert(voice.get_length() * 1000 < _audio.Voices.CAST[actor].gap)
 		assert(pcm.decode_s16(0) == 0 and pcm.decode_s16(pcm.size() - 2) == 0)
 		var peak := 0
 		for index in range(0, pcm.size(), 2):
@@ -105,7 +105,29 @@ func _run() -> void:
 		assert(_audio.play_dialogue_beep(actor, "字", 2000 + _audio.dialogue_beeps_started() * 100))
 		assert(_audio._dialogue_beep_player.stream == voice, "reuse a single precomputed stream per speaker")
 	await get_tree().create_timer(0.1).timeout
+	_audio.set_dialogue_active(true)
+	var signatures: Array[int] = []
+	for actor: String in ["主角","票票","阿浪","小角","糖姨","露露","幕幕","怪盜"]:
+		assert(_audio.play_dialogue_phrase(actor, "台詞"))
+		var phrase: AudioStreamWAV = _audio._dialogue_beep_player.stream
+		assert(phrase.get_length() < 0.38 and phrase.get_length() > 0.18, "short voice with room for a click")
+		assert(phrase.data.decode_s16(0) == 0 and phrase.data.decode_s16(phrase.data.size() - 2) == 0)
+		assert(not signatures.has(hash(phrase.data)), "each speaker has their own phrase")
+		signatures.append(hash(phrase.data))
+		assert(_audio.play_dialogue_phrase(actor, "下一句") and _audio._dialogue_beep_player.stream == phrase, "one cached phrase")
+	assert(not _audio.play_dialogue_phrase("旁白","劇場") and _audio._dialogue_beep_player.stream == null)
+	assert(not _audio.play_dialogue_phrase("幕幕","…！　"))
+	assert(_audio.play_dialogue_phrase("露露","快門"))
+	_audio.apply_settings({"sfx_volume":0.0})
+	assert(_audio._dialogue_beep_player.stream == null and not _audio.play_dialogue_phrase("糖姨","點心"))
+	_audio.apply_settings({"sfx_volume":1.0})
+	_audio.set_paused(true)
+	assert(not _audio.play_dialogue_phrase("露露","合照"))
+	_audio.set_paused(false)
+	_audio.set_dialogue_active(false)
+	assert(not _audio.play_dialogue_phrase("露露","合照"))
 	_audio.shutdown()
+	assert(_audio._dialogue_phrases.is_empty())
 	await get_tree().create_timer(0.15).timeout
 	_panel.queue_free()
 	_audio.queue_free()

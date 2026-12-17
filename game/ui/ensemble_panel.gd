@@ -3,6 +3,7 @@ extends "res://game/ui/keepsake_panel.gd"
 ## Both authored finales wait for a real exposure, lock input while
 ## reading the frame and return to the same shutter on a failed write.
 var story: RefCounted
+var _voiced_beat := -1
 
 
 func setup(world: Node3D, sound: Node) -> void:
@@ -20,6 +21,11 @@ func setup(world: Node3D, sound: Node) -> void:
 func _refresh() -> void:
 	stage.refresh()
 	var words: Array = story.line()
+	if busy:
+		audio.stop_dialogue_phrase()
+	elif _voiced_beat != story.beat:
+		_voiced_beat = story.beat
+		audio.play_dialogue_phrase(words[0], words[1])
 	if busy: words[2] = "沖印中…"
 	if retrying: words[2] = "再試一次"
 	caption(words,story.tip())

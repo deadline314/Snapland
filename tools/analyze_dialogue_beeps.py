@@ -3,7 +3,7 @@
 Usage: python tools/analyze_dialogue_beeps.py <capture.wav> <island-flow-report.json> <out.json>
 
 The WAV is the PCM track extracted from the review's .avi. Each speaker's beep has a
-stable onset pitch (AudioDirector.DIALOGUE_BEEP_PITCH_HZ). The report lists
+stable onset pitch (CastVoices.CAST in game/audio/cast_voices.gd). The report lists
 every revealed glyph with its engine frame. This is a technical PCM check, not a
 listening test.
 """
@@ -16,8 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
-PITCH_HZ = {"票票": 760.0, "小角": 910.0, "阿浪": 620.0, "主角": 700.0}
-INTERVAL_MS = {"票票": 54, "小角": 42, "阿浪": 50, "主角": 48}
+PITCH_HZ = {"票票": 760.0, "小角": 910.0, "阿浪": 620.0, "主角": 700.0, "怪盜": 465.0}
+INTERVAL_MS = {"票票": 54, "小角": 42, "阿浪": 50, "主角": 48, "怪盜": 58}
 PUNCTUATION = set("，。！？；：、…—,.!?;:·「」『』（）()《》〈〉“”‘’\"'～~・　 ")
 NCC_THRESHOLD = 0.8
 ENVIRONMENT_FRAMES = 6
