@@ -42,6 +42,13 @@ static func place(kit: Kit, zone: String, point: Vector3, velvet: Color, frame: 
 
 static func _emblem(trim: Kit.Sculpt, zone: String, at: Vector3) -> void:
 	match zone:
+		"cinema":
+			trim.tube(at, 0.427, 0.427, 0.08, GOLD, 18, AXLE)
+			trim.tube(at + Vector3.BACK * 0.051, 0.085, 0.085, 0.04, PALE, 10, AXLE)
+			for i in 6:
+				var spoke := Vector2.from_angle(TAU * i / 6.0)
+				var hole := at + Vector3(spoke.x * 0.253, spoke.y * 0.253, 0.051)
+				trim.tube(hole, 0.091, 0.091, 0.03, INK, 9, AXLE)
 		"sky":
 			var foam := Color("#a2edff")
 			for side: float in [-1.0, 1.0]:

@@ -14,6 +14,7 @@ extends "res://game/world/park_world.gd"
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/cinema_scenery.gd")
 const Life := preload("res://game/world/cinema_life.gd")
+const Marquee = preload("res://game/world/rift_marquee.gd")
 const ArcadeStands := preload("res://game/world/arcade_stands.gd")
 const StandSites := preload("res://game/world/stand_sites.gd")
 const GROUND_Y := 0.20
@@ -113,6 +114,7 @@ func _build_region_geometry() -> void:
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
+	Marquee.place(_kit, "cinema", Vector3(0.38, GROUND_Y, -6.33), Color("#b73958"), Color("#43305c"))
 	_kit.finish()
 	_kit.set_water_level(WATER_Y)
 	_life.hold_still()
