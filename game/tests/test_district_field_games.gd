@@ -241,6 +241,9 @@ func _test_placement() -> void:
 		if group.is_empty():
 			continue
 		check((group.root as Node3D).get_parent() == node and (group.root as Node3D).global_position.is_zero_approx(), "%s keeps its games under the district" % region)
+		for slot: Dictionary in group.records + group.toys.items:
+			var foot: Vector3 = slot.ground
+			check(absf(foot.y - world.ground_surface_y(foot)) < 0.001, "%s matches the final district floor" % slot.row.id)
 		for entry: Dictionary in Registry.games(region):
 			var point: Dictionary = world._point_by_id(Registry.point_id(entry))
 			var inside := DistrictSites.ruling(Vector2(point.position.x, point.position.z)) == region

@@ -373,9 +373,6 @@ func _ready_embedded() -> void:
 	_build_fitting_batches()
 	await build_pause()
 	_register_npc_activity()
-	# Its instant games and toys join before its markers start to bob.
-	if is_instance_valid(embedded_in.field_games): embedded_in.field_games.add_district(self)
-	component_motion.finish_registration()
 	# The island already shades the ground with clouds; a district adds only its own air.
 	var air := _ambience_profile().duplicate()
 	air["clouds"] = 0.0
@@ -384,9 +381,16 @@ func _ready_embedded() -> void:
 	add_child(ambience)
 	ambience.configure(self, air)
 	_update_npc_name_labels(true)
-	if build_in_steps: longest_step_usec = maxi(longest_step_usec, Time.get_ticks_usec() - _step_started_usec)
 	district_ready = true
 	district_built.emit()
+
+
+## Field props take their ground heights from the island's district lookup.
+## Wait for the host to register this floor before building their meshes.
+func finish_district_interactions() -> void:
+	if is_instance_valid(embedded_in.field_games): embedded_in.field_games.add_district(self)
+	component_motion.finish_registration()
+	if build_in_steps: longest_step_usec = maxi(longest_step_usec, Time.get_ticks_usec() - _step_started_usec)
 
 ## Embedded and built over several frames (see DistrictHost): wait for the next
 ## frame so no single frame does too much. Otherwise returns at once.

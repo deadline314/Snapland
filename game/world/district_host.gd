@@ -128,6 +128,7 @@ func _finish_build(region: String, node: Node3D, lamps_before: int, started: int
 		_set_gate(region, false, false)
 		return null
 	districts[region] = node
+	node.finish_district_interactions()
 	# The host chooses which lamps burn; each district still sets how bright its own are.
 	for index in range(lamps_before, world.lamps.size()):
 		world.lamps[index].set_meta(&"district", node)
