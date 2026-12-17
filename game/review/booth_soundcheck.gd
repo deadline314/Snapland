@@ -12,6 +12,9 @@ var failed := false
 
 
 func _ready() -> void:
+	if not preload("res://game/review/silent_output.gd").prepare():
+		get_tree().quit(2)
+		return
 	call_deferred("_run")
 
 

@@ -52,7 +52,7 @@ func finish() -> bool:
 	if wave.save_to_wav(_path + ".wav") != OK: return false
 	var log_file := FileAccess.open(_path + ".json", FileAccess.WRITE)
 	if log_file == null: return false
-	log_file.store_string(JSON.stringify({"driver": AudioServer.get_driver_name(), "events":events, "frames":frames,
+	log_file.store_string(JSON.stringify({"driver": AudioServer.get_driver_name(), "output_bus_muted": AudioServer.is_bus_mute(_master), "events":events, "frames":frames,
 			"fps":Reel.FPS, "duration":seconds, "mix_rate":AudioServer.get_mix_rate()}, "\t"))
 	log_file.close()
 	return absf(seconds - frames / float(Reel.FPS)) < 0.33

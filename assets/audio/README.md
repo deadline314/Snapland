@@ -10,9 +10,9 @@
 | 操作、命中、快門、柔和失誤 | Interface Sounds 1.0 — Kenney（選段及處理見清單） |
 | 整局完成／任務達成 | Win Jingle — Fupi |
 | 碼頭及廣場海浪 | Beach Ocean Waves — jasinski（qubodup 提交） |
-| 四個旋律音高／四位角色滴滴聲 | 本專案合成純音，[CC0 聲明](cc0/licenses/generated-tones.txt) |
+| 四個旋律音高／四位角色滴滴聲 | 本專案合成音高與帶泛音的角色短音，[CC0 聲明](cc0/licenses/generated-tones.txt) |
 
-這是可檢查的接入候選；完整耳機／喇叭試聽仍待驗收。Apple Cider 是有收尾的完整曲目，不能只因設定循環就宣稱接續自然。十二款獨立配樂及動作節奏另由 MIC-2 驗收。
+已錄製原生驅動的遊園、十二攤混音、對話及按鍵流程，重現方式見[混音紀錄](../../design/runtime/story-audio-research.md)。一般喇叭及耳機的人耳聽感仍待驗收。
 
 `tools/prepare_cc0_audio.py --source-dir <下載並解壓的來源目錄>` 會先核對來源雜湊，保留原速與整首音樂，以固定增益及格式轉換準備素材。短音用 WAV，音樂用 Ogg Vorbis；細節及 ffmpeg 版本留在清單。
 

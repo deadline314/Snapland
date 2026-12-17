@@ -36,6 +36,9 @@ var _recording_stopped_usec := 0
 
 
 func _ready() -> void:
+	if not preload("res://game/review/silent_output.gd").prepare():
+		get_tree().quit(2)
+		return
 	call_deferred("_run")
 
 
@@ -126,7 +129,7 @@ func _run() -> void:
 	var dialogue_started := _mark("main_dialogue_opened")
 	var dialogue_started_at_usec := Time.get_ticks_usec()
 	var dialogue_deadline := dialogue_started_at_usec + 1600000
-	# Count real play() calls: a 24 ms beep can start and finish between two slow frames.
+	# A short tone can start and finish between two slow frames.
 	var beeps_before: int = int(_main.audio.dialogue_beeps_started())
 	while Time.get_ticks_usec() < dialogue_deadline:
 		await get_tree().process_frame
@@ -368,6 +371,7 @@ func _finish() -> void:
 		"fixture": "MIC-2 Main-backed phase-aware island audio dynamics",
 		"result": result,
 		"human_listened": false,
+		"output_bus_muted": AudioServer.is_bus_mute(_master_bus_index),
 		"audition_claim": false,
 		"audio_driver": _audio_driver,
 		"native_audio_driver": _native_audio,

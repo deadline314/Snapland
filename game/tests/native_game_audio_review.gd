@@ -29,6 +29,9 @@ var failures: Array[String] = []
 var volume_settings := {}
 
 func _ready() -> void:
+	if not preload("res://game/review/silent_output.gd").prepare():
+		get_tree().quit(2)
+		return
 	call_deferred("_run")
 
 func _run() -> void:
@@ -133,6 +136,7 @@ func _run() -> void:
 	var report := {
 		"method": "Main._launch_game for all twelve welcome games; session.feedback signal emitted by the review script for interact/success/miss; Master bus AudioEffectRecord; no gameplay input, no audition",
 		"audio_driver": AudioServer.get_driver_name() if AudioServer.has_method("get_driver_name") else "",
+		"output_bus_muted": AudioServer.is_bus_mute(master_bus_index),
 		"mix_rate": AudioServer.get_mix_rate(),
 		"volume_settings": volume_settings,
 		"duration_seconds": float(Time.get_ticks_msec() - started_msec) / 1000.0,

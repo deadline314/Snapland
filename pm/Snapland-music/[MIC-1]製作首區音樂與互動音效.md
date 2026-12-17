@@ -99,3 +99,21 @@ c1b7b19；feature/island-first-park。
 [接縫量測表](images/MIC-1-loop-20261106-seams.json) · [原生錄音 MP3](images/MIC-1-loop-20261106-native-mix.mp3) · [錄音紀錄](images/MIC-1-loop-20261106-native-report.json) · [分析結果](images/MIC-1-loop-20261106-analysis.json) · [方法說明](../../design/runtime/cc0-audio-selection.md)
 
 ![原生錄音波形：循環點與切換位置](images/MIC-1-loop-20261106-waveform.png)
+
+# Commit-2
+
+## 內文
+
+補入四條使用原生驅動的隔離錄音路徑。載入主場景前只關閉測試程式的輸出，保留 Master 效果器錄音與遊戲內靜音測試。比對音檔和驅動報告，拒絕遺漏、截斷、取樣率不符或未靜音的擷取。[重現方法及逐段筆記](../../design/runtime/story-audio-research.md)列出三首曲目的繁忙段、四段混音及測量範圍。
+
+### 測試結果
+
+| 項目 | 結果 |
+|---|---|
+| 實際驅動 | Windows WASAPI 48 kHz 雙聲道，日夜、操作、對話和十二攤混音四份報告均與 WAV 相符。沒有調整系統音量 |
+| 音源、授權與反例 | 21 筆來源、53 個素材檔案，音訊測試 9 項及錄音工具測試 3 項通過。日夜、三桌按鍵及角色相遇的 Godot 測試通過 |
+| 試聽範圍 | 已分析完整音源並逐段回聽錄音，另輸出帶章節的影片至本機審閱資料夾。尚無真人戴耳機或使用喇叭的驗收紀錄，保留最後一項 |
+
+### 截圖
+
+![原生測試的碼頭日景、廣場夜景及角色對話](images/MIC-1-driver.png)
