@@ -3,6 +3,7 @@ extends RefCounted
 ## player colors nor source pixels. The same spans work for all skin tones.
 const LIMIT := 12
 const SKIN := Color("#fdbb7b")
+const SKIN_LIGHT := 253 * 2 + 187 * 3
 const COAT := Color("#267e83")
 const CLEAR := 0x00ffffff # Color.TRANSPARENT in little-endian RGBA8
 var _ramps: Dictionary = {}
@@ -29,7 +30,7 @@ func _ramp(base: Color, target: Color, floor_light := 0.48) -> PackedInt32Array:
 	return _ramps[key]
 
 
-static func _paint(pixels: PackedInt32Array, runs: PackedInt32Array, ramp: PackedInt32Array) -> bool:
+static func _paint(pixels: PackedInt32Array, runs: PackedInt32Array, ramp: PackedInt32Array, skin := false) -> bool:
 	if runs.size() % 2: return false
 	var last := 0
 	for pair in range(0, runs.size(), 2):
@@ -43,6 +44,10 @@ static func _paint(pixels: PackedInt32Array, runs: PackedInt32Array, ramp: Packe
 		for at in range(start, end):
 			var rgb := pixels[at]
 			var light := maxi(rgb & 255, maxi((rgb >> 8) & 255, (rgb >> 16) & 255))
+			if skin:
+				# In the source faces the red channel often clips at 255.
+				# The green channel still holds the cheeks and chin shadows.
+				light = mini(255, ((rgb & 255) * 2 + ((rgb >> 8) & 255) * 3) * 253 / SKIN_LIGHT)
 			pixels[at] = (rgb & 0xff000000) | ramp[light]
 	return true
 
@@ -50,7 +55,7 @@ static func _paint(pixels: PackedInt32Array, runs: PackedInt32Array, ramp: Packe
 func apply(image: Image, plan: Dictionary, skin: Color, coat: Color) -> bool:
 	if not plan.get("skin") is PackedInt32Array or not plan.get("coat") is PackedInt32Array: return false
 	var pixels := image.get_data().to_int32_array()
-	if not _paint(pixels, plan.skin, _ramp(SKIN, skin)): return false
+	if not _paint(pixels, plan.skin, _ramp(SKIN, skin), true): return false
 	if not _paint(pixels, plan.coat, _ramp(COAT, coat)): return false
 	image.set_data(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8, pixels.to_byte_array())
 	return true

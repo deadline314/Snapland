@@ -58,6 +58,8 @@ func _ready() -> void:
 		look.hair = "curly"
 		look.skin = "deep"
 		world.set_avatar_look(look, {"outfit":"outfit-rainvest", "hat":"hat-sailor"})
+	if "dyes" in args:
+		world.set_avatar_look({"skin":"deep","hair":"windswept"}, {"outfit":"outfit-gold"})
 	for i in 10: await get_tree().process_frame
 	await _scene(args)
 	if film.get_error() != OK: failed = true
@@ -75,7 +77,7 @@ func _ready() -> void:
 
 
 func _scene(args: PackedStringArray) -> void:
-	if "heroes" in args or "wardrobe" in args or "arch" in args:
+	if "heroes" in args or "wardrobe" in args or "arch" in args or "dyes" in args:
 		await _promenade()
 	if "staff" in args:
 		for role: String in STAFF:

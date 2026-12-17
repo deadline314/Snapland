@@ -88,6 +88,7 @@ const AtlasScan = preload("res://game/world/atlas_scan.gd")
 const BoardwalkSteps = preload("res://game/world/boardwalk_steps.gd")
 var island_steps: BoardwalkSteps
 const Lookups = preload("res://game/world/avatar_lookups.gd")
+const Fabric = preload("res://game/world/avatar_fabric.gd")
 const Dyes = preload("res://game/world/avatar_dyes.gd")
 var lookups := Lookups.new()
 const Hats = preload("res://game/world/tide_hats.gd")
@@ -432,7 +433,7 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	# pixels. Other species keep their existing path pending ownership review.
 	var can_recolor_source_hair: bool = species!="human" or bool(source_metrics.get("hair_owner_valid",false))
 	var hair_recolor_indices: PackedInt32Array = source_metrics.get("source_hair_indices",palette_hair_indices) if can_recolor_source_hair else PackedInt32Array()
-	_apply_palette(image, normalized_appearance, body_outfit, pose_direction, has_hair_overlay, hair_recolor_indices,source_metrics.get("palette_hair_indices",PackedInt32Array()),source_metrics.get("foreground_indices",PackedInt32Array()))
+	_apply_palette(image, normalized_appearance, body_outfit, pose_direction, has_hair_overlay, hair_recolor_indices,source_metrics.get("palette_hair_indices",PackedInt32Array()),source_metrics.get("foreground_indices",PackedInt32Array()), not use_walk_source and not drawn_from_manifest)
 	if garment_selected and not inspect_authored_idle_sources:
 		var garment_direction := safe_direction if legacy_source.is_empty() else requested_direction
 		var fabric_frame := idle_frame if registered_idle else walk_frame if safe_action == "walk" else safe_frame
@@ -878,18 +879,21 @@ func _atlas_pose_image(pose: int) -> Image:
 				image.set_pixel(target_x, target_y, color)
 	return image
 
-func _apply_palette(image: Image, appearance: Dictionary, outfit_id: String, direction: String, use_hair_overlay: bool, source_hair_indices: PackedInt32Array = PackedInt32Array(), coat_exclusion_indices: PackedInt32Array = PackedInt32Array(), foreground_indices: PackedInt32Array = PackedInt32Array()) -> void:
+func _apply_palette(image: Image, appearance: Dictionary, outfit_id: String, direction: String, use_hair_overlay: bool, source_hair_indices: PackedInt32Array = PackedInt32Array(), coat_exclusion_indices: PackedInt32Array = PackedInt32Array(), foreground_indices: PackedInt32Array = PackedInt32Array(), fixed_portrait := false) -> void:
 	var skin_target: Color = SKIN_COLORS.get(str(appearance.get("skin", "warm")), SKIN_COLORS.warm)
 	var hair_target: Color = HAIR_COLORS.get(str(appearance.get("hair_color", "ink")), HAIR_COLORS.ink)
 	var coat_target: Color = OUTFIT_COLORS.get(outfit_id, OUTFIT_COLORS["outfit-tide"])
 	var hair_source := Color("#2a2b48")
 	var exclusion := coat_exclusion_indices if not coat_exclusion_indices.is_empty() else source_hair_indices
-	var key := ""
-	if image.get_format() == Image.FORMAT_RGBA8 and not image.has_mipmaps() and image.get_size() == CANVAS_SIZE:
-		var fabric_id := _side_material_version if direction in ["left","right"] else 0
-		key = "dye/%s/%s/%s/%s" % [head_source_signature(image), fabric_id, hash(exclusion), hash(foreground_indices)]
-	if not _dyes.apply(image, lookups.find(key), skin_target, coat_target):
-		_paint_materials(image, direction, skin_target, coat_target, exclusion, foreground_indices, key)
+	if fixed_portrait:
+		_tint_portrait(image, skin_target, coat_target, exclusion, foreground_indices)
+	else:
+		var key := ""
+		if image.get_format() == Image.FORMAT_RGBA8 and not image.has_mipmaps() and image.get_size() == CANVAS_SIZE:
+			var fabric_id := _side_material_version if direction in ["left","right"] else 0
+			key = "dye/%d/%s/%s/%s/%s" % [Fabric.REVISION, head_source_signature(image), fabric_id, hash(exclusion), hash(foreground_indices)]
+		if not _dyes.apply(image, lookups.find(key), skin_target, coat_target):
+			_paint_materials(image, direction, skin_target, coat_target, exclusion, foreground_indices, key)
 	if not use_hair_overlay and not source_hair_indices.is_empty() and hair_target != HAIR_COLORS.ink:
 		var width := image.get_width()
 		for index in source_hair_indices:
@@ -900,32 +904,37 @@ func _apply_palette(image: Image, appearance: Dictionary, outfit_id: String, dir
 				image.set_pixel(x, y, _shade_preserving(color, hair_source, hair_target))
 
 
+## Static legacy portraits have independent proportions and a pinned,
+## pixel-exact fallback even when their hair metadata is unavailable.
+func _tint_portrait(image: Image, skin: Color, coat: Color, hair: PackedInt32Array, props: PackedInt32Array) -> void:
+	var size := image.get_size()
+	var blocked := PackedByteArray()
+	blocked.resize(size.x * size.y)
+	for index in props: blocked[index] = 1
+	for index in hair: blocked[index] = 2
+	for y in size.y:
+		var face := y >= size.y * 0.16 and y <= size.y * 0.57
+		var body := y >= size.y * 0.62 and y <= size.y * 0.87
+		for x in size.x:
+			var pixel := image.get_pixel(x, y)
+			var owner := blocked[y * size.x + x]
+			if owner == 2 or pixel.a < 0.05: continue
+			if (face or body) and _is_color_family(pixel, Dyes.SKIN, 0.055, 0.35):
+				image.set_pixel(x, y, _shade_preserving(pixel, Dyes.SKIN, skin))
+			elif owner == 0 and y >= size.y * 0.35 and y <= size.y * 0.78 and _is_color_family(pixel, Dyes.COAT, 0.075, 0.12):
+				if x >= size.x * 0.40 and x <= size.x * 0.61 and y >= size.y * 0.54: continue
+				image.set_pixel(x, y, _shade_preserving(pixel, Dyes.COAT, coat))
+
+
 func _paint_materials(image: Image, direction: String, skin_target: Color, coat_target: Color, exclusion: PackedInt32Array, foreground_indices: PackedInt32Array, key: String) -> void:
-	var skin := PackedInt32Array()
-	var coat := PackedInt32Array()
-	var width := image.get_width()
-	var writing := lookups.writer.is_valid()
-	# Reviewed side-view cloth indices replace the front-shirt cutout. Keep
-	# other source families on the existing path until individually authored.
-	var side_coat := _side_coat_mask(image) if direction in ["left","right"] else PackedByteArray()
-	var owned_hair := PackedByteArray()
-	owned_hair.resize(image.get_width()*image.get_height())
-	for index in exclusion: owned_hair[index] = 1
-	var coat_excluded := owned_hair.duplicate()
-	for index in foreground_indices: coat_excluded[index]=1
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			var color := image.get_pixel(x, y)
-			if color.a < 0.05: continue
-			var skin_zone := (y >= image.get_height() * 0.16 and y <= image.get_height() * 0.57) or (y >= image.get_height() * 0.62 and y <= image.get_height() * 0.87)
-			var coat_zone := y >= image.get_height() * 0.35 and y <= image.get_height() * 0.78 and not (x >= image.get_width() * 0.40 and x <= image.get_width() * 0.61 and y >= image.get_height() * 0.54)
-			if skin_zone and owned_hair[y*image.get_width()+x] == 0 and _is_color_family(color, Dyes.SKIN, 0.055, 0.35):
-				if writing: Dyes.include_pixel(skin, y * width + x)
-				image.set_pixel(x, y, _shade_preserving(color, Dyes.SKIN, skin_target))
-			elif (not side_coat.is_empty() and side_coat[y*image.get_width()+x] != 0) or (side_coat.is_empty() and coat_zone and coat_excluded[y*image.get_width()+x] == 0 and _is_color_family(color, Dyes.COAT, 0.075, 0.12)):
-				if writing: Dyes.include_pixel(coat, y * width + x)
-				image.set_pixel(x, y, _shade_preserving(color, Dyes.COAT, coat_target))
-	if writing: lookups.record(key, {"skin":skin, "coat":coat})
+	if image.get_format() != Image.FORMAT_RGBA8: image.convert(Image.FORMAT_RGBA8)
+	if image.has_mipmaps(): image.clear_mipmaps()
+	var profile := _side_coat_mask(image) if direction in ["left","right"] else PackedByteArray()
+	var plan := Fabric.plan(image, exclusion, foreground_indices, profile)
+	if not _dyes.apply(image, plan, skin_target, coat_target):
+		push_warning("Invalid material spans. Keeping the original character colours.")
+		return
+	lookups.record(key, plan)
 
 
 func _side_coat_mask(image: Image) -> PackedByteArray:
