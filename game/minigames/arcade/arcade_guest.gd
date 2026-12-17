@@ -3,6 +3,7 @@ extends RefCounted
 ## jacket, hairline, bag and boots together. Six source pixels are one arcade
 ## unit. An extra three units either side and twelve above allow a brim and
 ## horns without scaling down a taller costume or moving a gameplay anchor.
+const Stride = preload("res://game/minigames/visitor_stride.gd")
 const Renderer = preload("res://game/world/avatar_renderer.gd")
 const Steps = preload("res://game/world/boardwalk_steps.gd")
 const Original = preload("res://game/minigames/arcade/arcade_hero.gd")
@@ -13,7 +14,7 @@ const FEET := Original.FEET + PADDING
 const STAMP := FEET - Vector2.ONE # PixelProps includes a one-unit outline
 const PIXELS := 3
 const SOURCE_SCALE := 6.0
-const STRIDE := 182.94 / SOURCE_SCALE
+const STRIDE := Stride.SOURCE_STRIDE / SOURCE_SCALE
 const POSES := [&"idle", &"left", &"right", &"up", &"nose"]
 const MOODS := ["plain", "shocked", "tongue", "sorry", "stinky", "soaked"]
 const CACHE_LIMIT := 64
@@ -120,10 +121,7 @@ func travel(view: String, frame: int, carry := false, startled := false) -> Text
 func _render(view: String, frame: int) -> Image:
 	if _missing: return null
 	if _artist == null: _artist = Renderer.new()
-	if frame >= 0 and _artist.island_steps == null:
-		_artist.island_steps = Steps.new()
-	var action := "idle" if frame < 0 else "walk"
-	var texture := _artist.texture(_appearance, _equipped, view, maxi(0, frame / 2), action, frame)
+	var texture := Stride.drawing(_artist, _appearance, _equipped, view, frame)
 	if texture == null or texture.get_size() != Vector2(Renderer.CANVAS_SIZE):
 		return _fallback()
 	var source := texture.get_image()

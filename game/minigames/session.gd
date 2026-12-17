@@ -402,10 +402,6 @@ func _sync_presentation() -> void:
 			if mode == "hat_catching":
 				presentation.mouse_filter = Control.MOUSE_FILTER_STOP
 				presentation.gui_input.connect(_on_hat_presentation_input)
-				var hat_progress := get_node_or_null("/root/Progress")
-				var hat_appearance: Dictionary = hat_progress.appearance if hat_progress != null and hat_progress.get("appearance") is Dictionary else {}
-				var hat_equipped: Dictionary = hat_progress.equipped if hat_progress != null and hat_progress.get("equipped") is Dictionary else {}
-				presentation.configure_avatar(hat_appearance, hat_equipped)
 			if mode == "crowd_traffic":
 				presentation.mouse_filter = Control.MOUSE_FILTER_STOP
 				presentation.focus_mode = Control.FOCUS_ALL

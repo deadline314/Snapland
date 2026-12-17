@@ -1,5 +1,8 @@
 extends "res://game/ui/minigame_hold_controls.gd"
 
+const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
+const Stride = preload("res://game/minigames/visitor_stride.gd")
+const UNIT := 0.95
 const COUNTER_ART := "res://assets/minigames/scent-trail-counter.webp"
 const ART := "res://assets/minigames/scent-trail-alleys.webp"
 const BOARD := Rect2(35, 187, 847, 328)
@@ -33,6 +36,8 @@ const HINTS := [
 	"聞香器左轉一格", "聞香器右轉一格", "依序切換全香、茶香、炭香、糖香", "朝著氣味才能採樣",
 ]
 
+var _guest := Visitor.new()
+var _stride := Stride.new(UNIT / Visitor.SOURCE_SCALE, 300.0)
 var _state: Dictionary = {}
 var _backdrop: Texture2D
 var _counter: Texture2D
@@ -49,6 +54,11 @@ var _stalls_back_to_front: Array = []
 
 static func action_available(action: int, state: Dictionary) -> bool:
 	return action >= MOVE_NORTH and action <= ACTION and not state.is_empty() and not state.get("ended", false)
+
+
+func bind_visitor(look: Dictionary, gear: Dictionary, source: Visitor.Renderer = null) -> void:
+	_guest.dress(look, gear, source)
+	queue_redraw()
 
 
 func _ready() -> void:
@@ -92,6 +102,7 @@ func _refresh() -> void:
 		_last_style = Paper.font_style()
 		_last_locale = TranslationServer.get_locale()
 	if _state.is_empty():
+		_stride.reset()
 		if not _last_paint.is_empty():
 			_last_paint = []
 			_update_buttons()
@@ -105,6 +116,7 @@ func _refresh() -> void:
 	var cue: Dictionary = _state.get("cue", {})
 	var strengths: Vector3 = cue.get("strengths", Vector3.ZERO)
 	var pose: Vector2 = _state.get("player", Vector2.ZERO)
+	_stride.sample(_project(pose), float(_state.get("elapsed", 0.0)), _reduced_motion or _state.get("ended", false) or geometry_changed)
 	var paint := [_bounds, _project(pose).snappedf(0.75), _state.get("facing", Vector2.UP), _state.get("sampler_turn", 0),
 		_state.get("sampler_dir", Vector2.UP), _state.get("filter", -1), _state.get("links", []), _state.get("stalls", []),
 		cue.get("edge", -1), cue.get("position", Vector2.ZERO), cue.get("wind", Vector2.ZERO), cue.get("aligned", false),
@@ -372,10 +384,12 @@ func _steam(at: Vector2) -> void:
 
 
 func _walk_pose() -> int:
-	var velocity: Vector2 = _state.get("velocity", Vector2.ZERO)
-	if _reduced_motion or velocity.length_squared() < 0.04:
-		return 0
-	return posmod(floori(float(_state.get("elapsed", 0.0)) * 30.0), 12)
+	return _stride.exposure() if _stride.active else -1
+
+
+func _draw_sampler(handle: Vector2, tip: Vector2) -> void:
+	draw_line(handle, tip, DEEP, 6.0, true)
+	draw_line(handle, tip, GOLD, 2.8, true)
 
 
 func _draw_player(position: Vector2) -> void:
@@ -394,34 +408,27 @@ func _draw_player(position: Vector2) -> void:
 		draw_colored_polygon(fan, Color(MINT, 0.14))
 		fan.append(sampler_origin)
 		draw_polyline(fan, Color(MINT, 0.42), 1.4, true)
-	Props.oval_shadow(self, at + Vector2(3, 2), Vector2(14, 6), 0.6, Color("#120a12"))
+	Props.oval_shadow(self, at, Vector2(15, 5), 0.6, Color("#120a12"))
 	draw_set_transform(at + Vector2(0, 2), 0.0, Vector2(1.0, 0.46))
 	if _state.get("action_ready", false):
 		draw_circle(Vector2.ZERO, 15.0, GOLD, false, 2.2, true)
 	draw_set_transform(Vector2.ZERO)
-	# The traveler's clothing and instrument tip use separate silhouettes from the wind arrows.
-	var turn := signf(facing.x)
-	var pace := sin(TAU * _walk_pose() / 12.0)
-	var step := _screen_direction(position, facing) * pace * 4.0
-	draw_line(at + Vector2(-4, -7), at + Vector2(-5 + turn, 0) + step, DEEP, 4.0, true)
-	draw_line(at + Vector2(4, -7), at + Vector2(5 + turn, 0) - step, DEEP, 4.0, true)
-	var coat := PackedVector2Array([at + Vector2(-5, -17), at + Vector2(5, -17), at + Vector2(9, -3), at + Vector2(-9, -3)])
-	draw_colored_polygon(coat, Color("#c47655"))
-	draw_colored_polygon(PackedVector2Array([at + Vector2(1, -17), at + Vector2(5, -17), at + Vector2(9, -3), at + Vector2(3, -3)]), Props.deepen(Color("#c47655"), 0.25))
-	coat.append(coat[0])
-	draw_polyline(coat, Props.deepen(Color("#c47655")), 1.5, true)
-	draw_line(at + Vector2(-5, -10), at + Vector2(6, -8), GOLD, 2.0, true)
-	draw_circle(at + Vector2(turn, -21), 5.8, Color("#f8cb9c"), true, -1.0, true)
-	draw_arc(at + Vector2(turn, -21), 6.0, PI, TAU, 10, Color("#344a52"), 3.0, true)
-	var tip := sampler_origin + screen_heading * 28.0
-	draw_line(sampler_origin, tip, DEEP, 7.0, true)
-	draw_line(sampler_origin, tip, GOLD, 3.5, true)
+	# Always keep the independently aimed nozzle clear of the brim.
+	var behind := screen_heading.y < -0.1
+	var handle := at + Vector2(8.0 if screen_heading.x >= 0 else -8.0, -16.0)
+	var reach := lerpf(31.0, 51.0, maxf(-screen_heading.y, 0.0))
+	var tip := sampler_origin + screen_heading * reach
+	if behind: _draw_sampler(handle, tip)
+	var visitor := _guest.travel(Stride.direction(facing), _walk_pose())
+	var corner := at - Visitor.FEET * UNIT - Vector2(0, _stride.lift)
+	draw_texture_rect(visitor, Rect2(corner.round(), Vector2(Visitor.SIZE) * UNIT), false)
+	if not behind: _draw_sampler(handle, tip)
 	if not _reduced_motion:
 		draw_circle(tip, 10.0, Color(GOLD, 0.16), true, -1.0, true)
-	draw_colored_polygon(PackedVector2Array([
-		tip + screen_heading * 5.0, tip + screen_heading.orthogonal() * 4.8,
-		tip - screen_heading * 5.0, tip - screen_heading.orthogonal() * 4.8,
-	]), INK)
+	for band in [7.0, 4.8]:
+		var point: Vector2 = screen_heading * band
+		var rim := point.orthogonal()
+		draw_colored_polygon(PackedVector2Array([tip + point, tip + rim, tip - point, tip - rim]), INK if band > 5 else GOLD)
 
 
 func _draw_readout(cue: Dictionary) -> void:

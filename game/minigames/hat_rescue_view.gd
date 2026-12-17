@@ -17,7 +17,9 @@ const PLAYER_RAIL := Rect2(126.0, 530.0, 1028.0, 22.0)
 const CATCH_LINE_Y := 518.0
 const PLAYER_GROUND_Y := 638.0
 const PLAYER_DRAW_SIZE := Vector2(126.0, 162.0)
-const WALK_CYCLE_DISTANCE := PLAYER_DRAW_SIZE.x * 0.9
+const Stride = preload("res://game/minigames/visitor_stride.gd")
+const DRAW_SCALE := PLAYER_DRAW_SIZE.y / AvatarRendererScript.CANVAS_SIZE.y
+const WALK_CYCLE_DISTANCE := Stride.SOURCE_STRIDE * DRAW_SCALE
 const STILL_SPEED := 1.0
 const CATCH_LINE_MARKS: Array[float] = [182.0, 326.0, 470.0, 614.0, 758.0, 902.0, 1046.0]
 const CHARACTER_RENDER_BOUNDS := Rect2(113.0, 452.0, 1054.0, 190.0)
@@ -45,7 +47,7 @@ var _time_phase := "noon"
 var _reduced_motion := false
 var _left_down := false
 var _right_down := false
-var _renderer: RefCounted
+var _renderer: AvatarRendererScript
 var _idle_texture: Texture2D
 var _catch_frames: Array[Texture2D] = []
 var _catch_fps := 0.0
@@ -53,8 +55,9 @@ var _visual_catch_elapsed := 0.0
 var _visual_catch_active := false
 var _last_model_elapsed := -1.0
 var _last_catch_pose := 0.0
-var _last_player_x := NAN
-var _walk_distance := 0.0
+var _stride := Stride.new(DRAW_SCALE, HatRescueModelScript.PLAYER_MAX_SPEED)
+var _walk_distance: float:
+	get: return _stride.distance
 var _left_walk: Array[Texture2D] = []
 var _right_walk: Array[Texture2D] = []
 var _appearance: Dictionary = {"skin": "warm", "species": "human", "gender": "neutral", "hair": "windswept", "hair_color": "ink", "face": "curious"}
@@ -68,10 +71,14 @@ func _ready() -> void:
 	grab_focus.call_deferred()
 	_refresh_avatar_textures()
 
+func bind_visitor(look: Dictionary, gear: Dictionary, source: AvatarRendererScript = null) -> void:
+	_renderer = source
+	configure_avatar(look, gear)
+
 func configure_avatar(appearance: Dictionary, equipped: Dictionary) -> void:
 	_appearance = appearance.duplicate(true)
 	_equipped = equipped.duplicate(true)
-	_refresh_avatar_textures()
+	if is_node_ready(): _refresh_avatar_textures()
 	queue_redraw()
 
 func update_frame(snapshot: Dictionary, time_phase: String = "noon", reduced_motion: bool = false) -> void:
@@ -82,15 +89,9 @@ func update_frame(snapshot: Dictionary, time_phase: String = "noon", reduced_mot
 		# A Session retry rewinds the model clock and clears catch_pose; discard its old one-shot.
 		_visual_catch_elapsed = 0.0
 		_visual_catch_active = false
-		_walk_distance = 0.0
-		_last_player_x = NAN
 		previous_pose = 0.0
 	var player_x := float(snapshot.get("player_x", NAN))
-	if is_finite(player_x):
-		if is_finite(_last_player_x) and not clock_rewound and is_finite(model_elapsed) and model_elapsed > _last_model_elapsed:
-			# One authored 8-frame cycle spans roughly one drawn body width; accumulate only actual model travel.
-			_walk_distance += minf(absf(player_x - _last_player_x), WALK_CYCLE_DISTANCE)
-		_last_player_x = player_x
+	_stride.sample(Vector2(player_x, 0), model_elapsed, reduced_motion)
 	if is_finite(model_elapsed) and _last_model_elapsed >= 0.0 and model_elapsed >= _last_model_elapsed:
 		if _visual_catch_active:
 			_visual_catch_elapsed += minf(model_elapsed - _last_model_elapsed, 0.1)
@@ -166,13 +167,13 @@ func authored_catch_frame_rate() -> float:
 	return _catch_fps
 
 func visible_walk_frame_index() -> int:
-	if visible_catch_frame_index() >= 0:
+	if _reduced_motion or visible_catch_frame_index() >= 0:
 		return -1
 	var velocity := float(_snapshot.get("player_velocity", 0.0))
 	var frames: Array[Texture2D] = _right_walk if velocity > 0.0 else _left_walk
 	if absf(velocity) <= STILL_SPEED or frames.is_empty():
 		return -1
-	return int(floor(_walk_distance / WALK_CYCLE_DISTANCE * float(frames.size()))) % frames.size()
+	return _stride.exposure()
 
 func visible_catch_frame_index() -> int:
 	if _catch_frames.is_empty() or not _visual_catch_active or _catch_fps <= 0.0:
@@ -251,16 +252,15 @@ func _refresh_avatar_textures() -> void:
 				_catch_frames.append(pose)
 	_left_walk.clear()
 	_right_walk.clear()
-	for direction in ["left", "right"]:
-		var frame_count: int = _renderer.walk_frame_count(direction)
-		if frame_count <= 0:
-			push_warning("HatRescueView: AvatarRenderer has no authored walk frames for direction '%s'; idle pose will be used." % direction)
-			continue
-		var destination: Array[Texture2D] = _left_walk if direction == "left" else _right_walk
-		for frame in frame_count:
-			var texture: Texture2D = _renderer.texture(_appearance, _equipped, direction, frame, "walk")
-			if texture != null:
-				destination.append(texture)
+	_left_walk.resize(Stride.Steps.KEYS)
+	_right_walk.resize(Stride.Steps.KEYS)
+
+func _walk_texture(direction: String, step: int) -> Texture2D:
+	var frames: Array[Texture2D] = _right_walk if direction == "right" else _left_walk
+	if step < 0 or step >= frames.size(): return _idle_texture
+	if frames[step] == null:
+		frames[step] = Stride.drawing(_renderer, _appearance, _equipped, direction, step)
+	return frames[step]
 
 func _draw() -> void:
 	var palette := _palette()
@@ -693,15 +693,18 @@ func _draw_avatar(ink: Color, coral: Color) -> void:
 	var texture := _idle_texture
 	var catch_frame := visible_catch_frame_index()
 	var walk_frame := visible_walk_frame_index()
+	var shift := Vector2.ZERO
 	if catch_frame >= 0:
 		texture = _catch_frames[catch_frame]
 	elif walk_frame >= 0:
-		var frames: Array[Texture2D] = _right_walk if velocity > 0.0 else _left_walk
-		if not frames.is_empty():
-			texture = frames[walk_frame]
-	Props.oval_shadow(self, Vector2(player_x + 4.0, PLAYER_GROUND_Y - 6.0), Vector2(42.0, 9.0), 0.4)
+		var view := "right" if velocity > 0.0 else "left"
+		texture = _walk_texture(view, walk_frame)
+		shift = Stride.Steps.balance(view, walk_frame) * DRAW_SCALE
+		shift.y -= _stride.lift
+	var origin := Vector2(player_x - PLAYER_DRAW_SIZE.x * 0.5, PLAYER_GROUND_Y - PLAYER_DRAW_SIZE.y)
+	Props.oval_shadow(self, Vector2(player_x, origin.y + AvatarRendererScript.FEET_BASELINE * DRAW_SCALE), Vector2(42.0, 9.0), 0.4)
 	if texture != null:
-		draw_texture_rect(texture, Rect2(player_x - PLAYER_DRAW_SIZE.x * 0.5, PLAYER_GROUND_Y - PLAYER_DRAW_SIZE.y, PLAYER_DRAW_SIZE.x, PLAYER_DRAW_SIZE.y), false)
+		draw_texture_rect(texture, Rect2((origin + shift).round(), PLAYER_DRAW_SIZE), false)
 	else:
 		# Authored full-figure fallback with cloth seams and articulated arms, never a circle stand-in.
 		draw_line(Vector2(player_x - 11.0, 541.0), Vector2(player_x - 30.0, 505.0), Color("#e4b18d"), 8.0)

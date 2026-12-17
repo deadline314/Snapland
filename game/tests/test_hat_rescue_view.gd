@@ -170,11 +170,10 @@ func _test_hat_lanes_wind_and_motion(view, model) -> void:
 	_expect(view.visible_rack_hat_count() == 1, "the recovered brim is represented in its actual rack slot, not a generic counter icon")
 
 func _test_walk_phase_uses_model_travel(view) -> void:
-	var left_count: int = view._renderer.walk_frame_count("left")
-	var right_count: int = view._renderer.walk_frame_count("right")
-	var cached_left: Array[Texture2D] = view._left_walk.duplicate()
-	var cached_right: Array[Texture2D] = view._right_walk.duplicate()
-	_expect(left_count > 0 and right_count > 0 and view._left_walk.size() == left_count and view._right_walk.size() == right_count, "all authored left and right walk frames are cached from AvatarRenderer metadata")
+	var left_count: int = View.Stride.Steps.KEYS
+	var left: Texture2D = view._walk_texture("left", 15)
+	var right: Texture2D = view._walk_texture("right", 5)
+	_expect(left_count == 16 and view._left_walk.size() == left_count and view._right_walk.size() == left_count and left != null and right != null and left != right and view._right_walk.has(null), "paired walk exposures resolve on demand in both directions")
 	var still := {"elapsed": 0.0, "player_x": 640.0, "player_velocity": 0.0}
 	view.update_frame(still)
 	_expect(view.visible_walk_frame_index() == -1 and is_zero_approx(view._walk_distance), "an idle player has no walk frame and starts at phase zero")
@@ -201,7 +200,7 @@ func _test_walk_phase_uses_model_travel(view) -> void:
 	view.update_frame({"elapsed": 0.0, "player_x": 650.0, "player_velocity": 0.0})
 	_expect(is_zero_approx(view._walk_distance) and view.visible_walk_frame_index() == -1, "a model-clock retry resets the gait phase and returns to idle")
 	view.update_frame({"elapsed": 0.1, "player_x": 672.0, "player_velocity": 100.0})
-	_expect(view._left_walk == cached_left and view._right_walk == cached_right, "walk textures remain cached across movement, turns and retries")
+	_expect(view._walk_texture("left", 15) == left and view._walk_texture("right", 5) == right, "walk textures remain cached across movement, turns and retries")
 
 func _test_phase_and_accessibility(view, model) -> void:
 	model.step(0.28)

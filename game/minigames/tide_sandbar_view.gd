@@ -20,7 +20,12 @@ const BUTTON_ICONS := ["left", "up", "down", "right", "power", "sail", "wait"]
 const STATUS_PLATE := Rect2(24, 140, 1232, 62)
 const HELP_TEXT := "按住方向走、Shift 跑；在沙丘或礁石中央插路標。紅框沙路即將淹沒，金圈是下一個安全高點。"
 const OCTANTS := ["right", "front_right", "front", "front_left", "left", "back_left", "back", "back_right"]
-const SPRITE_HEIGHT := 1.35
+const Stride = preload("res://game/minigames/visitor_stride.gd")
+const Contact := preload("res://game/world/ambience_sprites.gd")
+const LANDING_LENGTH := 0.9
+const SPRITE_HEIGHT := 1.50
+const SCALE := SPRITE_HEIGHT / AvatarRendererScript.CANVAS_SIZE.y
+const ANCHOR_Y := AvatarRendererScript.FEET_BASELINE - AvatarRendererScript.CANVAS_SIZE.y * 0.5
 const HELPER_APPEARANCE := {"skin": "bronze", "hair": "curly", "hair_color": "chestnut", "face": "cheerful"}
 const HELPER_EQUIPPED := {"outfit": "outfit-tide", "hat": "hat-none"}
 var _snapshot: Dictionary = {}
@@ -43,13 +48,17 @@ var _corridor_labels: Dictionary = {}
 var _safe_ring: MeshInstance3D
 var _player: Sprite3D
 var _helper: Sprite3D
-var _rope: MeshInstance3D
+var _rope: Line2D
 var _materials: Dictionary = {}
-var _renderer: RefCounted
+var _renderer: AvatarRendererScript
 var _appearance: Dictionary = AvatarRendererScript.DEFAULT_APPEARANCE
 var _equipped: Dictionary = {"outfit": "outfit-tide", "hat": "hat-none"}
-var _walk_frames: Dictionary = {}
-var _idle_frames: Dictionary = {}
+var _stride := Stride.new(SCALE, Model.RUN_SPEED)
+var _last_step := -2
+var _last_direction := ""
+var _wardrobe_bound := false
+var _raft: MeshInstance3D
+var _contact: MeshInstance3D
 var _layout_variant := -1
 
 static func button_rect(command: String) -> Rect2:
@@ -115,12 +124,19 @@ func _gui_input(event: InputEvent) -> void:
 	if handle_pointer(event, point):
 		accept_event()
 
+func bind_visitor(look: Dictionary, gear: Dictionary, source: AvatarRendererScript = null) -> void:
+	_appearance = look.duplicate()
+	_equipped = gear.duplicate()
+	_wardrobe_bound = true
+	_last_direction = ""
+	if source != null: _renderer = source
+
 func _ready() -> void:
 	custom_minimum_size = DESIGN_SIZE
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var progress := get_node_or_null("/root/Progress")
-	if progress != null and progress.get("appearance") is Dictionary and progress.get("equipped") is Dictionary:
+	if not _wardrobe_bound and progress != null and progress.get("appearance") is Dictionary and progress.get("equipped") is Dictionary:
 		_appearance = progress.appearance
 		_equipped = progress.equipped
 	if not _snapshot.is_empty():
@@ -167,6 +183,8 @@ func _label3d(text: String, at: Vector3, parent: Node3D, font_size: int = 40) ->
 	label.pixel_size = 0.011
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
+	label.render_priority = 2
+	label.outline_render_priority = 1
 	label.modulate = Paper.PAPER
 	label.outline_modulate = Paper.DEEP
 	label.outline_size = 8
@@ -177,11 +195,14 @@ func _label3d(text: String, at: Vector3, parent: Node3D, font_size: int = 40) ->
 func _sprite(node_name: String) -> Sprite3D:
 	var sprite := Sprite3D.new()
 	sprite.name = node_name
-	sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	# These two board tokens must remain legible beside the tall flags. Depth
+	# against the water is represented by the rescue ring during a rope pull.
+	sprite.no_depth_test = true
+	sprite.render_priority = 4
 	sprite.shaded = false
-	sprite.pixel_size = SPRITE_HEIGHT / float(AvatarRendererScript.CANVAS_SIZE.y)
+	sprite.pixel_size = SCALE
 	_world.add_child(sprite)
 	return sprite
 
@@ -223,10 +244,11 @@ func _create_stage() -> void:
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	# Frames the whole sandbar left of the water gauge at a 35 degree HD-2D pitch.
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
-	_camera.size = 7.4
-	_camera.position = Vector3(1.25, 0.6, 0.2) + Vector3(0, sin(deg_to_rad(35.0)), cos(deg_to_rad(35.0))) * 30.0
+	_camera.size = 8.0
+	var center := Vector3(1.40, 1.05, 0)
+	_camera.position = center + Vector3(0, sin(deg_to_rad(35.0)), cos(deg_to_rad(35.0))) * 30.0
 	_world.add_child(_camera)
-	_camera.look_at(Vector3(1.25, 0.6, 0.2))
+	_camera.look_at(center)
 	_camera.current = true
 	for item in [["wet", "#b19669"], ["dry", "#e7d09b"], ["flag", "#e8735a"], ["camp_flag", "#f2c45e"], ["warning", "#ff7b5c"], ["safe", "#ffd36a"]]:
 		_materials[item[0]] = _material(Color(item[1]))
@@ -236,7 +258,6 @@ func _create_stage() -> void:
 	_materials.camp = StageProps.painted(Color("#d9b783"))
 	_materials.tent = StageProps.painted(Color("#e8735a"))
 	_materials.pole = StageProps.wood(Color("#6d5236"), 0.08)
-	_materials.rope = StageProps.solid(StageProps.HEMP)
 	_materials.sculpt = StageProps.sculpt_material()
 	_water_material = StageProps.water(Color("#3d8ea3"), true)
 	_water_material.set_shader_parameter("opacity", 0.62)
@@ -255,16 +276,64 @@ func _create_stage() -> void:
 	ring.outer_radius = 1.22
 	_safe_ring = _mesh_node("NextSafeRing", ring, Vector3.ZERO, _world, _materials.safe)
 	_safe_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_rope = _box("Rope", Vector3(1, 0.05, 0.05), Vector3.ZERO, _world, _materials.rope)
+	_rope = Line2D.new()
+	_rope.name = "Rope"
+	_rope.width = 5.5
+	_rope.antialiased = true
+	_rope.default_color = Paper.DEEP
+	_rope.show_behind_parent = true
+	add_child(_rope)
 	_rope.visible = false
 	_player = _sprite("Traveller")
 	_helper = _sprite("Helper")
-	_renderer = AvatarRendererScript.new()
+	_raft = StageProps.add(_world, "RescueSkiff", _skiff(), _materials.sculpt)
+	var contact := PlaneMesh.new()
+	contact.size = Vector2(0.79, 0.54)
+	var soft := _material(Color.WHITE, 0.96)
+	soft.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	soft.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	soft.albedo_texture = Contact.shadow_blob()
+	_contact = _mesh_node("Footfall", contact, Vector3.ZERO, _world, soft)
+	_contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var support := _mesh_node("CompanionFootfall", contact, Vector3(0, 0.01, 0), _raft, soft)
+	support.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if _renderer == null: _renderer = AvatarRendererScript.new()
 	_helper.texture = _renderer.texture(HELPER_APPEARANCE, HELPER_EQUIPPED, "front", 0, "idle")
 	_build_layout()
 
 ## Anchors move between variants, so terrain is rebuilt only when the layout changes.
+## The oak deck, rails, bollards and life ring of the companion's tender
+## share a single mesh across all six berths.
+func _skiff() -> ArrayMesh:
+	var parts := Scenery.Sculpt.new()
+	var teak := Color("#986137")
+	var cream := Color("#fff0c6")
+	var red := Color("#cd483b")
+	parts.tube(Vector3(0, -0.28, 0), 0.46, 0.67, 0.44, Color("#37616b"), 12)
+	parts.tube(Vector3(0, -0.14, 0), 0.65, 0.68, 0.13, red, 12)
+	parts.tube(Vector3(0, -0.05, 0), 0.68, 0.68, 0.07, cream, 12)
+	for index in 5:
+		var z := (index - 2) * 0.23
+		parts.box(Vector3(0, -0.018, z), Vector3(1.27 - z * z * 2.32, 0.036, 0.22), teak.lightened(0.08 * (index % 2)))
+	for side in [-1, 1]:
+		parts.box(Vector3(side * 0.53, 0.06, 0), Vector3(0.10, 0.14, 0.65), Color("#80452e"))
+		parts.tube(Vector3(side * 0.5, 0.15, -0.26), 0.065, 0.07, 0.38, cream)
+		parts.tube(Vector3(side * 0.5, 0.31, -0.26), 0.09, 0.09, 0.06, red)
+	for index in 12:
+		var angle := TAU * index / 12.0
+		parts.box(Vector3(sin(angle) * 0.17, 0.02 + cos(angle) * 0.17, 0.63), Vector3(0.102, 0.10, 0.09), cream if index % 3 == 0 else red, Basis(Vector3.BACK, -angle))
+	return parts.mesh()
+
+func _berth() -> Vector2:
+	match str(_snapshot.helper_anchor):
+		"camp", "highland": return Vector2(-1.69, 0.20)
+		"dune": return Vector2(-1.72, -2.32 if _layout_variant == 0 else 2.32)
+		"reef_north": return Vector2(1.73, -0.32)
+		"reef_south": return Vector2(1.73, 0.32)
+	return Vector2(1.69, 0.20)
+
 func _build_layout() -> void:
+	_stride.reset()
 	_layout_variant = int(_snapshot.get("variant", 0))
 	for group in [_anchor_nodes, _corridor_nodes]:
 		for node: Node in group.values():
@@ -322,7 +391,12 @@ func _build_layout() -> void:
 		_box("Pole", Vector3(0.06, 1.0, 0.06), Vector3(0, 0.5, 0), flag, _materials.pole)
 		_box("Cloth", Vector3(0.42, 0.26, 0.03), Vector3(0.22, 0.85, 0), flag, _materials.camp_flag if anchor.kind == "camp" else _materials.flag)
 		_flags[anchor.id] = flag
-		_anchor_labels[anchor.id] = _label3d("", Vector3(0, Model.ANCHOR_HEIGHT + 0.7, -0.55), node, 34)
+		var tag := Vector3(0, Model.ANCHOR_HEIGHT + 1.40, -0.63)
+		if anchor.position.y > 2.0:
+			tag = Vector3(0, 0.54, 1.03)
+		elif anchor.position.y < -2.0:
+			tag = Vector3(-1.69, Model.ANCHOR_HEIGHT + 0.83, -0.60)
+		_anchor_labels[anchor.id] = _label3d("", tag, node, 36)
 
 ## Rocks at a reef's foot, tufts on the highland, a fire ring at camp: each high
 ## point reads as a place, not a coloured drum. One merged mesh per anchor.
@@ -358,6 +432,13 @@ func _ripple_mesh(length: float, elevation: float, tone: Color) -> ArrayMesh:
 		sculpt.box(Vector3(along, elevation + 0.006, 0.04 * sin(index * 1.7)), Vector3(0.07, 0.012, width * (0.7 + 0.2 * sin(index * 2.3))), tone.lightened(0.1))
 		sculpt.box(Vector3(along + 0.06, elevation + 0.004, 0), Vector3(0.05, 0.008, width * 0.8), tone.darkened(0.08))
 	for side: float in [-1.0, 1.0]:
+		# Short sand steps echo the visible slope sampled by the shoes below.
+		var width_step := LANDING_LENGTH / 6
+		for tread in 6:
+			var rise := (Model.ANCHOR_HEIGHT - elevation) * (1.0 - (tread + 0.5) / 6.0)
+			var offset := length * 0.5 - Model.ANCHOR_RADIUS - (tread + 0.5) * width_step
+			sculpt.box(Vector3(side * offset, elevation + rise * 0.5, 0),
+					Vector3(width_step + 0.01, rise, width * 0.90), tone.lightened(0.04 + 0.06 * (tread % 2)))
 		sculpt.box(Vector3(0, elevation * 0.18, side * (width * 0.5 + 0.005)), Vector3(length, elevation * 0.36, 0.012), tone.darkened(0.28))
 	return sculpt.mesh()
 
@@ -379,6 +460,9 @@ func _apply_snapshot() -> void:
 		var outline: Node3D = _warnings[row.id]
 		outline.visible = bool(row.warning) and (_reduced_motion or fposmod(float(_snapshot.elapsed), 0.8) < 0.55)
 		var label: Label3D = _corridor_labels[row.id]
+		if row.warning or not row.dry:
+			# Put the remaining time on the water, clear of the crossing.
+			label.position.z = (1.12 if row.id in ["shortcut", "south_bar", "south_link", "far_shallow"] else -1.12)
 		if row.warning:
 			label.text = "%.1f 秒後淹沒" % row.flood_in
 			label.modulate = Color("#ffb39e")
@@ -395,22 +479,17 @@ func _apply_snapshot() -> void:
 			_safe_ring.scale = Vector3(pulse, 1, pulse)
 	var position_2d: Vector2 = _snapshot.position
 	var ground := Model.ANCHOR_HEIGHT if _on_anchor(position_2d) else _corridor_height(position_2d)
-	_place(_player, position_2d, ground)
-	_player.texture = _traveller_texture()
-	# The helper hops straight to the guarded high point; it never wades across water.
-	var helper_at: Vector2 = Vector2(_snapshot.helper_position) + Vector2(0.55, 0.35)
-	_place(_helper, helper_at, Model.ANCHOR_HEIGHT)
+	_update_traveller(position_2d, maxf(ground, level) if _snapshot.rescuing else ground)
+	var helper_at: Vector2 = Vector2(_snapshot.helper_position) + _berth()
+	_raft.position = Vector3(helper_at.x, maxf(0.50, level + 0.28), helper_at.y)
+	_place(_helper, helper_at, _raft.position.y)
 	var rope: Dictionary = _snapshot.rope
 	_rope.visible = not rope.is_empty()
-	if not rope.is_empty():
-		var from := Vector3(helper_at.x, Model.ANCHOR_HEIGHT + 0.7, helper_at.y)
-		var to := Vector3(position_2d.x, maxf(level, ground) + 0.5, position_2d.y)
-		var reach: Vector3 = from.lerp(to, float(rope.progress))
-		_rope.position = (from + reach) * 0.5
-		_rope.scale = Vector3(maxf(0.01, from.distance_to(reach)), 1, 1)
-		_rope.look_at(reach if not reach.is_equal_approx(_rope.position) else _rope.position + Vector3.RIGHT, Vector3.UP)
-		_rope.rotate_object_local(Vector3.UP, PI / 2.0)
+	if _rope.visible: _throw_line(rope)
 	var night := _time_phase == "night"
+	var acting_light: Color = {"dawn": Color("#ffebd0"), "dusk": Color("#ffe1cc"), "night": Color("#b8cced")}.get(_time_phase, Color.WHITE)
+	_player.modulate = acting_light
+	_helper.modulate = acting_light
 	_environment.background_color = Color("#1b3042") if night else Color("#b8cdc8")
 	_sun.light_color = {"dawn": Color("#f2caad"), "noon": Color("#f8efcf"), "dusk": Color("#e2b19c"), "night": Color("#a5c2d8")}.get(_time_phase, Color("#f8efcf"))
 	_sun.light_energy = 0.8 if night else 1.15
@@ -425,33 +504,31 @@ func _on_anchor(point: Vector2) -> bool:
 func _corridor_height(point: Vector2) -> float:
 	var height := 0.0
 	for row: Dictionary in _snapshot.corridors:
-		if point.distance_to(Geometry2D.get_closest_point_to_segment(point, row.from, row.to)) <= Model.CORRIDOR_HALF_WIDTH:
-			height = maxf(height, row.elevation)
+		var projection := Geometry2D.get_closest_point_to_segment(point, row.from, row.to)
+		if point.distance_to(projection) <= Model.CORRIDOR_HALF_WIDTH:
+			var landing := minf(projection.distance_to(row.from), projection.distance_to(row.to))
+			var t := clampf((landing - Model.ANCHOR_RADIUS) / LANDING_LENGTH, 0.0, 1.0)
+			height = maxf(height, lerpf(Model.ANCHOR_HEIGHT, row.elevation, t))
 	return height
 
-func _place(sprite: Sprite3D, at: Vector2, ground: float) -> void:
-	var feet := float(AvatarRendererScript.CANVAS_SIZE.y) * 0.5 - float(AvatarRendererScript.CANVAS_SIZE.y - AvatarRendererScript.FEET_BASELINE)
-	sprite.position = Vector3(at.x, ground + feet * sprite.pixel_size, at.y)
+func _place(sprite: Sprite3D, at: Vector2, ground: float, shift := Vector2.ZERO) -> void:
+	# Register the projected foot point, keeping both axes at their original ratio.
+	sprite.position = Vector3(at.x, ground, at.y)
+	sprite.offset = Vector2(shift.x, ANCHOR_Y - shift.y)
 
-## Keeps only the current direction's whole authored frames; the renderer owns its cache.
-func _traveller_texture() -> Texture2D:
+func _update_traveller(at: Vector2, ground: float) -> void:
 	var direction := direction_name(_snapshot.facing)
-	if _snapshot.moving and not _snapshot.rescuing:
-		if not _walk_frames.has(direction):
-			_walk_frames.clear()
-			var frames: Array[Texture2D] = []
-			for frame in _renderer.walk_frame_count(direction):
-				var texture: Texture2D = _renderer.texture(_appearance, _equipped, direction, frame, "walk")
-				if texture != null:
-					frames.append(texture)
-			_walk_frames[direction] = frames
-		var frames: Array = _walk_frames[direction]
-		if not frames.is_empty():
-			var fps := 12.0 if _snapshot.running else 8.0
-			return frames[int(float(_snapshot.elapsed) * fps) % frames.size()]
-	if not _idle_frames.has(direction):
-		_idle_frames[direction] = _renderer.texture(_appearance, _equipped, direction, 0, "idle")
-	return _idle_frames[direction]
+	_stride.sample(at, float(_snapshot.elapsed), _reduced_motion or _snapshot.rescuing)
+	var step := _stride.exposure() if _stride.active and _snapshot.moving else -1
+	var shift := Stride.Steps.balance(direction, step)
+	if step >= 0: shift.y -= _stride.lift / SCALE
+	_place(_player, at, ground, shift)
+	_contact.position = _player.position + Vector3(0, 0.027, 0)
+	_contact.visible = ground > float(_snapshot.tide) and not _snapshot.rescuing
+	if step != _last_step or direction != _last_direction:
+		_player.texture = Stride.drawing(_renderer, _appearance, _equipped, direction, step)
+		_last_direction = direction
+		_last_step = step
 
 func status_text() -> String:
 	if _snapshot.is_empty():
@@ -490,10 +567,38 @@ func _draw() -> void:
 		_text(Vector2(46, 166), status_text(), 1190, 17)
 		_text(Vector2(46, 193), str(_snapshot.get("feedback", "")), 1190, 18, Paper.GOLD)
 		_draw_gauge()
+		_draw_lifebuoy()
 	for i in COMMANDS.size():
 		var command: String = COMMANDS[i]
 		var unavailable: bool = command == "tide_pause" and not _snapshot.get("assisted", false)
 		Props.control_key(self, button_rect(command), _pointer_owners.values().has(command), BUTTON_ICONS[i], BUTTON_LABELS[i] + ("（輔助）" if unavailable else ""), Paper.font(), roundi(16 * Paper.text_scale()), not unavailable)
+
+## Project both ends from the actual actors. This line must remain visible
+## over tall banks, even when the helper is on the far side of the dune.
+func _throw_line(rope: Dictionary) -> void:
+	var hand := STAGE.position + _camera.unproject_position(_raft.position + Vector3(0, 0.65, 0))
+	var end := STAGE.position + _camera.unproject_position(_player.position + Vector3(0, 0.28, 0))
+	var t := clampf(float(rope.progress), 0.0, 1.0)
+	var lift := 0.0 if _reduced_motion else -128.0 * t * (1.0 - t)
+	var target := hand.lerp(end, t) + Vector2(0, lift)
+	var slack := 0.0 if _reduced_motion else minf(hand.distance_to(target) * 0.05, 16.0)
+	var line := PackedVector2Array()
+	for point in 9:
+		var fraction := point / 8.0
+		line.append(hand.lerp(target, fraction) + Vector2(0, 4 * slack * fraction * (1.0 - fraction)))
+	_rope.points = line
+
+## A thrown ring tracks the rope end, then wraps around the boots.
+func _draw_lifebuoy() -> void:
+	if _rope == null or not _rope.visible or _rope.get_point_count() == 0: return
+	var rope: Dictionary = _snapshot.rope
+	draw_polyline(_rope.points, Color("#ffe0a1"), 2.7, true)
+	draw_set_transform(_rope.get_point_position(_rope.get_point_count() - 1), 0.0, Vector2(1.0, 0.62))
+	var sections := 4 if rope.pulling else 8
+	draw_arc(Vector2.ZERO, 17.0, 0, sections * PI / 4, 24, Paper.DEEP, 11.0, true)
+	for index in sections:
+		draw_arc(Vector2.ZERO, 17.0, index * PI / 4, (index + 1) * PI / 4, 4, Color("#fa6145") if index % 2 else Color("#fff0c7"), 7.5, true)
+	draw_set_transform(Vector2.ZERO)
 
 ## Water gauge: every corridor elevation is a labelled tick, so the flood order reads without sound or color.
 func _draw_gauge() -> void:

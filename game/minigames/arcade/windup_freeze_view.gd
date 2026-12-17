@@ -11,7 +11,7 @@ const DIAL := Vector2(401, 222)
 const SCALE := 0.88
 const GUEST_SIZE := 0.54
 const INDIGO := Color("#1c233f")
-const RIGHT_STRIDE := 182.94 # two measured source steps
+const RIGHT_STRIDE := preload("res://game/minigames/visitor_stride.gd").SOURCE_STRIDE
 static var _star_points := PackedVector2Array([Vector2(0,-1), Vector2(0.28,-0.32), Vector2(0.96,-0.30),
 	Vector2(0.42,0.14), Vector2(0.60,0.84), Vector2(0,0.45), Vector2(-0.60,0.84),
 	Vector2(-0.42,0.14), Vector2(-0.96,-0.30), Vector2(-0.28,-0.32)])
