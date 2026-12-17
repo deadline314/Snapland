@@ -505,15 +505,17 @@ func _build_furniture() -> void:
 	Props.sundial(kit, Vector3(-10.2, 0.2, -6.3))
 	kit.blocker(Vector3(-10.2, 1.0, -6.3), Vector3(1.0, 1.6, 1.0))
 	Props.wheelbarrow(kit, Vector3(-14.6, TERRAIN_Y, 7.4), 0.5)
-	# Night buds in raised brick beds along the north wall.
-	for side: float in [-1.0, 1.0]:
-		var bed := Vector3(side * 4.55, 0, -10.83)
-		kit.surface(brick()).add(bed + Vector3(0, 0.42, 0), Vector3(5.35, 0.44, 1.25))
-		kit.surface(coping()).add(bed + Vector3(0, 0.66, 0), Vector3(5.47, 0.06, 1.37))
-		kit.surface(surface("soil", Color("#4f3f2e"), Style.ROCK, 0.25)).add(bed + Vector3(0, 0.68, 0), Vector3(5.1, 0.05, 1.0))
-		kit.blocker(bed + Vector3(0, 1.0, 0), Vector3(5.35, 1.6, 1.25))
-		for index in range(7):
-			var stem := bed + Vector3((float(index) - 3.0) * 0.7, 0.7, 0.1 * float(index % 2) - 0.05)
+	# Leave bays for the camera stand, night court and curtain.
+	for span: Vector2 in [Vector2(-7.24, -6.23), Vector2(-3.75, -1.90), Vector2(4.73, 7.05)]:
+		var width := span.y - span.x
+		var bed := Vector3((span.x + span.y) * 0.5, 0, -10.83)
+		kit.surface(brick()).add(bed + Vector3(0, 0.42, 0), Vector3(width, 0.44, 1.25))
+		kit.surface(coping()).add(bed + Vector3(0, 0.66, 0), Vector3(width + 0.12, 0.06, 1.37))
+		kit.surface(surface("soil", Color("#4f3f2e"), Style.ROCK, 0.25)).add(bed + Vector3(0, 0.68, 0), Vector3(width - 0.25, 0.05, 1.0))
+		kit.blocker(bed + Vector3(0, 1.0, 0), Vector3(width, 1.6, 1.25))
+		var count := maxi(1, floori(width / 0.57))
+		for index in count:
+			var stem := bed + Vector3((index + 0.5) * width / count - width * 0.5, 0.7, 0.1 * float(index % 2) - 0.05)
 			var tall := 0.3 + 0.16 * float(index % 3)
 			detail.box(stem + Vector3(0, tall * 0.5, 0), Vector3(0.05, tall, 0.05), Props.LEAF_DARK)
 			for blade in range(4):

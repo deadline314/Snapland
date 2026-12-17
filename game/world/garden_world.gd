@@ -9,6 +9,7 @@ const Scenery = preload("res://game/world/garden_scenery.gd")
 const Life = preload("res://game/world/garden_life.gd")
 const Louvers = preload("res://game/world/garden_louvers.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
+const Marquee = preload("res://game/world/rift_marquee.gd")
 const ArcadeStands = preload("res://game/world/arcade_stands.gd")
 const GROUND_Y := 0.20
 const LOWER_Y := 0.86
@@ -96,6 +97,7 @@ func _build_region_geometry() -> void:
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
+	Marquee.place(_kit, "garden", Vector3(3.38, GROUND_Y, -9.25), Color("#7a518b"), Color("#236c6b"))
 	_kit.finish()
 	_coordinate_lighting()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)

@@ -42,6 +42,14 @@ static func place(kit: Kit, zone: String, point: Vector3, velvet: Color, frame: 
 
 static func _emblem(trim: Kit.Sculpt, zone: String, at: Vector3) -> void:
 	match zone:
+		"garden":
+			for side: float in [-1.0, 1.0]:
+				var tip := at + Vector3(side * 0.22, 0.14, 0)
+				trim.tube(tip, 0.19, 0.19, 0.07, Color("#85d8be"), 12, AXLE)
+				trim.tube(tip + Vector3.BACK * 0.05, 0.065, 0.065, 0.04, PALE, 8, AXLE)
+				trim.tube(at + Vector3(side * 0.18, -0.17, 0), 0.145, 0.145, 0.07, Color("#ed97b1"), 12, AXLE)
+			trim.tube(at + Vector3.BACK * 0.05, 0.064, 0.086, 0.48, GOLD)
+			trim.ball(at + Vector3(0, 0.28, 0.06), 0.104, PALE)
 		"toy":
 			trim.box(at + Vector3.DOWN * 0.12, Vector3(0.11, 0.57, 0.05), GOLD)
 			for side: float in [-1.0, 1.0]:

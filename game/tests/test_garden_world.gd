@@ -251,7 +251,9 @@ func _check_terraces() -> void:
 		"the gentle second link reaches a distinct raised surface without safety resets")
 	await _check_recovery("move_up", "upper deck north edge", World.UPPER_Y)
 	before = _world.safe_reset_count()
-	await _reach([Vector2(7.13, -2.9), Vector2(7.13, 4.65), Vector2(10.65, 4.65), Vector2(10.65, -9.55), Vector2(0, -9.55)],
+	await _reach([Vector2(7.13, -2.9), Vector2(7.13, 4.65), Vector2(10.65, 4.65), Vector2(10.65, -9.55), Vector2(3.38, -9.25)],
+		"garden:rift", "夜芽庭")
+	await _reach([Vector2(0, -9.55)],
 		"garden:buds", "夜芽庭")
 	_check(_world.safe_reset_count() == before and absf(_foot_height(_world.player.position.y) - World.GROUND_Y) < 0.08,
 		"wide eastern bypass reaches the north court along the actual ground without recovery")
@@ -279,10 +281,10 @@ func _check_map() -> void:
 	root.add_child(map)
 	var locations := map.find_child("GardenMapLocations", true, false)
 	var status := map.find_child("GardenMapStatus", true, false) as Label
-	_check(snapshot.region == "garden" and snapshot.areas.size() == 4 and snapshot.points.size() == 6 + ArcadeStands.rows("garden").size()
+	_check(snapshot.region == "garden" and snapshot.areas.size() == 4 and snapshot.points.size() == 7 + ArcadeStands.rows("garden").size()
 		and snapshot.player == _world.player.position and snapshot.area == "夜芽庭" and locations != null
 		and locations.get_child_count() == snapshot.points.size() and status != null and status.text.contains("西植床")
-		and map.find_child("GardenMapTerrain", true, false) != null, "map reports its four physical rooms, local light, traveler, and six real pins")
+		and map.find_child("GardenMapTerrain", true, false) != null, "map reports its four physical rooms, local light, traveler, and all actual locations")
 	var water_only := Vector2(-10, 0)
 	_check(snapshot.water.has_point(water_only) and not snapshot.land.any(func(rect: Rect2) -> bool: return rect.has_point(water_only))
 		and snapshot.boardwalk.has_point(Vector2(-7.2, 0.05)) and snapshot.terraces[1].has_point(Vector2(7.13, -6.15))
