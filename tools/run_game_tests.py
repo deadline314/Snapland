@@ -468,7 +468,8 @@ def result_error(label: str, result: subprocess.CompletedProcess[str], expected_
     if result.returncode:
         return f"{label} exited {result.returncode}:\n{output.strip()[-6000:]}"
     engine_errors = [line for line in output.splitlines() if "ERROR:" in line]
-    if label in {"boat prologue state tests", "closing party tests"}:
+    rollback_probe = label in {"boat prologue state tests", "closing party tests"}
+    if rollback_probe:
         # Each suite deliberately blocks exactly its own profile's .tmp write.
         expected = rf"ERROR: Cannot write progress temporary file '{re.escape(expected_save_path or '')}\.tmp': Can't open file"
         matches = [line for line in engine_errors if re.fullmatch(expected, line)] if expected_save_path else []
@@ -483,7 +484,9 @@ def result_error(label: str, result: subprocess.CompletedProcess[str], expected_
             return None
         return f"{label} has no configured completion marker."
     stdout_lines = (result.stdout or "").splitlines()
-    if label.startswith(("cotton ", "bean seesaw ", "ice slide ", "filling press ", "paper glide ", "bubble lift ", "sugar draw ", "rain courier ")):
+    if rollback_probe:
+        completed = stdout_lines.count(marker) == 1 and output.splitlines().count(marker) == 1
+    elif label.startswith(("cotton ", "bean seesaw ", "ice slide ", "filling press ", "paper glide ", "bubble lift ", "sugar draw ", "rain courier ")):
         if re.search(r"ObjectDB instances leaked|still in use|resources? in use at exit", output, re.I):
             return f"{label} leaked engine objects or resources.\n{output.strip()[-6000:]}"
         completed = stdout_lines.count(marker) == 1 and output.splitlines().count(marker) == 1

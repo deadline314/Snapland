@@ -15,6 +15,16 @@ LABEL = "authored idle hair attachment tests"
 ACTUAL_IDLE_COMPLETION = "PASS: source-atlas closed-eye attachment availability (not production idle playback)"
 
 
+WRITE_FAILURE_SUITES = ("boat prologue state tests", "closing party tests")
+
+
+def simulated_stderr(label: str, save: str | Path) -> str:
+    """Both rollback probes block writing the temporary file inside their own profile."""
+    if label in WRITE_FAILURE_SUITES:
+        return f"ERROR: Cannot write progress temporary file '{save}.tmp': Can't open file"
+    return ""
+
+
 class RuntimeResultContractTests(unittest.TestCase):
     def result(self, stdout: str = "", stderr: str = "", code: int = 0) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(["godot"], code, stdout, stderr)
@@ -118,8 +128,11 @@ class RuntimeResultContractTests(unittest.TestCase):
                 payload = label.encode("utf-8")
                 sidecar.write_bytes(payload)
                 protected[sidecar] = payload
-            for path, payload in protected.items():
-                self.assertEqual(path.read_bytes(), payload, "a later suite overwrote another suite's sidecar")
+            # Each write already rejects a collision. Recheck every payload
+            # together before runner cleanup, keeping disk reads linear.
+            if len(observed) + 1 == len(labels):
+                for path, payload in protected.items():
+                    self.assertEqual(path.read_bytes(), payload, "a later suite overwrote another suite's sidecar")
             expected_limits = {
                 "avatar renderer tests": 240,
                 "figure scale tests": 240,
@@ -130,7 +143,7 @@ class RuntimeResultContractTests(unittest.TestCase):
             }
             self.assertEqual(timeout, expected_limits.get(label, 90))
             observed.append(save)
-            stderr = f"ERROR: Cannot write progress temporary file '{save}.tmp': Can't open file" if label == "boat prologue state tests" else ""
+            stderr = simulated_stderr(label, save)
             return subprocess.CompletedProcess(command, 0, PASS_MARKERS.get(label, "import complete") + "\n", stderr)
 
         with mock.patch.dict(os.environ, {"GODOT_BIN": "fixture-godot"}), \
@@ -150,7 +163,7 @@ class RuntimeResultContractTests(unittest.TestCase):
             label = keys[tuple(command)]
             dispatched.append((label, timeout))
             stdout = "" if label in failing else (PASS_MARKERS.get(label, "import complete") + "\n")
-            stderr = f"ERROR: Cannot write progress temporary file '{env['SNAPLAND_SAVE_PATH']}.tmp': Can't open file" if label == "boat prologue state tests" else ""
+            stderr = simulated_stderr(label, env["SNAPLAND_SAVE_PATH"])
             return subprocess.CompletedProcess(command, 0, stdout, stderr)
 
         errors = io.StringIO()
@@ -194,12 +207,17 @@ class RuntimeResultContractTests(unittest.TestCase):
         self.assertEqual(code, 2, "argparse rejects a shorter limit")
         self.assertEqual(dispatched, [])
 
-    def test_boat_state_requires_one_exact_error_for_its_own_profile(self) -> None:
-        label = "boat prologue state tests"
+    def test_rollback_requires_one_exact_error_for_its_own_profile(self) -> None:
+        for label in WRITE_FAILURE_SUITES:
+            with self.subTest(label=label):
+                self.assert_isolated_write_error(label)
+
+    def assert_isolated_write_error(self, label: str) -> None:
         save = "C:/isolated/regex [profile]+/progress.json"
         expected = f"ERROR: Cannot write progress temporary file '{save}.tmp': Can't open file"
         marker = PASS_MARKERS[label]
         self.assertIsNone(result_error(label, self.result(marker, expected), save))
+        self.assertIsNotNone(result_error(label, self.result(marker + "\n" + marker, expected), save))
         for stderr in ["", expected + "\n" + expected, expected.replace(save, "C:/other/progress.json"),
                        expected.replace("Can't open file", "Permission denied"), expected + " extra"]:
             with self.subTest(stderr=stderr):
@@ -210,10 +228,10 @@ class RuntimeResultContractTests(unittest.TestCase):
         self.assertIn("logged engine errors", result_error("boat prologue stage tests", self.result(PASS_MARKERS["boat prologue stage tests"], expected), save) or "")
         self.assertIn("exited 1", result_error(label, self.result(marker, expected, 1), save) or "")
 
-    def test_boat_suites_require_exact_completion_lines(self) -> None:
+    def test_rollback_and_boat_suites_require_exact_completion_lines(self) -> None:
         save = "C:/isolated/profile.json"
-        for label in ["boat prologue state tests", "boat prologue stage tests", "boat prologue integration tests"]:
-            expected = f"ERROR: Cannot write progress temporary file '{save}.tmp': Can't open file" if label == "boat prologue state tests" else ""
+        for label in (*WRITE_FAILURE_SUITES, "boat prologue stage tests", "boat prologue integration tests"):
+            expected = simulated_stderr(label, save)
             self.assertIsNone(result_error(label, self.result(PASS_MARKERS[label], expected), save))
             for marker in ["", PASS_MARKERS[label] + " suffix", "quoted " + PASS_MARKERS[label]]:
                 self.assertIn("without its PASS marker", result_error(label, self.result(marker, expected), save) or "")
