@@ -66,6 +66,7 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="folder that receives captures")
     parser.add_argument("--size", default="1280x720", help="window size, WIDTHxHEIGHT")
     parser.add_argument("--timeout", type=float, default=180.0, help="seconds before the run is stopped")
+    parser.add_argument("--fixed-fps", type=int, choices=(24, 30, 60), help="deterministic frame clock for a motion review")
     parser.add_argument("--visible", action="store_true", help="keep the window on screen (for watching a run)")
     parser.add_argument("user_args", nargs="*", help="arguments passed to the scene after --")
     args = parser.parse_args()
@@ -76,6 +77,8 @@ def main() -> int:
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     command = [engine, "--path", str(ROOT), "--audio-driver", "Dummy", "--resolution", args.size]
+    if args.fixed_fps:
+        command += ["--fixed-fps", str(args.fixed_fps)]
     if not args.visible:
         command += ["--position", OFFSCREEN_POSITION]
     command.append(args.scene)

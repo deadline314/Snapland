@@ -1,33 +1,18 @@
 extends SceneTree
-## Bake complete 2D costume cels once at authoring time.
+## Traveller's two-step drawing board. Run at authoring time only:
 ## godot --headless --path . --script res://tools/island_avatar/draw_boardwalk.gd
-## No rotations, deformation or animation code at run time.
-const Steps = preload("res://game/world/boardwalk_steps.gd")
-const OUTPUT := "res://assets/characters/boardwalk-boots.png"
-const BOOTS := "res://tools/island_avatar/boot-poses.webp"
+## The costume, both cuffs, both shins and the soles are inked together.
+## No extracted limbs, shoe rotation, or body deformation.
+const Art := preload("res://tools/island_avatar/boot_art.gd")
+const Steps := preload("res://game/world/boardwalk_steps.gd")
+const Actor := preload("res://game/world/avatar_renderer.gd")
 const STRIDES := "res://assets/characters/walk-stride-calibration.json"
-const TILE := Steps.TILE
-# x, y, width, height of the single authored shoe and its collar center.
-const ART := [
-	[64,101,245,186,68], [416,92,259,197,66], [777,73,239,231,111], [1143,74,240,226,100],
-	[93,435,177,220,87], [455,424,179,235,89], [792,431,226,227,72], [1158,426,226,226,71],
-	[92,804,179,212,89], [458,786,168,230,84], [786,800,233,216,87], [1157,785,225,237,81],
-]
-const SIZE := [Vector2i(32,24), Vector2i(34,25), Vector2i(29,28), Vector2i(30,26),
-	Vector2i(24,25), Vector2i(24,26), Vector2i(28,25), Vector2i(28,26),
-	Vector2i(24,25), Vector2i(23,26), Vector2i(28,25), Vector2i(28,26)]
-# Half-cycle of contact and weight transfer, then toe-off, passing and reach.
+const INK := "#100a1b"
 const REACH := [0.875, 0.625, 0.375, 0.125, -0.125, -0.375, -0.625, -0.875,
-	-1.045, -1.0, -0.72, -0.29, 0.24, 0.68, 0.95, 1.015]
-const RISE := [0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 5, 6, 6, 5, 3, 1]
-const INK := Color("#130e1c")
-const SOCK := Color("#fffdfdfd")
-const CREAM := Color("#ffe7ce")
-const TWILL := Color("#edc39c")
-const TAN := Color("#c59271")
-const FOLD := Color("#946851")
-# Trouser openings under the jacket in the eight original walk drawings.
-# Measurements are horizontal pixels at y = 267 on the 280 × 360 canvas.
+	-0.95, -0.78, -0.50, -0.17, 0.18, 0.54, 0.83, 0.95]
+const LIFT := [0, 0, 0, 0, 0, 0, 0, 1, 4, 8, 11, 13, 12, 8, 4, 1]
+const KNEE := [0, 0, 0, 0, 0, 0, 2, 4, 7, 9, 12, 14, 14, 11, 6, 3]
+# Left and right outer seams just below the jacket of each approved pose.
 const WAIST := [
 	[[105,172], [106,172], [109,175], [106,174], [111,172], [107,171], [107,174], [103,172]],
 	[[103,178], [105,175], [102,174], [103,174], [101,177], [101,175], [102,173], [106,174]],
@@ -38,173 +23,174 @@ const WAIST := [
 	[[112,186], [118,188], [109,177], [100,174], [98,172], [100,173], [98,163], [100,179]],
 	[[110,187], [109,184], [111,183], [108,180], [108,190], [109,184], [110,181], [108,181]],
 ]
-const JOIN := (Steps.HEM - Steps.DEST.y) / 2
-var sheet := Image.create(TILE.x * 16, TILE.y * 8, false, Image.FORMAT_RGBA8)
-var origin: Vector2i
-var shade := 1.0
-var source := Image.new()
 var strides: Dictionary
+var plate := Image.create(Steps.TILE.x * Steps.KEYS, Steps.TILE.y * Steps.VIEWS.size(), false, Image.FORMAT_RGBA8)
 
 
 func _initialize() -> void:
-	if source.load_webp_from_buffer(FileAccess.get_file_as_bytes(BOOTS)) != OK or source.get_size() != Vector2i(1448, 1086):
-		push_error("Expected the twelve reviewed walking boots")
-		quit(1)
-		return
 	var values: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(STRIDES))
 	strides = values.directions
+	var actor := Actor.new()
+	var signatures := {}
 	for row in Steps.VIEWS.size():
-		for pose in Steps.KEYS:
-			origin = Vector2i(pose * TILE.x, row * TILE.y)
-			_draw_costume(row, pose)
-	var result := sheet.save_png(OUTPUT)
-	if result != OK: push_error(error_string(result))
-	else: print("Baked 128 boardwalk costume poses")
-	quit(0 if result == OK else 1)
+		var view: String = Steps.VIEWS[row]
+		var sources := []
+		for frame in 8:
+			var reference := actor._walk_pose_image(view, frame)
+			sources.append(actor.head_source_signature(reference))
+			for sub in 2:
+				var key := frame * 2 + sub
+				var cel := _draw(row, key)
+				if cel == null:
+					push_error("Missing costume at %s/%d" % [view, key])
+					quit(1)
+					return
+				plate.blit_rect(cel, Rect2i(Vector2i.ZERO, Steps.TILE), Vector2i(key, row) * Steps.TILE)
+		signatures[view] = sources
+	var result := plate.save_png(Steps.PATH)
+	if result != OK:
+		push_error(error_string(result))
+		quit(1)
+		return
+	var bindings := FileAccess.open(Steps.BINDINGS, FileAccess.WRITE)
+	if bindings == null:
+		quit(1)
+		return
+	bindings.store_line(JSON.stringify({"sources":signatures, "palette": Steps.PALETTE, "sheet": Steps.checksum(plate)}, "\t"))
+	bindings.close()
+	print("Drew 128 paired costume cels for 64 complete source drawings")
+	quit(0)
 
 
-func _fill(x: int, y: int, width: int, height: int, color: Color) -> void:
-	if width < 1 or height < 1: return
-	assert(x >= 0 and x + width <= TILE.x and y >= 0 and y + height <= TILE.y, str([origin, x, y, width, height]))
-	sheet.fill_rect(Rect2i(origin + Vector2i(x, y), Vector2i(width, height)), color.darkened(1.0 - shade))
-
-
-func _illustration(row: int, moment: int) -> int:
-	var toe := moment in [8, 9, 10, 11]
-	var heel := moment in [14, 15, 0]
-	match row:
-		0: return 5 if heel else 4
-		1, 7: return 7 if heel else 6
-		2, 6:
-			if moment in [9, 10]: return 2
-			if toe or moment == 12: return 3
-			return 1 if heel else 0
-		3, 5: return 11 if toe else 10
-		_: return 9 if toe else 8
-
-
-func _boot(id: int, flip: bool, x: int, floor_y: int, size: Vector2i) -> void:
-	var r: Array = ART[id]
-	var image := source.get_region(Rect2i(r[0], r[1], r[2], r[3]))
-	var anchor := roundi(float(r[4]) * size.x / r[2])
-	image.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
-	if flip:
-		image.flip_x()
-		anchor = size.x - anchor
-	for iy in size.y:
-		for ix in size.x:
-			var pixel := image.get_pixel(ix, iy).darkened(1.0 - shade * 0.88)
-			pixel.a = 1.0 if pixel.a >= 0.4 else 0.0
-			image.set_pixel(ix, iy, pixel)
-	var dst := Vector2i(x - anchor, floor_y + 1 - size.y)
-	assert(Rect2i(Vector2i.ZERO, TILE).encloses(Rect2i(dst, size)), str([origin, dst, size]))
-	sheet.blend_rect(image, Rect2i(Vector2i.ZERO, size), origin + dst)
-
-
-func _draw_costume(row: int, pose: int) -> void:
+func _draw(row: int, key: int) -> Image:
 	var view: String = Steps.VIEWS[row]
-	var facing := Vector2(sin(row * PI / 4), cos(row * PI / 4)).snapped(Vector2.ONE * 0.0001)
-	var center := TILE.x / 2 + int([0, 1, 2, 0, 0, 0, -2, -1][row])
-	var transfer := Steps.balance(view, pose) / 2.0
-	var length := float(strides[view].stride_world) / 4.0 / (2 * 2.4 / 360)
-	var figures: Array[Dictionary] = []
-	for side: int in [-1, 1]:
-		var moment := (pose + (8 if side == 1 else 0)) % 16
-		var ahead := float(REACH[moment]) * length
-		var lateral := side * (10 + 3 * absf(facing.y))
-		var x := roundi(center + facing.x * ahead + facing.y * lateral - transfer.x)
-		var depth := facing.y * ahead - facing.x * lateral
-		var weight := minf(48, 45.3 + depth * 0.265)
-		var hip := roundi(center + side * facing.y * 9.5)
-		figures.append({
-			"x": x, "y": mini(48, roundi(weight + transfer.y)) - RISE[moment], "moment": moment,
-			"depth": depth, "hip": hip, "side": side,
-		})
-	if figures[0].depth > figures[1].depth: figures.reverse()
-	var waist: Array = WAIST[row][pose / 2]
-	var sides := Vector2i(roundi((waist[0] - Steps.DEST.x) * 0.5), roundi((waist[1] - Steps.DEST.x) * 0.5))
-	for i in 2:
-		var foot := figures[i]
-		var moment: int = foot.moment
-		var x: int = foot.x
-		var floor_y: int = foot.y
-		var hip: int = foot.hip
-		var stride := roundi((x - hip) * 0.39 + facing.x * RISE[moment] * 0.65)
-		foot.knee = hip + clampi(stride, -12, 12)
-		foot.hem = 16 - roundi(RISE[moment] * 0.32) - (1 if i == 0 else 0)
-		shade = 0.85 if i == 0 else 1.0
-		var shoe := _illustration(row, moment)
-		var size: Vector2i = SIZE[shoe] - (Vector2i(2, 3) if i == 0 else Vector2i(0, 1))
-		size.y = mini(size.y, floor_y - foot.hem - 1)
-		size.x = mini(size.x, roundi(SIZE[shoe].x * size.y / float(SIZE[shoe].y) * 1.10))
-		var top := floor_y + 1 - size.y
-		# A foreshortened leg must still enter the boot. Constrain the knee
-		# to the visible length of the shin, including the two underlaps.
-		var reach := maxi(5, top - int(foot.hem) + 4)
-		foot.knee = clampi(foot.knee, x - reach, x + reach)
-		_leg(foot, top)
-		_boot(shoe, facing.x < 0, x, floor_y, size)
-	shade = 1.0
-	_shorts(figures, sides)
+	var heading := Vector2(sin(row * PI / 4), cos(row * PI / 4)).snapped(Vector2.ONE * 0.0001)
+	var movement := Steps.balance(view, key)
+	var waist: Array = WAIST[row][key / 2]
+	var centre: float = 140.0 + 0.35 * ((waist[0] + waist[1]) * 0.5 - 140)
+	var span := float(strides[view].stride_world) * 360.0 / (4.0 * 2.4)
+	var feet: Array[Dictionary] = []
+	for side in [-1, 1]:
+		var moment := posmod(key + (8 if side > 0 else 0), 16)
+		var reach := float(REACH[moment]) * span
+		var separation: float = side * 23.0
+		var depth := heading.y * reach - heading.x * separation
+		var x := roundi(140 + heading.x * reach + heading.y * separation - movement.x)
+		var depth_step := clampf(-depth * (0.37 if absf(heading.x) > 0.9 else 0.51), 0.0, 19.0)
+		var size: float = 0.97 - depth_step * 0.012 - LIFT[moment] * 0.005
+		var y := clampi(roundi(343.0 - depth_step + movement.y - LIFT[moment] * (0.75 - depth_step * 0.028)), 321, 344)
+		var hip := roundi(centre + side * heading.y * 17.5)
+		var stamp := Art.stamp(mini(row, 8-row), moment)
+		var ankle := Vector2i(x, y - roundi((stamp[1] - 6) * size))
+		var travel := (x - hip) * 0.49 + heading.x * float(KNEE[moment])
+		var knee := hip + clampi(roundi(travel), -24, 24)
+		var hem := clampi(278 + roundi(heading.y * side) - roundi(LIFT[moment] * 0.28), 274, maxi(275,ankle.y - 11))
+		var extension := clampi(ankle.y - hem + 3, 9, 23)
+		knee = clampi(knee, x - extension, x + extension)
+		feet.append({"size":size, "side":side, "ankle":ankle, "knee":knee, "hem":hem, "depth":depth, "stamp":stamp, "moment":moment})
+	if feet[0].depth > feet[1].depth: feet.reverse()
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="92" viewBox="40 260 200 92" stroke-linecap="round" stroke-linejoin="round">'
+	svg += Art.DEFINITIONS
+	for index in 2:
+		var leg := feet[index]
+		svg += _stocking(leg, index == 0)
+		var mirror := -1 if row > 4 or (row in [0,4] and leg.ankle.x < 140) else 1
+		var pen: Vector2i = leg.ankle - Vector2i(roundi(leg.stamp[0] * mirror * leg.size), roundi(6 * leg.size))
+		svg += '<g transform="translate(%d %d) scale(%.3f %.3f)">%s</g>' % [pen.x, pen.y, leg.size * mirror, leg.size, leg.stamp[2]]
+		svg += _trousers(waist, feet, row, index)
+	svg += '</svg>'
+	var drawing := Image.new()
+	if drawing.load_svg_from_string(svg) != OK or drawing.get_size() != Steps.TILE: return null
+	drawing.convert(Image.FORMAT_RGBA8)
+	_finish_plate(drawing, row, key, waist)
+	return drawing
 
 
-func _leg(foot: Dictionary, top: int) -> void:
-	# The inner edge of the collar is a few pixels below the top of the shoe.
-	# Finish the calf inside this opening, even on the highest passing frame.
-	var cuff: int = foot.hem
+func _stocking(leg: Dictionary, far: bool) -> String:
+	var x: int = leg.knee
+	var y: int = leg.hem
+	var a: Vector2i = leg.ankle
+	# Green is the dye channel in the sketch. Its lightness alone is
+	# exported, so a blue coat or a brown boot cannot steal the skin dye.
+	var width := 10 if far else 11
+	var path := "M%d %d Q%d %d %d %d L%d %d Q%d %d %d %d Z" % [
+		x - width, y-5, x-width, y+2, a.x-width, a.y+3,
+		a.x+width, a.y+4, x+width+1, y+1, x+width, y-5]
+	var color := "#00e500" if far else "#00ff00"
+	var stroke := Art.path(path, color)
+	stroke += Art.line("M%d %d L%d %d" % [x-8, y-2, a.x-8, a.y], "#00aa00" if far else "#00d000", 2.8)
+	return stroke + Art.line(path, INK, 3.8)
+
+
+func _trousers(waist: Array, feet: Array[Dictionary], row: int, layer: int) -> String:
+	var left: int = waist[0] + 2
+	var right: int = waist[1] - 2
+	var centre := (left + right) / 2
+	var near_on_left: bool = feet[1].knee < feet[0].knee
+	var order := feet.duplicate()
+	if near_on_left: order.reverse()
+	var seam := clampi(roundi((order[0].knee + order[1].knee + centre) / 3.0), left+21, right-21)
+	var draw := ""
+	# Keep the fabric closed all the way round the pelvis, even when the
+	# nearest thigh covers the far one at passing.
+	if layer == 0:
+		draw += Art.path("M%d 254 L%d 254 L%d 268 Q%d 277 %d 268 Z" % [left,right,right,centre,left],"url(#trousers)")
+	var foot := feet[layer]
+	var on_left: bool = (layer == 1) == near_on_left
+	var outside := left if on_left else right
+	var direction := 1 if on_left else -1
+	var inner: int = seam + (4 * direction if layer == 1 else 0)
 	var knee: int = foot.knee
-	var heel: int = foot.x
-	for y in range(cuff - 3, top + 5):
-		var t := clampf(inverse_lerp(cuff - 2.0, top + 2.0, y), 0.0, 1.0)
-		var leg := roundi(lerpf(knee, heel, t))
-		var w := 8 if y < top else 7 if y < top + 2 else 5
-		var edge := 1 if absi(knee - heel) > top - cuff + 1 else 0
-		_fill(leg - w - edge, y, 2 * (w + edge) + 1, 1, INK)
-		# Alpha 253 is the authoring channel for skin. Red holds its value.
-		var light := 0.91 if y <= cuff + 1 else 1.0
-		_fill(leg - w + 2, y, 2 * w - 3, 1, SOCK.darkened(1.0 - light))
-		_fill(leg - w + 2, y, 1, 1, SOCK.darkened(0.24))
-		_fill(leg + w - 3, y, 2, 1, SOCK.darkened(0.16))
+	var h: int = maxi(foot.hem,276)
+	var tilt := clampi(roundi((knee - (outside+inner)*0.5) * direction * 0.27), -4, 4)
+	var x0 := clampi(knee - 18 * direction, outside-10, outside+10)
+	var x1 := knee + 18 * direction
+	# A round cuff is tangent to the outer seam on the lifted side.
+	var corner := 4 * direction
+	var y0 := h-tilt
+	var y1 := h+tilt
+	var yoke := 267
+	var lift: bool = foot.moment in [15,0,1] if row in [0,1,7] else foot.moment in [7,8,9] and row in [3,4,5]
+	var arc := -7 if lift else 3
+	var path := "M%d 252 L%d %d Q%d %d %d %d Q%d %d %d %d" % [
+		outside,outside,yoke, (outside+x0)/2,maxi(yoke,y0-7),x0,y0-3,x0,y0,x0+corner,y0]
+	path += " Q%d %d %d %d Q%d %d %d %d" % [knee,h+arc,x1-corner,y1,x1,y1,x1,y1-3]
+	path += " Q%d %d %d %d L%d 251 Z" % [(x1+inner)/2,maxi(264,y1-8),inner,yoke-3,inner]
+	draw += Art.path(path, "url(#trousers)", INK, 3.9)
+	if layer == 1 and h > 272:
+		draw += Art.line("M%d %d Q%d %d %d %d" % [knee-direction*7,h-4-tilt/2,knee,h-4+arc,knee+direction*7,h-4+tilt/2], "#ffe2be", 1.7)
+	return draw
 
 
-func _shorts(figures: Array[Dictionary], sides: Vector2i) -> void:
-	var far := figures[0]
-	var near := figures[1]
-	var opening := (sides.x + sides.y) / 2
-	var left_near: bool = near.knee < far.knee
-	var divide := opening + (2 if left_near else -2)
-	for i in 2:
-		var foot := figures[i]
-		var left: bool = (i == 1) == left_near
-		var outer := sides.x if left else sides.y
-		var sign_x := -1 if left else 1
-		var hem: int = foot.hem
-		var knee: int = foot.knee
-		var lip := clampi(roundi((foot.knee - foot.hip) * 0.16), -2, 2)
-		for y in range(JOIN - 3, hem + 1):
-			var t := smoothstep(float(JOIN) - 0.5, float(hem), y)
-			var a := roundi(lerpf(outer, knee + sign_x * 10, t)) - sign_x * maxi(JOIN - y, 0) * 2
-			var slope := absf(outer - knee - sign_x * 10) / (hem - JOIN + 1.0)
-			var b := roundi(lerpf(divide - sign_x * 2, knee - sign_x * 9, t))
-			if y == hem:
-				a -= sign_x * 2
-				b += sign_x * 2
-			var lo := mini(a, b)
-			var hi := maxi(a, b)
-			for x in range(lo, hi + 1):
-				var below := hem - y
-				var fold := below - roundi(lip * (x - knee) / 12.0)
-				var edge := mini(x - lo, hi - x)
-				if y < JOIN and absi(x - a) < 2: continue
-				var color := TWILL
-				if below <= 1 or fold <= 0 or edge < 2 or (absi(x - a) < 1.25 * slope + 1 and y >= JOIN):
-					color = INK
-				elif edge == 2 or fold == 2 or (y == JOIN - 3 and edge < 6):
-					color = TAN
-				elif i == 0 and abs(x - b) <= 5:
-					color = FOLD
-				elif absi(x - knee + 3) < 3 and fold == 3:
-					color = CREAM
-				if i == 0: color = color.darkened(0.1)
-				if y < JOIN and abs(x - b) <= 2: color = FOLD
-				_fill(x, y, 1, 1, color)
+func _finish_plate(cel: Image, row: int, key: int, waist: Array) -> void:
+	var pixels := cel.get_data()
+	for y in Steps.TILE.y:
+		for x in Steps.TILE.x:
+			var X := 40 + x
+			var Y := 260 + y
+			var at := (y * Steps.TILE.x + x) * 4
+			# Jacket tips, fingertips and pockets stay on their original layer.
+			if _foreground(row, key / 2, waist, X, Y):
+				pixels.encode_u32(at, (Steps.KEEP << 24) | 0x786857)
+				continue
+			if pixels[at+3] < 108:
+				pixels.encode_u32(at, Steps.OPEN << 24)
+				continue
+			var green := int(pixels[at+1])
+			if green >= 33 and green > pixels[at] * 1.45 and green > pixels[at+2] * 1.6:
+				pixels.encode_u32(at, (Steps.DYE << 24) | green | (roundi(green * 0.80) << 8) | (roundi(green * 0.62) << 16))
+				continue
+			if green > pixels[at] and green > pixels[at+2]: pixels[at+1] = mini(pixels[at], pixels[at+2])
+			pixels[at+3] = 255
+			var brush := posmod(((x / 2 * 23 + y / 2 * 17) ^ (x * 11 + y / 3 * 7)) * 7, 15) - 7
+			for ch in 3: pixels[at+ch] = clampi(pixels[at+ch] + brush, 0, 255)
+	cel.set_data(Steps.TILE.x, Steps.TILE.y, false, Image.FORMAT_RGBA8, pixels)
+
+
+func _foreground(row: int, frame: int, waist: Array, x: int, y: int) -> bool:
+	if y < 263: return true
+	if y < 268 and (x < waist[0]+5 or x > waist[1]-5): return true
+	if row == 0 and y < 279 and (x < Steps.FRONT_EDGE[frame].x or x >= Steps.FRONT_EDGE[frame].y): return true
+	if row == 1 and frame in [4,7] and x < 96 and y < 273: return true
+	if row == 5 and frame in [0,3,4] and x < 100 and y < 271: return true
+	return row == 7 and frame in [3,7] and x >= 186 and y < 274

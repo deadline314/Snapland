@@ -21,6 +21,7 @@ func _initialize() -> void:
 	var different := 0
 	var strides := World.load_walk_strides(World.WALK_STRIDE_CALIBRATION_PATH)
 	for view: String in Step.VIEWS:
+		var idle_rect := _visible_bounds(actor.texture({}, {}, view, 0, "idle").get_image())
 		var seen := {}
 		var plant_x: Array[float] = []
 		for exposure in 16:
@@ -39,6 +40,10 @@ func _initialize() -> void:
 			_check(_attached(lower), "joined clothing and shoes " + key)
 			seen[hash(lower.get_data())] = true
 			var offset := Step.balance(view, exposure)
+			var bounds := _visible_bounds(pose)
+			_check(absi(bounds.size.y - idle_rect.size.y) <= 16, "visible height changes with weight only " + key)
+			_check(absf(bounds.end.y - offset.y - idle_rect.end.y) <= 10.0, "standing and walking share the ground " + key)
+			_check(actor.island_steps.fits(view, frame, actor._walk_pose_image(view, frame)), "verified complete drawing " + key)
 			var planting: bool = (view == "right" and exposure in [1,2,3,4,5,6]) or (view == "left" and exposure in [9,10,11,12,13,14])
 			if planting:
 				var sign_x := 1 if view == "right" else -1
@@ -53,9 +58,16 @@ func _initialize() -> void:
 		if not plant_x.is_empty():
 			var slip := float(plant_x.max()) - float(plant_x.min())
 			print("Review ",view," side contact error ", snappedf(slip,0.01)," px")
-			_check(slip < 2.5, "projected sole slips less than 2.5 source pixels during support " + view)
+			_check(slip < 1.0, "projected sole slips less than one source pixel during support " + view)
 		_check(actor.cached_texture_count() <= Avatar.CACHE_LIMIT, "bounded cache across directions")
 	_check_clothing(actor)
+	var reference := actor.texture({}, {}, "front", 0, "walk")
+	var dressed := actor.texture({}, {}, "front", 0, "walk", 0)
+	_check(reference != dressed, "primed with a valid costume")
+	var mismatch := Step.new()
+	mismatch._sources.front[0] = mismatch._sources.back[0]
+	actor.island_steps = mismatch
+	_check(actor.texture({}, {}, "front", 0, "walk", 0) == reference, "replaced art cannot reuse previous feet")
 	actor.island_steps = Step.new("res://missing-boot-art.png")
 	_check(actor.texture({}, {}, "right", 0, "walk", 0) == actor.texture({}, {}, "right", 0, "walk"), "missing art gives a full source pose")
 	if failures == 0 and different == 128:
@@ -105,6 +117,17 @@ func _check_clothing(actor: RefCounted) -> void:
 	_check(bare.get_data() != deep.get_data(), "skin ownership preserved")
 	var bottom := Rect2i(0, 314, 280, 40)
 	_check(bare.get_region(bottom).get_data() == deep.get_region(bottom).get_data(), "boot highlights never use skin colors")
+
+
+func _visible_bounds(pose: Image) -> Rect2i:
+	# A handful of near-transparent fringe pixels in the original standing
+	# artwork reach the edge of its canvas. Use the same coverage as the
+	# sole measurement, not the edge of the PNG padding.
+	var pixels := pose.get_data()
+	for a in range(3, pixels.size(), 4):
+		if pixels[a] < 128: pixels[a] = 0
+	var coverage := Image.create_from_data(pose.get_width(), pose.get_height(), false, Image.FORMAT_RGBA8, pixels)
+	return coverage.get_used_rect()
 
 
 func _sole_x(lower: Image, rect: Rect2i) -> float:

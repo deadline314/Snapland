@@ -319,6 +319,7 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	var stride := (walk_exposure >= 0 and walk_exposure < BoardwalkSteps.KEYS and walk_exposure / 2 == walk_frame
 		and island_steps != null and island_steps.sheet != null and safe_action == "walk"
 		and use_walk_source and walk_frame_count(safe_direction) == 8)
+	if stride: key += ":paired:%d" % island_steps.get_instance_id()
 	var base_key := key
 	if stride: key += ":step1" if walk_exposure % 2 else ":step0"
 	if _cache.has(key):
@@ -326,6 +327,8 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 		_cache_order.append(key)
 		return _cache[key]
 	var image: Image = _stable_idle_pixels.frame("hero-idle",safe_direction,idle_frame) if registered_idle else (_walk_pose_image(safe_direction, walk_frame) if use_walk_source else (_atlas_pose_image(pose) if _atlas_valid else _fallback_image(pose_direction, safe_frame, safe_action)))
+	if stride and not island_steps.fits(safe_direction, walk_frame, image):
+		return texture(appearance, equipped, safe_direction, walk_frame, "walk")
 	var manifest_head_anchor := Vector2i.ZERO
 	var manifest_has_head_anchor := false
 	# A manifest cel that cannot be composed leaves the portrait pose in its place.

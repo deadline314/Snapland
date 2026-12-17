@@ -1,19 +1,23 @@
-# 島上走路與靴子換腳
+# 原角色的步行與服裝
 
-2026-12-17，ART-87。島上沿用完整的 2D 角色、八方向上身、相機和裝備。原本側向和右前向的幾張接地圖重複把同一隻靴子擺在前面，換到斜向還會連著兩次大跨步。單改播放速度無法補出缺的另一個接觸姿勢。
+2026-12-17，ART-92。站姿、走路、合照和衣櫃以既有 2D 人物為準。上一版只查鞋底接地、換腳與像素連通，另畫的鞋底齒紋、直褲管及膚色邊緣在走動時與站姿的圓靴差異明顯，部分褲管還有前後層次錯置。現在依[整體角色一致性](character-source-acceptance.md)審查。
 
-## 製作與疊放
+## 美術與合成
 
-參考 [Toon Boom Walk Analysis](https://learn.toonboom.com/modules/walk-cycle-animation2/topic/walk-analysis) 的落地、承重、通過、抬升拆解，兩步共十六張。每個方位使用原本八張身體圖，每張搭兩個下身姿勢。腳步仍跟著碰撞後的實際水平距離前進。每方向的距離取自[原圖步幅校準](walk-stride-calibration.md)。Shift 是慢走，放開回快走。轉向共享相位，沒有另造衝刺速度。
+以八方向的 64 張角色畫稿作定位。畫板上使用原來的圓鞋頭、深色連續鞋底與短褲比例，同一格完整畫好兩側的承重、跨步與遮擋。參考 [Toon Boom 的步行分解](https://learn.toonboom.com/modules/walk-cycle-animation2/topic/walk-analysis) 安排接觸、承重、通過和抬升。兩步共十六個曝光格，慢走和快走相位都沿用[角色實移距離](walk-stride-calibration.md)。Shift 降速，鬆開恢復快走。減少動態會關掉額外的重心搖移。
 
-- 製作端用十二張獨立的靴子原畫，分別畫出鞋跟落地、平踩、腳尖離地和側、斜、正、背朝向。每個姿勢一起畫雙腳、護腿與褲管。完整服裝圖集為 16 欄 × 8 列，腳步不在遊戲中拆分、旋轉或插值變形。
-- 在專案根目錄執行 Godot 的 `--headless --path . --script res://tools/island_avatar/draw_boardwalk.gd` 可重製圖集。原圖位置、腳踝錨點、鞋子尺寸都在製作腳本中。換原畫或修改步幅後需要重新製作。
-- 角色畫布仍為 280 × 360。每格下身圖為 112 × 52，使用最近鄰放大兩倍。圖集只在 alpha 253 的膚色區套色，紅色通道存亮度。雨金長背心再疊上檢查過的同一格衣襬。沒有用肉眼接近的顏色判斷衣料或皮膚。
-- ART-89 逐格對齊原畫 y=267 的褲腰邊界。改角色圖時一併檢查製作腳本的 `WAIST`、場上的 `FRONT_EDGE` 與兩側最低的手指。膝蓋橫移受可見小腿長度限制，抬起時小腿仍深入靴口。衣料上身到 y=261，下襬由 y=262 開始，兩段各只混色一次，避免半透明邊緣變厚。
-- 場上使用的曝光格和上身格分別進入限制大小的材質與髮尾快取。兩個曝光格共用一次角色合成。缺圖、方向不對或舊素材檢查請求時保留原本完整人物。待機、舉相機、乘坐、轉身、起停等既有姿勢依原流程顯示。降低動態時關閉額外的重心位移。
+- `tools/island_avatar/boot_art.gd` 保存各種視角下的繪圖指令與色盤。鞋跟抬起、平踩、腳尖翹起各有自己的輪廓。製作端的 `draw_boardwalk.gd` 決定兩側前後關係、褲口和受力轉移。先畫遠側，再畫近側，避免被遠側褲管蓋過近側膝蓋。
+- 在根目錄用 Godot 執行 `--headless --path . --script res://tools/island_avatar/draw_boardwalk.gd`。輸出 128 個 200×92 的配對服裝格與來源指紋。每格對回 280×360 畫布的 (40, 260)，以一比一像素繪製與合成。畫板資料中的透明度 251 表示保留原圖，252 表示透空，253 為膚色亮度，其餘為已畫好的色彩。這是材質資料圖，不可用有損壓縮。
+- `game/world/boardwalk_steps.gd` 核對圖集與各格角色指紋。手、外套尖端和褲管使用原畫對應的遮罩。外套各區域只覆蓋一次。缺圖、損壞或角色來源已變更時使用原本的完整角色。快取包含步行服版本，重複播放不再掃描像素。髮型、帽子、相機和臉部沿用相同格的完整人物。遊戲中不裁出腿、鞋子旋轉拼裝或把整個人拉長。
 
-## 檢查
+## 連續動作審查
 
-`python tools/run_game_tests.py --only "boardwalk gait tests" --only "sprite clearance tests" --only "avatar motion world integration tests"` 會檢查原圖、穿上步行服的 128 格、實體移動、換向、煞停及瞬移。側向滑動量測只比較支撐期六格鞋底末三列在世界移動補償後的水平範圍，其他方向用換腳、連通、邊界與原生畫面檢查。
+固定倍率錄製原生遊戲場景，用遊戲的鍵盤輸入走路，保留實際角色、陰影和地面。指定空資料夾後執行下列命令。固定時鐘素材用來看姿勢銜接，不用來量測效能。
 
-原生檢查入口為 `game/review/island_step.tscn`，請透過 `tools/run_native_capture.py` 執行。固定鏡頭倍率並透過移動輸入取樣，保留同一角色的裝備、照明、髮尾與地板。最後一列記錄 Shift 慢走、快走、反向、降低動態與停步。原生抽格不代表實機流暢度量測或人工試玩。
+```sh
+python tools/run_native_capture.py res://game/review/actor_reel.tscn heroes staff --out build/motion --size 896x504 --fixed-fps 30
+ffmpeg -framerate 30 -f mjpeg -i build/motion/stride.mjpeg -pix_fmt yuv420p -crf 16 build/motion/walk.mp4
+python tools/run_native_capture.py res://game/review/island_step.tscn complete --out build/poses --size 1280x720 --fixed-fps 60
+```
+
+錄影可改傳 `wardrobe` 查看深膚色、鬈髮、水手帽和長背心，或傳 `arch` 查看拱門。逐格畫面每行先站定，接著十六格移步和一格停步。局部測試以 `boardwalk gait tests` 檢查來源、左右支撐期各六格的鞋底最後三列水平補償、八方向站立高度和腳底、衣襬與回退。此水平數字不涵蓋所有方向與所有地形。

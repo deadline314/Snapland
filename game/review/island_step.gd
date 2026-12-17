@@ -9,6 +9,7 @@ const TILE := Vector2i(280, 360)
 var world: Park
 var out: String
 var failed := false
+var complete := false
 
 
 func _ready() -> void:
@@ -21,7 +22,7 @@ func _ready() -> void:
 	get_window().size = get_window().content_scale_size
 	world = Park.new()
 	add_child(world)
-	world.player.position = Vector3(0, 0.3, -15)
+	world.player.position = Vector3(0, 0.3, -26)
 	for i in 5:
 		await get_tree().physics_frame
 	world.set_physics_process(false)
@@ -31,6 +32,7 @@ func _ready() -> void:
 	var store := world.avatar_equipped.duplicate()
 	var look := world.avatar_appearance.duplicate()
 	for preset in OS.get_cmdline_user_args():
+		if preset == "complete": complete = true
 		if preset.begins_with("outfit-"): store.outfit = preset
 		if preset.begins_with("hat-"): store.hat = preset
 		if preset in ["bob", "curly"]: look.hair = preset
@@ -51,8 +53,9 @@ func _ready() -> void:
 func _survey(row: int) -> void:
 	var view: String = VIEWS[row]
 	var heading: Vector2 = STEPS[row].normalized()
-	var sheet := Image.create(TILE.x * 10, TILE.y, false, Image.FORMAT_RGB8)
-	world.player.position = Vector3(0, 0.3, -15)
+	var columns := 16 if complete else 8
+	var sheet := Image.create(TILE.x * (columns + 2), TILE.y, false, Image.FORMAT_RGB8)
+	world.player.position = Vector3(0, 0.3, -26)
 	world.player.velocity = Vector3.ZERO
 	world.facing = view
 	world._sync_external_avatar_reposition()
@@ -64,21 +67,21 @@ func _survey(row: int) -> void:
 	if heading.y != 0: pressed.append("move_down" if heading.y > 0 else "move_up")
 	for key in pressed: Input.action_press(key)
 	var column := 1
-	for i in 100:
+	for i in 142:
 		await get_tree().physics_frame
 		world._physics_process(1.0 / 60.0)
 		if world.last_avatar_direction != view or world.last_avatar_source_action != "walk": continue
-		var cycle := world.walk_distance_phase / Park.WALK_STRIDE_DISTANCE
-		if cycle >= (column - 0.5) / 8.0 and cycle < float(column) / 8.0:
+		var expected := (column - 1) if complete else column * 2 - 1
+		if world.last_step_exposure == expected:
 			await _collect(sheet, column)
 			column += 1
-			if column == 9: break
+			if column == columns + 1: break
 	for key in pressed: Input.action_release(key)
 	for tick in 17:
 		await get_tree().physics_frame
 		world._physics_process(1.0 / 60.0)
-	await _collect(sheet, 9)
-	if column != 9 or world.avatar_is_walking or sheet.save_png(out.path_join(view + ".png")) != OK:
+	await _collect(sheet, columns+1)
+	if column != columns+1 or world.avatar_is_walking or sheet.save_png(out.path_join(view + ".png")) != OK:
 		push_error("Incomplete native walk row " + view + " column " + str(column))
 		failed = true
 	print("Review " + view + " at " + str(world.player.position) + "  " + str(world.last_avatar_source_action))
@@ -86,7 +89,7 @@ func _survey(row: int) -> void:
 
 func _change_pace() -> void:
 	var strip := Image.create(TILE.x * 10, TILE.y, false, Image.FORMAT_RGB8)
-	world.player.position = Vector3(0, 0.3, -15)
+	world.player.position = Vector3(0, 0.3, -26)
 	world.facing = "right"
 	world._sync_external_avatar_reposition()
 	var shift := InputEventKey.new()

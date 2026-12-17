@@ -51,3 +51,7 @@
 先讀[使用者指南](../../pm/user_guide.md)及[入口與自由探索決策](entry-and-freeplay-flow.md)。本輪重新讀取[NN/g漸進揭露](https://www.nngroup.com/articles/progressive-disclosure/)的主要／次要功能分配及清楚入口原則，以及[Godot輸入傳遞](https://docs.godotengine.org/en/stable/tutorials/inputs/inputevent.html)的GUI攔截與未處理事件順序，校正舊清單，不把文案更新當原生驗收。
 
 照片流程須讓最後合奏完整結束，再等待真正完成訊號；不得在最後音符後立即假定已結算，也不得手動發出完成事件。保留原流程等待與全域上限，實際普通／精準結果、照片原檔、收藏頁、返回和新程序重開仍逐項驗證。這是配合已交付演出的驗收工具修正，沒有變更演奏判定或收藏資格。
+
+## 角色與場景
+
+- [ ] 依[整體角色一致性](character-source-acceptance.md)檢查主角及其他角色的原速錄影與局部慢放。原圖、畫面中站立／走路／轉向／停下、對話、試衣鏡與拍貼之間的頭身比、服裝、臉、手勢、腳跟及遮擋一致。
