@@ -1,4 +1,5 @@
 extends Node
+const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 const RenderQuality = preload("res://game/world/render_quality.gd")
 
 signal changed
@@ -375,7 +376,7 @@ func record_event_sticker(sticker: String, frame_path: String = "", original_pat
 ## The album photo an other space's finale keeps: the backstage curtain call,
 ## or 倒倒's selfie of you when the curtain fell early. Neither is a card.
 static func rift_photo_id(zone: String, selfie := false) -> String:
-	return "photo-%s-backstage%s" % [zone, "-selfie" if selfie else ""]
+	return RiftCatalog.photo_id(zone, selfie)
 
 
 ## Every devil sticker of `zone` is kept: its other space is open.

@@ -2,6 +2,7 @@ extends Control
 signal retake_requested(game_id: String, devil: bool)
 signal practice_requested(game_id: String, devil: bool)
 signal postcard_pinned(id: String)
+signal rift_requested(region: String, page: int)
 signal story_replay_requested(region: String)
 signal errand_replay_requested(region: String)
 ## A paged paper book over the existing photo and achievement records.
@@ -23,14 +24,7 @@ const RegionRoutes = preload("res://game/core/region_routes.gd")
 const FailReplayViewer = preload("res://game/ui/fail_replay_viewer.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
-## Other-space finale keepsakes per district: [win title, how, loss title, how].
-const RIFT_KEEPSAKES := {
-	"welcome": ["倒影大道 · 後台劇照", "倒影首映照謝幕時留下的劇照。", "倒影大道 · 倒倒的自拍", "倒影首映照時間用完時，倒倒拿你的相機拍的。"],
-	"harbor": ["逆潮港 · 燈塔重亮", "燈塔追潮拿回燈塔燈時留下的照片。", "逆潮港 · 錨錨的明信片", "燈塔追潮時間用完時，錨錨寄來的明信片。"],
-	"candy": ["反重力糖廠 · 果凍蛋糕", "果凍真身舀滿三個模子時留下的照片。", "反重力糖廠 · 果凍主角", "果凍真身時間用完時，你被做成果凍的照片。"],
-	"nightmarket": ["午夜移動市 · 點亮整條街", "燈籠捉迷藏拍滿三次時留下的照片。", "午夜移動市 · 燈籠主角", "燈籠捉迷藏時間用完時，你被掛成燈籠的照片。"],
-	"circus": ["鏡背舞台 · 雙人謝幕", "鏡中回拍打下六片鏡片時留下的照片。", "鏡背舞台 · 鏡中主角", "鏡中回拍時間用完時，你被關進鏡子裡的照片。"],
-}
+const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 ## Each album category is a postage stamp of its own colour.
 const TAB_TONES := {"normal": Color("#6fc7b7"), "devil": Color("#f08f73"), "time": Color("#dfa458"), "fail": Color("#c9a6d8")}
 const PAGE_SIZE := 4
@@ -47,6 +41,7 @@ var _time_phases: Array = []
 var _photo_loader: Callable
 var _category := "normal"
 var _region := "welcome"
+var _door: Button
 var _page := 0
 var _spread: GridContainer
 var _spread_surface: Control
@@ -75,7 +70,10 @@ func _notification(what: int) -> void:
 		_layout_book_controls()
 		_apply_responsive_spread_columns()
 
-func setup(progress: Node, _definitions_source: Array, phases: Array, photo_loader: Callable, region: String = "welcome") -> void:
+func setup(progress: Node, _definitions_source: Array, phases: Array, photo_loader: Callable, region: String = "welcome", devil_page := -1) -> void:
+	if devil_page >= 0:
+		_category = "devil"
+		_page = devil_page
 	_region=region if RegionRoutes.supports(region) else "welcome"
 	_progress=progress
 	_definitions=GameCatalog.definitions(_region)
@@ -84,6 +82,28 @@ func setup(progress: Node, _definitions_source: Array, phases: Array, photo_load
 	_game_photo_texture_cache.clear()
 	_thumbnail_decode_count=0
 	_original_decode_count=0
+
+func add_rift_door(footer: Control) -> Button:
+	_door = Paper.button("", _visit_rift, footer)
+	_door.name = "AlbumRiftDoor"
+	_door.hide()
+	Collage.dress(_door, "stub", 7, "star", Color("#8b3541"))
+	return _door
+
+
+func _visit_rift() -> void:
+	if _category == "devil" and RiftCatalog.SHOWS.has(_region):
+		rift_requested.emit(_region, _page)
+
+
+func _sync_door(have: int) -> void:
+	if not is_instance_valid(_door): return
+	_door.visible = _category == "devil" and RiftCatalog.SHOWS.has(_region)
+	if not _door.visible: return
+	var show: Dictionary = RiftCatalog.SHOWS[_region]
+	_door.text = str(show.name) if have >= 12 else "%s · 還差 %d 張" % [show.place, 12 - have]
+	_door.tooltip_text = str(show.goal) if have >= 12 else "查看還缺哪些小惡魔拍貼"
+
 
 func _ready() -> void:
 	if not get_viewport().size_changed.is_connected(_on_viewport_size_changed):
@@ -316,6 +336,7 @@ func _set_tab_labels(scale_factor: float) -> bool:
 	var special := _region == Programme.REGION
 	var normal := Programme.count(_progress.photos) if special else int(_progress.normal_count_for_zone(_region))
 	var devil := Programme.count(_progress.photos, true) if special else int(_progress.devil_count(_region))
+	_sync_door(devil)
 	var time_count := _time_count() if _region == "welcome" else 0
 	if special:
 		_normal_button.text = ("首演 " if compact else "首演拍貼  ") + "%d / %d" % [normal, Programme.ACTS]
@@ -444,12 +465,12 @@ func _entries() -> Array[Dictionary]:
 				var identity := GameCatalog.identity(str(game.get("id","")))
 				if identity.get("zone", "") != _region: continue
 				entries.append(_game_entry(game,identity,true))
-			# 倒影大道's finale tucks its keepsakes in after the twelve cards once
+			# Each finale tucks its keepsakes in after the twelve cards once
 			# they exist; they are photos, not cards, so the page never lists them as missing.
-			if _progress!=null and RIFT_KEEPSAKES.has(_region):
-				var keepsakes: Array = RIFT_KEEPSAKES[_region]
+			if _progress!=null and RiftCatalog.SHOWS.has(_region):
+				var keepsakes: Array = RiftCatalog.SHOWS[_region].keepsakes
 				for index in 2:
-					var id := "photo-%s-backstage%s" % [_region, "" if index == 0 else "-selfie"]
+					var id := RiftCatalog.photo_id(_region, index == 1)
 					if _progress.photos.has(id):
 						entries.append(_entry(id,str(keepsakes[index * 2]),str(keepsakes[index * 2 + 1])+"不計入拍貼數。"))
 		"time":

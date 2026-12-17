@@ -23,7 +23,7 @@ const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Objects = preload("res://game/ui/collage_objects.gd")
 
 ## Menu kinds the shared modal shell dresses as a collage.
-const KINDS := ["pause", "ticket", "album", "result", "map", "region_games", "settings", "wardrobe", "time", "achievements", "region_tutorials", "controls", "retake_practice"]
+const KINDS := ["rift", "pause", "ticket", "album", "result", "map", "region_games", "settings", "wardrobe", "time", "achievements", "region_tutorials", "controls", "retake_practice"]
 ## Of those, the pages whose own controls are re-cut as paper (`paperize`).
 const PAPER_KINDS := ["map", "region_games", "settings", "wardrobe", "time", "achievements", "region_tutorials", "controls", "retake_practice"]
 ## Button faces whose text colour is checked against them.

@@ -84,40 +84,9 @@ var celebrate_on_close := false
 var marathon: Dictionary = {}
 ## The game whose fail sticker was saved during the round now ending.
 var fresh_fail_sticker := ""
-## Each district's other-space finale: an arcade encounter outside the catalogue
-## (design/01-park/other-space.md). `music` borrows a district game's track.
-const RIFTS := {
-	"welcome": {"id": "rift-welcome", "mode": "reflection_premiere", "arcade": true, "name": "倒影首映照", "zone": "welcome",
-		"goal": "拍下倒倒的六次亮相", "instructions": "← → 移動取景框，空白鍵快門", "devil_hint": "", "devil": "", "ordinary": "",
-		"place": "倒影大道", "music": "game-012", "assist": "輔助進入（預告更長、亮相更久）",
-		"intro": "門後是倒影大道，倒倒正在排練首映節目。\n倒影會比本體早一步亮相：跟著倒影找位置，拍下六次亮相。",
-		"won": "謝幕成功！", "lost": "帷幕提早落下了", "kept": "後台劇照收進相簿的小惡魔頁了。", "again": "劇團又收下了一組劇照。",
-		"fail_kept": "倒倒用你的相機自拍了一張，也收進相簿了。", "retry": "跟著倒影找位置，再演一次吧。"},
-	"harbor": {"id": "rift-harbor", "mode": "tide_chase", "arcade": true, "name": "燈塔追潮", "zone": "harbor",
-		"goal": "勾住錨錨三次，拿回燈塔燈", "instructions": "↑ ↓ 換水道，空白鍵拋繩", "devil_hint": "", "devil": "", "ordinary": "",
-		"place": "逆潮港", "music": "game-020", "assist": "輔助進入（逆流拉得慢、木桶漂得慢）",
-		"intro": "門後是逆潮港，潮水倒著流，錨錨提著偷來的燈塔燈逃跑。\n換到順流的水道追上牠，追近時拋繩勾住牠。",
-		"won": "燈塔燈拿回來了！", "lost": "錨錨開船跑了", "kept": "燈塔重新亮起的照片收進相簿的小惡魔頁了。", "again": "港口又亮了一次。",
-		"fail_kept": "錨錨寄來一張你濕透的明信片，也收進相簿了。", "retry": "看清浪花往哪流，挑順流的水道再追一次吧。"},
-	"candy": {"id": "rift-candy", "mode": "jelly_shell", "arcade": true, "name": "果凍真身", "zone": "candy",
-		"goal": "從分身裡舀出真的啵啵三次", "instructions": "← → 選果凍，空白鍵舀起", "devil_hint": "", "devil": "", "ordinary": "",
-		"place": "反重力糖廠", "music": "game-028", "assist": "輔助進入（真身慢得更明顯、換位更慢）",
-		"intro": "門後是反重力糖廠，糖往天花板落。果凍主廚啵啵分裂成好幾個分身換來換去。\\n分身一起抖，只有真身慢半拍：盯住牠，把牠舀進模子裡。",
-		"won": "果凍蛋糕完成！", "lost": "被果凍包住了", "kept": "啵啵的果凍蛋糕照收進相簿的小惡魔頁了。", "again": "又做好一個果凍蛋糕。",
-		"fail_kept": "你被做成果凍了，這張照片也收進相簿。", "retry": "看誰晃得慢半拍，再舀一次吧。"},
-	"nightmarket": {"id": "rift-nightmarket", "mode": "lantern_sneak", "arcade": true, "name": "燈籠捉迷藏", "zone": "nightmarket",
-		"goal": "躲過燈燈的燈光，從背後拍牠三次", "instructions": "方向鍵移動，空白鍵拍肩", "devil_hint": "", "devil": "", "ordinary": "",
-		"place": "午夜移動市", "music": "game-039", "assist": "輔助進入（燈光掃得慢、照到也送得不遠）",
-		"intro": "門後是午夜移動市，攤車照著時刻表滑來滑去，燈燈提著燈籠巡夜。\n躲在攤車後面別被燈光照到，繞到牠背後拍拍牠的肩。",
-		"won": "燈燈點亮了整條街！", "lost": "被燈籠照個正著", "kept": "整條街亮起來的照片收進相簿的小惡魔頁了。", "again": "夜市又亮了一次。",
-		"fail_kept": "你被掛成一盞燈籠了，這張照片也收進相簿。", "retry": "等燈光掃過去再走，躲在攤車的影子裡。"},
-	"circus": {"id": "rift-circus", "mode": "mirror_echo", "arcade": true, "name": "鏡中回拍", "zone": "circus",
-		"goal": "照拍子擺回雙雙的姿勢，打下六片鏡片", "instructions": "方向鍵擺姿勢：左、右、上、蹲", "devil_hint": "", "devil": "", "ordinary": "",
-		"place": "鏡背舞台", "music": "game-060", "assist": "輔助進入（鼓聲放慢、拍點寬一點）",
-		"intro": "門後是大鏡子的背面，一座只為兩個人亮燈的小舞台。鏡中雜技員雙雙站在鼓台上等你。\n牠在前三拍擺姿勢，你在下一小節的同三拍擺回去。",
-		"won": "鏡子碎了，雙雙認輸！", "lost": "被關進鏡子裡了", "kept": "兩人一起謝幕的照片收進相簿的小惡魔頁了。", "again": "又把鏡子打碎了一次。",
-		"fail_kept": "你被關進鏡子裡了，這張照片也收進相簿。", "retry": "先看完牠的三拍，換你時跟著鼓聲擺。"},
-}
+const RiftCatalog = preload("res://game/core/rift_catalog.gd")
+const RiftPass = preload("res://game/ui/rift_pass.gd")
+var _rift_album_page := -1
 ## The finale's closing picture (curtain call or keepsake of a loss), grabbed while it is on screen.
 var rift_shot: Image
 ## Which district's finale is playing or just ended.
@@ -177,7 +146,25 @@ var pending_story_notice := ""
 const STORY_CHARACTER_BY_POINT := {"guide": "ticket", "quest-001": "imp", "quest-002": "announcer"}
 const STORY_CELEBRATION := {"quest-001": ["imp", "dance"], "quest-002": ["announcer", "special"]}
 
+# Some input profiles only supply keyboard events for the built-in UI actions.
+# Extend those actions once, leaving the game's existing walk and play bindings alone.
+static func _menu_pad_bindings() -> void:
+	var bindings := {
+		&"ui_accept": JOY_BUTTON_A, &"ui_left": JOY_BUTTON_DPAD_LEFT,
+		&"ui_right": JOY_BUTTON_DPAD_RIGHT, &"ui_up": JOY_BUTTON_DPAD_UP,
+		&"ui_down": JOY_BUTTON_DPAD_DOWN,
+	}
+	for action: StringName in bindings:
+		if not InputMap.has_action(action): continue
+		var button := InputEventJoypadButton.new()
+		button.device = -1
+		button.button_index = bindings[action]
+		if not InputMap.action_has_event(action, button):
+			InputMap.action_add_event(action, button)
+
+
 func _ready() -> void:
+	_menu_pad_bindings()
 	get_tree().auto_accept_quit=false
 	capture_mode=OS.get_cmdline_user_args().has("--capture")
 	var welcome_review := capture_mode or OS.get_cmdline_user_args().has("--smoke-art")
@@ -904,6 +891,9 @@ func _adapt_content_pagers(compact: bool) -> void:
 			_render_content_page(node,floori(float(first)/desired),true)
 
 func _close() -> void:
+	if modal_kind == "rift" and _rift_album_page >= 0 and not changing_region and not quitting:
+		_show_album(rift_zone, _rift_album_page)
+		return
 	if modal_kind == "wardrobe" and wardrobe_panel != null:
 		wardrobe_panel.stop_preparing()
 		wardrobe_panel = null
@@ -1030,8 +1020,8 @@ func _result_photo_source() -> Dictionary:
 	var fit := minf(area.size.x/maxf(picture.x,1.0),area.size.y/maxf(picture.y,1.0))
 	return {"photo":photo.texture,"rect":Rect2(area.get_center()-picture*fit*0.5,picture*fit)}
 
-func _back(parent: Node) -> void:
-	var button := Paper.button(Localization.text("button.back"),_close,modal_footer)
+func _back(parent: Node, caption := "") -> void:
+	var button := Paper.button(Localization.text("button.back") if caption.is_empty() else caption,_close,modal_footer)
 	button.name="MenuBackButton"
 	button.custom_minimum_size=Vector2(190,44)
 	if Collage.KINDS.has(modal_kind):
@@ -1189,7 +1179,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
 	if modal_kind in ["postcard", "party"]:
 		return
-	if event.is_action_pressed("pause"):
+	var back_from_show: bool = modal_kind in ["album", "rift"] and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+	if event.is_action_pressed("pause") or back_from_show:
 		if modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
 		elif modal_kind=="" and session==null and is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.end_control(): pass
 		elif modal_kind=="dialogue": _cancel_dialogue()
@@ -1826,6 +1817,9 @@ func _interact(id: String, title: String) -> void:
 	var record: Dictionary = world.nearest if str(world.nearest.get("id","")) == id else world._point_by_id(id)
 	var here := str(record.get("region","welcome")) if _on_island(world_region) else world_region
 	var place := region_world(here)
+	if RiftCatalog.SHOWS.has(here) and id == RiftCatalog.point_id(here):
+		_open_rift(here, title)
+		return
 	if not id.is_empty() and id == RegionalVisit.point_id(here):
 		if not _talk_errand(here): _start_region_story_visit(here)
 		return
@@ -1882,7 +1876,6 @@ func _interact(id: String, title: String) -> void:
 			"circus:auditorium": _notice("沿中央通道向北可到砲彈安全墊。")
 			"circus:shadow": _notice(place.switch_projection())
 			"circus:mats": _notice("站進表演圈，聚光燈和鼓聲會跟著你。向南接觀眾席。")
-			"circus:rift": _open_rift("circus",title)
 		return
 	if here=="nightmarket":
 		if id.begins_with("game-") and Catalog.identity(id).get("zone", "") == here:
@@ -1898,8 +1891,6 @@ func _interact(id: String, title: String) -> void:
 					_notice("屋頂餐桌。順斜坡回去即可接回攤街環路。")
 				"nightmarket:signs":
 					_notice("招牌顯示" + world.market_status() + "。可在入口旁反覆切換。")
-				"nightmarket:rift":
-					_open_rift("nightmarket",title)
 				"nightmarket:reset":
 					place.reset_to_entry()
 					_notice("已免費回到夜市入口。")
@@ -1913,8 +1904,6 @@ func _interact(id: String, title: String) -> void:
 		elif id=="candy:reset":
 			place.reset_to_entry()
 			_notice("已免費回到工廠入口。")
-		elif id=="candy:rift":
-			_open_rift("candy",title)
 		elif id.begins_with("candy:info:"):
 			_start_dialogue([{ "speaker":title, "text":"觀察冷、溫、熱三態的糖料形狀與黏度；觀察不授予拍貼或遊園幣。"+_candy_info_text()+"可隨時免費返回迎賓大道。" }],Callable())
 		return
@@ -1926,8 +1915,6 @@ func _interact(id: String, title: String) -> void:
 			_notice("漲潮：沙洲暫停通行，免費渡船照常。" if place.is_high_tide() else "退潮：沙洲開放，免費渡船照常。")
 		elif id.begins_with("harbor:ferry:"):
 			place.take_ferry(id)
-		elif id=="harbor:rift":
-			_open_rift("harbor",title)
 		elif id.begins_with("harbor:info:"):
 			_start_dialogue([{ "speaker":title, "text":_harbor_info_text() }],Callable())
 		return
@@ -1971,7 +1958,6 @@ func _interact(id: String, title: String) -> void:
 			_start_dialogue([{ "speaker":str(discovery.name), "text":str(discovery.text) }],Callable())
 	elif id.begins_with("explore-"): _show_exploration(id)
 	elif id==ClosingParty.POINT: _start_party()
-	elif id=="rift": _open_rift("welcome",title)
 	elif id.begins_with("gate:"):
 		var data: Dictionary=world.park_data()
 		for zone in data.zones:
@@ -2656,30 +2642,26 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 
 ## An other-space door: how many devil stickers are still missing and where,
 ## or the way in once all twelve of the district's are kept.
-func _open_rift(zone: String, title: String) -> void:
-	var rift: Dictionary = RIFTS[zone]
-	var body := _open(title,"LITTLE DEVILS","rift")
-	var have := Progress.devil_count(zone)
-	if not Progress.rift_open(zone):
-		var missing: Array[String] = []
-		for game in Catalog.definitions(zone):
-			if not Progress.photos.has(str(Catalog.identity(str(game.id)).get("devil_photo_id",""))): missing.append(str(game.name))
-		body.add_child(Paper.label("集齊%s十二張小惡魔拍貼，%s的門就會打開。\n目前 %d / 12，還差 %d 張。"%[RegionRoutes.title(zone),rift.place,have,12-have],24))
-		var where := Paper.label("還沒有小惡魔的設施："+"、".join(missing),20)
-		where.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		body.add_child(where)
-	else:
-		body.add_child(Paper.label(str(rift.intro)+"\n不計入拍貼數，隨時可以離開。",22))
-		var enter := Paper.button("進入"+str(rift.name),_launch_rift.bind(zone,false),body)
-		enter.name="RiftEnter"
-		var helped := Paper.button(str(rift.assist),_launch_rift.bind(zone,true),body)
-		helped.name="RiftEnterAssisted"
-	_back(body)
+func _preview_album_rift(zone: String, page: int) -> void:
+	if modal_kind != "album" or not RiftCatalog.SHOWS.has(zone): return
+	_open_rift(zone, str(RiftCatalog.SHOWS[zone].place), page)
+
+
+func _open_rift(zone: String, title: String, album_page := -1) -> void:
+	if not RiftCatalog.SHOWS.has(zone) or session != null or changing_region or quitting: return
+	rift_zone = zone
+	_rift_album_page = album_page
+	var body := _open(title.trim_prefix("查看"), "LITTLE DEVILS", "rift")
+	var enter := RiftPass.mount(body, RiftCatalog.SHOWS[zone], Progress, _launch_rift)
+	_back(body, "返回相簿  ·  Esc" if album_page >= 0 else "")
+	if enter != null: enter.grab_focus()
+
 
 func _launch_rift(zone: String, assisted := false) -> void:
-	if quitting or changing_region or session!=null or not RIFTS.has(zone) or not Progress.rift_open(zone): return
-	var rift: Dictionary = RIFTS[zone]
+	if quitting or changing_region or session!=null or not RiftCatalog.SHOWS.has(zone) or not Progress.rift_open(zone): return
+	var rift: Dictionary = RiftCatalog.SHOWS[zone]
 	rift_zone=zone
+	_rift_album_page = -1
 	rift_shot=null
 	photo_frames.clear()
 	photo_original_frames.clear()
@@ -2715,7 +2697,7 @@ func _grab_rift_shot() -> void:
 
 func _rift_finished(result: Dictionary) -> void:
 	var zone := rift_zone
-	var rift: Dictionary = RIFTS[zone]
+	var rift: Dictionary = RiftCatalog.SHOWS[zone]
 	var practice := bool(result.get("practice",false))
 	var cleared := bool(result.get("success",false)) and not practice
 	var reward := {}
@@ -2759,6 +2741,7 @@ func _save_rift_shot(zone: String, cleared: bool) -> Dictionary:
 	return paths
 
 func _cancel_game(return_to_retake: bool = true) -> void:
+	rift_shot = null
 	if session!=null:
 		if session.has_signal("pause_changed") and session.is_connected("pause_changed", audio.set_paused):
 			session.disconnect("pause_changed", audio.set_paused)
@@ -2939,11 +2922,14 @@ func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[Str
 		return false
 	return Progress.attach_game_photo_frames(str(result.get("game_id","")),saved_frames,bool(result.get("success",false)) and bool(result.get("devil",false)),saved_original_frames)
 
-func _show_album(album_region := "") -> void:
+func _show_album(album_region := "", devil_page := -1) -> void:
+	_rift_album_page = -1
 	var body := _open("一張照片，一點小事。","PHOTO COLLECTION","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
-	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region)
+	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
+	book.rift_requested.connect(_preview_album_rift)
+	var door: Button = book.add_rift_door(modal_footer)
 	book.postcard_pinned.connect(_pin_postcard)
 	book.story_replay_requested.connect(_start_region_story_visit.bind(true))
 	book.errand_replay_requested.connect(_start_region_story_visit.bind(true,true))
@@ -2953,6 +2939,7 @@ func _show_album(album_region := "") -> void:
 	book.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(book)
 	_back(body)
+	if devil_page >= 0 and door.visible: door.grab_focus()
 
 func _can_access_game(id: String) -> bool:
 	var identity := Catalog.identity(id)
@@ -3868,6 +3855,7 @@ func _menu_preferred_size(kind: String) -> Vector2:
 	if kind=="ticket": return Vector2(1060,560)
 	# Shorter than the window so the album's stamped title has room above it.
 	if kind=="album": return Vector2(1200,660)
+	if kind=="rift": return Vector2(908, 554)
 	if kind=="time": return Vector2(1000,650)
 	if kind=="wardrobe": return Vector2(1080,650)
 	if kind=="tasks": return Vector2(1040,650)
