@@ -37,6 +37,7 @@ func _run() -> void:
 		"a grounded Garden arrival offers the actual free return")
 	_check(_world.npc_activity == null and _world.coastal_play == null, "only local Garden activity is built")
 	_check_budget()
+	_check_roof(true)
 	await _check_arcade_stands()
 	await _reach([Vector2(0, 3.45)], "garden:louvers", "日照窗")
 	await _check_louvers()
@@ -44,9 +45,11 @@ func _run() -> void:
 	await _check_life()
 	await _check_recovery("move_left", "wetland edge", World.GROUND_Y)
 	await _check_terraces()
+	_check_roof(false)
 	_check_map()
 	await _reach([Vector2(0, -6.15), Vector2(4.0, -6.15), Vector2(4.0, 4.65), Vector2(0, 4.65), Vector2(0, 7.8)],
 		"region:welcome", "日照窗")
+	_check_roof(true)
 	_world.interact()
 	_check(_interaction == "region:welcome", "interacting at the free entrance emits the route signal")
 	_world.free()
@@ -72,6 +75,27 @@ const STAND_ROUTES := {
 	"game-083": [Vector2(0, 4.65), Vector2(4.0, 4.65), Vector2(4.0, -6.15), Vector2(0, -6.15), Vector2(0, -9.0), Vector2(-8.3, -9.0)],
 	"game-075": [Vector2(0, 4.65), Vector2(4.0, 4.65), Vector2(4.0, -6.15), Vector2(4.0, -9.3)],
 }
+
+
+func _check_roof(shown: bool) -> void:
+	var scenery = _world._scenery
+	var iron := _world.get_node("GardenRoof") as MeshInstance3D
+	var clear := _world.get_node("GardenClearGlazing") as MeshInstance3D
+	_check(iron.visible == shown and _world.get_node("GardenWeatherVane").visible == shown
+		and is_equal_approx(clear.material_override.get_shader_parameter("roof_opacity"), float(shown)),
+		"roof at %s expected %s, iron %s, vane %s, glass %s" % [_world.player_spot(), shown, iron.visible,
+		_world.get_node("GardenWeatherVane").visible, clear.material_override.get_shader_parameter("roof_opacity")])
+	_check(clear.visible and _world.get_node("GardenGlazing").visible, "the greenhouse keeps its glazed walls")
+	var left := _world.player_spot()
+	var parked := iron.mesh
+	var solid := _world.get_node("SceneryDetail") as MeshInstance3D
+	scenery.reveal_court(Vector3(0, 0.2, -3.45))
+	_check(iron.visible and iron.material_override.albedo_color.a > 0.25 and iron.material_override.albedo_color.a < 0.75
+		and solid.material_override.albedo_color.a == 1.0, "a reversible fade does not tint the park")
+	scenery.reveal_court(Vector3(16, 0.2, -9))
+	_check(iron.visible and iron.material_override == solid.material_override, "opaque outside the east wall")
+	scenery.reveal_court(left)
+	_check(iron.mesh == parked and iron.visible == shown, "return reuses the original mesh")
 
 
 func _check_arcade_stands() -> void:

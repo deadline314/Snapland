@@ -6,6 +6,7 @@ render_mode cull_disabled, unshaded;
 
 uniform vec4 glass_light : source_color = vec4(0.68, 0.82, 0.76, 1.0);
 uniform vec4 glass_dark : source_color = vec4(0.31, 0.48, 0.43, 1.0);
+uniform float roof_opacity : hint_range(0.0, 1.0) = 1.0;
 uniform float clarity : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
@@ -18,4 +19,5 @@ void fragment() {
 	ALBEDO = mix(glass_light.rgb, glass_dark.rgb, sill_haze * 0.83) * (0.79 + 0.21 * bevel);
 	ALBEDO += vec3(0.10, 0.14, 0.13) * reflection;
 	ALPHA = mix(1.0, 0.02 + 0.16 * reflection + 0.03 * sill_haze + 0.1 * (1.0 - bevel), clarity);
+	ALPHA *= mix(1.0, roof_opacity, UV2.x);
 }

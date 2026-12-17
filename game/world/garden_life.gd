@@ -45,6 +45,7 @@ func build() -> void:
 	var paint: Material = world._vertex_color_material("scenery-detail")
 	vane = world._mesh(Props.vane_mesh(), Scenery.RIDGE_END + Vector3(0, 0.95, 0), paint)
 	vane.name = "GardenWeatherVane"
+	scenery.vane = vane
 	whirligig = world._mesh(Props.whirligig_mesh(), Scenery.WHIRLIGIG, paint)
 	whirligig.name = "GardenWhirligig"
 	_frogs = _flock(Props.frog_mesh(), FROGS.size(), paint, "GardenFrogs")

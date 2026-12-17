@@ -72,6 +72,10 @@ var lily_pads: Kit.Batch
 var night_glow := Kit.Sculpt.new()
 var _glazing: ShaderMaterial
 var _clear_glazing: ShaderMaterial
+var _roof: MeshInstance3D
+var _iron: StandardMaterial3D
+var _clear_iron: StandardMaterial3D
+var _last_opacity := 1.0
 var _shafts: ShaderMaterial
 var _shaded: Array[ShaderMaterial] = []
 
@@ -202,6 +206,7 @@ func _build_house() -> void:
 	var walls := kit.surface(brick())
 	var caps := kit.surface(coping())
 	var detail := kit.detail
+	var roof := Kit.Sculpt.new()
 	var depth := HOUSE.size.y
 	var middle_z := HOUSE.get_center().y
 	# Brick plinths reach below the pool so no gap opens under them.
@@ -227,21 +232,21 @@ func _build_house() -> void:
 		detail.box(Vector3(side * WALL_X, TRANSOM, middle_z - 0.12), Vector3(0.08, 0.08, SOUTH_Z - NORTH_Z), Props.IRON)
 		detail.box(Vector3(side * WALL_X, EAVE + 0.06, middle_z - 0.12), Vector3(0.18, 0.14, SOUTH_Z - NORTH_Z + 0.3), Props.IRON)
 		# Purlins tie the arches together; the outer one runs the whole length.
-		detail.box(Vector3(side * STUB_REACH, arch_y(STUB_REACH) + 0.02, middle_z - 0.12), Vector3(0.1, 0.1, SOUTH_Z - NORTH_Z), Props.IRON_LIGHT)
-		detail.box(Vector3(side * 5.0, arch_y(5.0) + 0.02, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.1, 0.1, FULL_ARCHES[2] - FULL_ARCHES[0]), Props.IRON_LIGHT)
+		roof.box(Vector3(side * STUB_REACH, arch_y(STUB_REACH) + 0.02, middle_z - 0.12), Vector3(0.1, 0.1, SOUTH_Z - NORTH_Z), Props.IRON_LIGHT)
+		roof.box(Vector3(side * 5.0, arch_y(5.0) + 0.02, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.1, 0.1, FULL_ARCHES[2] - FULL_ARCHES[0]), Props.IRON_LIGHT)
 		for z: float in STUB_ARCHES:
-			_arch(z, side * WALL_X, side * STUB_REACH)
-			detail.tube(Vector3(side * STUB_REACH, arch_y(STUB_REACH) - 0.14, z), 0.07, 0.0, 0.2, Props.BRASS, 5)
+			_arch(roof, z, side * WALL_X, side * STUB_REACH)
+			roof.tube(Vector3(side * STUB_REACH, arch_y(STUB_REACH) - 0.14, z), 0.07, 0.0, 0.2, Props.BRASS, 5)
 	for z: float in FULL_ARCHES:
-		_arch(z, -WALL_X, WALL_X)
+		_arch(detail if z == FULL_ARCHES.front() else roof, z, -WALL_X, WALL_X)
 	# Ridge beam with a brass cresting and the weather vane's mast at its open end.
-	detail.box(Vector3(0, RIDGE + 0.04, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.16, 0.16, FULL_ARCHES[2] - FULL_ARCHES[0] + 0.2), Props.IRON)
+	roof.box(Vector3(0, RIDGE + 0.04, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.16, 0.16, FULL_ARCHES[2] - FULL_ARCHES[0] + 0.2), Props.IRON)
 	for crest in range(12):
-		detail.tube(Vector3(0, RIDGE + 0.22, FULL_ARCHES[0] + 0.4 + 0.72 * float(crest)), 0.07, 0.0, 0.22, Props.BRASS, 4)
-	detail.tube(RIDGE_END + Vector3(0, 0.55, 0), 0.05, 0.04, 1.0, Props.IRON, 6)
-	detail.tube(RIDGE_END + Vector3(0, 0.6, 0), 0.12, 0.12, 0.1, Props.BRASS, 8)
+		roof.tube(Vector3(0, RIDGE + 0.22, FULL_ARCHES[0] + 0.4 + 0.72 * float(crest)), 0.07, 0.0, 0.22, Props.BRASS, 4)
+	roof.tube(RIDGE_END + Vector3(0, 0.55, 0), 0.05, 0.04, 1.0, Props.IRON, 6)
+	roof.tube(RIDGE_END + Vector3(0, 0.6, 0), 0.12, 0.12, 0.1, Props.BRASS, 8)
 	for arm in range(2):
-		detail.box(RIDGE_END + Vector3(0, 0.85, 0), Vector3(0.7, 0.04, 0.04), Props.IRON, Basis(Vector3.UP, PI * 0.5 * float(arm)))
+		roof.box(RIDGE_END + Vector3(0, 0.85, 0), Vector3(0.7, 0.04, 0.04), Props.IRON, Basis(Vector3.UP, PI * 0.5 * float(arm)))
 	# North wall: seven bays of glazing up into the gable.
 	var painted := SurfaceTool.new()
 	painted.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -269,9 +274,13 @@ func _build_house() -> void:
 	var back: MeshInstance3D = world._mesh(painted.commit(), Vector3.ZERO, _glazing)
 	back.name = "GardenGlazing"
 	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_iron = world._vertex_color_material("scenery-detail")
+	_clear_iron = _iron.duplicate()
+	_clear_iron.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	# Clear panes: both side walls and the roof over the north end.
 	var clear := SurfaceTool.new()
 	clear.begin(Mesh.PRIMITIVE_TRIANGLES)
+	clear.set_uv2(Vector2.ZERO)
 	var columns := _columns()
 	for side: float in [-1.0, 1.0]:
 		var x := side * WALL_X
@@ -280,20 +289,49 @@ func _build_house() -> void:
 			var to := columns[index + 1] - 0.1
 			_pane(clear, Vector3(x, PLINTH + 0.1, to), Vector3(x, PLINTH + 0.1, from), Vector3(x, TRANSOM - 0.05, from), Vector3(x, TRANSOM - 0.05, to))
 			_pane(clear, Vector3(x, TRANSOM + 0.05, to), Vector3(x, TRANSOM + 0.05, from), Vector3(x, EAVE - 0.06, from), Vector3(x, EAVE - 0.06, to))
+	clear.set_uv2(Vector2.RIGHT)
 	for bay in range(FULL_ARCHES.size() - 1):
 		for step in range(10):
 			var from_x := -WALL_X + 2.45 * float(step) + 0.06
 			var to_x := -WALL_X + 2.45 * float(step + 1) - 0.06
 			_pane(clear, Vector3(from_x, arch_y(from_x), FULL_ARCHES[bay + 1] - 0.08), Vector3(to_x, arch_y(to_x), FULL_ARCHES[bay + 1] - 0.08),
 				Vector3(to_x, arch_y(to_x), FULL_ARCHES[bay] + 0.08), Vector3(from_x, arch_y(from_x), FULL_ARCHES[bay] + 0.08))
-			detail.box(Vector3(from_x - 0.06, arch_y(from_x - 0.06) + 0.02, (FULL_ARCHES[bay] + FULL_ARCHES[bay + 1]) * 0.5), Vector3(0.04, 0.04, FULL_ARCHES[bay + 1] - FULL_ARCHES[bay]), Props.IRON_LIGHT)
+			roof.box(Vector3(from_x - 0.06, arch_y(from_x - 0.06) + 0.02, (FULL_ARCHES[bay] + FULL_ARCHES[bay + 1]) * 0.5), Vector3(0.04, 0.04, FULL_ARCHES[bay + 1] - FULL_ARCHES[bay]), Props.IRON_LIGHT)
+	_roof = world._mesh(roof.mesh(), Vector3.ZERO, _iron)
+	_roof.name = "GardenRoof"
 	_clear_glazing = ShaderMaterial.new()
 	_clear_glazing.shader = Glass
 	_clear_glazing.set_shader_parameter("clarity", 1.0)
+	_clear_glazing.set_shader_parameter("roof_opacity", _last_opacity)
 	world.material_cache["garden:clear-glazing"] = _clear_glazing
 	var panes: MeshInstance3D = world._mesh(clear.commit(), Vector3.ZERO, _clear_glazing)
 	panes.name = "GardenClearGlazing"
 	panes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The roof and the side walls share one glazing batch. UV2.x flags only
+## the overhead panes. The north gable stays intact. Distance, not a timer,
+## drives the cut so backtracking and camera returns are always reversible.
+static func roof_opacity(spot: Vector3) -> float:
+	var side := smoothstep(WALL_X, WALL_X + 2.6, absf(spot.x))
+	var outside := 1.0 - smoothstep(NORTH_Z - 3.0, NORTH_Z, spot.z)
+	return maxf(maxf(side, outside), smoothstep(-5.25, -1.6, spot.z))
+
+
+func reveal_court(spot: Vector3) -> void:
+	var alpha := roof_opacity(spot)
+	if alpha == _last_opacity: return
+	_last_opacity = alpha
+	var shown := alpha > 0.0
+	_roof.visible = shown
+	vane.visible = shown
+	_clear_glazing.set_shader_parameter("roof_opacity", alpha)
+	if not shown: return
+	_clear_iron.albedo_color = Color(1, 1, 1, alpha)
+	var iron := _iron if alpha >= 1.0 else _clear_iron
+	if _roof.material_override != iron:
+		_roof.material_override = iron
+		vane.material_override = iron
 
 
 ## One glass pane; corners run bottom-left, bottom-right, top-right, top-left.
@@ -306,7 +344,7 @@ static func _pane(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 
 
 ## Iron rib following the roof arch at depth `z` between two x positions.
-func _arch(z: float, from_x: float, to_x: float) -> void:
+func _arch(frame: Kit.Sculpt, z: float, from_x: float, to_x: float) -> void:
 	var steps := maxi(3, int(absf(to_x - from_x) / 0.9))
 	for step in range(steps):
 		var a_x := lerpf(from_x, to_x, float(step) / float(steps))
@@ -314,7 +352,7 @@ func _arch(z: float, from_x: float, to_x: float) -> void:
 		var a := Vector3(a_x, arch_y(a_x), z)
 		var b := Vector3(b_x, arch_y(b_x), z)
 		var span := b - a
-		kit.detail.box((a + b) * 0.5, Vector3(span.length() + 0.05, 0.13, 0.15), Props.IRON, Basis(Vector3.BACK, atan2(span.y, span.x)))
+		frame.box((a + b) * 0.5, Vector3(span.length() + 0.05, 0.13, 0.15), Props.IRON, Basis(Vector3.BACK, atan2(span.y, span.x)))
 
 
 func _build_doorway() -> void:
@@ -347,7 +385,8 @@ func _build_doorway() -> void:
 	doorway = world._mesh(gate.mesh(), Vector3.ZERO, world._vertex_color_material("scenery-detail"))
 	doorway.name = "GardenDoorway"
 	story_front.append(doorway)
-	world._local_label("苔光溫室", board + Vector3(0, 0, 0.2), 24, Color("#f5e9b8"))
+	var nameplate: Label3D = world._local_label("苔光溫室", board + Vector3(0, 0, 0.2), 24, Color("#f5e9b8"))
+	nameplate.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	# Stone threshold between the two piers.
 	kit.surface(coping()).add(Vector3(0, 0.1, SOUTH_Z), Vector3(DOOR_HALF * 2.0, 0.2, 0.5))
 
@@ -459,7 +498,9 @@ func _stake_sign(text: String, at: Vector3, width: float) -> void:
 	kit.detail.box(at, Vector3(width, 0.36, 0.07), Props.IRON.darkened(0.1))
 	kit.detail.box(at + Vector3(0, -0.2, 0.01), Vector3(width + 0.06, 0.04, 0.09), Props.BRASS)
 	kit.detail.box(at + Vector3(0, 0.2, 0.01), Vector3(width + 0.06, 0.04, 0.09), Props.BRASS)
-	var label: Label3D = world._local_label(text, at + Vector3(0, 0.015, 0.06), 22, Color("#f5e9b8"))
+	# Keep the type parallel to the board even when the camera orbits.
+	var label: Label3D = world._local_label(text, at + Vector3(0, 0.015, 0.072), 22, Color("#f5e9b8"))
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	label.outline_size = 1
 
 

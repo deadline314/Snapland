@@ -396,6 +396,8 @@ func illuminated_bed() -> int:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if is_instance_valid(player) and is_instance_valid(_scenery.vane):
+		_scenery.reveal_court(player_spot())
 	var posing := is_instance_valid(_story_camera)
 	if not blocked and not posing and _louvers.moving():
 		_louvers.advance(delta)
