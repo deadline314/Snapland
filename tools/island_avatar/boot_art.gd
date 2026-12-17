@@ -20,9 +20,21 @@ const DEFINITIONS := """<defs>
  <stop offset="0%" stop-color="#543024"/><stop offset="47%" stop-color="#79503a"/>
  <stop offset="100%" stop-color="#60402e"/>
 </linearGradient>
-<linearGradient id="trousers" x1="0%" y1="0%" x2="10%" y2="100%">
- <stop offset="0%" stop-color="#976545"/><stop offset="44%" stop-color="#d7a779"/>
- <stop offset="83%" stop-color="#f0c59d"/><stop offset="100%" stop-color="#e0b186"/>
+<radialGradient id="trousers" cx="54%" cy="66%" r="66%">
+ <stop offset="0%" stop-color="#fff0cf"/><stop offset="44%" stop-color="#ffe7c1"/>
+ <stop offset="72%" stop-color="#f3cca0"/><stop offset="100%" stop-color="#c49572"/>
+</radialGradient>
+<radialGradient id="shade" cx="48%" cy="66%" r="65%">
+ <stop offset="0%" stop-color="#ffe5bd"/><stop offset="53%" stop-color="#f8d7b0"/>
+ <stop offset="100%" stop-color="#bf8660"/>
+</radialGradient>
+<linearGradient id="near_skin" x1="0%" y1="0%" x2="35%" y2="90%">
+ <stop offset="0%" stop-color="#009900"/><stop offset="46%" stop-color="#00eb00"/>
+ <stop offset="74%" stop-color="#00ff00"/><stop offset="100%" stop-color="#00df00"/>
+</linearGradient>
+<linearGradient id="far_skin" x1="0%" y1="0%" x2="32%" y2="93%">
+ <stop offset="0%" stop-color="#008000"/><stop offset="65%" stop-color="#00e000"/>
+ <stop offset="100%" stop-color="#00d200"/>
 </linearGradient>
 </defs>"""
 
@@ -106,33 +118,33 @@ static func _front(pose: String) -> Array:
 	if pose == "reach":
 		return [22,50,_print(
 			"M7 6 L13 2 L24 5 L36 2 L40 7 L39 16 L43 22 Q49 34 44 45 Q42 51 23 50 Q5 51 3 45 Q-1 31 5 23 L8 18 Z",
-			"M2 35 Q6 25 24 26 Q41 26 46 35 L44 45 Q41 51 24 50 Q5 51 3 45 Z",
+			"M2 37 Q6 31 24 32 Q41 32 46 37 L44 45 Q41 51 24 50 Q5 51 3 45 Z",
 			"M6 15 L12 12 L18 20 L6 28 Z",
 			"M7 6 L18 8 L26 8 L37 5 L39 14 Q25 9 8 14 Z",
-			"M14 8 L30 9 M14 13 L33 14 M12 17 L34 18 M5 29 Q19 21 40 28",
+			"M14 8 Q25 10 31 8 M13 14 Q27 16 34 13 M12 18 Q22 22 34 18 M5 29 Q19 21 40 28",
 			"M13 21 Q20 17 31 21 M9 11 L13 10")]
 	if pose == "lift":
 		return [21,46,_print(
-			"M8 4 L17 6 L31 4 L35 7 L35 17 L38 24 Q43 34 38 43 L32 46 L10 46 L4 43 Q0 30 5 25 L8 15 Z",
-			"M3 36 Q22 43 40 37 L37 44 L31 46 L10 46 L5 42 Z",
+			"M7 4 L17 6 L31 4 L36 7 L36 17 L39 23 Q46 28 43 41 Q42 46 31 46 L10 46 L4 43 Q0 30 5 25 L8 15 Z",
+			"M3 36 Q22 43 44 37 L42 43 Q41 46 31 46 L10 46 L5 42 Z",
 			"M8 14 L15 12 L13 25 L6 30 Z",
 			"M8 6 L17 8 L29 5 L33 9 L34 16 Q26 22 10 17 Z",
-			"M14 12 L30 12 M13 18 L31 18 M13 23 L30 23 M11 28 L31 28",
+			"M15 12 Q22 14 30 12 M15 18 Q25 19 32 17 M13 23 Q22 25 31 23 M10 31 Q21 26 33 31",
 			"M13 32 Q20 28 28 32")]
 	return [23,49,_print(
-		"M7 5 L13 2 Q21 6 35 3 L39 7 L38 16 L42 23 Q49 30 45 44 L40 48 Q22 51 6 48 L2 43 L2 34 L7 22 L9 16 Z",
-		"M2 38 Q24 44 46 38 L45 45 L40 48 Q22 51 5 48 Z",
+		"M6 5 Q13 2 18 5 Q29 7 35 3 Q40 2 39 11 L39 16 Q40 22 47 25 C55 29 56 45 49 48 Q41 51 11 49 Q2 48 2 43 L2 33 Q2 28 6 23 L7 16 Z",
+		"M2 38 Q25 44 53 38 Q54 47 48 48 Q35 51 10 49 Q1 49 2 43 Z",
 		"M8 12 L14 14 L15 22 L7 30 L5 39 L3 35 Z",
 		"M7 5 L18 8 L28 8 L36 5 L38 13 Q30 18 8 15 Z",
-		"M13 9 L33 10 M12 15 L34 16 M13 21 L34 21 M8 31 Q22 21 39 30",
-		"M14 29 Q20 25 29 28 M9 13 L12 13")]
+		"M15 10 Q23 13 33 10 M15 16 Q25 17 35 16 M18 21 Q25 22 38 20 M12 33 Q24 21 45 30",
+		"M21 30 Q27 26 36 29 M9 13 L13 13")]
 
 
 static func _behind(pose: String, diagonal: bool) -> Array:
 	if pose in ["lift", "heel"]:
 		return [22,51,_print(
 			"M7 7 L13 2 L31 3 Q38 3 38 11 L38 21 Q45 26 44 39 L40 49 L32 52 L13 52 L5 49 Q-1 36 5 23 L8 18 Z",
-			"M4 30 Q9 22 21 22 Q36 22 43 30 L44 41 L40 49 L32 52 L13 52 L5 49 Z",
+			"M4 32 Q9 27 21 27 Q36 27 43 32 L44 41 L40 49 L32 52 L13 52 L5 49 Z",
 			"M8 14 L36 14 L38 21 Q16 17 6 25 Z",
 			"M7 7 Q21 14 37 7 L37 14 Q25 19 7 14 Z",
 			"M11 20 Q25 15 32 19", "M15 11 L24 12")]

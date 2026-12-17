@@ -40,7 +40,7 @@ func _initialize() -> void:
 			sources.append(actor.head_source_signature(reference))
 			for sub in 2:
 				var key := frame * 2 + sub
-				var cel := _draw(row, key)
+				var cel := _draw(row, key, reference)
 				if cel == null:
 					push_error("Missing costume at %s/%d" % [view, key])
 					quit(1)
@@ -62,7 +62,7 @@ func _initialize() -> void:
 	quit(0)
 
 
-func _draw(row: int, key: int) -> Image:
+func _draw(row: int, key: int, reference: Image) -> Image:
 	var view: String = Steps.VIEWS[row]
 	var heading := Vector2(sin(row * PI / 4), cos(row * PI / 4)).snapped(Vector2.ONE * 0.0001)
 	var movement := Steps.balance(view, key)
@@ -76,16 +76,18 @@ func _draw(row: int, key: int) -> Image:
 		var separation: float = side * 23.0
 		var depth := heading.y * reach - heading.x * separation
 		var x := roundi(140 + heading.x * reach + heading.y * separation - movement.x)
-		var depth_step := clampf(-depth * (0.37 if absf(heading.x) > 0.9 else 0.51), 0.0, 19.0)
-		var size: float = 0.97 - depth_step * 0.012 - LIFT[moment] * 0.005
-		var y := clampi(roundi(343.0 - depth_step + movement.y - LIFT[moment] * (0.75 - depth_step * 0.028)), 321, 344)
+		var depth_step := clampf(-depth * (0.32 if absf(heading.x) > 0.9 else 0.43), 0.0, 15.0)
+		# The fixed lens gives the far boot almost the same width. Show
+		# depth by overlap and sole height instead of shrinking a limb.
+		var size: float = 0.98 - depth_step * 0.0035 - LIFT[moment] * 0.0016
+		var y := clampi(roundi(343.0 - depth_step + movement.y - LIFT[moment] * (0.72 - depth_step * 0.022)), 324, 345)
 		var hip := roundi(centre + side * heading.y * 17.5)
 		var stamp := Art.stamp(mini(row, 8-row), moment)
 		var ankle := Vector2i(x, y - roundi((stamp[1] - 6) * size))
 		var travel := (x - hip) * 0.49 + heading.x * float(KNEE[moment])
-		var knee := hip + clampi(roundi(travel), -24, 24)
-		var hem := clampi(278 + roundi(heading.y * side) - roundi(LIFT[moment] * 0.28), 274, maxi(275,ankle.y - 11))
-		var extension := clampi(ankle.y - hem + 3, 9, 23)
+		var knee := hip + clampi(roundi(travel), -22, 22)
+		var hem := clampi(278 + roundi(heading.y * side) - roundi(LIFT[moment] * 0.34), 270, maxi(271, ankle.y - 12))
+		var extension := clampi(ankle.y - hem + 3, 10, 22)
 		knee = clampi(knee, x - extension, x + extension)
 		feet.append({"size":size, "side":side, "ankle":ankle, "knee":knee, "hem":hem, "depth":depth, "stamp":stamp, "moment":moment})
 	if feet[0].depth > feet[1].depth: feet.reverse()
@@ -102,7 +104,7 @@ func _draw(row: int, key: int) -> Image:
 	var drawing := Image.new()
 	if drawing.load_svg_from_string(svg) != OK or drawing.get_size() != Steps.TILE: return null
 	drawing.convert(Image.FORMAT_RGBA8)
-	_finish_plate(drawing, row, key, waist)
+	_finish_plate(drawing, row, key, waist, reference)
 	return drawing
 
 
@@ -112,65 +114,64 @@ func _stocking(leg: Dictionary, far: bool) -> String:
 	var a: Vector2i = leg.ankle
 	# Green is the dye channel in the sketch. Its lightness alone is
 	# exported, so a blue coat or a brown boot cannot steal the skin dye.
-	var width := 10 if far else 11
+	var width := 11 if far else 12
+	var mid := (x + a.x) / 2
+	var height := (y + a.y) / 2
 	var path := "M%d %d Q%d %d %d %d L%d %d Q%d %d %d %d Z" % [
-		x - width, y-5, x-width, y+2, a.x-width, a.y+3,
-		a.x+width, a.y+4, x+width+1, y+1, x+width, y-5]
-	var color := "#00e500" if far else "#00ff00"
-	var stroke := Art.path(path, color)
-	stroke += Art.line("M%d %d L%d %d" % [x-8, y-2, a.x-8, a.y], "#00aa00" if far else "#00d000", 2.8)
-	return stroke + Art.line(path, INK, 3.8)
+		x - width, y-5, mid-width-1, height, a.x-width+1, a.y+5,
+		a.x+width-1, a.y+5, mid+width+1, height, x+width, y-5]
+	var stroke := Art.path(path, "url(#far_skin)" if far else "url(#near_skin)")
+	stroke += Art.line("M%d %d Q%d %d %d %d" % [x-8,y-2,mid-9,height,a.x-8,a.y], "#00aa00" if far else "#00c500", 2.4)
+	return stroke + Art.line(path, INK, 4.1)
 
 
 func _trousers(waist: Array, feet: Array[Dictionary], row: int, layer: int) -> String:
-	var left: int = waist[0] + 2
-	var right: int = waist[1] - 2
-	var centre := (left + right) / 2
-	var near_on_left: bool = feet[1].knee < feet[0].knee
-	var order := feet.duplicate()
-	if near_on_left: order.reverse()
-	var seam := clampi(roundi((order[0].knee + order[1].knee + centre) / 3.0), left+21, right-21)
-	var draw := ""
-	# Keep the fabric closed all the way round the pelvis, even when the
-	# nearest thigh covers the far one at passing.
-	if layer == 0:
-		draw += Art.path("M%d 254 L%d 254 L%d 268 Q%d 277 %d 268 Z" % [left,right,right,centre,left],"url(#trousers)")
 	var foot := feet[layer]
-	var on_left: bool = (layer == 1) == near_on_left
-	var outside := left if on_left else right
-	var direction := 1 if on_left else -1
-	var inner: int = seam + (4 * direction if layer == 1 else 0)
+	var left: int = waist[0] + 1
+	var right: int = waist[1] - 1
+	var centre := (left + right) / 2
 	var knee: int = foot.knee
-	var h: int = maxi(foot.hem,276)
-	var tilt := clampi(roundi((knee - (outside+inner)*0.5) * direction * 0.27), -4, 4)
-	var x0 := clampi(knee - 18 * direction, outside-10, outside+10)
-	var x1 := knee + 18 * direction
-	# A round cuff is tangent to the outer seam on the lifted side.
-	var corner := 4 * direction
-	var y0 := h-tilt
-	var y1 := h+tilt
-	var yoke := 267
-	var lift: bool = foot.moment in [15,0,1] if row in [0,1,7] else foot.moment in [7,8,9] and row in [3,4,5]
-	var arc := -7 if lift else 3
-	var path := "M%d 252 L%d %d Q%d %d %d %d Q%d %d %d %d" % [
-		outside,outside,yoke, (outside+x0)/2,maxi(yoke,y0-7),x0,y0-3,x0,y0,x0+corner,y0]
-	path += " Q%d %d %d %d Q%d %d %d %d" % [knee,h+arc,x1-corner,y1,x1,y1,x1,y1-3]
-	path += " Q%d %d %d %d L%d 251 Z" % [(x1+inner)/2,maxi(264,y1-8),inner,yoke-3,inner]
-	draw += Art.path(path, "url(#trousers)", INK, 3.9)
-	if layer == 1 and h > 272:
-		draw += Art.line("M%d %d Q%d %d %d %d" % [knee-direction*7,h-4-tilt/2,knee,h-4+arc,knee+direction*7,h-4+tilt/2], "#ffe2be", 1.7)
+	var on_left: bool = knee < feet[1-layer].knee
+	var side := row in [2, 6]
+	var depth_view := row in [0, 4]
+	var overlap := 3 if depth_view else (11 if side else 7)
+	var hip_left := left if on_left else centre - overlap
+	var hip_right := centre + overlap if on_left else right
+	var draw := ""
+	if layer == 0:
+		# The seat behind the two cuffs remains closed through a wide stride.
+		draw = Art.path("M%d 252 L%d 252 L%d 265 Q162 275 140 275 Q118 275 %d 265 Z" % [left,right,right-3,left+3], "url(#shade)", INK, 3.4)
+	# Follow the projected thigh from the waistband into a rounded cuff.
+	# Both sides have a minimum width even when the legs cross in profile.
+	var half := 18 if side else 19
+	var x0 := knee - half
+	var x1 := knee + half
+	var h: int = foot.hem
+	var tilt := clampi(roundi((knee - (hip_left + hip_right) * 0.5) * 0.16), -3, 3)
+	var y0 := h+tilt
+	var y1 := h-tilt
+	var forward: bool = foot.moment in [15,0,1,2] if row in [0,1,7] else foot.moment in [7,8,9,10] and row in [3,4,5]
+	var arc := -7 if forward else 3
+	var outline := "M%d 251 L%d 260 Q%d 265 %d %d Q%d %d %d %d" % [
+		hip_left, hip_left, (hip_left+x0)/2, x0,y0-4, x0,y0, x0+5,y0]
+	outline += " Q%d %d %d %d Q%d %d %d %d Q%d 265 %d 260 L%d 251 Z" % [
+		knee, h+arc, x1-5,y1, x1,y1, x1,y1-4, (hip_right+x1)/2, hip_right, hip_right]
+	draw += Art.path(outline, "url(#trousers)" if layer == 1 else "url(#shade)", INK, 4.0)
+	if h >= 273:
+		draw += Art.line("M%d %d Q%d %d %d %d" % [x0+5,y0-4,knee,h-4+arc,x1-5,y1-4], "#fff1d6" if layer == 1 else "#efc89d", 1.6)
 	return draw
 
 
-func _finish_plate(cel: Image, row: int, key: int, waist: Array) -> void:
+func _finish_plate(cel: Image, row: int, key: int, waist: Array, reference: Image) -> void:
 	var pixels := cel.get_data()
+	var jacket := _jacket_hem(reference)
 	for y in Steps.TILE.y:
 		for x in Steps.TILE.x:
 			var X := 40 + x
 			var Y := 260 + y
 			var at := (y * Steps.TILE.x + x) * 4
 			# Jacket tips, fingertips and pockets stay on their original layer.
-			if _foreground(row, key / 2, waist, X, Y):
+			if _foreground(row, key / 2, waist, X, Y) or (jacket[X] >= Y and reference.get_pixel(X,Y).a > 0.4):
 				pixels.encode_u32(at, (Steps.KEEP << 24) | 0x786857)
 				continue
 			if pixels[at+3] < 108:
@@ -182,15 +183,39 @@ func _finish_plate(cel: Image, row: int, key: int, waist: Array) -> void:
 				continue
 			if green > pixels[at] and green > pixels[at+2]: pixels[at+1] = mini(pixels[at], pixels[at+2])
 			pixels[at+3] = 255
-			var brush := posmod(((x / 2 * 23 + y / 2 * 17) ^ (x * 11 + y / 3 * 7)) * 7, 15) - 7
+			if Y <= 268:
+				# Match each shorts drawing to its own shaded waist. The game
+				# never samples pixels from a different wearer or a previous pose.
+				var cloth := reference.get_pixel(X, Y)
+				if cloth.a > 0.7 and cloth.r8 > 169 and cloth.g8 > 139 and cloth.b8 > 95 and pixels[at] > 138:
+					var weight := (269 - Y) / 7.0
+					pixels[at] = roundi(lerpf(pixels[at], cloth.r8, weight))
+					pixels[at+1] = roundi(lerpf(pixels[at+1], cloth.g8, weight))
+					pixels[at+2] = roundi(lerpf(pixels[at+2], cloth.b8, weight))
+			var brush := posmod(((x / 2 * 23 + y / 2 * 17) ^ (x * 11 + y / 3 * 7)) * 7, 9) - 4
 			for ch in 3: pixels[at+ch] = clampi(pixels[at+ch] + brush, 0, 255)
 	cel.set_data(Steps.TILE.x, Steps.TILE.y, false, Image.FORMAT_RGBA8, pixels)
 
 
 func _foreground(row: int, frame: int, waist: Array, x: int, y: int) -> bool:
 	if y < 263: return true
-	if y < 268 and (x < waist[0]+5 or x > waist[1]-5): return true
+	if y < 265 and (x < waist[0]+2 or x > waist[1]-2): return true
 	if row == 0 and y < 279 and (x < Steps.FRONT_EDGE[frame].x or x >= Steps.FRONT_EDGE[frame].y): return true
 	if row == 1 and frame in [4,7] and x < 96 and y < 273: return true
 	if row == 5 and frame in [0,3,4] and x < 100 and y < 271: return true
 	return row == 7 and frame in [3,7] and x >= 186 and y < 274
+
+
+## Record the original blue jacket and its border at authoring time, before
+## the owner selects a colour. This keeps the curved lower edge of each flap.
+func _jacket_hem(source: Image) -> PackedInt32Array:
+	var edge := PackedInt32Array()
+	edge.resize(source.get_width())
+	for x in range(46,234):
+		for y in range(278,251,-1):
+			var pigment := source.get_pixel(x, y)
+			if pigment.a < 0.6 or pigment.b8 < 48 or pigment.b8 < pigment.r8 + 32 or pigment.g8 < pigment.r8 + 15: continue
+			for dx in range(-3,4):
+				edge[x+dx] = maxi(edge[x+dx], y + (4 if absi(dx) < 2 else 3))
+			break
+	return edge

@@ -53,6 +53,10 @@ func _initialize() -> void:
 				var left := _sole_x(lower, rect) < 140
 				# Facing away swaps left/right and puts the trailing foot nearest us.
 				_check(left == (exposure == 1), "alternating legs " + key)
+				# Measure the far shoe independently of the opaque body or the nearer sole.
+				var far_x := 140 if left else 62
+				var boot := _visible_bounds(pose.get_region(Rect2i(far_x, 300, 78, 26)))
+				_check(boot.size.x >= 36, "far boot keeps its width " + key)
 		different += seen.size()
 		_check(seen.size() == 16, "two distinct steps in " + view)
 		if not plant_x.is_empty():
