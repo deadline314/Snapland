@@ -43,6 +43,7 @@ const IslandLayout = preload("res://game/world/island_layout.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 ## Meta on a Label3D that is a sign's title; it prints in the display face (ART-75).
 const SIGN_TITLE := &"sign_title"
+const WelcomePrints = preload("res://game/world/welcome_print_booths.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
 const WelcomeFerry = preload("res://game/world/welcome_ferry.gd")
 const WATER = preload("res://game/world/water.gdshader")
@@ -1947,22 +1948,7 @@ func _lamppost(pos: Vector3) -> void:
 	# Keep local light output stable; animated lantern energy reads as flicker.
 
 func _build_avenue() -> void:
-	var names := ["氣球快遞","風箏穿環","噴泉跳拍","人潮指揮","帽子救援","彩帶節拍","花壇拼圖","招牌平衡","影子捉迷藏","泡泡合照","長椅換位","迎賓大合奏"]
-	# Each entry stands in its own place along the branching walkways; IDs stay stable.
-	for i in range(12):
-		var entry_position: Vector3 = IslandLayout.GAME_ENTRIES[i].position
-		_point("game-%03d"%(i+1),names[i],entry_position,1.45)
-		var feature_color: Color = [CORAL,TEAL,GOLD][i%3]
-		var feature_start := get_child_count()
-		occlusion_controller.begin_building()
-		_game_feature(i,entry_position,feature_color)
-		var feature_root := Node3D.new()
-		feature_root.name = "GameFeature%03d" % (i+1)
-		add_child(feature_root)
-		_adopt_district_geometry(feature_root,feature_start)
-		var feature_blocker := _district_occlusion_blocker(feature_root, "FeatureOcclusionBlocker")
-		occlusion_controller.finish_building(feature_blocker)
-	IslandScenery.build_entry_frames(self)
+	WelcomePrints.build(self)
 	_build_attraction_districts()
 	_build_place_dressing()
 	# Keep both story characters in the open foreground of the avenue arch, where
@@ -2177,7 +2163,7 @@ func _build_tidepool_court(district: Node3D) -> void:
 	var court := _box(Vector3(9.0,0.105,-30.1),Vector3(9.4,0.09,7.35),Color("#526d67"))
 	court.name = "TidepoolStoneCourt"
 	court.material_override = _coastal_surface(0,1.8,Color("#cbb995"))
-	var basin_centers := [Vector3(5.2,0.22,-29.8), Vector3(8.15,0.22,-27.5), Vector3(8.85,0.22,-32.5), Vector3(12.4,0.22,-29.9)]
+	var basin_centers := [Vector3(5.2,0.22,-30.55), Vector3(8.15,0.22,-27.5), Vector3(8.85,0.22,-32.5), Vector3(12.4,0.22,-29.9)]
 	var basin_radii := [0.82, 0.78, 0.74, 0.86]
 	for index in range(basin_centers.size()):
 		var center: Vector3 = basin_centers[index]
@@ -2210,6 +2196,15 @@ func _build_lighthouse_lookout(district: Node3D) -> void:
 	var tower_z := -36.2
 	var deck := _box(Vector3(tower_x,0.48,tower_z),Vector3(4.8,0.2,4.2),Color("#ad9670"),true)
 	deck.name = "CoastalLookoutDeck"
+	# The photo booth stands on a return at the north end of the landing.
+	var wing := _box(Vector3(13.19, 0.48, -39.26), Vector3(3.52, 0.2, 1.94), Color("#ad9670"), true)
+	wing.material_override = _coastal_surface(1, 1.8, Color("#dfc79e"))
+	for x in [9.35, 13.45]:
+		for z in [-37.96, -34.44]:
+			_box(Vector3(x, 0.20, z), Vector3(0.35, 0.48, 0.35), Color("#795338"))
+	for x in [11.62, 14.74]:
+		for z in [-40.03, -38.58]:
+			_box(Vector3(x, 0.20, z), Vector3(0.27, 0.48, 0.27), Color("#795338"))
 	deck.material_override = _coastal_surface(1,1.8,Color("#dfc79e"))
 	var deck_body := deck.get_child(0) as StaticBody3D
 	var deck_shape := deck_body.get_child(0) as CollisionShape3D
@@ -2264,14 +2259,17 @@ func _build_lighthouse_lookout(district: Node3D) -> void:
 func _build_moonshadow_stage(district: Node3D) -> void:
 	# A crescent proscenium and stepped open seating give the final pair a stage silhouette.
 	for side in [-1.0,1.0]:
-		var pier := _box(Vector3(side*11.0,1.7,-40.1),Vector3(0.34,3.4,0.42),Color("#725e72"),true)
-		var cap := _cone(Vector3(side*11.0,3.58,-40.1),Color("#c78368" if side<0.0 else "#d6b268"))
+		var pier := _box(Vector3(side*11.0,1.7,-44.35),Vector3(0.34,3.4,0.42),Color("#725e72"),true)
+		var cap := _cone(Vector3(side*11.0,3.58,-44.35),Color("#c78368" if side<0.0 else "#d6b268"))
 		cap.scale=Vector3(0.45,0.52,0.28)
-	var proscenium := _box(Vector3(0,3.3,-40.1),Vector3(21.2,0.38,0.54),Color("#a45c48"))
+	var proscenium := _box(Vector3(0,3.3,-44.35),Vector3(22.10,0.38,0.54),Color("#a45c48"))
 	proscenium.material_override = _coastal_surface(3,1.8,Color("#f0d5bd"))
-	var trim := _box(Vector3(0,3.53,-39.78),Vector3(20.7,0.08,0.11),Color("#ddba78"))
+	var trim := _box(Vector3(0,3.53,-44.1),Vector3(20.7,0.08,0.11),Color("#ddba78"))
 	trim.material_override = _coastal_surface(7,0.8,Color("#d0b274"))
-	var crescent := _mesh(TorusMesh.new(),Vector3(0.0,2.15,-40.1),_mat(Color("#d9b768")))
+	for side in [-1.0, 1.0]:
+		_box(Vector3(side * 1.74, 1.21, -42), Vector3(0.12, 2.32, 0.14), Color("#80513a"))
+	_box(Vector3(0, 2.29, -42), Vector3(4.0, 0.16, 0.25), Color("#916645"))
+	var crescent := _mesh(TorusMesh.new(),Vector3(0.0,3.50,-44.02),_mat(Color("#d9b768")))
 	crescent.scale=Vector3(1.28,1.28,0.16)
 	crescent.rotation_degrees.x=90
 	# A shallow, broken canopy shades the rear seats without covering the crescent or stage face.

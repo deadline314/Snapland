@@ -359,23 +359,6 @@ static func _build_meadows(world: Node3D) -> void:
 	blooms.name = "IslandMeadowFlowers"
 	blooms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-## A sign frame behind every free-standing game entry holds its floating emblem,
-## so the entry reads as a little station instead of a marker over bare grass.
-static func build_entry_frames(world: Node3D) -> void:
-	var transforms: Array[Transform3D] = []
-	var colors: Array[Color] = []
-	for entry: Dictionary in IslandLayout.GAME_ENTRIES:
-		if entry.has("district"): continue
-		var origin: Vector3 = entry.position + Vector3(0, IslandLayout.LAWN_Y, -1.9)
-		for side: float in [-1.0, 1.0]:
-			transforms.append(Transform3D(Basis().scaled(Vector3(0.34, 0.3, 0.34)), origin + Vector3(side * 1.25, 0.15, 0)))
-			transforms.append(Transform3D(Basis().scaled(Vector3(0.13, 2.55, 0.13)), origin + Vector3(side * 1.25, 1.5, 0)))
-			transforms.append(Transform3D(Basis().scaled(Vector3(0.3, 0.1, 0.3)), origin + Vector3(side * 1.25, 2.82, 0)))
-		transforms.append(Transform3D(Basis().scaled(Vector3(3.0, 0.14, 0.16)), origin + Vector3(0, 2.62, 0)))
-	colors.resize(transforms.size())
-	colors.fill(Color.WHITE)
-	world._multi_mesh(BoxMesh.new(), Vector3.ZERO, transforms, colors, world._wood_material(Color("#8a6a48"))).name = "IslandEntryFrames"
-
 static func _largest(outlines: Array) -> PackedVector2Array:
 	var best := PackedVector2Array()
 	for outline: PackedVector2Array in outlines:

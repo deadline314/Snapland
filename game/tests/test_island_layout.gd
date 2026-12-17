@@ -121,6 +121,20 @@ func _run() -> void:
 	for node in world.find_children("*", "Node3D", true, false):
 		if String(node.name).begins_with("GameFeature"):
 			landmark_count += 1
+			var index := int(String(node.name).trim_prefix("GameFeature")) - 1
+			var stand := node.get_node_or_null("PrintCabinet") as MeshInstance3D
+			var card := node.get_node_or_null("Souvenir") as MeshInstance3D
+			var sign := node.get_node_or_null("StationName") as Label3D
+			_check(stand != null and card != null and sign != null, "each entrance has a grounded cabinet, picture and name")
+			if stand == null or card == null or sign == null: continue
+			var spot: Vector3 = IslandLayout.GAME_ENTRIES[index].position
+			_check(stand.position.distance_to(spot) >= 1.5 and stand.position.z < spot.z, "the public interaction point stays in front of the kiosk")
+			_check(sign.text == world._point_by_id("game-%03d" % (index + 1)).label, "printed name and interaction agree")
+			var ink := card.material_override as ShaderMaterial
+			_check(ink != null and ink.get_shader_parameter("illustration") != null, "the illustrated sign retains its print in the reveal pass")
+			var uv: PackedVector2Array = card.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+			for corner in uv:
+				_check(floori(corner.x * 3) + 3 * floori(corner.y * 4) == index, "card never samples another activity")
 	_check(landmark_count == 12, "every game point has a distinct themed landmark instead of only a floating marker")
 	_check(world._point_by_id("ride-tide").size() > 0, "ride point remains part of the island layout")
 	var districts := world.get_node_or_null("AttractionDistricts")
