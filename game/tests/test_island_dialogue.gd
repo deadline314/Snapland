@@ -91,6 +91,19 @@ func _run() -> void:
 	await get_tree().create_timer(0.1).timeout
 	assert(_audio._dialogue_beep_streams["票票"].data != _audio._dialogue_beep_streams["小角"].data, "each actor uses a distinct synthesized pitch")
 	assert(_audio.DIALOGUE_BEEP_INTERVAL_MSEC["票票"] != _audio.DIALOGUE_BEEP_INTERVAL_MSEC["小角"], "each actor has a distinct but bounded beep cadence")
+	assert(_audio._dialogue_beep_streams.size() == 4)
+	assert(_audio._dialogue_beep_player.max_polyphony == 1)
+	for actor: String in _audio._dialogue_beep_streams:
+		var voice: AudioStreamWAV = _audio._dialogue_beep_streams[actor]
+		var pcm := voice.data
+		assert(voice.get_length() * 1000 < _audio.DIALOGUE_BEEP_INTERVAL_MSEC[actor])
+		assert(pcm.decode_s16(0) == 0 and pcm.decode_s16(pcm.size() - 2) == 0)
+		var peak := 0
+		for index in range(0, pcm.size(), 2):
+			peak = maxi(peak, absi(pcm.decode_s16(index)))
+		assert(peak > 7000 and peak < 12000, "tone stays audible without saturating")
+		assert(_audio.play_dialogue_beep(actor, "字", 2000 + _audio.dialogue_beeps_started() * 100))
+		assert(_audio._dialogue_beep_player.stream == voice, "reuse a single precomputed stream per speaker")
 	await get_tree().create_timer(0.1).timeout
 	_audio.shutdown()
 	await get_tree().create_timer(0.15).timeout

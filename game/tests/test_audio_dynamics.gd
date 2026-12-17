@@ -44,7 +44,7 @@ func _initialize() -> void:
 	# Dialogue duck is a single idempotent state transition, then restores.
 	var before_dialogue := music.volume_linear
 	audio.call("set_dialogue_active", true)
-	await create_timer(AudioDirector.FADE_SECONDS + 0.1).timeout
+	await create_timer(0.2).timeout
 	assert(is_equal_approx(music.volume_linear, before_dialogue * 0.82))
 	var ducked := music.volume_linear
 	audio.call("set_dialogue_active", true)

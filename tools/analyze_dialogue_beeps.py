@@ -2,8 +2,8 @@
 
 Usage: python tools/analyze_dialogue_beeps.py <capture.wav> <island-flow-report.json> <out.json>
 
-The WAV is the PCM track extracted from the review's .avi. Each speaker's beep is a
-short sine at a known pitch (AudioDirector.DIALOGUE_BEEP_PITCH_HZ). The report lists
+The WAV is the PCM track extracted from the review's .avi. Each speaker's beep has a
+stable onset pitch (AudioDirector.DIALOGUE_BEEP_PITCH_HZ). The report lists
 every revealed glyph with its engine frame. This is a technical PCM check, not a
 listening test.
 """
@@ -37,14 +37,17 @@ def read_mono(path: Path) -> tuple[np.ndarray, int]:
 
 
 def beep_template(pitch: float, rate: int) -> np.ndarray:
-    """The exact synthesized beep: 24 ms sine with a 3 ms attack and 6 ms release."""
+    """Match the stable fundamental before the new voice tail bends away.
+
+    This is also the exact shape used by the original 24 ms recordings.
+    """
     t = np.arange(int(0.024 * rate)) / rate
     fade = np.clip(np.minimum(t / 0.003, (0.024 - t) / 0.006), 0.0, 1.0)
     return np.sin(2 * np.pi * pitch * t) * fade
 
 
 def detect_beeps(samples: np.ndarray, rate: int) -> list[dict]:
-    """Matched filter per speaker: normalized correlation with the exact beep shape.
+    """Matched filter per speaker: normalized correlation with the tonal onset.
 
     A lone beep scores ~1; music or noise rarely exceeds the threshold because the
     template is a fixed pitch and envelope. Peaks closer than 30 ms are merged.
