@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-17",
+  "method": "Original transparent illustrations for Snapland. Packed offline with pack_thief.gd.",
+  "reference": "assets/characters/identities-v3.png and the original thief colour scheme. Running cels and props follow the new character sheet.",
+  "sources": {
+    "thiefCast": {
+      "file": "exec-1c276d20-24b5-458e-9a1d-a6b5b7711e09.png",
+      "sha256": "1fb3835c5ae1bdd7a9597d5060717f3072833390ab37f5e0e679c7f1b0f42347",
+      "prompt": "Draw a production sprite sheet in a polished 2D adventure game style. This is an original little masked theme park trickster. The first attached sheet is our rough programmer prototype of him for design details only. The second reference shows the wonderfully detailed chibi style of the FINISHED island cast. Redraw our little thief in THAT second style. Expressive illustrated painterly pixel art with tastefully dithered rich colors and a clear bold inked plum outline. Friendly, funny, memorable silhouette. Most prominent features: slightly tilted deep PURPLE French beret with a bright golden button, tousled chestnut hair under it, DARK PLUM domino mask with two big lively dark eyes, little cheeky grin, ivory-and-navy horizontally striped T-shirt, navy pants, short brown boots, short crimson-magenta cape lined with gold billowing back, golden clasps. A round pale honey BURLAP SACK with a tied top slung behind over left of screen clearly sticking out at shoulder blade level in every pose. Bag is CLOSED. Do not put anything in it. No props or loot or balloons yet. Big head around 45% of height. Keep him short and nimble, leg length consistent across drawings. Each body the same height. NO additional characters.\nOne wide sheet, EXACTLY 12 full-body sprites equally spaced in a grid of 6 COLUMNS and TWO ROWS on a completely transparent background with clear gaps. NO lines, text, panels, ground or shadows. \nTop row SIX different story acting poses: 1. standing facing slightly screen RIGHT, both feet flat, gripping sack with other hand on hip. 2. looking over his shoulder with surprised O-shaped mouth, planted on both feet with shoulder bag still high. 3. cheering and sticking out his tongue with one hand up beside his face teasing, legs together. 4. jumping upward in surprise legs tucked, cape spread. 5. dizzy stunned face, mouth wobbly, one eye closed, blush and tiny yellow stars, slumped shoulders and bag on back. 6. shoulders hunched up and sheepish grin, head tipped under his cap embarrassed, toes turned in.\nBottom row exact same character running playfully to the RIGHT in a three quarter view, all SIX facing RIGHT carrying the same bag. Pose one heel-strike with closest boot way ahead to screen right, far foot behind, closest arm swinging back. Pose two bright closest boot planted with bent knee, dark far boot behind kicking up. Pose three near leg straight under body. Pose four far knee coming forward. Pose five FAR dark leg extending forward to right while near leg springs BEHIND him to left and closest elbow comes forward. Pose six bent nearest knee trailing behind, far leg planted. Every cel includes cap, mask, little cape, striped shirt, same honey-coloured burlap sack on back and boots. Keep sprites consistent. Horizontal wide transparent PNG."
+    },
+    "thiefSprint": {
+      "file": "exec-83bc8771-44cd-4498-80c8-27bcb3b8deba.png",
+      "sha256": "7f2a14feedb0feb68d787fa311ed93968586dc5cf8eb2136a9750cf7400a1784",
+      "prompt": "COMPANION RUN ANIMATION SHEET of THIS exact little character. Preserve the art of reference BOTTOM row character. Lively hand-illustrated game sprites, bold plum outline, dark purple beret with gold button, soft chestnut hair, dark eye mask, short rounded boots, navy pants, dark blue and cream striped T-shirt, raspberry and gold lined cape, gold clasps, and the same round honey-coloured tied sack high on his back. Carry the same bag and cape in EVERY POSE. Show full figures on fully transparent sheet, no text/shadow/ground. Keep EXACT tilted posture, size of head, clothing, face and sly grin. All twelve characters running to the RIGHT. NO left facing drawings. This sheet must have DIFFERENT POSES showing the other step.\nTwo equidistant rows of six whole character cels. Top row six poses showing the FAR leg in DARKER, SHADOWED boot extending to the RIGHT. The NEAR, VIVID brown boot is TRAILING BEHIND him flying back towards LEFT, his nearest arm is swung FORWARDS with striped sleeve crossing his chest. #1 nearest heel behind him, weight on dark boot under body, #2 DARK boot making contact forward and closest leg flying high BEHIND to left, #3 dark boot landing bent at knee, closest foot behind, #4 planted on far foot directly under body, heel of near boot raised, #5 bright knee passes underneath the body, #6 nearest knee lifts, dark boot pushes off.\nBottom row, the same right facing thief sprinting at full speed. Bright near leg comes forward, nearest arm swings back. Six variations: #1 airborne split stride, #2 landing on nearest boot ahead, #3 knee bends at footfall, #4 near foot planted flat directly below hat, #5 other leg swings through under body, #6 bent knee of shaded leg passes into front pushing off toes. Make the cape and gold bag bounce a bit with his stride, all twelve show the whole bag behind his back on screen left. Fully inside every tile with space between boots."
+    },
+    "thiefProps": {
+      "file": "exec-c524d855-33c8-4cc4-a366-33a27eead16f.png",
+      "sha256": "51d20e3159f6cf835e672d09bf3a32bfce529c98338547e459cf853f1dc01f43",
+      "prompt": "An original 2D adventure game item sprite sheet for the masked thief event at a whimsical seaside amusement park. FOUR columns by TWO rows, eight distinct and clearly separated icons, every icon entirely inside its cell with transparent margins all round. Smooth hand painted pixel sprite look of this attached cast sheet with bold plum outlines, rich cel-shaded textures, warm highlights, high saturation and a beautiful silhouette at small sizes. Transparent background. NO words, layout boxes, glyphs or panels.\nTop row LEFT TO RIGHT, the FOUR things the little mischief maker can steal. 1. a fat floating coral red helium balloon with white shine, tiny brass ribbon and short twisted golden string below. 2. a jaunty teal TOP HAT with yellow band, small salmon feather and navy shadows. 3. a plump sky blue and teal fish with a goofy surprised face and peach fin. Fish is tilted diagonally, nose pointing UP to the left and turquoise tail to lower right. 4. a big round raspberry red and ivory spiral lollipop on a short white stick. Each item is individual, clear, no additional backgrounds.\nBottom row, FOUR dramatic puffs of magic stage smoke in order, as the little magician vanishes. First a tiny poof of lilac and cream smoke with bright gold sparks, second a really big compact ball of billowing curly pastel lavender cartoon smoke concealing a full person with yellow stars, third cloud expands outward in broken-off pieces with a big hole in the middle of the ring of smoke, fourth a few drifting little purple smoke puffs and gold glitter as it disappears. The same outline weight, creamy white highlights and periwinkle shadows. Big transparent gaps between all 8 game icons. No lettering, no people, no other objects. Aspect ratio 2:1 exactly."
+    }
+  },
+  "poses": [
+    [
+      0,
+      199,
+      355
+    ],
+    [
+      1,
+      182,
+      355
+    ],
+    [
+      2,
+      172,
+      355
+    ],
+    [
+      3,
+      171,
+      355
+    ],
+    [
+      4,
+      158,
+      355
+    ],
+    [
+      5,
+      175,
+      355
+    ],
+    [
+      7,
+      185,
+      344
+    ],
+    [
+      8,
+      184,
+      343
+    ],
+    [
+      9,
+      185,
+      343
+    ],
+    [
+      11,
+      185,
+      343
+    ],
+    [
+      1,
+      185,
+      350
+    ],
+    [
+      2,
+      185,
+      350
+    ],
+    [
+      3,
+      185,
+      349
+    ],
+    [
+      4,
+      185,
+      349
+    ],
+    [
+      5,
+      185,
+      348
+    ],
+    [
+      6,
+      185,
+      344
+    ]
+  ],
+  "smoke": [
+    [
+      16,
+      395,
+      93
+    ],
+    [
+      395,
+      878,
+      174
+    ],
+    [
+      878,
+      1365,
+      171
+    ],
+    [
+      1365,
+      1774,
+      151
+    ]
+  ],
+  "icons": [
+    [
+      22,
+      402,
+      52
+    ],
+    [
+      402,
+      885,
+      53
+    ],
+    [
+      885,
+      1360,
+      53
+    ],
+    [
+      1360,
+      1774,
+      51
+    ]
+  ]
+}

@@ -269,7 +269,7 @@ func _request_cancel() -> void:
 ## taped beside the note. The pose picks the expression; mirrored on the right.
 class Bust extends Control:
 	const Library = preload("res://game/world/character_animation_library.gd")
-	const ThiefSprites = preload("res://game/world/thief_sprites.gd")
+	const ThiefSprites = preload("res://game/world/thief_costume.gd")
 	const ACTORS := {"小角": "imp", "主角": "traveller", "票票": "ticket", "阿浪": "announcer"}
 	## Share of the figure's height kept: head and shoulders down to the waist.
 	const CROP := 0.56
@@ -302,15 +302,12 @@ class Bust extends Control:
 		var frame: Variant = frames[int(frames.size() * 0.5) if pose != "idle" else 0]
 		return frame.get("texture") if frame is Dictionary and frame.get("texture") is Texture2D else null
 
-	## The masked thief is painted in code (thief_sprites.gd): one cell of his atlas per mood.
+	## Use the chase artwork after returning the lost item.
 	static var _thief_cells: Dictionary = {}
 	static func _thief_frame(pose: String) -> Texture2D:
 		var cell: int = {"interact": ThiefSprites.DIZZY, "greet": ThiefSprites.TAUNT}.get(pose, ThiefSprites.STAND)
 		if not _thief_cells.has(cell):
-			var atlas := AtlasTexture.new()
-			atlas.atlas = ThiefSprites.atlas()
-			atlas.region = Rect2(Vector2(cell * ThiefSprites.CELL.x, 0), Vector2(ThiefSprites.CELL))
-			_thief_cells[cell] = atlas
+			_thief_cells[cell] = ThiefSprites.portrait(cell)
 		return _thief_cells[cell]
 
 	static func _figure(texture: Texture2D) -> Rect2:

@@ -5,6 +5,8 @@ extends Node
 
 const MAIN_SCENE := preload("res://game/main.tscn")
 const Thief = preload("res://game/world/roaming_thief.gd")
+const Poses = preload("res://game/world/thief_costume.gd")
+const Bust = preload("res://game/ui/dialogue_panel.gd").Bust
 const DistrictSites = preload("res://game/world/district_sites.gd")
 
 const STEP := 1.0 / 30.0
@@ -96,7 +98,56 @@ func _spawn_rules() -> void:
 	for region: String in DistrictSites.regions():
 		if not world.district_host.gate_is_open(region): closed = region
 	_check(not closed.is_empty() and not thief.stand_ok(DistrictSites.arrival(closed)), "a district behind a closed gate is off limits")
+	_costume_and_steps()
 	_send_away()
+	_check(thief.sprite.texture == null and thief.shadow.silhouette_material.albedo_texture == null, "neither pass pins the visitor sheet off-screen")
+
+
+func _costume_and_steps() -> void:
+	var sprite: Sprite3D = thief.sprite
+	_check(thief._costume.painted, "the encounter uses complete authored drawings")
+	if not thief._costume.painted: return
+	var portraits := {}
+	var caught_cell: PackedByteArray
+	var index := 0
+	for kind: String in Poses.LOOT:
+		thief.loot = kind
+		thief._show_pose(Poses.STAND)
+		var page := sprite.texture.get_image()
+		var standing := page.get_region(Poses.rect(Poses.STAND))
+		portraits[hash(standing.get_data())] = true
+		var returned := page.get_region(Poses.rect(Poses.DIZZY)).get_data()
+		if index == 0:
+			caught_cell = returned
+			_check(Bust._thief_frame("interact").get_image().get_data() == returned, "the portrait is the same caught expression as on the island")
+		_check(returned == caught_cell, "the stolen prop leaves the bag after it is returned")
+		index += 1
+	_check(portraits.size() == 4, "all four stolen items read differently")
+	var stable := sprite.texture
+	var level := sprite.position.y
+	var frames := {}
+	var quiet := {}
+	for i in 152:
+		thief._follow_ground(Vector3(0.01, 0.03, 0))
+		frames[sprite.frame] = true
+		quiet[Poses.gait(i * 0.01, true)] = true
+		_check(sprite.texture == stable and is_equal_approx(sprite.position.y, level), "no extra bounce, repack or slope travel")
+	_check(frames.size() == Poses.STEPS and quiet.size() == 8, "two footfalls and two flights, quiet uses planted frames")
+	_check(absf(sprite.pixel_size * Poses.STANDING - 1.79) < 0.01, "visitor height matches adult cast")
+	thief._follow_ground(Vector3.UP)
+	_check(thief._stride == 0.0 and sprite.frame == Poses.LOOK, "a stationary character cannot run in place")
+	thief._follow_ground(world.camera.global_basis.x * -0.05)
+	_check(sprite.flip_h and sprite.frame == Poses.RUN, "turns start with a grounded foot")
+	thief._protect_chase(true)
+	_check(sprite.material_overlay != null and sprite.material_overlay.get_shader_parameter("current_pose") == stable, "the chase remains legible behind narrow props")
+	thief._protect_chase(false)
+	_check(sprite.material_overlay == null, "the walker can pass in front at close range")
+	var missing := Poses.new("res://missing-chase-page.webp")
+	var actor := Sprite3D.new()
+	missing.show_pose(actor, "fish", Poses.RUN + 8)
+	_check(not missing.painted and actor.frame_coords == Vector2i(Poses.Sketch.RUN_B, 2), "missing art retains the legacy run and correct loot")
+	actor.free()
+	_check(not Poses.valid_page(Image.create(900, 1050, false, Image.FORMAT_RGBA8)), "empty sheet is rejected")
 
 
 func _chase_and_catch(reduced: bool) -> void:
@@ -184,6 +235,7 @@ func _three_catches_reward_once() -> void:
 	_check(progress.thief_catches == 3 and progress.achievements.has(progress.THIEF_ACHIEVEMENT) and unlocked == [progress.THIEF_ACHIEVEMENT], "the third catch grants the keepsake stamp")
 	_run_for(Thief.CAUGHT_SECONDS + 0.1, START)
 	_check(finished_arcs == 1 and main.modal_kind == "dialogue", "the third catch closes the arc with a short scene")
+	_check(thief.sprite.frame == Poses.SHEEPISH, "the closing scene holds the actor, not a smoke cloud")
 	_check(thief.visible and main.cue_pantomime and is_instance_valid(main.stage_cues) and main._stage_actor("thief") == thief.sprite,
 		"the closing scene opens on the thief himself, sweating, with no subtitle")
 	_check(main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("首演")), "he lets the premiere slip without saying who he is")

@@ -1,10 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_never, depth_test_disabled, blend_mix;
 
-// Only the hero's own quad is submitted. The normal lit, depth-tested sprite
+// Only the visible actor's own quad is submitted. The normal lit, depth-tested sprite
 // handles visible pixels. The same current pose covers hidden pixels only.
 #include "res://game/world/island_billboard.gdshaderinc"
 
+uniform vec2 frame_grid = vec2(1.0);
 uniform sampler2D current_pose : source_color, filter_nearest, repeat_disable;
 uniform sampler2D scene_depth : hint_depth_texture, filter_nearest, repeat_disable;
 
@@ -16,8 +17,12 @@ void vertex() {
 
 void fragment() {
 	vec2 px = 1.0 / vec2(textureSize(current_pose, 0));
-	vec2 sample_uv = px * 0.5 + UV * (1.0 - px);
-	vec2 line = max(3.5 * px, fwidth(sample_uv) * 1.08);
+	vec2 cell = 1.0 / frame_grid;
+	vec2 tile = floor(UV * frame_grid) * cell;
+	vec2 lo = tile + px * 0.5;
+	vec2 hi = tile + cell - px * 0.5;
+	vec2 sample_uv = mix(lo, hi, fract(UV * frame_grid));
+	vec2 line = max(3.5 * px, fwidth(UV) * 1.08);
 	float depth = texture(scene_depth, SCREEN_UV).r;
 	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		depth = depth * 2.0 - 1.0;
@@ -32,8 +37,8 @@ void fragment() {
 		vec2 along = vec2(line.x, 0.0);
 		vec2 up = vec2(0.0, line.y);
 		float neighbour = max(
-			max(texture(current_pose, sample_uv + along).a, texture(current_pose, sample_uv - along).a),
-			max(texture(current_pose, sample_uv + up).a, texture(current_pose, sample_uv - up).a));
+			max(texture(current_pose, min(sample_uv + along, hi)).a, texture(current_pose, max(sample_uv - along, lo)).a),
+			max(texture(current_pose, min(sample_uv + up, hi)).a, texture(current_pose, max(sample_uv - up, lo)).a));
 		if (neighbour < 0.5) discard;
 		ALBEDO = vec3(0.65, 0.41, 0.16);
 		EMISSION = vec3(0.55, 0.32, 0.12);

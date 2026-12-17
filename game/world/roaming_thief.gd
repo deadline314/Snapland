@@ -19,7 +19,8 @@ signal caught(result: Dictionary)
 ## The third catch's dizzy beat finished: time for the closing scene.
 signal arc_finished
 
-const Sprites = preload("res://game/world/thief_sprites.gd")
+const Sprites = preload("res://game/world/thief_costume.gd")
+const ForegroundShader = preload("res://game/world/foreground_actor.gdshader")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const IslandShape = preload("res://game/world/island_shape.gd")
 const ActorShadowSilhouette = preload("res://game/world/actor_shadow_silhouette.gd")
@@ -30,8 +31,8 @@ enum State { AWAY, WAITING, CHASE, DODGE, CAUGHT, PUFF }
 const SETTING := "roaming_thief"
 const POINT_ID := "thief"
 const PROMPT := "抓住怪盜"
-## About the hero's drawn height (beret included), at the same pixel density.
-const HEIGHT := 1.9
+## Match the other adult cast at standing height, beret included.
+const HEIGHT := Sprites.HEIGHT
 ## Free (unblocked) seconds before the first and every later appearance.
 const FIRST_DELAY := 90.0
 const COOLDOWN := 180.0
@@ -64,8 +65,6 @@ const DODGE_SECONDS := 0.35
 const STUMBLE_SECONDS := 1.0
 const CAUGHT_SECONDS := 1.6
 const PUFF_SECONDS := 0.5
-const STRIDE_SECONDS := 0.16
-const HOP_HEIGHT := 0.12
 const TURNS := [0.0, 25.0, -25.0, 50.0, -50.0, 80.0, -80.0, 115.0, -115.0, 150.0, -150.0]
 const COMPASS := ["東", "東南", "南", "西南", "西", "西北", "北", "東北"]
 const TAUNTS := ["抓不到～", "嘿嘿！", "這邊這邊！", "略略略～", "太慢啦！"]
@@ -101,7 +100,8 @@ var _last_player := Vector3.INF
 var _stride := 0.0
 var _taunt_time := 0.0
 var _map_jitter := Vector3.ZERO
-var _feet_y := 0.0
+var _costume := Sprites.new()
+var _cover: ShaderMaterial
 var _catch_point := {"id": POINT_ID, "label": PROMPT, "position": Vector3.ZERO, "marker": null}
 
 
@@ -119,22 +119,13 @@ func configure(owner_world: Node3D) -> void:
 	if is_instance_valid(_progress):
 		catches = int(_progress.get("thief_catches"))
 	_rng.seed = 0x7417 + catches
-	var rows := Sprites.visible_rows()
 	sprite = Sprite3D.new()
 	sprite.name = "ThiefSprite"
-	sprite.texture = Sprites.atlas()
-	sprite.hframes = Sprites.POSE_COUNT
-	sprite.vframes = Sprites.LOOT.size()
-	sprite.pixel_size = HEIGHT / float(rows.y - rows.x + 1)
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.shaded = true
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# The billboard leans toward the camera: lift its centre so the soles meet the ground.
-	var camera_up: float = world.camera.global_basis.y.y if is_instance_valid(world.camera) else 0.84
-	_feet_y = (float(rows.y) + 1.0 - Sprites.CELL.y * 0.5) * sprite.pixel_size * camera_up
-	sprite.position.y = _feet_y
 	add_child(sprite)
 	shadow = ActorShadowSilhouette.new()
 	shadow.upright = true
@@ -189,7 +180,9 @@ func _physics_process(delta: float) -> void:
 
 ## One step of the event; tests call this with a simulated walker position.
 func advance(delta: float, player: Vector3) -> void:
-	if not is_free(): return
+	if not is_free():
+		_protect_chase(false)
+		return
 	# Switched off (or the arc is over): he slips away; a catch already under way plays out.
 	if not _enabled() and state not in [State.CAUGHT, State.PUFF]:
 		hideout = Vector3.INF
@@ -208,7 +201,7 @@ func advance(delta: float, player: Vector3) -> void:
 				elif not appear_near(player): countdown = RETRY
 		State.WAITING:
 			_face(player - position)
-			_idle_pose(delta)
+			_idle_pose()
 			if _gap(player) < NOTICE_RADIUS:
 				_begin_chase()
 			elif not hideout.is_finite() and _gap(player) > ESCAPE_DISTANCE:
@@ -219,21 +212,26 @@ func advance(delta: float, player: Vector3) -> void:
 			_beat += delta
 			var t := clampf(_beat / DODGE_SECONDS, 0.0, 1.0)
 			_place(_dodge_from.lerp(_dodge_to, t))
-			_lift(sin(PI * t) * 0.45)
+			# The drawing already tucks the feet clear of the ground.
+			_lift(0.0 if _reduced() else sin(PI * t) * 0.26)
 			if t >= 1.0:
-				_lift(0.0)
+				_settle(Sprites.LOOK)
 				state = State.CHASE
 				_beat = -STUMBLE_SECONDS
 				_say("哇哈！差一點！")
 		State.CAUGHT:
 			_beat += delta
+			if _beat >= CAUGHT_SECONDS * 0.52: _show_pose(Sprites.SHEEPISH)
 			if _beat >= CAUGHT_SECONDS:
 				if catches >= _goal(): arc_finished.emit()
 				_start_puff()
 		State.PUFF:
 			_beat += delta
-			_show_pose(Sprites.PUFF_A if _beat < PUFF_SECONDS * 0.5 else Sprites.PUFF_B)
+			var cloud := 1 if _reduced() else clampi(int(_beat * 4.0 / PUFF_SECONDS), 0, 3)
+			_show_pose(Sprites.PUFF + cloud)
 			if _beat >= PUFF_SECONDS: _go_away()
+	if state != State.AWAY:
+		_protect_chase(state in [State.WAITING, State.CHASE, State.DODGE] and _gap(player) > 1.35 and _gap(player) < NOTICE_RADIUS)
 	if _taunt_time > 0.0:
 		_taunt_time -= delta
 		if _taunt_time <= 0.0: taunt.visible = false
@@ -356,8 +354,7 @@ func try_catch(player: Vector3) -> bool:
 	state = State.CAUGHT
 	_beat = 0.0
 	hideout = Vector3.INF
-	_lift(0.0)
-	_show_pose(Sprites.DIZZY)
+	_settle(Sprites.DIZZY)
 	_say("哎呦！被抓到了！")
 	sfx_requested.emit("success")
 	if is_instance_valid(world): world.play_action("celebrate")
@@ -394,8 +391,7 @@ func _chase(delta: float, player: Vector3, velocity: Vector3) -> void:
 	if _beat > RUN_SPELL + PAUSE_SPELL: _beat = 0.0
 	if resting:
 		_face(player - position)
-		_show_pose(Sprites.LOOK if gap < WAIT_GAP else Sprites.TAUNT)
-		_lift(0.0)
+		_settle(Sprites.LOOK if gap < WAIT_GAP else Sprites.TAUNT)
 		if _beat > RUN_SPELL and _taunt_time <= 0.0: _say(TAUNTS[_rng.randi() % TAUNTS.size()])
 		return
 	var speed := SPEED_CLOSE if gap < 4.0 else (SPEED_MID if gap < 10.0 else SPEED_FAR)
@@ -405,14 +401,22 @@ func _chase(delta: float, player: Vector3, velocity: Vector3) -> void:
 		_plan = REPLAN
 		if not _replan(away):
 			# Cornered: he stands his ground and gloats, easy to grab.
-			_show_pose(Sprites.TAUNT)
+			_settle(Sprites.TAUNT)
 			return
 		step = Vector3(_heading.x, 0, _heading.y) * speed * delta
+	var before := position
 	_place(position + step)
-	_face(step)
-	_stride += delta
-	_show_pose(Sprites.RUN_A if fposmod(_stride, STRIDE_SECONDS * 2.0) < STRIDE_SECONDS else Sprites.RUN_B)
-	_lift(0.0 if _reduced() else absf(sin(_stride * PI / STRIDE_SECONDS)) * HOP_HEIGHT)
+	_follow_ground(position - before)
+
+
+func _follow_ground(moved: Vector3) -> void:
+	var travel := Vector2(moved.x, moved.z).length()
+	if travel < 0.00001:
+		_settle(Sprites.LOOK)
+		return
+	_face(moved)
+	_stride = fposmod(_stride + travel, Sprites.CYCLE)
+	_show_pose(Sprites.gait(_stride, _reduced()))
 
 
 ## Picks the walkable heading closest to straight away from the walker, with a
@@ -468,8 +472,9 @@ func _show_at(spot: Vector3) -> void:
 	_clock = 0.0
 	_beat = 0.0
 	visible = true
+	_settle(Sprites.TAUNT)
+	shadow.refresh()
 	shadow.set_process(true)
-	_show_pose(Sprites.TAUNT)
 
 
 func _go_away() -> void:
@@ -478,7 +483,11 @@ func _go_away() -> void:
 	taunt.visible = false
 	_taunt_time = 0.0
 	shadow.set_process(false)
-	_lift(0.0)
+	shadow.silhouette_material.albedo_texture = null
+	_protect_chase(false)
+	_cover = null
+	_costume.release(sprite)
+	_stride = 0.0
 	if hideout.is_finite(): countdown = RETURN_DELAY
 	elif catches >= _goal(): countdown = INF
 	else: countdown = COOLDOWN
@@ -487,20 +496,47 @@ func _go_away() -> void:
 func _start_puff() -> void:
 	state = State.PUFF
 	_beat = 0.0
+	# The last catch may open a story scene synchronously. Leave the
+	# expression in place until that scene releases its hold on the event.
+	_stride = 0.0
 	_lift(0.0)
+	_protect_chase(false)
 	taunt.visible = false
 
 
-func _idle_pose(delta: float) -> void:
-	_stride += delta
-	var cycle := fposmod(_stride, 2.4)
-	_show_pose(Sprites.TAUNT if cycle < 1.2 else Sprites.STAND)
-	_lift(0.0 if _reduced() or cycle > 0.5 else sin(cycle / 0.5 * PI) * HOP_HEIGHT * 1.5)
+func _idle_pose() -> void:
+	_show_pose(Sprites.TAUNT if not _reduced() and fposmod(_clock, 2.4) < 1.2 else Sprites.STAND)
+
+
+func _settle(pose: int) -> void:
+	_stride = 0.0
+	_show_pose(pose)
 
 
 func _show_pose(pose: int) -> void:
-	var coords := Vector2i(pose, Sprites.loot_index(loot))
-	if sprite.frame_coords != coords: sprite.frame_coords = coords
+	var previous := sprite.texture
+	_costume.show_pose(sprite, loot, pose)
+	if _cover != null and previous != sprite.texture: _sync_cover()
+	_lift(0.0)
+
+
+## Only the active chase target needs to stay legible through a sign.
+## Keep the walker in front when the two actors reach one another.
+func _protect_chase(active: bool) -> void:
+	if not active or not _costume.painted:
+		if _cover != null and sprite.material_overlay == _cover: sprite.material_overlay = null
+		return
+	if sprite.material_overlay != null: return
+	if _cover == null:
+		_cover = ShaderMaterial.new()
+		_cover.shader = ForegroundShader
+		_sync_cover()
+	sprite.material_overlay = _cover
+
+
+func _sync_cover() -> void:
+	_cover.set_shader_parameter("current_pose", sprite.texture)
+	_cover.set_shader_parameter("frame_grid", Vector2(sprite.hframes, sprite.vframes))
 
 
 ## Frames face right; flip when `direction` points left on screen.
@@ -516,7 +552,9 @@ func _place(spot: Vector3) -> void:
 
 
 func _lift(height: float) -> void:
-	sprite.position.y = _feet_y + height
+	# A one-pixel guard keeps the sole's bottom texel above the surface.
+	var camera_up: float = world.camera.global_basis.y.y if is_instance_valid(world.camera) else 0.84
+	sprite.position.y = (_costume.centre_to_sole + 1.0) * sprite.pixel_size * camera_up + height
 
 
 func _say(text: String) -> void:
