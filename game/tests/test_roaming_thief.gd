@@ -100,13 +100,14 @@ func _spawn_rules() -> void:
 	_check(not closed.is_empty() and not thief.stand_ok(DistrictSites.arrival(closed)), "a district behind a closed gate is off limits")
 	_costume_and_steps()
 	_send_away()
-	_check(thief.sprite.texture == null and thief.shadow.silhouette_material.albedo_texture == null, "neither pass pins the visitor sheet off-screen")
+	_check(thief.sprite.texture == null and thief.sprite.material_override == null and thief.shadow.silhouette_material.albedo_texture == null, "neither pass pins the visitor sheet off-screen")
 
 
 func _costume_and_steps() -> void:
 	var sprite: Sprite3D = thief.sprite
 	_check(thief._costume.painted, "the encounter uses complete authored drawings")
 	if not thief._costume.painted: return
+	var listeners: int = world._actor_light_changed.get_connections().size()
 	var portraits := {}
 	var caught_cell: PackedByteArray
 	var index := 0
@@ -123,6 +124,9 @@ func _costume_and_steps() -> void:
 		_check(returned == caught_cell, "the stolen prop leaves the bag after it is returned")
 		index += 1
 	_check(portraits.size() == 4, "all four stolen items read differently")
+	_check(world._actor_light_changed.get_connections().size() == listeners, "released loot images and paints unsubscribe on replacement")
+	var paint := sprite.material_override as ShaderMaterial
+	_check(paint != null and paint.get_shader_parameter("actor_light") == world.avatar.material_override.get_shader_parameter("actor_light"), "a thief and traveller share the same light")
 	var stable := sprite.texture
 	var level := sprite.position.y
 	var frames := {}
@@ -130,6 +134,9 @@ func _costume_and_steps() -> void:
 	for i in 152:
 		thief._follow_ground(Vector3(0.01, 0.03, 0))
 		frames[sprite.frame] = true
+		var cell := Rect2(Poses.rect(sprite.frame))
+		var region := Rect2(cell.position / stable.get_size(), cell.size / stable.get_size())
+		_check(paint != null and paint == sprite.material_override and paint.get_shader_parameter("uv_rect") == Vector4(region.position.x, region.position.y, region.size.x, region.size.y), "each exposure lights only this cell on the same material")
 		quiet[Poses.gait(i * 0.01, true)] = true
 		_check(sprite.texture == stable and is_equal_approx(sprite.position.y, level), "no extra bounce, repack or slope travel")
 	_check(frames.size() == Poses.STEPS and quiet.size() == 8, "two footfalls and two flights, quiet uses planted frames")

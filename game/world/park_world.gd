@@ -30,6 +30,8 @@ signal district_changed(region: String)
 signal gate_opened(region: String)
 ## The walker raised the camera (the photo key) while free to walk.
 signal photo_snapped
+## Direct material connections expire with each costume or temporary guest.
+signal _actor_light_changed(parameter: StringName, value: Vector4)
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const DistrictHostScript = preload("res://game/world/district_host.gd")
 const DistrictBand = preload("res://game/world/district_band.gd")
@@ -1514,6 +1516,14 @@ func _foliage_sprite(kind: String, ground: Vector3, world_height: float) -> Spri
 ## paint whenever the sun or moon is in front of it. Ambient and lamp light still
 ## reach it, and this grade (applied once per phase) stands in for the key light.
 const SCENERY_RENDER_LAYER := 1 << 1
+## Restrained by night, neutral in daylight. XYZ are linear light ratios,
+## W is the fraction of the original artwork preserved under a canopy.
+const ACTOR_LIGHT := {
+	"dawn": Vector4(1.00, 0.91, 0.86, 0.45),
+	"noon": Vector4(1.00, 1.00, 1.00, 0.58),
+	"dusk": Vector4(0.99, 0.87, 0.79, 0.48),
+	"night": Vector4(0.69, 0.80, 1.00, 0.32),
+}
 const FOLIAGE_PHASE_TINT := {
 	"dawn": Color(1.3, 1.18, 1.12),
 	"noon": Color(1.0, 0.97, 0.90),
@@ -1582,6 +1592,10 @@ func _set_living_sprite_material(sprite: Sprite3D, kind: int, phase: float, brea
 	var material := ShaderMaterial.new()
 	material.shader=LIVING_SPRITE
 	material.set_shader_parameter("motion_kind",kind)
+	if kind == 1:
+		material.set_shader_parameter("actor_light", ACTOR_LIGHT[active_time_phase])
+		material.set_shader_parameter("portrait_fill", 0.0)
+		_actor_light_changed.connect(material.set_shader_parameter)
 	material.set_shader_parameter("idle_role",idle_role)
 	material.set_shader_parameter("phase",phase)
 	material.set_shader_parameter("breath_rate",breath_rate)
@@ -3788,6 +3802,7 @@ func set_time_of_day(phase_id: Variant) -> void:
 	active_time_phase = TimeOfDayScript.normalize(phase_id)
 	var profile: Dictionary = TimeOfDayScript.phase_for_id(active_time_phase)
 	night = active_time_phase == "night"
+	_actor_light_changed.emit(&"actor_light", ACTOR_LIGHT[active_time_phase])
 	air_target = environment_target(active_time_phase)
 	if embedded_in == null:
 		sun.rotation_degrees = profile.key_rotation_degrees

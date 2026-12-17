@@ -487,6 +487,7 @@ func _go_away() -> void:
 	shadow.silhouette_material.albedo_texture = null
 	_protect_chase(false)
 	_cover = null
+	sprite.material_override = null
 	_costume.release(sprite)
 	_stride = 0.0
 	if hideout.is_finite(): countdown = RETURN_DELAY
@@ -516,7 +517,16 @@ func _settle(pose: int) -> void:
 
 func _show_pose(pose: int) -> void:
 	var previous := sprite.texture
+	var last_frame := sprite.frame
 	_costume.show_pose(sprite, loot, pose)
+	# Match the visitor in sunlight and shade. A new sheet replaces the
+	# material only on entry or a loot change, never on an ordinary step.
+	if previous != sprite.texture:
+		world._set_living_sprite_material(sprite, 1, 0.0, 0.0, 0, false)
+	if previous != sprite.texture or last_frame != sprite.frame:
+		var grid := Vector2(sprite.hframes, sprite.vframes)
+		var origin := Vector2(sprite.frame_coords) / grid
+		sprite.material_override.set_shader_parameter("uv_rect", Vector4(origin.x, origin.y, 1.0 / grid.x, 1.0 / grid.y))
 	if _cover != null and previous != sprite.texture: _sync_cover()
 	_lift(0.0)
 

@@ -17,6 +17,15 @@ func _run() -> void:
 	for phase_id in TimeOfDayScript.phase_ids():
 		world.set_time_of_day(phase_id)
 		await process_frame
+		var expected: Vector4 = world.ACTOR_LIGHT[phase_id]
+		var paints: Array[ShaderMaterial] = [world.avatar.material_override]
+		for actor in world.character_sprites:
+			paints.append(actor.sprite.material_override)
+		if expected.w <= 0.0 or expected.w >= 1.0 or paints.size() < 4:
+			_fail("Missing painted daylight on the visitor or staff")
+		for paint in paints:
+			if paint.get_shader_parameter("actor_light") != expected or not is_zero_approx(paint.get_shader_parameter("portrait_fill")):
+				_fail("The %s cast light differs from its phase or changes a close-up" % phase_id)
 		var emitted_ray: Vector3 = -world.sun.global_basis.z
 		if emitted_ray.y >= 0.0:
 			_fail("The %s key-light ray points above the ground: %s" % [phase_id, emitted_ray])

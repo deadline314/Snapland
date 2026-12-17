@@ -19,6 +19,9 @@ uniform float gesture_pixels : hint_range(0.0, 1.0) = 0.65;
 uniform float outline_soften : hint_range(0.0, 1.0) = 0.0;
 uniform float ground_blend : hint_range(0.0, 0.3) = 0.0;
 uniform float saturation : hint_range(0.0, 1.5) = 1.0;
+// Linear face colour and its share of the authored paint. Updated only
+// on a time-of-day change, independent of a temporary close-up.
+uniform vec4 actor_light = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float portrait_fill : hint_range(0.0, 0.5) = 0.0;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -63,7 +66,7 @@ void fragment() {
 	// use local_uv only for masks so all profile regions are crop-relative.
 	vec2 sample_uv = uv_rect.xy + atlas_texel * 0.5 + local_uv * max(vec2(0.0), uv_rect.zw - atlas_texel);
 	float texel_height = texture_size.y;
-	if (motion_kind == 1) {
+	if (motion_kind == 1 && motion > 0.0) {
 		// Sprite3D is a four-vertex quad, so move sampled chest pixels in the
 		// fragment stage. The face, hair and foot row remain outside the mask.
 		float chest_weight = smoothstep(0.36, 0.44, local_uv.y) * (1.0 - smoothstep(0.58, 0.66, local_uv.y));
@@ -132,8 +135,13 @@ void fragment() {
 	}
 	texel.rgb = mix(vec3(dot(texel.rgb, LUMA)), texel.rgb, saturation);
 	texel *= tint;
-	ALBEDO = texel.rgb;
-	EMISSION = texel.rgb * vec3(1.0, 0.93, 0.84) * portrait_fill;
+	// A billboard only has one normal. Return part of the original face paint
+	// in shadow and leave the remainder to the sun and the street lamps.
+	// Keep the soles a little darker than the face, in contact with the road.
+	float ink = actor_light.a * (1.0 - 0.4 * smoothstep(0.49, 0.97, local_uv.y));
+	float portrait = portrait_fill * (1.0 - ink);
+	ALBEDO = texel.rgb * (1.0 - ink - portrait);
+	EMISSION = texel.rgb * (actor_light.rgb * ink + vec3(1.0, 0.93, 0.84) * portrait);
 	ALPHA = texel.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 0.92;
