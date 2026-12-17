@@ -50,7 +50,11 @@ func _run() -> void:
 		assert(sprite.texture == material.get_shader_parameter("texture_albedo"), "%s Sprite3D and shader uniforms use the same authored frame" % role)
 		assert(material.get_shader_parameter("uv_rect") == Vector4(0.0, 0.0, 1.0, 1.0), "%s normalized action frame uses full-canvas UVs" % role)
 		assert(sprite.texture.get_size() == Vector2(NpcActivityScript.ACTION_CANVAS_SIZE), "%s preserves its complete registered source canvas" % role)
-		assert(sprite.scale == Vector3.ONE and is_equal_approx(sprite.pixel_size, 2.4 / float(NpcActivityScript.ACTION_VISIBLE_HEIGHT)), "%s uses the authored fixed pixel scale without procedural body stretch" % role)
+		var hero_height: float = float(_standing_rows(_world.avatar_renderer.texture({}, {}, "front", 0, "idle"))) * _world.avatar.pixel_size
+		var ratio := (1.75 if role == "imp" else 2.35) / 2.4
+		var projected := float(_standing_rows(sprite.texture)) * sprite.pixel_size
+		assert(sprite.scale == Vector3.ONE and absf(projected - hero_height * ratio) < 0.04, "%s matches the painted hero height and its design ratio" % role)
+		assert(is_equal_approx(float(activity_record.baseline_pixel_size), sprite.pixel_size), "%s has one fixed ground scale" % role)
 		var actor_root: Node3D = actor_record.activity_root
 		assert(points[role].marker.get_parent() == actor_root, "%s interaction marker belongs to its moving actor before bob animation is registered" % role)
 		assert(actor_root.global_position.is_finite(), "%s activity root has a valid world position" % role)
@@ -160,16 +164,16 @@ func _run() -> void:
 		assert(points.imp.position == imp_root.global_position, "imp interaction point follows actual patrol displacement")
 		assert(is_equal_approx(points.imp.marker.global_position.x,imp_root.global_position.x), "imp marker follows the actor without a stale world-space bob baseline")
 		if String(imp_record.action) not in ["walk", "settle"]: continue
-		var index: int = floori(float(imp_record.action_elapsed) * float(imp_record.action_sequence.fps)) % 4
+		var index := CharacterAnimationLibraryScript.AnimationTiming.frame_at_time(imp_record.action_sequence, imp_record.action_elapsed)
 		var key := "%s/%d" % [imp_record.direction,index]
 		var seen: Dictionary = seen_walk_feet if String(imp_record.action) == "walk" else seen_settle_feet
 		if not seen.has(key):
 			_world._update_sprite_grounding()
 			_assert_projected_contact_feet("imp " + String(imp_record.action) + " " + key, imp_sprite)
 			seen[key] = true
-		if seen_walk_feet.size() == 8 and seen_settle_feet.size() == 8: break
-	assert(seen_walk_feet.size() == 8, "all eight real patrol poses keep visible feet above terrain")
-	assert(seen_settle_feet.size() == 8, "all eight real turn poses keep visible feet grounded during the pivot")
+		if seen_walk_feet.size() == 16 and seen_settle_feet.size() == 6: break
+	assert(seen_walk_feet.size() == 16, "all sixteen real patrol poses keep visible feet above terrain")
+	assert(seen_settle_feet.size() == 6, "all six real turn poses keep visible feet grounded during the pivot")
 	var imp_hold_position := imp_root.position
 	var imp_hold_phase: float = _activity_record_for_role("imp").authored_patrol.phase
 	activity.set_activity_paused(true)
@@ -192,14 +196,14 @@ func _run() -> void:
 		var record := _activity_record_for_role("ticket")
 		assert(points.ticket.position == ticket_root.global_position and is_equal_approx(points.ticket.marker.global_position.x,ticket_root.global_position.x), "ticket interaction target and marker both follow actual plaza movement")
 		if String(record.action) != "walk": continue
-		var index: int = floori(float(record.action_elapsed) * float(record.action_sequence.fps)) % 4
+		var index := CharacterAnimationLibraryScript.AnimationTiming.frame_at_time(record.action_sequence, record.action_elapsed)
 		var key := "%s/%d" % [record.direction,index]
 		if not seen_ticket_feet.has(key):
 			_world._update_sprite_grounding()
 			_assert_projected_contact_feet("ticket walk " + key, ticket_sprite)
 			seen_ticket_feet[key] = true
-		if seen_ticket_feet.size() == 8: break
-	assert(seen_ticket_feet.size() == 8, "all eight ticket side poses retain actual visible ground contact")
+		if seen_ticket_feet.size() == 16: break
+	assert(seen_ticket_feet.size() == 16, "all sixteen ticket side poses retain actual visible ground contact")
 	var replies_work := _check_wave_replies(points)
 	_world.queue_free()
 	await process_frame
@@ -300,6 +304,19 @@ func _activity_record_for_role(role: String) -> Dictionary:
 		if String(activity_record.role) == role:
 			return activity_record
 	return {}
+
+
+func _standing_rows(texture: Texture2D) -> int:
+	var image := texture.get_image()
+	var data := image.get_data()
+	var first := image.get_height()
+	var last := -1
+	for i in range(3, data.size(), 4):
+		if data[i] < 128: continue
+		var row := i / (image.get_width() * 4)
+		first = mini(first, row)
+		last = maxi(last, row)
+	return last - first + 1
 
 
 func _assert_projected_contact_feet(role: String, sprite: Sprite3D) -> void:

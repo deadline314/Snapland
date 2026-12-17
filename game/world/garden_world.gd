@@ -170,10 +170,11 @@ func _register_npc_activity() -> void:
 	_story_host_label = actor.get("name_label") as Label3D
 	if not is_instance_valid(_story_host_sprite) or avatar_renderer == null:
 		return
-	_story_host_still = _story_host_sprite.texture
-	var library: RefCounted = avatar_renderer.animation_library
-	var greeting := library.texture("ticket", "greet", "front", 4) as Texture2D
-	_story_host_greeting = _fit_npc_rest_texture(greeting) if greeting != null else _story_host_still
+	var poses := _resident_poses("ticket", _story_host_sprite)
+	_story_host_still = poses.still
+	_story_host_greeting = poses.greeting
+	_set_story_host_texture(_story_host_still)
+	actor["name_body_height"] = _visible_body_height(_story_host_sprite)
 
 
 func begin_story_photo() -> bool:

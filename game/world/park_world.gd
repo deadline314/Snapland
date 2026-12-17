@@ -60,6 +60,8 @@ const StoryLandmarksScript = preload("res://game/world/story_landmarks.gd")
 const OcclusionControllerScript = preload("res://game/world/occlusion_controller.gd")
 const WorldAmbienceScript = preload("res://game/world/world_ambience.gd")
 const AmbienceProfiles = preload("res://game/world/ambience_profiles.gd")
+const Cast = preload("res://game/world/cast_proportions.gd")
+const StoryCostume = preload("res://game/world/npc_costume.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
 const ActorShadowSilhouette = preload("res://game/world/actor_shadow_silhouette.gd")
 const AvatarHairRig = preload("res://game/world/avatar_hair_rig.gd")
@@ -1177,7 +1179,7 @@ func _register_npc_activity() -> void:
 			continue
 		var sprite := actor_record.sprite as Sprite3D
 		var activity_root := actor_record.activity_root as Node3D
-		var frames: Array[Texture2D] = NpcActivityScript.load_action_frames(role)
+		var frames: Array[Texture2D] = NpcActivityScript.load_action_frames(role, true)
 		if not npc_activity.register_actor(sprite,role,frames,activity_root,interaction_point,0.0):
 			push_warning("ParkWorld: could not register NPC role '%s' for ambient activity." % role)
 	npc_activity.finish_registration()
@@ -2586,13 +2588,15 @@ func _gate_mirror(at: Vector3) -> void:
 		glass.quad(a,a+rise,a+rise+Vector3(glint.z,0,0),a+Vector3(glint.z,0,0),Color("#d6ecea"))
 	_mesh(glass.mesh(),at,_vertex_color_material("gate-mirror",0.25))
 
-func _fit_npc_rest_texture(texture: Texture2D) -> Texture2D:
+func _fit_npc_rest_texture(texture: Texture2D, role: String) -> Texture2D:
+	if texture != null and texture.get_size() == Vector2(Cast.CANVAS):
+		return texture
 	var source := texture.get_image() if texture != null else null
 	if source == null or source.is_empty(): return texture
 	var used := source.get_used_rect()
 	if used.size.x <= 0 or used.size.y <= 0: return texture
 	var body := source.get_region(used)
-	var scale := minf(float(NpcActivityScript.ACTION_MAX_HEIGHT)/used.size.y, float(NpcActivityScript.ACTION_CANVAS_SIZE.x-4)/used.size.x)
+	var scale := minf(float(Cast.STANDING[role])/used.size.y, float(NpcActivityScript.ACTION_CANVAS_SIZE.x-4)/used.size.x)
 	body.resize(maxi(1,roundi(used.size.x*scale)),maxi(1,roundi(used.size.y*scale)),Image.INTERPOLATE_NEAREST)
 	var canvas := Image.create(NpcActivityScript.ACTION_CANVAS_SIZE.x,NpcActivityScript.ACTION_CANVAS_SIZE.y,false,Image.FORMAT_RGBA8)
 	canvas.fill(Color.TRANSPARENT)
@@ -2611,23 +2615,20 @@ func _npc(pos: Vector3, color: Color, title: String) -> void:
 	var role := "ticket"
 	if title == "小角": role = "imp"
 	elif title == "阿浪": role = "announcer"
-	var identity_region: Rect2i = IDENTITY_REGIONS[role]
 	if identity_textures.has(role):
 		sprite.texture=identity_textures[role]
-		sprite.pixel_size=2.4 / float(identity_region.size.y)
 	else:
 		sprite.texture=_character_texture(role,color,"front",0)
-		sprite.pixel_size=0.05
 	# Reduced motion restores this rest texture. It must use the same canvas and
 	# foot row as activity frames, rather than an incompatible cropped identity.
-	var rest_frames := NpcActivityScript.load_action_frames(role)
+	var rest_frames := NpcActivityScript.load_action_frames(role, true)
 	if rest_frames.size() == 4:
 		sprite.texture = rest_frames[0]
 	else:
-		sprite.texture = _fit_npc_rest_texture(sprite.texture)
+		sprite.texture = _fit_npc_rest_texture(sprite.texture, role)
 	sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.pixel_size=2.4/float(NpcActivityScript.ACTION_VISIBLE_HEIGHT)
+	sprite.pixel_size = Cast.pixel_size(role)
 	var feet_offset := float(NpcActivityScript.ACTION_FEET_ROW)-float(NpcActivityScript.ACTION_CANVAS_SIZE.y)*0.5
 	sprite.position=Vector3(0.0,sprite.pixel_size*feet_offset,0.0)
 	sprite.shaded=true
@@ -2921,7 +2922,7 @@ func _build_player() -> void:
 	collision.position.y=0.85
 	player.add_child(collision)
 	avatar=Sprite3D.new()
-	avatar.pixel_size=2.4 / float(avatar_renderer.pose_height())
+	avatar.pixel_size = Cast.HERO_WORLD / float(avatar_renderer.pose_height())
 	avatar.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	avatar.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	avatar.position.y=1.15
@@ -3489,15 +3490,29 @@ func story_actor(role: String) -> Node3D:
 	return sprite as Node3D if is_instance_valid(sprite) else null
 
 var _story_pose_cache: Dictionary = {}
+var _story_costume := StoryCostume.new()
 ## A role's authored front key pose for an action, fitted to the NPC canvas
 ## (null when the role has no such action). Made once per role and action.
 func story_pose(role: String, action: String) -> Texture2D:
 	var key := role + ":" + action
 	if not _story_pose_cache.has(key):
 		var library: Variant = avatar_renderer.animation_library if avatar_renderer != null else null
-		var frame: Variant = library.texture(role, action, "front", 4) if library != null else null
-		_story_pose_cache[key] = _fit_npc_rest_texture(frame) if frame is Texture2D else null
+		var index := 0 if action == "idle" else 4
+		var frame: Texture2D = library.texture(role, action, "front", index) if library != null else null
+		if role == "announcer" and frame != null:
+			frame = _story_costume.decorate(frame).texture
+		_story_pose_cache[key] = frame
 	return _story_pose_cache[key]
+
+## Regional hosts keep the exact painted front canvas for both poses. In
+## particular, a wave must not recenter the person around an outstretched hand.
+func _resident_poses(role: String, sprite: Sprite3D) -> Dictionary:
+	var still := story_pose(role, "idle")
+	if still == null:
+		still = sprite.texture
+	var greeting := story_pose(role, "greet")
+	return {"still": still, "greeting": greeting if greeting != null else still}
+
 
 func _npc_record_for_role(role: String) -> Dictionary:
 	for actor_record in character_sprites:

@@ -145,13 +145,9 @@ func _register_npc_activity() -> void:
 		_story_photo_signs.append(name_label)
 	if not is_instance_valid(_story_host_sprite) or avatar_renderer == null:
 		return
-	_story_rest_pose = _story_host_sprite.texture
-	var library: RefCounted = avatar_renderer.animation_library
-	var idle := library.texture("imp", "idle", "front", 0) as Texture2D
-	var greeting := library.texture("imp", "greet", "front", 4) as Texture2D
-	if idle != null:
-		_story_rest_pose = _fit_npc_rest_texture(idle)
-	_story_photo_pose = _fit_npc_rest_texture(greeting) if greeting != null else _story_rest_pose
+	var poses := _resident_poses("imp", _story_host_sprite)
+	_story_rest_pose = poses.still
+	_story_photo_pose = poses.greeting
 	_set_story_host_pose(_story_rest_pose)
 	actor["name_body_height"] = _visible_body_height(_story_host_sprite)
 

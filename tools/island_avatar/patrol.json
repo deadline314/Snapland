@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "method": "Original transparent game art generated with GPT Image. Each drawing is complete. Calibrated once at authoring time with pack_patrol.gd.",
+  "references": "The corresponding ticket, imp and announcer front-actions-v2.png art in assets/characters and the first matching sheets. Alternate contacts and passing poses use the same costume and body proportions. Only reviewed cells ship.",
+  "cel": [
+    "sheet",
+    "cell index (6 by 2, row-major)",
+    "head centre x",
+    "sole y",
+    "destination x"
+  ],
+  "sources": {
+    "ticketBoot": {
+      "file": "exec-af0e29bc-d880-46fc-befc-6f0076deefb3.png",
+      "sha256": "ddbd7be7d3d3fca2f4fa95a524e7f75ccf2589e3a49f1d6b33847fc4e0041dfc",
+      "scale": [1.092,1.092]
+    },
+    "ticketLeft": {
+      "file": "exec-76d13813-1946-4fe7-bbf6-e24d7206c1f7.png",
+      "sha256": "a1c06380067a8b319e3c1018b04038f94d0e2f7c8b07e1c78b9973b668165fcd",
+      "scale": [1.087,1.068]
+    },
+    "ticketStride": {
+      "file": "exec-98669434-f4d5-4c76-9c31-260f4f02f80b.png",
+      "sha256": "43ae3735b96154cdc753a3db013b63ca43230c8defe42450685ac038d8995bd4",
+      "scale": [1.11,1.125]
+    },
+    "sailorStride": {
+      "file": "exec-7145d8be-9bf1-4000-9375-c33201309a93.png",
+      "sha256": "1cded4e89b6e2b8bbc530a011b540b4297d7832a4d4ff278586bf633c8467d46",
+      "scale": [0.929,0.927]
+    },
+    "sailorCross": {
+      "file": "exec-d3b01880-9e9d-45b5-af95-7948c8c59ce4.png",
+      "sha256": "7e4846c929ea613378dde4d130bf4fa8707fe17b310d3a6338388ffd2f6346bf",
+      "scale": [0.914,0.915]
+    },
+    "sailorPass": {
+      "file": "exec-62ad4674-983f-49f2-b3d5-2b1a040c1cd7.png",
+      "sha256": "a8df572c1e96680847ed82cc3cc87f2211a174e80d21d0d0c19c25bb8b47d8fa",
+      "scale": [0.905,0.914]
+    },
+    "impStride": {
+      "file": "exec-a6fef15e-8b31-4d15-a2ec-bf428283d7f7.png",
+      "sha256": "0398d4692af686d3dfc1c7f85541ff395bd5276608e80bf4f4f7545199407958",
+      "scale": [0.96,0.96]
+    },
+    "impCross": {
+      "file": "exec-6d76736e-b544-4a66-92f6-3683bf433b83.png",
+      "sha256": "426132798f9c6ee2642f4fdddf006eeb566d38d0f6b7f769b528e61df13e4b49",
+      "scale": [0.934,0.934]
+    },
+    "impLeft": {
+      "file": "exec-4d9b802a-b25a-4780-8f4f-5ddad040ee82.png",
+      "sha256": "5fccbc1cf3a61f61bc21d21ebf33cffadd9a688c95e99e5a386476de29c026e7",
+      "scale": [0.916,0.916]
+    }
+  },
+  "cast": {
+    "ticket": {
+      "right": [
+        ["ticketBoot",0,155,380,165],
+        ["ticketBoot",10,155,380,161],
+        ["ticketBoot",8,156,381,170],
+        ["ticketBoot",1,155,380,171],
+        ["ticketBoot",2,156,380,165],
+        ["ticketBoot",3,155,380,161],
+        ["ticketBoot",6,154,380,163],
+        ["ticketBoot",7,155,381,165],
+        ["ticketBoot",11,156,381,165]
+      ],
+      "left": [
+        ["ticketStride",6,154,376,157],
+        ["ticketLeft",1,157,383,157],
+        ["ticketLeft",2,158,383,157],
+        ["ticketLeft",3,156,383,153],
+        ["ticketLeft",6,157,390,157],
+        ["ticketLeft",7,157,390,157],
+        ["ticketLeft",8,158,390,157],
+        ["ticketLeft",10,157,390,153],
+        ["ticketLeft",4,157,383,157]
+      ]
+    },
+    "announcer": {
+      "right": [
+        ["sailorStride",0,192,330,165],
+        ["sailorStride",1,192,330,165],
+        ["sailorStride",4,193,330,170],
+        ["sailorPass",2,191,335,160],
+        ["sailorCross",0,190,330,169],
+        ["sailorCross",1,190,330,165],
+        ["sailorCross",3,190,331,165],
+        ["sailorPass",4,191,334,165],
+        ["sailorPass",5,191,334,165]
+      ],
+      "left": [
+        ["sailorStride",6,181,330,156],
+        ["sailorStride",7,181,328,156],
+        ["sailorStride",10,180,330,153],
+        ["sailorPass",8,178,333,161],
+        ["sailorCross",6,178,330,152],
+        ["sailorCross",7,179,330,156],
+        ["sailorCross",9,179,330,156],
+        ["sailorPass",10,179,331,156],
+        ["sailorPass",11,179,333,156]
+      ]
+    },
+    "imp": {
+      "right": [
+        ["impStride",0,204,313,166],
+        ["impStride",2,204,310,166],
+        ["impStride",4,205,310,166],
+        ["impStride",3,205,311,166],
+        ["impCross",0,203,317,166],
+        ["impCross",1,203,317,166],
+        ["impCross",2,203,317,166],
+        ["impCross",3,203,317,166],
+        ["impCross",5,204,317,166]
+      ],
+      "left": [
+        ["impLeft",0,208,323,172],
+        ["impLeft",2,209,322,172],
+        ["impLeft",5,209,323,175],
+        ["impLeft",3,209,324,176],
+        ["impLeft",7,209,324,172],
+        ["impLeft",8,209,322,172],
+        ["impLeft",9,209,325,172],
+        ["impLeft",10,209,325,172],
+        ["impLeft",1,209,324,172]
+      ]
+    }
+  }
+}

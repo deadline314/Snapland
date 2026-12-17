@@ -17,12 +17,15 @@ const TINTS := [Color.WHITE, Color("#ffbccc"), Color("#b4fcf4")]
 const INK := Color("#261b35")
 const GOLD := Color("#ffcf65")
 const LIGHT := Color("#fff5ce")
+const Cast = preload("res://game/world/cast_proportions.gd")
+const PLAYER_HEIGHT := 340.0
 const FRAME := Vector2(960, 540)
 var take: Take
 var backdrop: Texture2D
 var props: Texture2D
 var visitor: Texture2D
 var host: Texture2D
+var host_role := "ticket"
 var greeting: Texture2D
 var cameo: Texture2D
 var pulse := 0.0
@@ -41,7 +44,8 @@ func setup(source: Take, world: Node3D, roles: Dictionary, quiet: bool) -> void:
 		visitor = world.avatar_renderer.texture(Progress.appearance, Progress.equipped, "front", 0, "idle")
 		greeting = world.avatar_renderer.texture(Progress.appearance, Progress.equipped, "front", 2, "wave")
 	if take.stop.kind == "story":
-		host = world.story_pose(str(roles.get(Visit.host_name(take.stop.region), "ticket")), "greet")
+		host_role = str(roles.get(Visit.host_name(take.stop.region), "ticket"))
+		host = world.story_pose(host_role, "greet")
 		cameo = Pages.clue_texture(Pages.clue_for(take.stop.id))
 	set_process(false)
 
@@ -73,9 +77,9 @@ func _draw() -> void:
 	var player_x := 305.0 if is_story else 199.0
 	var wave_now: bool = guest_line or take.done() or (not talking and take.step > 0)
 	if take.stop.art in [3, 9]: wave_now = false
-	_actor(greeting if wave_now and greeting != null else visitor, player_x, 340, not talking or guest_line)
+	_actor(greeting if wave_now and greeting != null else visitor, player_x, PLAYER_HEIGHT, not talking or guest_line, 0.961)
 	if is_story:
-		_actor(host, 646, 334, not guest_line)
+		_actor(host, 646, Cast.stage_height(host_role, PLAYER_HEIGHT), not guest_line, 0.974)
 		_object(Vector2(480, 364), 130)
 		if cameo != null and not talking:
 			draw_texture_rect(cameo, Rect2(892, 300, 86, 120), false)
@@ -112,11 +116,11 @@ func _landscape() -> void:
 		draw_rect(Rect2(0, 0, 960, 540), Color("#16284f82"))
 
 
-func _actor(texture: Texture2D, x: float, height: float, active: bool) -> void:
+func _actor(texture: Texture2D, x: float, height: float, active: bool, feet: float) -> void:
 	if texture == null:
 		return
 	var w := height * texture.get_width() / texture.get_height()
-	var target := Rect2(x - w * 0.5, 442 - height, w, height)
+	var target := Rect2(roundf(x - w * 0.5), roundf(429 - height * feet), roundf(w), height)
 	draw_rect(Rect2(x - w * 0.29, 417, w * 0.58, 17), Color("#3a263685"))
 	draw_rect(Rect2(x - w * 0.22, 413, w * 0.44, 25), Color("#3a263659"))
 	draw_texture_rect(texture, target, false, Color.WHITE if active else Color("#c8b2ca"))

@@ -104,10 +104,11 @@ func _register_npc_activity() -> void:
 	_story_host_name = actor.get("name_label") as Label3D
 	if _story_host_sprite == null or avatar_renderer == null:
 		return
-	_story_host_rest = _story_host_sprite.texture
-	var library: RefCounted = avatar_renderer.animation_library
-	var greeting := library.texture("announcer", "greet", "front", 4) as Texture2D
-	_story_host_greeting = _fit_npc_rest_texture(greeting) if greeting != null else _story_host_rest
+	var poses := _resident_poses("announcer", _story_host_sprite)
+	_story_host_rest = poses.still
+	_story_host_greeting = poses.greeting
+	_set_story_host_pose(_story_host_rest)
+	actor["name_body_height"] = _visible_body_height(_story_host_sprite)
 
 
 func begin_story_photo() -> bool:

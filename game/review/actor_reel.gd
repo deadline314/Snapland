@@ -59,10 +59,7 @@ func _ready() -> void:
 		look.skin = "deep"
 		world.set_avatar_look(look, {"outfit":"outfit-rainvest", "hat":"hat-sailor"})
 	for i in 10: await get_tree().process_frame
-	if "heroes" in args or "wardrobe" in args or "arch" in args:
-		await _promenade()
-	if "staff" in args:
-		for role: String in STAFF: await _stand_beside(role)
+	await _scene(args)
 	if film.get_error() != OK: failed = true
 	film.close()
 	print("Review motion frames ", count)
@@ -75,6 +72,15 @@ func _ready() -> void:
 	else:
 		print("PASS: continuous island performance with a fixed lens")
 		get_tree().quit()
+
+
+func _scene(args: PackedStringArray) -> void:
+	if "heroes" in args or "wardrobe" in args or "arch" in args:
+		await _promenade()
+	if "staff" in args:
+		for role: String in STAFF:
+			await _stand_beside(role)
+			if "return" in args: await _stand_beside(role)
 
 
 func _abort(message: String) -> void:
@@ -136,6 +142,11 @@ func _stand_beside(role: String) -> void:
 	var anchor: Node3D = actor.activity_root
 	var sprite: Sprite3D = actor.sprite
 	var at := anchor.global_position
+	# Frame the whole route, even when the actor has already turned around.
+	for data in world.npc_activity._records:
+		if data.target.get_ref() == sprite:
+			at = anchor.get_parent_node_3d().to_global(data.baseline_anchor_position)
+			break
 	# Keep the actual patrol and do not normalise any Sprite for the recording.
 	var side := 1.0 if role in ["imp", "ticket"] else -1.0
 	var place := at + Vector3((2.65 if role == "ticket" else 2.1) * side,0.05,0.0)
@@ -143,7 +154,7 @@ func _stand_beside(role: String) -> void:
 	world.place_player(place)
 	world.facing = "front"
 	world.settle_avatar()
-	aim = (at + place) * 0.5
+	aim = (at + place) * 0.5 + Vector3.RIGHT * (0.35 if role == "ticket" else 0.0)
 	aim.y = world.ground_surface_y(at)
 	var recent: Array[PackedByteArray] = []
 	var waiting_for_rest := true
@@ -151,6 +162,7 @@ func _stand_beside(role: String) -> void:
 	var rest := 0
 	var settled := false
 	var start := count
+	var heading := ""
 	_mark(STAFF[role] + "　·　同鏡頭")
 	for i in 660:
 		await RenderingServer.frame_post_draw
@@ -165,6 +177,7 @@ func _stand_beside(role: String) -> void:
 			if cue not in ["stand", "idle"]: continue
 			waiting_for_rest = false
 		_measure(sprite, role + "/" + cue)
+		_measure(world.avatar, "traveller/stand")
 		if not walking:
 			if cue != "walk":
 				if i > 5:
@@ -173,6 +186,7 @@ func _stand_beside(role: String) -> void:
 				continue
 			for prior in recent: _append(prior)
 			walking = true
+			heading = cues.direction
 		_append(_image())
 		if cue != "walk" and cue != "depart" and cue != "settle":
 			rest += 1
@@ -180,7 +194,7 @@ func _stand_beside(role: String) -> void:
 				settled = true
 				break
 		else: rest = 0
-	print("Review ",role," ",start,"–",count," restored=",settled)
+	print("Review ",role," ",heading," ",start,"–",count," restored=",settled)
 	if not walking or not settled: failed = true
 
 
@@ -191,7 +205,16 @@ func _measure(actor: Sprite3D, tag: String) -> void:
 	if not sizes.has(key):
 		var pixels := source.get_image()
 		if pixels == null: return
-		sizes[key] = pixels.get_used_rect().size.y
+		# The transparent bleed of the original art is not a visible shoe.
+		var data := pixels.get_data()
+		var first := pixels.get_height()
+		var last := -1
+		for i in range(3, data.size(), 4):
+			if data[i] < 128: continue
+			var row := i / (4 * pixels.get_width())
+			first = mini(first, row)
+			last = maxi(last, row)
+		sizes[key] = last - first + 1
 	var h := snappedf(sizes[key] * actor.pixel_size * actor.global_basis.y.length(), 0.001)
 	var bounds: Array = profile.get(tag,[h,h])
 	profile[tag] = [minf(h,bounds[0]),maxf(h,bounds[1])]

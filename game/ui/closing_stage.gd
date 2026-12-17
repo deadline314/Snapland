@@ -7,6 +7,8 @@ const SET := "res://assets/ui/moon-pier.webp"
 const CREW := "res://assets/characters/after-hours.webp"
 const PROPS := "res://assets/ui/after-hours-props.webp"
 const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
+const Cast = preload("res://game/world/cast_proportions.gd")
+const PLAYER_HEIGHT := 263.0
 const FRAME := Vector2(1280, 720)
 const INK := Color("#261934")
 const TRIM := Color("#ffce72")
@@ -125,10 +127,10 @@ func _draw() -> void:
 	var announcer: Texture2D = visitors.announcer_greet if signed or counts else visitors.announcer
 	# Two rows leave a sightline between every pair of faces.
 	_person(crew, BAKER[choice], 284, 485, 241)
-	_actor(ticket, 139, 556, 256)
-	_actor(announcer, 1120, 519, 270)
+	_actor(ticket, 139, 556, Cast.stage_height("ticket", PLAYER_HEIGHT))
+	_actor(announcer, 1120, 519, Cast.stage_height("announcer", PLAYER_HEIGHT))
 	_person(crew, LULU[2 if signed else (1 if counts else 0)], 465, 548, 233)
-	_actor(hero, 640, 513, 263, 0.961)
+	_actor(hero, 640, 513, PLAYER_HEIGHT, 0.961)
 	_director_and_imp(signed, counts)
 	if placed: _dessert()
 	if party.beat == Party.Beat.INVITE: _prop(CAMERA, 640, 651, 153, true)
@@ -170,7 +172,7 @@ func _director_and_imp(signed: bool, counts: bool) -> void:
 		if _arrival < 0.97: imp = visitors.reach
 	elif counts:
 		_person(crew, DIRECTOR[0], 1332 if party.beat == Party.Beat.COUNT else 1311, 492, 223)
-	_actor(imp, x, 553, 190)
+	_actor(imp, x, 553, Cast.stage_height("imp", PLAYER_HEIGHT))
 
 
 func _dessert() -> void:

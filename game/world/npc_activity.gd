@@ -24,13 +24,15 @@ const ACTION_REGIONS_PATH := "res://assets/characters/npc-action-regions.json"
 const ANIMATION_LIBRARY_PATH := "res://game/world/character_animation_library.gd"
 const AnimationTiming = preload("res://game/world/character_animation_timing.gd")
 const DIRECTIONS := ["front", "front_right", "right", "back_right", "back", "back_left", "left", "front_left"]
-const ACTION_CANVAS_SIZE := Vector2i(320, 460)
-const ACTION_FEET_ROW := 448
+const Cast = preload("res://game/world/cast_proportions.gd")
+const ACTION_CANVAS_SIZE := Cast.CANVAS
+const ACTION_FEET_ROW := Cast.SOLE
 const ACTION_MAX_HEIGHT := 420
 const ACTION_VISIBLE_HEIGHT := 420
 const ACTION_SIDE_PADDING := 2
 const NpcWalkMotionScript = preload("res://game/world/npc_walk_motion.gd")
 const NpcCostumeScript = preload("res://game/world/npc_costume.gd")
+const PatrolPoses = preload("res://game/world/patrol_poses.gd")
 const AuthoredPatrolScript = preload("res://game/world/authored_npc_patrol.gd")
 const AUTHORED_PATROL_PROFILES := {"imp":{}, "ticket":{"minimum_offset":0.0, "maximum_offset":1.2, "speed":0.9, "stride":1.2, "rest_seconds":4.0, "initial_rest":2.0}, "announcer":{"minimum_offset":-0.6,"maximum_offset":0.6,"speed":0.6,"stride":0.36,"rest_seconds":1.9,"initial_rest":0.0}}
 
@@ -56,15 +58,19 @@ var _motion_enabled := false
 var _motion_camera: Camera3D
 var _motion_ground: Callable
 var _npc_costume = NpcCostumeScript.new()
+var _poses := PatrolPoses.new()
 
 
 func _exit_tree() -> void:
 	release()
 
 
-static func load_action_frames(role: String) -> Array[Texture2D]:
-	if _action_frame_cache.has(role):
-		return _action_frame_cache[role]
+## Legacy motion tools depend on the original registered size. The live
+## cast uses the same standing reference on complete and backup sheets.
+static func load_action_frames(role: String, match_cast := false) -> Array[Texture2D]:
+	var key := role + "/cast" if match_cast else role
+	if _action_frame_cache.has(key):
+		return _action_frame_cache[key]
 	var empty: Array[Texture2D] = []
 	if role not in ROLE_NAMES:
 		push_warning("NpcActivity: cannot load authored frames for unknown role %s." % role)
@@ -116,7 +122,8 @@ static func load_action_frames(role: String) -> Array[Texture2D]:
 		cropped_frames.append({"cell": cell, "bounds": bounds, "image": crop, "anchor_x": anchor_x, "feet_y": feet_y})
 		max_source_width = maxi(max_source_width, bounds.size.x)
 		max_source_height = maxi(max_source_height, bounds.size.y)
-	var shared_scale := minf(float(ACTION_MAX_HEIGHT) / float(max_source_height), float(ACTION_CANVAS_SIZE.x - ACTION_SIDE_PADDING * 2) / float(max_source_width))
+	var body_height := float(Cast.STANDING[role]) if match_cast else float(ACTION_MAX_HEIGHT)
+	var shared_scale := minf(body_height / float(max_source_height), float(ACTION_CANVAS_SIZE.x - ACTION_SIDE_PADDING * 2) / float(max_source_width))
 	var frames: Array[Texture2D] = []
 	for frame_data in cropped_frames:
 		var bounds: Rect2i = frame_data.bounds
@@ -132,7 +139,7 @@ static func load_action_frames(role: String) -> Array[Texture2D]:
 		var dest_y := roundi(float(ACTION_FEET_ROW) - float(frame_data.feet_y) * shared_scale)
 		canvas.blit_rect(crop, Rect2i(Vector2i.ZERO, crop.get_size()), Vector2i(dest_x, dest_y))
 		frames.append(ImageTexture.create_from_image(canvas))
-	_action_frame_cache[role] = frames
+	_action_frame_cache[key] = frames
 	return frames
 
 
@@ -446,7 +453,12 @@ func _setup_authored_patrol(index: int) -> void:
 	if AUTHORED_PATROL_PROFILES.has(role) and _motion_ground.is_valid() and _has_sequence(role,"walk","right") and _has_sequence(role,"walk","left"):
 		var anchor := _records[index].anchor.get_ref() as Node3D
 		var patrol = previous if previous != null else AuthoredPatrolScript.new()
-		if patrol.configure(anchor,_motion_ground,Callable(),AUTHORED_PATROL_PROFILES[role]):
+		var profile: Dictionary = AUTHORED_PATROL_PROFILES[role]
+		if _poses.prepare(role):
+			profile = profile.duplicate()
+			profile["stride"] = PatrolPoses.REACH[role]
+			profile["speed"] = PatrolPoses.SPEED[role]
+		if patrol.configure(anchor, _motion_ground, Callable(), profile):
 			_records[index]["authored_patrol"]=patrol
 			_records[index]["suspended_authored_patrol"]=null
 			_records[index]["authored_route_selected"]=true
@@ -591,7 +603,7 @@ func _freeze_shader_motion(frozen: bool) -> void:
 			material.set_shader_parameter("motion",0.0 if frozen else float(record.get("baseline_motion",1.0)))
 
 func _costume_texture(role: String, texture: Texture2D) -> Texture2D:
-	if role!="announcer" or texture==null: return texture
+	if role != "announcer" or texture == null or texture.has_meta(PatrolPoses.COSTUMED): return texture
 	return _npc_costume.decorate(texture).get("texture",texture)
 
 
@@ -620,6 +632,7 @@ func release() -> void:
 		_disconnect_actor(record)
 		_restore_record(record)
 	_records.clear()
+	_poses.clear()
 	_registered_ids.clear()
 	_by_role.clear()
 	_animation = null
@@ -795,6 +808,8 @@ func _play_actor_action(record_index: int, action: String, direction: String, re
 			sequence = _animation_library.get_sequence(String(record.role), String(candidate), direction)
 			if bool(sequence.get("available", false)):
 				break
+		if record.get("authored_patrol") != null:
+			sequence = _poses.clip(String(record.role), action, direction, sequence)
 		sequence = _normalize_sequence(sequence)
 	if not bool(sequence.get("available", false)) or sequence.get("frames", []).is_empty():
 		sequence = _legacy_fallback_sequence(record, action)
@@ -901,7 +916,7 @@ func _apply_actor_frame(record_index: int, frame_index: int) -> void:
 		return
 	var frame: Dictionary = frames[clampi(frame_index, 0, frames.size() - 1)]
 	var texture := frame.get("texture") as Texture2D
-	if String(record.role)=="announcer" and not bool(record.action_sequence.get("legacy_fallback",false)):
+	if String(record.role) == "announcer" and not record.action_sequence.get("legacy_fallback", false):
 		texture=_costume_texture(String(record.role),texture)
 	if texture == null:
 		return

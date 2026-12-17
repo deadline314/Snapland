@@ -2,6 +2,7 @@ extends SceneTree
 
 const NpcActivity = preload("res://game/world/npc_activity.gd")
 const Library = preload("res://game/world/character_animation_library.gd")
+const Patrol = preload("res://game/world/patrol_poses.gd")
 
 const TICK_SECONDS := 1.0 / 30.0
 const CYCLE_SECONDS := 8.6
@@ -46,6 +47,7 @@ func _run() -> void:
 		return
 
 	var library := Library.new()
+	_check_pages(controller, library)
 	var ticket_candidate: Dictionary = library.get_sequence("ticket", "walk_candidate", "front")
 	_check(bool(ticket_candidate.get("available", false)) and ticket_candidate.get("frames", []).size() == 8, "ticket exploratory row exists but remains separately named and is not accepted as walk")
 	_check(controller._has_sequence("ticket", "walk", "right") and controller._has_sequence("ticket", "walk", "left"), "ticket uses the new complete side sources rather than its old front candidate")
@@ -62,16 +64,18 @@ func _run() -> void:
 	var announcer_sequences: Dictionary = {}
 	var valid_announcer_sequences := true
 	for direction in ["right", "left"]:
-		var sequence: Dictionary = controller._animation_library.get_sequence("announcer", "walk", direction)
+		var original: Dictionary = controller._animation_library.get_sequence("announcer", "walk", direction)
+		_check(original.frames.size() == 4, "original announcer fallback remains ready")
+		var sequence: Dictionary = controller._poses.clip("announcer", "walk", direction, original)
 		var frames: Array = sequence.get("frames", [])
-		var sequence_valid := bool(sequence.get("available", false)) and frames.size() == 4 and float(sequence.get("fps", 0.0)) > 0.0
-		_check(sequence_valid, "announcer %s sequence has four validated source cels" % direction)
+		var sequence_valid := bool(sequence.get("available", false)) and frames.size() == 8 and float(sequence.get("fps", 0.0)) > 0.0
+		_check(sequence_valid, "announcer %s sequence has eight validated source cels" % direction)
 		if not sequence_valid:
 			valid_announcer_sequences = false
 			continue
 		var expected: Array[Texture2D] = []
 		for frame: Dictionary in frames:
-			expected.append(controller._costume_texture("announcer", frame.texture))
+			expected.append(frame.texture)
 		announcer_sequences[direction] = {"fps": float(sequence.fps), "textures": expected, "seen": {}}
 	if not valid_announcer_sequences or announcer_sequences.size() != 2:
 		controller.release()
@@ -128,7 +132,7 @@ func _run() -> void:
 				var departure: Dictionary = departing_record.action_sequence
 				var departure_index := Library.AnimationTiming.frame_at_time(departure, float(departing_record.action_elapsed))
 				departures[role][String(departing_record.direction)][departure_index] = true
-				_check(actors[role].texture == controller._costume_texture(role,departure.frames[departure_index].texture), "%s departure displays its complete shared source pose and existing costume" % role)
+				_check(actors[role].texture == controller._costume_texture(role, departure.frames[departure_index].texture), "%s departure displays its complete shared source pose and existing costume" % role)
 			previous_positions[role] = anchors[role].position
 		var ticket_record: Dictionary = controller._records[int(role_indices.ticket)]
 		if String(ticket_record.action) == "settle":
@@ -177,9 +181,9 @@ func _run() -> void:
 				continue
 			var current_position: Vector3 = anchors.announcer.position
 			var route_data: Dictionary = announcer_sequences[direction]
-			var index: int = int(floor(float(right_record.action_elapsed) * float(route_data.fps))) % 4
+			var index := Library.AnimationTiming.frame_at_time(right_record.action_sequence, right_record.action_elapsed)
 			var expected_frames: Array = route_data.textures
-			if expected_frames.size() != 4 or index < 0 or index >= expected_frames.size():
+			if expected_frames.size() != 8 or index < 0 or index >= expected_frames.size():
 				_check(false, "announcer route frame index remains inside its validated source cels")
 				continue
 			_check(actors.announcer.texture == expected_frames[index], "announcer displays the complete authored %s source cel" % direction)
@@ -196,20 +200,20 @@ func _run() -> void:
 		if String(controller._records[int(role_indices.imp)].action) not in ["stand", "idle", "walk", "settle", "depart"]:
 			imp_persona = true
 
-	_check(ticket_seen.right.size() == 4 and ticket_seen.left.size() == 4, "ticket naturally shows all eight side poses on a complete outbound and return path")
-	_check(ticket_settle_seen.right.size() == 4 and ticket_settle_seen.left.size() == 4, "ticket naturally settles through all four complete turn poses from both sides")
-	_check(imp_directions.size() == 2 and imp_seen.right.size() == 4 and imp_seen.left.size() == 4, "imp patrol reaches both directions and all eight source poses")
-	_check(imp_settle_seen.right.size() == 4 and imp_settle_seen.left.size() == 4, "imp naturally settles through all four full turn poses from both sides")
+	_check(ticket_seen.right.size() == 8 and ticket_seen.left.size() == 8, "ticket naturally shows all sixteen side poses on a complete outbound and return path")
+	_check(ticket_settle_seen.right.size() == 3 and ticket_settle_seen.left.size() == 3, "ticket naturally settles through all three complete turn poses from both sides")
+	_check(imp_directions.size() == 2 and imp_seen.right.size() == 8 and imp_seen.left.size() == 8, "imp patrol reaches both directions and all sixteen source poses")
+	_check(imp_settle_seen.right.size() == 3 and imp_settle_seen.left.size() == 3, "imp naturally settles through all three full turn poses from both sides")
 	_check(ticket_persona and imp_persona, "ticket and imp naturally play persona actions during the two route cycles")
 	for role in departures:
-		var frame_count := 5 if role == "announcer" else 4
+		var frame_count := 3
 		_check(departures[role].right.size() == frame_count and departures[role].left.size() == frame_count, "%s naturally presents both complete front-to-side departures" % role)
 	_check(moved_right and moved_left, "announcer naturally moves in both directions while its route plays authored frames")
-	_check(announcer_settle_seen.right.size() == 5 and announcer_settle_seen.left.size() == 5, "announcer naturally shows both landings and both complete stops")
+	_check(announcer_settle_seen.right.size() == 3 and announcer_settle_seen.left.size() == 3, "announcer naturally shows both landings and both complete stops")
 	_check(announcer_returned, "announcer naturally crosses its registered origin on the return path")
 	for direction in ["right", "left"]:
 		var seen: Dictionary = announcer_sequences[direction].seen
-		_check(seen.size() == 4, "announcer %s route naturally displays all four complete source cels" % direction)
+		_check(seen.size() == 8, "announcer %s route naturally displays all eight complete source cels" % direction)
 	_check(actors.announcer.visible and controller._records[int(role_indices.announcer)].get("motion") == null, "announcer retains the full authored Sprite with no gait rig")
 	for damaged_role in ["imp", "ticket"]:
 		var damaged_library := Library.new()
@@ -243,6 +247,47 @@ func _check(condition: bool, message: String) -> void:
 		return
 	_failures.append(message)
 	push_error("NPC AUTHORED SOURCE WALKING: " + message)
+
+func _check_pages(controller: Node, library: RefCounted) -> void:
+	var unavailable := Patrol.new("res://missing-patrol-art")
+	for role in ["ticket", "imp", "announcer"]:
+		var idle: Texture2D = library.texture(role, "idle", "front", 0)
+		var still := _body(idle)
+		var ids := {}
+		for side in ["right", "left"]:
+			var original: Dictionary = library.get_sequence(role, "walk", side)
+			var fallback := unavailable.clip(role, "walk", side, original)
+			_check(fallback.frames == original.frames and not fallback.has("patrol"), "missing sheet keeps all the original %s frames" % role)
+			var clip: Dictionary = controller._poses.clip(role, "walk", side, original)
+			_check(clip.get("patrol", false) and clip.frames.size() == 8, "%s has both illustrated contacts on %s" % [role, side])
+			var root := _record_index(controller, role)
+			if root < 0: continue
+			var profile: Dictionary = controller._records[root].authored_patrol._profile
+			_check(is_equal_approx(Library.AnimationTiming.duration(clip) * profile.speed, profile.stride), "nominal timing matches the distance-driven cycle")
+			for frame in clip.frames:
+				var body := _body(frame.texture)
+				_check(absi(body.y - still.y) <= 8 and absi(body.z - still.z) <= 2, "%s keeps its full height and foot row on %s" % [role, side])
+				_check(body.x > 0 and body.x < 100, "%s has clear edges" % role)
+				ids[hash(frame.texture.get_image().get_data())] = true
+		_check(ids.size() == 16, "%s uses sixteen distinct full drawings" % role)
+		_check(not Patrol.accepts(Image.create(320,460,false,Image.FORMAT_RGBA8), role), "an empty %s cel invalidates both directions" % role)
+
+
+func _body(texture: Texture2D) -> Vector3i:
+	var picture := texture.get_image()
+	var data := picture.get_data()
+	var first := picture.get_height()
+	var last := 0
+	var edge := picture.get_width()
+	for i in range(3, data.size(), 4):
+		if data[i] < 128: continue
+		var x := i / 4 % picture.get_width()
+		var y := i / 4 / picture.get_width()
+		first = mini(first, y)
+		last = maxi(last, y)
+		edge = mini(edge, mini(x, picture.get_width() - 1 - x))
+	return Vector3i(edge, last - first + 1, last)
+
 
 func _finish_failed() -> void:
 	push_error("NPC authored source walking test failed with %d failed check(s)." % _failures.size())
