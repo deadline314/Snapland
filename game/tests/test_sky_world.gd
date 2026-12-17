@@ -170,7 +170,7 @@ func _check_sites() -> void:
 	_check(open.size() == 12 - World.ArcadeStands.rows("sky").size(), "a site shows its tag until a game stands on it")
 	_check(_world._scenery.site_tags.size() == open.size() and _world._scenery.site_tags.all(func(tag: Label3D) -> bool: return tag.text == "準備中"),
 		"every empty site wears a 準備中 tag")
-	_check(_world.points.size() == 5 + World.ArcadeStands.rows("sky").size(), "empty sites are not interactive")
+	_check(_world.points.size() == 6 + World.ArcadeStands.rows("sky").size(), "empty sites are not interactive")
 
 
 func _check_lamps() -> void:

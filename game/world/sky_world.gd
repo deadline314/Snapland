@@ -12,6 +12,7 @@ extends "res://game/world/park_world.gd"
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/sky_scenery.gd")
 const Life := preload("res://game/world/sky_life.gd")
+const Marquee = preload("res://game/world/rift_marquee.gd")
 const ArcadeStands := preload("res://game/world/arcade_stands.gd")
 const StandSites := preload("res://game/world/stand_sites.gd")
 const GROUND_Y := 0.20
@@ -102,6 +103,7 @@ func _build_region_geometry() -> void:
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
+	Marquee.place(_kit, "sky", Vector3(3.25, GROUND_Y, -12.40), Color("#257cb7"), Color("#493c8a"))
 	_kit.finish()
 	_life.hold_still()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
