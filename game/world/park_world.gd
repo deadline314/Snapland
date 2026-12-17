@@ -3728,14 +3728,13 @@ func _refresh_avatar_texture(frame: int) -> void:
 	var exposure := -1
 	if texture_action == "walk" and action == "walk" and avatar_renderer.island_steps != null and avatar_renderer.island_steps.sheet != null and avatar_renderer.walk_frame_count(direction) == 8:
 		exposure = AvatarRenderer.BoardwalkSteps.exposure(walk_distance_phase, WALK_STRIDE_DISTANCE)
-	var between := exposure >= 0 and exposure % 2 == 1
 	avatar.offset = AvatarRenderer.BoardwalkSteps.balance(direction, exposure) if exposure >= 0 and not reduced_motion else Vector2.ZERO
 	if last_avatar_direction == direction and last_avatar_frame == display_frame and last_avatar_action == action and last_avatar_source_action == texture_action and last_step_exposure == exposure: return
 	last_step_exposure = exposure
 	var source_frame := 0 if texture_action in [AVATAR_DEPARTURE_ACTION, AVATAR_PIVOT_ACTION, AVATAR_DEPTH_PIVOT_ACTION] else display_frame
 	avatar.texture=avatar_renderer.texture(avatar_appearance,avatar_equipped,direction,source_frame,texture_action,exposure)
 	if is_instance_valid(avatar_hair_rig):
-		avatar.texture=avatar_hair_rig.sync_pose(avatar.texture,avatar_renderer,avatar_appearance,avatar_equipped,direction,source_frame,texture_action,between)
+		avatar.texture=avatar_hair_rig.sync_pose(avatar.texture,avatar_renderer,avatar_appearance,avatar_equipped,direction,source_frame,texture_action,exposure)
 	var avatar_material := avatar.material_override as ShaderMaterial
 	if avatar_material != null:
 		avatar_material.set_shader_parameter("texture_albedo",avatar.texture)

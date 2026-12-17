@@ -24,16 +24,30 @@ func _initialize() -> void:
 		var idle_rect := _visible_bounds(actor.texture({}, {}, view, 0, "idle").get_image())
 		var seen := {}
 		var plant_x: Array[float] = []
+		var drawings := {}
 		for exposure in 16:
 			var frame := exposure / 2
-			var base := actor.texture({}, {}, view, frame, "walk")
+			var source := Step.source_frame(view, exposure)
+			drawings[source] = true
+			var hold := source == Step.HOLD
+			var raw := 0 if hold else source
+			var action := "idle" if hold else "walk"
+			var base := actor.texture({}, {}, view, raw, action)
 			var result := actor.texture({}, {}, view, frame, "walk", exposure)
 			var pose := result.get_image()
 			var key := "%s/%d" % [view, exposure]
 			_check(result != base and result == actor.texture({}, {}, view, frame, "walk", exposure), "separate cached source " + key)
 			var top := Rect2i(0, 0, 280, 262)
 			_check(pose.get_region(top).get_data() == base.get_image().get_region(top).get_data(), "rigid face, hands and camera " + key)
-			_check_seams(pose, base.get_image(), view, frame, key)
+			_check_seams(pose, base.get_image(), view, source, key)
+			if view == "front":
+				if exposure in [4, 12]:
+					_check(hold, "both hands on the camera during transfer " + key)
+				else:
+					var right_thrust := source in [2, 3, 6, 7]
+					_check(not hold and right_thrust == (exposure < 4 or exposure > 12), "opposite arm leads " + key)
+			elif view == "back" and exposure in [0, 1, 8, 9]:
+				_check(source in ([5, 6] if exposure < 8 else [0, 4]), "opposite fist passes pack " + key)
 			var lower := pose.get_region(Rect2i(0, 262, 280, 98))
 			var rect := lower.get_used_rect()
 			_check(rect.end.y <= 86 and rect.end.y > 60 and rect.position.x > 0 and rect.end.x < 280, "boot clearance " + key)
@@ -43,7 +57,7 @@ func _initialize() -> void:
 			var bounds := _visible_bounds(pose)
 			_check(absi(bounds.size.y - idle_rect.size.y) <= 16, "visible height changes with weight only " + key)
 			_check(absf(bounds.end.y - offset.y - idle_rect.end.y) <= 10.0, "standing and walking share the ground " + key)
-			_check(actor.island_steps.fits(view, frame, actor._walk_pose_image(view, frame)), "verified complete drawing " + key)
+			_check(actor.island_steps.fits(view, source, actor.original_garment_pose(action, view, raw)), "verified complete drawing " + key)
 			var planting: bool = (view == "right" and exposure in [1,2,3,4,5,6]) or (view == "left" and exposure in [9,10,11,12,13,14])
 			if planting:
 				var sign_x := 1 if view == "right" else -1
@@ -57,6 +71,7 @@ func _initialize() -> void:
 				var far_x := 140 if left else 62
 				var boot := _visible_bounds(pose.get_region(Rect2i(far_x, 300, 78, 26)))
 				_check(boot.size.x >= 36, "far boot keeps its width " + key)
+		_check(drawings.size() == Step.source_count(view), "all registered drawings used " + view)
 		different += seen.size()
 		_check(seen.size() == 16, "two distinct steps in " + view)
 		if not plant_x.is_empty():
@@ -65,11 +80,12 @@ func _initialize() -> void:
 			_check(slip < 1.0, "projected sole slips less than one source pixel during support " + view)
 		_check(actor.cached_texture_count() <= Avatar.CACHE_LIMIT, "bounded cache across directions")
 	_check_clothing(actor)
-	var reference := actor.texture({}, {}, "front", 0, "walk")
+	var first := Step.source_frame("front", 0)
+	var reference := actor.texture({}, {}, "front", first, "walk")
 	var dressed := actor.texture({}, {}, "front", 0, "walk", 0)
 	_check(reference != dressed, "primed with a valid costume")
 	var mismatch := Step.new()
-	mismatch._sources.front[0] = mismatch._sources.back[0]
+	mismatch._sources.front[first] = mismatch._sources.back[0]
 	actor.island_steps = mismatch
 	_check(actor.texture({}, {}, "front", 0, "walk", 0) == reference, "replaced art cannot reuse previous feet")
 	actor.island_steps = Step.new("res://missing-boot-art.png")
@@ -103,7 +119,8 @@ func _check_clothing(actor: RefCounted) -> void:
 		var look := {"skin":"deep","hair":"curly","species":"human"}
 		var base: Image = actor.texture(look, {"hat":"hat-sailor","outfit":"outfit-tide"}, view, 2, "walk", 4).get_image().duplicate()
 		var worn: Image = actor.texture(look, outfit, view, 2, "walk", 4).get_image()
-		var layer: Image = actor.garment_overlays.layer_for("walk", view, 2)
+		var source := Step.source_frame(view, 4)
+		var layer: Image = actor.garment_overlays.layer_for("idle", view, 0) if source == Step.HOLD else actor.garment_overlays.layer_for("walk", view, source)
 		_check(layer != null, "verified coat " + view)
 		if layer == null: continue
 		base.blend_rect(layer, Rect2i(0, 0, 280, 360), Vector2i.ZERO)

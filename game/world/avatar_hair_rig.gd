@@ -80,7 +80,7 @@ func _bone(label: String, point: Vector2) -> Bone2D:
 	bone.set_length(20.0)
 	return bone
 
-func sync_pose(source: Texture2D, renderer: RefCounted, appearance: Dictionary, equipped: Dictionary, view: String, frame: int, action: String, between: bool = false) -> Texture2D:
+func sync_pose(source: Texture2D, renderer: RefCounted, appearance: Dictionary, equipped: Dictionary, view: String, frame: int, action: String, exposure: int = -1) -> Texture2D:
 	active = false
 	if not motion_enabled: return _fallback(source, "reduced motion or disabled")
 	_style = str(appearance.get("hair", "windswept"))
@@ -90,7 +90,7 @@ func sync_pose(source: Texture2D, renderer: RefCounted, appearance: Dictionary, 
 	if action not in ["walk", "idle", "settle", "depart", "pivot"]: return _fallback(source, "one-shot/ride retains its complete authored pose")
 	if not _valid_view(view) or _body == null: return _fallback(source, "unverified or changed source art")
 	var key := "%s|%s|%d|%s|%s" % [view, action, frame, JSON.stringify(appearance), JSON.stringify(equipped)]
-	if between: key += "|passing"
+	if exposure >= 0: key += "|step%d" % exposure
 	var context := "%s|%s|%s" % [view, JSON.stringify(appearance), JSON.stringify(equipped)]
 	_view = view
 	_hat = str(equipped.get("hat", "hat-none")) != "hat-none"
@@ -100,7 +100,7 @@ func sync_pose(source: Texture2D, renderer: RefCounted, appearance: Dictionary, 
 		reset_motion()
 	if key != pose_key:
 		if not _cache.has(key):
-			var layers := _split_layers(source.get_image(), renderer.hair_motion_attachment_guard(view, frame, action, equipped))
+			var layers := _split_layers(source.get_image(), renderer.hair_motion_attachment_guard(view, frame, action, equipped, exposure))
 			if layers.is_empty(): return _fallback(source, "invalid fixed canvas")
 			_cache[key] = layers
 		_order.erase(key)

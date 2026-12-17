@@ -225,7 +225,22 @@ func has_diagonal_parts() -> bool:
 func cached_texture_count() -> int:
 	return _cache.size()
 
-func hair_motion_attachment_guard(direction: String, frame: int, action: String, equipped: Dictionary) -> Image:
+# Keep distance, stop and pivot windows in chronological order. Only the
+# renderer translates an exposure to its signed source drawing.
+func _step_source(action: String, view: String, frame: int, exposure: int) -> int:
+	if action != "walk" or exposure < 0 or exposure / 2 != frame: return -1
+	if island_steps == null or island_steps.sheet == null or walk_frame_count(view) != 8: return -1
+	var source := BoardwalkSteps.source_frame(view, exposure)
+	if source == BoardwalkSteps.HOLD and (inspect_authored_idle_sources or not _stable_idle_pixels.manifest.has("hero-idle/" + view)):
+		return -1
+	return source
+
+
+func hair_motion_attachment_guard(direction: String, frame: int, action: String, equipped: Dictionary, exposure: int = -1) -> Image:
+	var source := _step_source(action, direction, frame, exposure)
+	if source >= 0:
+		frame = 0 if source == BoardwalkSteps.HOLD else source
+		if source == BoardwalkSteps.HOLD: action = "idle"
 	# Rasterize rigid headwear in precisely the body's fixed canvas.
 	var guard := Image.create(_canvas_width, _canvas_height, false, Image.FORMAT_RGBA8)
 	guard.fill(Color.TRANSPARENT)
@@ -270,6 +285,11 @@ func figure_source(action: String, direction: String, authored: bool) -> String:
 func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "front", frame: int = 0, action: String = "idle", walk_exposure: int = -1) -> Texture2D:
 	var requested_direction := direction if WALK_DIRECTIONS.has(direction) else "front"
 	var safe_direction := requested_direction
+	var step_source := _step_source(action, requested_direction, frame, walk_exposure)
+	var stride := step_source >= 0
+	if stride:
+		frame = 0 if step_source == BoardwalkSteps.HOLD else step_source
+		if step_source == BoardwalkSteps.HOLD: action = "idle"
 	var authored_action: bool = animation_library != null and animation_library.has_action("traveller", action, safe_direction)
 	var safe_action := action if ACTIONS.has(action) or action == "walk" or authored_action else "idle"
 	var legacy_source: Dictionary = {}
@@ -317,10 +337,7 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	# for cold/warm caches without applying back-facing hair to that portrait.
 	if not legacy_source.is_empty(): pose_key += ":legacy:%d:%s" % [legacy_heads.get_instance_id(),requested_direction]
 	var key := "%s|%s|%s" % [JSON.stringify(render_appearance), outfit + ":" + hat + garment_cache_tag, pose_key]
-	var stride := (walk_exposure >= 0 and walk_exposure < BoardwalkSteps.KEYS and walk_exposure / 2 == walk_frame
-		and island_steps != null and island_steps.sheet != null and safe_action == "walk"
-		and use_walk_source and walk_frame_count(safe_direction) == 8)
-	if stride: key += ":paired:%d" % island_steps.get_instance_id()
+	if stride: key += ":paired:%d:%d" % [island_steps.get_instance_id(), walk_exposure / 2]
 	var base_key := key
 	if stride: key += ":step1" if walk_exposure % 2 else ":step0"
 	if _cache.has(key):
@@ -328,8 +345,8 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 		_cache_order.append(key)
 		return _cache[key]
 	var image: Image = _stable_idle_pixels.frame("hero-idle",safe_direction,idle_frame) if registered_idle else (_walk_pose_image(safe_direction, walk_frame) if use_walk_source else (_atlas_pose_image(pose) if _atlas_valid else _fallback_image(pose_direction, safe_frame, safe_action)))
-	if stride and not island_steps.fits(safe_direction, walk_frame, image):
-		return texture(appearance, equipped, safe_direction, walk_frame, "walk")
+	if stride and not island_steps.fits(safe_direction, step_source, image):
+		return texture(appearance, equipped, safe_direction, frame, safe_action)
 	var manifest_head_anchor := Vector2i.ZERO
 	var manifest_has_head_anchor := false
 	# A manifest cel that cannot be composed leaves the portrait pose in its place.
@@ -482,11 +499,13 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	# Hair, hats and ears are already composed, so they shrink with the figure.
 	if not figure_fit.is_empty(): image = FigureScaleScript.refit(image, figure_fit, safe_frame)
 	if stride:
-		# Both exposures share one pass for the expensive face and equipment.
-		var cloth: Image = garment_overlays.layer_for("walk", safe_direction, walk_frame) if garment_selected else null
+		# Share face and equipment work only for genuinely identical upper bodies.
+		var cloth: Image = garment_overlays.layer_for(safe_action, safe_direction, frame) if garment_selected else null
 		for sub in 2:
+			var step := walk_exposure / 2 * 2 + sub
+			if BoardwalkSteps.source_frame(safe_direction, step) != step_source: continue
 			var canvas: Image = image.duplicate() if sub == 0 else image
-			island_steps.draw_pose(canvas, safe_direction, walk_frame * 2 + sub, SKIN_COLORS.get(normalized_appearance.skin, SKIN_COLORS.warm), cloth)
+			island_steps.draw_pose(canvas, safe_direction, step, SKIN_COLORS.get(normalized_appearance.skin, SKIN_COLORS.warm), cloth)
 			_remember(base_key + ":step" + str(sub), canvas)
 		return _cache[key]
 	return _remember(key, image)

@@ -14,7 +14,7 @@ const LIFT := [0, 0, 0, 0, 0, 0, 0, 1, 4, 8, 11, 13, 12, 8, 4, 1]
 const KNEE := [0, 0, 0, 0, 0, 0, 2, 4, 7, 9, 12, 14, 14, 11, 6, 3]
 # Left and right outer seams just below the jacket of each approved pose.
 const WAIST := [
-	[[105,172], [106,172], [109,175], [106,174], [111,172], [107,171], [107,174], [103,172]],
+	[[105,172], [106,172], [109,175], [106,174], [111,172], [107,171], [107,174], [103,172], [106,174]],
 	[[103,178], [105,175], [102,174], [103,174], [101,177], [101,175], [102,173], [106,174]],
 	[[114,192], [109,181], [106,177], [102,175], [99,173], [99,171], [96,163], [90,166]],
 	[[94,176], [98,176], [103,176], [96,170], [92,174], [97,176], [105,176], [96,175]],
@@ -35,17 +35,19 @@ func _initialize() -> void:
 	for row in Steps.VIEWS.size():
 		var view: String = Steps.VIEWS[row]
 		var sources := []
-		for frame in 8:
-			var reference := actor._walk_pose_image(view, frame)
+		var drawings: Array[Image] = []
+		for frame in Steps.source_count(view):
+			var reference := actor.original_garment_pose("idle", view, 0) if frame == Steps.HOLD else actor._walk_pose_image(view, frame)
+			drawings.append(reference)
 			sources.append(actor.head_source_signature(reference))
-			for sub in 2:
-				var key := frame * 2 + sub
-				var cel := _draw(row, key, reference)
-				if cel == null:
-					push_error("Missing costume at %s/%d" % [view, key])
-					quit(1)
-					return
-				plate.blit_rect(cel, Rect2i(Vector2i.ZERO, Steps.TILE), Vector2i(key, row) * Steps.TILE)
+		for key in Steps.KEYS:
+			var source := Steps.source_frame(view, key)
+			var cel := _draw(row, key, drawings[source])
+			if cel == null:
+				push_error("Missing costume at %s/%d" % [view, key])
+				quit(1)
+				return
+			plate.blit_rect(cel, Rect2i(Vector2i.ZERO, Steps.TILE), Vector2i(key, row) * Steps.TILE)
 		signatures[view] = sources
 	var result := plate.save_png(Steps.PATH)
 	if result != OK:
@@ -56,9 +58,9 @@ func _initialize() -> void:
 	if bindings == null:
 		quit(1)
 		return
-	bindings.store_line(JSON.stringify({"sources":signatures, "palette": Steps.PALETTE, "sheet": Steps.checksum(plate)}, "\t"))
+	bindings.store_line(JSON.stringify({"sources":signatures, "order": Steps.timing_signature(), "palette": Steps.PALETTE, "sheet": Steps.checksum(plate)}, "\t"))
 	bindings.close()
-	print("Drew 128 paired costume cels for 64 complete source drawings")
+	print("Drew 128 paired costume cels including two camera handovers")
 	quit(0)
 
 
@@ -66,7 +68,8 @@ func _draw(row: int, key: int, reference: Image) -> Image:
 	var view: String = Steps.VIEWS[row]
 	var heading := Vector2(sin(row * PI / 4), cos(row * PI / 4)).snapped(Vector2.ONE * 0.0001)
 	var movement := Steps.balance(view, key)
-	var waist: Array = WAIST[row][key / 2]
+	var source := Steps.source_frame(view, key)
+	var waist: Array = WAIST[row][source]
 	var centre: float = 140.0 + 0.35 * ((waist[0] + waist[1]) * 0.5 - 140)
 	var span := float(strides[view].stride_world) * 360.0 / (4.0 * 2.4)
 	var feet: Array[Dictionary] = []
@@ -104,7 +107,7 @@ func _draw(row: int, key: int, reference: Image) -> Image:
 	var drawing := Image.new()
 	if drawing.load_svg_from_string(svg) != OK or drawing.get_size() != Steps.TILE: return null
 	drawing.convert(Image.FORMAT_RGBA8)
-	_finish_plate(drawing, row, key, waist, reference)
+	_finish_plate(drawing, row, source, waist, reference)
 	return drawing
 
 
@@ -162,7 +165,7 @@ func _trousers(waist: Array, feet: Array[Dictionary], row: int, layer: int) -> S
 	return draw
 
 
-func _finish_plate(cel: Image, row: int, key: int, waist: Array, reference: Image) -> void:
+func _finish_plate(cel: Image, row: int, frame: int, waist: Array, reference: Image) -> void:
 	var pixels := cel.get_data()
 	var jacket := _jacket_hem(reference)
 	for y in Steps.TILE.y:
@@ -171,7 +174,7 @@ func _finish_plate(cel: Image, row: int, key: int, waist: Array, reference: Imag
 			var Y := 260 + y
 			var at := (y * Steps.TILE.x + x) * 4
 			# Jacket tips, fingertips and pockets stay on their original layer.
-			if _foreground(row, key / 2, waist, X, Y) or (jacket[X] >= Y and reference.get_pixel(X,Y).a > 0.4):
+			if _foreground(row, frame, waist, X, Y) or (jacket[X] >= Y and reference.get_pixel(X,Y).a > 0.4):
 				pixels.encode_u32(at, (Steps.KEEP << 24) | 0x786857)
 				continue
 			if pixels[at+3] < 108:
