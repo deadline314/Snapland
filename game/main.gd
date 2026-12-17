@@ -30,6 +30,8 @@ const RetakeLessons = preload("res://game/ui/tutorial_catalog.gd")
 const PostcardStops = preload("res://game/story/postcard_stops.gd")
 const PostcardGuide = preload("res://game/ui/postcard_guide.gd")
 const PostcardPanel = preload("res://game/ui/postcard_panel.gd")
+const ClosingParty = preload("res://game/story/closing_party.gd")
+const ClosingPartyPanel = preload("res://game/ui/closing_party_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
 const AlbumMemory = preload("res://game/ui/album_memory.gd")
@@ -146,6 +148,7 @@ var dialogue_skip_label := ""
 var encounter := preload("res://game/story/encounter_shot.gd").new()
 var postcard_guide: PostcardGuide
 var postcard_panel: PostcardPanel
+var party_panel: ClosingPartyPanel
 var visit_photo_panel: RegionalVisitPhotoPanel
 var visit_photo_from_album := false
 var album_memory: AlbumMemory
@@ -503,6 +506,7 @@ func _exit_tree() -> void:
 func _quit_game() -> void:
 	if quitting: return
 	quitting=true
+	_dispose_party()
 	_dispose_retake()
 	_clear_boat_prologue()
 	world.blocked=true
@@ -921,6 +925,7 @@ func _close() -> void:
 		return
 	_dispose_region_story_photo()
 	_dispose_postcard()
+	_dispose_party()
 	if modal_kind == "time":
 		time_capture_token += 1
 	# Leaving the between-games card gives the marathon up.
@@ -1085,6 +1090,8 @@ func _refresh_quest_line() -> void:
 		if not errand_line.is_empty() and (region==world_region or quest_label.text.is_empty()):
 			quest_label.text=errand_line
 			break
+	if quest_label.text.is_empty() and not Progress.photos.has(ClosingParty.ID) and ClosingParty.ready(Progress):
+		quest_label.text = "閉園派對 · 月影劇台" if world_region == "welcome" else "派對開場 · 回迎賓大道"
 	quest_label.visible=not quest_label.text.is_empty()
 
 func _process(delta: float) -> void:
@@ -1153,7 +1160,7 @@ func _input(event: InputEvent) -> void:
 	# Any key or click finishes a running celebration; the press still counts.
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind == "postcard":
+	if modal_kind in ["postcard", "party"]:
 		return
 	if is_instance_valid(album_memory) and modal_kind in ["dialogue", "visit_photo"] and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)):
 		if modal_kind == "dialogue": _cancel_dialogue()
@@ -1180,7 +1187,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind == "postcard":
+	if modal_kind in ["postcard", "party"]:
 		return
 	if event.is_action_pressed("pause"):
 		if modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
@@ -1963,6 +1970,7 @@ func _interact(id: String, title: String) -> void:
 		if not discovery.is_empty():
 			_start_dialogue([{ "speaker":str(discovery.name), "text":str(discovery.text) }],Callable())
 	elif id.begins_with("explore-"): _show_exploration(id)
+	elif id==ClosingParty.POINT: _start_party()
 	elif id=="rift": _open_rift("welcome",title)
 	elif id.begins_with("gate:"):
 		var data: Dictionary=world.park_data()
@@ -2021,6 +2029,81 @@ func _errand_event(kind: String, point: String) -> void:
 			_notice(Errands.progress_notice(region,step))
 			_refresh_quest_line()
 			return
+
+func _pin_party() -> void:
+	postcard_guide.pin({"region":"welcome", "anchor":ClosingParty.POINT, "spot":"月影劇台・相機"})
+	_close()
+
+
+func _start_party() -> void:
+	if world_region != "welcome" or modal_kind != "" or session != null: return
+	postcard_guide.clear_pin()
+	if not ClosingParty.ready(Progress):
+		var body := _open("閉園派對邀請函", "AFTER HOURS", "party_invitation")
+		var left := ClosingParty.missing(Progress)
+		body.add_child(Paper.section_title("普通拍貼  %d / 60　　　迎賓合照  %d / 10" % [mini(60, Progress.normal_count()), 10 - left.size()]))
+		body.add_child(Paper.label(ClosingParty.invitation(Progress), 21, Paper.TEAL))
+		body.add_child(Paper.label("收齊後再來找這台相機。拍貼都會留在相簿裡。", 18))
+		if not left.is_empty() and left[0] != "welcome" and Progress.normal_count() >= RegionRoutes.threshold(left[0]):
+			Paper.button("前往" + RegionRoutes.title(left[0]), _travel_to_region.bind(left[0]), body)
+		Paper.button("看看相簿", _show_album, body)
+		_back(body)
+		return
+	world.blocked = true
+	world.sync_activity_pause()
+	hud.hide()
+	modal_kind = "party"
+	audio.set_dialogue_active(true)
+	party_panel = ClosingPartyPanel.new()
+	party_panel.setup(world, audio)
+	party_panel.cancelled.connect(_close)
+	party_panel.shutter.connect(_take_party_photo)
+	ui.add_child(party_panel)
+
+
+func _dispose_party() -> void:
+	if not is_instance_valid(party_panel): return
+	party_panel.hide()
+	party_panel.queue_free()
+	party_panel = null
+	audio.set_dialogue_active(false)
+
+
+func _owns_party(owner: ClosingPartyPanel) -> bool:
+	return not quitting and not changing_region and modal_kind == "party" and is_instance_valid(owner) and owner == party_panel
+
+
+func _take_party_photo() -> void:
+	var owner := party_panel
+	if not _owns_party(owner) or owner.story.beat != ClosingParty.Beat.SHUTTER or not owner.busy: return
+	if not ClosingParty.validate(Progress, owner.story.details()):
+		owner.finish(false)
+		return
+	audio.play_sfx("shutter")
+	if Progress.photos.has(ClosingParty.ID):
+		owner.finish(true)
+		return
+	if DisplayServer.get_name() == "headless":
+		owner.finish(false)
+		return
+	await get_tree().process_frame
+	if not _owns_party(owner): return
+	await RenderingServer.frame_post_draw
+	if not _owns_party(owner): return
+	var picture := _read_stage_picture(owner.stage)
+	owner.finish(picture != null and _save_region_story_photo(world_region, ClosingParty.ID, picture))
+
+
+func _read_stage_picture(stage: Control) -> Image:
+	var viewport := get_viewport()
+	var image := viewport.get_texture().get_image()
+	if image == null or image.is_empty() or not is_instance_valid(stage): return null
+	var rect := stage.get_global_rect()
+	var scale := Vector2(image.get_size()) / viewport.get_visible_rect().size
+	var frame := Rect2i((rect.position * scale).round(), (rect.size * scale).round())
+	if not Rect2i(Vector2i.ZERO, image.get_size()).encloses(frame) or not frame.has_area(): return null
+	return image.get_region(frame)
+
 
 func _pin_postcard(id: String) -> void:
 	var stop := PostcardStops.lookup(id)
@@ -2097,18 +2180,8 @@ func _take_postcard() -> void:
 		return
 	var replay := Progress.photos.has(stop.id)
 	if not replay:
-		var viewport := get_viewport()
-		var image := viewport.get_texture().get_image()
-		if image == null or image.is_empty():
-			owner.retry()
-			return
-		var rect := owner.stage.get_global_rect()
-		var scale := Vector2(image.get_size()) / viewport.get_visible_rect().size
-		var frame := Rect2i((rect.position * scale).round(), (rect.size * scale).round())
-		if not Rect2i(Vector2i.ZERO, image.get_size()).encloses(frame) or not frame.has_area():
-			owner.retry()
-			return
-		if not _save_region_story_photo(world_region, stop.id, image.get_region(frame)):
+		var picture := _read_stage_picture(owner.stage)
+		if picture == null or not _save_region_story_photo(world_region, stop.id, picture):
 			owner.retry()
 			return
 	elif stop.kind == "story" and not Progress.record_region_story_visit(world_region, "", ""):
@@ -2120,6 +2193,8 @@ func _take_postcard() -> void:
 
 
 func _record_local_frame(region: String, id: String, thumbnail: String, original: String) -> bool:
+	if id == ClosingParty.ID:
+		return _owns_party(party_panel) and Progress.record_party_photo(party_panel.story.details(), thumbnail, original)
 	if id == Errands.photo_id(region):
 		return Progress.record_errand_photo(region, thumbnail, original)
 	if id == RegionalVisit.photo_id(region):
@@ -3431,6 +3506,9 @@ func _show_island_map() -> void:
 	map_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	map_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(map_panel)
+	var party_button := Paper.button("找閉園派對", _pin_party, modal_footer)
+	party_button.name = "PinClosingParty"
+	party_button.tooltip_text = "標記月影劇台的相機"
 	_back(body)
 
 func _show_region_games() -> void:

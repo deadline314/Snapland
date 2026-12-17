@@ -1932,6 +1932,7 @@ func _build_avenue() -> void:
 	_point("explore-003","長椅雙人份",Vector3(-0.4,0,-36.1))
 	_arch(IslandLayout.district_point("stage",Vector3(0,0,-45)),"倒影大道",Color("#655178"),5)
 	_point("rift","查看倒影大道",IslandLayout.district_point("stage",Vector3(0,0,-43)))
+	preload("res://game/world/party_camera.gd").place(self)
 	_point("ride-tide","搭乘潮汐貝殼輪",Vector3(-6.7,0.26,11.2))
 
 ## Small dressing that turns the free-standing entries into places: a bandstand,

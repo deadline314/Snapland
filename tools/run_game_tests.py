@@ -306,6 +306,7 @@ PASS_MARKERS = {
     "cinema world tests": "PASS: cinema floors, slopes without jumps, caught steps, kept stand sites, the show and truthful map",
     "theatre world tests": "PASS: theatre islet and two levels, passages, slopes without jumps, kept stand sites, the show, house lights and truthful map",
     "postcard route tests": "PASS: postcard route at permanent landmarks, navigation and shutter lifecycle",
+    "closing party tests": "PASS: closing party eligibility, staging, controls, save, album and replay",
     "postcard sources tests": "PASS: 180 normal sources, 47 landmarks, ten districts and replayable actions",
     "theatre programme tests": "PASS: theatre programme, album, counters, persistence and exit",
     "garden story tests": "PASS: garden story framing, live louver continuity, atomic visit and replay",
@@ -467,8 +468,8 @@ def result_error(label: str, result: subprocess.CompletedProcess[str], expected_
     if result.returncode:
         return f"{label} exited {result.returncode}:\n{output.strip()[-6000:]}"
     engine_errors = [line for line in output.splitlines() if "ERROR:" in line]
-    if label == "boat prologue state tests":
-        # This suite deliberately blocks exactly its own profile's .tmp write.
+    if label in {"boat prologue state tests", "closing party tests"}:
+        # Each suite deliberately blocks exactly its own profile's .tmp write.
         expected = rf"ERROR: Cannot write progress temporary file '{re.escape(expected_save_path or '')}\.tmp': Can't open file"
         matches = [line for line in engine_errors if re.fullmatch(expected, line)] if expected_save_path else []
         if len(matches) != 1:
@@ -518,6 +519,7 @@ def build_checks(executable: str) -> list[tuple[str, list[str]]]:
         ("cinema world tests", common + ["--fixed-fps", "60", "--script", "res://game/tests/test_cinema_world.gd"]),
         ("theatre world tests", common + ["--fixed-fps", "60", "--script", "res://game/tests/test_theatre_world.gd"]),
         ("postcard route tests", common + ["--fixed-fps", "60", "res://game/review/postcard_route.tscn"]),
+        ("closing party tests", common + ["--fixed-fps", "60", "res://game/review/closing_night.tscn"]),
         ("postcard sources tests", common + ["--script", "res://game/tests/test_postcard_sources.gd"]),
         ("theatre programme tests", common + ["res://game/review/theatre_programme.tscn"]),
         ("garden story tests", common + ["--fixed-fps", "60", "res://game/tests/test_garden_story.tscn"]),

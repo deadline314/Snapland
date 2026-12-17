@@ -13,6 +13,7 @@ const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
 const WELCOME_STORY := "photo-welcome-story-1"
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const ScriptPages = preload("res://game/story/script_pages.gd")
+const ClosingParty = preload("res://game/story/closing_party.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const PostcardStops = preload("res://game/story/postcard_stops.gd")
@@ -453,6 +454,8 @@ func _entries() -> Array[Dictionary]:
 						entries.append(_entry(id,str(keepsakes[index * 2]),str(keepsakes[index * 2 + 1])+"不計入拍貼數。"))
 		"time":
 			if _region!="welcome": return entries
+			if _progress.photos.has(ClosingParty.ID):
+				entries.append(_entry(ClosingParty.ID, "閉園派對 · 全員到齊", "在月影劇台拍下的第一張員工合照。可回到三腳架旁重演。"))
 			for phase in _time_phases:
 				var id := str(phase.get("id",""))
 				entries.append(_entry(TimeOfDay.postcard_id(id),str(phase.get("label","時段"))+" · "+str(phase.get("clock","")),"切換到這個時段，為園區拍攝紀念明信片。"))
@@ -524,7 +527,7 @@ func _game_entry(game: Dictionary, identity: Dictionary, devil: bool) -> Diction
 
 ## Postcards and island-event stickers kept, for the time page's tab.
 func _time_count() -> int:
-	var count := 0
+	var count := int(_progress.photos.has(ClosingParty.ID))
 	for phase in _time_phases:
 		if phase is Dictionary and _progress.photos.has(TimeOfDay.postcard_id(str(phase.get("id","")))):
 			count+=1
@@ -533,7 +536,7 @@ func _time_count() -> int:
 	return count
 
 func _time_total() -> int:
-	return _time_phases.size()+IslandEventCatalog.EVENTS.size()
+	return _time_phases.size()+IslandEventCatalog.EVENTS.size()+int(_progress.photos.has(ClosingParty.ID))
 
 func _entry(photo_id: String, title: String, instructions: String) -> Dictionary:
 	return {"id":photo_id,"title":title,"instructions":instructions}
@@ -575,7 +578,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	tile.mouse_filter=Control.MOUSE_FILTER_STOP
 	tile.text=""
 	var stop := PostcardStops.lookup(entry.id)
-	tile.tooltip_text=str(entry.instructions)
+	tile.tooltip_text = "查看原圖" if collected and entry.id == ClosingParty.ID else str(entry.instructions)
 	if not stop.is_empty():
 		tile.tooltip_text = "查看原圖" if collected else "指引到" + str(stop.spot)
 	if entry.has("game_id"):

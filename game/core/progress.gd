@@ -35,6 +35,7 @@ const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const PostcardStops = preload("res://game/story/postcard_stops.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
+const ClosingParty = preload("res://game/story/closing_party.gd")
 const ResidentErrands = preload("res://game/story/resident_errands.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const DEFAULT_APPEARANCE := {
@@ -156,13 +157,22 @@ func record_postcard(id: String, thumbnail: String, original: String) -> bool:
 	var stop := PostcardStops.lookup(id)
 	if stop.is_empty() or stop.region != current_region or stop.kind == "story":
 		return false
-	if photos.has(id):
-		return true
-	if thumbnail.is_empty() or original.is_empty():
-		return false
+	if photos.has(id): return true
+	return _store_keepsake(id, {"landmark":stop.anchor}, thumbnail, original)
+
+
+func record_party_photo(details: Dictionary, thumbnail: String, original: String) -> bool:
+	if photos.has(ClosingParty.ID) or not ClosingParty.validate(self, details): return false
+	return _store_keepsake(ClosingParty.ID, {"print": details.print, "seat": details.seat}, thumbnail, original)
+
+
+func _store_keepsake(id: String, record: Dictionary, thumbnail: String, original: String) -> bool:
+	if thumbnail.is_empty() or original.is_empty(): return false
 	if _read_game_photo_image(id, thumbnail, {}) == null or _read_game_photo_original_image(id, original) == null:
 		return false
-	photos[id] = {"landmark":stop.anchor, "frames":[thumbnail], "original_frames":[original]}
+	record["frames"] = [thumbnail]
+	record["original_frames"] = [original]
+	photos[id] = record
 	if not save_progress():
 		photos.erase(id)
 		return false

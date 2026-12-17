@@ -81,7 +81,7 @@ func update_nearby(world: Node3D, region: String, delta: float) -> void:
 			_layout()
 	if pinned.is_empty():
 		return
-	if active == pinned:
+	if active == pinned or (pinned.get("anchor", "") == world.nearest.get("id", "") and pinned.region == region):
 		clear_pin()
 		return
 	_elapsed += delta
