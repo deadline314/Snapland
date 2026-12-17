@@ -129,6 +129,7 @@ func configure(owner_world: Node3D) -> void:
 	add_child(sprite)
 	shadow = ActorShadowSilhouette.new()
 	shadow.upright = true
+	shadow.ground_mark = self
 	add_child(shadow)
 	shadow.configure(sprite, world.camera)
 	world._add_contact_shadow(self, Vector3(0, 0.005, 0), Vector2(0.8, 0.45))
@@ -553,8 +554,9 @@ func _place(spot: Vector3) -> void:
 
 func _lift(height: float) -> void:
 	# A one-pixel guard keeps the sole's bottom texel above the surface.
-	var camera_up: float = world.camera.global_basis.y.y if is_instance_valid(world.camera) else 0.84
-	sprite.position.y = (_costume.centre_to_sole + 1.0) * sprite.pixel_size * camera_up + height
+	var camera_up: Vector3 = world.camera.global_basis.y.normalized() if is_instance_valid(world.camera) else Vector3.UP
+	sprite.position = camera_up * ((_costume.centre_to_sole + 1.0) * sprite.pixel_size) + Vector3.UP * height
+	taunt.position = camera_up * (HEIGHT + 0.38) + Vector3.UP * height
 
 
 func _say(text: String) -> void:

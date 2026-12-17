@@ -7,6 +7,7 @@ extends MeshInstance3D
 ## face_light(), which never process.
 var source: Sprite3D
 var upright := false
+var ground_mark: Node3D
 var scene_camera: Camera3D
 var fallback_volumes: Array[GeometryInstance3D] = []
 ## Created when the caster is configured: a new material costs several
@@ -87,6 +88,7 @@ func sync_pose() -> bool:
 	var center := source.offset
 	if not source.centered: center += cell * 0.5
 	var camera_basis := scene_camera.global_basis.orthonormalized().scaled(source.global_basis.get_scale())
+	var origin := source.global_position
 	if upright:
 		# Full billboards tilt toward the scene camera: their foot pixels also
 		# move in ground depth. A physical cast silhouette must stand vertically
@@ -98,7 +100,10 @@ func sync_pose() -> bool:
 			_set_caster_visible(false)
 			return false
 		camera_basis = Basis(right, Vector3.UP * vertical_scale, right.cross(Vector3.UP)).scaled(source.global_basis.get_scale())
-	var target_transform := Transform3D(camera_basis, source.global_position + camera_basis * Vector3(center.x, -center.y, 0.0) * source.pixel_size)
+		if is_instance_valid(ground_mark):
+			origin.x = ground_mark.global_position.x
+			origin.z = ground_mark.global_position.z
+	var target_transform := Transform3D(camera_basis, origin + camera_basis * Vector3(center.x, -center.y, 0.0) * source.pixel_size)
 	# Resolve the current global pose because the caster's parent can move independently.
 	if not global_transform.is_equal_approx(target_transform):
 		global_transform = target_transform

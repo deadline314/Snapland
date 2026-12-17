@@ -62,7 +62,7 @@ var _story_host_sprite: Sprite3D
 var _story_host_label: Label3D
 var _story_host_still: Texture2D
 var _story_host_greeting: Texture2D
-var _story_host_anchor_y := 0.0
+var _story_host_anchor := Vector3.ZERO
 var _story_host_rest_at := Vector3.ZERO
 var _story_player_was_visible := true
 var _story_hidden_features: Array[Node3D] = []
@@ -197,9 +197,9 @@ func begin_story_photo() -> bool:
 	_story_host_rest_at = _story_host_root.position
 	_story_host_root.position = STORY_PORTRAIT_HOST
 	var anchor := _story_host_sprite.get_parent() as Node3D
-	_story_host_anchor_y = anchor.position.y
-	anchor.position.y = sprite_ground_anchor_y(STORY_HOST.y, STORY_HOST.y, _story_host_sprite.position.y,
-		NpcActivityScript.ACTION_FEET_ROW, NpcActivityScript.ACTION_CANVAS_SIZE.y, _story_host_sprite.pixel_size, _story_camera.global_basis.y.y)
+	_story_host_anchor = anchor.position
+	anchor.position = sprite_ground_offset(STORY_HOST.y, STORY_HOST.y, _story_host_sprite.position.y,
+		NpcActivityScript.ACTION_FEET_ROW, NpcActivityScript.ACTION_CANVAS_SIZE.y, _story_host_sprite.pixel_size, _story_camera.global_basis.y.normalized())
 	_set_story_host_texture(_story_host_greeting)
 	_story_player_was_visible = player.visible
 	player.hide()
@@ -226,8 +226,8 @@ func _mount_story_guest(pose: Texture2D) -> void:
 	guest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	guest.top_level = true
 	_story_camera.add_child(guest)
-	guest.global_position = to_global(STORY_GUEST) + Vector3.UP * sprite_ground_anchor_y(STORY_GUEST.y, STORY_GUEST.y,
-		0.0, AvatarRenderer.FEET_BASELINE, AvatarRenderer.CANVAS_SIZE.y, guest.pixel_size, _story_camera.global_basis.y.y)
+	guest.global_position = to_global(STORY_GUEST) + sprite_ground_offset(STORY_GUEST.y, STORY_GUEST.y,
+		0.0, AvatarRenderer.FEET_BASELINE, AvatarRenderer.CANVAS_SIZE.y, guest.pixel_size, _story_camera.global_basis.y.normalized())
 	_set_living_sprite_material(guest, 1, 0.0, 0.0, 0, false)
 	if is_instance_valid(avatar_contact_shadow):
 		var contact := avatar_contact_shadow.duplicate(0) as MeshInstance3D
@@ -264,7 +264,7 @@ func end_story_photo() -> void:
 	if is_instance_valid(_story_host_root):
 		_story_host_root.position = _story_host_rest_at
 	if is_instance_valid(_story_host_sprite):
-		(_story_host_sprite.get_parent() as Node3D).position.y = _story_host_anchor_y
+		(_story_host_sprite.get_parent() as Node3D).position = _story_host_anchor
 	for feature in _story_hidden_features:
 		if is_instance_valid(feature):
 			feature.show()

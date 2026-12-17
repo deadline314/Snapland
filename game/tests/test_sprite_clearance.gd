@@ -229,7 +229,15 @@ func _assert_projected_feet_touch_their_ground() -> void:
 				var projected_foot_y := parent.global_position.y + anchor.position.y + sprite.position.y
 				projected_foot_y -= (feet_row - canvas_height * 0.5) * sprite.pixel_size * camera_up_y
 				var surface_y := ParkWorldScript._ground_surface_y(parent.global_position)
+				var sole: Vector3 = sprite.global_position - _world.camera.global_basis.y.normalized() * ((feet_row - canvas_height * 0.5) * sprite.pixel_size)
+				var contact := Vector3(parent.global_position.x, surface_y, parent.global_position.z)
+				_check(sole.distance_to(contact) <= 0.001, "the visible foot row lands at its interaction point, yaw %d pitch %.2f" % [heading, pitch])
 				_check(absf(projected_foot_y - surface_y) <= 0.001, "%s foot row meets its actual ground mesh at heading %d and pitch %.2f" % [sprite.name,heading,pitch])
+			for item in _world.actor_shadow_proxies:
+				var actor := item.actor as Node3D
+				var caster := item.silhouette as MeshInstance3D
+				var offset := caster.global_position - actor.global_position
+				_check(absf(offset.x) + absf(offset.z) < 0.001, "sun silhouette keeps the ground contact")
 
 func _authored_lower_alpha_matches(source: Image, actual: Image, seam: int) -> bool:
 	if source == null or actual == null or source.get_size() != actual.get_size() or seam <= 0 or seam >= source.get_height(): return false

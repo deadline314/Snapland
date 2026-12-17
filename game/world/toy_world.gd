@@ -56,7 +56,7 @@ var _story_host_sprite: Sprite3D
 var _story_host_name: Label3D
 var _story_host_rest: Texture2D
 var _story_host_greeting: Texture2D
-var _story_host_anchor_y := 0.0
+var _story_host_anchor := Vector3.ZERO
 var _story_player_visible := true
 var _story_station_status_visible := false
 var _story_hidden_labels: Array[Label3D] = []
@@ -133,7 +133,7 @@ func begin_story_photo() -> bool:
 
 
 func _stage_story_people(pose: Texture2D) -> void:
-	var camera_up := _story_photo_camera.global_basis.y.y
+	var camera_up := _story_photo_camera.global_basis.y.normalized()
 	var guest := Sprite3D.new()
 	guest.name = "ToyStoryGuest"
 	guest.texture = pose
@@ -144,7 +144,7 @@ func _stage_story_people(pose: Texture2D) -> void:
 	guest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	guest.top_level = true
 	_story_photo_camera.add_child(guest)
-	guest.global_position = to_global(STORY_GUEST) + Vector3.UP * sprite_ground_anchor_y(STORY_GUEST.y, STORY_GUEST.y,
+	guest.global_position = to_global(STORY_GUEST) + sprite_ground_offset(STORY_GUEST.y, STORY_GUEST.y,
 		0.0, AvatarRenderer.FEET_BASELINE, AvatarRenderer.CANVAS_SIZE.y, guest.pixel_size, camera_up)
 	_set_living_sprite_material(guest, 1, 0.0, 0.0, 0, false)
 	if is_instance_valid(avatar_contact_shadow):
@@ -154,8 +154,8 @@ func _stage_story_people(pose: Texture2D) -> void:
 		contact.global_transform = Transform3D(avatar_contact_shadow.global_basis, to_global(STORY_GUEST) + Vector3.UP * 0.008)
 
 	var host_anchor := _story_host_sprite.get_parent() as Node3D
-	_story_host_anchor_y = host_anchor.position.y
-	host_anchor.position.y = sprite_ground_anchor_y(STORY_HOST.y, STORY_HOST.y, _story_host_sprite.position.y,
+	_story_host_anchor = host_anchor.position
+	host_anchor.position = sprite_ground_offset(STORY_HOST.y, STORY_HOST.y, _story_host_sprite.position.y,
 		NpcActivityScript.ACTION_FEET_ROW, NpcActivityScript.ACTION_CANVAS_SIZE.y, _story_host_sprite.pixel_size, camera_up)
 	_set_story_host_pose(_story_host_greeting)
 	_story_player_visible = player.visible
@@ -184,7 +184,7 @@ func end_story_photo() -> void:
 	player.visible = _story_player_visible
 	_station_label.visible = _story_station_status_visible
 	_set_story_host_pose(_story_host_rest)
-	(_story_host_sprite.get_parent() as Node3D).position.y = _story_host_anchor_y
+	(_story_host_sprite.get_parent() as Node3D).position = _story_host_anchor
 	for label in _story_hidden_labels:
 		if is_instance_valid(label):
 			label.show()

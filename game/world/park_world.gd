@@ -729,13 +729,16 @@ func _build_lighting() -> void:
 	add_child(sun)
 	contact_shadow_material = _make_contact_shadow_material()
 
-func _make_contact_shadow_material() -> StandardMaterial3D:
+func _make_contact_shadow_material(for_shoes := false) -> StandardMaterial3D:
 	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	for y in range(32):
 		for x in range(32):
 			var p := (Vector2(x, y) + Vector2(0.5, 0.5) - Vector2(16.0, 16.0)) / 16.0
-			var edge := clampf(1.0 - p.length(), 0.0, 1.0)
-			image.set_pixel(x, y, Color(0.12, 0.19, 0.20, edge * edge * 0.34))
+			# Give the two shoes a broad penumbra with a soft edge. The
+			# narrower radial falloff is still used by trees and planters.
+			var edge := maxf(0.0, 1.0 - (p.length_squared() if for_shoes else p.length()))
+			var opacity := 0.46 if for_shoes else 0.34
+			image.set_pixel(x, y, Color(0.12, 0.19, 0.20, edge * edge * opacity))
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -743,15 +746,19 @@ func _make_contact_shadow_material() -> StandardMaterial3D:
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
-	material_cache["contact_shadow"] = material
+	material_cache["actor_contact" if for_shoes else "contact_shadow"] = material
 	return material
 
 func _add_contact_shadow(anchor: Node3D, local_ground_offset: Vector3, dimensions: Vector2) -> MeshInstance3D:
 	var shadow := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = dimensions
+	# The junction medallions are the top layer of the walking surface.
+	# Keep the soft edge visible when the boots straddle a paving seam.
+	plane.center_offset.y = IslandScenery.CLEARING_TOP - IslandLayout.PATH_TOP_Y
 	shadow.mesh = plane
-	shadow.material_override = contact_shadow_material
+	if not material_cache.has("actor_contact"): _make_contact_shadow_material(true)
+	shadow.material_override = material_cache.actor_contact
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shadow.position = local_ground_offset
 	anchor.add_child(shadow)
@@ -759,7 +766,7 @@ func _add_contact_shadow(anchor: Node3D, local_ground_offset: Vector3, dimension
 	mesh_count += 1
 	return shadow
 
-func _add_actor_shadow_proxy(actor: Node3D, role: String, ground_offset_y: float, source_sprite: Sprite3D) -> Node3D:
+func _add_actor_shadow_proxy(actor: Node3D, role: String, ground_offset_y: float, source_sprite: Sprite3D, mark: MeshInstance3D) -> Node3D:
 	# Keep collision-free coarse volumes as a safe fallback for unsupported
 	# texture layouts. Normally only the final composed alpha silhouette casts.
 	var proportions := {
@@ -796,6 +803,7 @@ func _add_actor_shadow_proxy(actor: Node3D, role: String, ground_offset_y: float
 	proxy.add_child(head)
 	var silhouette := ActorShadowSilhouette.new()
 	silhouette.upright = true
+	silhouette.ground_mark = mark
 	proxy.add_child(silhouette)
 	var fallback: Array[GeometryInstance3D] = [torso, head]
 	silhouette.configure(source_sprite, camera, fallback)
@@ -803,17 +811,19 @@ func _add_actor_shadow_proxy(actor: Node3D, role: String, ground_offset_y: float
 	mesh_count += 3
 	return proxy
 
-static func sprite_ground_anchor_y(
+# The camera tilts the entire billboard. Put the guarded sole on the
+# contact point in all three axes, even when yaw changes.
+static func sprite_ground_offset(
 	ground_y: float,
 	parent_world_y: float,
 	sprite_local_y: float,
 	feet_row: float,
 	canvas_height: float,
 	pixel_size: float,
-	camera_up_y: float
-) -> float:
+	camera_up: Vector3
+) -> Vector3:
 	var feet_from_center := (feet_row - canvas_height * 0.5) * pixel_size
-	return ground_y - parent_world_y - sprite_local_y + feet_from_center * camera_up_y
+	return Vector3.UP * (ground_y - parent_world_y - sprite_local_y) + feet_from_center * camera_up
 
 func ground_surface_y(world_position: Vector3) -> float:
 	if is_instance_valid(district_host):
@@ -841,7 +851,7 @@ static func _ground_surface_y(world_position: Vector3) -> float:
 func coast_description(id: String) -> Dictionary:
 	return CoastalCircuit.description(id)
 
-func _register_sprite_ground_anchor(sprite: Sprite3D, anchor: Node3D, parent: Node3D, ground_y: float, feet_row: float, canvas_height: float) -> void:
+func _register_sprite_ground_anchor(sprite: Sprite3D, anchor: Node3D, parent: Node3D, mark: MeshInstance3D, feet_row: float, canvas_height: float) -> void:
 	# Preserve the bottom pixel's entire area, including the one-pixel variation
 	# between authored poses. The guard is less than a centimetre in world space.
 	feet_row += SPRITE_FOOT_GUARD_PIXELS
@@ -853,7 +863,7 @@ func _register_sprite_ground_anchor(sprite: Sprite3D, anchor: Node3D, parent: No
 		"sprite": sprite,
 		"anchor": anchor,
 		"parent": parent,
-		"ground_y": ground_y,
+		"mark": mark,
 		"feet_row": feet_row,
 		"canvas_height": canvas_height,
 	})
@@ -864,34 +874,42 @@ func _update_sprite_grounding() -> void:
 		return
 	if not is_instance_valid(camera):
 		return
-	var camera_up_y := camera.global_basis.y.y
+	var camera_up := camera.global_basis.y.normalized()
+	# One terrain sample per actor for the drawing and both shadows.
+	var surfaces := {}
 	for record in sprite_ground_anchors:
 		var sprite := record.get("sprite") as Sprite3D
 		var anchor := record.get("anchor") as Node3D
 		var parent := record.get("parent") as Node3D
 		if not is_instance_valid(sprite) or not is_instance_valid(anchor) or not is_instance_valid(parent):
 			continue
-		var ground_y := float(record.ground_y)
-		if parent == player:
-			ground_y = ground_surface_y(player.global_position) + avatar_visual_lift
-		var desired_y := sprite_ground_anchor_y(
+		# A close conversation can stage the pair on separate marks while
+		# both physical actors stay in place.
+		var mark := record.mark as MeshInstance3D
+		var contact := mark.global_position if is_instance_valid(mark) else parent.global_position
+		var ground_y := ground_surface_y(contact)
+		surfaces[parent] = ground_y
+		if parent == player: ground_y += avatar_visual_lift
+		var desired := sprite_ground_offset(
 			ground_y,
 			parent.global_position.y,
 			sprite.position.y,
 			float(record.feet_row),
 			float(record.canvas_height),
 			sprite.pixel_size,
-			camera_up_y
+			camera_up
 		)
-		desired_y += float(sprite.get_meta("npc_foot_clearance_y",0.0))
-		if absf(anchor.position.y - desired_y) > 0.0005:
-			anchor.position.y = desired_y
+		desired += (contact - parent.global_position).slide(Vector3.UP)
+		desired.y += float(sprite.get_meta("npc_foot_clearance_y",0.0))
+		if anchor.position.distance_squared_to(desired) > 0.0005 * 0.0005:
+			anchor.position = desired
 	for index in range(contact_shadows.size()):
 		var record: Dictionary = contact_shadows[index]
 		var shadow := record.get("node") as Node3D
 		var anchor := record.get("anchor") as Node3D
 		if not is_instance_valid(shadow) or not is_instance_valid(anchor): continue
-		var shadow_y := ground_surface_y(anchor.global_position) - anchor.global_position.y + 0.005
+		var height: float = surfaces[anchor] if surfaces.has(anchor) else ground_surface_y(anchor.global_position)
+		var shadow_y := height - anchor.global_position.y + 0.005
 		if absf(shadow.position.y - shadow_y) > 0.0005:
 			shadow.position.y = shadow_y
 		var ground_offset: Vector3 = record.get("ground_offset", Vector3.ZERO)
@@ -902,7 +920,8 @@ func _update_sprite_grounding() -> void:
 		var proxy := proxy_record.get("node") as Node3D
 		var actor := proxy_record.get("actor") as Node3D
 		if not is_instance_valid(proxy) or not is_instance_valid(actor): continue
-		var proxy_y := 0.0 if actor == player and is_riding() else ground_surface_y(actor.global_position) - actor.global_position.y
+		var height: float = surfaces[actor] if surfaces.has(actor) else ground_surface_y(actor.global_position)
+		var proxy_y := 0.0 if actor == player and is_riding() else height - actor.global_position.y
 		if not is_equal_approx(proxy.position.y, proxy_y):
 			proxy.position.y = proxy_y
 		var silhouette = proxy_record.get("silhouette")
@@ -2641,9 +2660,9 @@ func _npc(pos: Vector3, color: Color, title: String) -> void:
 	_set_living_sprite_material(sprite,1,phase,breath_rate,idle_role,false)
 	ground_anchor.add_child(sprite)
 	var ground_y := ground_surface_y(pos)
-	_register_sprite_ground_anchor(sprite,ground_anchor,activity_root,ground_y,float(NpcActivityScript.ACTION_FEET_ROW),float(NpcActivityScript.ACTION_CANVAS_SIZE.y))
-	_add_contact_shadow(activity_root,Vector3(0,ground_y-activity_root.global_position.y+0.005,0),Vector2(0.78,0.46))
-	_add_actor_shadow_proxy(activity_root,role,ground_y-activity_root.global_position.y,sprite)
+	var mark := _add_contact_shadow(activity_root,Vector3(0,ground_y-activity_root.global_position.y+0.005,0),Vector2(0.78,0.46))
+	_register_sprite_ground_anchor(sprite,ground_anchor,activity_root,mark,float(NpcActivityScript.ACTION_FEET_ROW),float(NpcActivityScript.ACTION_CANVAS_SIZE.y))
+	_add_actor_shadow_proxy(activity_root,role,ground_y-activity_root.global_position.y,sprite,mark)
 	var name_label := _label(title,pos+Vector3(0,2.65,0),22)
 	name_label.reparent(activity_root,true)
 	character_sprites.append({"sprite":sprite,"activity_root":activity_root,"name_label":name_label,"role":role,"color":color,"base_position":sprite.position,"idle_profile":"mascot" if role=="imp" else ("welcoming" if role=="ticket" else "announcer"),"name_body_height":_visible_body_height(sprite),"name_camera_up_y":-1.0})
@@ -2939,9 +2958,9 @@ func _build_player() -> void:
 	player.add_child(avatar_ground_anchor)
 	avatar_ground_anchor.add_child(avatar)
 	avatar.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	avatar_contact_shadow=_add_contact_shadow(player,Vector3(0,0,0),Vector2(0.92,0.58))
-	_add_actor_shadow_proxy(player,"hero",ground_surface_y(player.position)-player.position.y,avatar)
-	_register_sprite_ground_anchor(avatar,avatar_ground_anchor,player,ground_surface_y(player.position),float(AvatarRenderer.FEET_BASELINE),float(AvatarRenderer.CANVAS_SIZE.y))
+	avatar_contact_shadow=_add_contact_shadow(player,Vector3(0,0,0),Vector2(1.08,0.65))
+	_add_actor_shadow_proxy(player,"hero",ground_surface_y(player.position)-player.position.y,avatar,avatar_contact_shadow)
+	_register_sprite_ground_anchor(avatar,avatar_ground_anchor,player,avatar_contact_shadow,float(AvatarRenderer.FEET_BASELINE),float(AvatarRenderer.CANVAS_SIZE.y))
 	add_child(player)
 	# Production presentation uses the complete authored Sprite atlases directly.
 	# The optional AvatarMotionRig remains available to isolated review scenes.

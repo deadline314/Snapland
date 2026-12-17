@@ -72,7 +72,10 @@ func _meet(role: String, approach: String) -> void:
 	var me := world.avatar as Sprite3D
 	world.player.global_position = anchor.global_position + FROM[approach]
 	world.player.velocity = Vector3.ZERO
-	await _frames(5)
+	# Interactions are sampled in physics. Five fast GPU frames may all
+	# present the previous partner if a close-up has just been dismissed.
+	for tick in 2: await get_tree().physics_frame
+	await _frames(3)
 	if world.nearest.get("id", "") != SPOTS[role]:
 		failure.append("proximity " + key + " got " + str(world.nearest.get("id", "")))
 		return
@@ -95,6 +98,10 @@ func _meet(role: String, approach: String) -> void:
 	var view := get_viewport().get_visible_rect().size
 	var a := lens.unproject_position(actor.global_position)
 	var b := lens.unproject_position(me.global_position)
+	var baseline: float = world.AvatarRenderer.FEET_BASELINE + world.SPRITE_FOOT_GUARD_PIXELS
+	var sole: Vector3 = me.global_position - lens.global_basis.y * (baseline - world.AvatarRenderer.CANVAS_SIZE.y * 0.5) * me.pixel_size
+	var actual_mark := lens.unproject_position(world.avatar_contact_shadow.global_position)
+	if lens.unproject_position(sole).distance_to(actual_mark) > 1.5: failure.append("feet left mark " + key)
 	var gap := absf(a.x - b.x) / view.y
 	var plaque := main.dialogue_panel.find_child("DialoguePlaque", true, false) as Control
 	for part in ["DialoguePlaque","DialoguePortrait","DialogueAdvance","DialogueCancel","DialogueSubtitle"]:
