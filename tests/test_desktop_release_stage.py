@@ -3,10 +3,39 @@ import hashlib
 import tempfile
 import unittest
 
-from tools.build_desktop_release import prepare_runtime_stage
+from tools.build_desktop_release import TARGETS, digest, prepare_runtime_stage, select_template
 
 
 class DesktopReleaseStageTests(unittest.TestCase):
+    def test_template_override_is_scoped_to_the_selected_preset(self):
+        source = (Path(__file__).resolve().parents[1] / "export_presets.cfg").read_text(encoding="utf-8")
+        for key, target in TARGETS.items():
+            with self.subTest(platform=key):
+                template = Path("templates with spaces") / target.file
+                result = select_template(source, target, template)
+                self.assertEqual(result.count(template.as_posix()), 1)
+                self.assertIn(template.as_posix(), result.split(f'name="{target.name}"')[1].split("[preset.1]")[0])
+                self.assertEqual(result.replace(template.as_posix(), ""), source)
+                with self.assertRaises(ValueError):
+                    select_template("missing preset", target, template)
+                with self.assertRaises(ValueError):
+                    select_template(source, target, Path('invalid"path'))
+
+    def test_digest_matches_for_a_multi_block_executable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "sample"
+            data = b"Snapland" * 150000
+            sample.write_bytes(data)
+            self.assertEqual(digest(sample), hashlib.sha256(data).hexdigest())
+
+    def test_both_player_presets_exclude_review_and_test_scenes(self):
+        presets = (Path(__file__).resolve().parents[1] / "export_presets.cfg").read_text(encoding="utf-8")
+        filters = [line.split('"')[1].split(",") for line in presets.splitlines()
+                   if line.startswith("exclude_filter=")]
+        self.assertGreaterEqual(len(filters), 2)
+        for values in filters:
+            self.assertTrue({"game/review/*", "game/tests/*", "tools/*"}.issubset(values))
+
     def test_authoring_dependent_tests_are_absent_before_import(self):
         with tempfile.TemporaryDirectory(prefix="snapland-release-stage-") as temporary:
             root = Path(temporary) / "source"
@@ -24,6 +53,8 @@ class DesktopReleaseStageTests(unittest.TestCase):
             }
             development = {
                 "game/tests/test_authoring.gd": 'extends "res://tools/authoring.gd"\n',
+                "game/review/voices.gd": 'const Test = preload("res://game/tests/test_authoring.gd")\n',
+                "game/review/voices.tscn": "review scene\n",
                 "game/tests/fixture.tscn": "test scene\n",
                 "game/tests/nested/private.json": "test fixture\n",
                 "tools/authoring.gd": "extends SceneTree\n",

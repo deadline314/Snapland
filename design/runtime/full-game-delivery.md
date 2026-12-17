@@ -20,3 +20,9 @@ SG-29 已統一十三款的正常參與普通收藏，並提供實際嘗試後�
 ## 診斷截圖輸出
 
 圖形回歸的選用影像輸出必須先驗證明確指定的絕對檔案系統目錄。未設定、相對目錄、`res://` 或 `user://` 都不寫出影像，避免落在工作目錄或遊戲資料內；像素、玩法與結果檢查照常執行。實際保存原圖與對外驗收仍使用各自的獨立絕對截圖目錄，所有測試另設獨立 `SNAPLAND_SAVE_PATH`。
+
+## 桌面版打包與隔離開機
+
+使用 `python -m tools.build_desktop_release --godot <Godot執行檔> --template <範本> --platform windows --output <全新資料夾>`。目前鎖定 4.7.2 stable x86_64 範本，Windows 使用 `windows_release_x86_64.exe`，Linux 使用 `linux_release.x86_64`。不指定平台時仍建置 Linux。啟動時會驗證範本 SHA-256，僅替換私有目錄中該平台的範本設定。
+
+工具只複製 Git 追蹤的執行檔案，先排除 `game/tests` 及依賴它的 `game/review`，再匯入和匯出。輸出根目錄的 `build.json` 記錄來源雜湊、引擎版本、每一步的結果和執行檔雜湊。開機驗證須從獨立的 `release` 子目錄直接啟動內嵌的主場景，使用新建、隔離的 `SNAPLAND_SAVE_PATH`，不指定專案或外部場景。加上 `-- --smoke-test` 可驗證正常結束。原生顯示搭配 `-- --smoke-test --smoke-art` 另驗角色、首區十二款實際渲染器、場景動畫和素材載入。這組檢查沒有玩完十二場。
