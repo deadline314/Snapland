@@ -143,6 +143,7 @@ var reveal_hold := 0.0
 var dialogue_clock_msec := 100000
 var definitions: Array=[]
 var dialogue_skip_label := ""
+var encounter := preload("res://game/story/encounter_shot.gd").new()
 var postcard_guide: PostcardGuide
 var postcard_panel: PostcardPanel
 var visit_photo_panel: RegionalVisitPhotoPanel
@@ -1572,8 +1573,9 @@ func _complete_boat_prologue() -> void:
 func _show_arrival() -> void:
 	_start_dialogue(story.intro_lines(),func(): Progress.intro_seen=true; Progress.save_progress(),func(): Progress.intro_seen=true; Progress.save_progress())
 
-func _start_dialogue(lines: Array, done: Callable, cancelled: Callable = Callable(), skip_label := "") -> void:
+func _start_dialogue(lines: Array, done: Callable, cancelled: Callable = Callable(), skip_label := "", partner := "") -> void:
 	_clear_boat_prologue()
+	encounter.restore()
 	if lines.is_empty():
 		if done.is_valid(): done.call()
 		return
@@ -1601,6 +1603,7 @@ func _start_dialogue(lines: Array, done: Callable, cancelled: Callable = Callabl
 	hud.hide()
 	world.set_dialogue_hold(true)
 	world.blocked=true
+	if not partner.is_empty() and world_region == "welcome": encounter.arrange(world, partner)
 	_render_dialogue()
 
 func _render_dialogue() -> void:
@@ -1665,7 +1668,8 @@ func _stage_line(line: Dictionary, speaker: String) -> void:
 	cue_hold_left=0.0
 	cue_pantomime=bool(line.get("pantomime",false))
 	var cue: Dictionary = line.get("cue",{}) if line.get("cue",{}) is Dictionary else {}
-	if cue.is_empty() and not cue_pantomime: return
+	var close_role: String = encounter.role if dialogue_index == 0 else ""
+	if close_role.is_empty() and cue.is_empty() and not cue_pantomime: return
 	if not is_instance_valid(stage_cues) and is_instance_valid(world):
 		stage_cues=StageCues.new()
 		stage_cues.actor_lookup=_stage_actor
@@ -1675,7 +1679,7 @@ func _stage_line(line: Dictionary, speaker: String) -> void:
 		if not stage_cues.begin(get_viewport().get_camera_3d(),bool(Progress.settings.get("reduced_motion",false))):
 			stage_cues.queue_free()
 			stage_cues=null
-	var hold: float = stage_cues.apply(cue,str(line.get("actor",STAGE_ACTOR_BY_SPEAKER.get(speaker,"")))) if is_instance_valid(stage_cues) else 0.0
+	var hold: float = stage_cues.apply(cue,str(line.get("actor",STAGE_ACTOR_BY_SPEAKER.get(speaker,""))),close_role) if is_instance_valid(stage_cues) else 0.0
 	cue_hold_left=maxf(hold,0.9) if cue_pantomime else hold
 	# A hold keeps the plaque and its advance button (the text simply waits); only pantomime has no subtitle.
 	if cue_pantomime: dialogue_panel.hide()
@@ -1707,6 +1711,7 @@ func _end_cue_hold() -> void:
 		dialogue_panel.show()
 
 func _end_stage() -> void:
+	encounter.restore()
 	cue_hold_left=0.0
 	cue_pantomime=false
 	if is_instance_valid(stage_cues):
@@ -1919,9 +1924,9 @@ func _interact(id: String, title: String) -> void:
 		_start_dialogue(story.intro_lines(),func(): Progress.intro_seen=true; Progress.save_progress(),func(): Progress.intro_seen=true; Progress.save_progress())
 	elif id=="guide":
 		if Progress.photos.has("photo-welcome-story-1"):
-			_start_dialogue(_character_conversation("ticket"),Callable())
+			_start_dialogue(_character_conversation("ticket"),Callable(),Callable(),"","ticket")
 		else:
-			_start_dialogue(story.main_lines(), _complete_first_guide_conversation)
+			_start_dialogue(story.main_lines(), _complete_first_guide_conversation,Callable(),"","ticket")
 	elif id=="quest-001" or id=="quest-002":
 		# What the character says follows the saved quest step; finished requests
 		# only chat and celebrate, so revisiting never reopens or re-awards them.
@@ -1934,7 +1939,7 @@ func _interact(id: String, title: String) -> void:
 				world.react_story_npc(str(reaction[0]),str(reaction[1]))
 			else:
 				_show_quest(id)
-		,func(): _record_story_mission_event({"type":"interaction","id":id}))
+		,func(): _record_story_mission_event({"type":"interaction","id":id}),"",str(STORY_CHARACTER_BY_POINT[id]))
 	elif id=="ride-tide":
 		if world.is_riding():
 			world.end_ride()

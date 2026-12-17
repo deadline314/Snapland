@@ -3338,6 +3338,7 @@ func _steer_avatar_horizontal(velocity: Vector2, movement: Vector2, speed: float
 	return next
 
 func _interaction_markers_allowed() -> bool:
+	if npc_dialogue_hold: return false
 	# A district staging a story photo hides every glyph, the island's included.
 	if is_instance_valid(district_host):
 		for region: String in district_host.districts:
@@ -3435,6 +3436,8 @@ func sync_activity_pause() -> void:
 
 func set_dialogue_hold(held: bool) -> void:
 	npc_dialogue_hold=held
+	if held: _set_interaction_marker(null)
+	if is_instance_valid(story_landmarks): story_landmarks.set_dialogue_hold(held)
 	if not is_instance_valid(npc_activity): return
 	npc_activity.set_dialogue_hold(held)
 	if held:
@@ -3654,6 +3657,9 @@ func set_avatar_look(appearance: Dictionary, equipped: Dictionary) -> void:
 	last_avatar_frame=-1
 	_refresh_avatar_texture(held_frame)
 
+## Visual heading for a conversation only. Never change the walker's controls.
+var meeting_direction := ""
+
 func _refresh_avatar_texture(frame: int) -> void:
 	if embedded_in != null:
 		embedded_in._refresh_avatar_texture(frame)
@@ -3662,6 +3668,10 @@ func _refresh_avatar_texture(frame: int) -> void:
 	var riding := is_riding()
 	var action := "sit" if riding else (avatar_action if avatar_action_remaining > 0.0 and not avatar_is_walking else ("walk" if avatar_is_walking else "idle"))
 	var direction := "front" if riding else facing
+	if npc_dialogue_hold and not riding and not meeting_direction.is_empty():
+		direction = meeting_direction
+		if action == "walk" or (action != "idle" and not _has_authored_avatar_action(action, direction)):
+			action = "idle"
 	if avatar_motion_available:
 		avatar_motion_rig.visible=false
 	avatar.visible=true

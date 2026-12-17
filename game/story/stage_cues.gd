@@ -77,8 +77,8 @@ func active() -> bool:
 	return is_instance_valid(camera)
 
 ## Seconds the caller should keep the subtitle back before showing the line.
-func apply(cue: Dictionary, speaker_id: String) -> float:
-	if not active() or cue.is_empty(): return 0.0
+func apply(cue: Dictionary, speaker_id: String, partner := "") -> float:
+	if not active() or (cue.is_empty() and partner.is_empty()): return 0.0
 	for double in _doubles.values():
 		if is_instance_valid(double): double.texture = double.get_meta("rest")
 	_restore_poses()
@@ -87,7 +87,9 @@ func apply(cue: Dictionary, speaker_id: String) -> float:
 		_doubles[leaving].visible = false
 		if _prop_holder == _doubles[leaving]: _clear_prop()
 	var frame := str(cue.get("frame", ""))
-	if not frame.is_empty():
+	if not partner.is_empty():
+		_frame("encounter", partner, 1.0)
+	elif not frame.is_empty():
 		_frame(frame, speaker_id, float(cue.get("zoom", 1.0 if frame == "wide" else 0.72)))
 	var mark := str(cue.get("emote", ""))
 	if MARKS.has(mark):
@@ -211,7 +213,13 @@ func _frame(frame: String, speaker_id: String, zoom: float) -> void:
 	var target_size := _start_size * clampf(zoom, 0.35, 1.4)
 	if frame != "wide":
 		var focus := Vector3.INF
-		if frame == "two":
+		if frame == "encounter":
+			var host := _actor(speaker_id)
+			var walker := _actor("player")
+			if host != null and walker != null:
+				focus = (host.global_position + walker.global_position) * 0.5
+				target_size = 5.6
+		elif frame == "two":
 			var a := _actor(speaker_id)
 			var b := _actor("player")
 			if a != null and b != null: focus = (_head(a) + _head(b)) * 0.5
@@ -229,6 +237,11 @@ func _frame(frame: String, speaker_id: String, zoom: float) -> void:
 		camera.global_transform = target_transform
 		camera.size = target_size
 		return
+	if frame == "encounter":
+		# Cut to the clear marks, then ease in a few percent. Never show
+		# the repositioning as an unanimated slide across the plaza.
+		camera.global_transform = target_transform
+		camera.size = target_size * 1.07
 	# Long pans (across the bay to the island) take a little longer than a punch-in.
 	var seconds := clampf(camera.global_position.distance_to(target_transform.origin) / 24.0, GLIDE_SECONDS, 1.1)
 	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

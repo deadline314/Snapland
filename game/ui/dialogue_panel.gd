@@ -35,6 +35,8 @@ var _is_last_line := false
 var _dock: Control
 var _row: HBoxContainer
 var _plaque: PanelContainer
+var _heading: HBoxContainer
+var _copy: VBoxContainer
 var _bust: Bust
 var _name_tag: Control
 ## Draws the subtitle with a per-character pop; `text_label` stays the source of
@@ -61,6 +63,9 @@ func _ready() -> void:
 	_row = HBoxContainer.new()
 	_row.name = "DialogueRow"
 	_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Wrapped text can grow after the first layout pass. Keep its bottom
+	# pinned to the safe edge instead of pushing the last button offscreen.
+	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.add_theme_constant_override("separation", -10)
 	_dock.add_child(_row)
@@ -89,10 +94,13 @@ func _ready() -> void:
 	for side in ["top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 10)
 	plaque.add_child(margin)
 	var copy := VBoxContainer.new()
+	_copy = copy
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.add_theme_constant_override("separation", 3)
 	margin.add_child(copy)
 	var heading := HBoxContainer.new()
+	_heading = heading
+	heading.add_theme_constant_override("separation", 10)
 	copy.add_child(heading)
 	speaker_label = Paper.label("", 24, Paper.TEAL)
 	speaker_label.name = "DialogueNameTag"
@@ -127,7 +135,7 @@ func _ready() -> void:
 	text_label.add_child(_typewriter)
 	text_label.add_theme_color_override("font_color", Color(0, 0, 0, 0))
 	advance_button = Paper.button(ADVANCE_REVEAL_TEXT, _request_advance, copy)
-	advance_button.tooltip_text = "E 或空白鍵：先顯示整句，再按一次到下一句。"
+	advance_button.tooltip_text = "E 或空白鍵顯示整句，再按一次繼續"
 	advance_button.name = "DialogueAdvance"
 	advance_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	advance_button.custom_minimum_size.y = 42
@@ -160,10 +168,21 @@ func _set_side(wanted: String) -> void:
 ## Lays the dock out for the visible screen: the note takes about two thirds of
 ## the width (never the whole of it) and the bust stands beside it.
 func fit(viewport: Vector2, scale_factor: float) -> void:
-	var gutter := 24.0 / scale_factor
-	_bust.custom_minimum_size = BUST_SIZE / scale_factor
+	var compact := viewport.y * scale_factor < 680.0
+	var gutter := (16.0 if compact else 24.0) / scale_factor
+	_bust.custom_minimum_size = (Vector2(116, 154) if compact else BUST_SIZE) / scale_factor
 	var width := minf(viewport.x * NOTE_SHARE, NOTE_WIDTH / scale_factor)
+	if compact: width = minf(viewport.x, NOTE_WIDTH / scale_factor)
 	width = minf(width, viewport.x - _bust.custom_minimum_size.x - gutter * 2.0)
+	# Keep both actions on the name line when vertical space is scarce.
+	# Long localized captions can still move the advance button below.
+	var line_width := speaker_label.get_combined_minimum_size().x + cancel_button.get_combined_minimum_size().x
+	line_width += advance_button.get_combined_minimum_size().x + 92.0
+	var actions: Container = _heading if compact and line_width <= width else _copy
+	if actions != advance_button.get_parent():
+		var restore_focus := advance_button.has_focus()
+		advance_button.reparent(actions, false)
+		if restore_focus: advance_button.grab_focus()
 	_plaque.custom_minimum_size = Vector2(width, 0)
 	var height := maxf(_plaque.get_combined_minimum_size().y, 150.0 / scale_factor)
 	_plaque.custom_minimum_size.y = height
@@ -307,8 +326,9 @@ class Bust extends Control:
 			draw_string(ThemeDB.fallback_font, inner.get_center() + Vector2(-11, 8), speaker.substr(0, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#12303b"))
 			return
 		var figure := _figure(texture)
-		# The thief is drawn big-headed, so keep more of him to reach his shoulders.
-		var source := Rect2(figure.position, Vector2(figure.size.x, figure.size.y * (0.72 if speaker == "怪盜" else CROP)))
+		# Keep the imp's hands and prop under the long horns.
+		var crop := 0.94 if speaker == "小角" else (0.72 if speaker == "怪盜" else CROP)
+		var source := Rect2(figure.position, Vector2(figure.size.x, figure.size.y * crop))
 		var scale_factor := minf(inner.size.x / source.size.x, inner.size.y / source.size.y) * 1.08
 		var drawn := source.size * scale_factor
 		# Waist sits on the photo's bottom edge; the head peeks a little above it.

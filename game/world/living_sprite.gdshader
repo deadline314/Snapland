@@ -18,6 +18,7 @@ uniform float gesture_pixels : hint_range(0.0, 1.0) = 0.65;
 uniform float outline_soften : hint_range(0.0, 1.0) = 0.0;
 uniform float ground_blend : hint_range(0.0, 0.3) = 0.0;
 uniform float saturation : hint_range(0.0, 1.5) = 1.0;
+uniform float portrait_fill : hint_range(0.0, 0.5) = 0.0;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 
@@ -140,6 +141,7 @@ void fragment() {
 	texel.rgb = mix(vec3(dot(texel.rgb, LUMA)), texel.rgb, saturation);
 	texel *= tint;
 	ALBEDO = texel.rgb;
+	EMISSION = texel.rgb * vec3(1.0, 0.93, 0.84) * portrait_fill;
 	ALPHA = texel.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 0.92;

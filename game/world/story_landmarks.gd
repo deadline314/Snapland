@@ -41,6 +41,16 @@ var _board: MeshInstance3D
 var _cap: MeshInstance3D
 ## point id -> {"icon": Sprite3D, "wanted": bool}
 var _requests: Dictionary = {}
+var _talking := false
+
+func set_dialogue_hold(held: bool) -> void:
+	if _talking == held: return
+	_talking = held
+	_update_request_icons()
+	if _focused_sign >= 0:
+		var label: Label3D = _status_labels[_signpost_records[_focused_sign].id]
+		label.visible = not _talking
+		if label.visible: _seat_board.call_deferred(label)
 
 func configure(world: Node3D) -> void:
 	name = "StoryLandmarks"
@@ -129,7 +139,7 @@ func update_signpost_visibility(player_position: Vector3) -> void:
 	_focused_sign = closest
 	if closest >= 0:
 		var focused: Label3D = _status_labels[_signpost_records[closest].id]
-		focused.show()
+		focused.visible = not _talking
 		# The label lays its text out on the next idle step; measure after it.
 		_seat_board.call_deferred(focused)
 	else:
@@ -270,7 +280,7 @@ func _update_request_icons() -> void:
 		if not is_instance_valid(icon): continue
 		var marker: Variant = _world._point_by_id(point_id).get("marker") if is_instance_valid(_world) else null
 		var marked: bool = is_instance_valid(marker) and (marker as Node3D).visible
-		icon.visible = bool(_requests[point_id].wanted) and not marked
+		icon.visible = not _talking and bool(_requests[point_id].wanted) and not marked
 
 ## Test/review view of which characters show a request icon.
 func request_icons() -> Dictionary:
