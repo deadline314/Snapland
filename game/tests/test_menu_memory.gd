@@ -4,6 +4,7 @@ extends Node
 ## of font pages in video memory) once a panel has been shown once.
 
 const MainScene = preload("res://game/main.tscn")
+const Release = preload("res://game/tests/audio_playback_release.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
@@ -42,6 +43,11 @@ func _run() -> void:
 		for key: String in first:
 			_check(last[key] == first[key], "%s: %s grew from %d to %d over %d open/close cycles" % [panel, key, first[key], last[key], CYCLES])
 	await _check_headline_sizes()
+	var voices := Release.capture(_main.audio)
+	_main.audio.shutdown()
+	_main.queue_free()
+	await get_tree().process_frame
+	_check(await Release.wait_for_release(get_tree(), voices), "release menu audio")
 	if _failures.is_empty():
 		print("PASS: menu memory reuse; six panels x%d keep baked textures, styles, fonts, glyph sizes and pages and nodes, and the moving headline prints at few sizes" % CYCLES)
 		get_tree().quit(0)

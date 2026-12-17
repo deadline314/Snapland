@@ -4,12 +4,17 @@ extends RefCounted
 const Paper = preload("res://game/ui/paper_ui.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
+const FittingMirror = preload("res://game/ui/fitting_mirror.gd")
 
 var host: Node
 var body: VBoxContainer
 var renderer: AvatarRenderer
 var _waiting: Array[Dictionary] = []
 var preview: TextureRect
+var mirror: FittingMirror
+var walk_button: Button
+var step_button: Button
+var direction_buttons := {}
 var preview_caption: Label
 var balance_label: Label
 var status_label: Label
@@ -106,11 +111,28 @@ func _build() -> void:
 	var compact_spacing := _is_compact_profile(Paper.physical_scale(body))
 	preview_stack.add_theme_constant_override("separation",4 if compact_spacing else 6)
 	preview_card.add_child(preview_stack)
-	preview_stack.add_child(Paper.section_title("試衣鏡"))
-	var frame := PanelContainer.new()
-	frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	frame.add_theme_stylebox_override("panel",Paper.fitting_frame(Color("#d9cfb6")))
-	preview_stack.add_child(frame)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 5)
+	preview_stack.add_child(header)
+	var title := Paper.section_title("試衣鏡")
+	title.add_theme_font_size_override("font_size", 18)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	mirror = FittingMirror.new()
+	mirror.name = "TailorStage"
+	mirror.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mirror.add_theme_stylebox_override("panel",Paper.fitting_frame(Color("#d9cfb6")))
+	preview_stack.add_child(mirror)
+	walk_button = Paper.button("試走", mirror.toggle, header)
+	walk_button.name = "PreviewWalk"
+	step_button = Paper.button("單步", mirror.step, header)
+	step_button.name = "PreviewStep"
+	step_button.tooltip_text = "停在下一個步姿"
+	for button: Button in [walk_button, step_button]:
+		button.add_theme_font_size_override("font_size", 16)
+		button.custom_minimum_size = Vector2(60, 40)
+	mirror.exposure_changed.connect(_display_pose)
 	preview=TextureRect.new()
 	preview.name="AvatarPreview"
 	preview.custom_minimum_size=Vector2(210,265)
@@ -119,7 +141,8 @@ func _build() -> void:
 	preview.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	frame.add_child(preview)
+	preview.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	mirror.mount(preview)
 	var directions := GridContainer.new()
 	directions.columns=4
 	directions.add_theme_constant_override("h_separation",3)
@@ -130,10 +153,13 @@ func _build() -> void:
 		var direction: String=entry[0]
 		var direction_button := Paper.button(entry[1],func(): _set_preview_direction(direction),directions)
 		direction_button.name="Preview_"+direction
+		direction_buttons[direction] = direction_button
 		direction_button.toggle_mode=true
 		direction_button.button_group=direction_group
 		direction_button.button_pressed=direction==preview_direction
-		direction_button.tooltip_text="%s方向預覽" % str(entry[1])
+		direction_button.add_theme_font_size_override("font_size",16)
+		_style_direction(direction_button)
+		direction_button.tooltip_text="轉向%s方" % str(entry[1])
 		direction_button.custom_minimum_size.x=0
 		# Paper raises the target to 44 physical pixels.
 		direction_button.custom_minimum_size.y=26
@@ -154,8 +180,12 @@ func _build() -> void:
 	ledger.add_child(ledger_row)
 	ledger_row.add_child(Paper.icon("ticket",20,Paper.GOLD))
 	balance_label=Paper.label("島幣  %d"%Progress.coins,20,Paper.INK)
+	balance_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	balance_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ledger_row.add_child(balance_label)
-	ledger_row.add_child(Paper.label("每款遊戲首次完成可得 40 枚",16,Paper.DEEP_TEAL))
+	var bonus := Paper.label("每款初次過關 ＋40",16,Paper.DEEP_TEAL)
+	bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ledger_row.add_child(bonus)
 	tab_buttons.clear()
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation",5)
@@ -249,7 +279,7 @@ func _show_tab(tab_id: String) -> void:
 	if tab_id=="appearance":
 		var apply_button := Paper.button("套用外觀",_apply_appearance,action_row)
 		apply_button.name="ApplyAppearance"
-		apply_button.tooltip_text="選好喜歡的樣子，再按「套用外觀」保存。"
+		apply_button.tooltip_text="儲存髮型、膚色與表情"
 		Paper.set_button_role(apply_button,"primary")
 		apply_button.grab_focus()
 		var appearance_cancel_button := Paper.button("取消試穿",_cancel,action_row)
@@ -318,6 +348,7 @@ func _fill_appearance(list: VBoxContainer) -> void:
 		appearance_pages[int(key_index/fields_per_page)].add_child(row)
 		var label := Paper.label(CATEGORY_NAMES[key],18)
 		label.custom_minimum_size.x=72
+		label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		row.add_child(label)
 		var selector := OptionButton.new()
 		selector.name="Appearance_"+key
@@ -327,8 +358,11 @@ func _fill_appearance(list: VBoxContainer) -> void:
 		selector.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		row.add_child(selector)
 		var values: Array=options.get(key,[])
+		var colors := _palette(key)
 		for i in range(values.size()):
 			selector.add_item(str(values[i].name),i)
+			if colors.has(values[i].id):
+				selector.set_item_icon(i, _swatch(colors[values[i].id]))
 			selector.set_item_metadata(i,str(values[i].id))
 			if str(values[i].id)==str(draft_appearance.get(key,"")): selector.select(i)
 		selector.item_selected.connect(func(index: int):
@@ -338,6 +372,18 @@ func _fill_appearance(list: VBoxContainer) -> void:
 		)
 	_show_appearance_page(0)
 	page_nav.visible=appearance_page_count>1
+
+static func _palette(key: String) -> Dictionary:
+	if key == "skin": return AvatarRenderer.SKIN_COLORS
+	if key == "hair_color": return AvatarRenderer.HAIR_COLORS
+	return {}
+
+static func _swatch(tint: Color) -> Texture2D:
+	var image := Image.create(18, 18, false, Image.FORMAT_RGBA8)
+	image.fill(Paper.INK)
+	image.fill_rect(Rect2i(1, 1, 16, 16), Paper.PAPER)
+	image.fill_rect(Rect2i(2, 2, 14, 14), tint)
+	return ImageTexture.create_from_image(image)
 
 func _appearance_page_count() -> int:
 	var root_size := host.get_tree().root.size
@@ -357,7 +403,7 @@ func _show_appearance_page(page_index: int) -> void:
 	if is_instance_valid(host): host.call_deferred("_adapt_open_menu")
 
 func _fill_closet(list: VBoxContainer) -> void:
-	_add_catalog_intro(list,"已收藏穿搭","選取物件可先預覽，再按「穿戴所選」。")
+	_add_catalog_intro(list,"已收藏穿搭","先試穿，按「穿戴所選」保存。")
 	visible_items.clear()
 	for item: Dictionary in Progress.wardrobe_items():
 		if item.id!="hat-none" and not Progress.owned_clothes.has(item.id): continue
@@ -365,7 +411,7 @@ func _fill_closet(list: VBoxContainer) -> void:
 	_render_item_page(list)
 
 func _fill_shop(list: VBoxContainer) -> void:
-	_add_catalog_intro(list,"服飾目錄","選取商品可試穿；購買後會收進衣櫃。")
+	_add_catalog_intro(list,"服飾目錄","可免費試穿，購買後收進衣櫃。")
 	visible_items.clear()
 	for item: Dictionary in Progress.wardrobe_items(): visible_items.append(item)
 	_render_item_page(list)
@@ -444,15 +490,18 @@ func _measure_item_page_capacity() -> void:
 	var capacity := maxi(1,floori((viewport_extent+separation)/(row_extent+separation)))
 	var next_page_count:=maxi(1,ceili(float(visible_items.size())/float(capacity)))
 
-	var compact := _is_compact_profile(Paper.physical_scale(body))
 	var prefix_extent := 0.0
 	var intro_changed := false
+	var rows_height := float(rows.size())*row_extent+float(rows.size()-1)*separation
 	for child in item_page_list.get_children():
 		if not child.has_meta("wardrobe_catalog_intro"): continue
-		var show_intro := not compact or next_page_count==1
+		# Keep the title, then the extra hint, only when there is room
+		# above all the rows. The tab always offers the hint on hover.
+		var required := (child as Control).get_combined_minimum_size().y+separation
+		var show_intro := next_page_count==1 and prefix_extent+required+rows_height<=viewport_extent
 		if child.visible!=show_intro: intro_changed=true
 		child.visible=show_intro
-		if show_intro: prefix_extent+=(child as Control).get_combined_minimum_size().y+separation
+		if show_intro: prefix_extent+=required
 	var navigation_changed := is_instance_valid(item_page_nav) and item_page_nav.visible!=(next_page_count>1)
 	if navigation_changed or intro_changed:
 		# Removing the pager expands this viewport on the next container sort.
@@ -464,7 +513,7 @@ func _measure_item_page_capacity() -> void:
 		_update_item_page_navigation()
 		call_deferred("_measure_item_page_capacity")
 		return
-	_item_page_at_origin=next_page_count==1 and prefix_extent+float(rows.size())*row_extent+float(rows.size()-1)*separation<=viewport_extent
+	_item_page_at_origin=next_page_count==1 and prefix_extent+rows_height<=viewport_extent
 	if items_per_page==capacity and item_page_count==next_page_count and is_equal_approx(_item_page_extent,viewport_extent) and is_equal_approx(_item_row_extent,row_extent): return
 	items_per_page=capacity
 	item_page_count=next_page_count
@@ -500,13 +549,19 @@ func _measure_item_page_capacity() -> void:
 
 func _align_item_page_after_layout(item_id: String, revision: int) -> void:
 	if not _item_alignment_is_current(item_id,revision): return
-	if not await _settled_layout(self, 2): return
+	# The VBox may have grown after the price message changed the page
+	# capacity. Re-sort its parent so the hidden scrollbar sees the new
+	# range before assigning an offset, especially on a one-item last page.
+	if not await _settled_layout(self, 1): return
+	if not _item_alignment_is_current(item_id,revision): return
+	item_scroll.queue_sort()
+	if not await _settled_layout(self, 1): return
 	if not _item_alignment_is_current(item_id,revision): return
 	var item_button := content.find_child("WardrobeItem_"+item_id,true,false) as Button
 	if item_button==null: return
 	var row := item_button.get_parent() as Control
 	if row==null: return
-	var offset:=int(round(row.get_global_rect().position.y-item_scroll.get_global_rect().position.y))+item_scroll.scroll_vertical
+	var offset := roundi(row.position.y)
 	item_scroll.scroll_vertical=0 if _item_page_at_origin else maxi(offset,0)
 	# The scroll offset sorts its child on the next frame. Ensuring visibility
 	# against the previous global rect would apply the same movement a second time.
@@ -547,7 +602,6 @@ func _add_item_row(list: VBoxContainer, item: Dictionary) -> void:
 	row.add_theme_constant_override("separation",5)
 	row.custom_minimum_size.y=62
 	list.add_child(row)
-	var slot_name := "外套" if item.slot=="outfit" else "帽子"
 	var preview_equipped: Dictionary=draft_equipped.duplicate(true)
 	preview_equipped[str(item.slot)]=str(item.id)
 	var item_preview := TextureRect.new()
@@ -566,7 +620,9 @@ func _add_item_row(list: VBoxContainer, item: Dictionary) -> void:
 	item_preview.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	item_preview.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	row.add_child(item_preview)
-	var choose := Paper.button("%s  ·  %s"%[slot_name,str(item.name)],func(): _select_item(item),row)
+	var choose := Paper.button(str(item.name),func(): _select_item(item),row)
+	choose.tooltip_text = "試穿外套" if item.slot=="outfit" else ("取下帽子" if item.id=="hat-none" else "試戴帽子")
+	choose.add_theme_font_size_override("font_size",18)
 	choose.name="WardrobeItem_"+str(item.id)
 	choose.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	choose.custom_minimum_size.x=0
@@ -574,6 +630,8 @@ func _add_item_row(list: VBoxContainer, item: Dictionary) -> void:
 	var state_color: Color=Paper.TEAL if state_text in ["穿著中","已收藏"] else Paper.PRICE_INK
 	var state := Paper.label(state_text,16,state_color)
 	state.custom_minimum_size=Vector2(88,36)
+	state.size_flags_horizontal=Control.SIZE_SHRINK_END
+	state.autowrap_mode=TextServer.AUTOWRAP_OFF
 	state.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER if state_text.contains("幣") else HORIZONTAL_ALIGNMENT_RIGHT
 	if state_text.contains("幣"):
 		_add_price_contrast_plate(state,true)
@@ -618,6 +676,7 @@ func _select_item(item: Dictionary) -> void:
 	_refresh_selected_purchase_state()
 	var item_button := content.find_child("WardrobeItem_"+picked_id,true,false) as Button
 	if item_button!=null:
+		Paper.set_button_role(item_button, "tab_selected")
 		# Preserve immediate keyboard focus while the replacement list is laid out;
 		# the deferred pass below then scrolls the focused row into its visible area.
 		item_button.grab_focus()
@@ -801,26 +860,54 @@ func _refresh_preview() -> void:
 	if not is_instance_valid(preview): return
 	var wear := action_row.find_child("WearSelected", false, false) as Button
 	var pending := _needs_cloth(draft_equipped)
+	var missing: bool = not pending and draft_equipped.get("outfit") == renderer.garment_overlays.OUTFIT and not renderer.garment_overlays.ready(renderer)
+	walk_button.disabled = pending or missing
+	step_button.disabled = pending or missing
 	if wear != null:
-		wear.disabled = pending
-		wear.tooltip_text = "正在準備衣料" if pending else "穿上選取的單品"
+		wear.disabled = pending or missing
+		wear.tooltip_text = "衣料缺圖" if missing else ("正在準備衣料" if pending else "穿上選取的單品")
 	if pending:
+		mirror.stop()
 		preview_caption.text = "正在準備衣料…"
 		if _waiting.is_empty(): _waiting.append({"widget": weakref(preview), "clothes":draft_equipped.duplicate()})
 		return
-	if draft_equipped.get("outfit") == renderer.garment_overlays.OUTFIT and not renderer.garment_overlays.ready(renderer):
+	if missing:
+		mirror.stop()
 		preview_caption.text = "衣料缺圖，保留原穿搭。"
 		return
-	preview.texture=renderer.texture(draft_appearance,draft_equipped,preview_direction,0,"idle")
-	preview_caption.text="%s  ·  %s"%[
+	_display_pose()
+	var caption := "%s\n%s" if Paper.text_scale() > 1.0 or Paper.physical_scale(body)<0.9 else "%s  ·  %s"
+	preview_caption.text=caption%[
 		str(Progress.wardrobe_item(str(draft_equipped.get("outfit",""))).get("name","海港旅人")),
 		str(Progress.wardrobe_item(str(draft_equipped.get("hat",""))).get("name","不戴帽子")),
 	]
 
+func _display_pose() -> void:
+	if not is_instance_valid(preview) or walk_button.disabled: return
+	var step := mirror.exposure
+	var caption := "站好" if step >= 0 else "試走"
+	if walk_button.text != caption or walk_button.tooltip_text.is_empty():
+		walk_button.text = caption
+		walk_button.tooltip_text = "回到站姿" if step >= 0 else ("看看起步姿勢" if Paper.reduced_motion() else "原地試走，不會套用")
+	if step < 0:
+		mirror.pose(renderer.texture(draft_appearance, draft_equipped, preview_direction, 0, "idle"))
+		return
+	var enhanced := renderer.island_steps != null and renderer.island_steps.sheet != null and renderer.walk_frame_count(preview_direction) == 8
+	var offset := AvatarRenderer.BoardwalkSteps.balance(preview_direction, step) if enhanced and not Paper.reduced_motion() else Vector2.ZERO
+	var drawing := renderer.texture(draft_appearance, draft_equipped, preview_direction, step / 2, "walk", step if enhanced else -1)
+	mirror.pose(drawing, offset)
+
 func _set_preview_direction(direction: String) -> void:
-	if direction not in ["front","front_left","left","back_left","back","back_right","right","front_right"]: return
+	if not direction_buttons.has(direction): return
+	var previous: Button = direction_buttons[preview_direction]
 	preview_direction=direction
+	direction_buttons[direction].button_pressed = true
+	_style_direction(previous)
+	_style_direction(direction_buttons[direction])
 	_refresh_preview()
+
+static func _style_direction(button: Button) -> void:
+	Paper.set_button_role(button,"tab_selected" if button.button_pressed else "tab_idle")
 
 func _sync_status_visibility() -> void:
 	status_label.visible=not status_label.text.strip_edges().is_empty()

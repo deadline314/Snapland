@@ -900,7 +900,15 @@ func _adapt_content_pagers(compact: bool) -> void:
 			_render_content_page(node,floori(float(first)/desired),true)
 
 func _close() -> void:
-	if modal_kind == "wardrobe" and wardrobe_panel != null: wardrobe_panel.stop_preparing()
+	if modal_kind == "wardrobe" and wardrobe_panel != null:
+		wardrobe_panel.stop_preparing()
+		wardrobe_panel = null
+		# Leave the island renderer warm, but release the preview, item
+		# thumbnails and resize callbacks when the fitting is dismissed.
+		for child in overlay.get_children():
+			overlay.remove_child(child)
+			child.queue_free()
+		modal_body = null
 	if modal_kind == "album" or changing_region or quitting: _discard_memory()
 	if modal_kind=="region_games" and not changing_region and not quitting:
 		_show_map()
