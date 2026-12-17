@@ -3,6 +3,7 @@ extends Node3D
 ## Scene-scoped owner for the tidal shell carousel and its short ride lifecycle.
 signal ride_changed(active: bool)
 
+const Shells := preload("res://game/world/shell_carousel.gd")
 const RIDE_SECONDS := 12.0
 const RIDE_POINT_ID := "ride-tide"
 
@@ -15,6 +16,13 @@ var _riding := false
 var _reduced_motion := false
 var _elapsed := 0.0
 var _saved_position := Vector3.ZERO
+var _framing := Transform3D.IDENTITY
+var _height := 0.0
+var _v_offset := 0.0
+var _fences: Node3D
+var _light_panels: Array[ShaderMaterial] = []
+var _lamplight := 0.0
+var _normal_fill := 0.0
 var _materials: Dictionary = {}
 var _geometry_parent: Node3D
 var _ride_lights: Array[OmniLight3D] = []
@@ -26,6 +34,24 @@ func configure(world: Node3D, player: CharacterBody3D, interaction_position: Vec
 	_build_coastal_boardwalk()
 	_build_tide_carousel()
 	_register_ride_cutaway()
+	# Register the final instances after the world has copied its cutaway materials.
+	for label in ["PaintedDolphins", "OverheadGondolaRing"]:
+		var panel := _ride_pivot.get_node(label) as MeshInstance3D
+		if panel != null and panel.material_override is ShaderMaterial:
+			_light_panels.append(panel.material_override)
+
+
+func set_lamplight(amount: float) -> void:
+	_lamplight = clampf(amount, 0.0, 1.0)
+	for finish in _light_panels:
+		finish.set_shader_parameter("light_fill", _lamplight * 0.38)
+	if _riding: _fill_subject()
+
+
+func _fill_subject() -> void:
+	var coat := _world.avatar.material_override as ShaderMaterial
+	if is_instance_valid(coat):
+		coat.set_shader_parameter("portrait_fill", 0.12 + 0.36 * _lamplight if _riding else _normal_fill)
 
 func _register_ride_cutaway() -> void:
 	var controller: Node = _world.get("occlusion_controller")
@@ -76,12 +102,12 @@ func _build_coastal_boardwalk() -> void:
 	connector.name = "TideBoardwalkApproach"
 	connector.material_override = _surface(1,1.2,Color("#e0c79a"))
 	connector.rotation.z = ramp_angle
-	for index in range(17):
-		var x := -13.3 + float(index)*0.46
-		var seam_y := 0.26 if x <= -5.7 else lerpf(0.26,0.18,inverse_lerp(-5.7,-4.2,x))
-		var seam := _box(Vector3(x,seam_y+0.0175,10.0),Vector3(0.035,0.035,5.2),Color("#d0b68a"))
-		seam.material_override = _surface(7,0.6,Color("#b99866"))
-		seam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The outer rail is behind the passenger lens. Keep its collision in
+	# place during the close-up, outside the photograph.
+	_fences = Node3D.new()
+	_fences.name = "PierRails"
+	add_child(_fences)
+	_geometry_parent = _fences
 	for z_offset in [-3.15,3.15]:
 		for index in range(6):
 			var x := -12.3 + float(index)*1.1
@@ -91,15 +117,8 @@ func _build_coastal_boardwalk() -> void:
 		for segment in range(5):
 			var rail := _box(Vector3(-11.75+segment*1.1,0.92,10.0+z_offset),Vector3(1.1,0.055,0.055),Color("#ddc99f"))
 			_add_box_collision(rail,Vector3(1.1,0.055,0.055),"TideBoardwalkHandrailCollision")
-	var shell_posts := [-12.1,-7.1]
-	for index in range(shell_posts.size()):
-		var float_pos := Vector3(shell_posts[index],0.35,7.55)
-		var shell := _sphere(float_pos,0.6,Color("#d7c7a3") if index==0 else Color("#d77e64"))
-		shell.scale=Vector3(1.35,0.52,0.8)
-		shell.material_override = _surface(3,0.8,shell.material_override.albedo_color)
-		var lip := _mesh(TorusMesh.new(),float_pos+Vector3(0,0.23,0),_mat(Color("#f3e5c3")))
-		lip.scale=Vector3(0.62,0.62,0.25)
-		lip.rotation_degrees.x=90
+	Shells.fit_lifebelts(_world, _fences)
+	_geometry_parent = null
 	# Actual light sources match the visible lamps. They join the world's
 	# existing nearest-eight / shadow-two budget, rather than adding a second
 	# lighting system or treating emissive seat decorations as illumination.
@@ -126,80 +145,22 @@ func _build_tide_carousel() -> void:
 	foundation.name = "CarouselFoundation"
 	foundation.material_override = _surface(4,1.7,Color("#d3bd91"))
 	_add_cylinder_collision(foundation,2.6,0.18,"CarouselFoundationCollision")
-	var inlay := _cylinder(Vector3(0,0.13,0),2.25,0.09,Color("#477d7b"),2.25)
-	inlay.material_override = _surface(5,1.0,Color("#d8ece1"))
-	_cylinder(Vector3(0,0.21,0),1.18,0.16,Color("#ead8b0"),1.18).material_override = _surface(6,1.0,Color("#ead8b0"))
 	var spindle := _cylinder(Vector3(0,1.52,0),0.19,2.6,Color("#765c42"),0.27)
 	spindle.name = "ShellCarouselSpindle"
 	spindle.material_override = _surface(1,1.2,Color("#d4b27a"))
 	_add_cylinder_collision(spindle,0.19,2.6,"CarouselSpindleCollision")
-	for height in [0.52,1.54,2.3]:
-		var collar := _cylinder(Vector3(0,height,0),0.42 if height<2.0 else 0.30,0.12,Color("#d89d62") if height<2.0 else Color("#eee0c1"))
-		collar.material_override = _surface(7,0.8,Color("#ccb179"))
-		collar.rotation.y=height*0.15
-	var orbit := Node3D.new()
-	orbit.name = "ShellGondolas"
-	_ride_pivot.add_child(orbit)
-	var ring := _mesh(TorusMesh.new(),Vector3(0,2.25,0),_mat(Color("#d1b878")))
-	ring.name = "OverheadGondolaRing"
-	ring.material_override = _surface(7,0.8,Color("#c4a56f"))
-	ring.scale=Vector3(2.05,0.06,2.05)
-	for index in range(4):
-		var angle := TAU*float(index)/4.0
-		var center := Vector3(cos(angle)*1.55,0.0,sin(angle)*1.55)
-		# Two rear corner posts leave the seat and rider's head unobstructed.
-		var seat_basis := Basis(Vector3.UP,-angle)
-		for side in [-1.0,1.0]:
-			var support := _box(center+seat_basis*Vector3(side*0.52,1.2,-0.58),Vector3(0.10,2.4,0.1),Color("#d5bf8e"))
-			support.name = "GondolaRearSupport%d_%s" % [index+1,"Left" if side<0.0 else "Right"]
-			support.material_override = _surface(1,0.8,Color("#d1b27e"))
-			support.rotation.y=-angle
-		var shell_color: Color = [Color("#de8369"),Color("#76aaa1"),Color("#e4c278"),Color("#81758d")][index]
-		var gondola := Node3D.new()
-		gondola.name = "ShellSeat%d" % (index+1)
-		# Feet stay near the deck; the authored bent-knee pose places the hips
-		# above this cushion. Seat geometry shares the moving gondola transform.
-		gondola.position = center+Vector3(0,-0.08,0)
-		gondola.rotation.y=-angle
-		orbit.add_child(gondola)
-		_geometry_parent = gondola
-		var cushion := _box(Vector3(0,0.48,0),Vector3(0.82,0.12,0.66),Color("#efe0bf"))
-		cushion.name = "OpenSeatCushion"
-		cushion.material_override = _surface(6,0.55,Color("#eee0bf"))
-		var back := _mesh(SphereMesh.new(),Vector3(0,0.95,-0.22),_mat(shell_color))
-		back.material_override = _surface(3,0.8,shell_color)
-		back.scale=Vector3(0.48,0.45,0.19)
-		for side in [-1.0,1.0]:
-			var arm := _box(Vector3(side*0.42,0.76,0),Vector3(0.09,0.42,0.52),shell_color)
-			arm.rotation.z=side*-0.12
-		if index==0:
-			_seat_marker = Marker3D.new()
-			_seat_marker.name = "RiderSeatMarker"
-			_seat_marker.position = Vector3(0,0.08,0.02)
-			gondola.add_child(_seat_marker)
-		_geometry_parent = _ride_pivot
-	for index in range(8):
-		var angle := TAU*float(index)/8.0
-		var glint := _sphere(Vector3(cos(angle)*2.22,0.24,sin(angle)*2.22),0.085,Color("#f3d18a"))
-		glint.material_override=_mat(Color("#f3d18a"),true)
-	var canopy := _mesh(TorusMesh.new(),Vector3(0,2.82,0),_mat(Color("#658e88")))
-	canopy.material_override = _surface(2,1.2,Color("#91aaa0"))
-	canopy.scale=Vector3(1.35,0.1,1.35)
-	for index in range(8):
-		var angle := TAU*float(index)/8.0
-		var panel := _box(Vector3(cos(angle)*0.9,2.82,sin(angle)*0.9),Vector3(0.06,0.05,1.5),Color("#e6cf9f"))
-		panel.material_override = _surface(6,1.0,Color("#ead9b7"))
-		panel.rotation.y=-angle
-	var title := Label3D.new()
-	title.text = "潮汐貝殼輪"
-	title.font_size = 22
-	title.pixel_size = 0.015
-	title.position = Vector3(-0.1,3.55,-2.8)
-	title.modulate = Color("#f2dfb5")
-	title.outline_size = 4
-	title.outline_modulate = Color("#29444b")
-	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_ride_pivot.add_child(title)
+	_seat_marker = Shells.assemble(_world, _ride_pivot)
+	var sign := Label3D.new()
+	sign.text = "潮汐貝殼輪"
+	sign.font_size = 24
+	sign.pixel_size = 0.012
+	sign.position = _ride_pivot.position + Vector3.UP * 5.0
+	sign.modulate = Color("#fff3d5")
+	sign.outline_size = 7
+	sign.outline_modulate = Color("#183948")
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(sign)
+	_world.local_sign_labels.append(sign)
 	_geometry_parent = null
 
 func _process(delta: float) -> void:
@@ -215,6 +176,7 @@ func _process(delta: float) -> void:
 		var seat_position := _seat_marker.global_position
 		_player.global_position = seat_position
 		_player.velocity = Vector3.ZERO
+		frame_rider()
 	if _elapsed >= RIDE_SECONDS:
 		end_ride()
 
@@ -224,11 +186,21 @@ func start_ride() -> bool:
 	if bool(_world.get("blocked")) or _player.global_position.distance_to(_interaction_position)>2.4:
 		return false
 	_saved_position = _player.position
+	var lens := _world.camera as Camera3D
+	var coat := _world.avatar.material_override as ShaderMaterial
+	var original: Variant = coat.get_shader_parameter("portrait_fill") if is_instance_valid(coat) else null
+	_normal_fill = original if original is float else 0.0
+	_framing = lens.transform
+	_height = lens.size
+	_v_offset = lens.v_offset
 	_elapsed = 0.0
 	_ride_pivot.rotation.y = 0.0
 	_riding = true
+	_fences.hide()
 	_player.velocity=Vector3.ZERO
 	_player.global_position=_seat_marker.global_position
+	frame_rider()
+	_fill_subject()
 	ride_changed.emit(true)
 	return true
 
@@ -236,6 +208,7 @@ func end_ride() -> void:
 	if not _riding:
 		return
 	_riding = false
+	if is_instance_valid(_fences): _fences.show()
 	_elapsed = 0.0
 	_ride_pivot.rotation.y = 0.0
 	if is_instance_valid(_player):
@@ -243,7 +216,28 @@ func end_ride() -> void:
 		# Local coordinates also remain valid from ParkWorld._exit_tree(), when
 		# global transforms are no longer available.
 		_player.position=_saved_position
+	if is_instance_valid(_world):
+		if is_instance_valid(_world.avatar): _fill_subject()
+		var lens := _world.camera as Camera3D
+		if is_instance_valid(lens) and _height > 0.0:
+			lens.transform = _framing
+			lens.size = _height
+			lens.v_offset = _v_offset
 	ride_changed.emit(false)
+
+
+## The portrait camera rides the front of the occupied shell. The same
+## orthographic lens remains active for the world, shadows and cutaways.
+func frame_rider() -> void:
+	if not _riding or not is_instance_valid(_seat_marker): return
+	var lens := _world.camera as Camera3D
+	if not is_instance_valid(lens): return
+	var out := _seat_marker.global_basis.z.normalized()
+	var focus := _seat_marker.global_position + Vector3.UP * 1.255
+	lens.size = 3.45
+	lens.v_offset = 0.0
+	lens.global_position = focus + out * 0.89 + Vector3.UP * 0.238
+	lens.look_at(focus, Vector3.UP)
 
 func is_riding() -> bool:
 	return _riding
@@ -255,6 +249,8 @@ func set_reduced_motion(enabled: bool) -> void:
 	_reduced_motion=enabled
 	if enabled and _riding:
 		_ride_pivot.rotation.y=0.0
+		_player.global_position = _seat_marker.global_position
+		frame_rider()
 
 func _box(pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()

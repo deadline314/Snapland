@@ -20,7 +20,6 @@ func _ready() -> void:
 	world.camera.size = 5.6
 	for tick in 8: await get_tree().physics_frame
 	world.set_physics_process(false)
-	world.set_process(false)
 	for row in [
 		["avenue", 0.0, -26.0, "front", "noon"],
 		["noon", 0.0, -6.0, "front", "noon"],
@@ -33,6 +32,12 @@ func _ready() -> void:
 		world.settle_avatar()
 		await _photo(row[0])
 	world.set_time_of_day("noon")
+	world.camera.size = 8.4
+	world.place_player(Vector3(-5.8, 0.26, 11.2))
+	await _photo("exterior")
+	world.set_time_of_day("night")
+	await _photo("lights")
+	world.set_time_of_day("noon")
 	world.camera.size = 6.8
 	world.place_player(world._point_by_id("ride-tide").position)
 	if not world.start_ride():
@@ -42,6 +47,9 @@ func _ready() -> void:
 		wheel.set_process(false)
 		for frame in 8:
 			if frame > 0: wheel._process(wheel.RIDE_SECONDS / 8.0)
+			if frame == 4:
+				world.set_avatar_look({"skin":"deep", "hair":"curly"}, {"hat":"hat-sailor", "outfit":"outfit-rainvest"})
+			if frame == 6: world.set_time_of_day("night")
 			world._physics_process(1.0 / 60.0)
 			await _photo("seat%d" % frame)
 		world.apply_settings({"reduced_motion":true})
@@ -59,14 +67,16 @@ func _ready() -> void:
 
 func _photo(tag: String) -> void:
 	var at := world.player.global_position
-	world.camera.position = at + Park.CAMERA_OFFSET
-	world.camera.look_at(at + Vector3.UP * 1.1)
+	if not world.is_riding():
+		if tag in ["exterior", "lights"]: at = Vector3(-9.7, 1.0, 10)
+		world.camera.position = at + Park.CAMERA_OFFSET
+		world.camera.look_at(at + Vector3.UP * 1.1)
 	world._update_sprite_grounding()
 	for tick in 4: await RenderingServer.frame_post_draw
 	var depth := Park.AvatarRenderer.FEET_BASELINE + Park.SPRITE_FOOT_GUARD_PIXELS - Park.AvatarRenderer.CANVAS_SIZE.y * 0.5
 	var feet := world.avatar.global_position - world.camera.global_basis.y * (depth * world.avatar.pixel_size)
 	var point := world.camera.unproject_position(feet)
 	var center := world.camera.unproject_position(world.avatar_contact_shadow.global_position)
-	print("Review ", tag, " sole ", point.round(), " contact ", center.round(), " ground ", snappedf(feet.y,0.001), " player ", snappedf(at.y,0.001))
+	print("Review ", tag, " sole ", point.round(), " contact ", center.round(), " ground ", snappedf(feet.y,0.001), " player ", snappedf(world.player.global_position.y, 0.001))
 	var image := get_viewport().get_texture().get_image()
 	if image.save_png(target.path_join(tag + ".png")) != OK: failed = true

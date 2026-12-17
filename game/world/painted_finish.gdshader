@@ -10,6 +10,10 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float surface_roughness : hint_range(0.0, 1.0) = 0.92;
 // Merged props carry their colours per vertex (linear); multiply them in.
 uniform bool vertex_tint = false;
+// Optional UV art for shaped surfaces. Keep their original lit cutaway pass.
+uniform bool illustrated = false;
+uniform float light_fill : hint_range(0.0, 0.5) = 0.0;
+uniform sampler2D illustration : source_color, filter_linear_mipmap, repeat_disable;
 uniform float occlusion_cutaway_enabled = 0.0;
 uniform vec2 occlusion_viewport_size_px = vec2(1280.0, 720.0);
 uniform vec2 occlusion_body_center_px = vec2(640.0, 360.0);
@@ -89,7 +93,11 @@ void fragment() {
 		shade -= seam * 0.075;
 	}
 	ALBEDO = tint.rgb * shade * (vertex_tint ? COLOR.rgb : vec3(1.0));
+	if (illustrated) {
+		ALBEDO = texture(illustration, UV).rgb * tint.rgb;
+	}
 	ROUGHNESS = surface_roughness;
 	SPECULAR = 0.14;
 	ALBEDO *= backdrop;
+	EMISSION = ALBEDO * light_fill;
 }

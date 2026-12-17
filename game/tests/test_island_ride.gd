@@ -68,6 +68,9 @@ func _run() -> void:
 				_check(support_in_seat.z<=-0.5 and absf(support_in_seat.x)>=0.45,"rear supports stand behind and outside the rider's seat volume")
 	if cushion != null:
 		_check(cushion.global_position.distance_to(attraction._seat_marker.global_position) < 0.7,"seat cushion and rider anchor occupy the same gondola")
+	var painting := attraction._ride_pivot.find_child("PaintedDolphins",true,false) as MeshInstance3D
+	var finish := painting.material_override as ShaderMaterial if painting != null else null
+	_check(finish != null and finish.get_shader_parameter("illustration") is Texture2D, "the painted roof survives cutaway registration")
 	var ride_point: Dictionary = world._point_by_id("ride-tide")
 	var ride_position: Vector3 = ride_point.get("position", Vector3.ZERO)
 	var guide_position: Vector3 = world._point_by_id("guide").get("position", Vector3.ZERO)
@@ -93,6 +96,10 @@ func _run() -> void:
 	_check(world.player.test_move(world.player.global_transform,Vector3(0.0,0.0,-2.0)), "boardwalk handrail blocks walking through the rail")
 	await _walk_tide_ramp(world,-3.8,-6.7,0.55,true,"careful walk reaches ride entrance",11.2)
 	world.player.global_position = ride_position
+	var view := world.camera as Camera3D
+	var initial := view.transform
+	var original_size := view.size
+	var original_offset := view.v_offset
 	Input.action_press("interact")
 	_check(bool(world.call("start_ride")), "player can board from ride interaction point")
 	_check(bool(world.call("is_riding")), "ride reports active after boarding")
@@ -100,7 +107,11 @@ func _run() -> void:
 	_check(bool(world.call("is_riding")), "boarding E input does not immediately cancel on the next physics tick")
 	_check(world.last_avatar_action == "sit" and world.avatar.texture != null, "ride switches the player to the authored seated front pose")
 	Input.action_release("interact")
+	var material := world.avatar.material_override as ShaderMaterial
+	var daylight: float = material.get_shader_parameter("portrait_fill")
 	world.set_time_of_day("night")
+	_check(float(material.get_shader_parameter("portrait_fill")) > daylight, "a roof light keeps the passenger readable at night")
+	_check(finish != null and float(finish.get_shader_parameter("light_fill")) > 0.15, "the wave border stays visible after dark")
 	_check(world.island_attractions._ride_lights.size()==2,"ride owns two lights at its visible boardwalk lamps")
 	for light in world.island_attractions._ride_lights:
 		_check(world.lamps.has(light) and light.light_energy>0.0 and light.omni_range>6.0,"nearby ride lamps actually illuminate the full seat orbit at night")
@@ -109,6 +120,9 @@ func _run() -> void:
 		_check(is_zero_approx(light.light_energy),"daylight switches off unnecessary ride lights")
 	var seat_origin := Vector2(world.player.global_position.x-carousel.global_position.x,world.player.global_position.z-carousel.global_position.z).normalized()
 	world.island_attractions._process(3.0)
+	var away := (world.player.global_position as Vector3) - carousel.global_position
+	var forward := -view.global_basis.z
+	_check(away.slide(Vector3.UP).normalized().dot(forward.slide(Vector3.UP).normalized()) < -0.99, "the lens faces the seat at a quarter turn")
 	var quarter := Vector2(world.player.global_position.x-carousel.global_position.x,world.player.global_position.z-carousel.global_position.z).normalized()
 	_check(absf(seat_origin.dot(quarter))<0.02,"a quarter of the ride reaches the side of the actual orbit")
 	world.island_attractions._process(3.0)
@@ -119,9 +133,13 @@ func _run() -> void:
 	_check(seat_origin.dot(near_finish)>0.98,"before exit the seat has completed nearly a full orbit")
 	world.island_attractions._process(0.2)
 	_check(not world.is_riding() and world.player.global_position.distance_to(ride_position)<0.35,"a full natural cycle safely restores its boarding position")
+	_check(view.transform.is_equal_approx(initial) and is_equal_approx(view.size, original_size) and is_equal_approx(view.v_offset, original_offset), "a natural exit restores the exploration camera")
+	_check(is_zero_approx(material.get_shader_parameter("portrait_fill")), "the rider leaves the fill light on the carousel")
 	_check(bool(world.call("start_ride")),"ride can be boarded again after its full natural cycle")
 	world.island_attractions.set_reduced_motion(true)
+	var locked := view.transform
 	world.island_attractions._process(4.0)
+	_check(view.transform.is_equal_approx(locked), "reduced motion keeps the camera still")
 	_check(absf(world.island_attractions._ride_pivot.rotation.y) < 0.001, "reduced motion holds the carousel still")
 	var seated_position: Vector3 = world.player.global_position
 	world._physics_process(1.0 / 60.0)
@@ -138,6 +156,7 @@ func _run() -> void:
 	_check(bool(world.call("start_ride")), "ride can restart after pause")
 	world._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_check(not bool(world.call("is_riding")), "application focus loss safely cancels motion")
+	_check(is_equal_approx(view.size, original_size) and is_zero_approx(material.get_shader_parameter("portrait_fill")), "the close angle and portrait light are released on interruption")
 	_check(world.player.global_position.distance_to(ride_position) < 0.35, "focus loss restores a safe player position")
 	_check(bool(world.call("start_ride")), "ride can start before world removal")
 	root.remove_child(world)

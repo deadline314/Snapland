@@ -887,7 +887,7 @@ func _update_sprite_grounding() -> void:
 		# both physical actors stay in place.
 		var mark := record.mark as MeshInstance3D
 		var contact := mark.global_position if is_instance_valid(mark) else parent.global_position
-		var ground_y := ground_surface_y(contact)
+		var ground_y := parent.global_position.y if parent == player and is_riding() else ground_surface_y(contact)
 		surfaces[parent] = ground_y
 		if parent == player: ground_y += avatar_visual_lift
 		var desired := sprite_ground_offset(
@@ -1150,11 +1150,12 @@ func _update_district_label_visibility() -> void:
 	if not is_instance_valid(player): return
 	var player_x := player.global_position.x
 	var player_z := player.global_position.z
+	var seated: bool = _host().is_riding()
 	for label in district_labels+local_sign_labels:
 		if not is_instance_valid(label): continue
 		var dx := label.global_position.x-player_x
 		var dz := label.global_position.z-player_z
-		label.visible=dx*dx+dz*dz<=100.0 and absf(label.global_position.y - player.global_position.y) < 12.0 and _sign_fits_view(label)
+		label.visible=not seated and dx*dx+dz*dz<=100.0 and absf(label.global_position.y - player.global_position.y) < 12.0 and _sign_fits_view(label)
 	if is_instance_valid(story_landmarks):
 		story_landmarks.update_signpost_visibility(player.position)
 	if is_instance_valid(district_host):
@@ -3195,8 +3196,7 @@ func _physics_process(delta: float) -> void:
 			end_ride()
 		else:
 			player.velocity=Vector3.ZERO
-			camera.position=camera.position.lerp(player.position+CAMERA_OFFSET,minf(1,delta*7))
-			camera.look_at(player.position+Vector3(0,1,0))
+			island_attractions.frame_rider()
 			_update_sprite_grounding()
 			_update_npc_name_labels()
 			_refresh_avatar_texture(_ride_pose_frame())
@@ -3796,6 +3796,7 @@ func set_time_of_day(phase_id: Variant) -> void:
 		if active_time_phase == "dusk":
 			lamp_energy_for_phase = 0.54
 		_wayfinding_trim.emission_energy_multiplier = float({"dawn": 0.18, "noon": 0.0, "dusk": 0.52, "night": 0.72}[active_time_phase])
+	if is_instance_valid(island_attractions): island_attractions.set_lamplight(lamp_energy_for_phase)
 	if welcome_sea_material != null:
 		welcome_sea_material.set_shader_parameter("dock_glow", lamp_energy_for_phase)
 	if ferry_window_glow != null:
