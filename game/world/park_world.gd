@@ -996,13 +996,15 @@ func _set_registered_surface(target: GeometryInstance3D, surface_material: Mater
 	target.material_override = surface_material
 
 
-func _mesh(mesh: Mesh, pos: Vector3, material: Material) -> MeshInstance3D:
+## Only opaque architecture takes part in a building's reveal pass.
+## Place water and transparent props directly on their final material.
+func _mesh(mesh: Mesh, pos: Vector3, material: Material, occludes := true) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = pos
 	instance.material_override = material
 	add_child(instance)
-	if is_instance_valid(occlusion_controller):
+	if occludes and is_instance_valid(occlusion_controller):
 		occlusion_controller.register_geometry(instance,material)
 	mesh_count += 1
 	return instance
@@ -1067,12 +1069,16 @@ func _box(pos: Vector3, size: Vector3, color: Color, solid := false) -> MeshInst
 		instance.add_child(body)
 	return instance
 
-func _cylinder(pos: Vector3, radius: float, height: float, color: Color, top := -1.0, solid := false) -> MeshInstance3D:
+func _round_mesh(radius: float, height: float, top := -1.0) -> CylinderMesh:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius if top < 0.0 else top
 	mesh.bottom_radius = radius
 	mesh.height = height
 	mesh.radial_segments = 16
+	return mesh
+
+func _cylinder(pos: Vector3, radius: float, height: float, color: Color, top := -1.0, solid := false) -> MeshInstance3D:
+	var mesh := _round_mesh(radius, height, top)
 	var instance:=_mesh(mesh,pos,_finish(color,Vector3(maxf(radius,mesh.top_radius)*2.0,height,maxf(radius,mesh.top_radius)*2.0)))
 	if solid:
 		var body:=StaticBody3D.new()
@@ -1093,13 +1099,16 @@ func _cone(pos: Vector3, color: Color) -> MeshInstance3D:
 	mesh.radial_segments=8
 	return _mesh(mesh,pos,_mat(color))
 
-func _sphere(pos: Vector3, radius: float, color: Color) -> MeshInstance3D:
+func _sphere_mesh(radius: float) -> SphereMesh:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius * 2
 	mesh.radial_segments = 12
 	mesh.rings = 6
-	return _mesh(mesh, pos, _finish(color, Vector3.ONE * radius * 2.0))
+	return mesh
+
+func _sphere(pos: Vector3, radius: float, color: Color) -> MeshInstance3D:
+	return _mesh(_sphere_mesh(radius), pos, _finish(color, Vector3.ONE * radius * 2.0))
 
 func _label(text: String, pos: Vector3, size := 32, color := CREAM) -> Label3D:
 	var label := Label3D.new()
@@ -2176,8 +2185,7 @@ func _build_tidepool_court(district: Node3D) -> void:
 		var plinth := _cylinder(center, radius + 0.22, 0.30, Color("#958064"))
 		plinth.material_override = _coastal_surface(4,1.5,Color("#d2bf9a"))
 		plinth.rotation.y = float(index)*0.21
-		var pool_surface := _cylinder(center+Vector3(0,0.2,0), radius * 0.78, 0.12, Color("#438f8b"))
-		pool_surface.material_override = sea_material
+		_mesh(_round_mesh(radius * 0.78, 0.12), center + Vector3(0, 0.2, 0), sea_material, false)
 		var mosaic := _cylinder(center+Vector3(0,0.29,0), radius * 0.50, 0.07, Color("#418e8a"))
 		mosaic.material_override = _coastal_surface(5,0.65)
 		for shell_index in range(3):
@@ -2190,8 +2198,7 @@ func _build_tidepool_court(district: Node3D) -> void:
 	bubbler_base.material_override = _coastal_surface(4,1.1,Color("#b6a180"))
 	var bubbler_rim := _cylinder(Vector3(9.8,0.39,-30.0),0.49,0.10,Color("#73aaa2"))
 	bubbler_rim.material_override = _coastal_surface(5,0.7,Color("#b9d5c5"))
-	var bubbler_water := _cylinder(Vector3(9.8,0.49,-30.0),0.34,0.06,Color("#438f8b"))
-	bubbler_water.material_override = sea_material
+	_mesh(_round_mesh(0.34, 0.06), Vector3(9.8, 0.49, -30.0), sea_material, false)
 	var bubbler_spout := _cylinder(Vector3(9.8,0.84,-30.0),0.12,0.64,Color("#c1a877"))
 	bubbler_spout.material_override = _coastal_surface(7,0.7,Color("#c4aa79"))
 	_sphere(Vector3(9.8,1.21,-30.0),0.12,Color("#87c8bf"))
@@ -2355,8 +2362,9 @@ func _game_feature(index: int, pos: Vector3, color: Color) -> void:
 			ring.scale=Vector3(0.76,0.92,0.18)
 			ring.rotation_degrees.x=90
 			for j in range(4):
-				var bubble := _sphere(pos+Vector3(-0.58+(j%2)*1.15,3.18+(j/2)*0.64,0.22),0.22,Color("#a6dce0"))
-				bubble.material_override=_bubble_material()
+				var at := pos + Vector3(-0.58 + (j % 2) * 1.15, 3.18 + (j / 2) * 0.64, 0.22)
+				var bubble := _mesh(_sphere_mesh(0.22), at, _bubble_material(), false)
+				bubble.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_box(pos+Vector3(-0.44+(j%2)*1.15,3.24+(j/2)*0.64,0.41),Vector3(0.08,0.06,0.035),CREAM)
 		10: # Bench swap: paired paper seats with contrasting cushions.
 			for side in [-1,1]:

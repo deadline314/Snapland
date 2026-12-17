@@ -316,6 +316,25 @@ func _run() -> void:
 	var park_world = ParkWorldScript.new()
 	root.add_child(park_world)
 	assert(int(park_world.occlusion_controller.statistics().registered_buildings) >= 13, "the world registers kiosk buildings and all three eligible arches")
+	var wood_surfaces := {}
+	var basins := 0
+	var bubbles := 0
+	for group in park_world.occlusion_controller._building_groups:
+		for piece in group.geometry:
+			var source: Material = group.originals[piece.get_instance_id()]
+			assert(source != park_world.sea_material and source != park_world.bubble_material, "water and glass never become opaque blockers")
+			if source is ShaderMaterial and source.shader == ParkWorldScript.WOOD:
+				var paint := piece.material_override as ShaderMaterial
+				assert(paint != source and paint.shader == source.shader, "wood has an independent reveal mask")
+				assert(paint.get_shader_parameter("base_color") == source.get_shader_parameter("base_color"), "grain keeps its stain")
+				wood_surfaces[piece] = source
+	for piece in park_world.get_node("AttractionDistricts/TidepoolCourt").find_children("*", "MeshInstance3D", true, false):
+		if piece.material_override == park_world.sea_material: basins += 1
+	for piece in park_world.get_node("GameFeature010").find_children("*", "MeshInstance3D", true, false):
+		if piece.material_override == park_world.bubble_material:
+			bubbles += 1
+			assert(piece.material_override.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA, "soap stays translucent")
+	assert(wood_surfaces.size() >= 6 and basins == 5 and bubbles == 4, "timber, pool surfaces and bubbles all retained")
 	var player_collision_before: int = park_world.player.collision_layer
 	var first_kiosk_body: CollisionObject3D
 	var arch_blocker: CollisionObject3D
@@ -415,6 +434,8 @@ func _run() -> void:
 	park_world.occlusion_controller.release()
 	assert(park_world.avatar.material_overlay == null and not park_world.avatar.texture_changed.is_connected(park_world.occlusion_controller._sync_pose), "release drops the walking pass and texture observer")
 	assert(arch_title.visible and arch_title.modulate == arch_title_modulate, "controller release restores the title's exact prior visibility and modulation")
+	for piece in wood_surfaces:
+		assert(piece.material_override == wood_surfaces[piece], "release restores original wood")
 	assert(arch_surface.material_override == arch_coastal_original and arch_coastal_original != arch_coastal_material, "controller release restores the registered arch's exact original material")
 	assert(arch_surface.material_override.get_shader_parameter("occlusion_cutaway_weight") == null, "release leaves no active cutaway on the restored coastal surface")
 	park_world.queue_free()

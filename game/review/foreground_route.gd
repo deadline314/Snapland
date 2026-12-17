@@ -7,6 +7,13 @@ var detail := false
 
 
 func _scene(args: PackedStringArray) -> void:
+	if "courts" in args:
+		detail = true
+		world.camera.size = 8.4
+		for row in [["風帆工坊", "game-001"], ["潮池廣場", "game-008"], ["泡泡拍貼", "game-010"], ["月影劇台", "game-012"]]:
+			var at: Vector3 = world._point_by_id(row[1]).position
+			await _cross(row[0], at + Vector3(-3.0, 0.2, -1.45), "move_right", 62)
+		return
 	if "districts" in args:
 		await _other_routes()
 		return
