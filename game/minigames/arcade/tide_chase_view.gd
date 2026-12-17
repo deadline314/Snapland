@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 
 const Rig = preload("res://game/minigames/arcade/part_rig.gd")
 const Anmao = preload("res://game/minigames/arcade/anmao_rig.gd")
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 
 const LANE_TOP := 342.0
 const LANE_GAP := 92.0
@@ -370,8 +369,8 @@ func _draw_raft() -> void:
 	Props.stamp(self, _raft(), Vector2(-60, -12), TEXEL)
 	var mood := "shocked" if bumped >= 0.0 and bumped < 1.2 else "plain"
 	var pose := &"right" if float(state.get("rope_at", -99.0)) > now - 0.5 else &"idle"
-	var hero := Hero.texture(pose, true, mood)
-	Props.stamp(self, hero, Vector2(-4, -12) - Hero.FEET * 2.5, 2.5)
+	var hero := player_art.pose(pose, true, mood)
+	Props.stamp(self, hero, Vector2(-4, -12) - Visitor.STAMP * 2.5, 2.5)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -437,7 +436,7 @@ func _draw_postcard() -> void:
 	draw_rect(Rect2(-190, -180, 380, 300), Color(0.05, 0.02, 0.08, 0.4))
 	draw_rect(Rect2(-200, -190, 380, 300), Color("#fff6e2"))
 	draw_rect(Rect2(-185, -175, 200, 230), SEA)
-	Props.stamp(self, Hero.texture(&"idle", true, "soaked"), Vector2(-85, 40) - Hero.FEET * 4.0, 4.0)
+	Props.stamp(self, player_art.pose(&"idle", true, "soaked"), Vector2(-85, 40) - Visitor.STAMP * 4.0, 4.0)
 	for drop_i in 10:
 		draw_rect(Rect2(Vector2(-170 + drop_i * 18.0, -150 + (drop_i * 37) % 120), Vector2(4, 10)), Color("#a9dcef"))
 	draw_set_transform(Vector2.ZERO)

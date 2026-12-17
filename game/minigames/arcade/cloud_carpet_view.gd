@@ -46,13 +46,13 @@ func _draw_scene() -> void:
 			hero = hero.lerp(hold, smoothstep(0.13, 0.48, t))
 			hero.x = clampf(hero.x, 56, 1224)
 			if t > 0.44:
-				sprite(Hero.texture(&"up", true, "shocked"), hero - Vector2(0, 53), 2.35, sin(t * 15) * 0.13)
+				sprite(player_art.pose(&"up", true, "shocked"), hero - Vector2(0, 53), 2.35, sin(t * 15) * 0.13)
 				return
 		else:
 			hero = hero.lerp(a + Vector2(235, -217), smoothstep(0.11, 0.65, t))
 			hero.y += smoothstep(0.65, 1, t) * 96
 			_rug(tip - Vector2(64, 0), 100, -1.0)
-			sprite(Hero.texture(&"up", true, "shocked"), hero - Vector2(0, 40), 2.6, 0.0 if reduced_motion else t * TAU)
+			sprite(player_art.pose(&"up", true, "shocked"), hero - Vector2(0, 40), 2.6, 0.0 if reduced_motion else t * TAU)
 			return
 	elif state.crossed > 0:
 		var u := smoothstep(0.23, 0.97, float(state.crossed))

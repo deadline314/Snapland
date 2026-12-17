@@ -2608,6 +2608,7 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 	world.hide()
 	world.set_process(false)
 	session=Session.new()
+	session.avatar_source = world.avatar_renderer
 	ui.add_child(session)
 	session.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	session.theme=Paper.theme()
@@ -2672,6 +2673,7 @@ func _launch_rift(zone: String, assisted := false) -> void:
 	world.hide()
 	world.set_process(false)
 	session=Session.new()
+	session.avatar_source = world.avatar_renderer
 	session.encounter=rift
 	ui.add_child(session)
 	session.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

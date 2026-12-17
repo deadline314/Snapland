@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## pops up coated in cotton candy. Clouds are the backdrop's shared lit puffs;
 ## the hero is arcade_hero.gd.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const SPACING := 236.0
 const FIRST_X := 300.0
@@ -140,7 +139,7 @@ func _draw_level_line(cam: float, pad: int, heights: Array) -> void:
 
 func _draw_hero(feet: Vector2, pose: StringName, mood: String) -> void:
 	draw_set_transform(feet, 0.0, Vector2.ONE * HERO_SCALE)
-	stamp(Hero.texture(pose, true, mood), -Hero.FEET, 1.0, LAMP)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP, 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 
 

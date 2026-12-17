@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 
 const Rig = preload("res://game/minigames/arcade/part_rig.gd")
 const Bobo = preload("res://game/minigames/arcade/bobo_rig.gd")
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 
 const SHELF_Y := 196.0
 const BELT_Y := 566.0
@@ -408,8 +407,8 @@ func _draw_moulds() -> void:
 func _draw_hero() -> void:
 	var goo := now - float(state.get("goo_at", -99.0))
 	var gummed := goo >= 0.0 and goo < 1.6
-	var texture := Hero.texture(&"up", true, "sorry" if gummed else "plain")
-	var at := Vector2(110, 660) - Hero.FEET * 3.0
+	var texture := player_art.pose(&"up", true, "sorry" if gummed else "plain")
+	var at := Vector2(110, 660) - Visitor.STAMP * 3.0
 	ground_shadow(Vector2(110, 664), Vector2(40, 8), 0.3)
 	stamp(texture, at, 3.0)
 	# The long ladle propped on the shoulder.
@@ -491,7 +490,7 @@ func _draw_jellied() -> void:
 	draw_rect(Rect2(-170, -190, 340, 380), Color(0.05, 0.02, 0.08, 0.4))
 	draw_rect(Rect2(-180, -200, 340, 380), Color("#fff6e2"))
 	draw_rect(Rect2(-160, -180, 300, 270), TILE)
-	Props.stamp(self, Hero.texture(&"up", true, "shocked"), Vector2(-10, 70) - Hero.FEET * 4.0, 4.0)
+	Props.stamp(self, player_art.pose(&"up", true, "shocked"), Vector2(-10, 70) - Visitor.STAMP * 4.0, 4.0)
 	draw_rect(Rect2(-120, -150, 220, 230), Color(Bobo.JELLY, 0.55))
 	draw_rect(Rect2(-108, -138, 40, 14), Color("#ffd0da", 0.8))
 	draw_set_transform(Vector2.ZERO)

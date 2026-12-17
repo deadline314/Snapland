@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## vine down onto the island traveller (arcade_hero) on the potting bench and
 ## ties them up in a big green bow. Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Greenhouse = preload("res://game/minigames/arcade/greenhouse_backdrop.gd")
 const LEFT := 190.0
 const RIGHT := 1010.0
@@ -222,11 +221,11 @@ func _draw_hero() -> void:
 	var total := float(state.get("tangle_seconds", 1.8))
 	var tied := since >= 0.35 and since < total + 1.0
 	var mood := "sorry" if tied else ("shocked" if since >= 0.0 and since < 0.35 else "plain")
-	var origin := HERO_FEET - Vector2(20, 46) * HERO_SCALE
+	var origin := HERO_FEET - Visitor.STAMP * HERO_SCALE
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
 	var stretch := squash(since - 0.35, 0.3, 0.3)
 	draw_set_transform(HERO_FEET, 0.0, stretch)
-	stamp(Hero.texture(&"idle", true, mood), origin - HERO_FEET, HERO_SCALE, MORNING)
+	stamp(player_art.pose(&"idle", true, mood), origin - HERO_FEET, HERO_SCALE, MORNING)
 	draw_set_transform(Vector2.ZERO)
 	if since < 0.0 or since > total + 1.0:
 		return

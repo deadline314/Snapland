@@ -47,9 +47,9 @@ func _draw_scene() -> void:
 			draw_arc(foot + Vector2(-94, -127), 34, PI + swing, 1.48 * PI + swing, 12, GOLD, 6)
 		1:
 			actor(foot, 4.8, &"right")
-			var palm := foot + Vector2(87, -119)
-			bead(palm, Vector2(17, 16), Hero.COLORS[Hero.SKIN])
-			bead(palm - Vector2(10, 15), Vector2(8, 16), Hero.COLORS[Hero.SKIN], -0.28)
+			var palm := foot + Visitor.hand(&"right") * 4.8
+			bead(palm, Vector2(17, 16), player_art.skin)
+			bead(palm - Vector2(10, 15), Vector2(8, 16), player_art.skin, -0.28)
 			sparkle(palm - Vector2(0, 50), 16)
 		2:
 			var spin := 0.0 if reduced_motion else TAU * answer
@@ -70,6 +70,6 @@ func _front_page() -> void:
 	for column in 2:
 		for row in 15:
 			draw_rect(Rect2(corner + Vector2(27 + column * 446, 143 + row * 16), Vector2(84 - (row % 3) * 8, 7)), Color("#997454"))
-	var face := Hero.texture(&"idle", true, "shocked")
-	draw_texture_rect_region(face, Rect2(corner + Vector2(132, 104), Vector2(320, 272)), Rect2(6, 0, 29, 24))
+	var face := player_art.pose(&"idle", true, "shocked")
+	draw_texture_rect_region(face, Rect2(corner + Vector2(132, 104), Vector2(320, 272)), player_art.face_region())
 	label(corner + Vector2(292, 410), "「我以為還沒拍！」", 30, LACQUER, 1, 1, false)

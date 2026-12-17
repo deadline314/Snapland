@@ -4,9 +4,9 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## real shadows through that light: the dark behind a cart is where to hide.
 ## Drawn from the driver state; 燈燈 is the shared part rig.
 
+const Crowd = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Rig = preload("res://game/minigames/arcade/part_rig.gd")
 const Dengdeng = preload("res://game/minigames/arcade/dengdeng_rig.gd")
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 ## Mirrors of the driver's geometry (the driver preloads this view, so no preload back).
 const BEAM_HALF := 0.384
 const BEAM_RANGE := 360.0
@@ -221,7 +221,7 @@ func _draw_stall_glow() -> void:
 			draw_circle(centre, 110.0 - ring * 22.0, Color("#ffb45e", 0.04))
 
 
-## Shoppers drifting past in the foreground: the traveller's own pixel build,
+## Passing shoppers have their own silhouette, independent of player cosmetics,
 ## dark against the lights, some under umbrellas.
 func _draw_shoppers() -> void:
 	for i in 6:
@@ -230,7 +230,7 @@ func _draw_shoppers() -> void:
 		var at := Vector2(x, 792.0 + (i % 3) * 6.0)
 		var bob := 0.0 if reduced_motion else absf(sin(now * 4.0 + i)) * 3.0
 		var tint := Color("#1a1530")
-		Props.stamp(self, Hero.texture(&"idle", i % 3 != 0, "plain"), at - Hero.FEET * 3.2 - Vector2(0, bob), 3.2, tint)
+		Props.stamp(self, Crowd.texture(&"idle", i % 3 != 0), at - Crowd.FEET * 3.2 - Vector2(0, bob), 3.2, tint)
 		if i % 3 == 1:
 			var top := at - Vector2(0, 160 + bob)
 			draw_colored_polygon(PackedVector2Array([top + Vector2(-46, 18), top + Vector2(0, -6), top + Vector2(46, 18)]), Color("#2a2140"))
@@ -400,7 +400,7 @@ func _draw_player() -> void:
 	var caught := now - float(state.get("caught_at", -99.0))
 	var mood := "shocked" if caught >= 0.0 and caught < 1.1 else "plain"
 	Props.oval_shadow(self, at + Vector2(0, 4), Vector2(24, 7), 0.35, SPRITE_SHADE)
-	stamp(Hero.texture(&"idle", true, mood), at - Hero.FEET * 2.5, 2.5)
+	stamp(player_art.pose(&"idle", true, mood), at - Visitor.STAMP * 2.5, 2.5)
 	if bool(state.get("player_lit", false)):
 		draw_arc(at + Vector2(0, -40), 46.0, 0.0, TAU, 20, Color(BEAM, 0.8), TEXEL)
 	if caught >= 0.0 and caught < 0.25:
@@ -450,7 +450,7 @@ func _draw_lanterned() -> void:
 		draw_rect(Rect2(-160 + stripe * 60, -180, 60, 30), AWNINGS[stripe % AWNINGS.size()])
 	draw_line(Vector2(-10, -150), Vector2(-10, -80), Color("#5b5368"), 3.0)
 	draw_circle(Vector2(-10, -20), 70.0, Color(Dengdeng.LANTERN, 0.85))
-	Props.stamp(self, Hero.texture(&"up", true, "sorry"), Vector2(-10, 30) - Hero.FEET * 3.0, 3.0)
+	Props.stamp(self, player_art.pose(&"up", true, "sorry"), Vector2(-10, 30) - Visitor.STAMP * 3.0, 3.0)
 	draw_circle(Vector2(-10, -20), 90.0, Color(BEAM, 0.18))
 	draw_set_transform(Vector2.ZERO)
 	_card_text(centre, 0.05, Vector2(-10, 140), "燈籠主角（今晚營業中）", 24, INK, 1.0, false)

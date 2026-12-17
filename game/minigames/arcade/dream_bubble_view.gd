@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## chandeliers swing on their chains, vents puff steam. A popped bubble drops
 ## its woolly sheep onto the traveller's head. Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const FLOOR_Y := 612.0
 const CEILING_Y := 168.0
@@ -185,9 +184,9 @@ func _draw_hero() -> void:
 	var stretch := Vector2.ONE
 	if popping and pop_since > 0.35:
 		stretch = Vector2(1.12, 0.86)
-	var sprite := Hero.texture(&"up" if not popping else &"idle", true, mood)
+	var sprite := player_art.pose(&"up" if not popping else &"idle", true, mood)
 	draw_set_transform(feet, 0.0, stretch)
-	stamp(sprite, Vector2(-Hero.FEET.x, -Hero.FEET.y) * HERO_SCALE + Vector2(HERO_SCALE, HERO_SCALE), HERO_SCALE, NIGHT_TINT)
+	stamp(sprite, -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NIGHT_TINT)
 	draw_set_transform(Vector2.ZERO)
 	var head := Vector2(x, HEAD_Y + bob)
 	if popping:

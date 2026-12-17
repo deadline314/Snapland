@@ -23,8 +23,8 @@ func _draw_scene() -> void:
 		draw_rect(Rect2(291, 462 + 18 * i, 922, 3), LACQUER)
 	var radius := SPEED * float(state.span)
 	draw_rect(Rect2(GATE - Vector2(radius, 67), Vector2(2 * radius, 134)), Color(1.0, 0.85, 0.43, 0.45))
-	draw_line(foot + Vector2(70, -94), GATE + Vector2(-21, 22 + tap * 21), INK, 13)
-	draw_line(foot + Vector2(70, -94), GATE + Vector2(-21, 22 + tap * 21), CREAM, 6)
+	draw_line(foot + Visitor.hand(&"right") * 3.8, GATE + Vector2(-21, 22 + tap * 21), INK, 13)
+	draw_line(foot + Visitor.hand(&"right") * 3.8, GATE + Vector2(-21, 22 + tap * 21), CREAM, 6)
 	draw_arc(GATE, radius, 0, TAU, 48, NAVY, 15)
 	draw_arc(GATE, radius, 0, TAU, 48, MINT if hit < 0.24 else GOLD, 8)
 	for beat: Dictionary in state.notes:

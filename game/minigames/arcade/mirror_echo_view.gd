@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 
 const Rig = preload("res://game/minigames/arcade/part_rig.gd")
 const Shuang = preload("res://game/minigames/arcade/shuangshuang_rig.gd")
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 
 const SCALE := 3.0
 const FLOOR := 500.0
@@ -161,10 +160,10 @@ func _draw_bleachers() -> void:
 			var bob := 0.0 if reduced_motion else 2.0 * sin(now * 2.2 + i * 1.7 + tier)
 			var pose: StringName = &"up" if cheer else (&"idle" if (i + tier) % 5 else &"left")
 			var feet := Vector2(x, top + 36.0 + bob)
-			var texture := Hero.texture(pose, true, "plain")
+			var texture := player_art.pose(pose, true, "plain")
 			var dim := 1.0 + tier * 0.1
-			stamp(texture, feet - Hero.FEET * dim + Vector2(1, -1), dim, Color("#ffb46a", 0.55))
-			stamp(texture, feet - Hero.FEET * dim, dim, Color(0.16 + tier * 0.05, 0.1 + tier * 0.03, 0.2 + tier * 0.04))
+			stamp(texture, feet - Visitor.STAMP * dim + Vector2(1, -1), dim, Color("#ffb46a", 0.55))
+			stamp(texture, feet - Visitor.STAMP * dim, dim, Color(0.16 + tier * 0.05, 0.1 + tier * 0.03, 0.2 + tier * 0.04))
 			if not reduced_motion and fposmod(now * 0.37 + i * 0.618 + tier * 0.3, 1.0) < 0.03:
 				_twinkle(feet + Vector2(4, -30.0 * dim), 10.0, Color.WHITE)
 
@@ -291,9 +290,9 @@ func _draw_mirror() -> void:
 		draw_rect(Rect2(640.0 + side * 70.0 - 10.0, outer.end.y - 4.0, 6, 30), Color("#e9c070"))
 	panel(GLASS, "glass", Color("#9fb6d6"), Color("#ffd2a0"), 4.0)
 	# A ghost of the traveller in the glass, flipped.
-	var reflection := Hero.texture(&"idle", true, "plain")
+	var reflection := player_art.pose(&"idle", true, "plain")
 	draw_set_transform(Vector2(640, 440), 0.0, Vector2(-1, 1))
-	Props.stamp(self, reflection, -Hero.FEET * 2.4, 2.4, Color(1, 1, 1, 0.22))
+	Props.stamp(self, reflection, -Visitor.STAMP * 2.4, 2.4, Color(1, 1, 1, 0.22))
 	draw_set_transform(Vector2.ZERO)
 	var shards := int(state.get("shards", 0))
 	var flash := now - float(state.get("flash_at", -99.0))
@@ -399,7 +398,7 @@ func _draw_hero() -> void:
 	var stretch := Vector2(1.18, 0.78) if pose == &"down" else Vector2.ONE
 	ground_shadow(feet + Vector2(0, 2), Vector2(34, 8), 0.4)
 	draw_set_transform(feet, turn, stretch)
-	Props.stamp(self, Hero.texture(&"idle" if pose == &"down" else pose, true, mood), -Hero.FEET * SCALE, SCALE)
+	Props.stamp(self, player_art.pose(&"idle" if pose == &"down" else pose, true, mood), -Visitor.STAMP * SCALE, SCALE)
 	draw_set_transform(Vector2.ZERO)
 	if react == "miss" and react_age < 0.7:
 		label(feet + Vector2(0, -170), "？", 40, GOLD, pop_in(react_age))
@@ -515,7 +514,7 @@ func _draw_flash() -> void:
 	var pose: StringName = state.get("hero_pose", &"up")
 	if pose == &"down":
 		pose = &"idle"
-	Props.stamp(self, Hero.texture(pose, true, "tongue"), Vector2(-2, 36) - Hero.FEET * 1.6, 1.6)
+	Props.stamp(self, player_art.pose(pose, true, "tongue"), Vector2(-2, 36) - Visitor.STAMP * 1.6, 1.6)
 	draw_set_transform(Vector2.ZERO)
 	label(at + Vector2(-4, 56) * drop, "合拍！", 20, INK, drop, 1.0, false)
 
@@ -534,7 +533,7 @@ func _draw_front() -> void:
 		var bob := 0.0 if reduced_motion else 3.0 * sin(now * 1.8 + i)
 		var pose: StringName = &"up" if cheer and i % 2 == 0 else &"idle"
 		var feet := Vector2(x, 800.0 + bob - (14.0 if cheer and i % 2 == 0 else 0.0))
-		stamp(Hero.texture(pose, false, "plain"), feet - Hero.FEET * 2.6, 2.6, Color(0.1, 0.07, 0.15))
+		stamp(player_art.pose(pose, false, "plain"), feet - Visitor.STAMP * 2.6, 2.6, Color(0.1, 0.07, 0.15))
 
 
 ## Six shards down: glitter bursts from the frame and confetti rains while the
@@ -589,7 +588,7 @@ func _draw_trapped() -> void:
 ## pose, with a fogged breath mark and the glass's streaks over the top.
 func _draw_pressed(feet: Vector2, scale_factor: float, amount: float) -> void:
 	draw_set_transform(feet, 0.0, Vector2(1.0 + 0.25 * amount, 1.0 - 0.08 * amount))
-	Props.stamp(self, Hero.texture(&"left", true, "sorry"), -Hero.FEET * scale_factor, scale_factor, Color(0.82, 0.9, 1.0))
+	Props.stamp(self, player_art.pose(&"left", true, "sorry"), -Visitor.STAMP * scale_factor, scale_factor, Color(0.82, 0.9, 1.0))
 	draw_set_transform(Vector2.ZERO)
 	draw_circle(feet + Vector2(0, -88.0 * scale_factor / 2.4), 16.0 * amount, Color(1, 1, 1, 0.3))
 	for streak in 3:

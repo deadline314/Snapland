@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## face, which ends up tanned in the shape of sunglasses. Every object is baked
 ## pixel art (arcade_pixels.gd, arcade_hero.gd) or a shared material.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 560.0
 const FEET := Vector2(640, 662)
@@ -185,7 +184,7 @@ func _draw_hero(phase: String, since: float) -> void:
 	ground_shadow(feet + Vector2(0, 4), Vector2(54, 10), 0.45)
 	var tint := LAMP.lerp(Color("#ffd0a0"), 0.35) if face_lit else LAMP
 	draw_set_transform(feet, 0.0, Vector2.ONE * TEXEL)
-	stamp(Hero.texture(&"up", true, mood), -Hero.FEET, 1.0, tint)
+	stamp(player_art.pose(&"up", true, mood), -Visitor.STAMP, 1.0, tint)
 	draw_set_transform(Vector2.ZERO)
 	if face_lit:
 		var heat := float(state.get("on_face", 0.0))

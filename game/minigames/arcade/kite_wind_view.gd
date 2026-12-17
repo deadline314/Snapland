@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the kite stalls, the line wraps round the traveller and the kite hauls them
 ## up into the sky and drops them back on the deck in a puff of dust.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const LEFT := 80.0
 const WIDE := 1120.0
@@ -186,7 +185,7 @@ func _draw_hero() -> Vector2:
 	var mood := "shocked" if dragged >= 0.0 else ("plain" if bool(state.get("in_wind", true)) else "sorry")
 	ground_shadow(Vector2(HERO_X, DECK_Y + 6.0), Vector2(54.0 - lift * 0.1, 12.0 - lift * 0.02), 0.42 - lift * 0.001)
 	draw_set_transform(feet, tilt, Vector2.ONE)
-	stamp(Hero.texture(pose, false, mood), -Vector2(20, 46) * HERO_SCALE, HERO_SCALE, NOON)
+	stamp(player_art.pose(pose, false, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	draw_set_transform(Vector2.ZERO)
 	if dragged >= 0.0:
 		# The line wound round and round the traveller.

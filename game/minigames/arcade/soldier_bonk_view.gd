@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## mouth and stalks off with it. Every object is baked pixel art in the
 ## backdrop's dusky palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const FLOOR_TOP := 300.0
 ## Bottom-middle of each sentry box, in driver door order: up, left, right, down.
@@ -168,12 +167,12 @@ func _draw_hero() -> void:
 	var mood := "plain" if armed else "shocked"
 	if armed and swung < 0.3:
 		mood = "tongue" if swing >= 0 and swung < 0.15 else "plain"
-	var sprite := Hero.texture(pose, true, mood)
+	var sprite := player_art.pose(pose, true, mood)
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
-	stamp(sprite, HERO_FEET - Hero.FEET * HERO_SCALE + Vector2.ONE * HERO_SCALE, HERO_SCALE, DUSK)
+	stamp(sprite, HERO_FEET - Visitor.STAMP * HERO_SCALE, HERO_SCALE, DUSK)
 	if armed and (swung >= 0.3 or swing < 0):
 		# Resting on the shoulder, head up.
-		var hand := HERO_FEET - Hero.FEET * HERO_SCALE + Vector2(31, 33) * HERO_SCALE
+		var hand := HERO_FEET + Visitor.hand(&"idle") * HERO_SCALE
 		_stamp_mallet(hand + Vector2(4, 6), 0.55, 1.0)
 	if not armed:
 		label(HERO_FEET + Vector2(0, -170), "我的槌子！", 22, ROSE)

@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## with its silhouette. Each picture flashes and slides out as a little print;
 ## a wrong one turns the cloud into the traveller's own head poking its tongue out.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const Driver = preload("res://game/minigames/arcade/cloud_shutter_driver.gd")
 const BOX := Rect2(470, 172, 340, 340)
@@ -198,7 +197,7 @@ func _draw_camera_and_hero() -> void:
 	var mood := "shocked" if face >= 0.0 else ("tongue" if int(state.get("streak", 0)) >= 4 else "plain")
 	ground_shadow(HERO_FEET + Vector2(0, 2), Vector2(54, 12), 0.42)
 	var bob := 0.0 if reduced_motion else sin(now * 2.0) * 1.5
-	stamp(Hero.texture(&"right", false, mood), HERO_FEET + Vector2(0, bob) - Vector2(20, 46) * HERO_SCALE, HERO_SCALE, NOON)
+	stamp(player_art.pose(&"right", false, mood), HERO_FEET + Vector2(0, bob) - Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 
 
 func _draw_flash_and_print() -> void:

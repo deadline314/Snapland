@@ -32,6 +32,17 @@ func _run() -> void:
 		check(texture == Game.View.Hero.walk(step + 8, "shocked"), "walk atlas is bounded")
 		frames[hash(texture.get_image().get_data())] = true
 	check(frames.size() >= 6, "rewind changes feet and opposite arms")
+	frames.clear()
+	var guest := Game.View.Visitor.new()
+	var period := Game.View.Visitor.STRIDE * 3.1
+	for step in Game.View.Visitor.Steps.KEYS:
+		var offset := (step + 0.5) * period / Game.View.Visitor.Steps.KEYS
+		var cel := guest.walk(offset, 3.1, false)
+		check(cel == guest.walk(offset - period, 3.1, false), "reverse travel finds the same exposure")
+		check(cel != guest.walk(0, 3.1, true, "shocked"), "still reaction never collides with last walking exposure")
+		frames[hash(cel.get_image().get_data())] = true
+	check(frames.size() == Game.View.Visitor.Steps.KEYS, "all sixteen island exposures reach the film")
+	check(guest.walk(19, 3.1, true) == guest.walk(-140, 3.1, true), "reduced motion keeps a fixed pose")
 	var game := Game.new()
 	game.reset(false, "day")
 	game.step(2.41)

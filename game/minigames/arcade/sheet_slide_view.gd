@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## on a sheet corner seen from behind. A crash wraps them into a spring roll
 ## that rolls away down the slide. Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 ## Far end of the slide on screen, the focal length and slide half-width.
 const HORIZON := 330.0
@@ -280,10 +279,10 @@ func _draw_hero() -> void:
 	ground_shadow(Vector2(x + 6.0, hero_y + 4.0), Vector2(70, 14), 0.4)
 	var sled_width := 104.0
 	_sprite_at(_sled, Vector2(x, hero_y + 10.0), sled_width)
-	var sprite := Hero.texture(&"up" if cheering else &"idle", false)
+	var sprite := player_art.pose(&"up" if cheering else &"idle", false)
 	var scale_factor := 2.2
 	draw_set_transform(Vector2(x, hero_y + bob), lean, Vector2.ONE * pop)
-	stamp(sprite, Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor), scale_factor, NIGHT_TINT)
+	stamp(sprite, -Visitor.STAMP * scale_factor, scale_factor, NIGHT_TINT)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -293,9 +292,9 @@ func _draw_wrap(since: float, total: float) -> void:
 	var start := _screen(float(state.get("wrap_x", 0.0)), HERO_Z)
 	var scale_factor := 2.6
 	if since < 0.25:
-		var sprite := Hero.texture(&"up", true, "shocked")
+		var sprite := player_art.pose(&"up", true, "shocked")
 		draw_set_transform(start, 0.0, Vector2.ONE)
-		stamp(sprite, Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor), scale_factor, NIGHT_TINT)
+		stamp(sprite, -Visitor.STAMP * scale_factor, scale_factor, NIGHT_TINT)
 		draw_set_transform(Vector2.ZERO)
 		var wrap := since / 0.25 if not reduced_motion else 1.0
 		for band in 3:
@@ -314,11 +313,11 @@ func _draw_wrap(since: float, total: float) -> void:
 	var size := Vector2(roll.get_size()) * width / float(roll.get_width())
 	ground_shadow(foot + Vector2(6, 0), Vector2(width * 0.45, width * 0.07), 0.4)
 	# The traveller's head pokes out of the left end of the roll.
-	var head := Hero.texture(&"idle", true, "sorry")
+	var head := player_art.pose(&"idle", true, "sorry")
 	var head_scale := width / 110.0
 	var head_at := foot + Vector2(-size.x * 0.5 - 10.0 * head_scale, -size.y * 0.5)
 	draw_set_transform(head_at, -PI * 0.5, Vector2.ONE * head_scale)
-	draw_texture_rect_region(head, Rect2(-24, -24, 42, 26), Rect2(0, 0, 42, 26), _fogged(z))
+	draw_texture_rect_region(head, Rect2(-20, -28, 36, 30), player_art.face_region(), _fogged(z))
 	draw_set_transform(Vector2.ZERO)
 	draw_texture_rect(roll, Rect2(foot - Vector2(size.x * 0.5, size.y), size), false, _fogged(z))
 

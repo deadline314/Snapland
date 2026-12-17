@@ -10,7 +10,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## to sleep in a stream of Zzz and rolling out of bed. Every object is baked
 ## pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const WINDOW := Rect2(320, 150, 720, 330)
 const GROUND := 0.8
@@ -175,10 +174,10 @@ func _draw_room() -> void:
 	var scale_factor := 2.8
 	if not dozing:
 		# The traveller sitting up in bed, gazing out of the window.
-		var hero := Hero.texture(&"idle", false)
+		var hero := player_art.pose(&"idle", false)
 		var feet := Vector2(bed_at.x + bed_size.x * 0.45, bed_at.y + 44.0)
 		var bob := 0.0 if reduced_motion else roundf(2.0 * sin(now * 1.4))
-		stamp(hero, feet + Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor + bob), scale_factor, NIGHT_TINT)
+		stamp(hero, feet - Visitor.STAMP * scale_factor + Vector2(0, bob), scale_factor, NIGHT_TINT)
 	stamp(_bed, bed_at, TEXEL, NIGHT_TINT)
 	if dozing:
 		_draw_dozing(bed_at, bed_size, doze, scale_factor)
@@ -200,9 +199,9 @@ func _draw_dozing(bed_at: Vector2, bed_size: Vector2, since: float, scale_factor
 	# Off the front of the bed onto the rug, lying in plain view.
 	var floor_spot := Vector2(bed_at.x + bed_size.x * 0.62, DESIGN.y - 44.0)
 	var at := start.lerp(floor_spot, roll) + Vector2(0, -sin(roll * PI) * 50.0)
-	var hero := Hero.texture(&"idle", true, "sorry")
+	var hero := player_art.pose(&"idle", true, "sorry")
 	draw_set_transform(at, roll * PI * 0.5 + (0.0 if roll >= 1.0 else roll * TAU), Vector2.ONE)
-	stamp(hero, Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor), scale_factor, NIGHT_TINT)
+	stamp(hero, -Visitor.STAMP * scale_factor, scale_factor, NIGHT_TINT)
 	draw_set_transform(Vector2.ZERO)
 	for z in 7:
 		var rise := fposmod(since * 0.9 + z / 7.0, 1.0) if not reduced_motion else z / 7.0

@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## Prints are pink five-petal flowers in speckled ink. A miss sends the stamp
 ## flying up to thump the traveller's forehead, which keeps a pink flower.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Greenhouse = preload("res://game/minigames/arcade/greenhouse_backdrop.gd")
 const TABLE_TOP := 400.0
 const PAPER := Rect2(150, 424, 980, 122)
@@ -242,8 +241,8 @@ func _draw_hero(bonked: float) -> void:
 	var hit := bonked >= 0.35 and bonked < 1.4
 	var mood := "shocked" if hit else "plain"
 	var wobble := 0.0 if reduced_motion or not hit else 0.12 * sin(bonked * 22.0)
-	var texture := Hero.texture(&"left", true, mood)
-	var origin := HERO_AT - Vector2(21, 47) * HERO_SCALE
+	var texture := player_art.pose(&"left", true, mood)
+	var origin := HERO_AT - Visitor.STAMP * HERO_SCALE
 	draw_set_transform(HERO_AT, wobble, Vector2.ONE)
 	stamp(texture, origin - HERO_AT, HERO_SCALE, MORNING)
 	draw_set_transform(Vector2.ZERO)

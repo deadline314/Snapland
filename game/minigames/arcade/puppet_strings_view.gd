@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## traveller (arcade_hero) watching from the wings. Baked pixel art in the
 ## backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const STAGE := Rect2(380, 150, 520, 420)
 const FLOOR_Y := 570.0
@@ -294,7 +293,7 @@ func _draw_hero(tangled: bool) -> void:
 	var pose := &"up" if pulled else &"idle"
 	var mood := "shocked" if tangled else ("tongue" if int(state.get("combo", 0)) >= 12 else "plain")
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
-	stamp(Hero.texture(pose, true, mood), HERO_FEET - Vector2(20, 46) * HERO_SCALE, HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), HERO_FEET - Visitor.STAMP * HERO_SCALE, HERO_SCALE, DUSK)
 
 
 func _draw_combo() -> void:

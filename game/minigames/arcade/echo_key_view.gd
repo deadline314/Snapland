@@ -9,7 +9,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## a broom cupboard whose brooms bury the traveller. Every object is baked
 ## pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const FLOOR_Y := 612.0
 const DOOR_RECT := Rect2(480, 180, 320, 432)
@@ -215,8 +214,8 @@ func _draw_hero(broom_since: float, opening: bool) -> void:
 		pose = &"up"
 		mood = "tongue"
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(60, 13), 0.42)
-	var sprite := Hero.texture(pose, true, mood)
-	var origin := Vector2(-Hero.FEET.x, -Hero.FEET.y) * HERO_SCALE + Vector2(HERO_SCALE, HERO_SCALE)
+	var sprite := player_art.pose(pose, true, mood)
+	var origin := -Visitor.STAMP * HERO_SCALE
 	var hop := 0.0 if reduced_motion or not opening else -absf(sin(now * 9.0)) * 14.0
 	draw_set_transform(HERO_FEET + Vector2(0, hop), 0.0, squash(broom_since, 0.3, 0.4) if broom_since >= 0.0 else Vector2.ONE)
 	stamp(sprite, origin, HERO_SCALE, NIGHT_TINT)

@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## flat dark shapes so the paper's grain shows through; frame, lamp, card and
 ## hero are baked pixel art (arcade_pixels.gd, arcade_hero.gd).
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 590.0
 const SCREEN := Rect2(150, 176, 1000, 380)
@@ -187,7 +186,7 @@ func _draw_hero(phase: String, since: float) -> void:
 		feet.x -= minf(since, 0.3) / 0.3 * 16.0
 	ground_shadow(feet + Vector2(0, 4), Vector2(54, 10), 0.45)
 	draw_set_transform(feet, 0.0, Vector2.ONE * TEXEL)
-	stamp(Hero.texture(&"right" if phase != "bark" else &"up", true, mood), -Hero.FEET, 1.0, LAMP)
+	stamp(player_art.pose(&"right" if phase != "bark" else &"up", true, mood), -Visitor.STAMP, 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	var streak := int(state.get("streak", 0))
 	if streak >= 2 and phase != "bark":

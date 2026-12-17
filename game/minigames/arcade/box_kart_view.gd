@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## arms poking out. A crooked landing folds the box flat, a hand poking out of
 ## the crease waving a white flag. Baked pixel art in the backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const BENCH_TOP := 470.0
 ## Where the box sits on screen and the ground line it rolls on.
@@ -185,13 +184,13 @@ func _draw_car(phase: String, at: Vector2, pitch: float) -> void:
 	# The traveller sits in the box, head and arms above the rim.
 	var pose := &"up" if phase == "air" else &"idle"
 	var mood := "tongue" if str(landed.get("grade", "")) == "perfect" and since < 0.8 else ("shocked" if phase == "air" and absf(pitch - float(state.get("target", 0.0))) > float(state.get("good", 0.32)) else "plain")
-	stamp(Hero.texture(pose, true, mood), Vector2(-20, -46) * HERO_SCALE + Vector2(-6, -30), HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP * HERO_SCALE + Vector2(-6, -30), HERO_SCALE, DUSK)
 	stamp(_box, Vector2(-BOX.x * 0.5, -BOX.y) * TEXEL, TEXEL, DUSK)
 	if pose == &"idle":
 		# Both hands grip the front rim.
 		for hand: float in [-20.0, 14.0]:
 			draw_circle(Vector2(hand, -BOX.y * TEXEL + 14.0), 6.0, DARK)
-			draw_circle(Vector2(hand, -BOX.y * TEXEL + 14.0), 4.5, Color("#ebb894"))
+			draw_circle(Vector2(hand, -BOX.y * TEXEL + 14.0), 4.5, player_art.skin)
 	var spin := float(state.get("travelled", 0.0)) * 12.0
 	for wheel: float in [-36.0, 36.0]:
 		# Cardboard discs with crayon rims and spokes.
@@ -228,7 +227,7 @@ func _draw_folded(at: Vector2, since: float) -> void:
 	draw_colored_polygon(cloth, DARK)
 	draw_colored_polygon(PackedVector2Array([cloth[0] + Vector2(2, 2), cloth[1] + Vector2(-3, 2), cloth[2] + Vector2(-3, -2), cloth[3] + Vector2(2, -2)]), Color("#f7f1e3"))
 	draw_circle(hand, 8.0, DARK)
-	draw_circle(hand, 6.0, Color("#ebb894"))
+	draw_circle(hand, 6.0, player_art.skin)
 	if since < 1.0:
 		label(at + Vector2(-80, -70), "投降～", 22, LABEL, pop_in(since - 0.25, 0.2))
 

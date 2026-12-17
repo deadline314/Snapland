@@ -12,10 +12,11 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## over the rim into a puddle and the traveller tumbles into the pot, feet up.
 ## Baked pixel art over the shared greenhouse backdrop.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Greenhouse = preload("res://game/minigames/arcade/greenhouse_backdrop.gd")
 const BENCH_TOP := 520.0
-const HERO_X := 530.0
+const HERO_FEET := Vector2(503, 389)
+const CAN_HOOK := Vector2(6, -26)
+const SPOUT := CAN_HOOK + Vector2(21, 3.5) * TEXEL
 const HERO_SCALE := 3.5
 ## Pots, the can and the sprout are drawn half again as big as other sprites so
 ## the water level reads at a glance.
@@ -223,24 +224,25 @@ func _draw_drips(foot: Vector2, px: Vector2) -> void:
 
 func _draw_hero() -> void:
 	# The traveller stands on an upturned crate behind the bench.
-	var feet := Vector2(HERO_X, BENCH_TOP - 40.0)
-	panel(Rect2(HERO_X - 66.0, feet.y - 6.0, 132, 52), "planks", WOOD.darkened(0.18))
+	var feet := HERO_FEET
+	panel(Rect2(feet.x - 66.0, feet.y - 6.0, 132, BENCH_TOP - feet.y + 6.0), "planks", WOOD.darkened(0.18))
 	ground_shadow(feet + Vector2(6, -4), Vector2(50, 8), 0.3)
 	var pouring := bool(state.get("pouring", false))
-	stamp(Hero.texture(&"right", true, "plain"), feet - Vector2(21, 47) * HERO_SCALE + Vector2(0, -2.0 if pouring else 0.0), HERO_SCALE, MORNING)
+	stamp(player_art.pose(&"right", true, "plain"), feet - Visitor.STAMP * HERO_SCALE + Vector2(0, -2.0 if pouring else 0.0), HERO_SCALE, MORNING)
 
 
 func _draw_can(station: Dictionary) -> void:
 	var pouring := bool(state.get("pouring", false))
-	var tilt := 0.55 if pouring else 0.0
-	var grip := Vector2(HERO_X + 84.0, BENCH_TOP - 196.0)
+	var tilt := 0.38 if pouring else 0.0
+	var grip := HERO_FEET + Visitor.hand(&"right") * HERO_SCALE - Vector2(0, 2 if pouring else 0)
 	draw_set_transform(grip, tilt, Vector2.ONE * GROW)
-	stamp(_can, Vector2(-30, -26), TEXEL, MORNING)
+	draw_polyline(PackedVector2Array([Vector2(14, 2), Vector2.ZERO, Vector2(0, 16), Vector2(14, 16)]), CAN.darkened(0.46), 5)
+	stamp(_can, CAN_HOOK, TEXEL, MORNING)
 	draw_set_transform(Vector2.ZERO)
 	if not pouring:
 		return
 	# The rose of the spout, then a stream of drops down to the soil.
-	var spout := grip + (Vector2(58, -22) * GROW).rotated(tilt)
+	var spout := grip + (SPOUT * GROW).rotated(tilt)
 	var bottom := BENCH_TOP - 20.0
 	if not station.is_empty():
 		# The drops land on the soil just inside the rim.
@@ -264,7 +266,7 @@ func _draw_hero_in_pot(window: Rect2, origin: Vector2, squish: Vector2) -> void:
 	var drop := pop_in(since, 0.3)
 	var centre := window.get_center() + Vector2(0, -window.size.y * (1.0 - drop) * 1.4 - 10.0)
 	var wobble := 0.0 if reduced_motion else 0.12 * sin(since * 14.0) * (1.0 - clampf(since, 0.0, 1.0))
-	var texture := Hero.texture(&"idle", true, "soaked")
+	var texture := player_art.pose(&"idle", true, "soaked")
 	draw_set_transform(centre, PI + wobble, Vector2.ONE * 3.5)
 	draw_texture(texture, -Vector2(texture.get_size()) * 0.5)
 	draw_set_transform(origin, 0.0, squish)

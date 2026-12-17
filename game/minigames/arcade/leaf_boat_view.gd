@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## stream. A capsize leaves the leaf floating upside down while a column of
 ## ants carries the soaked traveller off to the bank on their heads.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const WATER := Color("#3f8fa8")
 const DEEP := Color("#2c6f86")
 const FOAM := Color("#e8f6f4")
@@ -249,8 +248,8 @@ func _draw_boat() -> void:
 		draw_rect(crumb, Color("#ffd166") if rider % 3 != 1 else Color("#e8f4ff"))
 		draw_rect(crumb, INK, false, 1.5)
 	# The traveller, seen from behind, and the paddle dipping on the stroke side.
-	var hero := Hero.texture(&"idle", false, "plain")
-	stamp(hero, Vector2(-21, -30) * 1.7, 1.7, MORNING)
+	var hero := player_art.pose(&"idle", false, "plain")
+	stamp(hero, (Vector2(-21, -30) - Visitor.PADDING) * 1.7, 1.7, MORNING)
 	var dip := clampf(1.0 - age(float(state.last_stroke)) / 0.35, 0.0, 1.0)
 	var side := float(state.stroke_side) if int(state.stroke_side) != 0 else 1.0
 	var blade := Vector2(side * (size.x * 0.5 + 10.0 + 8.0 * dip), -4.0 + 14.0 * dip)
@@ -276,7 +275,7 @@ func _draw_rescue(flip: Dictionary, since: float) -> void:
 	for bearer in 4:
 		var step := 0.0 if reduced_motion else roundf(3.0 * sin(now * 16.0 + bearer * 1.7))
 		stamp(_ant, carried + Vector2(-66.0 + bearer * 38.0, 20.0 + step), TEXEL * 0.6, MORNING)
-	var hero := Hero.texture(&"idle", true, "soaked")
+	var hero := player_art.pose(&"idle", true, "soaked")
 	draw_set_transform(carried, -PI * 0.5, Vector2.ONE * 1.6)
 	draw_texture(hero, -Vector2(hero.get_size()) * 0.5)
 	draw_set_transform(Vector2.ZERO)

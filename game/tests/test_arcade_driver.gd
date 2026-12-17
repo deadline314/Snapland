@@ -7,6 +7,7 @@ const Catalog = preload("res://game/core/game_catalog.gd")
 const Medal = preload("res://game/ui/arcade_medal.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
+const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
 
 class Probe extends "res://game/minigames/arcade/arcade_driver.gd":
 	var log: Array[String] = []
@@ -57,6 +58,7 @@ func _run() -> void:
 	_variants_are_seeded()
 	_input_routes_to_hooks()
 	_paint_once()
+	_costume_continuity()
 	_session_finds_arcade_games()
 	_untouched_rounds_earn_nothing()
 	for failure in failures:
@@ -80,6 +82,53 @@ func _paint_once() -> void:
 		var original := Hero._paint(pose, true, "plain")
 		var expected := Pixels.bake("reference-" + str(pose), Hero.SIZE, original.get_pixel)
 		_check(Hero.texture(pose, true).get_image().get_data() == expected.get_image().get_data(), "shared body keeps pixel colours")
+
+
+func _costume_continuity() -> void:
+	var shared := Visitor.Renderer.new()
+	var guest := Visitor.new()
+	var look := {"skin": "deep", "species": "elf", "hair": "bob", "hair_color": "silver"}
+	var gear := {"hat": "hat-flower", "outfit": "outfit-rainvest"}
+	guest.dress(look, gear, shared)
+	var initial := guest.pose(&"idle", true)
+	var initial_crown := guest.crown()
+	for front: bool in [true, false]:
+		var reference := shared.texture(look, gear, "front" if front else "back").get_image()
+		_check(reference.get_size() == Visitor.Renderer.CANVAS_SIZE, "scaling the small card keeps the original cache intact")
+		reference = reference.duplicate() as Image
+		reference.resize(140, 180, Image.INTERPOLATE_BILINEAR)
+		var card := guest.pose(&"idle", front).get_image()
+		_check(card.get_size() == Visitor.SIZE * Visitor.PIXELS and initial.get_size() == Vector2(Visitor.SIZE),
+			"small costume keeps its native texels and logical arcade dimensions")
+		_check(card.get_region(Rect2i(2, 4, 140, 176)).get_data() == reference.get_region(Rect2i(0, 0, 140, 176)).get_data(),
+			"face, bag, hat, coat and boots retain their registered island pixels")
+		var feet := Rect2i(0, 138, 144, 42)
+		var boots := card.get_region(feet).get_data()
+		for pose: StringName in Visitor.POSES:
+			for mood: String in Visitor.MOODS:
+				var painted := guest.pose(pose, front, mood).get_image()
+				_check(painted.get_region(feet).get_data() == boots, "gestures never replace boots or move their line")
+				if pose == &"up":
+					for side: int in [-1, 1]:
+						var grip := (Visitor.hand(pose, side) + Visitor.FEET) * Visitor.PIXELS
+						_check(painted.get_pixelv(Vector2i(grip)).is_equal_approx(guest.skin), "each prop lands on the correct hand")
+	_check(initial == guest.pose(&"other", true, "unknown"), "unsupported gestures reuse neutral pose")
+	var uniform := guest.pose(&"idle", true, "plain", "drummer")
+	_check(uniform != initial and uniform.get_size() == initial.get_size(), "uniformed player is a separate role")
+	for i in Visitor.Steps.KEYS: guest.walk(i * Visitor.STRIDE / Visitor.Steps.KEYS, 1, false)
+	_check(guest._frames.size() <= Visitor.CACHE_LIMIT and guest._order.size() == guest._frames.size(), "costume cache bounded across roles")
+	look.skin = "warm"
+	gear.hat = "hat-none"
+	_check(guest.skin == Visitor.Renderer.SKIN_COLORS.deep, "one round owns a snapshot")
+	guest.dress(look, gear, shared)
+	_check(guest._frames.is_empty() and guest._bodies.is_empty() and guest.skin == Visitor.Renderer.SKIN_COLORS.warm, "changing costume releases old poses")
+	_check(initial_crown > guest.crown() and initial.get_image().get_data() != guest.pose(&"idle", true).get_image().get_data(), "outfit updates the crown and the body")
+	guest.dress({"hair": "unavailable", "skin": "missing"}, {"hat": "missing", "outfit": "none"}, shared)
+	_check(guest.pose(&"left", true) != null and guest.skin == Visitor.Renderer.SKIN_COLORS.warm, "damaged save fields fall back")
+	guest.dress({}, {}, null)
+	guest._missing = true
+	_check(guest.pose(&"up", false).get_size() == initial.get_size() and guest.walk(14, 2, false).get_size() == initial.get_size(),
+		"missing atlas falls back without moving the card")
 
 
 func _countdown_and_clock() -> void:

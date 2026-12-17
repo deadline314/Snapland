@@ -135,8 +135,8 @@ func _draw_hero() -> void:
 		pose = &"left" if moving.x < 0.0 else &"right"
 	var mood := "sorry" if swollen else "plain"
 	ground_shadow(feet + Vector2(6, 2), Vector2(40, 10), 0.4)
-	var origin := feet - Vector2(20, 46) * HERO_SCALE
-	stamp(Hero.texture(pose, moving.y > 0.05 or swollen or moving.length() < 0.08, mood), origin, HERO_SCALE, MORNING)
+	var origin := feet - Visitor.STAMP * HERO_SCALE
+	stamp(player_art.pose(pose, moving.y > 0.05 or swollen or moving.length() < 0.08, mood), origin, HERO_SCALE, MORNING)
 	if not swollen:
 		return
 	# The stung face puffs up into a round pink balloon with a shine and a pout.

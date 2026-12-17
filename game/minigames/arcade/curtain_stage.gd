@@ -12,13 +12,22 @@ var traveller: Guest
 var appearance := {}
 var clothes := {}
 var _portraits := {}
+var _dressed := false
+
+
+func bind_visitor(look: Dictionary, gear: Dictionary, renderer: Guest = null) -> void:
+	super.bind_visitor(look, gear, renderer)
+	appearance = look.duplicate()
+	clothes = gear.duplicate()
+	traveller = renderer
+	_portraits.clear()
+	_dressed = true
 
 
 func _ready() -> void:
+	if _dressed: return
 	var progress := get_node_or_null("/root/Progress")
-	if progress != null:
-		appearance = progress.appearance.duplicate()
-		clothes = progress.equipped.duplicate()
+	if progress != null: bind_visitor(progress.appearance, progress.equipped)
 
 
 func mount_actor(parts: ActorRig, bounds: Vector2i, origin: Vector2) -> void:
@@ -68,9 +77,8 @@ func actor(at: Vector2, zoom := 1.0, tint := Color.WHITE) -> void:
 
 
 func guest(feet: Vector2, zoom: float, facing := "front", exposure := -1, tint := Color.WHITE) -> void:
-	if traveller == null:
-		traveller = Guest.new()
-		traveller.island_steps = Steps.new()
+	if traveller == null: traveller = Guest.new()
+	if exposure >= 0 and traveller.island_steps == null: traveller.island_steps = Steps.new()
 	var index := Steps.VIEWS.find(facing) * (Steps.KEYS + 1) + exposure + 1
 	if not _portraits.has(index):
 		var action := "walk" if exposure >= 0 else "idle"

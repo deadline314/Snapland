@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## Every object is baked pixel art (arcade_pixels.gd, arcade_hero.gd) or a
 ## shared material.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 430.0
 ## Tile rows from the back: top edge, height and tile width.
@@ -177,7 +176,7 @@ func _draw_hero(phase: String) -> void:
 	ground_shadow(feet + Vector2(0, 2), Vector2(44, 9), 0.5)
 	var stretch := squash(since_hop - HOP_SECONDS, 0.16)
 	draw_set_transform(feet, 0.0, stretch * TEXEL)
-	stamp(Hero.texture(pose, true, mood), -Hero.FEET, 1.0, tint)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP, 1.0, tint)
 	draw_set_transform(Vector2.ZERO)
 	if dark > 0.0:
 		# The dark ring fills under the feet: when it closes, the lights die.

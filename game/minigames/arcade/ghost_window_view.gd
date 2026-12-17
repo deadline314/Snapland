@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## grinning behind them, while the traveller in the room jumps, hair on end.
 ## Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const FRAME := Color("#e8dcc4")
 const FOG := Color(0.88, 0.86, 0.96)
@@ -203,18 +202,18 @@ func _draw_scare() -> void:
 	var ghost_size := Vector2(ghost.get_size()) * 9.0
 	var rise := pop_in(since, 0.3)
 	stamp(ghost, rect.get_center() - ghost_size * 0.5 + Vector2(40, -16.0 - 20.0 * rise), 9.0, Color(1, 1, 1, 0.75))
-	var me := Hero.texture(&"up", true, "shocked")
+	var me := player_art.pose(&"up", true, "shocked")
 	var scale_factor := 2.4
 	var feet := Vector2(rect.get_center().x - 30.0, rect.end.y + 30.0)
-	stamp(me, feet + Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor), scale_factor, Color(0.75, 0.75, 0.95))
-	_draw_hair_on_end(feet + Vector2(0, -44.0 * scale_factor), scale_factor * 0.6)
+	stamp(me, feet - Visitor.STAMP * scale_factor, scale_factor, Color(0.75, 0.75, 0.95))
+	_draw_hair_on_end(feet + Vector2(0, -player_art.crown() * scale_factor), scale_factor * 0.6)
 
 
 func _draw_hair_on_end(top: Vector2, scale_factor: float) -> void:
 	for spike in 5:
 		var x := (spike - 2) * 7.0 * scale_factor
 		var tall := (14.0 + 6.0 * (2 - absi(spike - 2))) * scale_factor
-		draw_line(top + Vector2(x, 0), top + Vector2(x * 1.3, -tall), Color("#2f3660"), 5.0 * scale_factor * 0.5)
+		draw_line(top + Vector2(x, 0), top + Vector2(x * 1.3, -tall), player_art.hair, 5.0 * scale_factor * 0.5)
 
 
 # --- The cloth and the traveller ---------------------------------------------------
@@ -237,18 +236,19 @@ func _draw_hero() -> void:
 	var since := age(float(scare.get("at", -99.0))) if not scare.is_empty() else 99.0
 	var frightened := since >= 0.0 and since < float(state.get("scare_seconds", 1.6))
 	var x := clampf(cloth.x - 60.0, 220.0, 1060.0)
-	var scale_factor := 3.2
+	var scale_factor := 1.8
 	var jump := 0.0 if reduced_motion or not frightened else -absf(sin(since * 9.0)) * 30.0 * (1.0 - since / 1.6)
-	var feet := Vector2(x, 790.0 + jump)
-	var sprite := Hero.texture(&"up", false)
-	stamp(sprite, feet + Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor), scale_factor, NIGHT_TINT)
+	var feet := Vector2(x, 654.0 + jump)
+	var sprite := player_art.pose(&"up", false)
+	ground_shadow(Vector2(x, 654.0), Vector2(23, 4))
 	# A long wooden pole from the traveller's hands up to the cloth.
-	var hands := feet + Vector2(4, -40.0 * scale_factor)
+	var hands := feet + Visitor.hand(&"up") * scale_factor
 	draw_line(hands + Vector2(4, 6), cloth + Vector2(4, 26), Color(Props.SHADOW, 0.3), 10.0)
 	draw_line(hands, cloth + Vector2(0, 20), Color("#5a3a2a"), 10.0)
 	draw_line(hands + Vector2(-2, 0), cloth + Vector2(-2, 20), Color("#9a6a40"), 5.0)
+	stamp(sprite, feet - Visitor.STAMP * scale_factor, scale_factor, NIGHT_TINT)
 	if frightened:
-		_draw_hair_on_end(feet + Vector2(-2, -45.0 * scale_factor), scale_factor * 0.6)
+		_draw_hair_on_end(feet + Vector2(-2, -player_art.crown() * scale_factor), scale_factor * 0.6)
 
 
 # --- Texel painters ---------------------------------------------------------------

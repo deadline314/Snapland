@@ -7,6 +7,7 @@ extends Control
 ## The whole picture is a pure function of the driver state (`now` is the
 ## driver clock), so pausing freezes it and reduced motion only removes easing.
 
+const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
 const Medal = preload("res://game/ui/arcade_medal.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
@@ -49,12 +50,19 @@ var _font: Font
 var _display: Font
 var _digits: Font
 var _paper_shapes: Dictionary = {}
+var player_art := Visitor.new()
 
 
 func _init() -> void:
 	size = DESIGN
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## Bound before _ready so a view can prepare poses without a second copy
+## of the atlas. A headless driver never creates this view.
+func bind_visitor(look: Dictionary, gear: Dictionary, renderer: Visitor.Renderer = null) -> void:
+	player_art.dress(look, gear, renderer)
 
 
 func present(next_state: Dictionary, reduced: bool) -> void:

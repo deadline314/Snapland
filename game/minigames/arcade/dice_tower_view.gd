@@ -9,7 +9,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## traveller (arcade_hero), who comes up with a bump printed with its pips.
 ## Baked pixel art in the backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const BENCH_TOP := 430.0
 ## Bottom middle of the tower, the point it leans about.
@@ -258,7 +257,7 @@ func _draw_hero() -> void:
 	var stretch := squash(bonked - 0.5, 0.3, 0.32)
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
 	draw_set_transform(HERO_FEET, 0.0, stretch)
-	stamp(Hero.texture(pose, true, mood), -Vector2(20, 46) * HERO_SCALE, HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, DUSK)
 	if hit:
 		# A bump rises on the traveller's head with the die's pips printed on it.
 		var swell := pop_in(bonked - 0.5, 0.2)

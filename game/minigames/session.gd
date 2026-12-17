@@ -128,6 +128,7 @@ var _presentation_rest := Vector2.ZERO
 var _shake_applied := false
 var presentation: Control
 var presentation_mode := ""
+var avatar_source: AvatarRendererScript
 var active_driver: RefCounted
 ## An arcade encounter outside the catalogue (an other-space finale): {"id", "mode", "arcade", "name", ...}.
 ## Set before start(); start() with that id then plays it in the arcade shell, with no catalogue row.
@@ -381,6 +382,12 @@ func _sync_presentation() -> void:
 			presentation.name = "GamePresentation"
 			presentation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			if active_driver != null: presentation.mouse_filter = Control.MOUSE_FILTER_PASS
+			if presentation.has_method("bind_visitor"):
+				var owner_data := get_node_or_null("/root/Progress")
+				if owner_data != null:
+					var look: Dictionary = owner_data.appearance if owner_data.get("appearance") is Dictionary else {}
+					var gear: Dictionary = owner_data.equipped if owner_data.get("equipped") is Dictionary else {}
+					presentation.bind_visitor(look, gear, avatar_source)
 			add_child(presentation)
 			move_child(presentation, 0)
 			if is_instance_valid(atmosphere): move_child(atmosphere, 1)

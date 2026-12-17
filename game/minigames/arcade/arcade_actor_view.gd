@@ -9,14 +9,14 @@ func actor(feet: Vector2, unit := 3.0, pose: StringName = &"idle", mood := "plai
 	var shape := Vector2.ONE if reduced_motion else stretch
 	ground_shadow(feet, Vector2(13.0, 2.6) * unit)
 	draw_set_transform(feet.round(), tilt, shape)
-	stamp(Hero.texture(pose, front, mood, outfit), -Hero.FEET * unit, unit)
+	stamp(player_art.pose(pose, front, mood, outfit), -Visitor.STAMP * unit, unit)
 	draw_set_transform(Vector2.ZERO)
 
 
 func walking_actor(feet: Vector2, distance: float, unit := 3.0, mood := "plain") -> void:
-	var step := 0 if reduced_motion else roundi(distance / (3.0 * unit))
+	var step := player_art.walk(distance, unit, reduced_motion, mood)
 	ground_shadow(feet, Vector2(13.0, 2.6) * unit)
-	stamp(Hero.walk(step, mood), feet.round() - Hero.FEET * unit, unit)
+	stamp(step, feet.round() - Visitor.STAMP * unit, unit)
 
 
 func sprite(texture: Texture2D, center: Vector2, unit := 4.0, angle := 0.0, tint := Color.WHITE, shadow := true, stretch := Vector2.ONE) -> void:

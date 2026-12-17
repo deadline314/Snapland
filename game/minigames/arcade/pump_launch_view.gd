@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## red bursts the pump in a cloud of smoke and the hero floats up wearing a huge
 ## frizzed afro. Sprites are baked in arcade_pixels (outline and lit edges).
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const Game = preload("res://game/minigames/arcade/pump_launch_driver.gd")
 const DECK_TOP := 560.0
@@ -211,7 +210,7 @@ func _draw_hero(pumping: bool, pressure: float) -> void:
 	var mood := "shocked" if pressure > Game.RED else "plain"
 	ground_shadow(HERO_AT + Vector2(0, 2), Vector2(42, 9), 0.34)
 	draw_set_transform(HERO_AT, 0.0, Vector2.ONE * HERO_SCALE)
-	stamp(Hero.texture(pose, true, mood), -Hero.FEET, 1.0)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP, 1.0)
 	draw_set_transform(Vector2.ZERO)
 	if pressure > Game.RED and not reduced_motion:
 		# Sweat drops fly as the pump strains.
@@ -240,7 +239,7 @@ func _draw_burst_hero(since: float) -> void:
 			var at := head + Vector2.from_angle(spark * 1.3 + since * 4.0) * (size + 18.0)
 			draw_circle(at, 4.0, Color(GOLD, 1.0 - since / 1.2))
 	draw_set_transform(feet, 0.0, Vector2.ONE * HERO_SCALE)
-	stamp(Hero.texture(&"up", true, "shocked"), -Hero.FEET, 1.0)
+	stamp(player_art.pose(&"up", true, "shocked"), -Visitor.STAMP, 1.0)
 	draw_set_transform(Vector2.ZERO)
 	if since > 0.25:
 		label(head + Vector2(0, -size - 30.0), "砰！", 30, CREAM)

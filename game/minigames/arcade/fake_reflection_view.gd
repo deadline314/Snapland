@@ -4,7 +4,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## when the wrong mirror is accused. Frames, glass and the traveller are baked
 ## pixel art (arcade_pixels.gd, arcade_hero.gd) in the tent's dusky palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 500.0
 const MIRROR_SIZE := Vector2(150, 200)
@@ -44,9 +43,9 @@ func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(213, 60, 1110, 624), Color(0.7, 0.66, 0.8))
 	# Bake every look of the traveller now so play never paints a sprite.
 	for pose in POSES:
-		Hero.texture(pose, false, "plain")
+		player_art.pose(pose, false, "plain")
 		for mood in MOODS:
-			Hero.texture(pose, true, mood)
+			player_art.pose(pose, true, mood)
 	_crest = Pixels.bake("mirror-crest", Vector2i(15, 6), func(x: int, y: int) -> Color:
 		var offset := Vector2((x - 7.0) / 7.5, (y - 5.5) / 6.0)
 		if offset.length() > 1.0 or y > 5:
@@ -198,9 +197,9 @@ func _draw_escape(frame: Rect2, since: float) -> void:
 ## Draw the traveller standing on `feet`; `unit` keeps the old figure scale
 ## (one sprite texel is two thirds of it).
 func _draw_figure(feet: Vector2, unit: float, pose: StringName, front: bool, mood: String, stretch: Vector2, tint: Color) -> void:
-	var art := Hero.texture(pose, front, mood)
+	var art := player_art.pose(pose, front, mood)
 	# A raised-arm pose is a small jump: lift the whole figure.
 	var lift := Vector2(0, -3.0 * unit) if pose == &"up" else Vector2.ZERO
 	draw_set_transform(feet + lift, 0.0, stretch * unit * 2.0 / 3.0)
-	draw_texture_rect(art, Rect2(-Hero.FEET, Vector2(art.get_size())), false, tint)
+	draw_texture_rect(art, Rect2(-Visitor.FEET, Vector2(art.get_size())), false, tint)
 	draw_set_transform(Vector2.ZERO)

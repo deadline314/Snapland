@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 
 const Rig = preload("res://game/minigames/arcade/part_rig.gd")
 const Daodao = preload("res://game/minigames/arcade/daodao_rig.gd")
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 
 ## The water line, the walker's feet and 倒倒's root (under its knot).
 const MIRROR_Y := 486.0
@@ -497,8 +496,8 @@ func _draw_hero() -> void:
 		mood = "shocked"
 	elif bool(state.get("lens_dirty", false)):
 		mood = "sorry"
-	var texture := Hero.texture(&"up", false, mood)
-	var at := Vector2(x, RIM_TOP + 6.0) - Hero.FEET * HERO_SCALE
+	var texture := player_art.pose(&"up", false, mood)
+	var at := Vector2(x, RIM_TOP + 6.0) - Visitor.STAMP * HERO_SCALE
 	ground_shadow(Vector2(x, RIM_TOP + 4.0), Vector2(30, 7), 0.3)
 	if bumped >= 0.0 and bumped < 1.5 and not reduced_motion:
 		var spin := sin(bumped * 12.0) * 0.4 * (1.0 - bumped / 1.5)
@@ -579,8 +578,8 @@ func _draw_selfie(age: float) -> void:
 	draw_rect(Rect2(-180, -200, 340, 380), CREAM_CARD)
 	draw_rect(Rect2(-160, -180, 300, 270), SKY)
 	draw_rect(Rect2(-160, 50, 300, 40), STONE)
-	var hero := Hero.texture(&"idle", true, "shocked")
-	Props.stamp(self, hero, Vector2(-10, 70) - Hero.FEET * 4.0, 4.0)
+	var hero := player_art.pose(&"idle", true, "shocked")
+	Props.stamp(self, hero, Vector2(-10, 70) - Visitor.STAMP * 4.0, 4.0)
 	for piece in 22:
 		var at := Vector2(Pixels.noise(piece, 4, 9) * 200.0 - 110.0, Pixels.noise(piece, 5, 9) * 120.0 - 150.0)
 		draw_rect(Rect2(at.round(), Vector2(10, 6)), CONFETTI[piece % CONFETTI.size()])

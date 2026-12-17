@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## into the big toy box with a trail of tooting stars. The island traveller
 ## (arcade_hero) throws the points. Baked pixel art in the backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const BENCH_TOP := 300.0
 const MAIN_Y := 440.0
@@ -312,7 +311,7 @@ func _draw_hero() -> void:
 			crashed = minf(crashed, age(float(train.at)))
 	var mood := "shocked" if crashed < 1.2 else ("tongue" if int(state.get("streak", 0)) >= 5 else "plain")
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
-	stamp(Hero.texture(pose, true, mood), HERO_FEET - Vector2(20, 46) * HERO_SCALE, HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), HERO_FEET - Visitor.STAMP * HERO_SCALE, HERO_SCALE, DUSK)
 
 
 func _draw_streak() -> void:

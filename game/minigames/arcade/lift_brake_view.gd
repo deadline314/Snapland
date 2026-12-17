@@ -9,7 +9,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the gate pinches the cap off the traveller's head. Every object is baked
 ## pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const GROUND_Y := 632.0
 const STOREY := 100.0
@@ -134,9 +133,9 @@ func _draw_car() -> void:
 	# The traveller at the controls, in a red bellhop cap.
 	var feet := Vector2(at.x + size.x * 0.5, floor_y - 6.0)
 	var mood := "shocked" if pinching else ("tongue" if doors and bool(stop.get("level", false)) and int(stop.get("left", 0)) > 0 else "plain")
-	var hero := Hero.texture(&"idle", true, mood)
+	var hero := player_art.pose(&"idle", true, mood)
 	var scale_factor := 1.9
-	stamp(hero, feet + Vector2(-Hero.FEET.x, -Hero.FEET.y) * scale_factor + Vector2(scale_factor, scale_factor), scale_factor, NIGHT_TINT)
+	stamp(hero, feet - Visitor.STAMP * scale_factor, scale_factor, NIGHT_TINT)
 	var head := feet + Vector2(0, -44.0 * scale_factor)
 	if not pinching:
 		stamp(_cap, head + Vector2(-20, -8), TEXEL, NIGHT_TINT)

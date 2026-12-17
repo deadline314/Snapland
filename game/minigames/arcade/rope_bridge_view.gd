@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## over, the traveller is left hanging upside down underneath. Drawn in the sky
 ## park palette over the shared sky backdrop (sky_backdrop.gd).
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const CX := 640.0
 const HORIZON := 300.0
@@ -242,7 +241,7 @@ func _draw_hero() -> void:
 	if hanging < 0.0:
 		ground_shadow(feet + Vector2(0, 4), Vector2(46, 10), 0.35)
 	draw_set_transform(feet + Vector2(0, hop).rotated(roll), roll, Vector2.ONE)
-	stamp(Hero.texture(pose, false, mood), -Vector2(20, 46) * HERO_SCALE, HERO_SCALE, NOON)
+	stamp(player_art.pose(pose, false, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	draw_set_transform(Vector2.ZERO)
 	if hanging >= 0.4 and not reduced_motion:
 		# Little stars spinning round the upside-down head.

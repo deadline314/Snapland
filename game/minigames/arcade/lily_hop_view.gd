@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## baked pixel art (arcade_pixels.gd, arcade_hero.gd); the pond palette follows
 ## the garden world.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 ## Screen pixels per hero texel: the hero is drawn at half the scene's texel.
 const HERO_SCALE := 2.0
 const LANE_TOP := 304.0
@@ -188,16 +187,16 @@ func _draw_visitor(columns: int, mode: String, since: float) -> void:
 			mood = "tongue"
 		dust_puffs(feet, since, 44.0)
 	_draw_hero(feet + Vector2(0, -2), pose, mood, stretch)
-	_draw_frogs(feet + Vector2(0, (-Hero.FEET.y + 3.0) * HERO_SCALE * stretch.y), int(state.get("frogs", 0)))
+	_draw_frogs(feet + Vector2(0, (-player_art.crown() + 3.0) * HERO_SCALE * stretch.y), int(state.get("frogs", 0)))
 	if mode == "ashore":
 		label(feet + Vector2(0, -150), "上岸！", 34, Color("#fff2cc"), pop_in(since, 0.2))
 
 
 ## The traveller standing on `feet`, drawn at the hero scale.
 func _draw_hero(feet: Vector2, pose: StringName, mood: String, stretch := Vector2.ONE) -> void:
-	var art := Hero.texture(pose, true, mood)
+	var art := player_art.pose(pose, true, mood)
 	draw_set_transform(feet, 0.0, stretch * HERO_SCALE)
-	draw_texture_rect(art, Rect2(-Hero.FEET, Vector2(art.get_size())), false)
+	draw_texture_rect(art, Rect2(-Visitor.FEET, Vector2(art.get_size())), false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -222,13 +221,13 @@ func _draw_dunk(feet: Vector2, since: float) -> void:
 		shown = minf(0.5, (since - 0.7) / 0.25 * 0.5)
 	if shown > 0.0:
 		# Only the part above the water line is drawn.
-		var art := Hero.texture(&"idle", true, "shocked" if since < 0.4 else "sorry")
-		var rows := maxf(1.0, roundf((Hero.FEET.y) * shown))
+		var art := player_art.pose(&"idle", true, "shocked" if since < 0.4 else "sorry")
+		var rows := maxf(1.0, roundf(Visitor.FEET.y - player_art.crown() * (1.0 - shown)))
 		var source := Rect2(0, 0, art.get_width(), rows)
-		var top := feet - Vector2(Hero.FEET.x * HERO_SCALE, rows * HERO_SCALE)
+		var top := feet - Vector2(Visitor.FEET.x * HERO_SCALE, rows * HERO_SCALE)
 		draw_texture_rect_region(art, Rect2(top, source.size * HERO_SCALE), source)
 		if since > 0.7:
-			_draw_frogs(feet + Vector2(0, -rows * HERO_SCALE + 6.0), int(state.get("frogs", 1)))
+			_draw_frogs(feet + Vector2(0, (Visitor.FEET.y - player_art.crown() - rows) * HERO_SCALE + 6.0), int(state.get("frogs", 1)))
 	else:
 		for bubble in 4:
 			var rise := fmod(now * 2.0 + bubble * 0.25, 1.0) if not reduced_motion else 0.5

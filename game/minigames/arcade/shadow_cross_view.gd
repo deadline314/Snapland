@@ -28,7 +28,7 @@ func _draw_scene() -> void:
 	if state.shade:
 		_shadow(foot, 1.0)
 	else:
-		walking_actor(foot, state.travel * 0.66, 4.55)
+		walking_actor(foot, float(state.travel), 4.55)
 	var right: bool = state.shade == state.gates[0].bars
 	var status := "影子" if state.shade else "實體"
 	marquee(foot + Vector2(0, 81), status, 148, MINT if right else LAMP)
@@ -65,11 +65,11 @@ func _obstacle(foot: Vector2, gate: Dictionary) -> void:
 
 
 func _shadow(foot: Vector2, length: float) -> void:
-	var step := roundi(state.travel / 16.0) if not reduced_motion else 0
+	var step := player_art.walk(float(state.travel), 4.55, reduced_motion)
 	var width := Vector2(4.8, 4.8 * maxf(length, 0.07))
 	draw_set_transform(foot, 0.0, width)
-	stamp(Hero.walk(step), -Hero.FEET - Vector2(0, 1), 1.0, IRIS)
-	stamp(Hero.walk(step), -Hero.FEET, 1.0, Color("#160d32"))
+	stamp(step, -Visitor.STAMP - Vector2(0, 1), 1.0, IRIS)
+	stamp(step, -Visitor.STAMP, 1.0, Color("#160d32"))
 	draw_set_transform(Vector2.ZERO)
 	var eyes := foot - Vector2(0, 156 * length)
 	if length > 0.42:

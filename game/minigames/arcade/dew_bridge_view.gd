@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## blooms. Lost drops land on the island traveller (arcade_hero) shuffling
 ## about below, whose hair goes flat. Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Greenhouse = preload("res://game/minigames/arcade/greenhouse_backdrop.gd")
 const LEAF_LEFT := 150.0
 const LEAF_RIGHT := 1110.0
@@ -300,11 +299,11 @@ func _draw_hero() -> void:
 	var mood := "soaked" if soaked else ("shocked" if (since >= 0.0 and since < 0.35) or worried else "plain")
 	var pose := &"up" if since >= 0.0 and since < 0.35 else &"idle"
 	var feet := Vector2(_hero_x(), HERO_FEET_Y)
-	var origin := feet - Vector2(20, 46) * HERO_SCALE
+	var origin := feet - Visitor.STAMP * HERO_SCALE
 	ground_shadow(feet + Vector2(6, 2), Vector2(56, 13), 0.42)
 	var stretch := squash(since - 0.35, 0.3, 0.32)
 	draw_set_transform(feet, 0.0, stretch)
-	stamp(Hero.texture(pose, true, mood), origin - feet, HERO_SCALE, MORNING)
+	stamp(player_art.pose(pose, true, mood), origin - feet, HERO_SCALE, MORNING)
 	draw_set_transform(Vector2.ZERO)
 	if soaked:
 		# A puddle spreads at the traveller's feet and the flat hair shines wet.

@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## works the crane lever in a tin helmet, which is the iron the magnet grabs when
 ## it finds no toy. Every object is baked pixel art in the backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const RAIL_LEFT := 70.0
 const RAIL_RIGHT := 1210.0
@@ -387,6 +386,14 @@ func _hang() -> float:
 	return 1.0 - smoothstep(total, total + 0.25, since)
 
 
+## The safety helmet temporarily takes the hat slot. Never put two
+## brims through each other or modify the look in the player's save.
+func bind_visitor(look: Dictionary, gear: Dictionary, renderer: Visitor.Renderer = null) -> void:
+	var on_duty := gear.duplicate()
+	on_duty.hat = "hat-none"
+	super.bind_visitor(look, on_duty, renderer)
+
+
 func _hero_origin() -> Vector2:
 	return HERO_FEET - Vector2(20, 46) * HERO_SCALE
 
@@ -402,7 +409,7 @@ func _draw_hero_standing() -> void:
 	var at := _hero_origin()
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
 	draw_set_transform(HERO_FEET, 0.0, squash(landed, 0.25, 0.3))
-	stamp(Hero.texture(pose, true, mood), at - HERO_FEET, HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), at - HERO_FEET - Visitor.PADDING * HERO_SCALE, HERO_SCALE, DUSK)
 	stamp(_helmet, at - HERO_FEET + HELMET_ON * HERO_SCALE, HERO_SCALE, DUSK)
 	draw_set_transform(Vector2.ZERO)
 	dust_puffs(HERO_FEET, landed, 60.0)
@@ -418,7 +425,7 @@ func _draw_hero_hanging() -> void:
 	var pivot := stand_top.lerp(_magnet_bottom() + Vector2(0, -6), hang)
 	var swing := 0.0 if reduced_motion else 0.32 * sin(since * 7.0) * exp(-since * 0.8) * hang
 	draw_set_transform(pivot, swing, Vector2.ONE)
-	stamp(Hero.texture(&"up", true, "shocked"), -HELMET_TOP * HERO_SCALE, HERO_SCALE, DUSK)
+	stamp(player_art.pose(&"up", true, "shocked"), -(HELMET_TOP + Visitor.PADDING) * HERO_SCALE, HERO_SCALE, DUSK)
 	stamp(_helmet, (HELMET_ON - HELMET_TOP) * HERO_SCALE, HERO_SCALE, DUSK)
 	draw_set_transform(Vector2.ZERO)
 	if since < 1.2:

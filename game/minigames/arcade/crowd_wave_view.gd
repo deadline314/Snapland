@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## over the bench. Every object is baked pixel art (arcade_pixels.gd,
 ## arcade_hero.gd) or a shared material.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 ## Rows from the back: bench top, figure scale and seat spacing.
 const BENCH_Y: Array[float] = [392.0, 516.0, 652.0]
@@ -160,7 +159,7 @@ func _draw_hero(phase: String, since: float) -> void:
 	var feet := _hero_feet(standing)
 	var scale_by := ROW_SCALE[2] * 0.82
 	draw_set_transform(feet, 0.0, Vector2.ONE * scale_by)
-	stamp(Hero.texture(&"up" if standing > 0.3 else &"idle", true, mood), -Hero.FEET, 1.0, LAMP)
+	stamp(player_art.pose(&"up" if standing > 0.3 else &"idle", true, mood), -Visitor.STAMP, 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	if phase != "alone":
 		# The popcorn tub on the bench beside the hero.

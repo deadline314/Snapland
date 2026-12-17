@@ -90,7 +90,7 @@ func _spill(foot: Vector2) -> void:
 	var phase := miss_phase()
 	var hand := foot - Vector2(-56, 202)
 	panel(Rect2(hand - Vector2(17, 0), Vector2(34, 125)), "velvet", TEAL, NAVY)
-	bead(hand, Vector2(26, 24), Hero.COLORS[Hero.SKIN])
+	bead(hand, Vector2(26, 24), player_art.skin)
 	_item(0, hand - Vector2(0, 59), 116)
 	for i in 15:
 		var col := i % 5

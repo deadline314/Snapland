@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## on the boards, and every one that gets past sticks in the traveller's hair,
 ## one more feather in a crooked hat. Baked pixel art in the sky park palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const LEFT := 120.0
 const WIDE := 1040.0
@@ -241,12 +240,14 @@ func _draw_hero() -> void:
 	if facing != 0 and str(state.get("stage", "")) == "play":
 		dust_puffs(feet - Vector2(facing * 34.0, 4.0), fposmod(now, 0.4), 24.0)
 	draw_set_transform(feet, lean, knock)
-	stamp(Hero.texture(&"up", true, mood), -Vector2(20, 46) * HERO_SCALE, HERO_SCALE, NOON)
+	stamp(player_art.pose(&"up", true, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	draw_set_transform(Vector2.ZERO)
-	_draw_racket(feet)
-	_draw_hat(feet + Vector2(lean * 120.0, -44.0 * HERO_SCALE))
+	var grip := feet + (Visitor.hand(&"up") * HERO_SCALE * knock).rotated(lean)
+	_draw_racket(grip)
+	var crown := feet + (Vector2.UP * player_art.crown() * HERO_SCALE * knock).rotated(lean)
+	_draw_hat(crown)
 	if plunked and not reduced_motion:
-		dust_puffs(feet + Vector2(0, -44.0 * HERO_SCALE), hat_since - flight, 36.0)
+		dust_puffs(crown, hat_since - flight, 36.0)
 
 
 ## The shuttles the traveller has missed, stuck cork-first in their hair.
@@ -269,19 +270,18 @@ func _draw_flying_hat(shuttle: Dictionary) -> void:
 		return
 	var from: Vector2 = shuttle.from
 	var start := Vector2(_x(from.x), DECK_Y - 8.0)
-	var head := _hero_feet() + Vector2(0, -44.0 * HERO_SCALE + 6.0)
+	var head := _hero_feet() + Vector2(0, -player_art.crown() * HERO_SCALE + 6.0)
 	var at := start.lerp(head, t) + Vector2(0, -120.0 * sin(t * PI))
 	_draw_shuttle(at, Vector2.ZERO, 3.2, t * TAU)
 
 
-func _draw_racket(feet: Vector2) -> void:
+func _draw_racket(grip: Vector2) -> void:
 	# Held up over the head; it flicks up on every hit, gold on a clean one.
 	var swing := age(float(state.get("swing_at", -99.0)))
 	var tilt := 0.0
 	if swing < 0.25 and not reduced_motion:
 		tilt = -0.35 * sin(swing / 0.25 * PI)
 	var head := Vector2(_x(float(state.get("hero_x", 0.5))), _y(float(state.get("racket_y", 0.44))))
-	var grip := feet + Vector2(14, -40.0 * HERO_SCALE)
 	# The racket head is exactly as wide as the part that hits.
 	var across := int(round(float(state.get("racket_half", 0.07)) * WIDE * 2.0 / TEXEL))
 	var racket := Pixels.bake("updraft-racket|%d" % across, Vector2i(across, 22), _paint_racket.bind(across))

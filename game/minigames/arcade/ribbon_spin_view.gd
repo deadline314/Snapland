@@ -85,9 +85,10 @@ func _spin_angle() -> float:
 func _draw_hero(phase: String, since: float) -> void:
 	var press: Dictionary = state.get("last_press", {})
 	var mood := "plain"
-	var pose := &"idle"
+	var pose := &"right"
 	var flip := 1.0
 	if phase == "bow":
+		pose = &"idle"
 		mood = "tongue"
 	elif not press.is_empty() and age(float(press.at)) < 0.35:
 		pose = &"up"
@@ -100,7 +101,7 @@ func _draw_hero(phase: String, since: float) -> void:
 		stretch = Vector2(1.0 + 0.08 * dip, 1.0 - 0.18 * dip)
 	ground_shadow(feet + Vector2(0, 4), Vector2(56, 11), 0.45)
 	draw_set_transform(feet, 0.0, Vector2(flip, 1.0) * stretch * TEXEL)
-	stamp(Hero.texture(pose, true, mood), -Hero.FEET, 1.0, LAMP)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP, 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -141,9 +142,13 @@ func _draw_ribbon(phase: String, since: float, back: bool) -> void:
 			draw_line(p0 + Vector2(0, -wide * 0.3), p1 + Vector2(0, -wide * 0.3), RIBBON.lightened(0.4), 3.0)
 	if not back:
 		# The stick in the hero's hand.
-		var hand := FEET + Vector2(52, -96)
-		draw_line(hand, centre + Vector2(radius * 0.2, -30), INK, 6.0)
-		draw_line(hand, centre + Vector2(radius * 0.2, -30), Color("#c9a46a"), 3.0)
+		var press: Dictionary = state.get("last_press", {})
+		var lifted := not press.is_empty() and age(float(press.at)) < 0.35
+		var side := -1 if lifted and press.side == &"left" else 1
+		var hand := FEET + Visitor.hand(&"up" if lifted else &"right", side) * TEXEL
+		var tip := centre + Vector2(side * radius, -6)
+		draw_line(hand, tip, INK, 6.0)
+		draw_line(hand, tip, Color("#c9a46a"), 3.0)
 
 
 ## A gilt ring at the feet closes onto each beat; the next arrow sits on it.
@@ -181,7 +186,7 @@ func _draw_mummy(since: float) -> void:
 		feet = Vector2(FEET.x - 160.0, FEET.y)
 	ground_shadow(Vector2(feet.x, FEET.y + 4.0), Vector2(46 - hop * 0.4, 9), 0.45)
 	draw_set_transform(feet, 0.0, Vector2.ONE * TEXEL)
-	stamp(Hero.texture(&"idle", true, "shocked"), -Hero.FEET, 1.0, LAMP)
+	stamp(player_art.pose(&"idle", true, "shocked"), -Visitor.STAMP, 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	# Ribbon bands wound round from shoulders to boots.
 	for band in 7:

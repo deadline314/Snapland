@@ -53,7 +53,7 @@ func _draw_scene() -> void:
 	if state.missed:
 		var seat: Vector2 = seats[state.rider]
 		var passenger := seat + Vector2(0, 73) if seat.y < 475 else seat - Vector2(76, 4)
-		sprite(Hero.texture(&"up", true, "shocked"), passenger, 2.05, 0.28 * sin(film_time() * 18))
+		sprite(player_art.pose(&"up", true, "shocked"), passenger, 2.05, 0.28 * sin(film_time() * 18))
 	else:
 		actor(Vector2(619, 603), 2.8, &"right")
 

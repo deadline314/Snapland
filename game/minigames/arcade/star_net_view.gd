@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## woven basket at either end of the deck. Thundercloud balls crackle as they
 ## fall; catching one stands the traveller's hair on end, smoking, with sparks.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const LEFT := 120.0
 const WIDE := 1040.0
@@ -200,9 +199,9 @@ func _draw_hero() -> void:
 	if facing != 0 and str(state.get("stage", "")) == "play" and zapped < 0.0:
 		dust_puffs(feet - Vector2(facing * 34.0, 4.0), fposmod(now, 0.4), 24.0)
 	draw_set_transform(feet + shake, lean, Vector2.ONE)
-	stamp(Hero.texture(&"up", true, "shocked" if zapped >= 0.0 else "plain"), -Vector2(20, 46) * HERO_SCALE, HERO_SCALE, NOON)
+	stamp(player_art.pose(&"up", true, "shocked" if zapped >= 0.0 else "plain"), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	draw_set_transform(Vector2.ZERO)
-	_draw_net(feet + shake, zapped)
+	_draw_net(feet + shake, zapped, lean)
 	if zapped >= 0.0:
 		_frizz(feet + shake)
 		var head := feet + shake + Vector2(0, -200)
@@ -217,18 +216,18 @@ func _draw_hero() -> void:
 ## Hair standing straight up on end after a zap: a tall spiky shock in front
 ## of the net, with singed light tips.
 func _frizz(feet: Vector2) -> void:
-	var crown := feet + Vector2(0, -46.0 * HERO_SCALE + 18.0)
+	var crown := feet + Vector2(0, -player_art.crown() * HERO_SCALE + 8.0)
 	for spike in 11:
 		var x := -40.0 + spike * 8.0
 		var tall := 64.0 + 22.0 * Pixels.noise(spike, 0, 13)
 		var root := crown + Vector2(x, 0)
 		var tip := root + Vector2(x * 0.35, -tall)
-		draw_colored_polygon(PackedVector2Array([root + Vector2(-7, 0), tip, root + Vector2(7, 0)]), Color("#1f2547"))
-		draw_colored_polygon(PackedVector2Array([root + Vector2(-4, -2), tip + Vector2(0, 6), root + Vector2(4, -2)]), Color("#2f3660"))
+		draw_colored_polygon(PackedVector2Array([root + Vector2(-7, 0), tip, root + Vector2(7, 0)]), player_art.hair.darkened(0.36))
+		draw_colored_polygon(PackedVector2Array([root + Vector2(-4, -2), tip + Vector2(0, 6), root + Vector2(4, -2)]), player_art.hair)
 		draw_circle(tip, 3.0, Color("#e9dcc0"))
 
 
-func _draw_net(feet: Vector2, zapped: float) -> void:
+func _draw_net(feet: Vector2, zapped: float, lean: float) -> void:
 	# A wooden hoop as wide as the part that catches, with a mesh bag sagging below.
 	var half := float(state.get("net_half", 0.08)) * WIDE
 	var centre := Vector2(feet.x, NET_Y)
@@ -243,8 +242,11 @@ func _draw_net(feet: Vector2, zapped: float) -> void:
 		var x := lerpf(-half, half, strand / 6.0)
 		draw_line(centre + Vector2(x, 0), centre + Vector2(x * 0.6, 26.0 * sin(PI * strand / 6.0)), Color(mesh, 0.8), 2.0)
 	draw_polyline(bag, Color(mesh, 0.9), 2.0)
-	for handle: float in [-0.7, 0.7]:
-		draw_line(feet + Vector2(handle * 26.0, -126), centre + Vector2(handle * half * 0.55, 6), DARK_WOOD, 6.0)
+	for side: int in [-1, 1]:
+		var grip := feet + (Visitor.hand(&"up", side) * HERO_SCALE).rotated(lean)
+		var joint := centre + Vector2(side * half * 0.54, 6)
+		draw_line(grip, joint, DARK_WOOD, 7.0)
+		draw_line(grip, joint, WOOD.lightened(0.16), 3.0)
 	draw_set_transform(centre, 0.0, Vector2(1.0, 0.28))
 	draw_arc(Vector2.ZERO, half, 0.0, TAU, 32, DARK_WOOD.darkened(0.3), 16.0)
 	draw_arc(Vector2.ZERO, half, 0.0, TAU, 32, frame, 10.0)

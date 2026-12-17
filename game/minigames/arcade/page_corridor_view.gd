@@ -9,7 +9,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the traveller is squeezed thin between the pages, then floats away as a
 ## bookmark with their own picture on it. Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const HERO_X := 420.0
 const FLOOR_Y := 588.0
@@ -222,8 +221,8 @@ func _draw_hero() -> void:
 		stretch = Vector2(1.0 + 0.04 * step, 1.0 - 0.04 * step)
 	if popping:
 		stretch *= pop_in(squash_since - total, 0.3)
-	var sprite := Hero.texture(pose, true, mood)
-	var origin := Vector2(-Hero.FEET.x, -Hero.FEET.y) * HERO_SCALE
+	var sprite := player_art.pose(pose, true, mood)
+	var origin := Vector2(-Visitor.FEET.x, -Visitor.FEET.y) * HERO_SCALE
 	draw_set_transform(feet, 0.0, stretch)
 	stamp(sprite, origin + Vector2(HERO_SCALE, HERO_SCALE), HERO_SCALE, MOONLIT)
 	draw_set_transform(Vector2.ZERO)
@@ -234,8 +233,8 @@ func _draw_hero() -> void:
 ## Caught: squeezed thin between the clapped pages with the hair poking out,
 ## then the pages open and a bookmark with the traveller's face floats away.
 func _draw_squeezed(x: float, since: float) -> void:
-	var sprite := Hero.texture(&"up", true, "shocked")
-	var origin := Vector2(-Hero.FEET.x, -Hero.FEET.y) * HERO_SCALE
+	var sprite := player_art.pose(&"up", true, "shocked")
+	var origin := Vector2(-Visitor.FEET.x, -Visitor.FEET.y) * HERO_SCALE
 	if since < 0.34:
 		draw_set_transform(Vector2(x, FLOOR_Y), 0.0, Vector2(0.24, 1.3))
 		stamp(sprite, origin + Vector2(HERO_SCALE, HERO_SCALE), HERO_SCALE, MOONLIT)
@@ -252,7 +251,7 @@ func _draw_squeezed(x: float, since: float) -> void:
 	draw_rect(Rect2(face.position + Vector2(6, 8), card), Color(Props.SHADOW, 0.35))
 	panel(face, "paper", PAPER)
 	draw_rect(face.grow(-6.0), Color(Color("#b7a3df"), 0.35))
-	stamp(sprite, Vector2(-Hero.FEET.x * 1.5, -Hero.FEET.y * 1.5 + 56.0) + Vector2(1.5, 1.5), 1.5, Color(1.0, 0.92, 0.86))
+	stamp(sprite, Vector2(0, 56) - Visitor.STAMP * 1.5, 1.5, Color(1.0, 0.92, 0.86))
 	# A ribbon tassel threaded through a hole at the top.
 	draw_circle(Vector2(0, -card.y * 0.5 + 12.0), 5.0, Color(Props.SHADOW, 0.7))
 	draw_rect(Rect2(-3, -card.y * 0.5 - 34.0, 6, 46), RIBBONS[0])

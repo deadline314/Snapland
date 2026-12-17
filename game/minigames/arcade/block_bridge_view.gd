@@ -6,7 +6,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the island traveller (arcade_hero), who is left wearing the top block. Every
 ## object is baked pixel art in the backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const STAGE_LEFT := 240.0
 const STAGE_RIGHT := 1040.0
@@ -275,11 +274,11 @@ func _draw_hero() -> void:
 	var bonked := since >= 0.55 and since < 3.6
 	var mood := "shocked" if since >= 0.2 and since < 1.4 else ("sorry" if bonked else "plain")
 	var pose := &"up" if since >= 0.2 and since < 0.6 else &"idle"
-	var origin := HERO_FEET - Vector2(20, 46) * HERO_SCALE
+	var origin := HERO_FEET - Visitor.STAMP * HERO_SCALE
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
 	var stretch := squash(since - 0.55, 0.3, 0.32)
 	draw_set_transform(HERO_FEET, 0.0, stretch)
-	stamp(Hero.texture(pose, true, mood), origin - HERO_FEET, HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), origin - HERO_FEET, HERO_SCALE, DUSK)
 	draw_set_transform(Vector2.ZERO)
 	if toppled.is_empty():
 		return

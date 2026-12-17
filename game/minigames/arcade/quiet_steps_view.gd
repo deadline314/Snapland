@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the door on the right. A guest who catches them sits up and throws a
 ## pillow that bursts in feathers on their face. Every object is baked pixel art.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const FLOOR_Y := 572.0
 const WALK_Y := 664.0
@@ -139,9 +138,9 @@ func _draw_hero() -> void:
 	var lean := 0.0 if reduced_motion or not moving else 0.08
 	var feet := Vector2(x, WALK_Y + bob)
 	ground_shadow(Vector2(x + 4.0, WALK_Y + 2.0), Vector2(46, 10), 0.42)
-	var sprite := Hero.texture(&"up" if watched and not moving else &"idle", true, mood)
+	var sprite := player_art.pose(&"up" if watched and not moving else &"idle", true, mood)
 	draw_set_transform(feet, lean, Vector2(1.08, 0.92) if hit else Vector2.ONE)
-	stamp(sprite, Vector2(-Hero.FEET.x, -Hero.FEET.y) * HERO_SCALE + Vector2(HERO_SCALE, HERO_SCALE), HERO_SCALE, NIGHT_TINT)
+	stamp(sprite, -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NIGHT_TINT)
 	draw_set_transform(Vector2.ZERO)
 	if hit:
 		# The pillow stuck on the traveller's face, feathers drifting off.

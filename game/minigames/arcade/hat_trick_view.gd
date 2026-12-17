@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## watering, while the line's catch drops to the boards. Every object is baked
 ## pixel art (arcade_pixels.gd, arcade_hero.gd) or a shared material.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 556.0
 const LINE_Y := 236.0
@@ -241,9 +240,9 @@ func _draw_hero(phase: String, since: float) -> void:
 		feet.x -= 4.0 * absf(sin(now * 9.0))
 	var stretch := squash(since, 0.16) if phase == "bow" else Vector2.ONE
 	ground_shadow(feet + Vector2(0, 4), Vector2(54, 10), 0.42)
-	var texture := Hero.texture(pose, true, mood)
+	var texture := player_art.pose(pose, true, mood)
 	draw_set_transform(feet, 0.0, stretch * TEXEL)
-	stamp(texture, -Hero.FEET, 1.0, LAMP)
+	stamp(texture, -Visitor.STAMP, 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -258,10 +257,10 @@ func _draw_stink(since: float) -> void:
 	stamp(_cloud, -Vector2(_cloud.get_size()) * 0.5, 1.0, Color(1, 1, 1, 0.9 * fade))
 	draw_set_transform(Vector2.ZERO)
 	ground_shadow(FEET + Vector2(0, 4), Vector2(54, 10), 0.42)
-	var texture := Hero.texture(&"nose", true, "stinky")
+	var texture := player_art.pose(&"nose", true, "stinky")
 	var sway := 0.0 if reduced_motion else 0.05 * sin(now * 5.0)
 	draw_set_transform(FEET, sway, Vector2.ONE * TEXEL)
-	stamp(texture, -Hero.FEET, 1.0, LAMP.lerp(Color("#c8e8a8"), 0.3))
+	stamp(texture, -Visitor.STAMP, 1.0, LAMP.lerp(Color("#c8e8a8"), 0.3))
 	draw_set_transform(Vector2.ZERO)
 	for puff in 4:
 		var drift := 0.0 if reduced_motion else sin(now * 1.7 + puff * 1.9) * 10.0

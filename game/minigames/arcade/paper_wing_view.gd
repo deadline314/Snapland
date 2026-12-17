@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## paper ball that tumbles away into the clouds. Rocks are textured in world
 ## space (strata, cracks, grass on top) and fade into the sky with distance.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 ## Where everything at the plane's height meets the haze, and the plane's own line.
 const HORIZON := Vector2(640, 250)
@@ -196,7 +195,7 @@ func _draw_plane(x: float, bank: float, since: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 	# The hero sits astride the keel, seen from behind, leaning into the bank.
 	draw_set_transform(at + Vector2(0, 2), tilt * 0.6, Vector2.ONE * HERO_SCALE)
-	stamp(Hero.texture(&"up" if absf(bank) > 0.5 else &"idle", false), -Hero.FEET, 1.0)
+	stamp(player_art.pose(&"up" if absf(bank) > 0.5 else &"idle", false), -Visitor.STAMP, 1.0)
 	draw_set_transform(Vector2.ZERO)
 	# Air streaming off the wing tips.
 	if not reduced_motion:
@@ -236,7 +235,7 @@ func _draw_crash(x: float, since: float) -> void:
 	# The hero, wrapped up to the chin: only the head and waving hands show over the ball.
 	var wobble := 0.0 if reduced_motion else 0.25 * sin(since * 9.0)
 	draw_set_transform(at, wobble, Vector2.ONE * 1.6)
-	stamp(Hero.texture(&"up", true, "shocked"), -Hero.FEET, 1.0)
+	stamp(player_art.pose(&"up", true, "shocked"), -Visitor.STAMP, 1.0)
 	draw_set_transform(Vector2.ZERO)
 	# The ball: a lumpy crumpled sheet with crease lines, lit from the upper left.
 	var lumps := PackedVector2Array()

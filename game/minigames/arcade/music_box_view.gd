@@ -7,7 +7,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## it bursts, a clown on a spring shoots out and boxes the island traveller
 ## (arcade_hero) on the nose. Baked pixel art in the backdrop's dusk palette.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const BENCH_TOP := 470.0
 const BOX := Rect2(236, 214, 704, 404)
@@ -265,7 +264,7 @@ func _draw_hero() -> void:
 	var knock := squash(popped - 0.15, 0.3, 0.35) if hit else Vector2.ONE
 	ground_shadow(HERO_FEET + Vector2(6, 2), Vector2(56, 13), 0.42)
 	draw_set_transform(HERO_FEET + (Vector2(16, 0) if hit and not reduced_motion else Vector2.ZERO), 0.0, knock)
-	stamp(Hero.texture(pose, true, mood), -Vector2(20, 46) * HERO_SCALE, HERO_SCALE, DUSK)
+	stamp(player_art.pose(pose, true, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, DUSK)
 	draw_set_transform(Vector2.ZERO)
 	if hit:
 		for star in 3:

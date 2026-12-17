@@ -8,7 +8,6 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## drifting seeds and drops the traveller holding a bare stem. Every object is
 ## baked pixel art over the shared greenhouse backdrop.
 
-const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Greenhouse = preload("res://game/minigames/arcade/greenhouse_backdrop.gd")
 const ROOF := 168.0
 const FLOOR := 612.0
@@ -235,8 +234,14 @@ func _draw_hero() -> void:
 	stamp(_puff, -puff * 0.5, TEXEL, MORNING)
 	draw_set_transform(Vector2.ZERO)
 	var mood := "shocked" if float(state.get("y", 0.5)) < 0.12 or float(state.get("y", 0.5)) > 0.9 else "plain"
-	var sprite := Hero.texture(&"up", true, mood)
-	var origin := hands - Vector2(20, 6) * HERO_SCALE
+	var sprite := player_art.pose(&"up", true, mood)
+	var palm := Visitor.hand(&"up")
+	var grip := Vector2(palm.x * HERO_SCALE, 0)
+	for side: int in [-1, 1]:
+		var handle := hands + grip * side
+		draw_line(handle, hands - Vector2(0, 40), INK, 5)
+		draw_line(handle, hands - Vector2(0, 40), Color("#aecc70"), 2)
+	var origin := hands - (Visitor.STAMP + Vector2(0, palm.y)) * HERO_SCALE
 	stamp(sprite, origin, HERO_SCALE, MORNING)
 	stamp(_letter, hands + Vector2(10, 56), TEXEL * 0.75, MORNING)
 	# A faint shadow on the floor shows how high the traveller hangs.
@@ -270,10 +275,10 @@ func _draw_sneeze() -> void:
 	var feet_y := lerpf(hands.y + 86.0, FLOOR + 2.0, fall * fall)
 	var feet := Vector2(hands.x, feet_y)
 	var mood := "shocked" if since < 0.5 else "sorry"
-	var origin := feet - Vector2(20, 46) * HERO_SCALE
+	var origin := feet - Visitor.STAMP * HERO_SCALE
 	var landed := squash(since - 0.55, 0.3, 0.3)
 	draw_set_transform(feet, 0.0, landed)
-	stamp(Hero.texture(&"up", true, mood), origin - feet, HERO_SCALE, MORNING)
+	stamp(player_art.pose(&"up", true, mood), origin - feet, HERO_SCALE, MORNING)
 	draw_set_transform(Vector2.ZERO)
 	var stem_top := feet + Vector2(0, -46 * HERO_SCALE - 40.0)
 	draw_line(feet + Vector2(0, -42 * HERO_SCALE), stem_top, Color("#7a9a4a"), 4.0)
