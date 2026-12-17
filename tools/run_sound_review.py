@@ -30,6 +30,7 @@ class Review(NamedTuple):
 
 # Only scenes which silence Master BEFORE loading the game are eligible.
 CASES = {
+    "seams": Review("tests/native_cc0_audio_review", 1200, "MIC-3-native-mix.wav", "MIC-3-native-timeline.json"),
     "coast": Review("tests/native_island_audio_dynamics", 95, "MIC-2-main-master-mix.wav",
                     "MIC-2-audio-dynamics-report.json"),
     "voices": Review("review/island_voices", 95, "voices.wav", "voices.json"),
@@ -45,6 +46,8 @@ def command_for(engine: str, case: str, output: Path) -> list[str]:
     flags = ["--silent-device-review"]
     if case == "coast":
         flags.extend(["--audio-output", str(output)])
+    elif case == "seams":
+        flags.extend([f"--audio-review-output={output}", "--review-two-loops"])
     elif case == "games":
         flags.extend([f"--audio-review-output={output}", "--review-film"])
     return [
@@ -75,6 +78,27 @@ def verify_capture(review: Review, output: Path) -> None:
     if not isinstance(rate, (int, float)) or not 8000 <= rate <= 384000:
         raise ValueError("Missing or invalid audio rate")
     verify_recording(output / review.mix, rate)
+    if review == CASES["seams"]:
+        verify_seams(output, rate, driver)
+
+
+def verify_seams(output: Path, rate: int, driver: str) -> None:
+    report = json.loads((output / "seams.json").read_text(encoding="utf-8"))
+    if (not isinstance(report, dict) or report.get("driver") != driver
+            or report.get("mix_rate") != rate or report.get("output_bus_muted") is not True):
+        raise ValueError("Loop recording conditions changed")
+    expected = [(track, turn) for track in ("harbor", "plaza", "game") for turn in (1, 2)]
+    entries = report.get("seams")
+    if not isinstance(entries, list) or len(entries) != len(expected):
+        raise ValueError("Expected exactly two transitions per track")
+    for (track, turn), entry in zip(expected, entries):
+        if (not isinstance(entry, dict) or (entry.get("track"), entry.get("turn")) != (track, turn)
+                or not all(isinstance(entry.get(k), (int, float)) for k in ("length", "previous", "next"))
+                or not 8 < entry["length"] <= 900
+                or not entry["length"] - 1 <= entry["previous"] <= entry["length"] + 1
+                or not 0 <= entry["next"] < 1):
+            raise ValueError(f"Invalid playback transition for {track} #{turn}")
+        verify_recording(output / f"seam-{track}-{turn}.wav", rate)
 
 
 def main() -> int:

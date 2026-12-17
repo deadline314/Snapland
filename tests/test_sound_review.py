@@ -3,8 +3,9 @@ from pathlib import Path
 import tempfile
 import unittest
 import wave
+from unittest.mock import patch
 
-from tools.run_sound_review import CASES, ROOT, command_for, verify_capture
+from tools.run_sound_review import CASES, ROOT, command_for, verify_capture, verify_seams
 
 
 class SilentReviewTests(unittest.TestCase):
@@ -25,6 +26,25 @@ class SilentReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(ValueError):
                 command_for("godot", "../main", Path(folder) / "out")
+
+    def test_six_real_transitions_in_order_are_required(self):
+        with tempfile.TemporaryDirectory() as folder, patch("tools.run_sound_review.verify_recording") as check:
+            target = Path(folder)
+            command = command_for("godot", "seams", target)
+            self.assertIn("--review-two-loops", command)
+            rows = [dict(track=track, turn=turn, length=40, previous=39.9, next=0.01)
+                    for track in ("harbor", "plaza", "game") for turn in (1, 2)]
+            def verify(entries):
+                record = dict(driver="WASAPI", mix_rate=48000, output_bus_muted=True, seams=entries)
+                (target / "seams.json").write_text(json.dumps(record), encoding="utf-8")
+                verify_seams(target, 48000, "WASAPI")
+
+            verify(rows)
+            self.assertEqual(check.call_count, 6)
+            check.assert_called_with(target / "seam-game-2.wav", 48000)
+            for invalid in (rows[:-1], rows[::-1], [dict(rows[0], next=21), *rows[1:]]):
+                with self.assertRaises(ValueError):
+                    verify(invalid)
 
     def test_truncated_mismatch_unmuted_and_dummy_captures_fail(self):
         with tempfile.TemporaryDirectory() as folder:

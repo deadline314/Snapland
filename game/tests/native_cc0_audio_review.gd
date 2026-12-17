@@ -12,10 +12,14 @@ var master_bus_index := -1
 var recorder_index := -1
 var started_msec := 0
 var timeline: Array[Dictionary] = []
+var seams: Array[Dictionary] = []
 var status_label: Label
 var master_volume_before_mute := 1.0
 
 func _ready() -> void:
+	if not preload("res://game/review/silent_output.gd").prepare():
+		get_tree().quit(2)
+		return
 	call_deferred("_run")
 
 func _run() -> void:
@@ -106,6 +110,19 @@ func _run() -> void:
 	await _duration(0.3)
 	if not await _finish_capture():
 		return
+	if "--review-two-loops" in OS.get_cmdline_user_args():
+		Engine.max_fps = 15
+		for context in ["harbor", "plaza", "game"]:
+			if not await _review_loops(context):
+				await _fail("Incomplete loop review for " + context)
+				return
+		var report := FileAccess.open(output_dir.path_join("seams.json"), FileAccess.WRITE)
+		if report == null or seams.size() != 6:
+			await _fail("Missing seam report")
+			return
+		report.store_string(JSON.stringify({"driver": AudioServer.get_driver_name(), "mix_rate": AudioServer.get_mix_rate(),
+				"output_bus_muted": AudioServer.is_bus_mute(master_bus_index), "seams": seams}, "\t"))
+		report.close()
 	print("PASS: CC0 audio native render and mixed capture; audition pending")
 	main.audio.shutdown()
 	await get_tree().create_timer(0.15).timeout
@@ -113,6 +130,51 @@ func _run() -> void:
 	main = null
 	await _wait_frames(4)
 	get_tree().quit(0)
+
+## Play the actual three tracks twice. Only retain a few seconds around
+## each seam, even for long tracks. Never infer a wrap from wall time alone.
+func _review_loops(context: String) -> bool:
+	main.audio.play_context(context)
+	await _wait_frames(3)
+	var index: int = main.audio._active_music
+	if index < 0: return false
+	var player: AudioStreamPlayer = main.audio._music_players[index]
+	if not player.playing or not player.stream is AudioStreamOggVorbis: return false
+	var expected: String = main.audio.MUSIC_PATHS[context]
+	if player.stream.resource_path != expected or not player.stream.loop: return false
+	var length := player.stream.get_length()
+	if not is_finite(length) or length <= 8.0: return false
+	var position := player.get_playback_position()
+	for turn in range(1, 3):
+		status_label.text = "MIX   %s   •   %d / 2" % [context, turn]
+		var deadline := Time.get_ticks_msec() + int((length * 1.5 + 15.0) * 1000)
+		var crossed := false
+		var recording_since := 0
+		while true:
+			await get_tree().process_frame
+			if Time.get_ticks_msec() > deadline or not player.playing or player.stream.resource_path != expected: return false
+			var next := player.get_playback_position()
+			if not is_finite(next): return false
+			if recorder == null and next > length - 3.2:
+				if not _start_recording(): return false
+				recording_since = Time.get_ticks_msec()
+			if recorder != null and Time.get_ticks_msec() > recording_since + 14000: return false
+			if position >= length - 1.0 and next < 1.0:
+				if recorder == null or crossed: return false
+				print("Review seam %s %d: %.3f / %.3f -> %.3f" % [context, turn, position, length, next])
+				seams.append({"track": context, "turn": turn, "length": length, "previous": position, "next": next})
+				crossed = true
+			position = next
+			if crossed and position >= 3.2: break
+		recorder.set_recording_active(false)
+		var mix := recorder.get_recording()
+		AudioServer.remove_bus_effect(master_bus_index, recorder_index)
+		recorder = null
+		if mix == null or mix.get_length() < 5.5 or not _recording_has_signal(mix.data): return false
+		var path := output_dir.path_join("seam-%s-%d.wav" % [context, turn])
+		if mix.save_to_wav(path) != OK: return false
+	return true
+
 
 func _start_recording() -> bool:
 	master_bus_index = AudioServer.get_bus_index("Master")
@@ -140,6 +202,9 @@ func _finish_capture() -> bool:
 	var report := {
 		"method": "Audio-only technical test in the same native Main scene: direct audio context changes and scripted SFX calls; no traversal through three park areas or gameplay; native Master mix capture, audition pending",
 		"duration_seconds": float(Time.get_ticks_msec() - started_msec) / 1000.0,
+		"audio_driver": AudioServer.get_driver_name(),
+		"mix_rate": AudioServer.get_mix_rate(),
+		"output_bus_muted": AudioServer.is_bus_mute(master_bus_index),
 		"capture_bytes": recording.data.size(),
 		"recording": wav_path,
 		"events": timeline,
@@ -157,7 +222,7 @@ func _finish_capture() -> bool:
 	return true
 
 func _assert_muted() -> bool:
-	for player: AudioStreamPlayer in [main.audio._sfx, main.audio._notes, main.audio._dialogue_beep_player, main.audio._ambience]:
+	for player: AudioStreamPlayer in [main.audio._sfx, main.audio._reward, main.audio._notes, main.audio._dialogue_beep_player, main.audio._ambience]:
 		if player.volume_linear != 0.0:
 			return false
 	for player: AudioStreamPlayer in main.audio._music_players:
