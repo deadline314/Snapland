@@ -56,6 +56,11 @@ func _run() -> void:
 	place.switch_tracks()
 	place.operate_train()
 	await _frames(15)
+	# set_dialogue_hold(true) hides the glyph synchronously. Record the
+	# visible station prompt while we're still in control of the traveller.
+	var marker: Label3D = point.marker
+	var interaction: Label3D = world.nearest.get("marker")
+	_check(is_instance_valid(interaction) and interaction.visible, "station prompt visible before talking")
 	world.interact()
 	if not _check(_main.modal_kind == "dialogue" and _main.dialogue[0].speaker == "阿浪" and _main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("幕幕"))
 		and _main.cue_pantomime and Visit.lines(Visit.TOY).all(func(line: Dictionary) -> bool: return _main.Story.cue_valid(line)),
@@ -67,8 +72,7 @@ func _run() -> void:
 	var station_label: Label3D = place._station_label
 	station_label.hide()
 	var label_was_visible := station_label.visible
-	var marker: Label3D = point.marker
-	var marker_was_visible := marker.visible
+	_check(not marker.visible and not interaction.visible, "both station and island markers hidden during the talk")
 	var skip: Button = _main.dialogue_panel.cancel_button
 	_check(skip.text == "略過到合照", "dialogue offers skip directly to the live set")
 	skip.pressed.emit()
@@ -89,10 +93,21 @@ func _run() -> void:
 	_check(place.train_state() == train and _pose(world) == pose and world.player.visible and world.camera.is_current()
 		and station_label.visible == label_was_visible and place._story_host_sprite.texture == place._story_host_rest,
 		"cancel restores the camera, greeter and labels with live player and rail state intact")
-	await _frames(3)
-	_check(marker.visible == marker_was_visible and place.train_state().distance > train.distance,
-		"normal control restores the story glyph and the train resumes from its original position")
+	# Proximity belongs to physics, the train to rendered frames. Observe
+	# each clock after release, even if the window was just resized.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await _frames(2)
+	_check(world.nearest.get("id") == Visit.TOY_POINT and interaction.visible,
+		"normal control restores the real station glyph")
+	var resumed: Dictionary = place.train_state()
+	_check(resumed.running and resumed.branch == train.branch and resumed.distance > train.distance,
+		"train resumes from %s on the selected branch, observed %s" % [train, resumed])
 	_check(not _progress.photos.has(Visit.TOY_PHOTO) and not _progress.visited.has(Visit.TOY), "cancelling does not create a photo or visit")
+	var capture_dir := OS.get_environment("SNAPLAND_CAPTURE_DIR")
+	if DisplayServer.get_name() != "headless" and capture_dir.is_absolute_path():
+		await RenderingServer.frame_post_draw
+		_check(get_viewport().get_texture().get_image().save_png(capture_dir.path_join("resumed.png")) == OK, "station snapshot")
 	await _check_archive(world)
 	await _finish()
 
