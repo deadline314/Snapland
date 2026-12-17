@@ -150,3 +150,7 @@
 - [UbiArt Framework](https://en.wikipedia.org/wiki/UbiArt_Framework)、[Rayman Legends 設計流程（GDC）](https://gdcvault.com/play/1021191/Rayman-Legends-The-Design-Process)、[Dead Cells 角色美術流程](https://80.lv/articles/case-study-dead-cells-character-art-pipeline)、[Hollow Knight（Unity 案例）](https://unity.com/madewith/hollow-knight)、[Smear frame](https://en.wikipedia.org/wiki/Smear_frame)
 
 Kirby 頭目沒有找到官方設計訪談；上表是以遊玩經驗歸納的抽象原則。
+
+## 相簿入口（MAIN-93）
+
+在各區的小惡魔頁顯示該區已開放的壓軸入口。缺少拍貼時可以先看還缺哪些設施，集齊十二張後能直接進場或選輔助。保留園內實體入口。從相簿離開預覽時回到該區小惡魔頁，演出結束或放棄則回到原先站的位置。後台劇照排在十二張拍貼之後，不增加分母。終區的八幕首演仍依自己的規則處理。
