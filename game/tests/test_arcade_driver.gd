@@ -9,6 +9,14 @@ const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Hero = preload("res://game/minigames/arcade/arcade_hero.gd")
 const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
 
+class Track extends "res://game/minigames/arcade/walking_view.gd":
+	func _track() -> Vector2:
+		return state.point
+
+	func feed(time: float, point: Vector2, reduced := false) -> void:
+		present({"clock": time, "point": point, "stage": "play"}, reduced)
+
+
 class Probe extends "res://game/minigames/arcade/arcade_driver.gd":
 	var log: Array[String] = []
 	var ticked := 0.0
@@ -59,6 +67,7 @@ func _run() -> void:
 	_input_routes_to_hooks()
 	_paint_once()
 	_costume_continuity()
+	_stage_movement()
 	_session_finds_arcade_games()
 	_untouched_rounds_earn_nothing()
 	for failure in failures:
@@ -129,6 +138,43 @@ func _costume_continuity() -> void:
 	guest._missing = true
 	_check(guest.pose(&"up", false).get_size() == initial.get_size() and guest.walk(14, 2, false).get_size() == initial.get_size(),
 		"missing atlas falls back without moving the card")
+
+
+func _stage_movement() -> void:
+	var view := Track.new(3)
+	view.feed(0, Vector2.ZERO)
+	var distance := 3.0 * Visitor.STRIDE / 16.0
+	for i in range(1, 17):
+		var time := i * 0.05
+		var point := Vector2(i * distance, 0)
+		view.feed(time, point)
+		_check(view.stride_view == "right" and view.stride_active, "screen travel advances a profile")
+		var phase := view.stride_phase
+		view.feed(time, point)
+		_check(phase == view.stride_phase and view.stride_elevation == 0, "same tick and slow walking do not hop")
+	_check(absf(sin(view.stride_phase * TAU)) < 0.0001, "one measured stride returns to the first foot")
+	for side: int in [-1, 1]:
+		var profile := "right" if side > 0 else "left"
+		var hand := Vector2i((Visitor.FEET + Visitor.hand(&"carry", side)) * Visitor.PIXELS)
+		for i in Visitor.Steps.KEYS:
+			var cel := view.player_art.travel(profile, i, true)
+			var boots := Rect2i(0, 139, 144, 41)
+			var bare := view.player_art.travel(profile, i)
+			_check(cel.get_image().get_pixelv(hand).is_equal_approx(view.player_art.skin), "raised glove stays on the prop")
+			_check(cel.get_image().get_region(boots).get_data() == bare.get_image().get_region(boots).get_data(), "raised arm leaves all steps intact")
+	view.feed(0.85, Vector2(44, 0))
+	_check(view.stride_view == "left" and view.stride_active and view.stride_elevation > 0, "reverse at speed takes a longer bound")
+	view.feed(0.9, Vector2(44, 0))
+	_check(not view.stride_active and view.stride_elevation == 0, "blocked movement stops the shoes")
+	view.feed(0.95, Vector2(35, -9))
+	_check(view.stride_view == "back_left", "diagonal matches travel")
+	view.feed(1.0, Vector2(23, -9), true)
+	_check(not view.stride_active and view.stride_phase == 0, "reduced motion uses a still drawing")
+	view.feed(0.0, Vector2(85, 18))
+	_check(not view.stride_active and view.stride_phase == 0, "retry resets the actor")
+	view.feed(0.02, Vector2(640, 450))
+	_check(not view.stride_active, "moving to a new start never flashes a running step")
+	view.free()
 
 
 func _countdown_and_clock() -> void:

@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 露珠牽橋: a morning greenhouse. A broad leaf balances on its
 ## stalk above a clay pot and tips as the player leans it; one glossy dewdrop
 ## rolls along its midrib. A vine across the glass roof hangs four leaf tips
@@ -51,8 +51,12 @@ var _bloom: ImageTexture
 var _bud_pot: ImageTexture
 
 
+func _track() -> Vector2:
+	return Vector2(_hero_x(), HERO_FEET_Y)
+
+
 func _init() -> void:
-	super()
+	super(HERO_SCALE)
 	word_anchor = Vector2(640, 250)
 
 
@@ -298,12 +302,14 @@ func _draw_hero() -> void:
 	var worried := x >= 0.0 and (x < 0.12 or absf(float(state.get("drop_v", 0.0))) > 0.5)
 	var mood := "soaked" if soaked else ("shocked" if (since >= 0.0 and since < 0.35) or worried else "plain")
 	var pose := &"up" if since >= 0.0 and since < 0.35 else &"idle"
-	var feet := Vector2(_hero_x(), HERO_FEET_Y)
+	var moving := stride_active and since > float(state.get("splash_seconds", 1.6)) + 1.2
+	var feet := _track()
 	var origin := feet - Visitor.STAMP * HERO_SCALE
-	ground_shadow(feet + Vector2(6, 2), Vector2(56, 13), 0.42)
+	ground_shadow(feet, Vector2(38, 9), 0.42)
 	var stretch := squash(since - 0.35, 0.3, 0.32)
-	draw_set_transform(feet, 0.0, stretch)
-	stamp(player_art.pose(pose, true, mood), origin - feet, HERO_SCALE, MORNING)
+	var sprite := runner(false, worried) if moving else player_art.pose(pose, true, mood)
+	draw_set_transform(feet - Vector2(0, stride_elevation if moving else 0.0), 0.0, stretch)
+	stamp(sprite, origin - feet, HERO_SCALE, MORNING)
 	draw_set_transform(Vector2.ZERO)
 	if soaked:
 		# A puddle spreads at the traveller's feet and the flat hair shines wet.

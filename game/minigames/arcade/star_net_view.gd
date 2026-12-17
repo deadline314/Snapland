@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 落星接網: the cloud-top photo deck at dusk, over the sky park's
 ## shared backdrop (sky_backdrop.gd) with a violet evening wash. The island
 ## traveller holds a big wooden hoop net overhead; stars tumble down out of the
@@ -34,8 +34,12 @@ var _storm: ImageTexture
 var _basket: ImageTexture
 
 
+func _track() -> Vector2:
+	return Vector2(_x(float(state.get("hero_x", 0.5))), DECK_Y + 4.0)
+
+
 func _init() -> void:
-	super()
+	super(HERO_SCALE)
 	word_anchor = Vector2(640, 280)
 
 
@@ -188,23 +192,21 @@ func _bolt(at: Vector2, size: float) -> void:
 
 
 func _draw_hero() -> void:
-	var feet := Vector2(_x(float(state.get("hero_x", 0.5))), DECK_Y + 4.0)
+	var base := _track()
 	var zapped := _zapped()
-	var facing := int(state.get("facing", 0))
-	var lean := 0.0 if reduced_motion or zapped >= 0.0 else facing * 0.1
+	var moving := stride_active and zapped < 0
 	var shake := Vector2.ZERO
 	if zapped >= 0.0 and zapped < 0.5 and not reduced_motion:
 		shake = Vector2(sin(now * 70.0) * 5.0, 0)
-	ground_shadow(feet + Vector2(4, 0), Vector2(54, 12), 0.42)
-	if facing != 0 and str(state.get("stage", "")) == "play" and zapped < 0.0:
-		dust_puffs(feet - Vector2(facing * 34.0, 4.0), fposmod(now, 0.4), 24.0)
-	draw_set_transform(feet + shake, lean, Vector2.ONE)
-	stamp(player_art.pose(&"up", true, "shocked" if zapped >= 0.0 else "plain"), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
-	draw_set_transform(Vector2.ZERO)
-	_draw_net(feet + shake, zapped, lean)
+	ground_shadow(base, Vector2(43, 9), 0.42)
+	if moving: dust_puffs(base - Vector2(stride_side() * 34, 4), fposmod(now, 0.4), 24)
+	var feet := base + shake - Vector2(0, stride_elevation if moving else 0.0)
+	var sprite := runner(true) if moving else player_art.pose(&"up", true, "shocked" if zapped >= 0 else "plain")
+	_draw_net(feet, zapped, stride_side() if moving else 0)
+	stamp(sprite, feet - Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	if zapped >= 0.0:
-		_frizz(feet + shake)
-		var head := feet + shake + Vector2(0, -200)
+		_frizz(feet)
+		var head := feet + Vector2(0, -200)
 		for puff in 4:
 			var rise := 0.5 if reduced_motion else fposmod(zapped * 0.7 + puff * 0.25, 1.0)
 			draw_circle(head + Vector2(-36 + puff * 24.0, -10.0 - rise * 70.0), 16.0 + rise * 14.0, Color(SMOKE.darkened(0.2), 0.75 * (1.0 - rise * 0.8)))
@@ -227,7 +229,7 @@ func _frizz(feet: Vector2) -> void:
 		draw_circle(tip, 3.0, Color("#e9dcc0"))
 
 
-func _draw_net(feet: Vector2, zapped: float, lean: float) -> void:
+func _draw_net(feet: Vector2, zapped: float, arm: int) -> void:
 	# A wooden hoop as wide as the part that catches, with a mesh bag sagging below.
 	var half := float(state.get("net_half", 0.08)) * WIDE
 	var centre := Vector2(feet.x, NET_Y)
@@ -243,7 +245,8 @@ func _draw_net(feet: Vector2, zapped: float, lean: float) -> void:
 		draw_line(centre + Vector2(x, 0), centre + Vector2(x * 0.6, 26.0 * sin(PI * strand / 6.0)), Color(mesh, 0.8), 2.0)
 	draw_polyline(bag, Color(mesh, 0.9), 2.0)
 	for side: int in [-1, 1]:
-		var grip := feet + (Visitor.hand(&"up", side) * HERO_SCALE).rotated(lean)
+		if arm != 0 and side != arm: continue
+		var grip := feet + Visitor.hand(&"carry" if arm else &"up", side) * HERO_SCALE
 		var joint := centre + Vector2(side * half * 0.54, 6)
 		draw_line(grip, joint, DARK_WOOD, 7.0)
 		draw_line(grip, joint, WOOD.lightened(0.16), 3.0)

@@ -229,8 +229,10 @@ func _draw_hero() -> void:
 	var feet := _at(0.0, 0.0, 1.0)
 	var hop := 0.0
 	var step := age(float(state.get("step_at", -99.0))) / float(state.get("step_seconds", 0.2))
-	if step < 1.0 and not reduced_motion:
-		hop = -14.0 * sin(clampf(step, 0.0, 1.0) * PI)
+	var stepping := hanging < 0.0 and step >= 0.0 and step < 1.0 and not reduced_motion
+	var crossing := int(state.get("stride", 1)) > 1
+	if stepping:
+		hop = -(26.0 if crossing else 3.0) * sin(step * PI)
 	var pose := &"idle"
 	if hanging >= 0.0:
 		pose = &"up"
@@ -241,7 +243,13 @@ func _draw_hero() -> void:
 	if hanging < 0.0:
 		ground_shadow(feet + Vector2(0, 4), Vector2(46, 10), 0.35)
 	draw_set_transform(feet + Vector2(0, hop).rotated(roll), roll, Vector2.ONE)
-	stamp(player_art.pose(pose, false, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
+	var sprite: Texture2D
+	if stepping and pose == &"idle":
+		var distance := _walk() * 0.5
+		sprite = player_art.travel("back", Visitor.Steps.exposure(distance, 1.0))
+	else:
+		sprite = player_art.pose(pose, false, mood)
+	stamp(sprite, -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	draw_set_transform(Vector2.ZERO)
 	if hanging >= 0.4 and not reduced_motion:
 		# Little stars spinning round the upside-down head.

@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 蜂巢調音: a raised flower bed in the greenhouse seen from a
 ## little above. A wooden beehive with a striped roof stands against the
 ## back wall; flower clumps dot the soil; honeybees zip about with flapping
@@ -29,8 +29,12 @@ var _clump: Array[ImageTexture] = []
 var _balloon: ImageTexture
 
 
+func _track() -> Vector2:
+	return _screen(state.get("hero", Vector2(0.5, 0.82))) + Vector2(0, 18)
+
+
 func _init() -> void:
-	super()
+	super(HERO_SCALE)
 	word_anchor = Vector2(640, 196)
 
 
@@ -124,19 +128,16 @@ func _draw_homed() -> void:
 # --- The traveller ----------------------------------------------------------------
 
 func _draw_hero() -> void:
-	var feet := _screen(state.hero) + Vector2(0, 18)
+	var feet := _track()
 	var swell: Dictionary = state.get("swell", {})
 	var since := age(float(swell.get("at", -99.0))) if not swell.is_empty() else 99.0
 	var total := float(state.get("swell_seconds", 1.9))
 	var swollen := since >= 0.0 and since < total + 0.6
-	var moving: Vector2 = state.get("hero_v", Vector2.ZERO)
-	var pose := &"idle"
-	if not swollen and moving.length() > 0.08:
-		pose = &"left" if moving.x < 0.0 else &"right"
-	var mood := "sorry" if swollen else "plain"
-	ground_shadow(feet + Vector2(6, 2), Vector2(40, 10), 0.4)
-	var origin := feet - Visitor.STAMP * HERO_SCALE
-	stamp(player_art.pose(pose, moving.y > 0.05 or swollen or moving.length() < 0.08, mood), origin, HERO_SCALE, MORNING)
+	ground_shadow(feet, Vector2(26, 6), 0.4)
+	var moving := stride_active and not swollen
+	var origin := feet - Visitor.STAMP * HERO_SCALE - Vector2(0, stride_elevation if moving else 0.0)
+	var sprite := runner() if moving else player_art.pose(&"idle", true, "sorry" if swollen else "plain")
+	stamp(sprite, origin, HERO_SCALE, MORNING)
 	if not swollen:
 		return
 	# The stung face puffs up into a round pink balloon with a shine and a pout.

@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 鬼影擦窗: the hotel hall at night (hotel_backdrop) with a tall
 ## six-pane window in a cream frame between velvet curtains, a moonlit garden
 ## outside. Fog lies on the glass in chunky pixel cells with drip streaks; the
@@ -20,8 +20,12 @@ var _cloth: ImageTexture
 var _pot: ImageTexture
 
 
+func _track() -> Vector2:
+	return Vector2(clampf(float(state.get("cloth", Vector2(640, 400)).x) - 60.0, 220.0, 1060.0), 654)
+
+
 func _init() -> void:
-	super()
+	super(1.8)
 	word_anchor = Vector2(1150, 300)
 
 
@@ -235,14 +239,15 @@ func _draw_hero() -> void:
 	var scare: Dictionary = state.get("scare", {})
 	var since := age(float(scare.get("at", -99.0))) if not scare.is_empty() else 99.0
 	var frightened := since >= 0.0 and since < float(state.get("scare_seconds", 1.6))
-	var x := clampf(cloth.x - 60.0, 220.0, 1060.0)
+	var base := _track()
 	var scale_factor := 1.8
-	var jump := 0.0 if reduced_motion or not frightened else -absf(sin(since * 9.0)) * 30.0 * (1.0 - since / 1.6)
-	var feet := Vector2(x, 654.0 + jump)
-	var sprite := player_art.pose(&"up", false)
-	ground_shadow(Vector2(x, 654.0), Vector2(23, 4))
-	# A long wooden pole from the traveller's hands up to the cloth.
-	var hands := feet + Visitor.hand(&"up") * scale_factor
+	var moving := stride_active and not frightened
+	var jump := 0.0 if reduced_motion or not frightened else absf(sin(since * 9.0)) * 30.0 * (1.0 - since / 1.6)
+	var feet := base - Vector2(0, stride_elevation if moving else jump)
+	var sprite := runner(true) if moving else player_art.pose(&"up", false)
+	ground_shadow(base, Vector2(23, 4))
+	var hand := Visitor.hand(&"carry", stride_side()) if moving else Visitor.hand(&"up")
+	var hands := feet + hand * scale_factor
 	draw_line(hands + Vector2(4, 6), cloth + Vector2(4, 26), Color(Props.SHADOW, 0.3), 10.0)
 	draw_line(hands, cloth + Vector2(0, 20), Color("#5a3a2a"), 10.0)
 	draw_line(hands + Vector2(-2, 0), cloth + Vector2(-2, 20), Color("#9a6a40"), 5.0)

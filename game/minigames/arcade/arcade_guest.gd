@@ -95,11 +95,25 @@ func pose(which: StringName, front: bool, mood := "plain", role := "") -> Textur
 ## Shadow and performer use the same exposure, even when the film rewinds.
 func walk(distance: float, unit: float, still: bool, mood := "plain") -> Texture2D:
 	var frame := -1 if still else Steps.exposure(distance, STRIDE * unit)
-	var key := 128 + frame + (Steps.KEYS + 1) * int(mood == "shocked")
+	return travel("right", frame, false, mood == "shocked")
+
+
+func travel(view: String, frame: int, carry := false, startled := false) -> Texture2D:
+	var direction := Steps.VIEWS.find(view)
+	if direction < 0: return pose(&"idle", true)
+	if frame < -1 or frame >= Steps.KEYS: frame = -1
+	carry = carry and view in ["left", "right"]
+	var variant := int(startled) + 2 * int(carry)
+	var key := 128 + frame + 1 + (Steps.KEYS + 1) * (direction + Steps.VIEWS.size() * variant)
 	if _frames.has(key): return _frames[key]
-	var art := _render("right", frame)
-	if art == null: return _legacy(key, Original.walk(maxi(0, frame) / 2, mood))
-	if mood == "shocked": Gestures.startled_profile(art)
+	var art := _render(view, frame)
+	if art == null:
+		var sprite := Original.texture(&"up", true) if carry else Original.walk(maxi(0, frame) / 2, "shocked" if startled else "plain")
+		return _legacy(key, sprite, view == "left")
+	if carry:
+		if _gestures == null: _gestures = Gestures.new(skin, str(_equipped.get("outfit", "")))
+		art = _gestures.carry(art, -1 if view == "left" else 1)
+	if startled: Gestures.startled_profile(art)
 	return _store(key, art)
 
 
@@ -132,9 +146,10 @@ func _fallback() -> Image:
 	return null
 
 
-func _legacy(key: int, original: Texture2D) -> Texture2D:
+func _legacy(key: int, original: Texture2D, mirror := false) -> Texture2D:
 	var board := Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
 	board.blit_rect(original.get_image(), Rect2i(Vector2i.ZERO, original.get_size()), Vector2i(PADDING))
+	if mirror: board.flip_x()
 	return _store(key, board)
 
 

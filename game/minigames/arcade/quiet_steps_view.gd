@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 枕頭靜步: the hotel hall at night (hotel_backdrop) as a long
 ## guest room with four beds along the back wall, a sleeping ghost under each
 ## quilt in a nightcap, a snot bubble swelling and shrinking with every snore
@@ -10,7 +10,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const FLOOR_Y := 572.0
-const WALK_Y := 664.0
+const WALK_Y := 647.0
 const LEFT := 150.0
 const RIGHT := 1130.0
 const QUILTS: Array[Color] = [Color("#5b3f74"), Color("#4f8f86"), Color("#c0485e"), Color("#d9a64e")]
@@ -23,8 +23,12 @@ var _cap: ImageTexture
 var _door: ImageTexture
 
 
+func _track() -> Vector2:
+	return Vector2(_x(float(state.get("walker", 0.0))), WALK_Y)
+
+
 func _init() -> void:
-	super()
+	super(HERO_SCALE)
 	word_anchor = Vector2(640, 232)
 
 
@@ -123,8 +127,7 @@ func _draw_snore(head: Vector2, guest: Dictionary, drowsy: bool) -> void:
 
 
 func _draw_hero() -> void:
-	var x := _x(float(state.get("walker", 0.0)))
-	var moving := absf(float(state.get("speed", 0.0))) > 0.012
+	var x := _track().x
 	var pillow_since := age(float(state.get("pillow_at", -99.0)))
 	var hit := pillow_since >= 0.3 and pillow_since < float(state.get("pillow_seconds", 1.6))
 	var watched := false
@@ -134,12 +137,11 @@ func _draw_hero() -> void:
 		if absf(float(state.get("walker", 0.0)) - float(guests[index].x)) <= 0.13 and index < states.size() and str(states[index]) in ["quiet", "peek"]:
 			watched = true
 	var mood := "sorry" if hit else ("shocked" if watched else "plain")
-	var bob := 0.0 if reduced_motion or not moving else -absf(sin(now * 9.0)) * 8.0
-	var lean := 0.0 if reduced_motion or not moving else 0.08
-	var feet := Vector2(x, WALK_Y + bob)
-	ground_shadow(Vector2(x + 4.0, WALK_Y + 2.0), Vector2(46, 10), 0.42)
-	var sprite := player_art.pose(&"up" if watched and not moving else &"idle", true, mood)
-	draw_set_transform(feet, lean, Vector2(1.08, 0.92) if hit else Vector2.ONE)
+	var moving := stride_active and not hit
+	var feet := Vector2(x, WALK_Y - (stride_elevation if moving else 0.0))
+	ground_shadow(Vector2(x, WALK_Y), Vector2(33, 7), 0.42)
+	var sprite := runner(false, watched) if moving else player_art.pose(&"up" if watched else &"idle", true, mood)
+	draw_set_transform(feet, 0, Vector2(1.08, 0.92) if hit and not reduced_motion else Vector2.ONE)
 	stamp(sprite, -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NIGHT_TINT)
 	draw_set_transform(Vector2.ZERO)
 	if hit:

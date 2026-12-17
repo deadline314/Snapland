@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## 燈籠捉迷藏: a midnight street seen from above, wet stone shining with neon.
 ## 燈燈's lantern throws a warm fan of light across it, and the stall carts cast
 ## real shadows through that light: the dark behind a cart is where to hide.
@@ -24,8 +24,12 @@ var rig: Rig
 var keeper_stage: Rig.Stage
 
 
+func _track() -> Vector2:
+	return state.get("player", Vector2(130, 630))
+
+
 func _init() -> void:
-	super._init()
+	super(2.5)
 	rig = Dengdeng.build()
 	keeper_stage = Rig.Stage.new(Dengdeng.STAGE, rig, Dengdeng.ROOT)
 	add_child(keeper_stage)
@@ -35,6 +39,8 @@ func present(next_state: Dictionary, reduced: bool) -> void:
 	super.present(next_state, reduced)
 	if state.is_empty():
 		return
+	var position_on_stage: Vector2 = state.get("spot", Vector2(640, 400))
+	word_anchor = Vector2(322 if position_on_stage.x >= 640 else 958, 219)
 	rig.reduced_motion = reduced_motion
 	var move := "idle"
 	var t := now
@@ -386,27 +392,26 @@ func _draw_keeper() -> void:
 	draw_set_transform(spot, 0.0, Vector2(mirror, 1.0))
 	draw_texture_rect(keeper_stage.get_texture(), Rect2(-Dengdeng.ROOT * TEXEL * 0.75, size), false)
 	draw_set_transform(Vector2.ZERO)
-	if bool(state.get("alert", false)):
-		label(spot + Vector2(0, -110), "嗯？", 28, GOLD, 0.9 + 0.2 * pulse(4.0))
 	if bool(state.get("near", false)) and bool(state.get("behind", false)) and not bool(state.get("player_lit", false)) and str(state.get("phase", "")) == "sneak":
 		draw_arc(spot + Vector2(0, -60), 40.0 + 4.0 * pulse(3.0), 0.0, TAU, 24, MINT, TEXEL)
-		label(spot + Vector2(0, -116), "拍肩！", 24, MINT)
+		label(spot + Vector2(0, -126), "拍肩！", 24, MINT)
+	elif bool(state.get("alert", false)):
+		label(spot + Vector2(0, -126), "嗯？", 28, GOLD, 0.9 + 0.2 * pulse(4.0))
 
 
 func _draw_player() -> void:
 	if str(state.get("phase", "")) == "lanterned" and now - float(state.get("phase_at", now)) > 1.4:
 		return
-	var at: Vector2 = state.get("player", Vector2(130, 630))
+	var at := _track()
 	var caught := now - float(state.get("caught_at", -99.0))
 	var mood := "shocked" if caught >= 0.0 and caught < 1.1 else "plain"
 	Props.oval_shadow(self, at + Vector2(0, 4), Vector2(24, 7), 0.35, SPRITE_SHADE)
-	stamp(player_art.pose(&"idle", true, mood), at - Visitor.STAMP * 2.5, 2.5)
+	var sprite := runner() if stride_active and mood == "plain" else player_art.pose(&"idle", true, mood)
+	stamp(sprite, at - Visitor.STAMP * 2.5 - Vector2(0, stride_elevation), 2.5)
 	if bool(state.get("player_lit", false)):
 		draw_arc(at + Vector2(0, -40), 46.0, 0.0, TAU, 20, Color(BEAM, 0.8), TEXEL)
-	if caught >= 0.0 and caught < 0.25:
-		draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, 0.7 * (1.0 - caught / 0.25)))
-	if caught >= 0.0 and caught < 1.1:
-		label(at + Vector2(0, -110), "被拍到了！", 24, ROSE)
+	if not reduced_motion and caught >= 0.0 and caught < 0.25:
+		draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, 0.44 * (1.0 - caught / 0.25)))
 
 
 ## The finale: lanterns light up along the whole street.

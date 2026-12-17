@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 羽球上升流: the timber kite terrace of the cloud park on a bright
 ## afternoon. Kites fly over the rail, a striped windsock on its pole swings to
 ## show each gust before it blows, and wind streaks sweep the sky while it does.
@@ -32,8 +32,12 @@ var _shuttle: ImageTexture
 var _kites: Array[ImageTexture] = []
 
 
+func _track() -> Vector2:
+	return _hero_feet()
+
+
 func _init() -> void:
-	super()
+	super(HERO_SCALE)
 	word_anchor = Vector2(640, 300)
 
 
@@ -233,18 +237,19 @@ func _draw_hero() -> void:
 	var plunked := hat_since >= flight and hat_since < flight + 0.9
 	var rally := int(state.get("rally", 0))
 	var mood := "shocked" if plunked else ("tongue" if rally >= 8 else "plain")
-	var facing := int(state.get("facing", 0))
-	var lean := 0.0 if reduced_motion else facing * 0.1
+	var moving := stride_active and not plunked
 	var knock := squash(hat_since - flight, 0.3, 0.3) if plunked and not reduced_motion else Vector2.ONE
-	ground_shadow(feet + Vector2(4, 0), Vector2(54, 12), 0.42)
-	if facing != 0 and str(state.get("stage", "")) == "play":
-		dust_puffs(feet - Vector2(facing * 34.0, 4.0), fposmod(now, 0.4), 24.0)
-	draw_set_transform(feet, lean, knock)
-	stamp(player_art.pose(&"up", true, mood), -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
+	ground_shadow(feet, Vector2(43, 9), 0.42)
+	if moving:
+		dust_puffs(feet - Vector2(stride_side() * 34, 4), fposmod(now, 0.4), 24)
+		feet.y -= stride_elevation
+	var hand := Visitor.hand(&"carry", stride_side()) if moving else Visitor.hand(&"up")
+	_draw_racket(feet + hand * HERO_SCALE * knock)
+	var sprite := runner(true) if moving else player_art.pose(&"up", true, mood)
+	draw_set_transform(feet, 0.0, knock)
+	stamp(sprite, -Visitor.STAMP * HERO_SCALE, HERO_SCALE, NOON)
 	draw_set_transform(Vector2.ZERO)
-	var grip := feet + (Visitor.hand(&"up") * HERO_SCALE * knock).rotated(lean)
-	_draw_racket(grip)
-	var crown := feet + (Vector2.UP * player_art.crown() * HERO_SCALE * knock).rotated(lean)
+	var crown := feet + Vector2.UP * player_art.crown() * HERO_SCALE * knock
 	_draw_hat(crown)
 	if plunked and not reduced_motion:
 		dust_puffs(crown, hat_since - flight, 36.0)
@@ -284,8 +289,11 @@ func _draw_racket(grip: Vector2) -> void:
 	var head := Vector2(_x(float(state.get("hero_x", 0.5))), _y(float(state.get("racket_y", 0.44))))
 	# The racket head is exactly as wide as the part that hits.
 	var across := int(round(float(state.get("racket_half", 0.07)) * WIDE * 2.0 / TEXEL))
-	var racket := Pixels.bake("updraft-racket|%d" % across, Vector2i(across, 22), _paint_racket.bind(across))
-	var neck := head + Vector2(0, 13.0 * TEXEL).rotated(tilt)
+	# The throat inclines towards the hand. Keep the rim at its physical
+	# catch point even when the handle crosses from left to right.
+	var slant := signi(roundi(grip.x - head.x)) * roundi(across * 0.20)
+	var racket := Pixels.bake("updraft-racket|%d|%d" % [across, slant], Vector2i(across, 22), _paint_racket.bind(across, slant))
+	var neck := head + Vector2(slant, 12.0).rotated(tilt) * TEXEL
 	draw_line(grip, neck, DARK_WOOD.darkened(0.3), 10.0)
 	draw_line(grip, neck, WOOD.lightened(0.15), 5.0)
 	draw_set_transform(head, tilt, Vector2.ONE)
@@ -326,14 +334,15 @@ func _paint_shuttle(x: int, y: int) -> Color:
 	return Pixels.rounded(CORK, cork)
 
 
-func _paint_racket(x: int, y: int, across: int) -> Color:
+func _paint_racket(x: int, y: int, across: int, slant: int) -> Color:
 	# The oval frame seen a little from below, a criss-cross of strings, and a
 	# V-shaped throat down to the handle.
 	var mid := across * 0.5
 	if y >= 17:
-		var gap := absf(x + 0.5 - mid)
+		var offset := slant * (y - 17.0) / 4.0
+		var gap := absf(x + 0.5 - mid - offset)
 		var arm := (21.0 - y) * 1.6
-		return CORAL.darkened(0.12) if gap <= arm + 0.8 and gap >= arm - 0.8 or (y == 21 and gap <= 1.0) else Pixels.CLEAR
+		return CORAL.darkened(0.12) if gap <= arm + 1.2 and gap >= arm - 1.2 or (y == 21 and gap <= 1.0) else Pixels.CLEAR
 	var ring := (Vector2(x + 0.5, y + 0.5) - Vector2(mid, 9.0)) / Vector2(mid, 9.0)
 	var reach := ring.length()
 	if reach > 1.0:

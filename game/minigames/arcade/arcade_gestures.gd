@@ -15,6 +15,7 @@ const SWATCH := {"outfit-tide": TEAL, "outfit-rainvest": TEAL, "outfit-gold": Co
 var skin: Color
 var cloth: Color
 var rain: bool
+var _raised := {}
 
 
 func _init(complexion: Color, outfit: String) -> void:
@@ -63,6 +64,7 @@ func _lapel(card: Image, front: bool, side: int) -> void:
 ## lean or landing squash. The fingers do not move with the hit area.
 static func grip(pose: StringName, side: int) -> Vector2:
 	match pose:
+		&"carry": return Vector2(72 + side * 54, 68)
 		&"up": return Vector2(72 + side * 43, 69)
 		&"nose": return Vector2(75, 91)
 		&"idle": return Vector2(74 + side * 15, 118)
@@ -80,6 +82,29 @@ func _sleeve(card: Image, pose: StringName, front: bool, side: int) -> void:
 		elbow = Vector2(72 + side * 38, 91)
 	elif nose:
 		elbow = Vector2(53, 122)
+	_arm(card, shoulder, elbow, hand, side, up, nose)
+
+
+## In profile the near hand stays on the camera. Place just the far arm
+## behind the original, with its glove visible beyond the brim. The complete
+## coat, bag, swinging cuff and both walking legs stay on top of that arm.
+func carry(profile: Image, side: int) -> Image:
+	if not _raised.has(side):
+		var under := Image.create_empty(profile.get_width(), profile.get_height(), false, Image.FORMAT_RGBA8)
+		var elbow := Vector2(72 + side * 45, 96)
+		_arm(under, Vector2(72 + side * 10, 107), elbow, grip(&"carry", side), side, true, false)
+		var bounds := under.get_used_rect()
+		_raised[side] = {"box":bounds, "arm":under.get_region(bounds)}
+	var area: Rect2i = _raised[side].box
+	var sleeve: Image = _raised[side].arm
+	var mix := sleeve.duplicate() as Image
+	mix.blend_rect(profile, area, Vector2i.ZERO)
+	# Avoid roundoff even in transparent pixels outside the sleeve.
+	profile.blit_rect_mask(mix, sleeve, Rect2i(Vector2i.ZERO, area.size), area.position)
+	return profile
+
+
+func _arm(card: Image, shoulder: Vector2, elbow: Vector2, hand: Vector2, side: int, up: bool, nose: bool) -> void:
 	var end := hand.move_toward(elbow, 11)
 	var wrist := hand.move_toward(elbow, 6)
 	var trim := hand.move_toward(elbow, 14)

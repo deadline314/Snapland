@@ -1,4 +1,4 @@
-extends "res://game/minigames/arcade/arcade_view.gd"
+extends "res://game/minigames/arcade/walking_view.gd"
 ## Picture for 折頁走廊: the hotel hall at night (hotel_backdrop) with the
 ## corridor floor as a giant open book seen from the side. The top pages run
 ## along under the traveller over a deep stack of page edges and a plum leather
@@ -33,8 +33,12 @@ var _cover: ImageTexture
 var _door: ImageTexture
 
 
+func _track() -> Vector2:
+	return Vector2(float(state.get("distance", 0.0)), 0)
+
+
 func _init() -> void:
-	super()
+	super(HERO_SCALE)
 	word_anchor = Vector2(900, 250)
 
 
@@ -203,28 +207,22 @@ func _draw_hero() -> void:
 	var stumble := age(float(state.get("stumble_at", -99.0)))
 	var stumbling := stumble >= 0.0 and stumble < float(state.get("stumble_seconds", 0.45))
 	var airborne := bool(state.get("airborne", false))
-	var running := str(state.get("stage", "")) in ["ready", "play"] and not stumbling
-	var pose: StringName = &"idle"
-	var mood := "plain"
-	var bob := 0.0
-	if airborne:
-		pose = &"up"
-		mood = "tongue" if int(state.get("streak", 0)) >= 5 else "plain"
-	elif stumbling:
-		mood = "shocked"
-	elif running:
-		bob = 0.0 if reduced_motion else -absf(sin(now * PI / 0.16)) * 8.0
-	var feet := Vector2(HERO_X, FLOOR_Y - _hero_lift() + bob)
+	var running := stride_active and not stumbling and not popping
+	var bob := stride_elevation if running and not airborne else 0.0
+	var feet := Vector2(HERO_X, FLOOR_Y - _hero_lift() - bob)
 	var stretch := squash(stumble, 0.25, 0.4) if stumbling else Vector2.ONE
-	if running and not airborne and not reduced_motion:
-		var step := absf(cos(now * PI / 0.16))
-		stretch = Vector2(1.0 + 0.04 * step, 1.0 - 0.04 * step)
-	if popping:
-		stretch *= pop_in(squash_since - total, 0.3)
-	var sprite := player_art.pose(pose, true, mood)
-	var origin := Vector2(-Visitor.FEET.x, -Visitor.FEET.y) * HERO_SCALE
+	if popping: stretch *= pop_in(squash_since - total, 0.3)
+	var sprite: Texture2D
+	if airborne:
+		# A takeoff holds the extended silhouette, not a front-facing cut.
+		var air := clampf(age(state.jump_at) / maxf(0.1, state.jump_seconds), 0, 1)
+		sprite = player_art.travel("right", 0 if reduced_motion else posmod(roundi(air * 4) - 2, 16))
+	elif running:
+		sprite = runner()
+	else:
+		sprite = player_art.pose(&"idle", true, "shocked" if stumbling else "plain")
 	draw_set_transform(feet, 0.0, stretch)
-	stamp(sprite, origin + Vector2(HERO_SCALE, HERO_SCALE), HERO_SCALE, MOONLIT)
+	stamp(sprite, -Visitor.STAMP * HERO_SCALE, HERO_SCALE, MOONLIT)
 	draw_set_transform(Vector2.ZERO)
 	if stumbling and stumble < 0.3:
 		dust_puffs(Vector2(HERO_X, FLOOR_Y - 2.0), stumble, 40.0)
