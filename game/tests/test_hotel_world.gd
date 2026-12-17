@@ -44,6 +44,8 @@ func _run() -> void:
 	await _reach([Vector2(-9.0, -8.2), Vector2(-9.0, 1.1), Vector2(-1.6, 1.1), Vector2(World.CORRIDOR_POINT.x, World.CORRIDOR_POINT.z)], "hotel:corridor", "折頁走廊")
 	await _reach([Vector2(-1.6, 1.1), Vector2(5.2, 1.1), Vector2(World.LOST_POINT.x, World.LOST_POINT.z)], "hotel:lost", "失物室")
 	await _reach([Vector2(5.2, 1.1), Vector2(12.8, 1.1), Vector2(World.DREAM_POINT.x, World.DREAM_POINT.z)], "hotel:dream", "夢境客房")
+	await _reach([Vector2(15.04, -6.82)], "hotel:rift", "夢境客房")
+	await _reach([Vector2(12.8, -6.2)], "hotel:dream", "夢境客房")
 	await _reach([Vector2(12.8, 1.1), Vector2(-9.0, 1.1), Vector2(World.ENTRY.x, World.ENTRY.z)], "region:welcome", "櫃檯大廳")
 	_check_map()
 	var safe_at: Vector3 = _world.player.position
@@ -143,7 +145,7 @@ func _check_sites() -> void:
 	_check(open.size() == 12 - World.ArcadeStands.rows("hotel").size(), "a site shows its tag until a game stands on it")
 	_check(_world._scenery.site_tags.size() == open.size() and _world._scenery.site_tags.all(func(tag: Label3D) -> bool: return tag.text == "準備中"),
 		"every empty site wears a 準備中 tag")
-	_check(_world.points.size() == 5 + World.ArcadeStands.rows("hotel").size(), "empty sites are not interactive")
+	_check(_world.points.size() == 6 + World.ArcadeStands.rows("hotel").size(), "empty sites are not interactive")
 
 
 func _check_lamps() -> void:

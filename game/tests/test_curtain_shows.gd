@@ -6,7 +6,7 @@ const Shows = preload("res://game/core/rift_catalog.gd")
 const Scripts = preload("res://game/core/arcade_scripts.gd")
 const StageDriver = preload("res://game/minigames/arcade/curtain_driver.gd")
 const ProgressScript = preload("res://game/core/progress.gd")
-const CAST := ["toy", "garden"]
+const CAST := ["toy", "garden", "hotel"]
 var errors: Array[String] = []
 
 
