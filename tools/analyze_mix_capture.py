@@ -58,6 +58,16 @@ def full_slider_offset_db(gains: dict) -> float:
     return -20 * math.log10(gains["master"]) - 20 * math.log10(loudest_bus)
 
 
+def event_seconds(event: dict, scale: float, duration: float) -> float:
+    """Use native mix positions when available, map older wall-clock marks otherwise."""
+    stamp = event.get("mix_seconds")
+    if stamp is None:
+        stamp = float(event["seconds"]) * scale
+    if type(stamp) not in (float, int) or not math.isfinite(stamp) or not 0 <= stamp <= duration + 0.1:
+        raise ValueError(f"Invalid event position {stamp!r}")
+    return min(stamp, duration)
+
+
 def analyze(capture_dir: Path) -> dict:
     wav = capture_dir / "game-audio-mix.wav"
     timeline = json.loads((capture_dir / "game-audio-timeline.json").read_text(encoding="utf-8"))
@@ -69,7 +79,7 @@ def analyze(capture_dir: Path) -> dict:
     offset = full_slider_offset_db(gains)
     events = {}
     for event in timeline["events"]:
-        events.setdefault(event["game"], {})[event["event"]] = float(event["seconds"]) * scale
+        events.setdefault(event["game"], {})[event["event"]] = event_seconds(event, scale, wav_seconds)
     games = {}
     for game, marks in events.items():
         if "burst_start" not in marks or "music" not in marks:

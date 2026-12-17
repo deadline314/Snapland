@@ -714,7 +714,7 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	world.blocked=true
 	world.sync_activity_pause()
 	world.set_process(kind!="pause")
-	audio.set_paused(kind=="pause" or (kind=="time" and session!=null))
+	audio.set_paused(kind == "pause" or session != null)
 	var market_menu := world_region=="nightmarket"
 	var collage := Collage.KINDS.has(kind)
 	var dim := ColorRect.new()
@@ -1047,6 +1047,7 @@ func _refresh() -> void:
 	phase_label.text="%s %s"%[str(phase.get("label","中午")),str(phase.get("clock","12:00"))]
 	_refresh_quest_line()
 	audio.apply_settings(Progress.settings)
+	if is_instance_valid(session) and session.has_method("refresh_audio_mix"): session.refresh_audio_mix()
 	world.apply_settings(Progress.settings)
 	_apply_time_phase()
 	world.set_sticker_count(Progress.normal_count())
@@ -2543,6 +2544,7 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 	session.help_requested.connect(func(game_id: String): _open_tutorial(game_id,"session",assist))
 	session.note_played.connect(audio.play_note)
 	session.feedback.connect(audio.play_gameplay_feedback)
+	session.pause_changed.connect(audio.set_paused)
 	if session.has_method("set_time_of_day"):
 		session.set_time_of_day(TimeOfDay.normalize(Progress.settings.get("time_phase", TimeOfDay.DEFAULT_PHASE)))
 	session.start(id,assist)
@@ -2608,6 +2610,7 @@ func _launch_rift(zone: String, assisted := false) -> void:
 	session.cancelled.connect(_session_cancelled)
 	session.note_played.connect(audio.play_note)
 	session.feedback.connect(audio.play_gameplay_feedback)
+	session.pause_changed.connect(audio.set_paused)
 	if session.has_method("set_time_of_day"):
 		session.set_time_of_day(TimeOfDay.normalize(Progress.settings.get("time_phase", TimeOfDay.DEFAULT_PHASE)))
 	session.start(str(rift.id),assisted)
@@ -2669,9 +2672,12 @@ func _save_rift_shot(zone: String, cleared: bool) -> Dictionary:
 
 func _cancel_game(return_to_retake: bool = true) -> void:
 	if session!=null:
+		if session.has_signal("pause_changed") and session.is_connected("pause_changed", audio.set_paused):
+			session.disconnect("pause_changed", audio.set_paused)
 		ui.remove_child(session)
 		session.queue_free()
 		session=null
+	audio.set_paused(false)
 	_sync_audio_environment()
 	audio.set_music_suppressed(false)
 	audio.play_context(_island_audio_context())

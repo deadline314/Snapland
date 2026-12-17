@@ -9,6 +9,10 @@ class_name MelodyVoices
 const RATE := 22050
 const PITCHES: Array[int] = [72, 76, 79, 84]
 const HARMONY_OFFSET := -8
+# Standalone cues sit in the same foreground as the other booths' hits.
+# A generous peak reserve also leaves space for overlapping encore notes.
+const VOICE_PEAK := 0.26
+const HARMONY_PEAK := 0.18
 const KINDS: Array[String] = ["shell_reed", "glass_bell", "wood_block", "harbor_drum"]
 
 static var _cached: Array[AudioStreamWAV] = []
@@ -64,7 +68,7 @@ func stop_all() -> void:
 		_harmony_player.stop()
 
 func set_volume_linear(value: float) -> void:
-	var db := linear_to_db(value) if value > 0.000001 else -80.0
+	var db := linear_to_db(value) if value > 0.000001 else -INF
 	for player in _players:
 		player.volume_db = db
 	if _harmony_player != null:
@@ -100,7 +104,7 @@ static func _render_voice(index: int, midi: int) -> AudioStreamWAV:
 				phase += TAU * frequency * lerpf(1.45, 1.0, minf(1.0, t / 0.04)) / RATE
 				value = sin(phase) * exp(-t * 8.5) + noise.randf_range(-1.0, 1.0) * 0.32 * exp(-t * 38.0)
 		samples[i] = value * attack
-	return _to_stream(samples, 0.62)
+	return _to_stream(samples, VOICE_PEAK)
 
 static func _render_harmony(midi: int) -> AudioStreamWAV:
 	var frequency := _hz(midi)
@@ -110,7 +114,7 @@ static func _render_harmony(midi: int) -> AudioStreamWAV:
 		var t := float(i) / RATE
 		var env := minf(1.0, t / 0.04) * exp(-t * 3.0)
 		samples[i] = (sin(TAU * frequency * t) + 0.3 * sin(TAU * frequency * 2.0 * t)) * env
-	return _to_stream(samples, 0.42)
+	return _to_stream(samples, HARMONY_PEAK)
 
 static func _to_stream(samples: PackedFloat32Array, peak_target: float) -> AudioStreamWAV:
 	var peak := 0.0001

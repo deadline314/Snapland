@@ -59,3 +59,36 @@
 ## 街機音高與原有四音
 
 2026-12-17。四個編號繼續播放原來的短音。街機發出的旋律、提示與失誤音使用實際音高，短暫疊音要聽得到前一音的尾韻，密集按鍵不能無限制疊加。用隔離的原生音訊輸出驗證音高和音量。人耳試聽另列。
+
+## 2026-12-17 十二款首區混音與實際重試
+
+回聽遊戲 Master 錄音時，第五款跳音及第八款高音旋律會掩蓋結算前幾個低音。第十二款獨奏的示範音也突然大很多。這次用相同預設音量分段比較修改前後，並以一組全音量錄音檢查餘裕。下表的秒數對應新預設音量影片中結算開始，進入遊戲和換曲較早。這是模型對錄音的聽感，真人在喇叭與耳機上的舒適度、空間感與長時疲勞仍待確認。
+
+| 遊戲 | 結算秒數 | 回聽重點 |
+| --- | ---: | --- |
+| 001 | 4.74 | 跳動的撥奏和短敲擊停在前景，低音結算清楚 |
+| 002 | 12.82 | 長音間的點按聲可分，結尾和弦浮出 |
+| 003 | 22.66 | 空心長音、敲鐘與失手音反差強，密集段偏亮 |
+| 004 | 30.74 | 碎鼓和短銅管之間可以辨認敲擊與結算 |
+| 005 | 40.68 | 原本顫動高音和旋律打架，現在能跟完上行音，末段仍能聽到原曲 |
+| 006 | 49.13 | 倒數、打點和上滑音有停頓，沒有第二組背景節拍 |
+| 007 | 58.05 | 沉低音和點擊分明，獎勵從安靜處接入 |
+| 008 | 66.13 | 笛聲退後，不必提高全部音效就能聽到結算的低起音 |
+| 009 | 74.30 | 低沉琶音和帶砂聲的回饋分離 |
+| 010 | 82.48 | 彈跳音在切分節奏上突出，能聽到和弦收尾 |
+| 011 | 90.56 | 乾短和弦在暫停時消失，重試接回，換座伴隨輕敲 |
+| 012 | 98.64 | 獨立音高仍清楚，示範不再突然跳大聲。最強 100 ms 均方根由 -15.1 降至 -22.6 dBFS |
+
+[Godot 播放器文件](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer.html)說明換掉 stream 會停止現有聲音。結算改用獨立單聲部，讓快門及操作另走既有播放器。參考[遊戲聲音側鏈的用途](https://docs.godotengine.org/en/stable/classes/class_audioeffectcompressor.html)，只在頒獎句壓低兩路背景曲。75 ms 進入 0.48 倍，1.93 秒開始回升，460 ms 完全恢復。原曲 2.14 秒後只剩空白尾段。短命中、海浪和自行演奏的節拍不跟著忽大忽小。暫停、離場、靜音及重新進場會同步處理播放狀態。
+
+| 原生錄音 | 結果 |
+| --- | --- |
+| 預設音量 | 102.075 秒，-28.9 LUFS，響度範圍 6.5 LU，十二段密集音效最高 -12.7 dBTP |
+| 全部音量 1.0 | -22.6 LUFS，響度範圍 5.0 LU，密集段最高 -5.8 dBTP |
+| 操作片段 | 使用數字鍵完成三桌，按結果畫面的「再玩一次」，以 Esc 暫停、HUD 重試、確認離開。16.72 秒靜音，重新建立 Main 並讀檔，20.62 秒解除。靜音中段兩聲道樣本均為零，彩帶伴奏和合奏獨立靜音段也為零 |
+
+### 重製審閱影片
+
+1. 執行 `python tools/run_native_capture.py res://game/review/booth_soundcheck.tscn --out <全新目錄> --size 1024x640`，可取得 `soundcheck.mjpg`、`soundcheck.wav` 和事件表。實際按鍵路徑用在這一段。
+2. 另一個全新目錄執行 `python tools/run_native_capture.py res://game/tests/native_game_audio_review.tscn --out <目錄> --size 1024x640 --timeout 280 -- --audio-review-output=<相同絕對路徑> --review-film`。這一段為十二款各自啟動後觸發真實回饋訊號，並非十二次過關。需要測試所有音量 1.0 時以 `--full-volume` 取代最後一項。執行 `python tools/analyze_mix_capture.py <目錄>` 查量測。
+3. 在輸出目錄執行 `ffmpeg -n -f mjpeg -framerate 6 -i soundcheck.mjpg -i soundcheck.wav -c:v libx264 -pix_fmt yuv420p -crf 22 -c:a aac -b:a 128k review.mp4`。十二款片段將兩個輸入改為 `game-audio.mjpg` 和 `game-audio-mix.wav`。影片是原生視窗抽格，時鐘採 [AudioEffectCapture 的取樣數](https://docs.godotengine.org/en/stable/classes/class_audioeffectcapture.html)，聲音錄自 Master，使用 Dummy 輸出不改動系統音量。影片置於本機，不隨遊戲或票檔配送。

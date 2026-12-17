@@ -55,7 +55,7 @@ func _initialize() -> void:
 	var fast_plaza_player: AudioStreamPlayer = audio._music_players[audio._active_music]
 	assert(fast_plaza_player.stream.resource_path == "res://assets/audio/cc0/plaza.ogg")
 	audio.apply_settings({"master": 0.0, "music": 1.0, "sfx": 1.0})
-	for player: AudioStreamPlayer in [audio._sfx, audio._notes, audio._dialogue_beep_player, audio._ambience]:
+	for player: AudioStreamPlayer in [audio._sfx, audio._reward, audio._notes, audio._dialogue_beep_player, audio._ambience]:
 		assert(player.volume_linear == 0.0)
 	for player: AudioStreamPlayer in audio._music_players:
 		assert(player.volume_db == AudioDirector.SILENCE_DB)
@@ -113,7 +113,7 @@ func _initialize() -> void:
 	audio.play_sfx("interact")
 	assert(audio._sfx.stream.resource_path == "res://assets/audio/ui_click.wav")
 	audio.play_sfx("success")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/quest_complete.wav")
+	assert(audio._reward.stream.resource_path == "res://assets/audio/quest_complete.wav")
 	audio.play_sfx("miss")
 	assert(audio._sfx.stream.resource_path == "res://assets/audio/soft_error.wav")
 	audio.play_sfx("shutter")
@@ -210,6 +210,7 @@ func _initialize() -> void:
 		assert(player.stream == null)
 	assert(audio._ambience.stream == null)
 	assert(audio._sfx.stream == null)
+	assert(audio._reward.stream == null and is_equal_approx(audio._reward.music_gain(), 1.0))
 	assert(audio._notes.stream == null)
 	assert(audio._dialogue_beep_player.stream == null)
 	assert(audio._active_context.is_empty())

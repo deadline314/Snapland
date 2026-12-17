@@ -25,6 +25,16 @@ LOG = """[Parsed_ebur128_0 @ 0x1] t: 0.4  TARGET:-23 LUFS    M: -30.2 S:-120.7  
 
 
 class MixCaptureAnalysisTests(unittest.TestCase):
+    def test_native_sample_clock_and_old_timeline(self) -> None:
+        event = {"seconds": 5.0, "mix_seconds": 4.7}
+        self.assertEqual(mix.event_seconds(event, 0.9, 10.0), 4.7)
+        self.assertEqual(mix.event_seconds({"seconds": 5.0}, 0.9, 10.0), 4.5)
+        self.assertEqual(mix.event_seconds({"mix_seconds": 0.0}, 0.9, 10.0), 0.0)
+        self.assertEqual(mix.event_seconds({"mix_seconds": 10.02}, 0.9, 10.0), 10.0)
+        for bad in (True, "nan", -0.1, float("nan"), 20):
+            with self.assertRaises(ValueError):
+                mix.event_seconds({"mix_seconds": bad}, 1.0, 10.0)
+
     def test_meter_reads_momentary_maximum_integrated_range_and_peak(self) -> None:
         with mock.patch.object(mix.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", LOG)):
             reading = mix.meter(Path("capture.wav"))

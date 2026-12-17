@@ -4,6 +4,7 @@ extends Node
 ## Feedback events go through the session's real `feedback` signal connection; this is a
 ## technical routing/mix capture, not gameplay, and never an audition.
 
+const MixReel := preload("res://game/review/mix_reel.gd")
 const MAIN_SCENE_PATH := "res://game/main.tscn"
 const TestSaveGuard := preload("res://game/core/test_save_guard.gd")
 const AudioDirector := preload("res://game/audio/audio_director.gd")
@@ -16,6 +17,7 @@ const BURST_GAP_SECONDS := 0.045
 ## Games whose own beat-locked or instrument music replaces the shared game track.
 const SELF_SCORED_GAMES := ["game-006", "game-012"]
 
+var reel: MixReel
 var main: Node
 var output_dir := ""
 var recorder: AudioEffectRecord
@@ -38,6 +40,8 @@ func _run() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--audio-review-output="):
 			output_dir = argument.trim_prefix("--audio-review-output=").strip_edges()
+		elif argument == "--review-film":
+			reel = MixReel.new()
 		elif argument == "--full-volume":
 			full_volume = true
 	if output_dir.is_empty() or not output_dir.is_absolute_path():
@@ -103,7 +107,13 @@ func _run() -> void:
 			main.session.feedback.emit("success" if burst % 2 == 0 else "miss")
 			await _duration(BURST_GAP_SECONDS)
 		main.audio.play_sfx("quest_complete")
-		await _duration(2.2)
+		_mark("result", id)
+		await _duration(0.18)
+		if not main.audio._reward.playing or main.audio._reward.music_gain() > 0.55:
+			failures.append(id + " missed the single result voice")
+		_mark("music_under_result", id)
+		await _duration(2.44)
+		if main.audio._reward.music_gain() < 0.99: failures.append(id + " stayed quiet after the phrase")
 		_mark("burst_end", id)
 		main._cancel_game()
 		await _duration(0.9)
@@ -112,10 +122,13 @@ func _run() -> void:
 			failures.append("%s kept its game sounds after leaving" % id)
 	recorder.set_recording_active(false)
 	var recording := recorder.get_recording()
+	var frames := reel.finish() if reel != null else 0
 	if recording == null or recording.data.size() <= 50000:
 		failures.append("Master recording is empty or unexpectedly small")
 	else:
-		recording.save_to_wav(output_dir.path_join("game-audio-mix.wav"))
+		if recording.save_to_wav(output_dir.path_join("game-audio-mix.wav")) != OK: failures.append("Master WAV write failed")
+		if reel != null and absf(frames / float(MixReel.FPS) - recording.get_length()) > 0.33:
+			failures.append("Film and Master durations disagree: %s frames, %.3fs" % [frames, recording.get_length()])
 	AudioServer.remove_bus_effect(master_bus_index, recorder_index)
 	var report := {
 		"method": "Main._launch_game for all twelve welcome games; session.feedback signal emitted by the review script for interact/success/miss; Master bus AudioEffectRecord; no gameplay input, no audition",
@@ -124,6 +137,8 @@ func _run() -> void:
 		"volume_settings": volume_settings,
 		"duration_seconds": float(Time.get_ticks_msec() - started_msec) / 1000.0,
 		"events": timeline,
+		"film_frames": frames,
+		"film_fps": MixReel.FPS,
 		"failures": failures,
 		"audition": "pending",
 	}
@@ -155,6 +170,9 @@ func _start_recording() -> bool:
 	recorder = AudioEffectRecord.new()
 	recorder_index = AudioServer.get_bus_effect_count(master_bus_index)
 	AudioServer.add_bus_effect(master_bus_index, recorder)
+	# Changing a bus layout recreates its effects. Only record once both
+	# taps exist, and take the PCM before removing either of them.
+	if reel != null and not reel.start(get_viewport(), output_dir.path_join("game-audio.mjpg")): return false
 	recorder.set_recording_active(true)
 	return recorder.is_recording_active()
 
@@ -169,6 +187,8 @@ func _screenshot(id: String) -> void:
 func _mark(event: String, game_id: String) -> void:
 	timeline.append({
 		"event": event,
+		"mix_seconds": reel.seconds() if reel != null else null,
+		"result_music_gain": main.audio._reward.music_gain() if main != null and main.audio != null else 1.0,
 		"game": game_id,
 		"seconds": float(Time.get_ticks_msec() - started_msec) / 1000.0,
 		"context": main.audio._active_context if main != null and main.audio != null else "",
@@ -186,6 +206,7 @@ func _wait_frames(count: int) -> void:
 
 func _fail(message: String) -> void:
 	push_error("Native game audio review: " + message)
+	if reel != null: reel.finish()
 	if recorder != null and master_bus_index >= 0 and recorder_index >= 0:
 		recorder.set_recording_active(false)
 		AudioServer.remove_bus_effect(master_bus_index, recorder_index)

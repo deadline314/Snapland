@@ -51,6 +51,8 @@ const SETTING_KEYS := {
 var _music_players: Array[AudioStreamPlayer] = []
 var _ambience: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
+const Reward = preload("res://game/audio/reward_phrase.gd")
+var _reward: Reward
 var _notes: AudioStreamPlayer
 var _chimes := preload("res://game/audio/arcade_chimes.gd").new()
 var _note_streams: Array[AudioStreamWAV] = []
@@ -98,6 +100,10 @@ func _ready() -> void:
 		_sfx.name = "SFXPlayer"
 		_sfx.max_polyphony = 4
 		add_child(_sfx)
+	if not is_instance_valid(_reward):
+		_reward = Reward.new()
+		add_child(_reward)
+		_reward.level_changed.connect(_set_active_music_volume)
 	if not is_instance_valid(_notes):
 		_notes = AudioStreamPlayer.new()
 		_notes.max_polyphony = 4
@@ -168,6 +174,8 @@ func _exit_tree() -> void:
 
 func shutdown() -> void:
 	_chimes.shutdown()
+	if _reward: _reward.cancel()
+	_music_suppressed = false
 	if _fade_tween and _fade_tween.is_valid(): _fade_tween.kill()
 	if _ambience_tween and _ambience_tween.is_valid(): _ambience_tween.kill()
 	if _scene_tween and _scene_tween.is_valid(): _scene_tween.kill()
@@ -235,6 +243,7 @@ func play_context(name: String, game_id: String = "") -> void:
 		push_warning("Music stream is unavailable or not Ogg Vorbis at %s" % music_path)
 		return
 	var incoming_stream := loaded_music as AudioStreamOggVorbis
+	if name == "game" and _reward: _reward.cancel()
 	if _fade_tween and _fade_tween.is_valid():
 		_fade_tween.kill()
 	_fade_tween_paused = false
@@ -339,6 +348,9 @@ func _play_sfx_path(asset_name: String, path: String) -> void:
 		return
 	_last_sfx_msec[asset_name] = now
 	stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	if asset_name == "quest_complete":
+		_reward.start(stream)
+		return
 	_sfx.stream = stream
 	_sfx.volume_db = _sfx_volume_db()
 	_sfx.play()
@@ -359,6 +371,7 @@ func apply_settings(settings: Dictionary) -> void:
 		elif settings.has(name):
 			# Keep the short names available for callers that used the initial API.
 			_settings[name] = clampf(float(settings[name]), 0.0, 1.0)
+	if _reward: _reward.set_mix(_sfx_volume_db(), _settings.sfx)
 	_set_active_music_volume()
 	_set_ambience_volume()
 	if _sfx:
@@ -425,6 +438,7 @@ func _make_dialogue_beep(frequency: float) -> AudioStreamWAV:
 func set_paused(paused: bool) -> void:
 	_paused = paused
 	_chimes.set_paused(paused)
+	if _reward: _reward.suspend(paused)
 	if _fade_tween and _fade_tween.is_valid():
 		if paused:
 			if _fade_tween.is_running():
@@ -515,7 +529,7 @@ func _set_music_player_gain(value: float, index: int) -> void:
 	_music_player_gains[index] = clampf(value, 0.0, 1.0)
 	if index == _active_music:
 		_music_gain = _music_player_gains[index]
-	_music_players[index].volume_db = _linear_to_db(_settings.master * _settings.music * _music_player_gains[index] * _music_scene_gain)
+	_update_music_level(index)
 
 func _stop_music_player(index: int) -> void:
 	if index >= 0 and index < _music_players.size():
@@ -526,9 +540,13 @@ func _set_ambience_gain(value: float) -> void:
 	_ambience_gain = clampf(value, 0.0, 1.0)
 	_set_ambience_volume()
 
+func _update_music_level(index: int) -> void:
+	var level: float = _settings.master * _settings.music * _music_player_gains[index]
+	_music_players[index].volume_db = _linear_to_db(level * _music_scene_gain * _reward.music_gain())
+
 func _set_active_music_volume() -> void:
 	for index in range(_music_players.size()):
-		_music_players[index].volume_db = _linear_to_db(_settings.master * _settings.music * _music_player_gains[index] * _music_scene_gain)
+		_update_music_level(index)
 
 func _set_ambience_volume() -> void:
 	if _ambience:

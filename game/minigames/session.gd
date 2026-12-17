@@ -6,6 +6,7 @@ signal finished(result: Dictionary)
 signal cancelled
 signal note_played(note: int)
 signal feedback(kind: String)
+signal pause_changed(value: bool)
 signal help_requested(game_id: String)
 ## An arcade round played its funny fail beat; `state` is the picture's state then.
 signal funny_failed(game_id: String, state: Dictionary)
@@ -106,7 +107,11 @@ var devil_progress := 0
 var ended := false
 var won := false
 var devil_won := false
-var paused := false
+var paused := false:
+	set(value):
+		if paused == value: return
+		paused = value
+		pause_changed.emit(value)
 var _paused_render_targets: Array[Dictionary] = []
 var _discard_next_delta := false
 var _focus_axis_guards: Dictionary[StringName, bool] = {}
@@ -1862,6 +1867,12 @@ func _on_ribbon_action_released(action: String) -> void:
 	if ended or paused or mode != "ribbon_rhythm": return
 	ribbon_model.release_action(action)
 	_sync_ribbon_model("input")
+
+## Local instruments follow the live settings even mid-note or during pause.
+func refresh_audio_mix() -> void:
+	if is_instance_valid(_ribbon_groove): _ribbon_groove.set_volume_linear(_music_volume_linear())
+	if is_instance_valid(_melody_voices): _melody_voices.set_volume_linear(_sfx_volume_linear())
+
 
 ## True when this game plays its own beat-locked or instrument music, so the shared game
 ## track must stay silent instead of clashing in tempo with what the player follows.

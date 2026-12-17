@@ -79,7 +79,7 @@ func set_paused(value: bool) -> void:
 
 func set_volume_linear(value: float) -> void:
 	if player != null:
-		player.volume_db = linear_to_db(value) if value > 0.000001 else -80.0
+		player.volume_db = linear_to_db(value) if value > 0.000001 else -INF
 
 ## Latency-compensated playback time, or -1 when the audio clock is unusable (not
 ## playing, paused, or a driver that does not mix in real time such as Dummy). The
