@@ -29,7 +29,10 @@ void vertex() {
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
+uniform bool foreground_actor = false;
+
 void fragment() {
+	float backdrop = 1.0;
 	float fragment_view_depth = -VERTEX.z;
 	bool in_front_of_player = fragment_view_depth < occlusion_player_view_depth - 0.025;
 	if (!IN_SHADOW_PASS && occlusion_cutaway_enabled > 0.5 && occlusion_cutaway_weight > 0.0001 && in_front_of_player) {
@@ -38,7 +41,10 @@ void fragment() {
 		vec2 fragment_px = SCREEN_UV * occlusion_viewport_size_px;
 		float distance_px = distance(fragment_px, occlusion_body_center_px);
 		float reveal_coverage = 1.0 - smoothstep(radius - edge_width, radius + edge_width, distance_px);
-		if (reveal_coverage > stable_screen_noise(FRAGCOORD.xy)) {
+		if (foreground_actor) {
+			// Keep architecture continuous. Subdue only the local background.
+			backdrop = mix(0.52, 1.0, smoothstep(radius * 0.25, max(0.001, radius), distance_px));
+		} else if (reveal_coverage > stable_screen_noise(FRAGCOORD.xy)) {
 			discard;
 		}
 	}
@@ -65,4 +71,5 @@ void fragment() {
 	ALBEDO *= 1.0 - 0.3 * snapland_wetness;
 	ROUGHNESS = mix(0.86, 0.3, snapland_wetness);
 	SPECULAR = mix(0.14, 0.5, snapland_wetness);
+	ALBEDO *= backdrop;
 }

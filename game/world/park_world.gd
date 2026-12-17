@@ -314,7 +314,7 @@ func _ready() -> void:
 	_build_camera()
 	_update_sprite_grounding()
 	occlusion_controller.configure(player,camera)
-	occlusion_controller.set_reveal_visual(avatar)
+	occlusion_controller.set_reveal_visual(avatar, true)
 	_register_npc_activity()
 	interaction_requested.connect(_on_interaction_requested)
 	component_motion.finish_registration()
@@ -3431,6 +3431,8 @@ func _process(delta: float) -> void:
 		_play_pending_npc_interaction()
 
 func sync_activity_pause() -> void:
+	if is_instance_valid(occlusion_controller) and is_instance_valid(camera) and embedded_in == null:
+		occlusion_controller.set_walk_protection(not blocked and camera.current and not is_riding() and not staging_photo())
 	var pause_activity := blocked and not npc_dialogue_hold
 	if is_instance_valid(npc_activity) and npc_activity_paused!=pause_activity:
 		npc_activity_paused=pause_activity

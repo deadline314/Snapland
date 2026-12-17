@@ -387,10 +387,20 @@ func _run() -> void:
 	assert(kiosk_mesh.material_override == kiosk_material and kiosk_mesh.material_override.get_shader_parameter(kiosk_tint_key) == kiosk_tint, "night lighting preserves architecture material and tint")
 	park_world.set_night(false)
 	var hero_material := park_world.avatar.material_override as ShaderMaterial
+	var cover := park_world.avatar.material_overlay as ShaderMaterial
+	assert(cover != null and cover.shader == OcclusionControllerScript.ForegroundShader)
+	assert(arch_coastal_material.get_shader_parameter("foreground_actor"), "the arch keeps its shape while walking")
 	var appearance: Dictionary = park_world.avatar_appearance.duplicate(true)
 	appearance["face"] = "smiling"
 	park_world.set_avatar_look(appearance, park_world.avatar_equipped.duplicate(true))
 	assert(hero_material.get_shader_parameter("texture_albedo") == park_world.avatar.texture, "avatar pose texture remains synchronized with the living-sprite shader")
+	assert(cover.get_shader_parameter("current_pose") == park_world.avatar.texture, "outfits change on both passes at once")
+	park_world.blocked = true
+	park_world.sync_activity_pause()
+	assert(park_world.avatar.material_overlay == null and not arch_coastal_material.get_shader_parameter("foreground_actor"), "photo and dialogue staging own their framing")
+	park_world.blocked = false
+	park_world.sync_activity_pause()
+	assert(park_world.avatar.material_overlay == cover and arch_coastal_material.get_shader_parameter("foreground_actor"), "resume reuses the overlay")
 	assert(park_world.player.collision_layer == player_collision_before, "night changes and cutaway setup leave the player body collision unchanged")
 	park_world.apply_settings({"reduced_motion": true})
 	assert(park_world.occlusion_controller.reduced_motion, "world reduced-motion settings reach the occlusion controller")
@@ -403,6 +413,7 @@ func _run() -> void:
 	park_world.occlusion_controller._process(0.2)
 	assert(not arch_title.visible, "the title is hidden again before controller release")
 	park_world.occlusion_controller.release()
+	assert(park_world.avatar.material_overlay == null and not park_world.avatar.texture_changed.is_connected(park_world.occlusion_controller._sync_pose), "release drops the walking pass and texture observer")
 	assert(arch_title.visible and arch_title.modulate == arch_title_modulate, "controller release restores the title's exact prior visibility and modulation")
 	assert(arch_surface.material_override == arch_coastal_original and arch_coastal_original != arch_coastal_material, "controller release restores the registered arch's exact original material")
 	assert(arch_surface.material_override.get_shader_parameter("occlusion_cutaway_weight") == null, "release leaves no active cutaway on the restored coastal surface")
@@ -466,7 +477,23 @@ func _test_billboard_reveal() -> void:
 	controller.refresh_visibility()
 	assert(not controller.statistics().active, "counter-example: the legacy single 1m ray misses a head-only blocker")
 	head_blocker.body.queue_free()
+	await process_frame
+	var ankle := centre - camera.global_basis.y.normalized() * 1.2 * OcclusionControllerScript.ANKLE_SAMPLE_FRACTION
+	var ankle_screen := camera.unproject_position(ankle)
+	var origin := camera.project_ray_origin(ankle_screen)
+	var direction := camera.project_ray_normal(ankle_screen).normalized()
+	_add_registered_building(world, controller, origin + direction * direction.dot(ankle - origin) * 0.5, Vector3(1.0, 0.3, 0.3), Color("#c9a77a"))
+	await physics_frame
+	controller.refresh_visibility()
+	assert(not controller.statistics().active, "the middle ray alone misses the feet")
+	controller.set_reveal_visual(sprite, true)
+	controller.refresh_visibility()
+	assert(controller.statistics().active, "a low foreground piece can cover boots before the body")
+	var owned := StandardMaterial3D.new()
+	sprite.material_overlay = owned
+	controller.set_walk_protection(true)
 	controller.release()
+	assert(sprite.material_overlay == owned, "the controller never overrides a scene's replacement")
 	viewport.queue_free()
 	await process_frame
 

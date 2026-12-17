@@ -20,7 +20,10 @@ float stable_screen_noise(vec2 pixel) {
 	return fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
 }
 
+uniform bool foreground_actor = false;
+
 void fragment() {
+	float backdrop = 1.0;
 	vec2 fragment_px = SCREEN_UV * viewport_size_px;
 	float radius = body_radius_px * smoothstep(0.0, 1.0, cutaway_weight);
 	float fragment_view_depth = -VERTEX.z;
@@ -32,7 +35,10 @@ void fragment() {
 		float edge_width = max(edge_feather_px, 0.001);
 		float distance_px = distance(fragment_px, body_center_px);
 		float reveal_coverage = 1.0 - smoothstep(radius - edge_width, radius + edge_width, distance_px);
-		if (reveal_coverage > stable_screen_noise(FRAGCOORD.xy)) {
+		if (foreground_actor) {
+			// Keep architecture continuous. Subdue only the local background.
+			backdrop = mix(0.52, 1.0, smoothstep(radius * 0.25, max(0.001, radius), distance_px));
+		} else if (reveal_coverage > stable_screen_noise(FRAGCOORD.xy)) {
 			discard;
 		}
 	}
@@ -40,4 +46,5 @@ void fragment() {
 	ROUGHNESS = occluder_roughness;
 	EMISSION = occluder_emission.rgb * occluder_emission_energy;
 	METALLIC = occluder_metallic;
+	ALBEDO *= backdrop;
 }

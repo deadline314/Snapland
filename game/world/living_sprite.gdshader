@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
 #include "res://game/world/wind.gdshaderinc"
+#include "res://game/world/island_billboard.gdshaderinc"
 
 uniform sampler2D texture_albedo : source_color, filter_nearest, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -25,17 +26,8 @@ const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 void vertex() {
 	// Sprite3D's generated quad keeps its authored scale and position while
 	// facing the active camera; local animation below is weighted by UV height.
-	vec3 scale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	vec3 camera_right = normalize(INV_VIEW_MATRIX[0].xyz);
-	vec3 camera_up = normalize(INV_VIEW_MATRIX[1].xyz);
-	vec3 camera_back = normalize(INV_VIEW_MATRIX[2].xyz);
-	mat4 billboard = mat4(
-		vec4(camera_right * scale.x, 0.0),
-		vec4(camera_up * scale.y, 0.0),
-		vec4(camera_back * scale.z, 0.0),
-		vec4(MODEL_MATRIX[3].xyz, 1.0)
-	);
-	MODELVIEW_MATRIX = VIEW_MATRIX * billboard;
+	MODELVIEW_MATRIX = VIEW_MATRIX * island_billboard(MODEL_MATRIX, INV_VIEW_MATRIX);
 	// The billboard transform replaces the sprite's model-view orientation.
 	// Keep its normal transform in sync so shaded sprites still respond to
 	// directional and point lights instead of inheriting the unbillboarded axes.

@@ -1,6 +1,7 @@
 extends Node
 ## Screen-space building cutaway driven by a low-frequency physics visibility ray.
 
+const ForegroundShader := preload("res://game/world/foreground_actor.gdshader")
 const OccluderShader := preload("res://game/world/occluder.gdshader")
 const CoastalMaterialShader := preload("res://game/world/coastal_material.gdshader")
 const PaintedFinishShader := preload("res://game/world/painted_finish.gdshader")
@@ -20,6 +21,7 @@ const VISUAL_MARGIN_PX := 4.0
 ## A head-level ray, as a fraction of the billboard's half height above its
 ## centre, lets a covered face open the view even when the torso is clear.
 const HEAD_SAMPLE_FRACTION := 0.6
+const ANKLE_SAMPLE_FRACTION := 0.88
 
 var player: Node3D
 var camera: Camera3D
@@ -33,6 +35,9 @@ var _shader_material: ShaderMaterial
 var _ray_query: PhysicsRayQueryParameters3D
 var _ray_exclusions: Array[RID] = []
 var _building_groups: Array[Dictionary] = []
+var _label_groups: Dictionary = {}
+var _foremost: ShaderMaterial
+var _protecting := false
 var _collider_to_group: Dictionary = {}
 var _capture_active := false
 var _capture_geometry: Array[GeometryInstance3D] = []
@@ -77,8 +82,50 @@ func configure(target_player: Node3D, target_camera: Camera3D) -> void:
 	_ray_query.exclude = [player.get_rid()] if player is CollisionObject3D else []
 
 
-func set_reveal_visual(visual: SpriteBase3D) -> void:
+func set_reveal_visual(visual: SpriteBase3D, protect_walk := false) -> void:
+	_detach_protection()
 	reveal_visual = visual
+	if not protect_walk or not visual is Sprite3D or visual.material_overlay != null: return
+	# Only the full-canvas island avatar uses this pass. Scene-owned overlays,
+	# photographs, region stand-ins and silhouettes keep their own materials.
+	_foremost = ShaderMaterial.new()
+	_foremost.shader = ForegroundShader
+	_foremost.render_priority = 1
+	(visual as Sprite3D).texture_changed.connect(_sync_pose)
+	_sync_pose()
+	set_walk_protection(true)
+
+
+func _sync_pose() -> void:
+	if _foremost != null and is_instance_valid(reveal_visual):
+		_foremost.set_shader_parameter("current_pose", (reveal_visual as Sprite3D).texture)
+
+
+func set_walk_protection(enabled: bool) -> void:
+	if _foremost == null or not is_instance_valid(reveal_visual): return
+	if reveal_visual.material_overlay != null and reveal_visual.material_overlay != _foremost:
+		enabled = false
+	if _protecting == enabled: return
+	_protecting = enabled
+	if enabled:
+		reveal_visual.material_overlay = _foremost
+	elif reveal_visual.material_overlay == _foremost:
+		reveal_visual.material_overlay = null
+	for managed: ShaderMaterial in _standard_materials.values():
+		managed.set_shader_parameter("foreground_actor", enabled)
+	for managed: ShaderMaterial in _coastal_materials.values():
+		managed.set_shader_parameter("foreground_actor", enabled)
+
+
+func _detach_protection() -> void:
+	if _foremost == null: return
+	if is_instance_valid(reveal_visual):
+		set_walk_protection(false)
+		var painted := reveal_visual as Sprite3D
+		if painted != null and painted.texture_changed.is_connected(_sync_pose):
+			painted.texture_changed.disconnect(_sync_pose)
+	_foremost = null
+	_protecting = false
 
 
 ## The billboard's centre and camera-aligned half extents in world space, or an
@@ -194,6 +241,7 @@ func _apply_coastal_surface(target: GeometryInstance3D, source: ShaderMaterial) 
 	# shader stay shared, while floors and other worlds keep their own mask state.
 	if not _coastal_materials.has(source):
 		_coastal_materials[source] = source.duplicate(false) as ShaderMaterial
+		_coastal_materials[source].set_shader_parameter("foreground_actor", _protecting)
 	var managed: ShaderMaterial = _coastal_materials[source]
 	target.material_override = managed
 	_set_coastal_cutaway(target, true)
@@ -203,6 +251,7 @@ func _apply_coastal_surface(target: GeometryInstance3D, source: ShaderMaterial) 
 func _apply_standard_surface(target: GeometryInstance3D, standard: StandardMaterial3D) -> ShaderMaterial:
 	if not _standard_materials.has(standard):
 		_standard_materials[standard] = _shader_material.duplicate(false) as ShaderMaterial
+		_standard_materials[standard].set_shader_parameter("foreground_actor", _protecting)
 	var managed: ShaderMaterial = _standard_materials[standard]
 	managed.set_shader_parameter("occluder_tint", Color.WHITE if standard.vertex_color_use_as_albedo else standard.albedo_color)
 	managed.set_shader_parameter("occluder_roughness", standard.roughness)
@@ -237,6 +286,7 @@ func finish_building(blocker: CollisionObject3D) -> bool:
 	var ray_body := _create_ray_geometry(blocker, _capture_geometry)
 	var group := {"id": group_id, "blocker": blocker, "ray_body": ray_body, "geometry": _capture_geometry.duplicate(), "originals": _capture_originals.duplicate(), "managed_materials": _capture_managed_materials.duplicate(), "labels": _capture_labels.duplicate(), "label_originals": _capture_label_originals.duplicate(), "original_layer": original_layer}
 	_building_groups.append(group)
+	if not group.labels.is_empty(): _label_groups[group_id] = group
 	_collider_to_group[blocker.get_instance_id()] = group_id
 	blocker.tree_exiting.connect(_on_group_tree_exiting.bind(group_id), CONNECT_ONE_SHOT)
 	if is_instance_valid(ray_body):
@@ -289,7 +339,11 @@ func refresh_visibility() -> void:
 	var frame := _reveal_frame()
 	var samples: Array[Vector3] = [player.global_position + Vector3.UP * 1.0]
 	if not frame.is_empty():
-		samples = [frame.centre, frame.centre + frame.half_up * HEAD_SAMPLE_FRACTION]
+		samples = [
+			frame.centre,
+			frame.centre + frame.half_up * HEAD_SAMPLE_FRACTION,
+			frame.centre - frame.half_up * ANKLE_SAMPLE_FRACTION,
+		]
 	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
 	for body_point in samples:
 		_collect_blockers(space, body_point)
@@ -356,6 +410,7 @@ func statistics() -> Dictionary:
 
 
 func release() -> void:
+	_detach_protection()
 	_restore_capture()
 	for group in _building_groups:
 		_restore_group(group)
@@ -365,6 +420,7 @@ func release() -> void:
 	_capture_managed_materials.clear()
 	_restore_capture_labels()
 	_building_groups.clear()
+	_label_groups.clear()
 	_coastal_materials.clear()
 	_standard_materials.clear()
 	_collider_to_group.clear()
@@ -535,7 +591,8 @@ func _restore_capture_labels() -> void:
 
 func _refresh_registered_labels() -> void:
 	var has_cutaway := not _active_group_ids.is_empty() and _fade_weight > 0.0001
-	for group in _building_groups:
+	for group_id: int in _label_groups:
+		var group: Dictionary = _label_groups[group_id]
 		var labels: Array = group.labels
 		var originals: Dictionary = group.label_originals
 		for label in labels:
@@ -641,6 +698,7 @@ func _on_label_tree_exiting(group_id: int, label_id: int) -> void:
 			if item == null or item.get_instance_id() == label_id:
 				labels.remove_at(index)
 		group.labels = labels
+		if labels.is_empty(): _label_groups.erase(group_id)
 		group.label_originals.erase(label_id)
 		return
 
@@ -655,6 +713,7 @@ func _on_group_tree_exiting(group_id: int) -> void:
 func _remove_group_at(group_index: int) -> void:
 	var group: Dictionary = _building_groups[group_index]
 	var group_id := int(group.id)
+	_label_groups.erase(group_id)
 	_active_group_ids.erase(group_id)
 	if group_id == _active_group_id:
 		_active_group_id = int(_active_group_ids.keys()[0]) if not _active_group_ids.is_empty() else 0
