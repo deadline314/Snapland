@@ -7,6 +7,7 @@ signal replay_requested
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const INSTRUMENT_ATLAS_PATH := "res://assets/minigames/props/melody-instruments-v2.png"
 const ATLAS_CELL_SIZE := 627
 const ATLAS_ALPHA_BOUNDS: Array[Rect2] = [
@@ -237,14 +238,13 @@ func _draw() -> void:
 	var colors := _palette()
 	var paper: Color = colors.paper
 	var ink: Color = colors.ink
-	var sea: Color = colors.sea
 	var teal: Color = colors.teal
 	var coral: Color = colors.coral
 	var brass: Color = colors.brass
 	var wood: Color = colors.wood
-	# Sky in posterised bands, paler toward the sea, instead of one flat fill.
-	Props.bands(self, Rect2(Vector2.ZERO, Vector2(DESIGN_SIZE.x, 605.0)), colors.sky.darkened(0.08), colors.sky.lightened(0.12), 9)
-	_draw_seaside_backdrop(paper, ink, sea, wood, brass)
+	Stage.bay(self, Rect2(Vector2.ZERO, DESIGN_SIZE), 330.0, _time_of_day)
+	_draw_pier_silhouette(ink.darkened(0.22))
+	_draw_harbor_table(paper, ink, wood, brass)
 	_draw_music_roll(paper, ink, brass, teal, wood)
 	_draw_phase_steps(ink, brass, teal)
 	_draw_instruments(ink, paper, brass, teal, coral, wood)
@@ -260,17 +260,6 @@ func _palette() -> Dictionary:
 			return {"sky": Color("#334955"), "paper": Color("#d6d7c1"), "ink": Color("#203540"), "sea": Color("#4e7d83"), "teal": Color("#65a9a1"), "coral": Color("#da8b70"), "brass": Color("#dbbc76"), "wood": Color("#55493e")}
 		_:
 			return {"sky": Color("#d7e1d7"), "paper": Color("#f0e3c4"), "ink": Color("#263f50"), "sea": Color("#80b4b1"), "teal": Color("#4b8985"), "coral": Color("#c86d60"), "brass": Color("#bd9252"), "wood": Color("#795a43")}
-
-func _draw_seaside_backdrop(paper: Color, ink: Color, sea: Color, wood: Color, brass: Color) -> void:
-	Props.bands(self, Rect2(0, 605, 1280, 115), sea.lightened(0.08), sea.darkened(0.18), 6)
-	draw_line(Vector2(0, 608), Vector2(1280, 608), ink.darkened(0.1), 3.0)
-	for wave in range(7):
-		var y := 626.0 + float(wave) * 14.0
-		for x in range(24 + wave % 2 * 48, 1260, 112):
-			draw_arc(Vector2(x, y), 24.0, PI, TAU, 12, paper.darkened(0.12), 1.5, true)
-	draw_rect(Rect2(0, 142, 1280, 4), ink.darkened(0.12))
-	_draw_pier_silhouette(ink.darkened(0.22))
-	_draw_harbor_table(paper, ink, wood, brass)
 
 func _draw_harbor_table(paper: Color, ink: Color, wood: Color, brass: Color) -> void:
 	var apron := TABLE_BOUNDS

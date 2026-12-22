@@ -7,6 +7,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## face, which ends up tanned in the shape of sunglasses. Every object is baked
 ## pixel art (arcade_pixels.gd, arcade_hero.gd) or a shared material.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 560.0
 const FEET := Vector2(640, 662)
@@ -16,7 +17,6 @@ const WARM := Color("#ffe6a8")
 const WOOD := Color("#6b4658")
 const WOOD_DARK := Color("#3b2536")
 const BRASS := Color("#b0803a")
-const PILLAR := Color("#b84a4a")
 const TONES: Array[Color] = [Color("#d8463e"), Color("#2f9aa0"), Color("#8a4fb0"), Color("#e07a9a")]
 const GOLD_BALLOON := Color("#e8b440")
 const TAN := Color("#6a3f2a")
@@ -73,7 +73,7 @@ func _draw_pillars() -> void:
 		var body := Rect2(pillar.position.x, pillar.position.y, pillar.size.x, FLOOR_TOP + 34.0 - pillar.position.y)
 		ground_shadow(Vector2(body.get_center().x + 6.0, body.end.y), Vector2(40, 8), 0.5)
 		draw_rect(Rect2(body.position + Vector2(8, 10), body.size), Color(0.06, 0.02, 0.08, 0.3))
-		panel(body, "pole", PILLAR, Pixels.CLEAR, 3.0, LAMP)
+		Stage.span(self, "big_pole", Vector2(body.get_center().x, body.end.y), Vector2(body.get_center().x, body.position.y), body.size.x, LAMP)
 		# Gilt capital and base.
 		panel(Rect2(body.position.x - 8.0, body.position.y - 14.0, body.size.x + 16.0, 18), "lacquer", GILT.darkened(0.15), GILT, 2.0, LAMP)
 		panel(Rect2(body.position.x - 8.0, body.end.y - 16.0, body.size.x + 16.0, 18), "lacquer", GILT.darkened(0.15), GILT, 2.0, LAMP)

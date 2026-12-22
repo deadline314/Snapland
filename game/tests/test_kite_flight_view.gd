@@ -265,23 +265,14 @@ func _test_actual_wind_environment(view: Control) -> void:
 		if streamer.size() < 2 or streamer[-1].x - streamer[0].x > 260.0:
 			compact_wind_paths = false
 	_check(compact_wind_paths, "coastal wind is drawn as three compact traces instead of full-width parallel lines")
-	var arch_peaks_clear_shelf: bool = view._cliff_arches.size() == 3
-	for arch in view._cliff_arches:
-		var peak_y: float = INF
-		for point in arch:
-			peak_y = minf(peak_y, point.y)
-		if peak_y >= 637.0:
-			arch_peaks_clear_shelf = false
-	_check(arch_peaks_clear_shelf, "varied cliff-arch openings begin above the fixed instrument shelf")
 
 func _test_cache_revision(view: Control, source_snapshot: Dictionary, revision: int) -> void:
-	var cloud_cache: Array = view._clouds
-	var wave_cache: Array = view._sea_wave_paths
-	var landmark_body: PackedVector2Array = view._lighthouse_body
+	var streamers: Array = view._wind_streamers
+	var pennant: PackedVector2Array = view._beacon_pennant
 	for index in 48:
 		view.update_frame(source_snapshot, "playing", index % 2 == 0, ["dawn", "noon", "dusk", "night"][index % 4])
 	_check(view.geometry_revision() == revision, "repeated frames reuse geometry cache without revision churn")
-	_check(is_same(view._clouds, cloud_cache) and is_same(view._sea_wave_paths, wave_cache) and is_same(view._lighthouse_body, landmark_body), "harbor print geometry arrays keep stable identity across repeated frames")
+	_check(is_same(view._wind_streamers, streamers) and view._beacon_pennant.size() == pennant.size(), "wind geometry keeps its identity across repeated frames")
 	_check(is_same(view._event_markers, source_snapshot.eventmarkers), "repeated frames keep the same marker array reference")
 func _check(condition: bool, message: String) -> void:
 	checks += 1

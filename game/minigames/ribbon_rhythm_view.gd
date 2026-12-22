@@ -5,6 +5,7 @@ signal action_pressed(action: String)
 signal action_released(action: String)
 
 const Props = preload("res://game/ui/pixel_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
@@ -371,7 +372,6 @@ func _avatar_texture(pose: String, elapsed: float, _partner: bool = false) -> Te
 
 func _draw() -> void:
 	var palette: Dictionary = PALETTES[_time_phase]
-	draw_rect(Rect2(Vector2.ZERO, DESIGN_SIZE), palette.sky)
 	_draw_stage(palette)
 	_draw_timeline(palette)
 	_draw_ribbon_trails(palette)
@@ -380,74 +380,11 @@ func _draw() -> void:
 	_draw_controls(palette)
 
 func _draw_stage(palette: Dictionary) -> void:
-	var ink: Color = palette.sky.darkened(0.38)
-	var gold: Color = palette.gold
-	draw_rect(STAGE_BOUNDS, ink)
-	draw_rect(Rect2(86, 150, 1108, 468), palette.wall)
-	# Four fixed lamps shape four readable lighting moods; the rays do not move.
-	for lamp in [Vector2(275, 192), Vector2(520, 182), Vector2(760, 182), Vector2(1005, 192)]:
-		var beam := PackedVector2Array([lamp + Vector2(-17, 3), lamp + Vector2(17, 3), Vector2(lamp.x + 184, 493), Vector2(lamp.x - 184, 493)])
-		draw_colored_polygon(beam, Color(palette.beam, 0.075))
-		draw_circle(lamp, 19.0, ink.darkened(0.15))
-		draw_circle(lamp, 8.0, gold)
-		draw_circle(lamp, 4.0, Color.WHITE.lightened(0.08))
-	_draw_proscenium(palette)
-	_draw_velvet_curtains(palette)
-	_draw_plank_stage(palette)
-	_draw_floor_lights(palette)
-
-func _draw_proscenium(palette: Dictionary) -> void:
-	var ink: Color = palette.sky.darkened(0.40)
-	var gold: Color = palette.gold
-	# Deep layered wood trim frames a frontal cabaret opening.
-	draw_rect(Rect2(92, 145, 1096, 24), ink)
-	draw_rect(Rect2(92, 169, 28, 416), ink)
-	draw_rect(Rect2(1160, 169, 28, 416), ink)
-	draw_rect(Rect2(99, 150, 1082, 5), gold.darkened(0.10))
-	draw_rect(Rect2(98, 575, 1084, 18), palette.wood)
-	draw_rect(Rect2(102, 579, 1076, 3), gold.darkened(0.10))
-	for x in range(137, 1150, 76):
-		draw_circle(Vector2(x, 158), 3.0, gold)
-	draw_arc(Vector2(640, 247), 488, PI, TAU, 72, gold.darkened(0.30), 3.0, true)
-
-func _draw_velvet_curtains(palette: Dictionary) -> void:
-	var curtain: Color = palette.curtain
-	var lit: Color = palette.velvet
-	var gold: Color = palette.gold
-	var left := PackedVector2Array([Vector2(116, 169), Vector2(318, 181), Vector2(286, 248), Vector2(264, 416), Vector2(249, 569), Vector2(116, 584)])
-	var right := PackedVector2Array([Vector2(1164, 169), Vector2(962, 181), Vector2(994, 248), Vector2(1016, 416), Vector2(1031, 569), Vector2(1164, 584)])
-	draw_colored_polygon(left, curtain)
-	draw_colored_polygon(right, curtain)
-	for index in range(6):
-		var lx := 132.0 + float(index) * 28.0
-		var rx := 1148.0 - float(index) * 28.0
-		draw_line(Vector2(lx, 174), Vector2(133.0 + float(index) * 22.0, 569), lit.darkened(float(index) * 0.035), 6.0)
-		draw_line(Vector2(rx, 174), Vector2(1147.0 - float(index) * 22.0, 569), lit.darkened(float(index) * 0.035), 6.0)
-	# A scalloped pelmet signals a compact cabaret, not the shared harbor awning.
-	draw_rect(Rect2(240, 168, 800, 20), curtain.darkened(0.08))
-	for index in range(10):
-		var x := 250.0 + float(index) * 86.0
-		draw_colored_polygon(PackedVector2Array([Vector2(x, 184), Vector2(x + 86, 184), Vector2(x + 72, 207), Vector2(x + 43, 218), Vector2(x + 14, 207)]), lit)
-		draw_circle(Vector2(x + 43, 192), 3.0, gold)
-
-func _draw_plank_stage(palette: Dictionary) -> void:
-	var back_edge := PackedVector2Array([Vector2(265, 470), Vector2(1015, 470), Vector2(1160, 605), Vector2(120, 605)])
-	draw_colored_polygon(back_edge, palette.wood)
-	draw_colored_polygon(PackedVector2Array([Vector2(120, 598), Vector2(1160, 598), Vector2(1187, 616), Vector2(92, 616)]), palette.wood.darkened(0.20))
-	for index in range(1, 11):
-		var t := float(index) / 11.0
-		var y := lerpf(472.0, 599.0, t * t)
-		var left_x := lerpf(265.0, 120.0, t)
-		var right_x := lerpf(1015.0, 1160.0, t)
-		draw_line(Vector2(left_x, y), Vector2(right_x, y), palette.wood_light.darkened(0.23), 2.0)
-	for seam in range(7):
-		var t := float(seam) / 7.0
-		var x := lerpf(305.0, 974.0, t)
-		draw_line(Vector2(x, 473), Vector2(lerpf(155, 1120, t), 596), palette.wood_light.darkened(0.32), 2.0)
+	Stage.backdrop(self, "cabaret", Rect2(Vector2.ZERO, DESIGN_SIZE), _time_phase)
 	# Brass foot marks anchor left, center, right footwork to the boards.
 	for x in [421.0, 640.0, 859.0]:
-		draw_arc(Vector2(x, 565), 38.0, PI * 0.12, PI * 0.88, 26, Color(palette.gold, 0.42), 2.0, true)
-		draw_circle(Vector2(x, 565), 3.5, palette.gold)
+		draw_arc(Vector2(x, 565), 38.0, PI * 0.12, PI * 0.88, 26, Color(palette.gold, 0.42), 2.0, true) # flat: mark
+	_draw_floor_lights(palette)
 
 func _draw_floor_lights(palette: Dictionary) -> void:
 	# The eight existing footlights are the performance timeline, safely below

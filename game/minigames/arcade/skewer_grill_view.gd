@@ -46,19 +46,19 @@ func _draw_guest() -> void:
 		_say_in_cloud(Vector2(850, 196), "白吃", GOLD)
 		# How long he keeps his mouth open.
 		var left := clampf(1.0 - age(state.free_at) / Driver.FREE_SECONDS, 0.0, 1.0)
-		draw_rect(Rect2(790, 236, 160, 8), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(790, 236, 160 * left, 8), GOLD)
+		draw_rect(Rect2(790, 236, 160, 8), Color(0, 0, 0, 0.6)) # flat: meter
+		draw_rect(Rect2(790, 236, 160 * left, 8), GOLD) # flat: meter
 	elif spat < 1.5:
 		var run := maxf(0.0, spat - 0.55) * 900.0
 		stand("inspector_2", Vector2(1000 + run, 470) + jitter(4.0), 340.0, spat > 0.55, Color(1.0, 0.72, 0.66))
 		if spat < 0.6:
-			for puff in 5: draw_circle(Vector2(900 - puff * 34 * spat * 3.0, 250 + 10 * sin(puff * 2.0)), 16.0 - puff * 2.0, Color(0.05, 0.04, 0.04, 0.8))
+			for puff in 5: draw_circle(Vector2(900 - puff * 34 * spat * 3.0, 250 + 10 * sin(puff * 2.0)), 16.0 - puff * 2.0, Color(0.05, 0.04, 0.04, 0.8)) # flat: particle
 
 
 func _say_in_cloud(at: Vector2, line: String, tone: Color) -> void:
 	var wide := label_width(line, 30) + 44.0
-	draw_rect(Rect2(at - Vector2(wide * 0.5, 28), Vector2(wide, 54)), Color(0.03, 0.03, 0.06, 0.86))
-	draw_rect(Rect2(at - Vector2(wide * 0.5, 28), Vector2(wide, 54)), Color(tone, 0.8), false, 3.0)
+	draw_rect(Rect2(at - Vector2(wide * 0.5, 28), Vector2(wide, 54)), Color(0.03, 0.03, 0.06, 0.86)) # flat: mark
+	draw_rect(Rect2(at - Vector2(wide * 0.5, 28), Vector2(wide, 54)), Color(tone, 0.8), false, 3.0) # flat: mark
 	label(at, line, 30, tone)
 
 
@@ -81,7 +81,7 @@ func _draw_stick(lane: int, stick: Dictionary) -> void:
 		for puff in 4:
 			var part := fposmod(now * (0.5 + 0.4 * heat) + puff * 0.25 + lane * 0.1, 1.0)
 			var tone := Color(0.85, 0.82, 0.85).lerp(Color(0.08, 0.06, 0.07), clampf((heat - 0.75) / 0.4, 0.0, 1.0))
-			draw_circle(at + Vector2(16 * sin(part * 5.0 + puff * 2.0), -110 - 130 * part), 10.0 + 22.0 * part, Color(tone, 0.3 * (1.0 - part) * clampf(heat, 0.0, 1.0)))
+			draw_circle(at + Vector2(16 * sin(part * 5.0 + puff * 2.0), -110 - 130 * part), 10.0 + 22.0 * part, Color(tone, 0.3 * (1.0 - part) * clampf(heat, 0.0, 1.0))) # flat: particle
 	var mark := Driver.grade(heat)
 	if mark == 2:
 		glow(at, Vector2(120, 170), GOLD, 0.3 + 0.14 * pulse(4.0))
@@ -116,8 +116,8 @@ func _flames(at: Vector2, force: float) -> void:
 		var x := (tongue - 3) * 17.0
 		var lick := 0.7 if reduced_motion else 0.6 + 0.4 * sin(now * (13.0 + tongue) + tongue * 2.1)
 		var tall := (92.0 - absf(x) * 1.0) * force * lick
-		draw_colored_polygon(PackedVector2Array([at + Vector2(x - 14, 0), at + Vector2(x + 14, 0), at + Vector2(x + 4 * lick, -tall)]), Color("#ff7a1f", 0.82))
-		draw_colored_polygon(PackedVector2Array([at + Vector2(x - 7, 0), at + Vector2(x + 7, 0), at + Vector2(x, -tall * 0.6)]), Color("#ffe07a", 0.9))
+		var wide := 38.0 * minf(2.2, 0.6 + force * 0.4)
+		Stage.fill(self, "flame" if tongue % 2 == 0 else "flame_low", Rect2(at.x + x * maxf(1.0, force * 0.5) - wide * 0.5, at.y - tall, wide * (1.0 if int(now * 9.0 + tongue) % 2 == 0 or reduced_motion else -1.0), tall), Color(1.3, 1.2, 1.1, 0.94))
 
 
 func _draw_key(lane: int, stick: Dictionary, live: bool) -> void:
@@ -126,8 +126,8 @@ func _draw_key(lane: int, stick: Dictionary, live: bool) -> void:
 	if not live: return
 	label(at + Vector2(62, 0), "翻面" if int(stick.side) == 0 else "上桌", 22, CREAM if int(stick.side) == 0 else GOLD)
 	if int(stick.side) == 1:
-		draw_circle(at + Vector2(-58, 0), 14, INK)
-		draw_circle(at + Vector2(-58, 0), 10, DONE[Driver.grade(float(stick.heat[0]))])
+		draw_circle(at + Vector2(-58, 0), 14, INK) # flat: mark
+		draw_circle(at + Vector2(-58, 0), 10, DONE[Driver.grade(float(stick.heat[0]))]) # flat: mark
 
 
 func _draw_toss(toss: Dictionary) -> void:
@@ -149,13 +149,13 @@ func _draw_cat() -> void:
 
 ## Eyebrows gone, hair smoking, still holding the stick.
 func _draw_scorched(gone: float) -> void:
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0.05, 0.01, 0.0, 0.62 * minf(1.0, gone * 6.0)))
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0.05, 0.01, 0.0, 0.62 * minf(1.0, gone * 6.0))) # flat: shadow
 	var feet := Vector2(640, 650)
 	glow(feet + Vector2(0, -190), Vector2(460, 330), Color("#ff8a3c"), 0.75)
 	if gone < 0.22: _flames(feet + Vector2(0, 0), 5.2)
 	traveller(&"idle", feet, 420.0, "shocked", Color.WHITE.lerp(Color(0.42, 0.36, 0.36), minf(1.0, gone * 5.0)))
 	for puff in 6:
 		var part := fposmod(gone * 1.6 + puff / 6.0, 1.0)
-		draw_circle(feet + Vector2((puff - 2.5) * 34, -400 - 90 * part), 16.0 + 18.0 * part, Color(0.1, 0.09, 0.1, 0.8 * (1.0 - part)))
+		draw_circle(feet + Vector2((puff - 2.5) * 34, -400 - 90 * part), 16.0 + 18.0 * part, Color(0.1, 0.09, 0.1, 0.8 * (1.0 - part))) # flat: particle
 	_draw_meat(int(state.sticks[state.face_lane].kind), feet + Vector2(150, -170), 1.5, Vector2.ONE, 220.0, 0.35)
 	label(Vector2(640, 178), "眉毛沒了。", 34, CREAM, pop_in(gone))

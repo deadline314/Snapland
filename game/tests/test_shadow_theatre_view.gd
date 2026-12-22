@@ -57,7 +57,7 @@ func _test_real_3d_shadow_stage(view: Control) -> void:
 	var reflector := viewport.get_node("PaperTheatre/MovingBrassLamp/ReflectorBell") as MeshInstance3D
 	_expect(reflector != null and reflector.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and emitter.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "decorative closed reflector caps and bulb never eclipse the causal spot source")
 	_expect(light.light_size > 0.0 and light.shadow_normal_bias < 0.2, "small point size softens penumbra while keeping the precise cast close to the cutout")
-	_expect(lettering != null and lettering.text == "TIDE THEATRE  /  SHADOW STUDY" and lettering.global_basis.z.normalized().dot(camera.global_basis.z.normalized()) > 0.99, "nameplate lettering's front face points toward the theatre camera and reads without backside mirroring")
+	_expect(lettering != null and lettering.text == "潮影劇場" and lettering.global_basis.z.normalized().dot(camera.global_basis.z.normalized()) > 0.99, "nameplate lettering's front face points toward the theatre camera and reads without backside mirroring")
 	_expect(view.geometry_build_count >= 20 and view.target_marker(0).mesh != null, "finite timber, brass, paper and marker geometry is built during initialization")
 	_expect(view.texture() != null, "view exposes its active SubViewport texture to a parent scene")
 	var shadow_lights: Array[Light3D] = []

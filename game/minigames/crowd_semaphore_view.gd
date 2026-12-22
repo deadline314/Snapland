@@ -6,8 +6,11 @@ class_name CrowdSemaphoreView
 signal signal_requested(lane: int)
 
 const Props = preload("res://game/ui/pixel_props.gd")
-const StageProps = preload("res://game/minigames/stage_props.gd")
-const Scenery = preload("res://game/world/scenery_kit.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
+const ASPHALT := preload("res://assets/minigames/kit/asphalt.webp")
+const FLAGSTONE := preload("res://assets/minigames/kit/flagstone.webp")
+const TRAVELLERS := 6
+const MEDIC := "walker_6"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const HUD_SAFE_RECT := Rect2(80.0, 160.0, 1120.0, 455.0)
 const PLAYFIELD_RECT := Rect2(80.0, 160.0, 1120.0, 455.0)
@@ -29,7 +32,6 @@ const PHASE_KEY_LIGHT := {"dawn": 1.0, "noon": 0.95, "dusk": 0.92, "night": 0.68
 ## Daylight fill stays below the key to preserve stone and pastel clothing.
 ## Night retains its original fill so waiting guests do not disappear into asphalt.
 const PHASE_AMBIENT_FILL_RATIO := {"dawn": 0.4, "noon": 0.35, "dusk": 0.65, "night": 1.0}
-const PERSON_COLORS: Array[Color] = [Color("#e8ae72"), Color("#b9d8cc"), Color("#e38e77"), Color("#92b4cf"), Color("#d7c18c"), Color("#b6a0c9")]
 const LANE_WEST := -3.5
 const LANE_EAST := 3.5
 const LANE_SOUTH := 3.35
@@ -58,7 +60,6 @@ var _signal_lamps: Array[MeshInstance3D] = []
 var _guest_roots: Array[Node3D] = []
 var _guest_people: Array[Array] = []
 var _patience_bars: Array[MeshInstance3D] = []
-var _cross_marks: Array[MeshInstance3D] = []
 var _lane_status_labels: Array[Label] = []
 var _queue_labels: Array[Label] = []
 var _lane_title_labels: Array[Label] = []
@@ -75,10 +76,11 @@ var _backdrop_clock := 0.0
 var _walk_lane := -1
 var _clearance_lane := -1
 var _pool_size_at_build := 0
-var _rescue_flag: MeshInstance3D
-var _rescue_stretcher: MeshInstance3D
+var _rescue_flag: Sprite3D
+var _rescue_stretcher: Sprite3D
+## Painted figures and props standing on the model; the hour tints them all.
+var _cards: Array[Sprite3D] = []
 var geometry_build_count := 0
-var _water_material: ShaderMaterial
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -123,7 +125,6 @@ func present_traffic(snapshot: Dictionary, elapsed: float, reduced_motion: bool,
 	_update_gates_and_lamps(snapshot if valid else {}, phase_name_for(valid, snapshot))
 	_update_signal_surface(snapshot if valid else {})
 	_update_lighting()
-	StageProps.set_motion(_water_material, reduced_motion)
 
 ## Each planning card sits on a stained board; the card's own border still
 ## carries the risk and advice colours.
@@ -134,42 +135,16 @@ func _draw() -> void:
 			Props.block_shadow(self, Rect2(child.position, child.size), Vector2(4, 6), 0.35)
 			Props.wood_panel(self, Rect2(child.position, child.size), Props.SIGN_TEAL, true)
 
-## The quay the miniature stands on: sky over far headlands, the bay with
-## drifting glints, and the pier's boards in front (polish pass). The 3D
-## board's viewport is transparent, so this shows round it instead of a void.
+## The model stands in the open bay. Its viewport is transparent, so the painting
+## shows all round it.
 func _draw_harbor_backdrop() -> void:
-	var sky: Color = PHASE_SKY[_phase]
-	var sea := sky.lerp(Color("#2d6f7d") if _phase != "night" else Color("#163042"), 0.62)
-	var night := _phase == "night"
-	Props.bands(self, Rect2(0, 0, size.x, size.y * 0.36), sky.lerp(Color.WHITE, 0.18), sky, 6)
-	# Far headlands with a lighthouse, then a nearer, darker ridge.
-	var far := sky.lerp(sea, 0.55).darkened(0.08)
-	var horizon := size.y * 0.36
-	var ridge := PackedVector2Array()
-	for step in 17:
-		var x := size.x * float(step) / 16.0
-		ridge.append(Vector2(x, horizon - 30.0 - 26.0 * absf(sin(float(step) * 1.3)) - 14.0 * absf(sin(float(step) * 2.9))))
-	ridge.append(Vector2(size.x, horizon + 2.0))
-	ridge.append(Vector2(0, horizon + 2.0))
-	draw_colored_polygon(ridge, far)
-	draw_rect(Rect2(size.x * 0.82, horizon - 92.0, 12.0, 42.0), Color("#efe4cf").lerp(far, 0.3))
-	draw_rect(Rect2(size.x * 0.82 - 3.0, horizon - 98.0, 18.0, 8.0), Color("#ffd27a") if night or _phase == "dusk" else Color("#d0574e"))
-	# The bay: darker toward the viewer, with glints that drift and twinkle.
-	Props.bands(self, Rect2(0, horizon, size.x, size.y - horizon), sea.lerp(sky, 0.25), sea.darkened(0.25), 8)
-	for glint in 46:
+	Stage.bay(self, Rect2(Vector2.ZERO, size), size.y * 0.3, _phase)
+	for glint in 26:
 		var seed := float(glint) * 12.9898
 		var x := fposmod(fposmod(seed * 78.233, size.x) + _backdrop_clock * (8.0 + fposmod(seed, 6.0)), size.x)
-		var y := horizon + 10.0 + fposmod(seed * 4.7, size.y - horizon - 80.0)
+		var y := size.y * 0.34 + fposmod(seed * 4.7, size.y * 0.6)
 		var bright := 0.5 + 0.5 * sin(_backdrop_clock * 2.2 + seed)
-		draw_rect(Rect2(Vector2(x, y).snapped(Vector2(2, 2)), Vector2(10.0 + fposmod(seed, 8.0), 2.0)), Color(1, 1, 0.94, 0.12 + 0.22 * bright))
-	# Pier boards along the bottom edge, lit on top and shaded on the face.
-	var deck_top := size.y - 46.0
-	Props.fill_polygon(self, PackedVector2Array([Vector2(0, deck_top), Vector2(size.x, deck_top), Vector2(size.x, size.y), Vector2(0, size.y)]), Props.wood_texture(Color("#a5774c")))
-	draw_rect(Rect2(0, deck_top, size.x, 4.0), Color(1, 0.95, 0.82, 0.35))
-	draw_rect(Rect2(0, deck_top + 4.0, size.x, 8.0), Color(0.1, 0.06, 0.04, 0.25))
-	for post in range(0, int(size.x) + 1, 160):
-		Props.shaded_box(self, Rect2(float(post) - 9.0, deck_top - 26.0, 18.0, 30.0), Color("#6e4c32"), 4.0)
-		Props.rope(self, Vector2(float(post), deck_top - 18.0), Vector2(float(post) + 160.0, deck_top - 18.0), 4.0)
+		draw_rect(Rect2(Vector2(x, y).snapped(Vector2(2, 2)), Vector2(6.0 + fposmod(seed, 8.0), 2.0)), Color(0.8, 0.88, 0.94, 0.05 + 0.12 * bright)) # flat: particle
 
 func phase_name_for(valid: bool, snapshot: Dictionary) -> String:
 	return str(snapshot.get("phase", "red")) if valid else "red"
@@ -331,109 +306,95 @@ func _build_lighting() -> void:
 		_stage.add_child(lamp)
 		_phase_lights.append(lamp)
 
-var _paving := StageProps.stone(Color("#cbbd9c"))
-var _sculpt := StageProps.sculpt_material()
-var _cobbles := _cobble_material()
-
-static func _cobble_material() -> ShaderMaterial:
-	var material := StageProps.stone(Color("#6e7578"))
-	material.set_shader_parameter("block", Vector2(0.26, 0.16))
+## Painted ground fixed to the world, so neighbouring boxes share one surface.
+static func _ground(paint: Texture2D, metres: float, tint: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = paint
+	material.albedo_color = tint
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_triplanar_sharpness = 40.0
+	material.uv1_scale = Vector3.ONE / metres
+	material.roughness = 0.95
 	return material
 
-## Wooden planter box with a round shrub, for the empty quay corners.
-func _planter_mesh() -> ArrayMesh:
-	var planter := Scenery.Sculpt.new()
-	planter.box(Vector3(0, 0.12, 0), Vector3(0.5, 0.24, 0.5), Color("#8a6844"))
-	planter.box(Vector3(0, 0.25, 0), Vector3(0.56, 0.04, 0.56), Color("#a57a4e"))
-	planter.ball(Vector3(0, 0.42, 0), 0.24, Color("#6f9a5c"), Color("#5a8048"), 8, 4, 0.85)
-	planter.ball(Vector3(0.1, 0.55, -0.05), 0.05, Color("#e98a6c"), Color.TRANSPARENT, 5, 2)
-	return planter.mesh()
-
-## Hat, backpack and scarf on one traveller, so each is a person with luggage
-## rather than a coloured pill. One merged mesh per traveller.
-func _traveller_gear(coat: Color, person_index: int) -> ArrayMesh:
-	var gear := Scenery.Sculpt.new()
-	var hat: Color = [Color("#e9d3a0"), Color("#4f5b60"), Color("#c46a50"), Color("#2f566a")][person_index % 4]
-	gear.tube(Vector3(0, 0.575, 0), 0.105, 0.105, 0.018, hat, 10)
-	gear.tube(Vector3(0, 0.61, 0), 0.07, 0.062, 0.06, hat.darkened(0.1), 10)
-	gear.box(Vector3(0, 0.33, -0.085), Vector3(0.13, 0.17, 0.07), coat.darkened(0.42))
-	gear.box(Vector3(0, 0.42, -0.085), Vector3(0.135, 0.03, 0.075), coat.darkened(0.25))
-	gear.tube(Vector3(0, 0.45, 0), 0.08, 0.075, 0.035, coat.lightened(0.35), 8)
-	return gear.mesh()
+## A painted part standing upright on `feet`, `tall` metres high, always facing the
+## camera; `flat` ones keep the turn of the node they hang from instead.
+func _card(part: String, feet: Vector3, tall: float, parent: Node = null, flat := false) -> Sprite3D:
+	var card := Sprite3D.new()
+	var picture := Stage.piece(part)
+	card.name = part.to_pascal_case()
+	card.texture = picture
+	card.pixel_size = tall / picture.region.size.y
+	card.position = feet
+	card.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	card.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	card.shaded = false
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if not flat:
+		card.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		card.offset = Vector2(0, picture.region.size.y * 0.5)
+	(parent if parent != null else _stage).add_child(card)
+	_cards.append(card)
+	return card
 
 func _build_harbor() -> void:
-	_water_material = StageProps.water(Color("#4f828a"))
-	_add_box("Tidewater", Vector3(0.0, -0.58, 0.0), Vector3(11.3, 0.12, 8.7), "#527e86", 0.07).material_override = _water_material
-	_add_box("RaisedTimberTable", Vector3(0.0, -0.28, 0.0), Vector3(10.2, 0.38, 7.65), "#76533e", 0.12).material_override = StageProps.wood(Color("#76533e"), 0.19)
-	_add_box("QuayTop", Vector3(0.0, -0.04, 0.0), Vector3(9.82, 0.14, 7.27), "#c2a77c", 0.05).material_override = StageProps.wood(Color("#c2a77c"), 0.28, true)
-	# Eight repeated plank seams are restrained; the four corner quay pads make
-	# a legible navigable harbor miniature instead of a floating blank rectangle.
-	for index in 9:
-		var x := -4.45 + float(index) * 1.11
-		_add_box("PlankSeam%d" % index, Vector3(x, 0.041, 0.0), Vector3(0.018, 0.006, 6.98), "#70533f", 0.01)
-	for x in [-3.55, 3.55]:
-		for z in [-2.55, 2.55]:
-			_add_box("QuayStone", Vector3(x, 0.13, z), Vector3(2.1, 0.20, 1.75), "#b7b6a2", 0.12).material_override = StageProps.stone(Color("#a9a894"))
-			_add_box("QuayInset", Vector3(x, 0.245, z), Vector3(1.94, 0.055, 1.59), "#d4c5a4", 0.08).material_override = _paving
-	# Two marked roads intersect with distinct stone curb lips and raised zebra bars.
-	_add_box("HorizontalAsphalt", Vector3(0.0, 0.045, 0.0), Vector3(9.2, 0.045, 1.72), "#596267", 0.04).material_override = _cobbles
-	_add_box("VerticalAsphalt", Vector3(0.0, 0.049, 0.0), Vector3(1.72, 0.045, 6.65), "#596267", 0.04).material_override = _cobbles
-	# Planters and cargo on the corner pads give each quay a use.
-	var planter := _planter_mesh()
-	var sculpt := _sculpt
-	for corner: Vector3 in [Vector3(-4.3, 0.27, -1.9), Vector3(4.3, 0.27, 1.9)]:
-		StageProps.add(_stage, "QuayPlanter", planter, sculpt, corner)
-	for corner: Vector3 in [Vector3(-2.8, 0.27, 3.0), Vector3(2.9, 0.27, -3.05)]:
-		StageProps.add(_stage, "QuayCargo", StageProps.crate_mesh(Vector3(0.38, 0.32, 0.38), Color("#a57a4e"), Color("#5b9d91")), sculpt, corner)
-	for offset in [-1.12, -0.78, -0.44, -0.10, 0.24, 0.58, 0.92, 1.26]:
-		_add_box("ZebraNorthSouth", Vector3(0.0, 0.087, offset), Vector3(1.04, 0.04, 0.16), "#f0e5c9", 0.025)
-		_add_box("ZebraEastWest", Vector3(offset, 0.087, 0.0), Vector3(0.16, 0.04, 1.04), "#f0e5c9", 0.025)
-	for x in [-4.22, 4.22]:
-		for z in [-3.0, 3.0]:
-			_add_cylinder("BrassMooring", Vector3(x, 0.34, z), 0.16, 0.39, "#bd8853", 16)
-			_add_torus("MooringRing", Vector3(x, 0.53, z), 0.16, 0.045, "#dfbd7f")
-	for index in 6:
-		var x := -3.5 + float(index) * 1.4
-		_add_box("DockFaceBoard", Vector3(x, -0.18, 3.78), Vector3(1.2, 0.13, 0.07), "#4e392f", 0.025)
-	# Tiny fixed route studs are static visual guidance, not model timing markers.
-	for lane in LANES:
-		for step_index in 5:
-			var t := float(step_index + 1) / 6.0
-			var point := _crossing_point(lane, t)
-			var mark := _add_sphere("RouteStud", point + Vector3(0.0, 0.16, 0.0), 0.07, "#d8b767", 12, 6)
-			_cross_marks.append(mark)
+	var paving := _ground(FLAGSTONE, 3.2, Color(1.05, 1.2, 1.3))
+	var raised := _ground(FLAGSTONE, 2.6, Color(1.5, 1.72, 1.85))
+	var wall := _ground(FLAGSTONE, 2.0, Color(0.8, 0.92, 1.0))
+	var road := _ground(ASPHALT, 4.0, Color(1.35, 1.6, 1.75))
+	var paint := _ground(FLAGSTONE, 1.4, Color(4.2, 4.6, 4.6))
+	_add_box("QuayWall", Vector3(0.0, -0.28, 0.0), Vector3(11.3, 0.42, 7.65), "#7b8188").material_override = wall
+	_add_box("QuayTop", Vector3(0.0, -0.04, 0.0), Vector3(11.3, 0.14, 7.65), "#c9ccd0").material_override = paving
+	for x in [-3.35, 3.35]:
+		for z in [-2.35, 2.35]:
+			_add_box("Pavement", Vector3(x, 0.12, z), Vector3(4.5, 0.18, 2.75), "#eef0f2").material_override = raised
+	# Two roads meet between the raised pavements.
+	_add_box("HorizontalAsphalt", Vector3(0.0, 0.045, 0.0), Vector3(11.3, 0.045, 1.86), "#596267").material_override = road
+	_add_box("VerticalAsphalt", Vector3(0.0, 0.049, 0.0), Vector3(2.1, 0.045, 7.65), "#596267").material_override = road
+	# A worn crossing at each of the four mouths leaves the middle clear.
+	for mouth: float in [-1.0, 1.0]:
+		for stripe in 5:
+			var across := (float(stripe) - 2.0) * 0.36
+			_add_box("ZebraNorthSouth", Vector3(across, 0.075, mouth * 1.28), Vector3(0.19, 0.008, 0.5), "#d8d8d0").material_override = paint
+			_add_box("ZebraEastWest", Vector3(mouth * 1.42, 0.075, across * 0.86), Vector3(0.5, 0.008, 0.17), "#d8d8d0").material_override = paint
+	# Something stands on every corner, well clear of the waiting groups.
+	for spot: Array in [["street_lamp", -1.9, -1.35, 1.7], ["street_lamp", 1.95, 3.0, 1.7], ["planter", -4.6, -2.2, 0.62], ["planter", 4.6, 2.5, 0.62],
+			["stall_small", 3.7, -2.5, 1.05], ["stall_small", -3.4, 3.1, 1.05], ["call_box", -2.4, 1.5, 0.5], ["bollard", 5.2, -1.3, 0.3], ["bollard", -5.2, 1.3, 0.3],
+			["bollard", 5.2, 3.5, 0.3], ["bollard", -5.2, -3.4, 0.3], ["drums", 2.5, -3.2, 0.62]]:
+		_card(spot[0], Vector3(spot[1], 0.21, spot[2]), spot[3])
 
 func _build_gate_system() -> void:
 	# Gate arms are paired at both mouths; horizontal arms pivot about Z and the
 	# perpendicular pair about X. Status reads from the model's phase/lane fields.
 	for mouth in [-1, 1]:
-		var h_root := Node3D.new()
-		h_root.name = "HorizontalGatePivot"
-		h_root.position = Vector3(float(mouth) * 1.72, 0.16, 0.0)
-		_stage.add_child(h_root)
-		_add_box("HorizontalGateArm", Vector3(float(mouth) * -0.55, 0.18, 0.0), Vector3(1.1, 0.12, 0.13), "#e8d6b5", 0.035, h_root)
-		_add_box("GateCoralBand", Vector3(float(mouth) * -0.49, 0.18, 0.0), Vector3(0.22, 0.125, 0.137), "#cf7664", 0.02, h_root)
-		_add_cylinder("GateHinge", Vector3.ZERO, 0.19, 0.34, "#a8784e", 14, h_root)
-		_lane_gates[0].append(h_root)
-		var v_root := Node3D.new()
-		v_root.name = "VerticalGatePivot"
-		v_root.position = Vector3(0.0, 0.16, float(mouth) * 1.55)
-		_stage.add_child(v_root)
-		_add_box("VerticalGateArm", Vector3(0.0, 0.18, float(mouth) * -0.52), Vector3(0.13, 0.12, 1.04), "#e8d6b5", 0.035, v_root)
-		_add_box("GateTealBand", Vector3(0.0, 0.18, float(mouth) * -0.47), Vector3(0.137, 0.125, 0.22), "#5b9d91", 0.02, v_root)
-		_add_cylinder("GateHinge", Vector3.ZERO, 0.19, 0.34, "#a8784e", 14, v_root)
-		_lane_gates[1].append(v_root)
-	# Raised semaphore housings are pair-coded by geometry and material.
+		for lane in LANES:
+			var pivot := Node3D.new()
+			pivot.name = "HorizontalGatePivot" if lane == 0 else "VerticalGatePivot"
+			pivot.position = Vector3(float(mouth) * 1.72, 0.16, 0.0) if lane == 0 else Vector3(0.0, 0.16, float(mouth) * 1.55)
+			_stage.add_child(pivot)
+			_card("bollard", Vector3.ZERO, 0.34, pivot)
+			# Two bars back to back in depth read as one solid arm; its paint tells the lane.
+			for layer in 2:
+				var arm := _card("pole", Vector3.ZERO, 0.085, pivot, true)
+				arm.set_meta("tint", Color(1.25, 0.72, 0.62) if lane == 0 else Color(0.66, 1.12, 1.02))
+				if lane == 0:
+					arm.position = Vector3(float(mouth) * -0.55, 0.2, 0.02 * layer)
+				else:
+					arm.position = Vector3(0.0, 0.2 + 0.02 * layer, float(mouth) * -0.52)
+					arm.rotation = Vector3(-PI * 0.5, 0.0, PI * 0.5)
+			_lane_gates[lane].append(pivot)
+	# One round iron lamp for each colour, stacked on a mast.
 	for lane in LANES:
 		var center := Vector3(-1.38 if lane == 0 else 1.38, 0.78, -1.12 if lane == 0 else 1.12)
-		_add_cylinder("SignalMast", center + Vector3(0.0, -0.26, 0.0), 0.075, 0.83, "#705644", 12)
-		_add_box("SignalHousing", center, Vector3(0.5, 0.66, 0.28), "#3d4542", 0.10)
+		_add_cylinder("SignalMast", center + Vector3(0.0, -0.26, 0.0), 0.045, 1.2, "#23282c", 8)
 		for lamp_index in 3:
-			var lamp := _add_sphere("SignalLens", center + Vector3(0.0, 0.20 - float(lamp_index) * 0.19, 0.17), 0.095, "#544943", 14, 8)
+			var at := center + Vector3(0.0, 0.26 - float(lamp_index) * 0.27, 0.0)
+			_card("signal", at + Vector3(0.0, -0.15, 0.06), 0.33)
+			var lamp := _add_sphere("SignalLens", at + Vector3(0.0, 0.0, 0.17), 0.085, "#544943", 14, 8)
 			lamp.material_override = (_material("#544943").duplicate() as StandardMaterial3D)
 			_signal_lamps.append(lamp)
-		_add_box("SignalNameplate", center + Vector3(0.0, -0.49, 0.02), Vector3(0.56, 0.07, 0.33), "#bd9867", 0.02)
-		_add_cylinder("SignalCap", center + Vector3(0.0, 0.39, 0.0), 0.31, 0.08, "#c69c65", 16)
 	# Mounted clearance pennant indicates flashing amber state with a static pose.
 	for lane in LANES:
 		var pennant := _add_box("ClearancePennant", Vector3(-1.38 if lane == 0 else 1.38, 1.33, -1.12 if lane == 0 else 1.12), Vector3(0.26, 0.28, 0.05), "#e3a65f", 0.02)
@@ -446,28 +407,21 @@ func _build_group_pool() -> void:
 		group_root.name = "GuestGroup%d" % group_id
 		_stage.add_child(group_root)
 		_guest_roots.append(group_root)
-		var bodies: Array[MeshInstance3D] = []
+		var bodies: Array[Sprite3D] = []
 		var people_count: int = [2, 3, 2, 4, 2, 3][group_id]
 		for person_index in people_count:
-			var person := Node3D.new()
-			person.name = "Traveler%d" % person_index
-			person.position = Vector3((float(person_index) - float(people_count - 1) * 0.5) * 0.18, 0.0, (person_index % 2) * 0.13)
-			group_root.add_child(person)
-			var tunic := _add_capsule("WoolCoat", Vector3(0.0, 0.29, 0.0), 0.085, 0.29, PERSON_COLORS[group_id], 8, 4, person)
-			_add_sphere("Head", Vector3(0.0, 0.51, 0.0), 0.073, "#dca884", 10, 6, person)
-			_add_capsule("Boots", Vector3(0.0, 0.08, 0.0), 0.063, 0.11, "#4c4540", 8, 4, person)
-			StageProps.add(person, "Gear", _traveller_gear(PERSON_COLORS[group_id], person_index + group_id), _sculpt)
-			bodies.append(tunic)
+			var figure := MEDIC if group_id == 3 and person_index == 0 else "walker_%d" % ((person_index + group_id) % TRAVELLERS)
+			var place := Vector3((float(person_index) - float(people_count - 1) * 0.5) * 0.24, 0.0, (person_index % 2) * 0.13)
+			bodies.append(_card(figure, place, 0.7, group_root))
 		_guest_people.append(bodies)
-		var patience := _add_box("PatienceMeter", Vector3(0.0, 0.76, 0.0), Vector3(0.72, 0.055, 0.07), "#78ae9b", 0.02, group_root)
+		var patience := _add_box("PatienceMeter", Vector3(0.0, 0.86, 0.0), Vector3(0.72, 0.055, 0.07), "#78ae9b", 0.02, group_root)
 		_patience_bars.append(patience)
 		group_root.visible = false
 	# Rescue group has a physical stretcher and a high-contrast signal flag.
 	var rescue := _guest_roots[3]
-	_rescue_stretcher = _add_box("RescueStretcher", Vector3(0.0, 0.17, 0.35), Vector3(0.52, 0.09, 0.22), "#dfb883", 0.04, rescue)
-	_add_box("StretcherRail", Vector3(0.0, 0.24, 0.35), Vector3(0.60, 0.045, 0.27), "#fff0d0", 0.02, rescue)
-	_rescue_flag = _add_box("RescuePennant", Vector3(0.28, 0.78, 0.25), Vector3(0.12, 0.32, 0.04), "#d16c5d", 0.015, rescue)
-	_add_box("RescueFlagCross", Vector3(0.28, 0.80, 0.225), Vector3(0.07, 0.16, 0.012), "#f8e3c6", 0.005, rescue)
+	_rescue_stretcher = _card("stretcher", Vector3(0.0, 0.02, 0.35), 0.3, rescue)
+	_rescue_flag = _card("pennant", Vector3(0.42, 0.1, 0.25), 0.8, rescue)
+	_rescue_flag.set_meta("tint", Color(1.3, 0.5, 0.45))
 	_pool_size_at_build = _guest_roots.size()
 
 func signal_card_rect(lane: int) -> Rect2:
@@ -680,6 +634,8 @@ func _update_signal_surface(snapshot: Dictionary) -> void:
 			_forecast_labels[row].text = "—" if row > 0 or not upcoming.is_empty() else "已無新隊伍"
 
 func _update_lighting() -> void:
+	for card in _cards:
+		card.modulate = Stage.hour(_phase) * (card.get_meta("tint", Color.WHITE) as Color)
 	if _environment != null:
 		_environment.ambient_light_color = PHASE_AMBIENT[_phase]
 		_environment.ambient_light_energy = _ambient_fill_energy(_phase)
@@ -782,33 +738,6 @@ func _add_cylinder(name: String, position: Vector3, radius: float, height: float
 	mesh_node.material_override = _material(color)
 	(parent if parent != null else _stage).add_child(mesh_node)
 	return mesh_node
-
-func _add_torus(name: String, position: Vector3, radius: float, thickness: float, color: String) -> MeshInstance3D:
-	var mesh_node := MeshInstance3D.new()
-	mesh_node.name = name
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = maxf(0.01, radius - thickness)
-	mesh.outer_radius = radius
-	mesh_node.mesh = mesh
-	mesh_node.position = position
-	mesh_node.rotation.x = PI * 0.5
-	mesh_node.material_override = _material(color, 0.25)
-	_stage.add_child(mesh_node)
-	return mesh_node
-
-func _add_capsule(name: String, position: Vector3, radius: float, height: float, color: Color, radial: int, rings: int, parent: Node) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.name = name
-	var mesh := CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	mesh.radial_segments = radial
-	mesh.rings = rings
-	node.mesh = mesh
-	node.position = position
-	node.material_override = _material(color.to_html(false))
-	parent.add_child(node)
-	return node
 
 func _material(hex: String, roughness: float = 0.82) -> StandardMaterial3D:
 	var cache_key := "%s|%.2f" % [hex, roughness]

@@ -1,0 +1,122 @@
+{
+ "model": "Qwen-Image",
+ "tool": "tools/art/qwen.py, tools/art/pack_kit.py",
+ "pictures": {
+  "kit_sea": {
+   "prompt": "Exact side view cutaway of dark night sea water filling the lower three quarters of the picture from the left edge to the right edge, like an aquarium cut open: at the top one thin broken line of pale foam and small choppy crests catching cold light, under it translucent teal water with streaks of reflected light, growing darker and almost black towards the bottom, a few faint bubbles. The surface is level. Nothing else in the picture, empty plain light grey above the water. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2601
+  },
+  "kit_mud": {
+   "prompt": "Exact side view cutaway of a wet tidal mud flat filling the lower three quarters of the picture from the left edge to the right edge, level ground: the top edge is glistening grey-brown wet mud with thin shallow puddles, small shells and pebbles, below it dark layered silt with a few buried stones, bits of rope and roots, growing almost black towards the bottom. Nothing else in the picture, empty plain light grey above the ground. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2605
+  },
+  "kit_rows": {
+   "prompt": "Five long horizontal building parts stacked above each other with wide empty space between them, each one running straight across the whole picture from the left edge to the right edge, exact straight side view, perfectly horizontal: first a wooden jetty deck seen from the side, thick tarred planks with iron bolts and frayed ends; second the edge of a concrete quay with a scratched steel lip and rust streaks; third one thick twisted hemp rope; fourth one thick dented copper tube with clamps; fifth a steel crane girder with rivets and faded hazard stripes. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2602
+  },
+  "kit_rows2": {
+   "prompt": "Three long horizontal building parts stacked above each other with wide empty space between them, each one running straight across the whole picture from the left edge to the right edge, exact straight side view, perfectly horizontal: first one heavy rusty iron ship chain pulled tight with big oval links; second a black electric cable with frost and tape; third the top edge of a tin roof with a rusty gutter. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2606
+  },
+  "mk_rows": {
+   "prompt": "Four long horizontal parts stacked above each other with wide empty space between them, each one running straight across the whole picture from the left edge to the right edge, exact straight side view, perfectly horizontal: first a thin galvanised steel pipe pole with rust spots; second a thick rope of twisted pale yellow noodles; third a thick ribbon of glossy amber caramel syrup with bright highlights and small bubbles; fourth a flat faded magenta cloth ribbon with frayed threads. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left with a faint magenta neon rim, worn, wet and grimy, cold desaturated realistic night market back alley look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2615
+  },
+  "kit_cols": {
+   "prompt": "Sprite sheet with four separate objects in a neat grid of four columns and one row, wide empty space between them, exact straight side view, each one tall and narrow, standing upright and filling the full height: 1 a round tarred wooden harbor pile with barnacles and green slime at its lower end and a rope tied round it; 2 a rusty iron harbor lamp post with a curved arm and one warm glowing lamp; 3 a thin rusty iron pole carrying a small torn amber signal flag; 4 a long straight wooden capstan bar with iron bands. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2603
+  },
+  "kit_items": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight view: 1 a wide low riveted steel sliding hatch plate seen from the front with a handle and scratches; 2 a small floating wooden dock platform seen from exactly above with tyres on its edges; 3 a yellow crane trolley with two wheels and a hanging hook block seen from the side; 4 the front cab of a battered old red delivery truck seen exactly from the side facing right; 5 a dented steel back door with a wired glass window seen from the front; 6 a short thick copper pinball flipper lever with a round pivot bolt; 7 a green glass bottle with a rolled paper message inside; 8 a rusty iron fishing hook grapple with three claws. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2604
+  },
+  "kit_items2": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight view: 1 an arm in a dark navy uniform sleeve with a brass button and a white glove, hanging straight down, the thumb and forefinger pinching; 2 a navy customs officer peaked cap with a brass badge; 3 a short flight of five worn stone harbor steps seen from the side going down to the right, with green weed on the lower steps; 4 a grey steel alarm horn loudspeaker with a small amber lamp on a bracket; 5 a small paper lantern glowing amber; 6 a rusted round iron manhole cover seen from above; 7 one small silver-blue sardine fish seen from the side, head to the left; 8 one long white gull feather lying horizontally. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn, weathered and grimy, cold desaturated realistic derelict harbor look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2607
+  },
+  "mk_a": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight front view: 1 a stiff brown paper takeaway bag with two handles and a red stripe, dry and full; 2 the same brown paper takeaway bag soaked through, dark, sagging and torn at the bottom; 3 a round old brass coin with a square hole in the middle seen flat from the front; 4 a clenched fist in a dark sleeve pointing up with the thumb cocked on top ready to flick, seen from behind; 5 a wide paint brush with cream paint on its bristles; 6 a long brass sugar ladle lying horizontally, its small round bowl full of amber syrup at the left end and the straight handle to the right; 7 a dented tin bowl full of brown noodle soup seen from the side; 8 a long narrow wooden serving tray plank seen exactly from the side. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left with a faint magenta neon rim, worn, wet and grimy, cold desaturated realistic night market back alley look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2611
+  },
+  "mk_b": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight front view: 1 a small closed market stall with a rolled down corrugated steel shutter under a faded striped awning; 2 the same market stall open, warm light inside, hanging goods, striped awning; 3 a recessed doorway alcove in a brick wall with shelves and one bare bulb, steel frame; 4 a rolled down corrugated steel shutter panel, square; 5 a big golden brown pancake seen flat from the front, round with dark toasted spots; 6 one tall orange fire flame; 7 one shorter wider orange fire flame bending to the left; 8 one worn brown leather shoe seen from the side pointing right. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left with a faint magenta neon rim, worn, wet and grimy, cold desaturated realistic night market back alley look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2612
+  },
+  "mk_c": {
+   "prompt": "Sprite sheet with four separate objects in a neat grid of two columns and two rows, wide empty space between them, exact straight side view: 1 a small battered mustard yellow street sweeper machine with a round brush at its front, one headlight, hazard stripes, facing left; 2 the top floors of a derelict concrete apartment block with a flat roof ledge, rusty air conditioners, a few warm lit windows and many dark ones; 3 a long flat truck cargo bed with low steel side rails and three wheels under it, empty, no cab; 4 a wide striped canvas shop awning with a scalloped lower edge, cream and grey faded stripes. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left with a faint magenta neon rim, worn, wet and grimy, cold desaturated realistic night market back alley look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2613
+  },
+  "mk_d": {
+   "prompt": "Sprite sheet with four separate objects in a neat grid of two columns and two rows, wide empty space between them, exact straight front view: 1 a hanging cream bath towel with a faded pink stripe, frayed lower edge; 2 a closed folded black umbrella standing upright with its handle at the top; 3 a round puddle of glossy amber caramel syrup seen from slightly above, with bright highlights and bubbles; 4 a square brushed stainless steel table top seen straight from above, covered in long scratches and water drops, filling its cell. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left with a faint magenta neon rim, worn, wet and grimy, cold desaturated realistic night market back alley look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2614
+  },
+  "kt_a": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight front view: 1 a patched diamond shaped cloth kite in dull red, ochre and teal with crossed wooden spars, slightly tilted; 2 a tall narrow oval hoop wrapped in frayed rope, standing upright, empty in the middle, seen from an angle; 3 a small battered wooden rowing skiff seen from the side; 4 a round glowing milky pearl ball; 5 a round dark hole with a worn brass rim seen from the front; 6 a small round caged ship lamp glowing orange; 7 a long hanging rope ladder with thick wooden rungs, straight vertical; 8 a tall thick circus tent pole with spiral faded red and cream stripes and iron bands, straight vertical. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2631
+  },
+  "kt_b": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight front view: 1 one fat dented white hotel pillow with a blue stripe; 2 a stack of three wooden drum pedestals with stars, circus platform; 3 a small ragged cream pennant flag on a thin stick; 4 a rusted lift call box with one round red button; 5 a shabby man in a coat sitting, bored face, seen from the front, cut at the waist; 6 a shabby woman with a headscarf sitting, seen from the front, cut at the waist; 7 an old man with a flat cap and moustache sitting, seen from the front, cut at the waist; 8 a teenage girl with a hood sitting, seen from the front, cut at the waist. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2632
+  },
+  "kt_c": {
+   "prompt": "Sprite sheet with eight separate full body standing people in a neat grid of four columns and two rows, wide empty space between them, each about four heads tall, seen from the front and slightly above, shabby winter clothes, tired realistic faces: 1 man in a rust red coat and flat cap; 2 woman in a teal raincoat with a headscarf; 3 old man in an ochre jacket and wool hat; 4 dock worker in a blue overall with a hard hat; 5 woman in a plum coat carrying a bag; 6 teenager in an olive hoodie; 7 medic in a dirty white coat with a red armband; 8 night guard in a black uniform. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2663
+  },
+  "kt_d": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them: 1 a square concrete planter with a dead bush, seen from the front and slightly above; 2 a crooked iron street lamp post with one small orange lamp; 3 a small closed market stall with a torn dull red striped canvas roof, seen from the front and slightly above; 4 a big round black iron traffic signal lamp housing with an empty dark round glass, brass rim, seen from the front; 5 an empty canvas stretcher with wooden poles seen from above, lying horizontal; 6 a stubby rusted iron mooring bollard; 7 one long horizontal bar of cracked worn white road paint; 8 a small square yellow tactile paving tile with round studs, seen from above. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2664
+  },
+  "kt_e": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them: 1 a round brass pressure gauge with an empty blank cream dial, no needle, seen straight from the front; 2 a wide low round wooden landing platform with a faded red and white target painted on top, seen from the side at a low angle; 3 a long string of small ragged triangular flags in dull red, ochre and teal, hanging horizontally; 4 a thick rusty steel coil spring lying horizontally; 5 a wide rope net stretched horizontally with a red canvas patch in the middle; 6 an old folding bellows photo camera seen from the side, lens pointing right; 7 an empty wooden camera tripod; 8 a short piece of peeling white wooden picket fence with four pickets, seen straight from the front. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2671
+  },
+  "kt_f": {
+   "prompt": "Sprite sheet with four separate objects in one row, wide empty space between them: 1 one round fluffy ball of cold grey white cloud, lit from the upper left, lavender grey shadow below; 2 one single dented steel fan blade standing upright; 3 a T shaped hand pump handle with a wooden grip on top and a steel rod below, upright; 4 a round red rubber hose coil. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2672
+  },
+  "kt_g": {
+   "prompt": "Sprite sheet with four separate objects in a neat grid of two columns and two rows, wide empty space between them: 1 a small floating rock islet seen from the side, flat top with dead brown grass and one bare crooked tree stump, jagged dark rock tapering to a point below; 2 a wide low bank of dark slate grey storm cloud with a flat bottom, seen from the side; 3 a small compact puff of dark slate grey storm cloud with a flat bottom; 4 one long thick wooden pinball flipper lever lying perfectly horizontal, wide round end with a big rusty iron bolt on the left, tapering to a narrow rounded tip on the right, rusty iron band around the middle. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2681
+  },
+  "ferry": {
+   "prompt": "One long battered excursion ferry, exact side view, filling the picture from the left edge to the right edge: a low dark steel hull with rust, portholes and a dull red stripe, above it an open empty upper deck with a long cream cabin with lit windows behind it, a short red funnel near the right end, a thin railing. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Plain flat light grey background, dark outlines, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2624
+  },
+  "ridge": {
+   "prompt": "One long low chain of dark rocky sea cliffs, exact side view, running from the left edge to the right edge of the picture, with a few ruined roofless houses, a leaning lighthouse with a dead lamp and rusty mooring posts on top, two dark sea caves at the foot, the bottom edge perfectly flat. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Plain flat light grey background, dark outlines, no ground shadow, no text, no letters, no numbers.",
+   "seed": 2625
+  },
+  "bay": {
+   "prompt": "Wide open sea at dusk seen straight ahead, the level horizon line runs exactly through the middle of the picture from edge to edge: above it a heavy cold sky with torn layered clouds, a pale low sun behind them and a faint dull orange band near the horizon, below it dark choppy water with broken reflections, growing darker towards the bottom. Only sky and sea, nothing else. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2621
+  },
+  "room": {
+   "prompt": "Straight front view of an empty old ferry waiting hall: the upper half is a stained cream and teal plaster wall with three tall grimy windows at the left edge, the middle and the right edge showing a grey sea, curtains hanging ragged, a dark wooden wainscot along the wall, one hanging lamp; the lower half is an empty worn wooden plank floor with pale light patches from the windows. Symmetrical, large empty floor in the centre. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2622
+  },
+  "cabaret": {
+   "prompt": "Straight front view of an empty small cabaret theatre stage seen from the audience: heavy worn violet velvet curtains drawn aside at the left and right edges, a dark back wall with four soft spotlight cones, an ornate chipped gold proscenium along the top, an empty dark plank floor across the lower quarter with a row of small footlights. Large empty space in the centre. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2623
+  },
+  "linen": {
+   "prompt": "A flat worn white hotel bed sheet seen straight from above filling the whole picture from edge to edge: soft wrinkles and folds, two thin faded violet woven stripes running from the top to the bottom, a few old yellow stains and stitched patches. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Nothing else in the picture, no text, no letters, no numbers.",
+   "seed": 2641
+  },
+  "skypark": {
+   "prompt": "High above the clouds on a cold dim evening: a pale steel blue sky with a low veiled sun at the upper right and thin smoke streaks, on the left the dark upper half of a huge rusted derelict ferris wheel rising out of the haze, a few small broken floating platforms with dead trees far away on the right, a thick sea of heavy grey-violet clouds and smog across the lower quarter of the picture. The middle of the picture is open empty sky. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2651
+  },
+  "rockface": {
+   "prompt": "A flat wall of dark wet cracked grey-violet rock seen straight on, filling the whole picture from edge to edge evenly, with rusty rebar stubs and patches of moss. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2652
+  },
+  "asphalt": {
+   "prompt": "Cracked wet dark grey asphalt seen straight from above, filling the whole picture evenly from edge to edge, with patches of tar, small puddles and grit. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2661
+  },
+  "flagstone": {
+   "prompt": "Worn uneven stone quay paving slabs seen straight from above, filling the whole picture evenly from edge to edge, muted brown grey, moss in the joints, a few broken slabs. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, lit by cold light from the upper left, worn, weathered and grimy, cold desaturated realistic derelict seaside amusement park look. Nobody in the picture, no text, no letters, no numbers.",
+   "seed": 2662
+  }
+ }
+}

@@ -44,7 +44,6 @@ const BalloonHarborScript = preload("res://game/minigames/balloon_harbor_view.gd
 const PipePlanScript = preload("res://game/minigames/pipe_plan_view.gd")
 const PipeRoundScript = preload("res://game/minigames/pipe_round_model.gd")
 const CrowdTrafficScript = preload("res://game/minigames/crowd_traffic_model.gd")
-const CrowdCrossingScript = preload("res://game/minigames/crowd_crossing_view.gd")
 const CrowdSemaphoreScript = preload("res://game/minigames/crowd_semaphore_view.gd")
 const KiteFlightModelScript = preload("res://game/minigames/kite_flight_model.gd")
 const KiteFlightViewScript = preload("res://game/minigames/kite_flight_view.gd")

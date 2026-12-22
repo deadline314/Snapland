@@ -1,7 +1,6 @@
 extends SceneTree
 
 const TrafficModel = preload("res://game/minigames/crowd_traffic_model.gd")
-const CrossingView = preload("res://game/minigames/crowd_crossing_view.gd")
 
 var checks := 0
 var failures: Array[String] = []
@@ -16,7 +15,6 @@ func _run() -> void:
 	_test_assisted_priority_dispatch()
 	_test_ordinary_efficiency_below_bonus()
 	_test_patience_pause_reset_and_assist()
-	_test_view_tracks_safety_state()
 	_test_snapshot_reuse_and_initial_red()
 	_test_planning_forecast_and_risk()
 	if failures.is_empty():
@@ -204,26 +202,6 @@ func _test_patience_pause_reset_and_assist() -> void:
 	var reset_state: Dictionary = model.snapshot()
 	_expect(reset_state.elapsed == 0.0 and reset_state.arrival_index == 0 and reset_state.queues[0].is_empty(), "retry clears time, arrivals, queues, and phase state")
 
-func _test_view_tracks_safety_state() -> void:
-	var view: Control = CrossingView.new()
-	root.add_child(view)
-	var model = TrafficModel.new()
-	model.reset(false)
-	model.step(2.2)
-	view.present_state(model.snapshot(), 2.2, false, "noon")
-	var waiting_position: Vector2 = view._queue_person_position(0, 0, 0, 2)
-	model.request_lane(0)
-	model.step(0.4)
-	view.present_state(model.snapshot(), model.elapsed, false, "noon")
-	_expect(view._traffic_snapshot.phase == "walk" and view._traffic_snapshot.active.lane == 0, "view consumes the live walk signal and active lane")
-	_expect(view._queue_person_position(0, 0, 0, 2) == waiting_position, "a red-queue pedestrian stays at the same stop-line position")
-	var moving_progress: float = view._crossing_progress
-	view.present_state(model.snapshot(), model.elapsed, true, "night")
-	_expect(view._phase_id == "night" and view._crossing_progress == moving_progress, "reduced motion preserves meaningful crossing progress while disabling bobbing")
-	_expect(view.pointerSignalAt(Vector2(520, 235)) == 0 and view.pointerSignalAt(Vector2(760, 235)) == 1, "both signal targets retain their lane mapping")
-	view.queue_free()
-	await process_frame
-
 func _test_snapshot_reuse_and_initial_red() -> void:
 	var model = TrafficModel.new()
 	model.reset(false)
@@ -239,13 +217,6 @@ func _test_snapshot_reuse_and_initial_red() -> void:
 	model.step(0.5)
 	var waited: Dictionary = model.snapshot()
 	_expect(is_same(group_view, waited.queues[0][0]) and is_equal_approx(float(group_view.wait_elapsed), 1.95), "waiting group dictionary is reused with timers updated in place")
-	var view: Control = CrossingView.new()
-	root.add_child(view)
-	model.reset(false)
-	view.present_state(model.snapshot(), 0.0, false, "noon")
-	_expect(view._selected_lane == -1 and view._crossing_lane == -1, "the initial red wait highlights neither direction before a request")
-	view.queue_free()
-	await process_frame
 
 func _expect(condition: bool, message: String) -> void:
 	checks += 1

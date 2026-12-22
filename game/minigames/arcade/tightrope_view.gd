@@ -6,6 +6,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the audience, and late on the wire bouncing. Every object is baked pixel art
 ## (arcade_pixels.gd) or a shared material, tinted to the tent's dusk.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 610.0
 const WIRE_Y := 372.0
@@ -113,17 +114,10 @@ func _draw_masts() -> void:
 	for side: float in [-1.0, 1.0]:
 		var x := _wire_from() - 30.0 if side < 0.0 else _wire_to() + 30.0
 		ground_shadow(Vector2(x, FLOOR_TOP + 30.0), Vector2(60, 9), 0.45)
-		panel(Rect2(x - 12.0, WIRE_Y + 20.0, 24, FLOOR_TOP - WIRE_Y + 10.0), "pole", MAST, Pixels.CLEAR, 3.0, LAMP)
+		Stage.span(self, "big_pole", Vector2(x, FLOOR_TOP + 32.0), Vector2(x, WIRE_Y + 16.0), 34.0, LAMP)
 		# A rope ladder hangs beside each mast.
 		var ladder := x + side * 34.0
-		for rail: float in [-10.0, 10.0]:
-			draw_line(Vector2(ladder + rail, WIRE_Y + 26.0), Vector2(ladder + rail, FLOOR_TOP + 8.0), INK, 4.0)
-			draw_line(Vector2(ladder + rail, WIRE_Y + 26.0), Vector2(ladder + rail, FLOOR_TOP + 8.0), Color("#d9c49a"), 2.0)
-		var rung := WIRE_Y + 40.0
-		while rung < FLOOR_TOP:
-			draw_rect(Rect2(ladder - 12.0, rung - 2.0, 24, 5), INK)
-			draw_rect(Rect2(ladder - 10.0, rung - 1.0, 20, 3), TIMBER.lightened(0.15))
-			rung += 26.0
+		Stage.span(self, "rope_ladder", Vector2(ladder, FLOOR_TOP + 10.0), Vector2(ladder, WIRE_Y + 24.0), 36.0, LAMP)
 		stamp(_platform, Vector2(x - 60.0, WIRE_Y + 4.0), TEXEL, LAMP)
 		# A pennant on top of each mast shows the wind.
 		var flap := 0.0 if reduced_motion else sin(now * 6.0 + side) * 4.0

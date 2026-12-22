@@ -472,11 +472,18 @@ static func rock_grain() -> ImageTexture:
 
 ## Darkened side edges of `area` keep the eye on the middle.
 static func vignette(canvas: CanvasItem, area: Rect2, strength := 0.5, shade := SHADOW) -> void:
-	for band in 5:
-		var reach := 160.0 - band * 30.0
-		var color := Color(shade, strength * 0.2)
-		canvas.draw_rect(Rect2(area.position, Vector2(reach, area.size.y)), color)
-		canvas.draw_rect(Rect2(area.end.x - reach, area.position.y, reach, area.size.y), color)
+	# One smooth fade in from each side; it also fades in below the top edge, so no
+	# step or box corner shows against an open sky.
+	var dark := Color(shade, strength)
+	var none := Color(shade, 0.0)
+	var soft := minf(120.0, area.size.y * 0.5)
+	for side: float in [1.0, -1.0]:
+		var outer := area.position.x if side > 0.0 else area.end.x
+		var inner := outer + side * minf(170.0, area.size.x * 0.5)
+		var low := area.position.y + soft
+		canvas.draw_polygon(PackedVector2Array([Vector2(outer, area.position.y), Vector2(outer, low), Vector2(inner, low)]), PackedColorArray([none, dark, none]))
+		canvas.draw_polygon(PackedVector2Array([Vector2(outer, low), Vector2(inner, low), Vector2(outer, area.end.y)]), PackedColorArray([dark, none, dark]))
+		canvas.draw_polygon(PackedVector2Array([Vector2(inner, low), Vector2(inner, area.end.y), Vector2(outer, area.end.y)]), PackedColorArray([none, none, dark]))
 
 # --- shared strokes -------------------------------------------------------------
 

@@ -18,18 +18,15 @@ const RING_HALF_HEIGHT := 45.0
 const RING_HALF_DEPTH := 18.0
 const CENTER_ZONE_HALF_HEIGHT := 15.0
 const GEOMETRY_REVISION := 4
-const CLOUD_X: Array[float] = [90.0, 455.0, 935.0]
-const CLOUD_Y: Array[float] = [260.0, 218.0, 300.0]
-const ROOF_ACCENTS: Array[float] = [158.0, 176.0, 319.0, 484.0, 653.0, 822.0, 1000.0, 1174.0]
 const STREAMER_START_X: Array[float] = [154.0, 555.0, 947.0]
 const STREAMER_LENGTH: Array[float] = [188.0, 214.0, 176.0]
 const STREAMER_BASE_Y: Array[float] = [244.0, 299.0, 255.0]
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const SHELF_RECT := Rect2(80.0, 637.0, 1120.0, 71.0)
 const SHELF_HELP := "↑↓迎風　短按衝刺　收線降張力　↑氣流升高\n五枚風環，中心最穩"
 ## Cliff texture scale: one rock-grain tile per this many design pixels.
-const GRAIN_TILE := 64.0
 
 const INK := Color("#263f50")
 const SEA_GLASS := Color("#4b8985")
@@ -59,25 +56,7 @@ var _next_ring := 0
 var _event_markers: Array = []
 var _event := ""
 var _geometry_revision := -1
-var _far_harbor := PackedVector2Array()
-var _far_cliff := PackedVector2Array()
-var _near_cliff := PackedVector2Array()
-var _far_ridge := PackedVector2Array()
-var _near_ridge := PackedVector2Array()
-var _cliff_facets: Array[PackedVector2Array] = []
-var _cliff_arches: Array[PackedVector2Array] = []
-var _cliff_strata: Array[PackedVector2Array] = []
-var _far_cliff_uv := PackedVector2Array()
-var _near_cliff_uv := PackedVector2Array()
-var _facet_uvs: Array[PackedVector2Array] = []
-var _sea_wave_paths: Array[PackedVector2Array] = []
 var _wind_streamers: Array[PackedVector2Array] = []
-var _clouds: Array[PackedVector2Array] = []
-var _lighthouse_body := PackedVector2Array()
-var _lighthouse_roof := PackedVector2Array()
-var _lighthouse_lantern := PackedVector2Array()
-var _distant_boat := PackedVector2Array()
-var _distant_sail := PackedVector2Array()
 var _beacon_pennant := PackedVector2Array()
 var _kite_body := PackedVector2Array()
 var _kite_panel_left := PackedVector2Array()
@@ -188,84 +167,17 @@ func _wind_streamer_lift(index: int) -> float:
 	var points := _wind_streamers[index]
 	return points[points.size() - 1].y - points[0].y
 
-func _ridge_fill(ridge: PackedVector2Array, bottom_y: float) -> PackedVector2Array:
-	var filled := ridge.duplicate()
-	filled.append(Vector2(ridge[ridge.size() - 1].x, bottom_y))
-	filled.append(Vector2(ridge[0].x, bottom_y))
-	return filled
-
 func geometry_revision() -> int:
 	return _geometry_revision
 
 func _ensure_geometry() -> void:
 	if _geometry_revision == GEOMETRY_REVISION:
 		return
-	_far_harbor = PackedVector2Array([
-		Vector2(-40, 486), Vector2(12, 486), Vector2(34, 478), Vector2(52, 475), Vector2(52, 455),
-		Vector2(68, 443), Vector2(83, 455), Vector2(83, 475), Vector2(103, 480),
-		Vector2(124, 474), Vector2(144, 462), Vector2(163, 470), Vector2(182, 454), Vector2(204, 466),
-		Vector2(221, 480), Vector2(266, 480), Vector2(284, 469), Vector2(305, 472), Vector2(321, 454),
-		Vector2(341, 463), Vector2(365, 481), Vector2(420, 481), Vector2(443, 467), Vector2(464, 474),
-		Vector2(484, 458), Vector2(506, 463), Vector2(530, 482), Vector2(592, 482), Vector2(614, 470),
-		Vector2(636, 472), Vector2(655, 451), Vector2(675, 461), Vector2(694, 482), Vector2(760, 482),
-		Vector2(784, 466), Vector2(807, 474), Vector2(828, 456), Vector2(851, 466), Vector2(873, 483),
-		Vector2(934, 483), Vector2(958, 470), Vector2(982, 476), Vector2(1004, 450), Vector2(1029, 464),
-		Vector2(1048, 484), Vector2(1112, 484), Vector2(1135, 468), Vector2(1157, 475), Vector2(1178, 453),
-		Vector2(1201, 462), Vector2(1221, 482), Vector2(1320, 482), Vector2(1320, 492), Vector2(-40, 492)
-	])
-	_far_ridge = PackedVector2Array([
-		Vector2(-40, 454), Vector2(22, 447), Vector2(72, 426), Vector2(121, 421), Vector2(165, 433),
-		Vector2(203, 455), Vector2(248, 468), Vector2(311, 468), Vector2(367, 459), Vector2(414, 445),
-		Vector2(462, 448), Vector2(514, 466), Vector2(570, 474), Vector2(618, 459), Vector2(659, 431),
-		Vector2(698, 424), Vector2(741, 438), Vector2(784, 462), Vector2(826, 472), Vector2(871, 467),
-		Vector2(914, 449), Vector2(954, 438), Vector2(1001, 440), Vector2(1044, 455), Vector2(1086, 472),
-		Vector2(1144, 475), Vector2(1197, 462), Vector2(1251, 447), Vector2(1320, 458)
-	])
-	_far_cliff = _ridge_fill(_far_ridge, 720.0)
-	_near_ridge = PackedVector2Array([
-		Vector2(-40, 562), Vector2(12, 554), Vector2(57, 527), Vector2(96, 506), Vector2(131, 510),
-		Vector2(165, 490), Vector2(202, 494), Vector2(229, 514), Vector2(265, 520), Vector2(302, 537),
-		Vector2(344, 551), Vector2(383, 547), Vector2(418, 529), Vector2(454, 510), Vector2(489, 513),
-		Vector2(520, 535), Vector2(556, 549), Vector2(592, 542), Vector2(626, 521), Vector2(660, 501),
-		Vector2(691, 496), Vector2(723, 507), Vector2(752, 529), Vector2(782, 544), Vector2(818, 551),
-		Vector2(851, 538), Vector2(879, 517), Vector2(913, 505), Vector2(948, 506), Vector2(978, 522),
-		Vector2(1007, 545), Vector2(1038, 554), Vector2(1070, 543), Vector2(1102, 521), Vector2(1138, 512),
-		Vector2(1174, 519), Vector2(1207, 540), Vector2(1260, 558), Vector2(1320, 560)
-	])
-	_near_cliff = _ridge_fill(_near_ridge, 720.0)
-	_cliff_facets.clear()
-	_cliff_facets.append(PackedVector2Array([Vector2(62, 527), Vector2(165, 490), Vector2(271, 720), Vector2(26, 720)]))
-	_cliff_facets.append(PackedVector2Array([Vector2(416, 529), Vector2(489, 513), Vector2(594, 720), Vector2(362, 720)]))
-	_cliff_facets.append(PackedVector2Array([Vector2(660, 501), Vector2(723, 507), Vector2(835, 720), Vector2(612, 720)]))
-	_cliff_facets.append(PackedVector2Array([Vector2(913, 505), Vector2(978, 522), Vector2(1088, 720), Vector2(852, 720)]))
-	_cliff_facets.append(PackedVector2Array([Vector2(1102, 521), Vector2(1174, 519), Vector2(1320, 720), Vector2(1084, 720)]))
-	_cliff_arches.clear()
-	_cliff_arches.append(PackedVector2Array([Vector2(200, 647), Vector2(207, 586), Vector2(226, 551), Vector2(252, 534), Vector2(279, 541), Vector2(300, 568), Vector2(311, 647)]))
-	_cliff_arches.append(PackedVector2Array([Vector2(758, 647), Vector2(762, 589), Vector2(779, 562), Vector2(802, 551), Vector2(826, 560), Vector2(842, 587), Vector2(847, 647)]))
-	_cliff_arches.append(PackedVector2Array([Vector2(1064, 647), Vector2(1073, 597), Vector2(1090, 578), Vector2(1112, 574), Vector2(1132, 590), Vector2(1145, 617), Vector2(1151, 647)]))
-	_cliff_strata.clear()
-	_cliff_strata.append(PackedVector2Array([Vector2(-20, 620), Vector2(32, 612), Vector2(95, 620), Vector2(148, 612), Vector2(218, 619), Vector2(286, 603)]))
-	_cliff_strata.append(PackedVector2Array([Vector2(268, 634), Vector2(331, 627), Vector2(396, 637), Vector2(455, 622), Vector2(518, 628)]))
-	_cliff_strata.append(PackedVector2Array([Vector2(618, 619), Vector2(676, 610), Vector2(738, 619), Vector2(806, 607), Vector2(864, 616)]))
-	_cliff_strata.append(PackedVector2Array([Vector2(847, 641), Vector2(909, 632), Vector2(974, 641), Vector2(1037, 625), Vector2(1104, 635), Vector2(1176, 620), Vector2(1310, 634)]))
-	_sea_wave_paths.clear()
-	_sea_wave_paths.append(PackedVector2Array([Vector2(0, 0), Vector2(20, -2), Vector2(42, 1), Vector2(71, -1), Vector2(96, 0)]))
-	_sea_wave_paths.append(PackedVector2Array([Vector2(130, 0), Vector2(147, -1), Vector2(164, 1), Vector2(190, 0)]))
-	_sea_wave_paths.append(PackedVector2Array([Vector2(238, 0), Vector2(252, -2), Vector2(272, 1), Vector2(298, 0), Vector2(322, -1)]))
 	_wind_streamers.clear()
 	for streamer_index in STREAMER_START_X.size():
 		var streamer := PackedVector2Array()
 		streamer.resize(8)
 		_wind_streamers.append(streamer)
-	_clouds.clear()
-	_clouds.append(PackedVector2Array([Vector2(0, 18), Vector2(6, 8), Vector2(17, 5), Vector2(25, -4), Vector2(39, -6), Vector2(49, 1), Vector2(63, -1), Vector2(74, 6), Vector2(91, 5), Vector2(101, 13), Vector2(98, 19), Vector2(5, 21)]))
-	_clouds.append(PackedVector2Array([Vector2(0, 15), Vector2(9, 9), Vector2(23, 9), Vector2(30, 1), Vector2(43, 0), Vector2(51, 8), Vector2(68, 7), Vector2(78, 13), Vector2(75, 18), Vector2(5, 20)]))
-	_clouds.append(PackedVector2Array([Vector2(0, 14), Vector2(8, 4), Vector2(20, 3), Vector2(27, -3), Vector2(40, -2), Vector2(46, 5), Vector2(63, 4), Vector2(72, 11), Vector2(69, 17), Vector2(4, 19)]))
-	_lighthouse_body = PackedVector2Array([Vector2(0, 0), Vector2(5, -44), Vector2(21, -44), Vector2(27, 0)])
-	_lighthouse_roof = PackedVector2Array([Vector2(2, -44), Vector2(13, -57), Vector2(24, -44)])
-	_lighthouse_lantern = PackedVector2Array([Vector2(5, -44), Vector2(5, -53), Vector2(21, -53), Vector2(21, -44)])
-	_distant_boat = PackedVector2Array([Vector2(0, 0), Vector2(38, 0), Vector2(32, 7), Vector2(7, 7)])
-	_distant_sail = PackedVector2Array([Vector2(14, -26), Vector2(14, -2), Vector2(2, -2)])
 	_resize_points(_beacon_pennant, 3)
 	_resize_points(_kite_body, 4)
 	_resize_points(_kite_panel_left, 3)
@@ -281,23 +193,12 @@ func _ensure_geometry() -> void:
 	_bridle_line.resize(2)
 	_resize_points(_spool_disc, 12)
 	_resize_points(_spool_ring, 12)
-	_far_cliff_uv = _grain_uvs(_far_cliff)
-	_near_cliff_uv = _grain_uvs(_near_cliff)
-	_facet_uvs.clear()
-	for facet in _cliff_facets:
-		_facet_uvs.append(_grain_uvs(facet))
 	_resize_points(_warning_triangle, 3)
 	_warning_triangle.set(0, Vector2(0, -10))
 	_warning_triangle.set(1, Vector2(9, 7))
 	_warning_triangle.set(2, Vector2(-9, 7))
 	_geometry_revision = GEOMETRY_REVISION
 	_update_dynamic_geometry()
-
-func _grain_uvs(points: PackedVector2Array) -> PackedVector2Array:
-	var uvs := PackedVector2Array()
-	for point in points:
-		uvs.append(point / GRAIN_TILE)
-	return uvs
 
 ## The fine controls stay one hover away instead of a second row of small text.
 func _get_tooltip(at_position: Vector2) -> String:
@@ -377,43 +278,8 @@ func _draw() -> void:
 	_draw_bottom_instruments()
 
 func _draw_sky() -> void:
-	# Banded sky deepening upward and a sea that darkens away from the horizon,
-	# instead of two flat fills.
-	Props.bands(self, Rect2(0.0, 0.0, DESIGN_SIZE.x, 402.0), _sky_color().darkened(0.06), _sky_color().lerp(_horizon_color(), 0.55), 9, 1.6)
-	Props.bands(self, Rect2(0.0, 402.0, DESIGN_SIZE.x, DESIGN_SIZE.y - 402.0), _sea_color().lightened(0.12), _sea_color().darkened(0.12), 6, 0.8)
-	draw_line(Vector2(0.0, 402.0), Vector2(DESIGN_SIZE.x, 402.0), Color(PAPER, 0.48), 1.5, true)
-	draw_line(Vector2(0.0, 406.0), Vector2(DESIGN_SIZE.x, 406.0), Color(INK, 0.12), 1.0, true)
+	Stage.bay(self, Rect2(Vector2.ZERO, DESIGN_SIZE), 402.0, _time_phase)
 	_draw_wind_streamers()
-	_draw_clouds()
-	var light_color := Color("#ffe8b8") if _time_phase != "night" else Color("#dae7ef")
-	draw_circle(_light_center + Vector2(3.0, 4.0), 18.0, Color(INK, 0.10))
-	for ray_index in 8:
-		var angle := TAU * float(ray_index) / 8.0
-		var inner := _light_center + Vector2(cos(angle), sin(angle)) * 24.0
-		var outer := _light_center + Vector2(cos(angle), sin(angle)) * 30.0
-		draw_line(inner, outer, Color(light_color, 0.34), 1.1, true)
-	draw_circle(_light_center, 16.0, Color(light_color, 0.20))
-	draw_circle(_light_center, 9.0, light_color)
-	if _time_phase == "night":
-		_draw_night_sparks()
-
-func _draw_clouds() -> void:
-	var drift := -fposmod(_camera_x * 0.012, DESIGN_SIZE.x)
-	var cloud_tint := Color("#f0e5c9", 0.40) if _time_phase != "night" else Color("#b5c7ca", 0.28)
-	var cloud_shadow := Color("#567f82", 0.12) if _time_phase != "night" else Color("#172f48", 0.20)
-	for cloud_index in _clouds.size():
-		var base_x := CLOUD_X[cloud_index]
-		var base_y := CLOUD_Y[cloud_index]
-		for repeat in 2:
-			var cloud_x := base_x + drift + float(repeat) * DESIGN_SIZE.x
-			if cloud_x < -140.0 or cloud_x > DESIGN_SIZE.x + 90.0:
-				continue
-			draw_set_transform(Vector2(cloud_x, base_y + 4.0))
-			draw_colored_polygon(_clouds[cloud_index], cloud_shadow)
-			draw_set_transform(Vector2(cloud_x, base_y))
-			draw_colored_polygon(_clouds[cloud_index], cloud_tint)
-			draw_polyline(_clouds[cloud_index], Color(PAPER, 0.33), 1.0, true)
-			draw_set_transform(Vector2.ZERO)
 
 func _draw_wind_streamers() -> void:
 	var strength := absf(clampf(_actual_wind / 185.0, -1.0, 1.0))
@@ -423,108 +289,24 @@ func _draw_wind_streamers() -> void:
 		var points: PackedVector2Array = _wind_streamers[ribbon_index]
 		var band_alpha := 0.10 + strength * 0.18
 		var core_alpha := 0.26 + strength * 0.42
-		draw_polyline(points, Color(INK, band_alpha), 4.0 + strength * 2.0, true)
-		draw_polyline(points, Color(TIDAL if _actual_wind >= 0.0 else CREAM, core_alpha), 1.4 + strength * 1.1, true)
+		draw_polyline(points, Color(INK, band_alpha), 4.0 + strength * 2.0, true) # flat: particle
+		draw_polyline(points, Color(TIDAL if _actual_wind >= 0.0 else CREAM, core_alpha), 1.4 + strength * 1.1, true) # flat: particle
 
-func _draw_night_sparks() -> void:
-	for i in 9:
-		var sx := float((i * 137 + 91) % 1190 + 35)
-		var sy := float((i * 47 + 173) % 205 + 155)
-		draw_circle(Vector2(sx, sy), 1.3 if i % 3 == 0 else 0.8, Color("#e4ead5", 0.72))
-
+## Two depths of the same painted cliffs, the far one veiled in sea haze.
 func _draw_parallax_layers() -> void:
-	var harbor_shift := _parallax_offset(_camera_x, 0.035)
-	var far_shift := _parallax_offset(_camera_x, 0.09)
-	var near_shift := _parallax_offset(_camera_x, 0.17)
-	_draw_sea_ribbons()
-	for repeat in 2:
-		var copy_x := float(repeat) * DESIGN_SIZE.x
-		draw_set_transform(Vector2(far_shift + copy_x, 0.0))
-		draw_colored_polygon(_far_cliff, _far_cliff_color(), _far_cliff_uv, Props.rock_grain())
-		draw_polyline(_far_ridge, _far_ridge_color(), 1.6, true)
-		_draw_cliff_strata(0.0, 0.50)
-		draw_set_transform(Vector2(harbor_shift + copy_x, 0.0))
-		draw_colored_polygon(_far_harbor, _harbor_color())
-		_draw_harbor_landmarks(harbor_shift + copy_x)
-		draw_set_transform(Vector2(near_shift + copy_x, 0.0))
-		draw_colored_polygon(_near_cliff, _near_cliff_color(), _near_cliff_uv, Props.rock_grain())
-		draw_polyline(_near_ridge, _near_ridge_color(), 2.0, true)
-		for facet_index in _cliff_facets.size():
-			draw_colored_polygon(_cliff_facets[facet_index], _cliff_facet_color(facet_index), _facet_uvs[facet_index], Props.rock_grain())
-		_draw_cliff_arches()
-		_draw_cliff_strata(0.0, 0.78)
-		_draw_ridge_foam()
-		draw_set_transform(Vector2.ZERO)
-
-func _draw_harbor_landmarks(shore_offset: float) -> void:
-	# One beacon tower and a few broken roof clusters give the far shore scale.
-	var lighthouse_x := 81.0 + shore_offset
-	var lighthouse_y := 470.0
-	draw_set_transform(Vector2(lighthouse_x, lighthouse_y))
-	draw_colored_polygon(_lighthouse_body, Color("#d9c69e"))
-	draw_colored_polygon(_lighthouse_roof, Color(CORAL, 0.94))
-	draw_colored_polygon(_lighthouse_lantern, Color("#f0d49b"))
-	draw_line(Vector2(5, -44), Vector2(21, -44), Color(INK, 0.66), 1.2)
-	draw_rect(Rect2(9.0, -34.0, 3.0, 5.0), Color(DEEP, 0.72), true)
-	draw_rect(Rect2(17.0, -28.0, 3.0, 5.0), Color(DEEP, 0.72), true)
-	draw_line(Vector2(13.0, -57.0), Vector2(13.0, -68.0), Color(INK, 0.82), 1.2, true)
-	draw_colored_polygon(_beacon_pennant, Color(CORAL, 0.92))
-	draw_polyline(_beacon_pennant, Color(INK, 0.72), 0.9, true)
-	draw_line(Vector2(4, -52), Vector2(-15, -61), Color(OCHRE, 0.48), 1.0)
-	draw_line(Vector2(22, -52), Vector2(39, -60), Color(OCHRE, 0.48), 1.0)
-	draw_set_transform(Vector2.ZERO)
-	# Roof accents are separated into two small settlements instead of a repeated block grid.
-	for roof_x in ROOF_ACCENTS:
-		var roof_screen_x: float = roof_x + shore_offset
-		var roof_y := 470.0 if roof_x < 300.0 else 482.0 if roof_x > 900.0 else 480.0
-		draw_line(Vector2(roof_screen_x - 13.0, roof_y), Vector2(roof_screen_x, roof_y - 10.0), Color(PAPER, 0.34), 1.2, true)
-		draw_line(Vector2(roof_screen_x, roof_y - 10.0), Vector2(roof_screen_x + 15.0, roof_y), Color(PAPER, 0.34), 1.2, true)
-	for lamp_index in 3:
-		var lx := 187.0 + float(lamp_index) * 347.0 + shore_offset
-		draw_line(Vector2(lx, 483.0), Vector2(lx, 469.0), _harbor_lamp_stem(), 1.4, true)
-		draw_circle(Vector2(lx, 467.0), 2.1, Color("#ffd48a") if _time_phase == "dusk" or _time_phase == "night" else Color("#f2d5a0", 0.58))
-	# A single sailboat sits on the open water as a scale cue.
-	var boat_x := 930.0 + shore_offset
-	var boat_y := 493.0
-	draw_set_transform(Vector2(boat_x, boat_y))
-	draw_colored_polygon(_distant_boat, Color("#425e63", 0.66))
-	draw_line(Vector2(15, -27), Vector2(15, -1), Color(PAPER, 0.74), 1.1, true)
-	draw_colored_polygon(_distant_sail, Color("#ead6ae", 0.82))
-	draw_set_transform(Vector2.ZERO)
-
-func _draw_cliff_strata(_offset: float, opacity: float) -> void:
-	var ink_color := Color("#f0cb8a", 0.54 * opacity) if _time_phase != "night" else Color("#b3c8c5", 0.42 * opacity)
-	for line_index in 3:
-		var path := _cliff_strata[line_index]
-		draw_polyline(path, ink_color if line_index % 2 == 0 else Color(INK, 0.34 * opacity), 1.8 if line_index % 2 == 0 else 1.1, true)
-
-func _draw_cliff_arches() -> void:
-	var arch_ink := Color("#173a49", 0.88) if _time_phase != "night" else Color("#102c3c", 0.95)
-	var arch_edge := Color("#c69c68", 0.62) if _time_phase != "night" else Color("#79999c", 0.54)
-	for arch in _cliff_arches:
-		draw_colored_polygon(arch, arch_ink)
-		draw_polyline(arch, arch_edge, 1.6, true)
-
-func _draw_ridge_foam() -> void:
-	var edge_light := Color("#f3e2bd", 0.43) if _time_phase != "night" else Color("#a8c8c5", 0.34)
-	draw_line(Vector2(82.0, 513.0), Vector2(119.0, 508.0), edge_light, 1.1, true)
-	draw_line(Vector2(444.0, 516.0), Vector2(469.0, 513.0), edge_light, 1.0, true)
-	draw_line(Vector2(669.0, 499.0), Vector2(704.0, 500.0), edge_light, 1.1, true)
-	draw_line(Vector2(918.0, 504.0), Vector2(945.0, 505.0), edge_light, 1.0, true)
-
-func _draw_sea_ribbons() -> void:
-	var shift := -fposmod(_camera_x * 0.13, 280.0)
-	var water_ink := Color("#d9e5c6", 0.34) if _time_phase != "night" else Color("#9ecac5", 0.28)
-	for wave_index in 7:
-		var sx := shift + float(wave_index) * 224.0 - 12.0
-		var base_y := 414.0 + float((wave_index * 2) % 4) * 17.0
-		draw_set_transform(Vector2(sx, base_y))
-		draw_polyline(_sea_wave_paths[wave_index % _sea_wave_paths.size()], water_ink, 1.2 if wave_index % 2 == 0 else 0.9, true)
+	var light := Stage.hour(_time_phase)
+	Stage.strip(self, "ridge", Vector2(0.0, 404.0), Vector2(DESIGN_SIZE.x, 404.0), 96.0, _camera_x * 0.05, Color(light * Color(0.62, 0.7, 0.82), 0.8))
+	Stage.strip(self, "ridge", Vector2(0.0, 566.0), Vector2(DESIGN_SIZE.x, 566.0), 214.0, 340.0 + _camera_x * 0.17, light)
+	# The pennant by the reel shows the same wind as the ribbons in the air.
+	var mast := Vector2(84.0, 612.0)
+	Stage.strip(self, "pole", mast, mast - Vector2(0.0, 86.0), 7.0)
+	draw_set_transform(mast - Vector2(26.0, -48.0), 0.0, Vector2(2.0, 2.0))
+	draw_colored_polygon(_beacon_pennant, Color(CORAL, 0.92)) # flat: meter
 	draw_set_transform(Vector2.ZERO)
 
 func _draw_kite_shadow() -> void:
-	draw_colored_polygon(_kite_shadow, Color(_shadow_color(), 0.44))
-	draw_line(_kite_center + Vector2(4.0, 15.0), _shadow_center, Color(_shadow_color(), 0.18), 1.1)
+	draw_colored_polygon(_kite_shadow, Color(_shadow_color(), 0.44)) # flat: shadow
+	draw_line(_kite_center + Vector2(4.0, 15.0), _shadow_center, Color(_shadow_color(), 0.18), 1.1) # flat: shadow
 
 func _draw_ring_backs() -> void:
 	for index in 5:
@@ -547,41 +329,29 @@ func _draw_ring(index: int, front_half: bool) -> void:
 	var radii := Vector2(RING_HALF_DEPTH, RING_HALF_HEIGHT)
 	if front_half and status == "next":
 		draw_set_transform(center, 0.0, radii)
-		draw_circle(Vector2.ZERO, 0.17, Color(SEA_GLASS, 0.12))
+		draw_circle(Vector2.ZERO, 0.17, Color(SEA_GLASS, 0.12)) # flat: glow
 		draw_set_transform(Vector2.ZERO)
-		draw_line(center - Vector2(3.0, 0.0), center + Vector2(3.0, 0.0), Color(PAPER, 0.48), 1.0)
-	# A rope-wrapped hoop: a deepened rim, a face lit from the top left and
-	# darker wraps every few segments, drawn in screen space so it has real width.
+		draw_line(center - Vector2(3.0, 0.0), center + Vector2(3.0, 0.0), Color(PAPER, 0.48), 1.0) # flat: mark
+	# One painted hoop cut down the middle: the kite flies between its halves.
 	var tone := color if front_half else color.darkened(0.34)
-	var from := -PI / 2.0 if front_half else PI / 2.0
-	var rim := Color(Props.deepen(tone), alpha)
-	for pass_index in 2:
-		for step in 16:
-			var a := from + PI * step / 16.0
-			var b := a + PI / 16.0
-			var p0 := center + Vector2(cos(a), sin(a)) * radii * 0.88
-			var p1 := center + Vector2(cos(b), sin(b)) * radii * 0.88
-			if pass_index == 0:
-				draw_line(p0, p1, rim, 9.0)
-				continue
-			var facing := Vector2(cos((a + b) * 0.5), sin((a + b) * 0.5)).dot(Vector2(-0.6, -0.8))
-			var face := Props.lighten(tone, 0.28) if facing > 0.3 else (Props.deepen(tone, 0.2) if facing < -0.3 else tone)
-			draw_line(p0, p1, Color(face, alpha), 5.0)
-			if step % 3 == 1:
-				var normal := Vector2(cos(a) / radii.x, sin(a) / radii.y).normalized()
-				draw_line(p0 - normal * 3.0, p0 + normal * 3.0, Color(rim, alpha * 0.8), 2.0)
+	var hoop := Stage.piece("hoop")
+	if hoop != null:
+		var half := Vector2(hoop.region.size.x * 0.5, hoop.region.size.y)
+		var spread := radii * Vector2(1.25, 1.12)
+		draw_texture_rect_region(hoop.atlas, Rect2(center + Vector2(0.0 if front_half else -spread.x, -spread.y), Vector2(spread.x, spread.y * 2.0)),
+				Rect2(hoop.region.position + Vector2(half.x if front_half else 0.0, 0.0), half), Color(Color.WHITE.lerp(tone, 0.45), alpha))
 	if not front_half:
 		return
 	var at := func(unit: Vector2) -> Vector2: return center + unit * radii
 	if status == "edge":
 		for tick in 3:
 			var tick_y := -0.14 + float(tick) * 0.14
-			draw_line(at.call(Vector2(0.71, tick_y)), at.call(Vector2(0.98, tick_y + 0.06)), Color(OCHRE, 0.92), 2.0)
+			draw_line(at.call(Vector2(0.71, tick_y)), at.call(Vector2(0.98, tick_y + 0.06)), Color(OCHRE, 0.92), 2.0) # flat: mark
 	elif status == "miss":
-		draw_line(at.call(Vector2(0.67, -0.16)), at.call(Vector2(0.96, -0.02)), Color(CORAL, 0.96), 2.5)
-		draw_line(at.call(Vector2(0.66, 0.12)), at.call(Vector2(0.91, 0.27)), Color(CORAL, 0.96), 2.5)
+		draw_line(at.call(Vector2(0.67, -0.16)), at.call(Vector2(0.96, -0.02)), Color(CORAL, 0.96), 2.5) # flat: mark
+		draw_line(at.call(Vector2(0.66, 0.12)), at.call(Vector2(0.91, 0.27)), Color(CORAL, 0.96), 2.5) # flat: mark
 	if status == "center":
-		draw_line(at.call(Vector2(cos(-0.16), sin(-0.16)) * 0.94), at.call(Vector2(cos(0.16), sin(0.16)) * 0.94), Color(TIDAL, 0.82), 3.0)
+		draw_line(at.call(Vector2(cos(-0.16), sin(-0.16)) * 0.94), at.call(Vector2(cos(0.16), sin(0.16)) * 0.94), Color(TIDAL, 0.82), 3.0) # flat: mark
 	for rivet in 5:
 		var rivet_angle := -1.0 + float(rivet) * 0.5
 		Props.rivet(self, at.call(Vector2(cos(rivet_angle), sin(rivet_angle)) * 0.88), Color(CREAM, 0.86 if status == "next" else 0.48))
@@ -644,32 +414,14 @@ func _draw_vertical_arrow_head(tip: Vector2, flow_sign: float, color: Color) -> 
 
 func _draw_tether_and_kite() -> void:
 	for segment in range(1, _tether_points.size()):
-		draw_line(_tether_points[segment - 1], _tether_points[segment], Color(INK, 0.72), 1.45, true)
+		Stage.strip(self, "cable", _tether_points[segment - 1], _tether_points[segment], 4.0)
 	for flag_index in _tail_flags.size():
 		draw_colored_polygon(_tail_flags[flag_index], _tail_color(flag_index))
 	# The near ring's front half is drawn after the kite to establish real depth ordering.
-	draw_colored_polygon(_kite_body, _kite_base_color())
-	draw_colored_polygon(_kite_panel_left, _kite_left_color())
-	draw_colored_polygon(_kite_panel_right, _kite_right_color())
-	draw_colored_polygon(_kite_panel_top, _kite_top_color())
-	draw_line(_kite_body[0], _kite_body[1], Color(INK, 0.82), 1.4, true)
-	draw_line(_kite_body[1], _kite_body[2], Color(INK, 0.82), 1.4, true)
-	draw_line(_kite_body[2], _kite_body[3], Color(INK, 0.82), 1.4, true)
-	draw_line(_kite_body[3], _kite_body[0], Color(INK, 0.82), 1.4, true)
-	# Lit hem along the sun-facing edges so the sail reads as cloth, not a flat cut-out.
-	draw_line(_kite_body[3] + Vector2(2.0, 0.0), _kite_body[0] + Vector2(0.0, 2.0), Color(CREAM, 0.55), 1.6, true)
-	var spar_color := Color(PAPER, 0.87)
-	draw_line(_kite_body[0], _kite_body[2], spar_color, 1.4, true)
-	draw_line(_kite_body[3], _kite_body[1], Color(INK, 0.82), 1.7, true)
-	draw_line(_bridle_line[0], _bridle_line[1], Color(PAPER, 0.9), 1.8, true)
-	draw_circle(_kite_body[0], 2.3, Color(OCHRE, 0.92))
-	draw_circle(_kite_body[2], 2.0, Color(OCHRE, 0.82))
-	draw_circle(_kite_center, 4.2, Color(INK, 0.86))
-	draw_circle(_kite_center, 2.0, Color(CREAM, 0.96))
+	Stage.lay(self, "kite", _kite_center + Vector2(0.0, 2.0), 98.0, _kite_roll)
+	draw_line(_bridle_line[0], _bridle_line[1], Color(PAPER, 0.9), 1.8, true) # flat: mark
 	var anchor := _tether_points[_tether_points.size() - 1]
-	draw_colored_polygon(_spool_disc, Color(INK, 0.82))
-	draw_polyline(_spool_ring, Color(PAPER, 0.76), 1.0, true)
-	draw_arc(anchor, 5.8, 0.0, TAU, 18, Color(OCHRE, 0.82), 1.1)
+	Props.token(self, anchor, 9.0, OCHRE)
 
 func _draw_flight_caption() -> void:
 	var label := "海崖風環航道"
@@ -822,61 +574,6 @@ func _sky_color() -> Color:
 		"night": return Color("#294965")
 		_: return Color("#86c8d0")
 
-func _horizon_color() -> Color:
-	match _time_phase:
-		"dawn": return Color("#f4c69b")
-		"dusk": return Color("#e3977b")
-		"night": return Color("#536d84")
-		_: return Color("#e4d5a6")
-
-func _sea_color() -> Color:
-	match _time_phase:
-		"dawn": return Color("#6aa5a5")
-		"dusk": return Color("#596f87")
-		"night": return Color("#30536b")
-		_: return Color("#58a0a5")
-
-func _harbor_color() -> Color:
-	match _time_phase:
-		"dawn": return Color("#8a776b")
-		"dusk": return Color("#6c6374")
-		"night": return Color("#304d61")
-		_: return Color("#827566")
-
-func _far_cliff_color() -> Color:
-	match _time_phase:
-		"dawn": return Color("#70878c")
-		"dusk": return Color("#5c667b")
-		"night": return Color("#315165")
-		_: return Color("#5c8585")
-
-func _far_ridge_color() -> Color:
-	return Color("#c6b48f", 0.54) if _time_phase != "night" else Color("#a6b5b9", 0.42)
-
-func _near_cliff_color() -> Color:
-	match _time_phase:
-		"dawn": return Color("#3b6268")
-		"dusk": return Color("#404b65")
-		"night": return Color("#203d53")
-		_: return Color("#315e68")
-
-func _near_ridge_color() -> Color:
-	return Color("#dfc18c", 0.64) if _time_phase != "night" else Color("#9bb6b9", 0.50)
-
-func _cliff_facet_color(index: int) -> Color:
-	if _time_phase == "night":
-		return Color("#294b63") if index % 2 == 0 else Color("#365e70")
-	if _time_phase == "dusk":
-		return Color("#56546a") if index % 2 == 0 else Color("#70566c")
-	return Color("#3b6c70") if index % 2 == 0 else Color("#507f78")
-
-func _harbor_lamp_stem() -> Color:
-	return Color("#465961") if _time_phase == "night" else Color("#566e6d", 0.76)
-
-func _sea_ribbon_color(index: int) -> Color:
-	var base := Color("#83c9bd", 0.62) if _time_phase != "night" else Color("#83aeb1", 0.46)
-	return Color(base, base.a * (0.8 if index == 0 else 0.46))
-
 func _shadow_color() -> Color:
 	return Color("#1f3d45") if _time_phase != "night" else Color("#182e42")
 
@@ -893,18 +590,6 @@ func _tension_color() -> Color:
 	if _tension_warning:
 		return CORAL
 	return OCHRE if _tension >= 0.58 else SEA_GLASS
-
-func _kite_base_color() -> Color:
-	return Color("#293e4b")
-
-func _kite_left_color() -> Color:
-	return Color("#d4695b") if _time_phase != "night" else Color("#d47b6b")
-
-func _kite_right_color() -> Color:
-	return Color("#e2bc72")
-
-func _kite_top_color() -> Color:
-	return Color("#72b4a5")
 
 func _phase_light_position() -> Vector2:
 	match _time_phase:

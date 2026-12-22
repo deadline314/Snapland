@@ -8,6 +8,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## with its silhouette. Each picture flashes and slides out as a little print;
 ## a wrong one turns the cloud into the traveller's own head poking its tongue out.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const Driver = preload("res://game/minigames/arcade/cloud_shutter_driver.gd")
 const BOX := Rect2(470, 172, 340, 340)
@@ -18,12 +19,9 @@ const HERO_SCALE := 3.0
 const WOOD := Color("#a87a4f")
 const DARK_WOOD := Color("#6e4c32")
 const WHITE := Color("#fbfdff")
-const CLOUD_SHADE := Color("#c9d6ee")
 const NAVY := Color("#2f4a7a")
 const CORAL := Color("#ff8a6b")
 const SUN := Color("#ffd35c")
-const MINT_FLAG := Color("#8fe0c4")
-const LILAC := Color("#b9a9f0")
 const TONGUE := Color("#ff7fa0")
 const INK_DARK := Color("#241c34")
 const NOON := Color(1.0, 0.99, 0.96)
@@ -48,27 +46,19 @@ func _draw_backdrop() -> void:
 func _draw_frame_prop() -> void:
 	var outer := Rect2(930, 300, 260, 320)
 	ground_shadow(Vector2(outer.get_center().x + 20, DECK_Y + 4), Vector2(150, 14), 0.4)
-	draw_rect(Rect2(outer.position + Vector2(14, 16), outer.size), Color(SPRITE_SHADE, 0.25))
+	draw_rect(Rect2(outer.position + Vector2(14, 16), outer.size), Color(SPRITE_SHADE, 0.25)) # flat: shadow
 	gilt_frame(outer, 22.0, WOOD, TEXEL, NOON)
 	label(Vector2(outer.get_center().x, outer.end.y - 10), "雲上拍照點", 18, DARK_WOOD.darkened(0.3), 1.0, 1.0, false)
 	for leg: float in [outer.position.x + 40, outer.end.x - 40]:
-		draw_rect(Rect2(leg - 8, outer.end.y - 4, 16, DECK_Y - outer.end.y + 6), DARK_WOOD)
+		Stage.strip(self, "pole", Vector2(leg, outer.end.y - 4), Vector2(leg, DECK_Y + 2), 18.0)
 
 
 func _draw_rail() -> void:
-	panel(Rect2(-8, RAIL_Y - 8.0, DESIGN.x + 16.0, 12), "planks", Color("#efe6da"), Color(0, 0, 0, 0), TEXEL, NOON)
-	for picket in 32:
-		var x := 10.0 + picket * 40.0
-		draw_colored_polygon(PackedVector2Array([Vector2(x, RAIL_Y - 22), Vector2(x + 8, RAIL_Y - 30), Vector2(x + 16, RAIL_Y - 22), Vector2(x + 16, DECK_Y), Vector2(x, DECK_Y)]), Color("#d8cfc4"))
-		draw_rect(Rect2(x + 2, RAIL_Y - 22, 6, DECK_Y - RAIL_Y + 22), Color("#f4ece2"))
+	var middle := (RAIL_Y - 30.0 + DECK_Y) * 0.5
+	Stage.strip(self, "pickets", Vector2(0, middle), Vector2(DESIGN.x, middle), DECK_Y - RAIL_Y + 32.0)
 	# Bunting strung along the rail, swaying a little.
-	for flag in 30:
-		var sway := 0.0 if reduced_motion else sin(now * 2.0 + flag * 0.7) * 3.0
-		var a := Vector2(10.0 + flag * 43.0, RAIL_Y - 44.0 + sin(flag * 0.9) * 5.0)
-		var tone: Color = [CORAL, SUN, MINT_FLAG, LILAC, WHITE][flag % 5]
-		draw_colored_polygon(PackedVector2Array([a, a + Vector2(22, 0), a + Vector2(11 + sway, 20)]), tone.darkened(0.2))
-		draw_colored_polygon(PackedVector2Array([a + Vector2(2, 1), a + Vector2(20, 1), a + Vector2(11 + sway, 16)]), tone)
-	draw_line(Vector2(0, RAIL_Y - 44), Vector2(DESIGN.x, RAIL_Y - 44), Color(NAVY, 0.4), 2.0)
+	var sway := 0.0 if reduced_motion else sin(now * 1.3) * 2.0
+	Stage.strip(self, "bunting", Vector2(0, RAIL_Y - 32.0), Vector2(DESIGN.x, RAIL_Y - 32.0 + sway), 32.0)
 
 
 # --- Play ----------------------------------------------------------------------
@@ -108,6 +98,7 @@ func _draw_viewfinder() -> void:
 	draw_line(centre - Vector2(0, 14), centre + Vector2(0, 14), Color(WHITE, 0.35), 2.0)
 
 
+## Flat: shadow
 ## A puffy cloud from its blobs inside `box`: outline, shaded underside, lit
 ## top and, for the big one, its soft shadow on the cloud sea below.
 func _draw_cloud(blobs: Array, box: Rect2, scale_factor: float, shadowed: bool) -> void:
@@ -127,13 +118,10 @@ func _draw_cloud(blobs: Array, box: Rect2, scale_factor: float, shadowed: bool) 
 	for point: Vector3 in points:
 		draw_circle(Vector2(point.x, point.y), point.z + edge, Color(NAVY, 0.45))
 	for point: Vector3 in points:
-		draw_circle(Vector2(point.x + 3.0, point.y + 7.0 * scale_factor), point.z, CLOUD_SHADE)
-	for point: Vector3 in points:
-		draw_circle(Vector2(point.x, point.y), point.z * 0.92, WHITE)
-	for point: Vector3 in points:
-		draw_circle(Vector2(point.x - point.z * 0.25, point.y - point.z * 0.3), point.z * 0.5, Color(1.0, 1.0, 0.97))
+		Stage.lay(self, "cloud_ball", Vector2(point.x, point.y), point.z * 2.1)
 
 
+## Flat: mark
 func _draw_face() -> void:
 	# The traveller's own head in cloud, eyes squeezed and tongue out.
 	var since := _face_since()
@@ -154,12 +142,14 @@ func _draw_face() -> void:
 		draw_circle(centre + Vector2(cheek * 70.0, 18.0), 12.0, Color(CORAL, 0.35))
 
 
+## Flat: mark
+## The silhouette to look for
 func _draw_call() -> void:
 	# A hanging sign calling the shape, with its silhouette; it bobs on its ropes.
 	var bob := 0.0 if reduced_motion else sin(now * 1.4) * 3.0
 	var board := Rect2(56, 196 + bob, 260, 150)
-	draw_line(Vector2(board.position.x + 30, 150), board.position + Vector2(30, 0), DARK_WOOD, 3.0)
-	draw_line(Vector2(board.end.x - 30, 150), Vector2(board.end.x - 30, board.position.y), DARK_WOOD, 3.0)
+	Stage.strip(self, "rope", Vector2(board.position.x + 30, 150), board.position + Vector2(30, 0), 8.0)
+	Stage.strip(self, "rope", Vector2(board.end.x - 30, 150), Vector2(board.end.x - 30, board.position.y), 8.0)
 	draw_rect(Rect2(board.position + Vector2(8, 10), board.size), Color(SPRITE_SHADE, 0.3))
 	panel(board, "planks", Color("#f4ece2"), CORAL, TEXEL, NOON)
 	var fresh := age(float(state.get("called_at", -99.0)))
@@ -180,19 +170,11 @@ func _draw_camera_and_hero() -> void:
 	# The tripod and camera, pointed up at the cloud.
 	var head := HERO_FEET + Vector2(70, -150)
 	ground_shadow(HERO_FEET + Vector2(70, 2), Vector2(48, 10), 0.35)
-	for leg: float in [-30.0, 0.0, 30.0]:
-		draw_line(head + Vector2(0, 20), HERO_FEET + Vector2(70 + leg, 0), DARK_WOOD.darkened(0.2), 7.0)
-		draw_line(head + Vector2(0, 20), HERO_FEET + Vector2(70 + leg, 0), WOOD, 3.0)
-	draw_set_transform(head, -0.35, Vector2.ONE)
-	draw_rect(Rect2(-40, -26, 80, 52), INK_DARK)
-	draw_rect(Rect2(-36, -22, 72, 44), Color("#3d3f52"))
-	draw_rect(Rect2(-36, -22, 72, 10), Color("#5a5d78"))
-	draw_rect(Rect2(-20, -36, 26, 12), Color("#3d3f52"))
-	draw_circle(Vector2(30, 0), 22.0, INK_DARK)
-	draw_circle(Vector2(30, 0), 17.0, Color("#6f86b8"))
-	draw_circle(Vector2(25, -5), 6.0, Color(WHITE, 0.8))
+	Stage.stand(self, "tripod", HERO_FEET + Vector2(70, 4), 142.0)
+	Stage.lay(self, "camera", head, 84.0, -0.35)
+	draw_set_transform(head, -0.35)
 	if shot >= 0.0 and shot < 0.12:
-		draw_circle(Vector2(30, 0), 30.0, Color(WHITE, 0.9))
+		draw_circle(Vector2(30, 0), 30.0, Color(WHITE, 0.9)) # flat: glow
 	draw_set_transform(Vector2.ZERO)
 	var mood := "shocked" if face >= 0.0 else ("tongue" if int(state.get("streak", 0)) >= 4 else "plain")
 	ground_shadow(HERO_FEET + Vector2(0, 2), Vector2(54, 12), 0.42)

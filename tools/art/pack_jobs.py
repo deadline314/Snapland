@@ -43,7 +43,7 @@ HALO = {"container_a": 0.5, "container_b": 0.5, "truck_back": 0.5, "car_back": 0
         "dealer_idle": 0.6, "dealer_sweat": 0.6, "dealer_smirk": 0.6}
 
 
-def cut(source: Image.Image, halo: float = 0.0, holes: bool = True) -> Image.Image:
+def cut(source: Image.Image, halo: float = 0.0, holes: bool = True, trim: bool = True) -> Image.Image:
     rgb = np.asarray(source.convert("RGB")).astype(np.int16)
     edge = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
     paper = np.median(edge, axis=0)
@@ -70,7 +70,7 @@ def cut(source: Image.Image, halo: float = 0.0, holes: bool = True) -> Image.Ima
         solid = np.isin(marks, [i + 1 for i, s in enumerate(sizes) if s > sizes.max() * 0.01])
     out = np.dstack([rgb.astype(np.uint8), (solid * 255).astype(np.uint8)])
     figure = Image.fromarray(out, "RGBA")
-    return figure.crop(figure.getbbox())
+    return figure.crop(figure.getbbox()) if trim else figure
 
 
 def shrink(figure: Image.Image, height: int) -> Image.Image:

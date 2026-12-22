@@ -14,7 +14,7 @@ func _set_the_stage() -> void:
 	word_anchor = Vector2(640, 220)
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(0.01, 0.01, 0.05, 0.0))
-	ramp.set_color(1, Color(0.01, 0.01, 0.05, 0.76))
+	ramp.set_color(1, Color(0.01, 0.01, 0.05, 0.76)) # flat: shadow
 	ramp.set_offset(1, 0.3)
 	ramp.add_point(0.12, Color(0.01, 0.01, 0.05, 0.06))
 	_dim = GradientTexture2D.new()
@@ -44,7 +44,7 @@ func _draw_scene() -> void:
 	_draw_smoke()
 	var side := DARK * (1.1 if bool(state.get("assisted", false)) else 1.0)
 	draw_texture_rect(_dim, Rect2(state.player - Vector2.ONE * side * 0.5 + Vector2(0, -20), Vector2.ONE * side), false)
-	for rect: Rect2 in _outside(Rect2(state.player - Vector2.ONE * side * 0.5 + Vector2(0, -20), Vector2.ONE * side)): draw_rect(rect, Color(0.01, 0.01, 0.05, 0.76))
+	for rect: Rect2 in _outside(Rect2(state.player - Vector2.ONE * side * 0.5 + Vector2(0, -20), Vector2.ONE * side)): draw_rect(rect, Color(0.01, 0.01, 0.05, 0.76)) # flat: shadow
 	_draw_wind()
 	_draw_knock()
 	_draw_run()
@@ -61,19 +61,11 @@ func _outside(hole: Rect2) -> Array[Rect2]:
 func _draw_stall(index: int) -> void:
 	var box := Rect2(Driver.PLACES[index] - Driver.STALL * 0.5, Driver.STALL)
 	var tone := PAINT[index % PAINT.size()]
-	draw_rect(Rect2(box.position + Vector2(8, 14), box.size), Color(0, 0, 0, 0.5))
-	draw_rect(Rect2(box.position + Vector2(0, -34), box.size + Vector2(0, 34)), INK)
-	var front := Rect2(box.position + Vector2(5, 12), box.size - Vector2(10, 16))
-	draw_rect(front, Color("#39414d"))
-	for rib in 6: draw_rect(Rect2(front.position + Vector2(0, rib * 8), Vector2(front.size.x, 3)), Color("#232a34"))
-	draw_rect(Rect2(front.get_center() - Vector2(5, 2), Vector2(10, 12)), Color("#a8834a"))
-	for stripe in 9:
-		var x := box.position.x - 4 + stripe * (box.size.x + 8) / 9.0
-		draw_colored_polygon(PackedVector2Array([Vector2(x + 5, box.position.y - 36), Vector2(x + 5 + box.size.x / 9.0 - 2, box.position.y - 36), Vector2(x + box.size.x / 9.0 + 1, box.position.y + 12), Vector2(x, box.position.y + 12)]), tone.lightened(0.18) if stripe % 2 == 0 else tone.darkened(0.2))
-	draw_rect(Rect2(box.position + Vector2(-4, 10), Vector2(box.size.x + 8, 4)), INK)
-	if age(state.found_at) < 1.1 and Vector2(state.found_spot).is_equal_approx(Driver.PLACES[index]):
+	ground_shadow(Vector2(box.get_center().x + 6, box.end.y + 2), Vector2(box.size.x * 0.6, 14), 0.6)
+	var found := age(state.found_at) < 1.1 and Vector2(state.found_spot).is_equal_approx(Driver.PLACES[index])
+	Stage.fill(self, "stall_open" if found else "stall_shut", Rect2(box.position + Vector2(-8, -48), box.size + Vector2(16, 52)), tone.lerp(Color.WHITE, 0.7))
+	if found:
 		glow(box.get_center(), Vector2(190, 140), WARM, 0.8 * fade(state.found_at, 1.1))
-		draw_rect(front, Color(WARM, 0.85))
 		stand("folk_1", box.get_center() + Vector2(0, 26), 86.0)
 		stand("bowl", box.get_center() + Vector2(0, -50 - 60 * minf(1.0, age(state.found_at) * 3.0)), 44.0)
 
@@ -96,8 +88,8 @@ func _draw_smoke() -> void:
 		var seen := smoothstep(Driver.NOSE, Driver.NOSE * 0.55, far)
 		if seen <= 0.0: continue
 		var tone: Color = SMOKE[str(puff.kind)]
-		draw_circle(puff.at, 7.0 + 17.0 * old, Color(tone, 0.5 * seen * (1.0 - old)))
-		draw_circle(Vector2(puff.at) + Vector2(-3, -3), 3.0 + 7.0 * old, Color(tone.lightened(0.5), 0.45 * seen * (1.0 - old)))
+		draw_circle(puff.at, 7.0 + 17.0 * old, Color(tone, 0.5 * seen * (1.0 - old))) # flat: particle
+		draw_circle(Vector2(puff.at) + Vector2(-3, -3), 3.0 + 7.0 * old, Color(tone.lightened(0.5), 0.45 * seen * (1.0 - old))) # flat: particle
 
 
 ## A strip of tape on a pole: which way the smoke is going.
@@ -105,11 +97,10 @@ func _draw_wind() -> void:
 	var at := Vector2(1200, 196)
 	var wind: Vector2 = state.wind
 	terminal_plate(Rect2(1144, 150, 112, 92))
-	draw_circle(at, 5, CREAM)
+	draw_circle(at, 5, CREAM) # flat: mark
 	var tail := PackedVector2Array()
 	for step in 8: tail.append(at + wind * step * 6.5 + wind.orthogonal() * (3.5 * sin(now * 9.0 - step) if not reduced_motion else 0.0) * step * 0.3)
-	draw_polyline(tail, INK, 13.0)
-	draw_polyline(tail, PINK, 8.0)
+	Stage.trail(self, "awning_edge", tail, 15.0)
 
 
 func _draw_knock() -> void:
@@ -122,28 +113,24 @@ func _draw_knock() -> void:
 func _draw_gag() -> void:
 	var gone := dazed()
 	if gone < 0.0: return
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0, 0, 0, 0.7 * minf(1.0, gone * 8.0)))
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0, 0, 0, 0.7 * minf(1.0, gone * 8.0))) # flat: shadow
 	var door := Rect2(560, 176, 400, 470)
 	var open := smoothstep(0.0, 0.14, gone)
 	glow(door.get_center(), Vector2(430, 380), WARM, 0.55 * open)
-	draw_rect(door.grow(12), INK)
-	draw_rect(door, Color("#d79a4c"))
-	draw_rect(Rect2(door.position, Vector2(door.size.x, door.size.y * 0.12)), Color("#8a5426"))
+	Stage.fill(self, "alcove", door.grow(18), Color(1.5, 1.2, 0.9))
 	var feet := Vector2(door.get_center().x, 646)
 	match str(state.gag):
 		"towel":
 			# Steam covers what the towel does not.
 			stand("folk_4", feet, 420.0, false, Color(1.0, 0.86, 0.8))
-			draw_rect(Rect2(feet + Vector2(-88, -262), Vector2(176, 250)), INK)
-			draw_rect(Rect2(feet + Vector2(-82, -256), Vector2(164, 238)), Color("#d8d0bd"))
-			draw_rect(Rect2(feet + Vector2(-82, -232), Vector2(164, 18)), PINK)
-			for puff in 9: draw_circle(feet + Vector2((puff - 4) * 52, -14 + 12 * sin(now * 3.0 + puff)), 46, Color(0.85, 0.85, 0.92, 0.5))
+			Stage.fill(self, "towel", Rect2(feet + Vector2(-92, -268), Vector2(184, 258)))
+			for puff in 9: Stage.lay(self, "cloud_small", feet + Vector2((puff - 4) * 52, -14 + 12 * sin(now * 3.0 + puff)), 74.0 + (puff * 7) % 4 * 9.0, 0.0, puff % 2 == 0, Color(1.5, 1.5, 1.65, 0.62))
 			traveller(&"nose", Vector2(330, 650), 320.0, "shocked")
 		"bucket":
 			stand("folk_0", feet, 390.0)
 			traveller(&"up", Vector2(330, 650), 320.0, "soaked")
 			var throw := clampf((gone - 0.1) / 0.2, 0.0, 1.0)
-			for drop in 12: draw_circle(Vector2(700, 380).lerp(Vector2(330 + drop % 5 * 24 - 50, 470 + drop * 11), throw) + Vector2(0, -70 * sin(throw * PI)), 30.0 - drop, Color(0.5, 0.76, 0.9, 0.8 * (1.0 - smoothstep(0.45, 0.8, gone))))
+			for drop in 12: draw_circle(Vector2(700, 380).lerp(Vector2(330 + drop % 5 * 24 - 50, 470 + drop * 11), throw) + Vector2(0, -70 * sin(throw * PI)), 30.0 - drop, Color(0.5, 0.76, 0.9, 0.8 * (1.0 - smoothstep(0.45, 0.8, gone)))) # flat: particle
 			splash(Vector2(330, 560), gone * 1.3 - 0.35, 1.8, Color("#8fd0e8"), 34)
 		_:
 			stand("folk_1", feet + Vector2(74, 0), 430.0)
@@ -151,7 +138,7 @@ func _draw_gag() -> void:
 			traveller(&"idle", Vector2(330, 650), 320.0, "sorry")
 			label(Vector2(760, 206), "來借多少？", 36, GOLD, pop_in(gone))
 	# The shutter goes up in one bang.
-	if open < 1.0: draw_rect(Rect2(door.position, Vector2(door.size.x, door.size.y * (1.0 - open))), Color("#39414d"))
+	if open < 1.0: Stage.fill(self, "shutter", Rect2(door.position, Vector2(door.size.x, door.size.y * (1.0 - open))))
 
 
 ## Legs under the counter: the stall leaves with everything on it.
@@ -161,8 +148,13 @@ func _draw_run() -> void:
 	var from: Vector2 = state.run_from
 	var at := from.lerp(state.run_to, minf(1.0, gone / 1.0)) + Vector2(0, -absf(sin(gone * 22.0)) * 12.0)
 	glow(at, Vector2(160, 120), WARM, 0.7)
-	for leg in 4: draw_line(at + Vector2(-42 + leg * 28, 20), at + Vector2(-42 + leg * 28 + 14 * sin(gone * 30.0 + leg * 1.6), 46), Color("#d6a78c"), 8.0)
-	draw_rect(Rect2(at - Vector2(63, 44), Vector2(126, 68)), INK)
-	draw_rect(Rect2(at - Vector2(57, 22), Vector2(114, 40)), Color(WARM, 0.9))
-	for stripe in 9: draw_rect(Rect2(at.x - 63 + stripe * 14, at.y - 48, 14, 26), PINK if stripe % 2 == 0 else CREAM)
+	# Two pairs of the visitor's own boots under it: whoever is inside runs just as well.
+	for pair in 2:
+		var picture := player_art.travel("right" if at.x >= from.x else "left", int(gone * 22.0 + pair * 3) % Visitor.Steps.KEYS, false)
+		if picture != null:
+			var legs := picture.get_size() * Vector2(1.0, 0.3)
+			var tall := 130.0
+			var wide := tall * picture.get_width() / picture.get_height()
+			draw_texture_rect_region(picture, Rect2(at.x - 34 + pair * 60 - wide * 0.5, at.y + 14, wide, tall * 0.3), Rect2(Vector2(0, picture.get_height() - legs.y), legs))
+	Stage.fill(self, "stall_open", Rect2(at - Vector2(70, 76), Vector2(140, 104)))
 	dust_puffs(from, gone, 60.0)

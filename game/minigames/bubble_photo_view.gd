@@ -5,6 +5,7 @@ class_name BubblePhotoView
 const BubblePhotoModelScript = preload("res://game/minigames/bubble_photo_model.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const CAMERA_BODY := Rect2(190.0, 122.0, 900.0, 499.0)
 const CAMERA_INSET := Rect2(199.0, 131.0, 882.0, 489.0)
 const CAMERA_PLAQUE := Rect2(295.0, 130.0, 520.0, 30.0)
@@ -426,50 +427,19 @@ func _draw_camera_shell() -> void:
 	Props.metal_plate(self, Rect2(PHOTO_RAIL.position, Vector2(PHOTO_RAIL.size.x, 6.0)), Color("#c89454"), false)
 
 func _draw_harbor_view() -> void:
-	var sky := Color("#d7cba9")
-	var water := Color("#628d91")
-	var shore := Color("#b99a70")
-	match _time_phase:
-		"dawn": sky = Color("#d8b69a"); water = Color("#567f85"); shore = Color("#b38f71")
-		"dusk": sky = Color("#bd8f83"); water = Color("#476e79"); shore = Color("#997b6a")
-		"night": sky = Color("#435965"); water = Color("#263f50"); shore = Color("#706f68")
-		_: pass
 	var window := BubblePhotoModelScript.PLAY_RECT
-	draw_rect(Rect2(window.position - Vector2(4.0, 4.0), window.size + Vector2(8.0, 5.0)), Color("#0a1a20"), true)
-	draw_rect(Rect2(window.position - Vector2(3.0, 3.0), window.size + Vector2(6.0, 4.0)), Color("#ad8752"), false, 1.0)
-	# Sky and water in posterised bands, the sky paling to the horizon.
-	Props.bands(self, Rect2(window.position, Vector2(window.size.x, 356.0 - window.position.y)), sky.darkened(0.06), sky.lightened(0.14), 8)
-	Props.bands(self, Rect2(window.position.x, 356.0, window.size.x, window.end.y - 356.0), water.lightened(0.1), water.darkened(0.14), 7)
+	draw_rect(Rect2(window.position - Vector2(4.0, 4.0), window.size + Vector2(8.0, 5.0)), Color("#0a1a20"), true) # flat: shadow
+	Stage.bay(self, window, 356.0, _time_phase)
 	# Three cut-paper planes create a small optical postcard. Each is translated
 	# only by the model's actual frame pan; no ambient or independent camera drift.
 	var far_offset := harbor_layer_offset("far")
-	draw_set_transform(far_offset, 0.0, Vector2.ONE)
-	draw_rect(Rect2(334.0, 338.0, 612.0, 19.0), shore.darkened(0.03), true)
-	Props.fill_polygon(self, _far_shore_left_points, Props.rock_grain(), Color("#8eaa9c"))
-	Props.fill_polygon(self, _far_shore_right_points, Props.rock_grain(), Color("#91ad9e"))
-	draw_polyline(_far_shore_left_points.slice(1, _far_shore_left_points.size() - 1), Color("#b3c9b8"), 2.0)
-	draw_polyline(_far_shore_right_points.slice(1, _far_shore_right_points.size() - 1), Color("#b3c9b8"), 2.0)
-	# Tiny beacon silhouettes on the far headlands reinforce the harbor scale.
-	draw_rect(Rect2(384, 298, 8, 31), Color("#7b8172"), true)
-	draw_rect(Rect2(379, 294, 18, 7), Color("#e6c890"), true)
-	draw_rect(Rect2(893, 285, 9, 30), Color("#6f8178"), true)
-	draw_circle(Vector2(897.5, 281), 5.0, Color("#d3b873"))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	Stage.strip(self, "ridge", far_offset + Vector2(300.0, 326.0), far_offset + Vector2(980.0, 326.0), 78.0, 0.0, Stage.hour(_time_phase) * Color(0.72, 0.8, 0.9))
 	var mid_offset := harbor_layer_offset("mid")
-	draw_set_transform(mid_offset, 0.0, Vector2.ONE)
-	draw_rect(Rect2(350, 347, 588, 10), shore, true)
-	draw_colored_polygon(_mid_pier_left_points, Color("#5f665c"))
-	draw_colored_polygon(_mid_pier_right_points, Color("#5f665c"))
-	for post_x in MID_POST_XS:
-		draw_rect(Rect2(post_x, 374, 6, 25), Color("#756049"), true)
-	# Two small moored skiffs stay near the side margins, away from the full-body
-	# scoring box; their paper hulls sit behind the avatar and focus frame.
-	draw_colored_polygon(_mid_skiff_left_points, Color("#b8795d"))
-	draw_colored_polygon(_mid_skiff_right_points, Color("#b8795d"))
-	draw_line(Vector2(367, 402), Vector2(367, 417), Color("#f0ddb2"), 1.0)
-	draw_line(Vector2(921, 393), Vector2(921, 408), Color("#f0ddb2"), 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_rect(Rect2(window.position.x, 356.0, window.size.x, 5.0), shore, true)
+	# The landing stage and the skiffs keep to the margins, away from the scored figure.
+	for ends: Vector2 in [Vector2(334.0, 496.0), Vector2(786.0, 946.0)]:
+		Stage.strip(self, "jetty", mid_offset + Vector2(ends.x, 374.0), mid_offset + Vector2(ends.y, 374.0), 20.0, ends.x)
+	Stage.stand(self, "skiff", mid_offset + Vector2(382.0, 428.0), 46.0)
+	Stage.stand(self, "skiff", mid_offset + Vector2(906.0, 420.0), 40.0, true)
 	# Idle life: sun glints slide along the water at both edges of the frame,
 	# well clear of the subject box.
 	if not _reduced_motion:
@@ -484,29 +454,7 @@ func _draw_harbor_view() -> void:
 	draw_set_transform(near_offset, 0.0, Vector2.ONE)
 	Props.fill_polygon(self, _near_tideline_points, Props.rock_grain(), Color("#a98b69"))
 	draw_polyline(_near_tideline_points.slice(0, _near_tideline_points.size() - 2), Color("#cdb48a"), 2.0)
-	# A few restrained tide cuts and edge reeds give the close plane material
-	# without entering the avatar's target-box band (which ends above y=540).
-	for line in 3:
-		var line_y := 578.0 + float(line) * 11.0
-		draw_line(Vector2(384, line_y), Vector2(470 + line * 31, line_y + 2), Color("#d0b88f", 0.52), 1.0)
-		draw_line(Vector2(794 - line * 25, line_y + 3), Vector2(884, line_y), Color("#d0b88f", 0.46), 1.0)
-	for side in 2:
-		var x := 350.0 if side == 0 else 930.0
-		var y := 595.0
-		draw_line(Vector2(x, y), Vector2(x + (4.0 if side == 0 else -4.0), y - 21.0), Color("#526e60"), 3.0)
-		draw_line(Vector2(x + (2.0 if side == 0 else -2.0), y - 11.0), Vector2(x + (14.0 if side == 0 else -14.0), y - 15.0), Color("#6f8870"), 2.0)
-		draw_line(Vector2(x + (3.0 if side == 0 else -3.0), y - 6.0), Vector2(x + (12.0 if side == 0 else -12.0), y - 2.0), Color("#6f8870"), 2.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _time_phase == "night":
-		draw_circle(Vector2(834, 235), 23.0, Color("#efd39c"))
-		draw_circle(Vector2(844, 226), 21.0, sky)
-		for lamp_index in 2:
-			var lamp := Vector2(355.0, 355.0) if lamp_index == 0 else Vector2(900.0, 357.0)
-			draw_line(lamp + Vector2(0, -35), lamp + Vector2(0, 0), Color("#4e4940"), 4.0)
-			draw_circle(lamp + Vector2(0, -38), 7.0, Color("#f2cc84"))
-	else:
-		var sun_color := Color("#fff0be") if _time_phase == "noon" else Color("#f4c48d")
-		draw_circle(Vector2(847, 231 if _time_phase == "dawn" else 280), 24.0, sun_color)
 	# The image area is visibly a camera negative with a safe inset, not a second game backdrop.
 	draw_rect(window, Color("#10262d", 0.22 if _time_phase == "night" else 0.045), true)
 	# A brass bezel with a lit upper-left lip seats the negative in the body.

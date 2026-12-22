@@ -9,6 +9,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## park palette over the shared sky backdrop (sky_backdrop.gd).
 
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const CX := 640.0
 const HORIZON := 300.0
 const FEET_Y := 640.0
@@ -23,22 +24,14 @@ const ROPE := Color("#d9c08a")
 const NAVY := Color("#2f4a7a")
 const CORAL := Color("#ff8a6b")
 const MINT_ISLE := Color("#8fe0c4")
-const ROCK := Color("#8c7563")
-const ROCK_DARK := Color("#5f4f47")
 const SUN := Color("#ffd35c")
 const WHITE := Color("#fbfdff")
 const NOON := Color(1.0, 0.99, 0.96)
-
-var _isle: ImageTexture
 
 
 func _init() -> void:
 	super()
 	word_anchor = Vector2(640, 214)
-
-
-func _ready() -> void:
-	_isle = Pixels.bake("bridge-isle", Vector2i(44, 26), _paint_isle)
 
 
 # --- Geometry -------------------------------------------------------------------
@@ -81,8 +74,8 @@ func _draw_backdrop() -> void:
 	for index in 3:
 		var bob := 0.0 if reduced_motion else sin(now * 0.7 + index * 2.1) * 6.0
 		var spot: Vector2 = [Vector2(150, 360), Vector2(1080, 420), Vector2(CX - 44, HORIZON - 40)][index]
-		var size: float = [5.0, 4.0, 2.0][index]
-		stamp(_isle, spot + Vector2(0, bob), size, NOON)
+		var tall: float = [170.0, 140.0, 76.0][index]
+		Stage.lay(self, "islet", spot + Vector2(0, bob), tall, 0.0, index == 1)
 	vignette(0.28)
 
 
@@ -277,21 +270,6 @@ func _draw_streak() -> void:
 
 
 # --- Texel painters -------------------------------------------------------------
-
-func _paint_isle(x: int, y: int) -> Color:
-	# A floating isle: a grassy top with a tuft of flowers and a rocky root below.
-	var at := Vector2(x + 0.5, y + 0.5)
-	var top := (at - Vector2(22, 7)) / Vector2(21, 5)
-	if top.length() <= 1.0:
-		if y <= 4 and Pixels.noise(x, y, 3) > 0.86:
-			return CORAL
-		return Pixels.lit(MINT_ISLE.darkened(0.15), 0.6 - top.y, x, y)
-	var depth := (y - 9.0) / 16.0
-	var width := 19.0 * (1.0 - depth * depth) - 2.0 * Pixels.noise(y, 0, 5)
-	if y >= 9 and absf(at.x - 22.0) <= width and depth <= 1.0:
-		return Pixels.lit(ROCK if (x + y) % 5 != 0 else ROCK_DARK, 0.3 - depth - (at.x - 22.0) / 30.0, x, y)
-	return Pixels.CLEAR
-
 
 ## A filled shape drawn as a fan of triangles: a plank twisting through a flip
 ## turns into a bow-tie no polygon fill can take, and an edge-on one has no area.

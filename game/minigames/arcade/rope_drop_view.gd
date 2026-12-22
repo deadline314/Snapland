@@ -2,6 +2,7 @@ extends "res://game/minigames/jobs/job_view.gd"
 ## Picture for 垂降: the hotel's outer wall slides past, the town lies far below
 ## at the sides. Lit windows spill warm light on the tiles and on the player.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const METRE := 56.0
 const EYE_LINE := 292.0
 ## The painted wall repeats every four floors; its third column of windows is the way down.
@@ -107,7 +108,7 @@ func _draw_rope_and_player() -> void:
 		# One boot in the loop, head a hand above the pavement.
 		var swing := 0.22 * sin(crash * 5.0) * float(not reduced_motion)
 		var hook := Vector2(COLUMN, at.y - 230)
-		draw_line(Vector2(COLUMN, -10), hook, Color("#c9b88f"), 4.0)
+		Stage.strip(self, "rope", Vector2(COLUMN, -10), hook, 9.0)
 		draw_set_transform(hook, swing)
 		var picture := piece("rope_dangle")
 		if picture != null:
@@ -117,9 +118,10 @@ func _draw_rope_and_player() -> void:
 		return
 	var yell := age(state.yell_at)
 	var shake := jitter(6.0 * fade(state.yell_at, 0.5), 40.0)
-	draw_line(Vector2(COLUMN + 4, -10), at + Vector2(8, -6), Color(0, 0, 0, 0.5), 5.0)
-	draw_line(Vector2(COLUMN, -10), at + Vector2(6, -8), Color("#7d8f96") if bool(state.wet) else Color("#c9b88f"), 4.0)
-	draw_line(at + Vector2(0, 10), at + Vector2(-8 - speed * 3.0, 120 - speed * 6.0), Color("#c9b88f"), 3.0)
+	var hemp := Color(0.62, 0.74, 0.8) if bool(state.wet) else Color.WHITE
+	Stage.strip(self, "rope", Vector2(COLUMN + 5, -10), at + Vector2(10, -6), 9.0, 0.0, Color(0, 0, 0, 0.45))
+	Stage.strip(self, "rope", Vector2(COLUMN, -10), at + Vector2(6, -8), 9.0, 0.0, hemp)
+	Stage.strip(self, "rope", at + Vector2(0, 10), at + Vector2(-8 - speed * 3.0, 120 - speed * 6.0), 8.0, 0.0, hemp)
 	var kick := 0.0 if reduced_motion else sin(float(state.depth) * 3.4) * 0.07 * clampf(speed / 3.0, 0.0, 1.0)
 	var lit := false
 	for index in (state.looks as Array).size():

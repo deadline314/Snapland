@@ -37,15 +37,14 @@ func _covered() -> bool:
 
 ## Three sweeping pools of red, so the danger is the ground itself.
 func _draw_light() -> void:
-	draw_rect(Rect2(Driver.LEFT_KERB, 122, Driver.RIGHT_KERB - Driver.LEFT_KERB, 598), Color(LIGHT, 0.09))
+	draw_rect(Rect2(Driver.LEFT_KERB, 122, Driver.RIGHT_KERB - Driver.LEFT_KERB, 598), Color(LIGHT, 0.09)) # flat: glow
 	for index in 3:
 		var at := _drone_spot(index)
 		glow(at + Vector2(0, 90), Vector2(260, 190), LIGHT, 0.3)
 	for x: float in [Driver.LEFT_KERB, Driver.RIGHT_KERB]:
-		draw_rect(Rect2(x - 5, 122, 10, 598), Color(0, 0, 0, 0.5))
-		draw_rect(Rect2(x - 2, 122, 4, 598), Color("#8d95ab"))
-	draw_rect(Rect2(0, 122, Driver.LEFT_KERB - 5, 598), Color(0.02, 0.02, 0.05, 0.4))
-	draw_rect(Rect2(Driver.RIGHT_KERB + 5, 122, 160, 598), Color(0.02, 0.02, 0.05, 0.4))
+		Stage.strip(self, "quay", Vector2(x, 122), Vector2(x, 720), 22.0)
+	draw_rect(Rect2(0, 122, Driver.LEFT_KERB - 5, 598), Color(0.02, 0.02, 0.05, 0.4)) # flat: shadow
+	draw_rect(Rect2(Driver.RIGHT_KERB + 5, 122, 160, 598), Color(0.02, 0.02, 0.05, 0.4)) # flat: shadow
 
 
 func _drone_spot(index: int) -> Vector2:
@@ -64,7 +63,7 @@ func _draw_goal() -> void:
 	glow(Vector2(x, 400), Vector2(120, 260), GOLD, 0.35 + 0.1 * pulse(1.4))
 	for row in 3:
 		var at := Vector2(x - 18 * way + 14 * way * pulse(1.6, row * 0.2), 300 + row * 100)
-		draw_colored_polygon(PackedVector2Array([at + Vector2(-17 * way, -26), at + Vector2(21 * way, 0), at + Vector2(-17 * way, 26)]), GOLD)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-17 * way, -26), at + Vector2(21 * way, 0), at + Vector2(-17 * way, 26)]), GOLD) # flat: mark
 
 
 func _draw_reel() -> void:
@@ -83,20 +82,19 @@ func _draw_umbrella(row: Dictionary) -> void:
 		ground_shadow(at + Vector2(0, 24), Vector2(22, 9), 0.6)
 		var who := "folk_%d" % (int(row.look) % 6)
 		stand(who, at + Vector2(0, 28), 96.0, false, Color(0.9, 0.88, 1.0))
-		draw_line(at + Vector2(24, -34), at + Vector2(36, 22), INK, 10.0)
-		draw_line(at + Vector2(24, -34), at + Vector2(36, 22), Color("#5a4a68"), 5.0)
+		Stage.span(self, "umbrella_shut", at + Vector2(36, 30), at + Vector2(24, -40), 22.0)
 		if closed < 0.9: label(at + Vector2(0, -92), "哼", 28, CREAM, pop_in(closed))
 		return
 	var grown := pop_in(closed - 3.0, 0.24) if closed < 4.0 else 1.0
-	draw_circle(at + Vector2(10, 18), Driver.COVER * grown, Color(0, 0, 0, 0.5))
-	draw_rect(Rect2(at + Vector2(-12, 34 + step), Vector2(9, 15)), INK)
-	draw_rect(Rect2(at + Vector2(4, 34 - step), Vector2(9, 15)), INK)
+	draw_circle(at + Vector2(10, 18), Driver.COVER * grown, Color(0, 0, 0, 0.5)) # flat: shadow
+	Stage.fill(self, "shoe", Rect2(at + Vector2(-17, 32 + step), Vector2(17, 17)), Color("#5a5f70"))
+	Stage.fill(self, "shoe", Rect2(at + Vector2(1, 32 - step), Vector2(17, 17)), Color("#5a5f70"))
 	var strain := clampf(float(row.borrowed) / float(state.patience), 0.0, 1.0)
 	var wobble := jitter(4.0 * maxf(0.0, strain - 0.55), 50.0)
 	lay("umbrella_%d" % (int(row.look) % 5), at + wobble, Driver.COVER * 2.1 * grown, at.y * 0.002 + int(row.look), Color(0.8, 0.79, 0.86))
 	if strain > 0.05:
-		draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, INK, 9.0)
-		draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, RED if strain > 0.6 else CYAN, 5.0)
+		draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, INK, 9.0) # flat: meter
+		draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, RED if strain > 0.6 else CYAN, 5.0) # flat: meter
 
 
 func _draw_player(alpha: float) -> void:
@@ -117,19 +115,19 @@ func _draw_exposure() -> void:
 			for pass_index in 2:
 				var tone := INK if pass_index == 0 else RED
 				var thick := 9.0 if pass_index == 0 else 5.0
-				draw_line(corner, corner - Vector2(x * 22, 0), tone, thick)
-				draw_line(corner, corner - Vector2(0, y * 22), tone, thick)
+				draw_line(corner, corner - Vector2(x * 22, 0), tone, thick) # flat: mark
+				draw_line(corner, corner - Vector2(0, y * 22), tone, thick) # flat: mark
 	if seen > 0.55: label(at + Vector2(0, -half - 24), "快躲", 26, RED, 1.0 + 0.15 * pulse(6.0))
 
 
 ## The worst picture ever taken of him, on every screen in the square.
 func _draw_portrait(gone: float) -> void:
 	var flash := clampf(1.0 - gone * 7.0, 0.0, 1.0)
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0, 0, 0, 0.72))
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0, 0, 0, 0.72)) # flat: shadow
 	for copy in 3:
 		var rect := Rect2(110 + copy * 370, 200 + 16 * absf(copy - 1), 320, 340)
-		draw_rect(rect.grow(10), INK)
-		draw_rect(rect, Color("#1a2630"))
+		Props.metal_plate(self, rect.grow(16), Color("#39424e"))
+		Props.shaded_box(self, rect.grow(2), Color("#1a2630"), 4.0, true)
 		draw_set_transform(rect.position + Vector2(160, 0))
 		var mood: String = ["shocked", "tongue", "sorry"][copy]
 		var picture := player_art.pose(&"idle", true, mood)
@@ -137,8 +135,8 @@ func _draw_portrait(gone: float) -> void:
 			var source := Rect2(picture.get_size() * Vector2(0.22, 0.2), picture.get_size() * Vector2(0.56, 0.36))
 			draw_texture_rect_region(picture, Rect2(Vector2(-150, 36), Vector2(300, 300 * source.size.y / source.size.x)), source, Color(0.75, 0.95, 1.0))
 		draw_set_transform(Vector2.ZERO)
-		for line in 22: draw_rect(Rect2(rect.position + Vector2(0, line * 16), Vector2(rect.size.x, 3)), Color(0, 0, 0, 0.28))
-		draw_rect(rect, RED, false, 4.0)
+		for line in 22: draw_rect(Rect2(rect.position + Vector2(0, line * 16), Vector2(rect.size.x, 3)), Color(0, 0, 0, 0.28)) # flat: shadow
+		draw_rect(rect, RED, false, 4.0) # flat: mark
 		label(rect.position + Vector2(160, 362), ["瞪大眼", "吐舌頭", "閉眼睛"][copy], 26, CREAM)
 	label(Vector2(640, 166), "已登錄，無法重拍。", 32, RED, pop_in(gone))
-	if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 1, 1, flash * (0.25 if reduced_motion else 0.8)))
+	if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 1, 1, flash * (0.25 if reduced_motion else 0.8))) # flat: shadow

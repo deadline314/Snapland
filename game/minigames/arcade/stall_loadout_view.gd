@@ -20,7 +20,7 @@ func _draw_backdrop() -> void:
 
 
 func _draw_scene() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.02, 0.06, 0.22))
+	draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.02, 0.06, 0.22)) # flat: shadow
 	_draw_inspector()
 	var gone := dazed()
 	var left := age(state.truck_at)
@@ -48,29 +48,16 @@ func corner(cell: Vector2) -> Vector2:
 ## Bed, rails, cab. The dashed line is the rail: nothing may stand above it.
 func _draw_truck(shift: Vector2, load: Array) -> void:
 	var bed := Rect2(BED + shift + Vector2(-8, -Driver.TALL * CELL), Vector2(Driver.WIDE * CELL + 16, Driver.TALL * CELL))
-	draw_rect(Rect2(bed.position, bed.size), Color(0.02, 0.03, 0.05, 0.72))
-	for x in Driver.WIDE + 1: draw_line(BED + shift + Vector2(x * CELL, 0), BED + shift + Vector2(x * CELL, -Driver.TALL * CELL), Color(1, 1, 1, 0.05), 2.0)
-	for y in Driver.TALL: draw_line(BED + shift + Vector2(0, -y * CELL), BED + shift + Vector2(Driver.WIDE * CELL, -y * CELL), Color(1, 1, 1, 0.05), 2.0)
+	draw_rect(Rect2(bed.position, bed.size), Color(0.02, 0.03, 0.05, 0.72)) # flat: shadow
+	for x in Driver.WIDE + 1: draw_line(BED + shift + Vector2(x * CELL, 0), BED + shift + Vector2(x * CELL, -Driver.TALL * CELL), Color(1, 1, 1, 0.05), 2.0) # flat: mark
+	for y in Driver.TALL: draw_line(BED + shift + Vector2(0, -y * CELL), BED + shift + Vector2(Driver.WIDE * CELL, -y * CELL), Color(1, 1, 1, 0.05), 2.0) # flat: mark
 	for thing: Dictionary in load: _draw_thing(int(thing.shape), int(thing.turn), thing.cells, shift + Vector2(0, -float(thing.from) * CELL * maxf(0.0, 1.0 - age(float(thing.at)) / 0.1)))
-	draw_rect(Rect2(bed.position + Vector2(-8, 0), Vector2(10, bed.size.y + 18)), INK)
-	draw_rect(Rect2(bed.position + Vector2(-5, 3), Vector2(4, bed.size.y + 12)), Color("#6d7784"))
-	draw_rect(Rect2(bed.end + Vector2(-2, -bed.size.y), Vector2(10, bed.size.y + 18)), INK)
-	draw_rect(Rect2(bed.end + Vector2(1, -bed.size.y + 3), Vector2(4, bed.size.y + 12)), Color("#6d7784"))
-	for dash in 14: draw_line(bed.position + Vector2(4 + dash * bed.size.x / 14.0, 0), bed.position + Vector2(18 + dash * bed.size.x / 14.0, 0), RED, 5.0)
-	var base := Rect2(bed.position.x - 14, BED.y + shift.y, bed.size.x + 150, 22)
-	draw_rect(base, INK)
-	draw_rect(base.grow(-4), Color("#39424e"))
-	var cab := Rect2(bed.end.x + 10, BED.y + shift.y - 168, 122, 176)
-	draw_rect(cab, INK)
-	draw_rect(cab.grow(-5), Color("#7a2f3c"))
-	draw_rect(Rect2(cab.position + Vector2(34, 20), Vector2(76, 58)), Color("#0e1a26"))
-	draw_rect(Rect2(cab.position + Vector2(40, 26), Vector2(20, 44)), Color(0.7, 0.85, 1.0, 0.18))
-	glow(Vector2(cab.end.x, cab.end.y - 34), Vector2(120, 60), Color("#ffe9a8"), 0.7)
-	draw_rect(Rect2(cab.end + Vector2(-14, -44), Vector2(12, 20)), Color("#fff2c4"))
-	for x: float in [bed.position.x + 56, bed.position.x + 126, cab.get_center().x]:
-		draw_circle(Vector2(x, BED.y + shift.y + 34), 33, INK)
-		draw_circle(Vector2(x, BED.y + shift.y + 34), 24, Color("#262c35"))
-		draw_circle(Vector2(x, BED.y + shift.y + 34), 9, Color("#8d99a5"))
+	for x: float in [bed.position.x - 3, bed.end.x + 3]: Stage.strip(self, "pole", Vector2(x, bed.position.y - 6), Vector2(x, bed.end.y + 14), 13.0)
+	for dash in 14: draw_line(bed.position + Vector2(4 + dash * bed.size.x / 14.0, 0), bed.position + Vector2(18 + dash * bed.size.x / 14.0, 0), RED, 5.0) # flat: mark
+	ground_shadow(Vector2(bed.get_center().x + 60, BED.y + shift.y + 66), Vector2(bed.size.x * 0.72, 12), 0.6)
+	Stage.fill(self, "truck_bed", Rect2(bed.position.x - 18, BED.y + shift.y - 6, bed.size.x + 40, 76))
+	Stage.stand(self, "truck_cab", Vector2(bed.end.x + 74, BED.y + shift.y + 70), 246.0)
+	glow(Vector2(bed.end.x + 138, BED.y + shift.y - 10), Vector2(120, 60), Color("#ffe9a8"), 0.7)
 
 
 ## Every thing is its cells first, so its outline is never in doubt, and a picture second.
@@ -80,7 +67,7 @@ func _draw_thing(shape: int, turn: int, cells: Array, shift := Vector2.ZERO, alp
 	var high := Vector2(-99, -99)
 	for cell: Vector2i in cells:
 		var box := Rect2(corner(Vector2(cell.x, cell.y + 1)) + shift, Vector2.ONE * CELL)
-		draw_rect(box, Color(INK, alpha))
+		draw_rect(box, Color(INK, alpha)) # flat: shadow
 		low = low.min(Vector2(cell))
 		high = high.max(Vector2(cell) + Vector2.ONE)
 	for cell: Vector2i in cells:
@@ -88,9 +75,8 @@ func _draw_thing(shape: int, turn: int, cells: Array, shift := Vector2.ZERO, alp
 		var trimmed := box.grow(-4)
 		if cells.has(cell + Vector2i(1, 0)): trimmed.size.x += 8
 		if cells.has(cell + Vector2i(0, 1)): trimmed = Rect2(trimmed.position - Vector2(0, 8), trimmed.size + Vector2(0, 8))
-		draw_rect(trimmed, Color(tone, alpha))
-		if not cells.has(cell + Vector2i(0, 1)): draw_rect(Rect2(trimmed.position, Vector2(trimmed.size.x, 5)), Color(tone.lightened(0.35), alpha))
-		draw_rect(Rect2(trimmed.position + Vector2(0, trimmed.size.y - 7), Vector2(trimmed.size.x, 7)), Color(tone.darkened(0.35), alpha))
+		if FACES.has(shape): Props.shaded_box(self, trimmed, tone.darkened(0.45), 4.0)
+		else: Props.wood_panel(self, trimmed, tone)
 	var middle := corner((low + high) * 0.5) + shift
 	if FACES.has(shape):
 		var picture := piece(FACES[shape])
@@ -105,8 +91,7 @@ func _draw_thing(shape: int, turn: int, cells: Array, shift := Vector2.ZERO, alp
 		# Crates and frames: slats across every cell.
 		for cell: Vector2i in cells:
 			var box := Rect2(corner(Vector2(cell.x, cell.y + 1)) + shift, Vector2.ONE * CELL).grow(-12)
-			draw_rect(box, Color(tone.darkened(0.3), alpha), false, 4.0)
-			draw_line(box.position, box.end, Color(tone.darkened(0.3), alpha), 4.0)
+			for corner_at: Vector2 in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]: Props.rivet(self, corner_at, Color("#8d99a5"))
 
 
 func _draw_carried() -> void:
@@ -118,18 +103,18 @@ func _draw_carried() -> void:
 	var over := ghost.any(func(cell: Vector2i) -> bool: return cell.y >= Driver.TALL)
 	for cell: Vector2i in ghost:
 		var box := Rect2(corner(Vector2(cell.x, cell.y + 1)), Vector2.ONE * CELL).grow(-3)
-		draw_rect(box, Color(RED if over else CREAM, 0.16))
-		draw_rect(box, Color(RED if over else CREAM, 0.75), false, 3.0)
+		draw_rect(box, Color(RED if over else CREAM, 0.16)) # flat: mark
+		draw_rect(box, Color(RED if over else CREAM, 0.75), false, 3.0) # flat: mark
 	var swing := jitter(3.0) if float(state.held) > 0.7 else Vector2.ZERO
 	swing.y -= 16.0
 	var hook := corner(Vector2(int(state.column) + Driver.width(int(state.shape), int(state.turn)) * 0.5, Driver.TALL)) + swing
-	draw_line(Vector2(hook.x, 122), hook + Vector2(0, -30), INK, 8.0)
-	draw_line(Vector2(hook.x, 122), hook + Vector2(0, -30), Color("#8d99a5"), 3.0)
+	Stage.strip(self, "chain", Vector2(hook.x, 122), hook + Vector2(0, -26), 14.0)
+	Stage.lay(self, "grapple", hook + Vector2(0, -16), 40.0)
 	_draw_thing(int(state.shape), int(state.turn), cells, swing)
 	# The arm lets go by itself when the bar runs out.
 	var bar := Rect2(1106, 196, 120, 10)
-	draw_rect(bar.grow(3), INK)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 - float(state.held)), bar.size.y)), GOLD if float(state.held) < 0.7 else RED)
+	draw_rect(bar.grow(3), INK) # flat: meter
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 - float(state.held)), bar.size.y)), GOLD if float(state.held) < 0.7 else RED) # flat: meter
 	label(Vector2(1166, 176), "手會痠", 18, CREAM)
 
 
@@ -150,15 +135,15 @@ func _draw_inspector() -> void:
 	var at := Vector2(lerpf(-40, 520, part), 654)
 	var bob := absf(sin(part * 60.0)) * 6.0 if not reduced_motion else 0.0
 	var close := part > 0.75
-	draw_line(Vector2(maxf(0, at.x), 660), Vector2(576, 660), Color(RED if close else GOLD, 0.6), 5.0)
+	glow(Vector2((maxf(0, at.x) + 576.0) * 0.5, 662), Vector2(maxf(20.0, 288.0 - maxf(0, at.x) * 0.5), 9), RED if close else GOLD, 0.8)
 	var hand := Vector2(at.x + 46, 546)
-	draw_polygon(PackedVector2Array([hand, hand + Vector2(200, -60), hand + Vector2(200, 80)]), PackedColorArray([Color(1.0, 0.93, 0.66, 0.5), Color(1.0, 0.93, 0.66, 0.02), Color(1.0, 0.93, 0.66, 0.02)]))
+	draw_polygon(PackedVector2Array([hand, hand + Vector2(200, -60), hand + Vector2(200, 80)]), PackedColorArray([Color(1.0, 0.93, 0.66, 0.5), Color(1.0, 0.93, 0.66, 0.02), Color(1.0, 0.93, 0.66, 0.02)])) # flat: glow
 	stand("inspector_1" if close else "inspector_0", at - Vector2(0, bob), 214.0, true)
 	if close: label(at + Vector2(0, -240), "快開走", 30, RED, 1.0 + 0.14 * pulse(6.0))
 
 
 func _draw_lost(gone: float) -> void:
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0, 0, 0, 0.55 * minf(1.0, gone * 6.0)))
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(0, 0, 0, 0.55 * minf(1.0, gone * 6.0))) # flat: shadow
 	var raided := age(state.raid_at) < age(state.tip_at)
 	var fall := minf(1.0, gone * 3.0)
 	var index := 0

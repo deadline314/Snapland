@@ -28,32 +28,27 @@ func _draw_backdrop() -> void:
 
 func _draw_scene() -> void:
 	_crane()
-	_water_line(600.0, Color("#123039"), 0.0)
+	_water_line(600.0, Color("#a9bcc4"), 0.0)
 	_barge()
 	for piece_of: Dictionary in state.cargo: _goods(piece_of)
 	_sailor()
 	for piece_of: Dictionary in state.falling: _overboard(piece_of)
-	_water_line(634.0, Color("#0b222a"), 2.0)
+	_water_line(634.0, Color.WHITE, 2.0)
 	_horn()
 	_list()
 	rain(Rect2(0, 122, 1280, 560), 0.18, -0.24)
 	vignette(0.4)
 
 
-func _water_line(level: float, tone: Color, offset: float) -> void:
-	for index in 54:
-		var x := index * 24.0
-		var lap := 0.0 if reduced_motion else sin(now * 1.8 + index * 0.5 + offset) * 6.0
-		draw_rect(Rect2(x, level + lap, 24, 200), tone)
-		draw_rect(Rect2(x, level + lap, 24, 4), Color(FOAM, 0.5))
+func _water_line(level: float, tint: Color, offset: float) -> void:
+	still_water(0, 1280, level, 6.0, tint, 10.0, offset)
 
 
 func _barge() -> void:
 	var at := _pivot()
 	lay("barge_side", at + Vector2(0, 17).rotated(float(state.tilt)), 150.0, float(state.tilt))
 	# The deck edge is the one line the whole game is read from.
-	draw_line(_deck(-Driver.DECK), _deck(Driver.DECK), Color("#0b0e10"), 14.0)
-	draw_line(_deck(-Driver.DECK, 3.0), _deck(Driver.DECK, 3.0), Color("#8d9b9e"), 5.0)
+	Stage.strip(self, "jetty", _deck(-Driver.DECK, -3.0), _deck(Driver.DECK, -3.0), 22.0)
 	var fall := fallen()
 	if fall > 0.3 and fall < 0.75: spray(Vector2(640.0 + signf(float(state.tilt)) * 420.0, 620), (fall - 0.3) * 2.0, 220.0, 26)
 
@@ -74,22 +69,19 @@ func _overboard(goods: Dictionary) -> void:
 
 func _crane() -> void:
 	var load_on: Dictionary = state.hanging
-	draw_rect(Rect2(0, 158, 1280, 16), Color("#0c1013"))
-	for index in 32: draw_line(Vector2(index * 42.0, 158), Vector2(index * 42.0 + 21.0, 174), Color("#3a474d"), 3.0)
+	Stage.strip(self, "girder", Vector2(0, 160), Vector2(1280, 160), 34.0)
 	if load_on.is_empty(): return
 	var part := clampf(age(float(load_on.from_at)) / float(state.air), 0.0, 1.0)
 	var x := 640.0 + float(load_on.x)
 	var tall: float = TALL[load_on.kind]
 	var land := _deck(float(load_on.x))
 	var y := lerpf(232.0, 262.0, minf(1.0, part / 0.75)) if part < 0.75 else lerpf(262.0, land.y - tall * 0.5, pow((part - 0.75) / 0.25, 2.0))
-	draw_rect(Rect2(x - 34, 150, 68, 30), WARM.darkened(0.35))
-	draw_rect(Rect2(x - 34, 150, 68, 30), INK, false, 4.0)
-	if part < 0.75:
-		draw_line(Vector2(x, 180), Vector2(x, y - tall * 0.5), Color("#07090a"), 6.0)
+	if part < 0.75: Stage.strip(self, "chain", Vector2(x, 176), Vector2(x, y - tall * 0.5), 12.0)
+	Stage.lay(self, "trolley", Vector2(x, 178), 58.0)
 	lay(ART_OF[load_on.kind], Vector2(x, y), tall, 0.0 if reduced_motion or part > 0.75 else sin(now * 4.0) * 0.08)
 	# The landing spot: a shadow that closes as the hook opens.
 	var wide := lerpf(86.0, 46.0, part)
-	draw_line(_deck(float(load_on.x) - wide, 6.0), _deck(float(load_on.x) + wide, 6.0), Color(RED if part > 0.55 else WARM, 0.5 + 0.5 * pulse(4.0)), 9.0)
+	draw_line(_deck(float(load_on.x) - wide, 6.0), _deck(float(load_on.x) + wide, 6.0), Color(RED if part > 0.55 else WARM, 0.5 + 0.5 * pulse(4.0)), 9.0) # flat: mark
 
 
 func _sailor() -> void:
@@ -121,7 +113,7 @@ func _sailor() -> void:
 		return
 	var kick := age(float(state.kick_at))
 	walker(feet + (Vector2(int(state.facing) * 16.0, -10.0) if kick < 0.16 else Vector2.ZERO), 150.0, float(state.walked), int(state.facing), bool(state.moving), absf(float(state.tilt)) > float(state.over) * 0.62)
-	if kick < 0.2: draw_arc(feet + Vector2(int(state.facing) * 50.0, -26), 30.0 + 160.0 * kick, -0.9 if int(state.facing) > 0 else PI - 0.9, 0.9 if int(state.facing) > 0 else PI + 0.9, 12, Color(CREAM, 1.0 - kick / 0.2), 8.0)
+	if kick < 0.2: draw_arc(feet + Vector2(int(state.facing) * 50.0, -26), 30.0 + 160.0 * kick, -0.9 if int(state.facing) > 0 else PI - 0.9, 0.9 if int(state.facing) > 0 else PI + 0.9, 12, Color(CREAM, 1.0 - kick / 0.2), 8.0) # flat: particle
 
 
 ## The captain's horn: a lamp that closes in, then a voice.
@@ -129,8 +121,8 @@ func _horn() -> void:
 	var at := Vector2(1190, 236)
 	var left := clampf(float(state.count_at) / float(state.count), 0.0, 1.0)
 	var hurry := float(state.count_at) < 3.0
-	draw_circle(at, 44.0, Color("#0a0e11"))
-	draw_arc(at, 38.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left), 40, RED if hurry and pulse(3.0) > 0.5 else WARM, 9.0)
+	draw_circle(at, 44.0, Color("#0a0e11")) # flat: meter
+	draw_arc(at, 38.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left), 40, RED if hurry and pulse(3.0) > 0.5 else WARM, 9.0) # flat: meter
 	tag(at, str(state.worth), CREAM, 28)
 	var paid := fade(float(state.counted_at), 1.1)
 	if paid > 0.0 and int(state.counted) > 0:
@@ -143,5 +135,5 @@ func _list() -> void:
 	if absf(part) < 0.5 or fallen() >= 0.0: return
 	var strength := (absf(part) - 0.5) * 2.0
 	var side := 1.0 if part > 0.0 else -1.0
-	draw_rect(Rect2(1240.0 if side > 0.0 else 0.0, 160, 40, 500), Color(RED, 0.5 * strength * (0.5 + 0.5 * pulse(5.0))))
+	draw_rect(Rect2(1240.0 if side > 0.0 else 0.0, 160, 40, 500), Color(RED, 0.5 * strength * (0.5 + 0.5 * pulse(5.0)))) # flat: glow
 	label(Vector2(640.0 + side * 480.0, 420), "!", 80, RED, 0.8 + 0.5 * strength, strength, true, _digits)

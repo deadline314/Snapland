@@ -4,7 +4,11 @@ class_name BenchSwapView
 signal seat_requested(index: int)
 
 const Props = preload("res://game/ui/pixel_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
+## Words lie on the dark hall and the dark table at every hour.
+const LEGEND := Color("#f1eadc")
+const LEGEND_EDGE := Color("#0b1013")
 const CONTROLS_HELP := "選兩席交換　方向鍵移動 · Enter 選取"
 const SAFE_PLAYFIELD := Rect2(70.0, 130.0, 1140.0, 510.0)
 const FOOTER_LEFT := 70.0
@@ -198,8 +202,7 @@ func _draw() -> void:
 	var offset := (size - DESIGN_SIZE * scale_value) * 0.5
 	draw_set_transform(offset, 0.0, Vector2.ONE * scale_value)
 	var palette := _palette()
-	draw_rect(Rect2(Vector2.ZERO, DESIGN_SIZE), palette.paper)
-	_draw_waiting_room(palette)
+	_draw_waiting_room()
 	_draw_header(palette)
 	_draw_diorama(palette, offset, scale_value)
 	draw_set_transform(offset, 0.0, Vector2.ONE * scale_value)
@@ -207,63 +210,21 @@ func _draw() -> void:
 	_draw_footer(palette)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-func _draw_waiting_room(palette: Dictionary) -> void:
-	# Quiet architectural detail stays behind the puzzle; no extra controls or
-	# moving decoration compete with the six guests and their seat markers.
-	var wall: Color = palette.paper.lerp(palette.window_light, 0.12)
-	var floor_color: Color = palette.paper.lerp(palette.wood, 0.24)
-	var join_color: Color = floor_color.lerp(palette.wood_edge, 0.17)
-	# Wall: light falls off toward the wainscot, over a faint striped paper (polish pass).
-	Props.bands(self, Rect2(0, 128, 1280, 266), wall.lerp(Color.WHITE, 0.12), wall.lerp(palette.wood_edge, 0.12), 10)
-	for x in range(0, 1281, 64):
-		draw_rect(Rect2(x, 128, 28, 222), Color(palette.wood_edge, 0.05))
-		for y in range(160, 340, 64):
-			var dot := Vector2(x + 46 + (16 if (y / 64) % 2 == 1 else 0), y)
-			draw_colored_polygon(PackedVector2Array([dot + Vector2(0, -5), dot + Vector2(4, 0), dot + Vector2(0, 5), dot + Vector2(-4, 0)]), Color(palette.curtain, 0.22))
-	# Floor: real planks, darker toward the viewer.
-	Props.fill_polygon(self, PackedVector2Array([Vector2(0, 394), Vector2(1280, 394), Vector2(1280, 720), Vector2(0, 720)]), Props.wood_texture(floor_color.lerp(palette.wood, 0.35)))
-	Props.bands(self, Rect2(0, 394, 1280, 326), Color(palette.wood_edge, 0.0), Color(palette.wood_edge, 0.28), 8)
-	for x in [36.0, 1244.0]:
-		draw_rect(Rect2(x - 11, 128, 22, 279), palette.wood_edge)
-		draw_rect(Rect2(x - 7, 128, 7, 279), palette.wood)
-	# Wainscot and receding floor boards give the room a shared horizon.
-	draw_rect(Rect2(0, 350, 1280, 44), wall.lerp(palette.wood, 0.14))
-	for x in range(0, 1281, 80):
-		draw_line(Vector2(x, 352), Vector2(x, 390), join_color, 1.0)
-	draw_rect(Rect2(0, 390, 1280, 8), palette.wood_edge)
-	draw_line(Vector2(0, 390), Vector2(1280, 390), palette.base_wood, 2.0)
-	for x in range(-640, 1921, 160):
-		var back_x := 640.0 + (float(x) - 640.0) * 0.4
-		draw_line(Vector2(back_x, 398), Vector2(x, 720), join_color, 1.0)
-	for y in [426.0, 466.0, 524.0, 606.0, 714.0]:
-		draw_line(Vector2(0, y), Vector2(1280, y), join_color, 1.0)
-	_draw_window(Vector2(120, 286), palette)
-	_draw_window(Vector2(1160, 286), palette)
-	# Sun through each window lays a warm patch on the boards, with dust drifting in it.
-	var beam := Color(palette.window_light.lerp(Color("#fff2c8"), 0.5), 0.16 if _time_phase != "night" else 0.08)
+func _draw_waiting_room() -> void:
+	# The painted hall stays quiet behind the puzzle; only dust moves in it.
+	Stage.backdrop(self, "room", Rect2(Vector2.ZERO, DESIGN_SIZE), _time_phase)
 	var clock := 0.0 if _reduced_motion else Time.get_ticks_msec() / 1000.0
 	for side: float in [1.0, -1.0]:
 		var top_x := 640.0 - side * 520.0
-		draw_colored_polygon(PackedVector2Array([Vector2(top_x - 56, 250), Vector2(top_x + 56, 250), Vector2(top_x + side * 230 + 90, 560), Vector2(top_x + side * 230 - 110, 560)]), beam)
 		for mote in 9:
 			var seed := float(mote) * 7.31 + side
 			var rise := fposmod(seed * 37.0 + clock * (6.0 + fposmod(seed, 3.0)), 300.0)
 			var at := Vector2(top_x + side * rise * 0.66 + sin(clock * 0.7 + seed) * 10.0, 540.0 - rise)
-			draw_rect(Rect2(at.snapped(Vector2(2, 2)), Vector2(3, 3)), Color(1, 0.96, 0.84, 0.55))
-	for x in [63.0, 1217.0]:
-		_draw_ellipse(Vector2(x, 497), Vector2(31, 9), palette.shadow)
-		draw_colored_polygon(PackedVector2Array([Vector2(x-22, 459), Vector2(x+22, 459), Vector2(x+16, 493), Vector2(x-16, 493)]), palette.curtain)
-		draw_rect(Rect2(x-24, 455, 48, 8), palette.wood_edge)
-		for branch in [-1.0, 0.0, 1.0]:
-			var tip := Vector2(x + branch * 24.0, 408 + absf(branch) * 14.0)
-			draw_line(Vector2(x, 456), tip, palette.wood_edge, 2.0)
-			var leaf := PackedVector2Array([tip, tip + Vector2(-12, 11), tip + Vector2(0, 29), tip + Vector2(11, 13)])
-			draw_colored_polygon(leaf, palette.sea)
+			draw_rect(Rect2(at.snapped(Vector2(2, 2)), Vector2(3, 3)), Color(1, 0.96, 0.84, 0.4)) # flat: particle
 
 func _draw_diorama(palette: Dictionary, offset: Vector2, scale_value: float) -> void:
 	draw_set_transform(offset + Vector2(640, 402) * scale_value, 0.0, Vector2.ONE * scale_value)
 	_draw_table_legs(palette)
-	_draw_window(Vector2(0, -114), palette)
 	_draw_ellipse(Vector2(0, 88), Vector2(480, 126), palette.shadow)
 	_draw_ellipse(Vector2(0, 66), Vector2(478, 126), palette.wood_edge, Props.wood_texture(palette.wood_edge))
 	_draw_ellipse(Vector2(0, 52), Vector2(466, 112), Color.WHITE, Props.wood_texture(palette.wood))
@@ -309,18 +270,6 @@ func _draw_table_legs(palette: Dictionary) -> void:
 		draw_line(Vector2(x + 16, 66), Vector2(x + 27, 157), Props.deepen(palette.wood_edge, 0.3), 3.0)
 		Props.contact_shadow(self, Vector2(x + 2, 162), 74.0, 0.45)
 
-func _draw_window(center: Vector2, palette: Dictionary) -> void:
-	var frame := Rect2(center - Vector2(61, 37), Vector2(122, 74))
-	draw_rect(frame.grow(6), palette.wood_edge, true)
-	draw_rect(frame, palette.window, true)
-	draw_rect(Rect2(frame.position + Vector2(5, 5), frame.size - Vector2(10, 10)), palette.window_light, true)
-	draw_rect(Rect2(center.x - 56, frame.end.y - 26, 112, 20), palette.sea, true)
-	draw_line(Vector2(center.x, frame.position.y + 5), Vector2(center.x, frame.end.y - 5), palette.brass, 3)
-	draw_line(Vector2(frame.position.x + 5, center.y), Vector2(frame.end.x - 5, center.y), palette.brass, 3)
-	draw_colored_polygon(PackedVector2Array([Vector2(frame.position.x - 17, frame.position.y - 9), Vector2(frame.position.x + 12, frame.position.y - 9), Vector2(frame.position.x + 4, frame.end.y + 2), Vector2(frame.position.x - 8, frame.end.y + 2)]), palette.curtain)
-	draw_colored_polygon(PackedVector2Array([Vector2(frame.end.x - 12, frame.position.y - 9), Vector2(frame.end.x + 17, frame.position.y - 9), Vector2(frame.end.x + 8, frame.end.y + 2), Vector2(frame.end.x - 4, frame.end.y + 2)]), palette.curtain)
-
-
 func _draw_seat(index: int, center: Vector2, guest: int, highlight: String, palette: Dictionary) -> void:
 	var x := center.x - 640.0
 	var y := center.y - 402.0
@@ -341,7 +290,8 @@ func _draw_seat(index: int, center: Vector2, guest: int, highlight: String, pale
 	draw_arc(Vector2(x, y + 54), 59.0, 0.0, TAU, 48, ring, 5.0 if highlight != "idle" else 2.0, true)
 	if index != int(_snapshot.get("swap_from", -1)) and index != int(_snapshot.get("swap_to", -1)):
 		_draw_avatar(guest, seat_avatar_baseline_local(index, maxf(0.0, -float(center.y - _seat_rects[index].get_center().y))), palette)
-	draw_string(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, palette.ink)
+	draw_string_outline(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, 7, LEGEND_EDGE)
+	draw_string(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, LEGEND)
 	_draw_seat_number(Vector2(x, y + 125), index + 1, palette)
 	if _keyboard_seat == index and has_focus():
 		draw_arc(Vector2(x, y + 54), 66.0, 0.0, TAU, 48, palette.focus, 3.0, true)
@@ -376,7 +326,8 @@ func _draw_rim(center: Vector2, radii: Vector2, from: float, to: float, color: C
 
 func _draw_header(palette: Dictionary) -> void:
 	var current := int(_snapshot.get("level", 0))
-	draw_string(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, palette.ink)
+	draw_string_outline(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, 7, LEGEND_EDGE)
+	draw_string(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, LEGEND)
 	var dots := int(_snapshot.get("level", 0))
 	for i in 3:
 		draw_circle(Vector2(588.0 + i * 46.0, 157), 7.0, palette.coral if i <= dots else palette.inactive)
@@ -397,7 +348,8 @@ func _draw_footer(palette: Dictionary) -> void:
 	var contracts := footer_text_contracts()
 	var status: Dictionary = contracts[0]
 	var help: Dictionary = contracts[1]
-	draw_string(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, palette.ink)
+	draw_string_outline(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, 7, LEGEND_EDGE)
+	draw_string(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, LEGEND)
 	# The medal rule lives in the tooltip; an assisted hint still shows here.
 	if bool(_snapshot.get("assisted", false)) and not _snapshot.get("hint_pair", []).is_empty():
 		draw_string(ThemeDB.fallback_font, help.origin, help.text, HORIZONTAL_ALIGNMENT_CENTER, help.width, help.font_size, palette.hint)

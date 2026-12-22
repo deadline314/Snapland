@@ -23,6 +23,7 @@ const STATUS_LINE_BOUNDS := Rect2(356.0, 658.0, 564.0, 18.0)
 const INPUT_HELP_BOUNDS := Rect2(356.0, 682.0, 564.0, 18.0)
 const FEEDBACK_ANCHOR := Vector2(1120.0, 326.0)
 const SAFE_DWELL_SECONDS := 0.52
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const CAMERA_ORTHO_SIZE := 12.4
 const COUNTERWEIGHT_TRAVEL := 2.45
 const PALETTE_DAWN: Array[Color] = [Color("#c9d4d8"), Color("#356b76"), Color("#263f50"), Color("#f1c88f"), Color("#b96f59"), Color("#344e5a"), Color("#f1e2c8")]
@@ -39,6 +40,7 @@ var _viewport: SubViewport
 var _world_root: Node3D
 var _camera: Camera3D
 var _environment: Environment
+var _bay: StandardMaterial3D
 var _sun: DirectionalLight3D
 var _assembly: Node3D
 var _sign_face: MeshInstance3D
@@ -46,7 +48,6 @@ var _counterweight: Node3D
 var _counterweight_chain: Node3D
 var _wind_pennant: Node3D
 var _dock_platform: MeshInstance3D
-var _water: MeshInstance3D
 var _materials: Dictionary = {}
 
 var _moorings: Array[MeshInstance3D] = [null, null]
@@ -112,6 +113,8 @@ func _create_lighting() -> void:
 	_camera.current = true
 	_world_root.add_child(_camera)
 	_camera.look_at(Vector3(0.0, 2.25, 0.0), Vector3.UP)
+	# The painted bay hangs behind everything, always filling the picture.
+	_bay = Stage.behind(_camera, "bay", 85.0)
 
 	_sun = DirectionalLight3D.new()
 	_sun.name = "HarborSun"
@@ -124,9 +127,6 @@ func _create_lighting() -> void:
 	StageProps.dress_lighting(_environment, _sun)
 
 func _create_harbor_platform() -> void:
-	_materials["water"] = StageProps.water(PALETTE_NOON[1])
-	_materials["water"].set_shader_parameter("texels_per_metre", 6.0)
-	_materials["water"].set_shader_parameter("foam_color", PALETTE_NOON[1].lerp(Color("#dcefe8"), 0.45))
 	_materials["dock"] = StageProps.wood(Color("#765b43"), 0.3, true)
 	_materials["plank_light"] = StageProps.wood(Color("#917153"), 0.3, true)
 	_materials["plank_dark"] = StageProps.wood(Color("#624a39"), 0.2)
@@ -138,11 +138,6 @@ func _create_harbor_platform() -> void:
 	_materials["weight"] = _material(Color("#b2794e"), 0.31, 0.64)
 	_materials["flag"] = _material(Color("#c66f54"), 0.88, 0.0)
 	_materials["rope"] = _material(Color("#c2a77a"), 0.96, 0.0)
-
-	_water = _mesh_instance("HarborWater", PlaneMesh.new(), _world_root, _materials["water"])
-	(_water.mesh as PlaneMesh).size = Vector2(58.0, 48.0)
-	_water.position = Vector3(0.0, -0.44, -15.0)
-	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	_dock_platform = _box("DockPlatform", Vector3(17.0, 0.34, 8.0), Vector3(0.0, -0.02, 0.55), _world_root, _materials["dock"])
 	# Broad, individually modeled deck boards give the machine a real working surface.
@@ -321,7 +316,7 @@ func _apply_snapshot_to_scene() -> void:
 	var torque := float(_snapshot.get("forecast_torque", 0.0)) if bool(_snapshot.get("forecast_visible", false)) else float(_snapshot.get("wind_torque", 0.0))
 	var direction := -1.0 if int(_snapshot.get("wind_direction", 1)) < 0 else 1.0
 	_wind_pennant.rotation.z = direction * lerpf(0.07, 0.24, clampf(absf(torque) / 0.28, 0.0, 1.0))
-	StageProps.set_motion(_materials["water"], _reduced_motion)
+	_bay.albedo_color = Stage.hour(_time_of_day)
 	if _time_of_day == "dawn":
 		_environment.background_color = PALETTE_DAWN[0]
 		_environment.ambient_light_color = Color("#d9c8aa")
@@ -346,7 +341,6 @@ func _apply_snapshot_to_scene() -> void:
 		_sun.rotation_degrees = Vector3(-47.0, -31.0, 0.0)
 	if _time_of_day != "night":
 		_sun.light_energy = 1.0
-	(_materials["water"] as ShaderMaterial).set_shader_parameter("water_color", PALETTE_NOON[1] if _time_of_day == "noon" else (PALETTE_DAWN[1] if _time_of_day == "dawn" else (PALETTE_DUSK[1] if _time_of_day == "dusk" else PALETTE_NIGHT[1])))
 
 func visual_angle(snapshot: Dictionary = {}) -> float:
 	var state := snapshot if not snapshot.is_empty() else _snapshot

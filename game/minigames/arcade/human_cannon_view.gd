@@ -5,6 +5,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## a fan hung from the rigging. Every object is baked pixel art
 ## (arcade_pixels.gd) or a shared material, tinted to the tent's dusk.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 556.0
 const WOOD := Color("#6b4658")
@@ -14,7 +15,6 @@ const BARREL := Color("#b8433f")
 const IRON := Color("#4a4458")
 const TIMBER := Color("#8a5a3c")
 const WATER := Color("#4f8fa8")
-const ROPE := Color("#e0cfa0")
 const CANVAS := Color("#e9dcc0")
 const STRIPE := Color("#b84a4a")
 const SUIT := Color("#c9c3d6")
@@ -147,26 +147,13 @@ func _draw_net(phase: String, since: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		var post := centre + side * (half + 6.0)
 		panel(Rect2(post - 7.0, NET_Y - 34.0, 14, TROUGH_TOP - NET_Y + 44.0), "pole", BRASS, Pixels.CLEAR, 3.0, LAMP)
-		draw_rect(Rect2(post - 10.0, NET_Y - 40.0, 20, 8), BRASS.lightened(0.3))
-	var rope: Array[PackedVector2Array] = []
-	for row in 3:
-		var line := PackedVector2Array()
-		for step in 13:
-			var t := float(step) / 12.0
-			line.append(Vector2(centre - half + t * half * 2.0, NET_Y - 26.0 + row * 12.0 + sin(t * PI) * sag * (0.6 + row * 0.2)))
-		rope.append(line)
-	for line in rope:
-		draw_polyline(line, INK, 6.0)
-	for step in 13:
-		draw_line(rope[0][step], rope[2][step], INK, 5.0)
-	for line in rope:
-		draw_polyline(line, ROPE, 2.5)
-	for step in 13:
-		draw_line(rope[0][step], rope[2][step], ROPE.darkened(0.15), 2.0)
-	var patch := Vector2(centre, NET_Y - 14.0 + sag * 0.8)
-	draw_rect(Rect2(patch - Vector2(13, 7), Vector2(26, 14)), INK)
-	draw_rect(Rect2(patch - Vector2(10, 5), Vector2(20, 10)), HELMET)
-	draw_rect(Rect2(patch - Vector2(4, 5), Vector2(8, 10)), CANVAS)
+	# The painted net in twelve strips, so it sags where the flyer lands.
+	for step in 12:
+		var from := step / 12.0
+		var to := (step + 1) / 12.0
+		var left := Vector2(centre - half + from * half * 2.0, NET_Y - 34.0 + sin(from * PI) * sag * 0.7)
+		var right := Vector2(centre - half + to * half * 2.0, NET_Y - 34.0 + sin(to * PI) * sag * 0.7)
+		Stage.patch(self, "net", PackedVector2Array([left, right, right + Vector2(0, 40.0 + sin(to * PI) * sag * 0.4), left + Vector2(0, 40.0 + sin(from * PI) * sag * 0.4)]), from, to, LAMP)
 	if phase == "net":
 		var at := Vector2(centre + float(state.get("land_offset", 0.0)), NET_Y + sag * 0.8 - 6.0)
 		var hop := 0.0 if reduced_motion else -60.0 * exp(-since * 3.0) * absf(sin(since * 9.0))
@@ -181,15 +168,9 @@ func _draw_fan() -> void:
 	if is_zero_approx(fan):
 		return
 	var hub := Vector2(720, 214)
-	draw_rect(Rect2(hub.x - 3.0, PLAY_TOP, 6, hub.y - PLAY_TOP - 40.0), INK)
-	draw_rect(Rect2(hub.x - 1.5, PLAY_TOP, 3, hub.y - PLAY_TOP - 40.0), BRASS)
+	Stage.strip(self, "pole", Vector2(hub.x, PLAY_TOP), Vector2(hub.x, hub.y - 40.0), 12.0, 0.0, LAMP)
 	var spin := 0.0 if reduced_motion else now * 18.0 * signf(fan)
-	for blade in 3:
-		var angle := spin + blade * TAU / 3.0
-		draw_set_transform(hub, angle)
-		draw_rect(Rect2(-6, -40, 12, 36), INK)
-		draw_rect(Rect2(-4, -38, 8, 32), CANVAS.darkened(0.1))
-	draw_set_transform(Vector2.ZERO)
+	Stage.lay(self, "propeller", hub, 92.0, spin, false, LAMP)
 	stamp(_fan_cage, hub - Vector2(52, 52), TEXEL, LAMP)
 	# Gusts stream the way the fan pushes; longer for a stronger fan.
 	var push := signf(fan)
@@ -224,14 +205,11 @@ func _draw_cannon(phase: String, since: float) -> void:
 	var plate := PIVOT + Vector2.from_angle(BARREL_ANGLE + PI) * 74.0
 	var squeeze := clampf(power, 0.0, 1.2) if squeezing else 0.0
 	var tip := plate.lerp(breech, 1.0 - 0.45 * squeeze)
-	var coil := PackedVector2Array()
-	for bend in 11:
-		var t := float(bend) / 10.0
-		var side := Vector2.from_angle(BARREL_ANGLE + PI * 0.5) * (13.0 if bend % 2 == 0 else -13.0)
-		coil.append(plate.lerp(tip, t) + (side if bend > 0 and bend < 10 else Vector2.ZERO))
-	draw_polyline(coil, INK, 10.0)
-	draw_polyline(coil, Color("#d9d2c0"), 5.0)
-	draw_polyline(coil, Color.WHITE, 1.5)
+	# Squeezed, the same painted coil gets shorter and its turns closer.
+	var middle := (plate + tip) * 0.5
+	draw_set_transform(middle, BARREL_ANGLE)
+	var coil := plate.distance_to(tip)
+	Stage.fill(self, "spring", Rect2(coil * -0.5, -17.0, coil, 34.0), LAMP)
 	draw_set_transform(plate, BARREL_ANGLE)
 	panel(Rect2(-12, -24, 24, 48), "lacquer", IRON, BRASS, 3.0, LAMP)
 	draw_set_transform(PIVOT + back + shake, BARREL_ANGLE + (-0.05 * squeeze if not reduced_motion else 0.0))
@@ -257,12 +235,11 @@ func _draw_cannon(phase: String, since: float) -> void:
 	_draw_gauge(phase, power)
 
 
+## Flat: meter
 ## A brass pressure gauge on the carriage: the needle sweeps as the spring tightens.
 func _draw_gauge(phase: String, power: float) -> void:
 	var centre := Vector2(84, 420)
-	draw_circle(centre, 42.0, INK)
-	draw_circle(centre, 38.0, BRASS)
-	draw_circle(centre, 32.0, CANVAS)
+	Stage.lay(self, "dial", centre, 88.0, 0.0, false, LAMP)
 	var overload := float(state.get("overload", 1.18))
 	draw_arc(centre, 26.0, PI * 0.75 + PI * 1.5 / overload, PI * 2.25, 10, HELMET, 6.0)
 	var shown := power if phase == "squeeze" else 0.0

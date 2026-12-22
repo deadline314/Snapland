@@ -10,6 +10,7 @@ const ModelScript = preload("res://game/minigames/shadow_theatre_model.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const StageProps = preload("res://game/minigames/stage_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const HUD_SAFE_RECT := Rect2(0.0, 0.0, 1280.0, 130.0)
 const PLAYFIELD_RECT := Rect2(64.0, 136.0, 1152.0, 548.0)
@@ -44,6 +45,7 @@ var _target_markers: Array[MeshInstance3D] = []
 var _puppet: MeshInstance3D
 var _wall_material: StandardMaterial3D
 var _environment: Environment
+var _hall: StandardMaterial3D
 var _wood_grain: Texture2D
 var _paper_fiber: Texture2D
 var _snapshot: Dictionary = {}
@@ -95,6 +97,8 @@ func present_state(snapshot: Dictionary, time_phase: String = "noon", reduced_mo
 	if _environment != null:
 		_environment.ambient_light_color = PHASE_AMBIENT[_phase]
 		_environment.ambient_light_energy = float(PHASE_AMBIENT_ENERGY[_phase])
+	if _hall != null:
+		_hall.albedo_color = Stage.hour(_phase) * Color(1.7, 1.6, 1.6)
 	if _spot != null:
 		_spot.light_color = PHASE_LAMP[_phase]
 	# The fail gag: a missed shot makes the cut-out shiver like a wet noodle, so
@@ -403,13 +407,9 @@ func _build_wall_and_frame() -> void:
 	_build_backstage()
 	geometry_build_count += 12
 
-## The room behind the theatre: a painted plaster wall over a timber wainscot,
-## so the frame stands in a place instead of in one flat backdrop colour.
+## The dark cabaret the little theatre stands in.
 func _build_backstage() -> void:
-	# Striped wallpaper panels above, panelled timber below the chair rail.
-	_add_box("BackstagePlasterWall", Vector3(18.0, 8.0, 0.1), Vector3(0.0, 1.2, ModelScript.WALL_Z + 1.2), StageProps.wood(Color("#36656c"), 0.6, true))
-	_add_box("BackstageWainscot", Vector3(18.0, 2.7, 0.12), Vector3(0.0, -1.65, ModelScript.WALL_Z + 1.12), StageProps.wood(Color("#4a3a2c"), 0.16, true))
-	_add_box("BackstageChairRail", Vector3(18.0, 0.08, 0.2), Vector3(0.0, -0.28, ModelScript.WALL_Z + 1.08), _material(Color("#8a6a45"), 0.6))
+	_hall = Stage.behind(_camera, "cabaret", 30.0)
 	geometry_build_count += 3
 
 func _build_curtains() -> void:
@@ -450,7 +450,7 @@ func _build_nameplate() -> void:
 		stud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var title := Label3D.new()
 	title.name = "TheatreLettering"
-	title.text = "TIDE THEATRE  /  SHADOW STUDY"
+	title.text = "潮影劇場"
 	title.font_size = 26
 	title.pixel_size = 0.0032
 	title.modulate = Color("#f0d8a8")
@@ -634,8 +634,8 @@ func _build_rail() -> void:
 	# Planked stage boards instead of one flat brown slab.
 	_add_box("MiniatureStageDeck", Vector3(7.2, 0.16, 5.8), Vector3(0.0, -1.47, -0.05), StageProps.wood(Color("#6d523b"), 0.3))
 	# A planked skirt under the deck front so the stage stands on a table, not in a void.
-	_add_box("StageApron", Vector3(7.4, 1.4, 0.08), Vector3(0.0, -2.25, -2.99), StageProps.wood(Color("#5a4230"), 0.2))
-	_add_box("StageApronSide", Vector3(0.08, 1.4, 5.9), Vector3(-3.66, -2.25, -0.05), StageProps.wood(Color("#4e3a2a"), 0.2))
+	_add_box("StageApron", Vector3(7.4, 1.4, 0.08), Vector3(0.0, -2.25, -2.99), StageProps.wood(Color("#c0936a"), 0.45))
+	_add_box("StageApronSide", Vector3(0.08, 1.4, 5.9), Vector3(-3.66, -2.25, -0.05), StageProps.wood(Color("#a37c58"), 0.45))
 	_add_box("StageFrontSeaGlassInlay", Vector3(4.7, 0.045, 0.06), Vector3(0.0, -1.36, -2.68), teal)
 	for side in [-1.0, 1.0]:
 		_add_cylinder("DeckBrassPost%s" % str(side), 0.055, 0.22, Vector3(side * 3.35, -1.32, -1.9), _material(Color("#c39354"), 0.36, true))

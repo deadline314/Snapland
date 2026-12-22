@@ -40,10 +40,10 @@ func _draw_scene() -> void:
 	if phase == "arrive": strength *= clampf(gone / float(state.arrive), 0.0, 1.0)
 	if strength > 0.0:
 		glow(Vector2(640, SILL + 16), Vector2(430, 90), tone, strength)
-		draw_rect(Rect2(410, SILL + 6, 460, 10), Color(tone, strength))
+		glow(Vector2(640, SILL + 10), Vector2(330, 16), tone, strength)
+		glow(Vector2(640, SILL + 10), Vector2(260, 9), Color.WHITE, strength * 0.8)
 		var feet := 0.0 if reduced_motion else sin(now * 2.0) * 6.0
-		draw_rect(Rect2(560 + feet, SILL + 4, 44, 14), INK)
-		draw_rect(Rect2(668 + feet, SILL + 4, 44, 14), INK)
+		for side in 2: ground_shadow(Vector2(586.0 + side * 108.0 + feet, SILL + 11), Vector2(32, 13), 0.95)
 	_slot(phase, gone)
 	if here: _knocks(tone)
 	if state.who == "arms" and phase != "arrive": _arms(phase, gone)
@@ -56,9 +56,9 @@ func _draw_scene() -> void:
 ## Closed until the answer is in: then the slot slides and shows who it was.
 func _slot(phase: String, gone: float) -> void:
 	var area := Rect2(SLOT.position + _shake(), SLOT.size)
-	draw_rect(area.grow(16), Color("#0a0c0d"))
-	draw_rect(area.grow(11), Color("#3f4c54"))
-	draw_rect(area, Color.BLACK)
+	ground_shadow(area.get_center() + Vector2(8, 18), area.size * 0.62, 0.6)
+	Props.metal_plate(self, area.grow(18), Color("#3f4c54"))
+	Props.shaded_box(self, area.grow(4), Color("#06080a"), 4.0, true)
 	var open := 0.0
 	if phase == "after" or fallen() >= 0.0: open = clampf(gone / 0.1, 0.0, 1.0)
 	if phase == "after" and fallen() < 0.0: open *= 1.0 - smoothstep(float(state.after) - 0.12, float(state.after), gone)
@@ -71,16 +71,14 @@ func _slot(phase: String, gone: float) -> void:
 			if picture != null:
 				var view := picture.get_size()
 				draw_texture_rect_region(picture, area, Rect2(view.x * 0.03 + look, 0, view.x * 0.94, view.y))
-		if state.who == "arms":
-			draw_rect(Rect2(area.get_center() - Vector2(90, 16), Vector2(180, 32)), INK)
+		if state.who == "arms": ground_shadow(area.get_center(), Vector2(96, 17), 1.0)
 	var lid := Rect2(area.position + Vector2(area.size.x * open, 0), Vector2(area.size.x * (1.0 - open), area.size.y))
 	if lid.size.x > 1.0:
-		draw_rect(lid, Color("#26313a"))
-		draw_rect(Rect2(lid.position, Vector2(lid.size.x, 8)), Color("#566771"))
-		draw_rect(Rect2(lid.position + Vector2(0, lid.size.y - 10), Vector2(lid.size.x, 10)), Color("#10161a"))
-		for index in 5:
-			var x := lid.position.x + 34.0 + index * 92.0
-			if x < lid.end.x - 14.0: draw_circle(Vector2(x, lid.position.y + 26), 8.0, Color("#73848d"))
+		# The plate runs off into the wall: only what still covers the slot is drawn.
+		var plate := Stage.piece("hatch")
+		if plate != null:
+			var left := lid.size.x / area.size.x
+			draw_texture_rect_region(plate.atlas, lid, Rect2(plate.region.position, Vector2(plate.region.size.x * left, plate.region.size.y)))
 	if open > 0.6 and bool(state.opened):
 		for index in 3:
 			var part := clampf(gone * 2.0 - index * 0.18, 0.0, 1.0)
@@ -95,10 +93,10 @@ func _knocks(tone: Color) -> void:
 	for index in heard:
 		var hit := now - start - float(beats[index])
 		var at := Vector2(500.0 + 280.0 * float(index) / maxf(1.0, beats.size() - 1), 520)
-		if hit < 0.5: draw_arc(at, 20.0 + 190.0 * hit, 0, TAU, 40, Color(tone, 1.0 - hit * 2.0), 14.0 if state.who == "police" else 8.0)
+		if hit < 0.5: draw_arc(at, 20.0 + 190.0 * hit, 0, TAU, 40, Color(tone, 1.0 - hit * 2.0), 14.0 if state.who == "police" else 8.0) # flat: mark
 		if state.who == "police":
-			draw_rect(Rect2(at - Vector2(10, 10), Vector2(20, 20)), Color(tone, 0.8))
-		else: draw_circle(at, 11.0, Color(tone, 0.9))
+			draw_rect(Rect2(at - Vector2(10, 10), Vector2(20, 20)), Color(tone, 0.8)) # flat: mark
+		else: draw_circle(at, 11.0, Color(tone, 0.9)) # flat: mark
 
 
 ## One empty ring for every knock owed. Nothing is shown for the police: that
@@ -111,9 +109,9 @@ func _replies() -> void:
 	if done == 0 and state.who != "arms": return
 	for index in count:
 		var at := Vector2(640.0 + (index - (count - 1) * 0.5) * minf(74.0, 460.0 / count), 520)
-		draw_circle(at, 17.0, INK)
-		if index < done: draw_circle(at, 13.0, WARM)
-		else: draw_arc(at, 13.0, 0, TAU, 20, STEEL, 4.0)
+		draw_circle(at, 17.0, INK) # flat: meter
+		if index < done: draw_circle(at, 13.0, WARM) # flat: meter
+		else: draw_arc(at, 13.0, 0, TAU, 20, STEEL, 4.0) # flat: meter
 
 
 func _hand() -> void:
@@ -123,7 +121,7 @@ func _hand() -> void:
 	var idle := 0.0 if reduced_motion else sin(now * 1.7) * 6.0
 	stand("fist", Vector2(960.0 - 70.0 * reach, 830.0 - 120.0 * reach + idle), 380.0, -0.12 * reach)
 	if hit < 0.22:
-		draw_arc(Vector2(890, 380), 24.0 + 300.0 * hit, 0, TAU, 32, Color(CREAM, 1.0 - hit / 0.22), 9.0)
+		draw_arc(Vector2(890, 380), 24.0 + 300.0 * hit, 0, TAU, 32, Color(CREAM, 1.0 - hit / 0.22), 9.0) # flat: particle
 
 
 func _arms(phase: String, gone: float) -> void:
@@ -141,18 +139,13 @@ func _grab() -> void:
 	if fall < 0.0: return
 	var pull := smoothstep(0.0, 0.12, fall) * (1.0 - smoothstep(0.88, 1.0, fall))
 	var yank := 0.0 if reduced_motion else 26.0 * sin(fall * 26.0) * (1.0 - fall)
-	draw_rect(Rect2(0, 0, 1280, 720), Color(TORCH, 0.16 * pull))
-	var from := SLOT.get_center() + Vector2(0, 26)
+	glow(Vector2(640, 360), Vector2(900, 560), TORCH, 0.3 * pull)
 	var tip := Vector2(640.0 + yank, 470.0 + 70.0 * pull)
-	draw_line(from, tip, INK, 74.0)
-	draw_line(from, tip, Color("#1b2732"), 60.0)
-	draw_line(from + Vector2(-16, 0), tip + Vector2(-16, 0), Color("#33485a"), 8.0)
-	draw_circle(tip, 44.0, INK)
-	draw_circle(tip, 37.0, Color("#dfe6e6"))
-	for index in 4: draw_line(tip + Vector2(-24 + index * 16, 4), tip + Vector2(-24 + index * 16, 32), Color("#8d9a9d"), 5.0)
-	# His own nose, between two gloved fingers.
-	draw_circle(tip + Vector2(0, 58), 30.0, INK)
-	draw_circle(tip + Vector2(0, 58), 25.0, player_art.skin.lerp(RED, 0.35 + 0.3 * pulse(4.0)))
-	draw_line(tip + Vector2(0, 64), Vector2(640, 760), INK, 60.0)
-	draw_line(tip + Vector2(0, 64), Vector2(640, 760), player_art.skin.lerp(RED, 0.2), 50.0)
-	draw_circle(tip + Vector2(-8, 50), 7.0, Color(1, 1, 1, 0.6))
+	# Lifted onto his toes by it: the face stretches, the glove does not let go.
+	var picture := player_art.pose(&"idle", true, "shocked")
+	if picture != null:
+		var tall := 420.0 * (1.0 + 0.22 * pull)
+		var wide := 420.0 * picture.get_width() / picture.get_height() * (1.0 - 0.1 * pull)
+		draw_texture_rect(picture, Rect2(tip.x - wide * 0.5, tip.y - tall * 0.24, wide, tall), false)
+	Stage.span(self, "glove_arm", tip + Vector2(0, 22), Vector2(tip.x, SLOT.get_center().y - 40.0), 116.0)
+	glow(tip + Vector2(0, 20), Vector2(40, 34), RED, 0.5 * pulse(4.0) * pull)

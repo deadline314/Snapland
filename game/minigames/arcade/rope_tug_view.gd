@@ -10,10 +10,10 @@ func _set_the_stage() -> void:
 
 
 func _draw_backdrop() -> void:
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), DEEP)
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), DEEP) # flat: shadow
 	var shift := Vector2.ZERO if reduced_motion else Vector2(sin(now * 0.21) * 22.0 + now * 4.0, cos(now * 0.17) * 14.0)
 	pave("sea_top", Rect2(0, 0, 1280, 720), shift)
-	draw_rect(Rect2(0, 0, 1280, 720), Color("#04121a", 0.25))
+	draw_rect(Rect2(0, 0, 1280, 720), Color("#04121a", 0.25)) # flat: shadow
 
 
 func _draw_scene() -> void:
@@ -44,19 +44,14 @@ func _quay(basin: Rect2) -> void:
 	pave("quay_top", Rect2(0, basin.end.y, 1280, 720 - basin.end.y), Vector2.ZERO, Vector2(420, 420), tone)
 	pave("quay_top", Rect2(0, basin.position.y, basin.position.x, basin.size.y), Vector2.ZERO, Vector2(420, 420), tone)
 	pave("quay_top", Rect2(basin.end.x, basin.position.y, 1280 - basin.end.x, basin.size.y), Vector2.ZERO, Vector2(420, 420), tone)
-	draw_rect(basin, Color("#05090c"), false, 10.0)
-	draw_rect(basin.grow(5.0), Color("#5d6b70"), false, 3.0)
-	for index in 14:
-		var x := basin.position.x + 40.0 + index * 84.0
-		draw_rect(Rect2(x, basin.position.y - 4, 30, 14), Color("#0a0d0f"))
-		draw_rect(Rect2(x, basin.end.y - 10, 30, 14), Color("#0a0d0f"))
+	var corners := [basin.position, Vector2(basin.end.x, basin.position.y), basin.end, Vector2(basin.position.x, basin.end.y)]
+	for index in 4: Stage.strip(self, "quay", corners[index], corners[(index + 1) % 4], 26.0)
 	# The pier that pays.
 	var pier: Rect2 = state.pier
 	var ready: bool = not (state.string as Array).is_empty()
 	var beat := pulse(1.6) if ready else 0.25
 	glow(pier.get_center(), Vector2(170, 170), WARM, 0.35 + 0.45 * beat)
-	for index in 6: draw_rect(Rect2(pier.position.x - 4, pier.position.y + index * 25.0, 64, 20), Color("#4a3826").lightened(0.06 * (index % 2)))
-	draw_rect(Rect2(pier.position.x - 4, pier.position.y, 64, pier.size.y), Color(WARM, 0.5 + 0.5 * beat), false, 4.0)
+	Stage.lay(self, "dock_top", pier.get_center(), 78.0, PI / 2.0, false, Color.WHITE.lerp(Color(1.5, 1.35, 1.1), beat))
 	var cash := fade(float(state.banked_at), 0.8)
 	if cash > 0.0: glow(pier.get_center(), Vector2(320, 260) * (1.3 - cash * 0.3), WARM, cash)
 
@@ -66,7 +61,7 @@ func _wake() -> void:
 	for index in range(0, mini(wake.size(), 46), 3):
 		var part := index / 46.0
 		var wide := 9.0 + 26.0 * part
-		draw_arc(wake[index], wide, 0, TAU, 14, Color(FOAM, 0.34 * (1.0 - part)), 3.0)
+		draw_arc(wake[index], wide, 0, TAU, 14, Color(FOAM, 0.34 * (1.0 - part)), 3.0) # flat: particle
 
 
 func _string() -> void:
@@ -74,8 +69,7 @@ func _string() -> void:
 	var kinds: Array = state.string
 	var before: Vector2 = state.tug
 	for index in towed.size():
-		draw_line(before, towed[index], Color("#0a0a08"), 8.0)
-		draw_line(before, towed[index], Color("#a98a56"), 4.0)
+		Stage.strip(self, "rope", before, towed[index], 9.0)
 		before = towed[index]
 	before = state.tug
 	for index in towed.size():
@@ -86,7 +80,7 @@ func _string() -> void:
 		before = at
 	var cut := age(float(state.cut_at))
 	if cut < 0.6:
-		draw_arc(state.cut_spot, 20.0 + 110.0 * cut, 0, TAU, 30, Color(RED, 1.0 - cut / 0.6), 7.0)
+		draw_arc(state.cut_spot, 20.0 + 110.0 * cut, 0, TAU, 30, Color(RED, 1.0 - cut / 0.6), 7.0) # flat: particle
 
 
 func _tug() -> void:
@@ -120,7 +114,7 @@ func _owners() -> void:
 		var busy: bool = age(float(man.busy_at)) < 2.2
 		var way: Vector2 = man.aim
 		if not reduced_motion:
-			for index in 5: draw_rect(Rect2(at - way * (16.0 + index * 11.0) + way.orthogonal() * sin(now * 16.0 + index) * 12.0, Vector2(8, 8)), Color(FOAM, 0.7 - index * 0.12))
+			for index in 5: draw_rect(Rect2(at - way * (16.0 + index * 11.0) + way.orthogonal() * sin(now * 16.0 + index) * 12.0, Vector2(8, 8)), Color(FOAM, 0.7 - index * 0.12)) # flat: particle
 		if busy: lay("raft_top", at + Vector2(0, 14), 60.0)
 		lay("swimmer", at + (Vector2.ZERO if reduced_motion else Vector2(0, sin(now * 11.0) * 4.0)), 66.0, 0.0, way.x < 0.0)
 		if busy: label(at - Vector2(0, 62), "我的", 26, CREAM)

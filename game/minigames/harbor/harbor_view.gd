@@ -6,6 +6,7 @@ const SHEET := "res://assets/minigames/harbor/harbor-sheet"
 const SCENE := "res://assets/minigames/harbor/%s.webp"
 const FOAM := Color("#b9d3d3")
 const DEEP := Color("#04090d")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 
 static var _cells: Dictionary = {}
 
@@ -35,19 +36,16 @@ func vignette(_strength := 0.5) -> void:
 	pass
 
 
-## Flat deep water from `left` to the right edge: a foam lip that breathes and
-## dashes of light sliding on it.
-func water(left: float, top: float, tone := Color("#0c2a30")) -> void:
-	if left > DESIGN.x: return
-	draw_rect(Rect2(left, top, DESIGN.x - left, DESIGN.y - top), tone)
-	for index in int((DESIGN.x - left) / 24.0) + 1:
-		var lap := 0.0 if reduced_motion else sin(now * 2.1 + index * 0.6) * 4.0
-		draw_rect(Rect2(left + index * 24.0, top - 4.0 + lap, 24, 6), Color(FOAM, 0.55))
-		draw_rect(Rect2(left + index * 24.0, top + 2.0 + lap, 24, 8), tone)
-	for index in 26:
-		var x := fposmod(chance(index) * 1500.0 - now * (0.0 if reduced_motion else 34.0), 1500.0) - 100.0
-		if x < left: continue
-		draw_rect(Rect2(x, top + 18.0 + chance(index + 9) * (DESIGN.y - top - 18.0), 26.0 + 50.0 * chance(index + 4), 4), Color(FOAM, 0.16))
+## Deep water from `left` to the right edge, its painted foam breathing.
+func water(left: float, top: float, tint := Color.WHITE) -> void:
+	still_water(left, DESIGN.x, top, 5.0, tint, 34.0)
+
+
+## The same painted sea between two edges. `lap` is how high it breathes, `flow`
+## how fast the paint slides, `phase` keeps two rows from moving as one.
+func still_water(left: float, right: float, top: float, lap := 5.0, tint := Color.WHITE, flow := 12.0, phase := 0.0) -> void:
+	var beat := 0.0 if reduced_motion else now
+	Stage.sea(self, "sea_night", left, right, func(x: float) -> float: return top + sin(beat * 1.9 + x * 0.022 + phase) * lap, DESIGN.y, beat * flow, tint)
 
 
 ## One painted picture laid edge to edge, every second copy mirrored, so a
@@ -55,7 +53,7 @@ func water(left: float, top: float, tone := Color("#0c2a30")) -> void:
 func pave(art: String, area: Rect2, shift: Vector2, extent := DESIGN, tint := Color.WHITE) -> void:
 	var picture := piece(art)
 	if picture == null:
-		draw_rect(area, DEEP)
+		draw_rect(area, DEEP) # flat: shadow
 		return
 	var first := ((area.position + shift) / extent).floor()
 	var last := ((area.end + shift - Vector2.ONE) / extent).floor()
@@ -84,7 +82,7 @@ func spray(at: Vector2, elapsed: float, reach := 120.0, count := 18, tone := FOA
 		var aim := -PI * (0.12 + 0.76 * fposmod(index * 0.618, 1.0))
 		var throw := Vector2.from_angle(aim) * reach * (1.4 + 2.2 * key) * elapsed + Vector2(0, reach * 5.2 * elapsed * elapsed)
 		var side := 3.0 + 6.0 * key
-		draw_rect(Rect2((at + throw).floor(), Vector2(side, side)), Color(tone, clampf(1.5 - elapsed * 1.9, 0.0, 1.0)))
+		draw_rect(Rect2((at + throw).floor(), Vector2(side, side)), Color(tone, clampf(1.5 - elapsed * 1.9, 0.0, 1.0))) # flat: particle
 
 
 ## A cut-out standing on `feet`, `tall` design pixels high.
@@ -130,7 +128,7 @@ func beam(lamp: Vector2, spot: Vector2, spread: float, tone: Color, strength: fl
 	var side := (spot - lamp).orthogonal().normalized()
 	for layer in 3:
 		var wide := spread * (1.0 - layer * 0.28)
-		draw_polygon(PackedVector2Array([lamp + side * 3.0, lamp - side * 3.0, spot - side * wide, spot + side * wide]),
+		draw_polygon(PackedVector2Array([lamp + side * 3.0, lamp - side * 3.0, spot - side * wide, spot + side * wide]), # flat: glow
 				PackedColorArray([Color(tone, strength * 0.5), Color(tone, strength * 0.5), Color(tone, strength * 0.12), Color(tone, strength * 0.12)]))
 
 

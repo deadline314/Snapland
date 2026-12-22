@@ -19,18 +19,18 @@ const ROCK_TOP := 110.0
 const ROCK_FOOT := -520.0
 const SPIRE := 300.0
 ## World pixels per rock texel.
-const ROCK_TEXEL := 5.0
+const ROCKFACE := preload("res://assets/minigames/kit/rockface.webp")
+const ROCK_TEXEL := 3.0
 const LIMIT := 430.0
-const ROCK := Color("#9a8a9e")
-const ROCK_DARK := Color("#5e4e6e")
-const MOSS := Color("#8fc46e")
+const MOSS := Color("#59645a")
+## Points along the broken top of a spire.
+const CROWN := 9
 const PAPER := Color("#fbf8ee")
 const PAPER_SHADE := Color("#cfc6d8")
 const WIND := Color("#e8fbff")
 const CRASH_SECONDS := 1.8
 const HERO_SCALE := 2.0
 
-var _rock: ImageTexture
 
 
 func _init() -> void:
@@ -40,13 +40,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	# Built without the sprite outline so the rock tiles without seams.
-	_rock = Pixels.cached("paper-wing-rock", func() -> Image:
-		var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-		for y in 64:
-			for x in 64:
-				image.set_pixel(x, y, _paint_rock(x, y))
-		return image)
 
 
 func _draw_backdrop() -> void:
@@ -97,8 +90,13 @@ func _draw_gate(depth: float, centre: float, width: float, serial: int) -> void:
 	for side: float in [-1.0, 1.0]:
 		var edge := centre + side * width * 0.5
 		var outer := side * (LIMIT + SPIRE)
-		# World outline: shoulder at the outside, a craggy edge down the gap side.
-		var world := PackedVector2Array([Vector2(outer, ROCK_TOP - 30.0), Vector2(lerpf(outer, edge, 0.55), ROCK_TOP + 26.0)])
+		# World outline: a broken crown from the outside in, then a craggy edge down
+		# the gap side.
+		var world := PackedVector2Array()
+		for step in CROWN:
+			var part := float(step) / CROWN
+			var broken := Pixels.noise(serial, step, 41 if side < 0.0 else 43)
+			world.append(Vector2(lerpf(outer, edge, part), ROCK_TOP - 34.0 + 70.0 * sin(part * PI) + 62.0 * (broken - 0.5)))
 		for step in 7:
 			var h := lerpf(ROCK_TOP, ROCK_FOOT, step / 6.0)
 			var jag := Pixels.noise(serial, step, 31 if side < 0.0 else 37) * 34.0
@@ -111,17 +109,16 @@ func _draw_gate(depth: float, centre: float, width: float, serial: int) -> void:
 		# The face along the gap: lit on the left spire (the sun is up right), shaded on the right.
 		var face := PackedVector2Array()
 		for step in 5:
-			face.append(screen[step + 2])
+			face.append(screen[step + CROWN])
 		for step in range(4, -1, -1):
-			face.append(screen[step + 2] + Vector2(-side * 14.0 * s, 0.0))
+			face.append(screen[step + CROWN] + Vector2(-side * 14.0 * s, 0.0))
 		var lit := Color(1.0, 0.94, 0.8, 0.4) if side < 0.0 else Color(0.18, 0.1, 0.3, 0.35)
 		draw_colored_polygon(face, Color(lit, lit.a * (1.0 - fog)))
 		# Moss along the top, and the ink outline.
 		var moss := MOSS.lerp(SkyBackdrop.SKY_MID, fog)
-		draw_polyline(PackedVector2Array([screen[0], screen[1], screen[2]]), moss, maxf(2.0, 10.0 * s))
-		draw_polyline(PackedVector2Array([screen[0], screen[1], screen[2]]), moss.lightened(0.25), maxf(1.0, 4.0 * s))
+		draw_polyline(screen.slice(0, CROWN + 1), moss, maxf(2.0, 8.0 * s))
 		# Inked down to where the clouds take over.
-		draw_polyline(screen.slice(0, 6), Color(INK, 0.85 * (1.0 - fog)), maxf(1.0, 3.0 * s))
+		draw_polyline(screen.slice(0, CROWN + 4), Color(INK, 0.85 * (1.0 - fog)), maxf(1.0, 3.0 * s))
 		# Cloud banks swallowing the foot of the spire.
 		for wisp in 4:
 			var x := lerpf(outer, edge, 0.08 + wisp * 0.3)
@@ -140,13 +137,16 @@ func _rock_polygon(world: PackedVector2Array, depth: float, fog: float) -> void:
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var colors := PackedColorArray()
-	var low := Color(0.6, 0.52, 0.72)
+	var high := Color(1.55, 1.55, 1.7)
+	var low := Color(0.8, 0.8, 0.95)
 	for point in world:
 		points.append(_project(point.x, point.y, depth))
-		uvs.append(Vector2(point.x, -point.y) / (64.0 * ROCK_TEXEL))
+		uvs.append(Vector2(point.x, -point.y) / (ROCKFACE.get_width() * ROCK_TEXEL))
 		var down := clampf((ROCK_TOP - point.y) / (ROCK_TOP - ROCK_FOOT), 0.0, 1.0)
-		# The foot dissolves into the cloud floor.
-	draw_polygon(points, colors, uvs, _rock)
+		# Darker toward the foot; haze lets the sky through the far ones.
+		var tone := high.lerp(low, down)
+		colors.append(Color(tone, 1.0 - fog * 0.45))
+	draw_polygon(points, colors, uvs, ROCKFACE)
 
 
 ## The wind ring: swirling white arcs round the gap's heart.
@@ -265,22 +265,3 @@ func _draw_ring_burst(at: Vector2, since: float) -> void:
 		var a := at + dir * (30.0 + 90.0 * grow)
 		draw_line(a, a + dir * 18.0, Color(GOLD, 1.0 - grow), 4.0)
 	draw_arc(at, 40.0 + 80.0 * grow, 0.0, TAU, 32, Color(WIND, 0.8 * (1.0 - grow)), 4.0)
-
-
-## Rock texels: soft strata, blocky cracks and specks, lit from the upper right.
-static func _paint_rock(x: int, y: int) -> Color:
-	# Chunky facets (8 x 6 texel blocks, rows offset like stacked stone), each lit
-	# a little differently; dark seams between strata, a few cracks and specks.
-	var row := y / 6
-	var col := (x + (row % 2) * 4) / 8
-	var facet := Pixels.noise(col % 8, row % 11, 51)
-	var tone := ROCK.lerp(ROCK_DARK, 0.15 + 0.35 * facet)
-	var in_x := (x + (row % 2) * 4) % 8
-	var in_y := y % 6
-	var light := 0.25 - 0.08 * in_y + (0.15 if in_x == 0 else 0.0)
-	if in_y == 5:
-		tone = ROCK_DARK.darkened(0.1)
-		light = -0.1
-	elif Pixels.noise(x / 3, y / 2, 52) > 0.9:
-		tone = ROCK_DARK
-	return Pixels.grainy(Pixels.lit(tone, light, x, y), x, y, 0.05, 54)

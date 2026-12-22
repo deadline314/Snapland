@@ -14,13 +14,11 @@ func _draw_backdrop() -> void:
 
 
 func _draw_scene() -> void:
-	for index in 54:
-		var lap := 0.0 if reduced_motion else sin(now * 1.7 + index * 0.6) * 4.0
-		draw_rect(Rect2(index * 24.0, LINE + lap, 24, 5), Color(FOAM, 0.8))
+	still_water(0, 1280, LINE, 4.0, Color(1.1, 1.1, 1.1, 0.34), 14.0)
 	if not reduced_motion:
 		for index in 22:
 			var part := fposmod(now * 0.13 * (0.6 + chance(index)) + chance(index + 30), 1.0)
-			draw_arc(Vector2(chance(index + 7) * 1280.0 + sin(now + index) * 8.0, 660.0 - part * 430.0), 3.0 + 4.0 * chance(index + 2), 0, TAU, 10, Color(FOAM, 0.35), 2.0)
+			draw_arc(Vector2(chance(index + 7) * 1280.0 + sin(now + index) * 8.0, 660.0 - part * 430.0), 3.0 + 4.0 * chance(index + 2), 0, TAU, 10, Color(FOAM, 0.35), 2.0) # flat: particle
 	for goods: Dictionary in state.goods: _goods(goods.kind, goods.at, chance(float(goods.at.y)), minf(1.0, 0.35 + age(float(goods.born)) * 1.6))
 	_shark()
 	_rope()
@@ -33,7 +31,7 @@ func _goods(kind: String, at: Vector2, salt: float, alpha := 1.0) -> void:
 	var tall := float(Driver.GOODS[kind][0]) * 2.35
 	var sway := 0.0 if reduced_motion else sin(now * 1.1 + salt * 9.0) * 0.1
 	if kind == "sea_mine":
-		draw_line(at, Vector2(at.x, 700), Color("#0a1214"), 5.0)
+		Stage.strip(self, "chain", at, Vector2(at.x, 700), 10.0, 0.0, Color("#6d7a80"))
 		if pulse(1.1, salt) > 0.72: glow(at, Vector2(70, 70), RED, 0.75)
 	elif kind == "mailbox": glow(at, Vector2(80, 80), WARM, 0.22)
 	elif kind == "bottle":
@@ -44,14 +42,7 @@ func _goods(kind: String, at: Vector2, salt: float, alpha := 1.0) -> void:
 
 func _bottle(at: Vector2, turn: float, alpha := 1.0) -> void:
 	glow(at, Vector2(46, 46), Color("#9be0b0"), 0.4)
-	draw_set_transform(at, turn + 0.5)
-	draw_rect(Rect2(-13, -14, 26, 36), Color(INK, alpha))
-	draw_rect(Rect2(-6, -30, 12, 18), Color(INK, alpha))
-	draw_rect(Rect2(-10, -11, 20, 30), Color("#3f8a68", alpha))
-	draw_rect(Rect2(-6, -4, 11, 18), Color("#e8dcc0", alpha))
-	draw_rect(Rect2(-3, -28, 6, 8), Color("#a8744a", alpha))
-	draw_rect(Rect2(-8, -9, 4, 24), Color(1, 1, 1, 0.5 * alpha))
-	draw_set_transform(Vector2.ZERO)
+	Stage.lay(self, "bottle", at, 58.0, turn + 0.5, false, Color(1, 1, 1, alpha))
 
 
 func _rope() -> void:
@@ -60,19 +51,15 @@ func _rope() -> void:
 	var at: Vector2 = state.hook
 	var taut := float(state.effort)
 	var mid := (top + at) * 0.5 + (Vector2.ZERO if reduced_motion else Vector2(sin(now * 60.0) * 3.0 * taut, 0))
-	for tone: Array in [[INK, 8.0], [RED.lerp(Color("#b99a63"), 1.0 - taut), 4.0]]:
-		draw_line(top, mid, tone[0], tone[1])
-		draw_line(mid, at, tone[0], tone[1])
+	var strained := Color.WHITE.lerp(Color(1.7, 0.6, 0.5), taut)
+	Stage.strip(self, "rope", top, mid, 9.0, 0.0, strained)
+	Stage.strip(self, "rope", mid, at, 9.0, 0.0, strained)
 	if state.state == "swing" and not reduced_motion:
 		var way := (at - top).normalized()
-		for index in range(1, 9): draw_rect(Rect2(at + way * index * 34.0 - Vector2(2, 2), Vector2(5, 5)), Color(WARM, 0.42 - index * 0.045))
+		for index in range(1, 9): draw_rect(Rect2(at + way * index * 34.0 - Vector2(2, 2), Vector2(5, 5)), Color(WARM, 0.42 - index * 0.045)) # flat: mark
 	var held: Dictionary = state.catches
 	if not held.is_empty(): _goods(held.kind, at + (at - top).normalized() * 26.0, 0.3)
-	draw_set_transform(at, (at - top).angle() - PI / 2.0)
-	draw_arc(Vector2(0, 12), 13.0, -0.3, PI + 0.6, 14, INK, 10.0)
-	draw_arc(Vector2(0, 12), 13.0, -0.3, PI + 0.6, 14, STEEL, 5.0)
-	draw_rect(Rect2(-5, -8, 10, 18), STEEL)
-	draw_set_transform(Vector2.ZERO)
+	Stage.lay(self, "grapple", at + (at - top).normalized() * 14.0, 46.0, (at - top).angle() - PI / 2.0)
 
 
 func _boat() -> void:
@@ -86,7 +73,7 @@ func _boat() -> void:
 		glow(Vector2(640, 200), Vector2(560, 420), Color("#ffd9a0"), flash)
 		for index in 20:
 			var aim := Vector2.from_angle(-PI * chance(index)) * (60.0 + 330.0 * fall * (0.4 + chance(index + 5)))
-			draw_rect(Rect2(Vector2(640, 214) + aim + Vector2(0, 420.0 * fall * fall), Vector2(12, 12) * (1.0 + chance(index))), Color("#1d1512", 1.0 - fall))
+			draw_rect(Rect2(Vector2(640, 214) + aim + Vector2(0, 420.0 * fall * fall), Vector2(12, 12) * (1.0 + chance(index))), Color("#1d1512", 1.0 - fall)) # flat: particle
 		stand("boat_fish", feet + Vector2(0, 6), 104.0, 0.16 * sin(fall * 20.0) * (1.0 - fall), false, Color("#23211f").lerp(Color.WHITE, smoothstep(0.7, 1.0, fall)))
 		for index in 5:
 			var part := fposmod(fall * 2.0 + index * 0.2, 1.0)
@@ -101,7 +88,7 @@ func _cut() -> void:
 	var gone := age(float(state.cut_at))
 	if gone > 0.7: return
 	_goods(str(state.cut_kind), (state.cut_spot as Vector2) + Vector2(0, 240.0 * gone * gone + 30.0 * gone), 0.4, 1.0 - gone / 0.7)
-	draw_arc(state.cut_spot, 10.0 + 60.0 * gone, 0, TAU, 20, Color(CREAM, 1.0 - gone / 0.7), 4.0)
+	draw_arc(state.cut_spot, 10.0 + 60.0 * gone, 0, TAU, 20, Color(CREAM, 1.0 - gone / 0.7), 4.0) # flat: particle
 
 
 func _shark() -> void:

@@ -4,6 +4,7 @@ extends "res://game/minigames/harbor/harbor_view.gd"
 
 const Driver = preload("res://game/minigames/arcade/buoy_sling_driver.gd")
 const ZOOM := 0.82
+const KERB := 20.0
 const EYE := Vector2(640, 470)
 
 var _look := Vector2.ZERO
@@ -52,23 +53,39 @@ func _canal() -> void:
 	var half := float(state.half)
 	var from := maxi(0, int(state.leg) - 2)
 	var till := mini(points.size() - 1, int(state.leg) + 5)
+	# A dark lip, a worn stone kerb, then the same painted sea as the open harbor.
+	var held := _look * ZOOM - EYE
 	for layer in 3:
-		var grow: float = [18.0, 6.0, 0.0][layer]
-		var tone: Color = [Color("#05080a"), Color("#6f7f84"), Color("#0b2a33")][layer]
+		var grow: float = [34.0, 14.0, 0.0][layer]
 		for index in range(from, till):
 			var a := _at(points[index])
 			var b := _at(points[index + 1])
 			var reach := (half + grow) * ZOOM
 			var box := Rect2(a, Vector2.ZERO).expand(b).grow(reach)
-			if box.intersects(Rect2(0, 100, 1280, 640)): draw_rect(box, tone)
-	for index in range(from, till):
-		var a := points[index]
-		var b := points[index + 1]
-		var steps := int(a.distance_to(b) / 46.0)
-		for spot in steps:
-			var side := (chance(spot + index * 40.0) - 0.5) * 2.0 * (half - 22.0)
-			var at := _at(a.lerp(b, float(spot) / steps) + a.direction_to(b).orthogonal() * side)
-			draw_rect(Rect2(at, Vector2(26, 4)), Color("#2f5a64", 0.7))
+			var seen := box.intersection(Rect2(0, 100, 1280, 620))
+			if not seen.has_area(): continue
+			match layer:
+				0: pave("quay_top", seen, held, Vector2(520, 520), Color("#20282c"))
+				1: _kerb(Rect2(a, Vector2.ZERO).expand(b).grow(half * ZOOM))
+				2: pave("sea_top", seen, held + (Vector2.ZERO if reduced_motion else Vector2(now * 5.0, 0)), Vector2(1280, 720), Color("#b4ccd4"))
+
+
+## Worn capstones along the four sides of one stretch; the next stretch's water
+## covers the side it opens into.
+func _kerb(box: Rect2) -> void:
+	var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+	for side in 4:
+		var from: Vector2 = corners[side]
+		var to: Vector2 = corners[(side + 1) % 4]
+		var out := (to - from).normalized().orthogonal() * KERB * 0.5
+		# Whole stones only, and none that lie off the screen.
+		var far := from.direction_to(to)
+		var start := maxf(0.0, floorf((-60.0 - from.dot(far)) / 200.0) * 200.0)
+		var stop := minf(from.distance_to(to), 1400.0 + 60.0 - from.dot(far))
+		if far.x + far.y < 0.0:
+			start = 0.0
+			stop = from.distance_to(to)
+		if stop > start: Stage.strip(self, "kerb", from + out + far * start, from + out + far * stop, KERB, start)
 
 
 func _post(post: Dictionary, next: bool) -> void:
@@ -76,7 +93,7 @@ func _post(post: Dictionary, next: bool) -> void:
 	var near: bool = next and (state.boat as Vector2).distance_to(post.at) < float(state.reach)
 	if next:
 		glow(at, Vector2.ONE * (90.0 if near else 60.0), WARM, 0.9 if near else 0.45)
-		if near and not bool(state.roped): draw_arc(at, 34.0 + 14.0 * pulse(4.0), 0, TAU, 30, WARM, 5.0)
+		if near and not bool(state.roped): draw_arc(at, 34.0 + 14.0 * pulse(4.0), 0, TAU, 30, WARM, 5.0) # flat: mark
 	ground_shadow(at + Vector2(6, 9), Vector2(24, 22), 0.5)
 	lay("bollard_top", at, 52.0)
 	# Which way round: three chips of paint on the water.
@@ -84,14 +101,14 @@ func _post(post: Dictionary, next: bool) -> void:
 		for index in 3:
 			var aim := (state.aim as Vector2).rotated(float(post.turn) * (index * 0.5))
 			var spot := at - aim.rotated(float(post.turn) * PI / 2.0) * Driver.ARM * ZOOM
-			draw_line(spot - aim * 10.0, spot + aim * 10.0, Color(WARM, 0.5), 5.0)
+			draw_line(spot - aim * 10.0, spot + aim * 10.0, Color(WARM, 0.5), 5.0) # flat: mark
 
 
 func _wake() -> void:
 	var wake: PackedVector2Array = state.wake
 	for index in range(0, wake.size(), 2):
 		var part := float(index) / 40.0
-		draw_circle(_at(wake[index]), 5.0 + 18.0 * part, Color(FOAM, 0.22 * (1.0 - part)))
+		draw_circle(_at(wake[index]), 5.0 + 18.0 * part, Color(FOAM, 0.22 * (1.0 - part))) # flat: particle
 
 
 func _lamp_boat() -> void:
@@ -102,7 +119,7 @@ func _lamp_boat() -> void:
 		for index in 22:
 			var aim := Vector2.from_angle(index * TAU / 22.0) * (40.0 + 380.0 * (1.0 - caught))
 			glow(burst + aim, Vector2(40, 40), WARM, caught)
-			draw_rect(Rect2(burst + aim - Vector2(6, 8), Vector2(12, 16)), Color(WARM, caught))
+			Stage.lay(self, "lantern", burst + aim, 30.0, 0.0, false, Color(1, 1, 1, caught))
 	if not Rect2(-80, 130, 1440, 560).has_point(at): return
 	glow(at, Vector2(170, 170), WARM, 0.9)
 	var bob := 0.0 if reduced_motion else sin(now * 3.0) * 0.12
@@ -129,13 +146,12 @@ func _boat() -> void:
 		return
 	if bool(state.roped):
 		var post := _at((state.posts as Array)[int(state.leg)].at)
-		draw_line(at, post, INK, 9.0)
-		draw_line(at, post, WARM, 4.0)
+		Stage.strip(self, "rope", at, post, 9.0, 0.0, Color(1.4, 1.2, 0.8))
 	ground_shadow(at + Vector2(7, 11), Vector2(40, 24), 0.45)
 	beam(at + (state.aim as Vector2) * 30.0, at + (state.aim as Vector2) * 210.0, 60.0, Color("#ffe3ad"), 0.35)
 	lay("speedboat_top", at, 58.0, turn + (0.22 * float((state.posts as Array)[int(state.leg)].turn) if bool(state.roped) else 0.0))
 	var clean := fade(float(state.clean_at), 0.5)
-	if clean > 0.0: draw_arc(at, 30.0 + 90.0 * (1.0 - clean), 0, TAU, 32, Color(MINT, clean), 6.0)
+	if clean > 0.0: draw_arc(at, 30.0 + 90.0 * (1.0 - clean), 0, TAU, 32, Color(MINT, clean), 6.0) # flat: particle
 
 
 ## How far ahead the lanterns are, as lanterns.
@@ -145,5 +161,4 @@ func _gap() -> void:
 		var at := Vector2(1236, 620 - index * 52.0)
 		var on := part * 8.0 > index
 		if on: glow(at, Vector2(42, 42), WARM, 0.7)
-		draw_rect(Rect2(at - Vector2(13, 17), Vector2(26, 34)), INK)
-		draw_rect(Rect2(at - Vector2(9, 13), Vector2(18, 26)), WARM if on else Color("#2a2620"))
+		Stage.lay(self, "lantern", at, 40.0, 0.0, false, Color.WHITE if on else Color("#4a4a4c"))

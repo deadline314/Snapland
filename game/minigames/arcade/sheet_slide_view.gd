@@ -7,6 +7,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## on a sheet corner seen from behind. A crash wraps them into a spring roll
 ## that rolls away down the slide. Every object is baked pixel art.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 ## Far end of the slide on screen, the focal length and slide half-width.
 const HORIZON := 330.0
@@ -16,17 +17,17 @@ const HERO_Z := 1.18
 const FAR_Z := 14.0
 const NEAR_Z := 0.95
 const ROW := 4.0
-const SHEET := Color("#efe6f4")
-const SHEET_SHADE := Color("#d6c8e6")
+const SHEET := Color("#f1e8d8")
+const LINEN := preload("res://assets/minigames/kit/linen.webp")
+const SHEET_SHADE := Color("#e8decd")
 const STRIPE := Color("#9c86c8")
-const PIPING := Color("#e79bb6")
+const PIPING := Color("#9c5f6d")
 const BELOW := Color("#2a1d3c")
 const MIST := Color("#8c7ab0")
 const CAT_TONES: Array[Color] = [Color("#8e8ca0"), Color("#d98a4a"), Color("#4a4052")]
 const QUILTS: Array[Color] = [Color("#5b3f74"), Color("#e79bb6"), Color("#4f8f86"), Color("#f2e3c6")]
 const NIGHT_TINT := Color(0.95, 0.94, 1.05)
 
-var _pillow: ImageTexture
 var _cats: Array[ImageTexture] = []
 var _fort: ImageTexture
 var _sled: ImageTexture
@@ -39,7 +40,6 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_pillow = Pixels.bake("ss-pillow", Vector2i(14, 9), _paint_pillow)
 	for tone in CAT_TONES.size():
 		for awake in 2:
 			_cats.append(Pixels.bake("ss-cat|%d|%d" % [tone, awake], Vector2i(18, 12), _paint_cat.bind(CAT_TONES[tone], awake == 1)))
@@ -113,9 +113,9 @@ func _draw_slide() -> void:
 		# The sheet: bands every slide unit and pinstripes along it, piping at the hems.
 		var band := posmod(int(floor(d)), 2) == 0
 		var sheet := (SHEET if band else SHEET_SHADE).lerp(MIST, fog * 0.6)
-		draw_rect(Rect2(cx - half, y, half * 2.0, ROW), sheet)
-		for lane: float in [-0.7, -0.35, 0.35, 0.7]:
-			draw_rect(Rect2(cx + lane * half - maxf(1.0, half * 0.015), y, maxf(2.0, half * 0.03), ROW), STRIPE.lerp(MIST, fog * 0.6))
+		# Every row of the slide shows the row of painted linen that lies there.
+		var weave := LINEN.get_size()
+		draw_texture_rect_region(LINEN, Rect2(cx - half, y, half * 2.0, ROW), Rect2(0, weave.y - 1.0 - fposmod(d * 0.25, 1.0) * (weave.y - 1.0), weave.x, 1), sheet)
 		var piping := maxf(2.0, half * (1.0 - edge) * 0.6)
 		for side: float in [-1.0, 1.0]:
 			# A rolled hem: lit on its inner lip, deeper on the outer one.
@@ -202,7 +202,7 @@ func _draw_pillow(thing: Dictionary, z: float) -> void:
 	var width := 0.3 * _half(z)
 	var bob := 0.0 if reduced_motion else absf(sin(now * 3.0 + float(thing.at))) * width * 0.06
 	ground_shadow(foot + Vector2(width * 0.06, 0), Vector2(width * 0.45, width * 0.1), 0.3)
-	_sprite_at(_pillow, foot - Vector2(0, bob), width, _fogged(z))
+	Stage.stand(self, "pillow", foot - Vector2(0, bob), width * 0.68, false, _fogged(z))
 
 
 func _draw_cat(thing: Dictionary, z: float) -> void:
@@ -341,22 +341,6 @@ func _draw_streak() -> void:
 
 
 # --- Texel painters ---------------------------------------------------------------
-
-## A plump pillow: a pale lilac case with rose piping, a button in the
-## middle, tufted corners and a shaded underside.
-func _paint_pillow(x: int, y: int) -> Color:
-	var at := Vector2((x + 0.5) / 7.0 - 1.0, (y + 0.5) / 4.5 - 1.0)
-	var waist := 1.0 - 0.18 * (1.0 - absf(at.x)) * (1.0 if absf(at.y) > 0.6 else 0.0)
-	if absf(at.y) > waist or (absf(at.x) > 0.86 and absf(at.y) > 0.72):
-		return Pixels.CLEAR
-	if (x == 0 or x == 13) and (y == 1 or y == 7):
-		return Color("#e79bb6")
-	if x == 7 and y == 4:
-		return Color("#9c86c8")
-	if y == 8 or (absf(at.y) > 0.78 and y > 4):
-		return Color("#c9b8e0")
-	return Pixels.lit(Color("#f3ecfa"), 0.5 - at.y * 0.6 - absf(at.x) * 0.3, x, y)
-
 
 ## A cat curled asleep: a round body, its head tucked at the left with two
 ## ears, the tail wrapped round the front and stripes on the back; awake it

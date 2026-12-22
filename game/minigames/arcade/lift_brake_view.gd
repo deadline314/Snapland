@@ -9,13 +9,13 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the gate pinches the cap off the traveller's head. Every object is baked
 ## pixel art.
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const Hotel = preload("res://game/minigames/arcade/hotel_backdrop.gd")
 const GROUND_Y := 632.0
 const STOREY := 100.0
 const SHAFT := Rect2(560, 150, 170, 492)
 const CAR := Vector2i(42, 22)
 const BRASS := Color("#d9a64e")
-const SLAB := Color("#4a3046")
 const CAP := Color("#c0485e")
 const NIGHT_TINT := Color(0.95, 0.94, 1.04)
 const GUEST_TINTS: Array[Color] = [Color(1, 1, 1), Color(1.0, 0.92, 0.96), Color(0.92, 0.96, 1.0), Color(0.96, 1.0, 0.92)]
@@ -68,8 +68,7 @@ func _draw_shaft() -> void:
 	for side: float in [SHAFT.position.x + 10.0, SHAFT.end.x - 18.0]:
 		panel(Rect2(side, SHAFT.position.y, 8, SHAFT.size.y), "pole", BRASS.darkened(0.25))
 	var top := _floor_y(float(state.car)) - CAR.y * TEXEL
-	draw_rect(Rect2(SHAFT.get_center().x - 3.0, SHAFT.position.y, 6, top - SHAFT.position.y), Color("#3a3040"))
-	draw_rect(Rect2(SHAFT.get_center().x - 1.0, SHAFT.position.y, 2, top - SHAFT.position.y), Color("#6a6070"))
+	Stage.strip(self, "cable", Vector2(SHAFT.get_center().x, SHAFT.position.y), Vector2(SHAFT.get_center().x, top), 9.0, float(state.car) * STOREY)
 
 
 func _draw_floors() -> void:
@@ -79,7 +78,7 @@ func _draw_floors() -> void:
 		# The floor slab either side of the shaft, and its brass number plate.
 		for part: Rect2 in [Rect2(300, y, SHAFT.position.x - 300.0, 16), Rect2(SHAFT.end.x, y, 1180.0 - SHAFT.end.x, 16)]:
 			draw_rect(Rect2(part.position + Vector2(0, 16), Vector2(part.size.x, 8)), Color(Props.SHADOW, 0.3))
-			panel(part, "planks", SLAB)
+			Stage.strip(self, "girder", Vector2(part.position.x, y + 9.0), Vector2(part.end.x, y + 9.0), 26.0, 0.0, Color(0.86, 0.78, 0.95))
 		var sign_rect := Rect2(SHAFT.position.x - 70.0, y - 64.0, 52, 34)
 		plate(sign_rect, Color("#c9953e"), Color("#8a6030"))
 		label(sign_rect.get_center() + Vector2(0, 1), "%dF" % (storey + 1), 18, GOLD)

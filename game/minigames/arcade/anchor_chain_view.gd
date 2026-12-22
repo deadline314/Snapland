@@ -43,11 +43,11 @@ func _ship() -> void:
 		var part := clampf(freed / 1.0, 0.0, 1.0)
 		at = Vector2(lerpf(640.0, -500.0, part * part), 440.0 - 210.0 * sin(part * PI))
 		_hull(at, -0.25 * sin(part * PI), 1.0)
-		for index in 12: draw_rect(Rect2(at + Vector2(300.0 + chance(index) * 240.0, 60.0 + chance(index + 3) * 160.0 + 300.0 * part * part), Vector2(10, 10)), Color(FOAM, 1.0 - part))
+		for index in 12: draw_rect(Rect2(at + Vector2(300.0 + chance(index) * 240.0, 60.0 + chance(index + 3) * 160.0 + 300.0 * part * part), Vector2(10, 10)), Color(FOAM, 1.0 - part)) # flat: particle
 		return
 	var rock := 0.0 if reduced_motion else sin(now * 1.4) * 0.02 + 0.05 * float(state.swell)
 	_hull(at, 0.13 - rock, 1.0)
-	if bool(state.lifted): draw_rect(Rect2(at.x - 30, at.y + 86, 420, 6), Color(WARM, 0.5 + 0.5 * pulse(4.0)))
+	if bool(state.lifted): glow(Vector2(at.x + 180, at.y + 88), Vector2(280, 26), WARM, 0.5 + 0.5 * pulse(4.0))
 
 
 func _hull(at: Vector2, lean: float, alpha: float) -> void:
@@ -61,19 +61,16 @@ func _hull(at: Vector2, lean: float, alpha: float) -> void:
 func _swell() -> void:
 	var lift := float(state.swell)
 	for row in 3:
-		var tone := Color("#123039").darkened(row * 0.16)
-		for index in 50:
-			var x := 440.0 + index * 18.0
-			var lap := 0.0 if reduced_motion else sin(now * 1.9 + index * 0.35 + row) * 7.0
-			var y := 548.0 + row * 34.0 - 64.0 * lift * sin(clampf((x - 520.0) / 700.0, 0.0, 1.0) * PI) + lap
-			# Thins out over the painted quay, so the sea has no edge.
-			var body := smoothstep(440.0, 640.0, x)
-			draw_rect(Rect2(x, y, 18, 200), Color(tone, body))
-			draw_rect(Rect2(x, y, 18, 5), Color(FOAM, body * (0.75 if bool(state.lifted) else 0.35)))
+		var beat := 0.0 if reduced_motion else now
+		var top := func(x: float) -> float: return 548.0 + row * 34.0 - 64.0 * lift * sin(clampf((x - 520.0) / 700.0, 0.0, 1.0) * PI) + sin(beat * 1.9 + x * 0.02 + row) * 7.0
+		var shade := Color.WHITE.darkened(0.3 - row * 0.12)
+		# Thins out over the painted quay, so the sea has no edge.
+		for step in 8: Stage.sea(self, "sea_night", 440.0 + step * 24.0, 464.0 + step * 24.0, top, 720, beat * (8.0 + row * 5.0), Color(shade, (step + 0.5) / 8.0))
+		Stage.sea(self, "sea_night", 632, 1280, top, 720, beat * (8.0 + row * 5.0), shade)
 	if bool(state.lifted) and not reduced_motion:
 		for index in 14:
 			var part := fposmod(now * 1.5 + chance(index), 1.0)
-			draw_rect(Rect2(640.0 + chance(index + 5) * 520.0, 530.0 - 90.0 * part, 8, 8), Color(FOAM, 1.0 - part))
+			draw_rect(Rect2(640.0 + chance(index + 5) * 520.0, 530.0 - 90.0 * part, 8, 8), Color(FOAM, 1.0 - part)) # flat: particle
 
 
 func _monster() -> void:
@@ -95,22 +92,11 @@ func _chain() -> void:
 	var strain := float(state.strain)
 	var sag := 90.0 * (1.0 - strain)
 	var hum := 0.0 if reduced_motion else sin(now * 70.0) * 5.0 * maxf(0.0, strain - 0.5)
-	var links := 30
-	var slide := fposmod(float(state.drawn) * 3.0, 1.0)
-	for index in links:
-		var part := (index + 1.0 - slide) / links
-		var at := from.lerp(to, part) + Vector2(0, sag * 4.0 * part * (1.0 - part) + hum * sin(part * PI))
-		var ahead := from.lerp(to, part + 0.02) + Vector2(0, sag * 4.0 * (part + 0.02) * (0.98 - part))
-		draw_set_transform(at, (ahead - at).angle())
-		var tone := Color("#7c8587").lerp(RED, smoothstep(0.6, 1.0, strain))
-		if index % 2 == 0:
-			draw_rect(Rect2(-14, -9, 28, 18), INK)
-			draw_rect(Rect2(-11, -6, 22, 12), tone)
-			draw_rect(Rect2(-5, -2, 10, 4), INK)
-		else:
-			draw_rect(Rect2(-13, -5, 26, 10), INK)
-			draw_rect(Rect2(-11, -3, 22, 6), tone.darkened(0.25))
-	draw_set_transform(Vector2.ZERO)
+	var line: PackedVector2Array = []
+	for index in 17:
+		var part := index / 16.0
+		line.append(from.lerp(to, part) + Vector2(0, sag * 4.0 * part * (1.0 - part) + hum * sin(part * PI)))
+	Stage.trail(self, "chain", line, 24.0, float(state.drawn) * 60.0, Color.WHITE.lerp(Color(1.9, 0.6, 0.5), smoothstep(0.6, 1.0, strain)))
 
 
 ## Four bars and the man pushing one of them round.
@@ -137,17 +123,12 @@ func _capstan() -> void:
 	traveller(&"idle", HUB + Vector2(0, 34) + hop, 210.0, "shocked" if fall < 0.7 else "tongue")
 	for row in int(part * 5.0):
 		var y := HUB.y + 14.0 - row * 17.0
-		for link in 8:
-			var x := HUB.x - 60.0 + link * 16.0 + hop.x
-			draw_rect(Rect2(x, y + 5.0 * sin(link * 0.9), 15, 12), INK)
-			draw_rect(Rect2(x + 2, y + 2 + 5.0 * sin(link * 0.9), 11, 7), Color("#8d9698"))
+		Stage.strip(self, "chain", Vector2(HUB.x - 64.0 + hop.x, y - 3.0), Vector2(HUB.x + 64.0 + hop.x, y + 4.0), 20.0, row * 40.0)
 
 
 func _bar(aim: Vector2) -> void:
 	var from := HUB + Vector2(0, -76)
-	draw_line(from, from + aim * 158.0, INK, 20.0)
-	draw_line(from, from + aim * 158.0, Color("#8a5d39"), 12.0)
-	draw_line(from + Vector2(0, -3), from + aim * 158.0 + Vector2(0, -3), Color("#c08a58"), 3.0)
+	Stage.span(self, "bar_upright", from, from + aim * 158.0, 22.0)
 
 
 func _pusher(spin: float) -> void:
@@ -163,18 +144,18 @@ func _dial() -> void:
 	var hand := int(state.hand)
 	var next := (hand + 1) % 4 if hand >= 0 else 0
 	var wrong := fade(float(state.wrong_at), 0.3)
-	draw_circle(at, 86.0, Color("#05090b", 0.72))
-	draw_arc(at, 82.0, 0, TAU, 40, Color(RED if wrong > 0.0 else TERM_HAIR_LIT, 0.8), 3.0)
+	draw_circle(at, 86.0, Color("#05090b", 0.72)) # flat: meter
+	draw_arc(at, 82.0, 0, TAU, 40, Color(RED if wrong > 0.0 else TERM_HAIR_LIT, 0.8), 3.0) # flat: meter
 	for index in 4:
 		var spot := at + WAYS[index] * 50.0 + (jitter(4.0) if wrong > 0.0 else Vector2.ZERO)
 		var on := index == next
-		draw_circle(spot, 25.0 if on else 18.0, WARM if on else Color("#1c262b"))
+		draw_circle(spot, 25.0 if on else 18.0, WARM if on else Color("#1c262b")) # flat: meter
 		label(spot, ARROWS[index], 32 if on else 22, INK if on else STEEL, 1.0, 1.0, false)
 	# Pull now, or only load.
 	var go := bool(state.lifted)
 	var bar := Rect2(520, 190, 330, 18)
-	draw_rect(bar.grow(5), INK)
-	draw_rect(bar, Color("#1c262b"))
+	draw_rect(bar.grow(5), INK) # flat: meter
+	draw_rect(bar, Color("#1c262b")) # flat: meter
 	var strain := clampf(float(state.strain), 0.0, 1.0)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * strain, bar.size.y)), RED if strain > 0.8 else (WARM if go else STEEL))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * strain, bar.size.y)), RED if strain > 0.8 else (WARM if go else STEEL)) # flat: meter
 	if go and age(float(state.freed_at)) > 1.4: label(Vector2(685, 256), "浪來了，絞", 34, WARM, 1.0 + 0.07 * pulse(4.0))

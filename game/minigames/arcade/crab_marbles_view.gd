@@ -14,7 +14,7 @@ func _draw_backdrop() -> void:
 
 
 func _draw_scene() -> void:
-	draw_rect(Rect2(Driver.LEFT, Driver.TOP, Driver.RIGHT - Driver.LEFT, 560), Color("#071013", 0.35))
+	draw_rect(Rect2(Driver.LEFT, Driver.TOP, Driver.RIGHT - Driver.LEFT, 560), Color("#071013", 0.35)) # flat: shadow
 	_hole()
 	_boss_back()
 	_rails()
@@ -27,14 +27,13 @@ func _draw_scene() -> void:
 
 func _rails() -> void:
 	for wall: PackedVector2Array in state.walls:
-		draw_polyline(wall, Color("#07090a"), 22.0)
-		draw_polyline(wall, Color("#6f3f27"), 13.0)
-		draw_polyline(wall, Color("#b9744a"), 3.0)
+		for index in wall.size() - 1: Stage.strip(self, "tube", wall[index], wall[index + 1], 24.0)
+		for index in range(1, wall.size() - 1): Props.rivet(self, wall[index], Color("#8f6a4c"))
 	for index in 7:
 		for side in 2:
 			var at := Vector2(Driver.LEFT - 2.0 if side == 0 else Driver.RIGHT + 2.0, 262.0 + index * 36.0)
 			var on: bool = posmod(index + int(now * (9.0 if bool(state.hole_open) else 2.0)), 3) == 0 and not reduced_motion or bool(state.hole_open)
-			draw_circle(at, 6.0, WARM if on else Color("#4a2f16"))
+			Stage.lay(self, "cage_lamp", at, 17.0, 0.0, false, Color(1.4, 1.2, 1.0) if on else Color(0.4, 0.42, 0.46))
 			if on: glow(at, Vector2(26, 26), WARM, 0.5)
 
 
@@ -45,20 +44,16 @@ func _hole() -> void:
 	var won := fade(float(state.win_at), 0.9)
 	if open or won > 0.0:
 		glow(at, Vector2.ONE * (110.0 + 30.0 * pulse(3.0)), WARM, 0.8)
-		draw_circle(at, size_of + 8.0, WARM)
-		draw_circle(at, size_of + 3.0, Color("#3a1f0b"))
-		draw_circle(at, size_of - 2.0, Color.BLACK)
-		draw_arc(at, size_of + 16.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.hole_left), 48, CREAM, 6.0)
+		Stage.lay(self, "hole", at, size_of * 2.0 + 18.0)
+		draw_arc(at, size_of + 16.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.hole_left), 48, CREAM, 6.0) # flat: meter
 		tag(at, str(state.pot if open else state.won), CREAM, 26 + int(14.0 * won))
 	else:
-		draw_circle(at, size_of + 8.0, Color("#0a0d0f"))
-		draw_circle(at, size_of + 2.0, Color("#59412f"))
-		for index in 3: draw_rect(Rect2(at.x - 30, at.y - 18 + index * 15, 60, 6), Color("#2b1c13"))
+		Stage.lay(self, "drain", at, size_of * 2.0 + 14.0)
 	if won > 0.0 and not reduced_motion:
 		for index in 26:
 			var part := 1.0 - won
 			var throw := Vector2((chance(index) - 0.5) * 760.0 * part, -120.0 * part + 620.0 * part * part * (0.6 + chance(index + 3)))
-			draw_circle(at + throw, 6.0 + 4.0 * chance(index + 8), Color("#f2e9dc", won * 1.6))
+			draw_circle(at + throw, 6.0 + 4.0 * chance(index + 8), Color("#f2e9dc", won * 1.6)) # flat: particle
 
 
 func _crab(crab: Dictionary) -> void:
@@ -70,41 +65,42 @@ func _crab(crab: Dictionary) -> void:
 	var step := 0.0 if reduced_motion else sin(now * 13.0 + float(crab.home)) * 0.07
 	lay("crab_a", at, 96.0, step, float(crab.way) < 0.0, Color.WHITE if lit else Color("#8c9aa0"), squash(hit, 0.42, 0.3))
 	var lamp := at + Vector2(0, -58)
-	draw_circle(lamp, 9.0, INK)
-	draw_circle(lamp, 6.0, WARM if lit else Color("#39444a"))
-	if hit < 0.3: draw_arc(at, 48.0 + 130.0 * hit, 0, TAU, 32, Color(CREAM, 1.0 - hit / 0.3), 6.0)
+	Stage.lay(self, "cage_lamp", lamp, 24.0, 0.0, false, Color(1.4, 1.2, 1.0) if lit else Color(0.4, 0.42, 0.46))
+	if hit < 0.3: draw_arc(at, 48.0 + 130.0 * hit, 0, TAU, 32, Color(CREAM, 1.0 - hit / 0.3), 6.0) # flat: particle
 
 
 func _pearl() -> void:
 	if fallen() >= 0.0: return
 	var trail: PackedVector2Array = state.trail
 	if not reduced_motion:
-		for index in trail.size(): draw_circle(trail[index], 3.0 + index * 0.6, Color(COLD, 0.03 * index))
+		for index in trail.size(): draw_circle(trail[index], 3.0 + index * 0.6, Color(COLD, 0.03 * index)) # flat: particle
 	var at: Vector2 = state.ball
-	draw_circle(at + Vector2(4, 6), 15.0, Color(0, 0, 0, 0.4))
-	draw_circle(at, 16.0, INK)
-	draw_circle(at, 14.0, Color("#dfe7e4") if bool(state.live) else Color("#8a979a"))
-	draw_circle(at + Vector2(-4, -5), 5.0, Color.WHITE)
-	draw_arc(at, 11.0, 0.3, 1.8, 10, Color("#8fb3c4"), 3.0)
+	draw_circle(at + Vector2(4, 6), 15.0, Color(0, 0, 0, 0.4)) # flat: shadow
+	Stage.lay(self, "pearl", at, 34.0, 0.0, false, Color.WHITE if bool(state.live) else Color(0.6, 0.65, 0.68))
 
 
 func _paddles() -> void:
 	for side in 2:
 		var pivot: Vector2 = state.pivots[side]
 		var tip: Vector2 = state.tips[side]
-		draw_line(pivot + Vector2(3, 7), tip + Vector2(3, 7), Color(0, 0, 0, 0.45), 26.0)
-		draw_line(pivot, tip, INK, 28.0)
-		draw_circle(tip, 14.0, INK)
-		draw_line(pivot, tip, Color("#c2703a") if bool(state.up[side]) else Color("#8e5a3a"), 20.0)
-		draw_circle(tip, 10.0, Color("#c2703a") if bool(state.up[side]) else Color("#8e5a3a"))
-		draw_line(pivot + Vector2(0, -6), tip + Vector2(0, -5), Color("#e9a870"), 4.0)
-		draw_circle(pivot, 19.0, INK)
-		draw_circle(pivot, 14.0, STEEL)
-		draw_circle(pivot, 5.0, Color("#22292d"))
+		var lit := Color(1.5, 1.35, 1.2) if bool(state.up[side]) else Color.WHITE
+		ground_shadow((pivot + tip) * 0.5 + Vector2(4, 16), Vector2(pivot.distance_to(tip) * 0.6, 12), 0.5)
+		_paddle(pivot, tip, side == 1, lit)
+
+
+## The painted lever reaches from its bolt to the tip, whatever its angle.
+func _paddle(pivot: Vector2, tip: Vector2, mirrored: bool, tint: Color) -> void:
+	var picture := Stage.piece("flipper")
+	if picture == null: return
+	var long := pivot.distance_to(tip) + 34.0
+	var tall := long * picture.get_height() / picture.get_width()
+	draw_set_transform(pivot, (tip - pivot).angle(), Vector2(1, -1 if mirrored else 1))
+	draw_texture_rect(picture, Rect2(-17, tall * -0.5, long, tall), false, tint)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _boss_back() -> void:
-	draw_rect(Rect2(Driver.PIVOTS[0].x - 30, 640, 340, 80), Color("#030506"))
+	draw_rect(Rect2(Driver.PIVOTS[0].x - 30, 640, 340, 80), Color("#030506")) # flat: shadow
 
 
 ## Chews with the whole head, thinks about it, spits.
@@ -127,5 +123,5 @@ func _boss_front() -> void:
 	if fall >= 0.2 and fall < 0.86:
 		for index in 4:
 			var part := fposmod(fall * 5.0 + index * 0.25, 1.0)
-			draw_rect(Rect2(640.0 + (index - 1.5) * 90.0 * part, 640.0 - 60.0 * part, 9, 9), Color("#dfe7e4", 1.0 - part))
+			draw_rect(Rect2(640.0 + (index - 1.5) * 90.0 * part, 640.0 - 60.0 * part, 9, 9), Color("#dfe7e4", 1.0 - part)) # flat: particle
 		label(Vector2(640, 548), "喀滋", 40, CREAM, 1.0 + 0.1 * pulse(6.0))

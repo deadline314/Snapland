@@ -14,11 +14,7 @@ func _draw_backdrop() -> void:
 	scenery("ledge_bg")
 	# The coping everybody stands on, square to the player.
 	pave("quay_top", Rect2(0, LEDGE - 16, 1280, 136), Vector2(60, 0), Vector2(420, 420), Color("#b9c4c6"))
-	draw_rect(Rect2(0, LEDGE - 18, 1280, 5), Color("#7d9096"))
-	draw_rect(Rect2(0, LEDGE + 34, 1280, 7), Color("#0a0f12"))
-	for index in 9:
-		draw_rect(Rect2(70.0 + index * 150.0, LEDGE - 13, 4, 47), Color("#0a0f12", 0.7))
-		draw_rect(Rect2(40.0 + index * 150.0, LEDGE + 41, 40.0 + 60.0 * chance(index), 4), Color("#3a4a50", 0.5))
+	Stage.strip(self, "quay", Vector2(0, LEDGE + 10), Vector2(1280, LEDGE + 10), 56.0)
 
 
 func _draw_scene() -> void:
@@ -31,7 +27,7 @@ func _draw_scene() -> void:
 	if not reduced_motion:
 		for index in 26:
 			var fall_at := fposmod(now * 0.12 * (0.6 + chance(index)) + chance(index + 40), 1.0)
-			draw_rect(Rect2(fposmod(chance(index + 3) * 1280.0 - now * 26.0, 1280.0), 130.0 + fall_at * 480.0, 5, 5), Color(1, 1, 1, 0.35))
+			draw_rect(Rect2(fposmod(chance(index + 3) * 1280.0 - now * 26.0, 1280.0), 130.0 + fall_at * 480.0, 5, 5), Color(1, 1, 1, 0.35)) # flat: particle
 	vignette(0.45)
 
 
@@ -47,11 +43,7 @@ func _crate() -> void:
 
 
 func _quill(at: Vector2, turn: float, tone: Color, size_of := 1.0) -> void:
-	draw_set_transform(at, turn, Vector2.ONE * size_of)
-	draw_colored_polygon(PackedVector2Array([Vector2(-26, 0), Vector2(-8, -9), Vector2(24, -3), Vector2(28, 0), Vector2(20, 7), Vector2(-8, 9)]), Color(INK, tone.a))
-	draw_colored_polygon(PackedVector2Array([Vector2(-21, 0), Vector2(-7, -6), Vector2(21, -1), Vector2(17, 4), Vector2(-7, 6)]), tone)
-	draw_line(Vector2(-36, 1), Vector2(16, 1), Color("#8a9396", tone.a), 2.0)
-	draw_set_transform(Vector2.ZERO)
+	Stage.lay(self, "feather", at, 20.0 * size_of, turn, false, tone)
 
 
 func _gull(bird: Dictionary, tugged: bool) -> void:
@@ -112,16 +104,16 @@ func _thief() -> void:
 		var tug := 0.0 if reduced_motion else sin(now * 30.0) * 5.0
 		walker(feet + Vector2(tug, 0), 158.0, 0.0, int(state.facing), false)
 		var at := feet - Vector2(0, 196)
-		draw_arc(at, 24.0, 0, TAU, 28, INK, 14.0)
-		draw_arc(at, 24.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.pull), 28, WARM, 9.0)
+		draw_arc(at, 24.0, 0, TAU, 28, INK, 14.0) # flat: meter
+		draw_arc(at, 24.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.pull), 28, WARM, 9.0) # flat: meter
 	else: walker(feet, 158.0, float(state.walked), int(state.facing), bool(state.moving))
 	for index in int(state.bagged):
 		_quill(feet + Vector2(-int(state.facing) * 26.0, -78.0 - index * 9.0), -PI / 2.0 - int(state.facing) * (0.5 - index * 0.16), GOLD if index < int(state.golden) else Color("#eef3f2"), 0.85)
 	var count := int(state.bagged)
 	if count > 0 and mask < 0.35 and int(state.pulling) < 0:
 		for index in maxi(3, count):
-			draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 7.0, INK)
-			if index < count: draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 5.0, WARM)
+			draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 7.0, INK) # flat: meter
+			if index < count: draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 5.0, WARM) # flat: meter
 
 
 func _feather() -> void:
@@ -137,8 +129,4 @@ func _fish() -> void:
 	if gone > 1.0: return
 	var at := Vector2(float(state.fish_from), LEDGE - 150.0).lerp(Vector2(float(state.thief), LEDGE - 170.0), smoothstep(0.0, 0.5, gone)) - Vector2(0, 70.0 * sin(minf(1.0, gone * 2.0) * PI))
 	var alpha := 1.0 - smoothstep(0.7, 1.0, gone)
-	draw_set_transform(at, 0.0 if reduced_motion else gone * 8.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-30, 0), Vector2(-8, -15), Vector2(20, -5), Vector2(38, -16), Vector2(38, 16), Vector2(20, 5), Vector2(-8, 15)]), Color(INK, alpha))
-	draw_colored_polygon(PackedVector2Array([Vector2(-25, 0), Vector2(-7, -10), Vector2(20, -2), Vector2(33, -10), Vector2(33, 10), Vector2(20, 2), Vector2(-7, 10)]), Color("#8fb7c4", alpha))
-	draw_circle(Vector2(-14, -2), 3.0, Color(INK, alpha))
-	draw_set_transform(Vector2.ZERO)
+	Stage.lay(self, "fish", at, 34.0, 0.0 if reduced_motion else gone * 8.0, false, Color(1, 1, 1, alpha))

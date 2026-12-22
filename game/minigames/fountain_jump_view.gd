@@ -9,6 +9,7 @@ class_name FountainJumpView
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const FountainModel = preload("res://game/minigames/fountain_jump_model.gd")
 const StageProps = preload("res://game/minigames/stage_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const DESIGN_SIZE := Vector2i(1280, 720)
 const CONTENT_BOUNDS := Rect2(142.0, 130.0, 996.0, 550.0)
 ## A sounded count makes its side jet surge for this long.
@@ -40,6 +41,7 @@ var _lantern_light: OmniLight3D
 var _hero_light: OmniLight3D
 var _environment: Environment
 var _sky_material: ProceduralSkyMaterial
+var _bay: StandardMaterial3D
 var _renderer: RefCounted
 var _avatar: Sprite3D
 var _avatar_textures: Array[Texture2D] = []
@@ -396,6 +398,7 @@ func _build_environment() -> void:
 	_camera.position = Vector3(0.0, 4.15, -9.6)
 	_world.add_child(_camera)
 	_camera.look_at(Vector3(0.0, 1.20, 0.0), Vector3.UP)
+	_bay = Stage.behind(_camera, "bay", 60.0)
 	_camera.current = true
 
 func _build_stage() -> void:
@@ -595,7 +598,7 @@ func _set_jet_height(index: int, height: float) -> void:
 func _apply_time_phase(phase: String) -> void:
 	var safe_phase := phase if DAY_PHASES.has(phase) else "noon"
 	_last_phase = safe_phase
-	if _key_light == null or _environment == null or _sky_material == null:
+	if _key_light == null or _environment == null or _sky_material == null or _bay == null:
 		return
 	var palettes := {
 		"noon": {"ambient": Color("#c6d8cc"), "top": Color("#557f87"), "horizon": Color("#e3bd83"), "energy": 1.12, "fill": 1.0, "well": 0.30, "lantern": 0.08, "hero": 0.18},
@@ -606,6 +609,7 @@ func _apply_time_phase(phase: String) -> void:
 	var palette: Dictionary = palettes[safe_phase]
 	_environment.ambient_light_color = palette["ambient"]
 	_environment.ambient_light_energy = float(palette["energy"])
+	_bay.albedo_color = Stage.hour(safe_phase)
 	_sky_material.sky_top_color = palette["top"]
 	_sky_material.sky_horizon_color = palette["horizon"]
 	_key_light.light_energy = float(palette["energy"])

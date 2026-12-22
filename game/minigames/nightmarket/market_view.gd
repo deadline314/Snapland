@@ -5,6 +5,7 @@ extends "res://game/minigames/jobs/job_view.gd"
 const MARKET := "res://assets/minigames/nightmarket/%s.webp"
 const ATLAS := "res://assets/minigames/nightmarket/sprites.json"
 const FIGURES := "res://assets/combat/%s.webp"
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const PINK := Color("#ff3fae")
 const CYAN := Color("#5fe3f0")
 const NIGHT_BLUE := Color("#0b0d18")
@@ -31,7 +32,7 @@ func piece(art: String) -> Texture2D:
 
 ## A backdrop laid at `rect`; mirrored copies fill whatever it leaves bare.
 func spread(art: String, rect: Rect2, tint := Color.WHITE) -> void:
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), NIGHT_BLUE)
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), NIGHT_BLUE) # flat: shadow
 	var picture := piece(art)
 	if picture == null: return
 	for x in range(-1, 2):
@@ -96,9 +97,9 @@ func walker(view: String, distance: float, feet: Vector2, tall: float, carry := 
 
 ## A glowing tube with its halo.
 func tube(from: Vector2, to: Vector2, tone := PINK, width := 5.0, lit := 1.0) -> void:
-	draw_line(from, to, Color(tone, 0.16 * lit), width * 4.5)
-	draw_line(from, to, Color(tone, 0.3 * lit), width * 2.4)
-	draw_line(from, to, tone.lerp(Color.WHITE, 0.55 * lit).darkened(0.55 * (1.0 - lit)), width)
+	draw_line(from, to, Color(tone, 0.16 * lit), width * 4.5) # flat: glow
+	draw_line(from, to, Color(tone, 0.3 * lit), width * 2.4) # flat: glow
+	draw_line(from, to, tone.lerp(Color.WHITE, 0.55 * lit).darkened(0.55 * (1.0 - lit)), width) # flat: glow
 
 
 ## Lettering of a lit sign.
@@ -116,7 +117,7 @@ func puddle_rings(area: Rect2, count := 14, strength := 0.3) -> void:
 		var part := beat - turn
 		var at := area.position + area.size * Vector2(fposmod(sin(index * 12.9 + turn * 78.2) * 43758.5, 1.0), fposmod(sin(index * 39.3 + turn * 11.1) * 24634.6, 1.0))
 		draw_set_transform(at, 0.0, Vector2(1.0, 0.42))
-		draw_arc(Vector2.ZERO, 4.0 + 20.0 * part, 0.0, TAU, 16, Color(0.75, 0.85, 0.95, strength * (1.0 - part)), 2.0)
+		draw_arc(Vector2.ZERO, 4.0 + 20.0 * part, 0.0, TAU, 16, Color(0.75, 0.85, 0.95, strength * (1.0 - part)), 2.0) # flat: particle
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -129,9 +130,20 @@ func splash(at: Vector2, elapsed: float, force := 1.0, tone := Color("#b9d5e6"),
 		var speed := (150.0 + 260.0 * fposmod(sin(key * 2.7) * 91.7, 1.0)) * force
 		var spot := at + aim * speed * elapsed + Vector2(0, 620.0 * elapsed * elapsed)
 		var side := 4.0 + index % 4 * 2.0
-		draw_rect(Rect2(spot - Vector2.ONE * side * 0.5, Vector2.ONE * side), Color(tone, 1.0 - elapsed / 0.8))
+		draw_rect(Rect2(spot - Vector2.ONE * side * 0.5, Vector2.ONE * side), Color(tone, 1.0 - elapsed / 0.8)) # flat: particle
 
 
 ## 0..1 through the comic pause, or -1 when there is none.
 func dazed() -> float:
 	return 1.0 - float(state.stunned) / maxf(0.01, float(state.stun_span)) if float(state.stunned) > 0.0 else -1.0
+
+
+## The painted ladle with its bowl over `bowl` and its handle towards `grip`.
+func _draw_spoon(bowl: Vector2, grip: Vector2, tint := Color.WHITE) -> void:
+	var picture := Stage.piece("ladle")
+	if picture == null: return
+	var long := bowl.distance_to(grip) * 1.22
+	var tall := long * picture.region.size.y / picture.region.size.x
+	draw_set_transform(bowl, (grip - bowl).angle())
+	draw_texture_rect(picture, Rect2(long * -0.12, tall * -0.5, long, tall), false, tint)
+	draw_set_transform(Vector2.ZERO)

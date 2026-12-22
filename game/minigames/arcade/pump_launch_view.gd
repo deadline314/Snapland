@@ -8,6 +8,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## red bursts the pump in a cloud of smoke and the hero floats up wearing a huge
 ## frizzed afro. Sprites are baked in arcade_pixels (outline and lit edges).
 
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const SkyBackdrop = preload("res://game/minigames/arcade/sky_backdrop.gd")
 const Game = preload("res://game/minigames/arcade/pump_launch_driver.gd")
 const DECK_TOP := 560.0
@@ -100,25 +101,11 @@ func _draw_pad(target: float, zone: float) -> void:
 	ground_shadow(Vector2(centre, 640.0), Vector2(half + 30.0, 10.0), 0.2)
 	var puff_w := (half * 2.0 + 70.0) / TEXEL
 	stamp(_puff, Vector2(centre - puff_w * TEXEL * 0.5, top - 14.0), TEXEL * puff_w / 40.0, Color.WHITE)
-	var texels := maxi(8, int(round(half * 2.0 / TEXEL / 2.0)) * 2)
-	var pad := Pixels.bake("pump-pad|%d" % texels, Vector2i(texels, 5), _paint_pad.bind(texels))
-	stamp(pad, Vector2(centre - (texels + 2) * TEXEL * 0.5, top - 4.0))
-	# The bullseye painted on the planks: the middle third of the green pays most.
-	var bull := half * 0.3
-	draw_set_transform(Vector2(centre, top + 2.0), 0.0, Vector2(1.0, 0.28))
-	draw_circle(Vector2.ZERO, half * 0.78, Color(CREAM, 0.85))
-	draw_circle(Vector2.ZERO, half * 0.58, Color(RED_ZONE, 0.9))
-	draw_circle(Vector2.ZERO, bull, Color(CREAM, 0.95))
-	draw_circle(Vector2.ZERO, bull * 0.5, Color(RED_ZONE, 0.95))
-	draw_set_transform(Vector2.ZERO)
+	# The platform is as wide as the pressure that lands on it, the bullseye in its middle.
+	Stage.fill(self, "landing_pad", Rect2(centre - half - 6.0, top - 14.0, half * 2.0 + 12.0, 40.0))
 	# A little pennant at the far end, flapping.
-	var pole := Vector2(centre + half - 6.0, top)
-	draw_rect(Rect2(pole + Vector2(-3, -66), Vector2(6, 66)), INK)
-	draw_rect(Rect2(pole + Vector2(-1, -64), Vector2(3, 62)), Color("#e9dcc0"))
-	var flap := 0.0 if reduced_motion else 5.0 * sin(now * 5.0)
-	var flag := PackedVector2Array([pole + Vector2(2, -64), pole + Vector2(40, -54 + flap), pole + Vector2(2, -42)])
-	draw_colored_polygon(flag, Color("#7ac0b8"))
-	draw_polyline(PackedVector2Array([flag[0], flag[1], flag[2], flag[0]]), INK, 3.0)
+	var lean := 0.0 if reduced_motion else 0.04 * sin(now * 5.0)
+	Stage.span(self, "pennant", Vector2(centre + half - 6.0, top + 4.0), Vector2(centre + half - 6.0 + 72.0 * lean, top - 68.0))
 
 
 func _draw_deck() -> void:
@@ -126,24 +113,17 @@ func _draw_deck() -> void:
 	# Railing posts and a sagging bunting along the back.
 	for post in 4:
 		var x := 24.0 + post * 120.0
-		draw_rect(Rect2(x - 5, DECK_TOP - 84, 10, 80), INK)
-		draw_rect(Rect2(x - 3, DECK_TOP - 82, 6, 78), WOOD.lightened(0.1))
-	draw_rect(Rect2(14, DECK_TOP - 90, 400, 9), INK)
-	draw_rect(Rect2(16, DECK_TOP - 88, 396, 5), WOOD.lightened(0.2))
+		Stage.strip(self, "pole", Vector2(x, DECK_TOP - 88.0), Vector2(x, DECK_TOP - 2.0), 12.0)
+	Stage.strip(self, "pole", Vector2(14, DECK_TOP - 86.0), Vector2(414, DECK_TOP - 86.0), 12.0)
 	var sway := 0.0 if reduced_motion else 3.0 * sin(now * 1.3)
-	for flag in 9:
-		var at := Vector2(30.0 + flag * 44.0, DECK_TOP - 80.0 + 10.0 * sin(flag * PI / 4.0 * 0.5 + 0.3) + sway * (flag % 2))
-		var tri := PackedVector2Array([at, at + Vector2(22, 0), at + Vector2(11, 18)])
-		draw_colored_polygon(tri, SkyBackdrop.GONDOLAS[flag % 4])
-		draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(INK, 0.8), 2.0)
+	Stage.strip(self, "bunting", Vector2(16, DECK_TOP - 66.0), Vector2(412, DECK_TOP - 66.0 + sway), 34.0)
 
 
 func _draw_launcher(phase: String, since: float) -> void:
 	ground_shadow(LAUNCHER_AT + Vector2(0, 32), Vector2(64, 10), 0.3)
 	# The stand: two struts under the barrel.
 	for side: float in [-1.0, 1.0]:
-		draw_line(LAUNCHER_AT + Vector2(side * 26, 30), LAUNCHER_AT + Vector2(side * 6, -4), INK, 9.0)
-		draw_line(LAUNCHER_AT + Vector2(side * 26, 30), LAUNCHER_AT + Vector2(side * 6, -4), WOOD.darkened(0.2), 5.0)
+		Stage.strip(self, "pole", LAUNCHER_AT + Vector2(side * 26, 30), LAUNCHER_AT + Vector2(side * 6, -4), 12.0)
 	var kick := 0.0
 	if phase == "fly" and since < 0.2 and not reduced_motion:
 		kick = -10.0 * (1.0 - since / 0.2)
@@ -158,8 +138,7 @@ func _draw_launcher(phase: String, since: float) -> void:
 	for step in 9:
 		var t := step / 8.0
 		hose.append(PUMP_AT.lerp(LAUNCHER_AT + Vector2(-10, 12), t) + Vector2(0, -6 + 26.0 * sin(t * PI)))
-	draw_polyline(hose, INK, 9.0)
-	draw_polyline(hose, Color("#4a4a6a"), 5.0)
+	Stage.trail(self, "cable", hose, 12.0)
 
 
 func _draw_pump(pumping: bool, pressure: float, bursting: bool, since: float) -> void:
@@ -169,28 +148,20 @@ func _draw_pump(pumping: bool, pressure: float, bursting: bool, since: float) ->
 		# Split open: the lower half stays, sooty, with a torn jagged rim.
 		var base := PUMP_AT - Vector2(7, 26) * TEXEL
 		draw_texture_rect_region(_pump, Rect2(base + Vector2(0, 14 * TEXEL), Vector2(14, 12) * TEXEL), Rect2(Vector2(0, 14), Vector2(14, 12)), Color(0.8, 0.62, 0.62))
-		var rim := PackedVector2Array()
-		for tooth in 8:
-			rim.append(base + Vector2(4.0 + tooth * 6.4, 14.0 * TEXEL - (14.0 if tooth % 2 == 0 else 2.0)))
-		draw_polyline(rim, INK, 5.0)
-		draw_polyline(rim, PUMP_RED.lightened(0.2), 2.0)
 		# Shreds of the top half flung up, and a rolling cloud of smoke.
 		var spread := 1.0 if reduced_motion else clampf(since / 1.2, 0.0, 1.0)
 		for shred in 4:
 			var dir := Vector2.from_angle(-PI * 0.5 + (shred - 1.5) * 0.7)
 			var at := PUMP_AT + Vector2(0, -70) + dir * 160.0 * spread + Vector2(0, 260.0 * spread * spread)
 			draw_set_transform(at, shred + since * 8.0, Vector2.ONE)
-			draw_rect(Rect2(-9, -6, 18, 12), INK)
-			draw_rect(Rect2(-7, -4, 14, 8), PUMP_RED if shred % 2 == 0 else Color("#c3c8cf"))
+			draw_texture_rect_region(_pump, Rect2(-12, -9, 24, 18), Rect2(2 + shred * 2, 3, 6, 5))
 			draw_set_transform(Vector2.ZERO)
 		for puff in 9:
 			var dir := Vector2.from_angle(puff * TAU / 9.0 + 0.3)
 			var at := PUMP_AT + Vector2(0, -50) + dir * (24.0 + 80.0 * spread) + Vector2(0, -40.0 * spread)
 			var radius := 30.0 * (1.0 - spread * 0.4)
 			var fade := 0.9 * (1.0 - spread * 0.8)
-			draw_circle(at, radius + 3.0, Color(0.35, 0.3, 0.45, fade * 0.6))
-			draw_circle(at, radius, Color(0.78, 0.74, 0.84, fade))
-			draw_circle(at + Vector2(-radius * 0.3, -radius * 0.3), radius * 0.45, Color(0.95, 0.93, 0.98, fade))
+			Stage.lay(self, "cloud_ball", at, radius * 2.2, puff * 0.7, false, Color(0.62, 0.58, 0.66, fade))
 		return
 	stamp(_pump, PUMP_AT - Vector2(7, 26) * TEXEL)
 	# The T-handle rides up and down with each stroke.
@@ -198,11 +169,7 @@ func _draw_pump(pumping: bool, pressure: float, bursting: bool, since: float) ->
 	if pumping and not reduced_motion:
 		stroke = absf(sin(pressure * PI * 7.0))
 	var handle := PUMP_AT + Vector2(0, -112.0 + 34.0 * stroke)
-	draw_rect(Rect2(handle.x - 4, handle.y, 8, PUMP_AT.y - 96.0 - handle.y), INK)
-	draw_rect(Rect2(handle.x - 2, handle.y, 4, PUMP_AT.y - 96.0 - handle.y), Color("#c3c8cf"))
-	draw_rect(Rect2(handle.x - 34, handle.y - 8, 68, 14), INK)
-	draw_rect(Rect2(handle.x - 32, handle.y - 6, 64, 10), WOOD)
-	draw_rect(Rect2(handle.x - 32, handle.y - 6, 64, 4), WOOD.lightened(0.25))
+	Stage.stand(self, "pump_handle", Vector2(handle.x, PUMP_AT.y - 92.0 + 34.0 * stroke), 40.0 + 34.0 * (1.0 - stroke) + 20.0)
 
 
 func _draw_hero(pumping: bool, pressure: float) -> void:
@@ -216,7 +183,7 @@ func _draw_hero(pumping: bool, pressure: float) -> void:
 		# Sweat drops fly as the pump strains.
 		for drop in 2:
 			var at := HERO_AT + Vector2(-40 + drop * 80, -150 - fmod(now * 60.0 + drop * 20.0, 30.0))
-			draw_circle(at, 5.0, Color("#9fdcff"))
+			draw_circle(at, 5.0, Color("#9fdcff")) # flat: particle
 
 
 ## Blown off the deck: the hero floats up with a huge frizzed afro, then drifts back.
@@ -237,7 +204,7 @@ func _draw_burst_hero(since: float) -> void:
 	if not reduced_motion and since < 1.2:
 		for spark in 5:
 			var at := head + Vector2.from_angle(spark * 1.3 + since * 4.0) * (size + 18.0)
-			draw_circle(at, 4.0, Color(GOLD, 1.0 - since / 1.2))
+			draw_circle(at, 4.0, Color(GOLD, 1.0 - since / 1.2)) # flat: particle
 	draw_set_transform(feet, 0.0, Vector2.ONE * HERO_SCALE)
 	stamp(player_art.pose(&"up", true, "shocked"), -Visitor.STAMP, 1.0)
 	draw_set_transform(Vector2.ZERO)
@@ -245,19 +212,14 @@ func _draw_burst_hero(since: float) -> void:
 		label(head + Vector2(0, -size - 30.0), "砰！", 30, CREAM)
 
 
+## Flat: meter
 ## The pressure gauge: brass bezel, cream dial, a green arc over the pad, red at the end.
 func _draw_gauge(needle: float, target: float, zone: float, bursting: bool, since: float) -> void:
 	var at := GAUGE_AT
 	if bursting and since < 0.4 and not reduced_motion:
 		at += Vector2(sin(since * 80.0), cos(since * 70.0)) * 6.0
 	ground_shadow(at + Vector2(10, GAUGE_RADIUS + 18.0), Vector2(60, 8), 0.0)
-	draw_circle(at + Vector2(6, 8), GAUGE_RADIUS + 14.0, Color(0.1, 0.06, 0.18, 0.3))
-	draw_circle(at, GAUGE_RADIUS + 14.0, INK)
-	draw_circle(at, GAUGE_RADIUS + 11.0, BRASS.darkened(0.25))
-	draw_arc(at, GAUGE_RADIUS + 7.0, PI * 0.9, PI * 1.6, 24, BRASS.lightened(0.35), 6.0)
-	draw_circle(at, GAUGE_RADIUS + 1.0, INK)
-	draw_circle(at, GAUGE_RADIUS, Color("#f6ecd4"))
-	draw_circle(at + Vector2(-14, -16), GAUGE_RADIUS * 0.7, Color(1, 1, 1, 0.25))
+	Stage.lay(self, "dial", at, (GAUGE_RADIUS + 15.0) * 2.0)
 	# Red at the end, green over the pad.
 	draw_arc(at, GAUGE_RADIUS - 14.0, _angle(Game.RED), _angle(Game.BURST), 16, RED_ZONE, 18.0)
 	draw_arc(at, GAUGE_RADIUS - 14.0, _angle(target - zone), _angle(target + zone), 16, GREEN.darkened(0.15), 22.0)
@@ -378,11 +340,3 @@ static func _paint_bundle(x: int, y: int) -> Color:
 	if absf(x - 7.5) < 1.0 or absf(y - 8.0) < 0.6:
 		return Pixels.lit(RIBBON, 0.3 - body.y * 0.4, x, y)
 	return Pixels.lit(SkyBackdrop.CLOUD.lerp(SkyBackdrop.CLOUD_SHADE, clampf(body.y + 0.3, 0.0, 1.0) * 0.6), 0.5 - (body.x + body.y) * 0.5, x, y)
-
-
-static func _paint_pad(x: int, y: int, width: int) -> Color:
-	if y == 0:
-		return Pixels.lit(WOOD.lightened(0.2), 0.4, x, y)
-	if y < 4:
-		return Pixels.lit(Pixels.wood(WOOD, x, y, 3, false), 0.2 - y * 0.1, x, y)
-	return Pixels.lit(WOOD.darkened(0.3), -0.3, x, y) if x > 1 and x < width - 2 else Pixels.CLEAR

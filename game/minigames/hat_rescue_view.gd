@@ -9,6 +9,7 @@ const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const HatRescueModelScript = preload("res://game/minigames/hat_rescue_model.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const PLAY_BOUNDS := Rect2(48.0, 136.0, 1184.0, 548.0)
@@ -27,7 +28,6 @@ const HAT_RENDER_BOUNDS := Rect2(96.0, 136.0, 1088.0, 432.0)
 const STAGE_BOUNDS := Rect2(0.0, 136.0, 1280.0, 584.0)
 const HAT_FILLS: Array[Color] = [Color("#d7ad67"), Color("#527b91"), Color("#e08268"), Color("#827460"), Color("#b87752"), Color("#527f78")]
 const HAT_TRIMS: Array[Color] = [Color("#f0d99f"), Color("#f0e6d2"), Color("#f4d8a3"), Color("#b8a486"), Color("#e3bb78"), Color("#f0dfbf")]
-const FAR_WAVE_X: Array[float] = [54.0, 440.0, 704.0, 1210.0]
 const FERRY_DECK_Y := 236.0
 const FERRY_RAIL_Y := 226.0
 ## Bow mast sits right of the HUD feedback band (x 370–910) so the wind cue is never covered.
@@ -264,20 +264,16 @@ func _walk_texture(direction: String, step: int) -> Texture2D:
 
 func _draw() -> void:
 	var palette := _palette()
-	var sky: Color = palette[0]
-	var sea: Color = palette[1]
 	var ink: Color = palette[2]
 	var brass: Color = palette[3]
 	var coral: Color = palette[4]
 	var wood: Color = palette[5]
 	var paper: Color = palette[6]
 	var kelp: Color = palette[7]
-	# Sky in posterised bands, paler toward the horizon, instead of one flat fill.
-	Props.bands(self, Rect2(0.0, 0.0, DESIGN_SIZE.x, 302.0), sky.darkened(0.08), sky.lightened(0.16), 9)
-	draw_rect(Rect2(0.0, 302.0, DESIGN_SIZE.x, DESIGN_SIZE.y - 302.0), sky)
-	_draw_far_shore(sea, ink, kelp, paper, brass)
+	Stage.bay(self, Rect2(Vector2.ZERO, DESIGN_SIZE), 302.0, _time_phase)
+	Stage.strip(self, "ridge", Vector2(-180.0, 272.0), Vector2(DESIGN_SIZE.x, 272.0), 84.0, 0.0, Stage.hour(_time_phase) * Color(0.7, 0.78, 0.88))
 	_draw_gull()
-	_draw_ferry(ink, paper, brass, coral, kelp)
+	_draw_ferry(ink, brass)
 	_draw_wind_streaks(paper, brass, coral)
 	_draw_boardwalk(ink, wood, brass, paper, coral, kelp)
 	_draw_forecast_flag(ink, brass, coral, paper)
@@ -296,81 +292,9 @@ func _palette() -> Array[Color]:
 		return PALETTE_NIGHT
 	return PALETTE_NOON
 
-func _draw_far_shore(sea: Color, ink: Color, kelp: Color, paper: Color, brass: Color) -> void:
-	# Distant headland and lighthouse give scale; the ferry deck in front is where hats come from.
-	var hill := kelp.darkened(0.18)
-	for ridge in [
-		PackedVector2Array([Vector2(0.0, 302.0), Vector2(0.0, 262.0), Vector2(70.0, 246.0), Vector2(150.0, 258.0), Vector2(210.0, 280.0), Vector2(210.0, 302.0)]),
-		PackedVector2Array([Vector2(1030.0, 302.0), Vector2(1080.0, 270.0), Vector2(1170.0, 256.0), Vector2(1280.0, 262.0), Vector2(1280.0, 302.0)]),
-	]:
-		# Rock grain and a lit crest so the headlands read as land, not cut paper.
-		Props.fill_polygon(self, ridge, Props.rock_grain(), hill)
-		draw_polyline(ridge.slice(1, ridge.size() - 1), Props.lighten(hill, 0.22), 2.0)
-	var tower_base := 1232.0
-	draw_colored_polygon(PackedVector2Array([Vector2(tower_base - 15.0, 262.0), Vector2(tower_base - 9.0, 176.0), Vector2(tower_base + 9.0, 176.0), Vector2(tower_base + 15.0, 262.0)]), paper.darkened(0.04))
-	for band in 3:
-		var by := 188.0 + float(band) * 24.0
-		draw_line(Vector2(tower_base - 11.0 - float(band) * 1.2, by), Vector2(tower_base + 11.0 + float(band) * 1.2, by), coral_color(), 6.0)
-	draw_rect(Rect2(tower_base - 12.0, 160.0, 24.0, 16.0), ink)
-	var lamp := brass.lightened(0.3) if _time_phase == "night" or _time_phase == "dusk" else brass
-	draw_rect(Rect2(tower_base - 8.0, 163.0, 16.0, 10.0), lamp)
-	if _time_phase == "night":
-		draw_colored_polygon(PackedVector2Array([Vector2(tower_base - 8.0, 166.0), Vector2(tower_base - 120.0, 150.0), Vector2(tower_base - 120.0, 184.0)]), Color(lamp, 0.16))
-	# Water darkens toward the boardwalk; the near rows carry the deeper tone.
-	Props.bands(self, Rect2(0.0, 302.0, 1280.0, 258.0), sea.lightened(0.12), sea.darkened(0.16), 8)
-	draw_line(Vector2(0.0, 314.0), Vector2(1280.0, 314.0), paper.lightened(0.12), 2.0)
-	# Pixel ripple crests: a lit lip over a shaded trough, smaller and denser
-	# toward the horizon, drifting slowly with the swell.
-	var swell := 0.0 if _reduced_motion else float(_snapshot.get("elapsed", 0.0)) * 9.0
-	for row in 7:
-		var y := 330.0 + float(row * row) * 4.0 + float(row) * 8.0
-		var width := 8.0 + float(row) * 4.0
-		var step := 70.0 + float(row) * 26.0
-		var x := fposmod(float(row) * 37.0 + swell * (0.5 + float(row) * 0.15), step) - step
-		while x < DESIGN_SIZE.x:
-			var at := Vector2(x, y).snapped(Vector2(2.0, 2.0))
-			draw_rect(Rect2(at, Vector2(width, 2.0)), Color(paper, 0.32))
-			draw_rect(Rect2(at + Vector2(2.0, 2.0), Vector2(width, 2.0)), Color(Props.SHADOW, 0.12))
-			x += step
-	# Horizon flecks are sparse so the hat silhouettes stay primary.
-	for wave_x in FAR_WAVE_X:
-		draw_line(Vector2(wave_x, 486.0), Vector2(wave_x + 47.0, 486.0), paper.darkened(0.05), 2.0)
-		draw_line(Vector2(wave_x + 12.0, 506.0), Vector2(wave_x + 70.0, 506.0), kelp, 1.0)
-
 ## The excursion ferry's upper deck: each passenger loses the hat that later flies at the player.
-func _draw_ferry(ink: Color, paper: Color, brass: Color, coral: Color, kelp: Color) -> void:
-	var hull := PackedVector2Array([Vector2(214.0, FERRY_DECK_Y), Vector2(1010.0, FERRY_DECK_Y), Vector2(1056.0, 252.0), Vector2(1012.0, 304.0), Vector2(236.0, 304.0)])
-	# Riveted steel hull: brushed plate, a lit sheer line and a deepened outline.
-	var steel := ink.lightened(0.06)
-	draw_colored_polygon(PackedVector2Array([hull[0] + Vector2(10.0, 12.0), hull[1] + Vector2(10.0, 12.0), hull[2] + Vector2(6.0, 12.0), hull[3] + Vector2(4.0, 8.0), hull[4] + Vector2(6.0, 8.0)]), Color(Props.SHADOW, 0.22))
-	Props.fill_polygon(self, hull, Props.material_tile("metal", steel))
-	draw_colored_polygon(PackedVector2Array([Vector2(234.0, 292.0), Vector2(1022.0, 292.0), hull[3], hull[4]]), Color(Props.deepen(steel, 0.3), 0.7))
-	draw_line(hull[0] + Vector2(2.0, 2.0), hull[1] + Vector2(0.0, 2.0), Props.lighten(steel, 0.35), 2.0)
-	var hull_outline := hull.duplicate()
-	hull_outline.append(hull[0])
-	draw_polyline(hull_outline, Props.deepen(steel), 2.0)
-	draw_line(Vector2(222.0, 262.0), Vector2(1036.0, 262.0), coral, 5.0)
-	draw_line(Vector2(222.0, 260.0), Vector2(1036.0, 260.0), Props.lighten(coral, 0.3), 1.0)
-	draw_line(Vector2(230.0, 290.0), Vector2(1022.0, 290.0), paper.darkened(0.2), 2.0)
-	for porthole in 9:
-		var port := Vector2(300.0 + float(porthole) * 82.0, 276.0)
-		draw_circle(port, 6.0, brass.darkened(0.25))
-		draw_circle(port, 4.0, brass.darkened(0.1) if _time_phase in ["dusk", "night"] else paper.darkened(0.12))
-		draw_rect(Rect2(port - Vector2(2.0, 2.0), Vector2(2.0, 2.0)), Color(1, 1, 1, 0.6))
-	# Painted timber cabin and a banded funnel sit behind the passengers.
-	var cabin := Rect2(258.0, 176.0, 700.0, 60.0)
-	Props.wood_panel(self, cabin, paper.darkened(0.1), true)
-	draw_rect(Rect2(cabin.position.x, cabin.end.y - 8.0, cabin.size.x, 8.0), Color(Props.SHADOW, 0.16))
-	draw_rect(Rect2(258.0, 172.0, 700.0, 6.0), kelp.darkened(0.25))
-	draw_rect(Rect2(258.0, 172.0, 700.0, 2.0), kelp.lightened(0.05))
-	for window in 8:
-		var window_rect := Rect2(286.0 + float(window) * 84.0, 188.0, 40.0, 22.0)
-		draw_rect(window_rect.grow(2.0), Props.deepen(paper.darkened(0.1), 0.35))
-		var lit := _time_phase == "night" or _time_phase == "dusk"
-		Props.surface(self, window_rect, "glass", brass.lightened(0.15) if lit else ink.lightened(0.22))
-	var funnel := Rect2(880.0, 140.0, 34.0, 34.0)
-	Props.shaded_box(self, funnel, coral, 4.0)
-	draw_rect(Rect2(880.0, 140.0, 34.0, 7.0), ink)
+func _draw_ferry(ink: Color, brass: Color) -> void:
+	Stage.fill(self, "ferry", Rect2(196.0, 134.0, 872.0, 184.0), Stage.hour(_time_phase))
 	var hats_value: Variant = _snapshot.get("hats", [])
 	var hats: Array = hats_value if hats_value is Array else []
 	var next_index := int(_snapshot.get("next_hat_index", -1))
@@ -392,36 +316,14 @@ func _draw_ferry(ink: Color, paper: Color, brass: Color, coral: Color, kelp: Col
 			_draw_hat(index, Vector2(x, head.y - 8.0), 0.0, brass, ink, 0.34)
 			if index == next_index:
 				draw_arc(head + Vector2(0.0, -6.0), 22.0, 0.0, TAU, 28, brass, 2.0)
-	draw_line(Vector2(240.0, FERRY_RAIL_Y), Vector2(990.0, FERRY_RAIL_Y), ink, 3.0)
 	for post in 16:
 		var post_x := 248.0 + float(post) * 49.0
-		draw_line(Vector2(post_x, FERRY_RAIL_Y), Vector2(post_x, FERRY_DECK_Y), ink, 2.0)
+		Stage.strip(self, "pole", Vector2(post_x, FERRY_RAIL_Y), Vector2(post_x, FERRY_DECK_Y + 4.0), 5.0)
+	Stage.strip(self, "pole", Vector2(236.0, FERRY_RAIL_Y), Vector2(994.0, FERRY_RAIL_Y), 6.0)
 
-const PASSENGER_TEXEL := 3.0
-
-## A passenger bust leaning on the rail: hair, a lit face, coat with lapels.
-## Texel (4, 3) is the head centre; the coat is cropped at the deck line.
+## A painted passenger leaning on the rail, bareheaded under the hat to come.
 func _draw_passenger(index: int, head: Vector2) -> void:
-	var coat: Color = PASSENGER_COATS[index]
-	var skin := Color("#e6b996") if index % 2 == 0 else Color("#b98564")
-	var hair: Color = [Color("#3a2a22"), Color("#6b4a2e"), Color("#2c2c34")][index % 3]
-	var sprite := Pixels.bake("hat-rescue-passenger-%d" % index, Vector2i(9, 20), func(x: int, y: int) -> Color:
-		var face := Vector2(x - 4.0, y - 3.0) / 3.2
-		if y <= 6 and face.length() <= 1.0:
-			if y <= 1 or (y == 2 and (x <= 2 or x >= 6)): return hair
-			if y == 4 and (x == 3 or x == 5): return Color("#2b2320")
-			return Pixels.rounded(skin, face)
-		if y == 7 and x >= 3 and x <= 5: return skin.darkened(0.2)
-		if y >= 8:
-			if y == 8 and (x == 0 or x == 8): return Pixels.CLEAR
-			if x == 4: return coat.darkened(0.25)
-			if (x == 3 or x == 5) and y < 11: return coat.lightened(0.18)
-			return Pixels.grainy(coat, x, y, 0.08)
-		return Pixels.CLEAR)
-	var top := head - Vector2(4.0, 3.0) * PASSENGER_TEXEL
-	var rows := clampf((FERRY_DECK_Y - top.y) / PASSENGER_TEXEL + 1.0, 1.0, float(sprite.get_height()))
-	var source := Rect2(0.0, 0.0, float(sprite.get_width()), rows)
-	draw_texture_rect_region(sprite, Rect2(top - Vector2.ONE * PASSENGER_TEXEL, source.size * PASSENGER_TEXEL), source)
+	Stage.stand(self, "bust_%d" % (index % 4), Vector2(head.x, FERRY_DECK_Y + 6.0), FERRY_DECK_Y - head.y + 24.0, index % 3 == 1, Stage.hour(_time_phase))
 
 ## Wind lines on the water use the same signed gust the model applies to every hat.
 func _draw_wind_streaks(paper: Color, brass: Color, coral: Color) -> void:
@@ -488,8 +390,7 @@ func _draw_forecast_flag(ink: Color, brass: Color, coral: Color, paper: Color) -
 	var direction := int(_snapshot.get("forecast_direction", 0)) if forecast else (int(_snapshot.get("wind_direction", 0)) if gust_active else 0)
 	var flag_color := coral if direction < 0 else brass
 	var top := 140.0
-	draw_line(Vector2(MAST_X, top), Vector2(MAST_X, FERRY_DECK_Y), ink, 4.0)
-	draw_line(Vector2(MAST_X - 1.0, top), Vector2(MAST_X - 1.0, FERRY_DECK_Y), Props.lighten(ink, 0.3), 1.0)
+	Stage.strip(self, "pole", Vector2(MAST_X, top), Vector2(MAST_X, FERRY_DECK_Y), 7.0)
 	Props.token(self, Vector2(MAST_X, top - 2.0), 4.0, brass)
 	if direction == 0:
 		# Calm: the pennant hangs down along the mast.

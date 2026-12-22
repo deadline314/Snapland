@@ -1,9 +1,8 @@
 extends "res://game/minigames/arcade/arcade_actor_view.gd"
 
 const Fair = preload("res://game/minigames/arcade/sky_backdrop.gd")
+const Stage = preload("res://game/minigames/stage_kit.gd")
 const PINK := Color("#bc4068")
-const SAGE := Color("#589255")
-const SOIL := Color("#695375")
 
 
 func _draw_backdrop() -> void:
@@ -78,17 +77,10 @@ func _rug(start: Vector2, span: float, tilt: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## A floating rock with its flat top at `at`; the one to land on is bare.
 func _island(at: Vector2, scale_px: float, target: bool) -> void:
-	var art := Pixels.bake("woven-island", Vector2i(43, 23), func(x: int, y: int) -> Color:
-		var dx := absi(x - 21)
-		if dx > 21 - maxi(0, y - 5) - int(Pixels.noise(x / 4, 1) * y * 0.2):
-			return Color.TRANSPARENT
-		if y < 4 + int(3 * Pixels.noise(x / 3, 2)):
-			return Pixels.lit(SAGE, 1.0 - y * 0.36, x, y)
-		return Pixels.lit(SOIL, Pixels.noise(x / 6, y / 7) - y * 0.055, x, y))
-	sprite(art, at + Vector2(0, 56 * scale_px), 5.1 * scale_px, 0.0, Color.WHITE, false)
-	for i in 3:
-		var stem := at + Vector2((i * 14 - 87) * scale_px, -5)
-		bead(stem, Vector2(7, 16), SAGE, (i - 1) * 0.58)
-		if not target:
-			sparkle(stem - Vector2(0, 18), 6)
+	var part := "islet_bare" if target else "islet"
+	var picture := Stage.piece(part)
+	if picture == null: return
+	var size := picture.region.size * 2.7 * scale_px
+	Stage.lay(self, part, at + Vector2(0, size.y * (0.47 if target else 0.09)), size.y, 0.0, not target)

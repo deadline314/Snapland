@@ -26,15 +26,9 @@ func _draw_backdrop() -> void:
 	scenery("mudflat_bg", Color.WHITE, Vector2(-_eye * 0.02, 0))
 	scenery("mudflat_bg", Color.WHITE, Vector2(1280.0 - _eye * 0.02, 0))
 	# Wet mud with puddles that slide past at running speed.
-	draw_rect(Rect2(0, GROUND - 26, 1280, 200), Color("#171d20"))
-	draw_rect(Rect2(0, GROUND - 28, 1280, 4), Color("#46565a"))
-	for index in 40:
-		var at := fposmod(index * 97.0 + chance(index) * 60.0 - _eye, 1360.0) - 60.0
-		var low := chance(index + 50)
-		draw_rect(Rect2(at, GROUND - 12 + low * 90.0, 40.0 + 60.0 * chance(index + 3), 5), Color("#33474d", 0.8))
+	Stage.sea(self, "mud", 0, 1280, func(_x_at: float) -> float: return GROUND - 26.0, 720, -_eye)
 	for mark in range(5, int(Driver.FAR) + 1, 5):
 		var at := _x(mark)
-		draw_rect(Rect2(at - 2, GROUND - 20, 4, 14), Color("#5b6c70"))
 		tag(Vector2(at, GROUND + 56), "%d" % mark, Color(STEEL, 0.75), 20)
 
 
@@ -60,18 +54,9 @@ func _draw_scene() -> void:
 func _steps() -> void:
 	var at := _x(0.0)
 	if at < -320.0: return
-	for index in 5: draw_rect(Rect2(at - 330.0, GROUND - 40.0 - index * 34.0, 300.0 - index * 46.0, 220), Color("#2a3338").lightened(index * 0.03))
-	for index in 5:
-		var width := 300.0 - index * 46.0
-		var top := GROUND - 40.0 - index * 34.0
-		draw_rect(Rect2(at - 330.0, top, width, 6), Color("#7b8d91"))
-		draw_rect(Rect2(at - 330.0, top + 6, width, 5), Color("#12181b"))
-		# Weed as far up as the sea comes.
-		if index < 3:
-			for strand in 5 - index: draw_rect(Rect2(at - 330.0 + width - 18.0 - strand * 31.0 - chance(strand + index * 7) * 12.0, top + 6, 9, 10.0 + 18.0 * chance(strand + index)), Color("#2c4a3a"))
-	draw_rect(Rect2(at - 238, GROUND - 330, 8, 160), Color("#0d1114"))
-	glow(Vector2(at - 234, GROUND - 336), Vector2(130, 110), WARM, 0.8)
-	draw_rect(Rect2(at - 244, GROUND - 344, 20, 14), WARM)
+	Stage.stand(self, "lamp_post", Vector2(at - 250, GROUND - 160), 190.0)
+	Stage.stand(self, "steps", Vector2(at - 190, GROUND + 22), 236.0)
+	glow(Vector2(at - 214, GROUND - 336), Vector2(130, 110), WARM, 0.8)
 	var home := fade(float(state.home_at), 0.7)
 	if home > 0.0: glow(Vector2(at - 60, GROUND - 60), Vector2(200, 160) * home, WARM, home)
 
@@ -79,9 +64,9 @@ func _steps() -> void:
 func _flag(spot: float, worth: String, fresh: float) -> void:
 	var at := _x(spot)
 	var drop := 0.0 if reduced_motion else 46.0 * maxf(0.0, 1.0 - fresh / 0.12)
-	draw_rect(Rect2(at - 3, GROUND - 92 - drop, 6, 98), Color("#0c1114"))
-	var wave := 0.0 if reduced_motion else sin(now * 5.0 + spot) * 5.0
-	draw_colored_polygon(PackedVector2Array([Vector2(at + 3, GROUND - 92 - drop), Vector2(at + 44, GROUND - 80 - drop + wave), Vector2(at + 3, GROUND - 64 - drop)]), WARM)
+	var sway := 0.0 if reduced_motion else sin(now * 5.0 + spot) * 0.03
+	Stage.stand(self, "flag", Vector2(at + 14, GROUND + 6 - drop), 104.0)
+	if fresh < 0.4: glow(Vector2(at + 20, GROUND - 80), Vector2(60, 50), WARM, 0.8 * (1.0 - fresh / 0.4) + sway)
 	tag(Vector2(at + 6, GROUND - 112 - drop), worth, WARM, 22)
 	dust_puffs(Vector2(at, GROUND + 4), fresh - 0.1, 34.0)
 
@@ -101,7 +86,7 @@ func _runner() -> void:
 		if not reduced_motion and bool(state.moving):
 			for index in 4:
 				var part := fposmod(now * 3.4 + index * 0.25, 1.0)
-				draw_rect(Rect2(feet.x - int(state.facing) * (20.0 + part * 60.0), feet.y - 26.0 * sin(part * PI), 6, 6), Color(FOAM, 0.6 * (1.0 - part)))
+				draw_rect(Rect2(feet.x - int(state.facing) * (20.0 + part * 60.0), feet.y - 26.0 * sin(part * PI), 6, 6), Color(FOAM, 0.6 * (1.0 - part))) # flat: particle
 	if bool(state.loaded): stand("safe_side", feet - Vector2(0, 150), 70.0, sin(now * 9.0) * 0.06 if bool(state.moving) and not reduced_motion else 0.0)
 
 
@@ -129,18 +114,18 @@ func _sea() -> void:
 			stand("wave_wall", Vector2(edge + 170, GROUND + 60), tall + 60.0, 0.0 if reduced_motion else sin(now * 7.0) * 0.015)
 			for index in 12:
 				var at := edge - 60.0 + chance(index) * 220.0
-				draw_rect(Rect2(at, GROUND + 6 + chance(index + 7) * 30.0, 50, 7), Color(FOAM, 0.9))
+				draw_rect(Rect2(at, GROUND + 6 + chance(index + 7) * 30.0, 50, 7), Color(FOAM, 0.9)) # flat: particle
 			if not reduced_motion:
 				for index in 16:
 					var part := fposmod(now * 1.9 + chance(index), 1.0)
-					draw_rect(Rect2(edge - 30.0 - part * 130.0, GROUND - 40.0 - chance(index + 2) * tall * 0.8 + part * part * 170.0, 8, 8), Color(FOAM, 1.0 - part))
+					draw_rect(Rect2(edge - 30.0 - part * 130.0, GROUND - 40.0 - chance(index + 2) * tall * 0.8 + part * part * 170.0, 8, 8), Color(FOAM, 1.0 - part)) # flat: particle
 		elif tide == "rush":
 			# Too far to see, near enough to know which way to look.
 			var close := clampf(1.0 - (edge - 1280.0) / 1100.0, 0.0, 1.0)
 			label(Vector2(1226, GROUND - 170), "!", 76, RED, 0.8 + 0.5 * close + 0.1 * pulse(6.0), 1.0, true, _digits)
-			draw_rect(Rect2(1280.0 - 26.0 * close, 160, 26, 560), Color(FOAM, 0.4 * close))
+			glow(Vector2(1280, 440), Vector2(90, 330), FOAM, 0.6 * close)
 		return
-	water(maxf(edge, 0.0), GROUND - 4, Color("#0f2f36"))
+	water(maxf(edge, 0.0), GROUND - 4)
 
 
 func _horn() -> void:
@@ -148,13 +133,13 @@ func _horn() -> void:
 	var beat := pulse(5.0)
 	for ring in 3:
 		var part := fposmod(age(float(state.tide_at)) * 1.6 + ring / 3.0, 1.0)
-		draw_arc(Vector2(1180, 250), 30.0 + 90.0 * part, 0, TAU, 32, Color(WARM, 1.0 - part), 6.0)
-	draw_rect(Rect2(1162, 234, 36, 32), WARM.lerp(Color.WHITE, beat * 0.5))
+		draw_arc(Vector2(1180, 250), 30.0 + 90.0 * part, 0, TAU, 32, Color(WARM, 1.0 - part), 6.0) # flat: mark
+	Stage.lay(self, "horn", Vector2(1180, 250), 62.0, 0.0, true, Color.WHITE.lerp(Color(1.5, 1.4, 1.2), beat))
 	if bool(state.real) and not reduced_motion:
 		# The last water runs out past the boots: the only honest sign.
 		for index in 14:
 			var part := fposmod(now * 1.7 + chance(index), 1.0)
-			draw_rect(Rect2(part * 1500.0 - 100.0, GROUND + 4 + chance(index + 5) * 60.0, 90, 4), Color(FOAM, 0.55))
+			draw_rect(Rect2(part * 1500.0 - 100.0, GROUND + 4 + chance(index + 5) * 60.0, 90, 4), Color(FOAM, 0.55)) # flat: particle
 
 
 func _washed(part: float) -> void:
