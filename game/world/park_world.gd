@@ -46,6 +46,7 @@ const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const SIGN_TITLE := &"sign_title"
 const WelcomePrints = preload("res://game/world/welcome_print_booths.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
+const RegionGate = preload("res://game/world/region_gate.gd")
 const AvenueCourts = preload("res://game/world/avenue_courts.gd")
 const Showroom = preload("res://game/world/showroom.gd")
 const ColdKit = preload("res://game/world/cold_kit.gd")
@@ -2242,7 +2243,7 @@ func _build_wayfinding() -> void:
 	signs.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(signs)
 	_wayfinding_trim = StandardMaterial3D.new()
-	_wayfinding_trim.albedo_color = Color("#a26d43")
+	_wayfinding_trim.albedo_color = Color("#6d777a")
 	_wayfinding_trim.emission_enabled = true
 	_wayfinding_trim.emission = Color("#ffd088")
 	for entry in [
@@ -2256,8 +2257,9 @@ func _build_wayfinding() -> void:
 		var plaque := Node3D.new()
 		plaque.name = entry[0]
 		signs.add_child(plaque)
-		_wayfinding_mesh(plaque, base + Vector3(0, 0.39, 0), Vector3(0.16, 0.78, 0.16), Color("#76553d"))
-		_wayfinding_mesh(plaque, base + Vector3(0, 0.99, 0), Vector3(3.70, 0.76, 0.13), Color("#18383d"))
+		for leg: float in [-1.5, 1.5]: _wayfinding_mesh(plaque, base + Vector3(leg, 0.7, -0.02), Vector3(0.1, 1.4, 0.1), ColdKit.STEEL)
+		_wayfinding_mesh(plaque, base + Vector3(0, 0.99, 0), Vector3(3.70, 0.76, 0.13), Color("#232b2f"))
+		for cap: float in [-1.8, 1.8]: _wayfinding_mesh(plaque, base + Vector3(cap, 0.99, 0.01), Vector3(0.12, 0.8, 0.15), ColdKit.HAZARD)
 		var trim := _wayfinding_mesh(plaque, base + Vector3(0, 0.66, 0.075), Vector3(3.52, 0.07, 0.04), GOLD)
 		trim.name = "Trim"
 		trim.material_override = _wayfinding_trim
@@ -2290,36 +2292,13 @@ func _build_gates() -> void:
 		add_child(gate)
 		gate.position = IslandLayout.gate_position(region)
 		gate.rotation.y = IslandLayout.gate_yaw(region)
-		_fitting_space = gate.transform
-		# A gate facing away from the camera stands between it and the visitor at the
-		# gate, so it opens like a building while someone stands behind it.
 		var faces_away := cos(gate.rotation.y) < 0.0
-		var see_through: StaticBody3D = _district_occlusion_blocker(gate, "GateOcclusionBlocker") if faces_away else null
-		if faces_away: occlusion_controller.begin_building()
+		RegionGate.build(self, gate, region, faces_away)
 		var first_part := get_child_count()
-		var zone_color: Color = [Color("#28737a"),Color("#e2795e"),Color("#e2ae4f"),Color("#725985"),Color("#47718a"),Color("#678858"),Color("#5295a0"),Color("#42638a"),Color("#865d71"),Color("#7a2238")][i-1]
-		var pos := Vector3.ZERO
-		var gate_floor := _box(pos+Vector3(0,0.18,0),Vector3(3.9,0.22,1.5),Color("#958064"))
-		gate_floor.material_override = _coastal_surface(0,1.6,Color("#d8c39f"))
-		for pillar_side in [-1,1]:
-			var gate_pillar := _box(pos+Vector3(pillar_side*1.25,1.35,0),Vector3(0.42,2.7,0.5),Color("#ac9875"),true)
-			gate_pillar.material_override = _coastal_surface(4,1.5,Color("#e0cdaa"))
-			var gate_foot := _box(pos+Vector3(pillar_side*1.25,0.55,0),Vector3(0.8,0.32,0.75),Color("#a98d68"))
-			gate_foot.material_override = _coastal_surface(7,0.7,Color("#c5a66f"))
-			var gate_cap := _box(pos+Vector3(pillar_side*1.25,2.48,0),Vector3(0.76,0.26,0.72),zone_color)
-			gate_cap.material_override = _coastal_surface(2,0.8,zone_color.lightened(0.14))
-			_lantern(pos+Vector3(pillar_side*1.25,2.08,0.38))
-		var gate_header := _box(pos+Vector3(0,2.8,0),Vector3(3.25,0.48,0.66),zone_color)
-		gate_header.material_override = _coastal_surface(3,1.4,zone_color.lightened(0.12))
-		_box(pos+Vector3(0,2.49,0),Vector3(2.65,0.12,0.8),Color("#f2d8a5"))
-		_zone_crown(i,pos,zone_color)
-		# A gate that faces away from the camera carries its words on the side the camera sees.
 		var face := -1.0 if faces_away else 1.0
-		_local_label(zone["name"],pos+Vector3(0,2.76,0.37*face),20).set_meta(SIGN_TITLE, true)
-		_local_label(ZONE_ICONS[i-1],pos+Vector3(0,1.75,0.43*face),28,GOLD)
+		_local_label(zone["name"],Vector3(0,RegionGate.TRUSS_Y-0.04,0.28*face),20).set_meta(SIGN_TITLE, true)
+		_local_label(ZONE_ICONS[i-1],Vector3(0,1.75,0.43*face),28,GOLD)
 		_adopt_district_geometry(gate,first_part)
-		if faces_away: occlusion_controller.finish_building(see_through)
-		_fitting_space = Transform3D.IDENTITY
 		if DistrictSites.has(region): _add_gate_leaves(gate, region)
 		_point("gate:"+region,zone["name"],IslandLayout.gate_point(region))
 		var open := RegionRoutes.supports(region)
@@ -2330,8 +2309,9 @@ func _build_gates() -> void:
 		var light := OmniLight3D.new()
 		light.name = "GateLamp_" + region
 		light.position = gate.transform * Vector3(0,2.3,1.2)
-		light.light_color = Color("#ffd49a")
-		light.omni_range = 6.5
+		light.light_color = Color("#ffd9b0")
+		light.set_meta(&"strength", 1.7)
+		light.omni_range = 7.5
 		light.light_energy = 0.0
 		add_child(light)
 		lamps.append(light)
@@ -2356,7 +2336,7 @@ func _add_gate_leaves(gate: Node3D, region: String) -> void:
 		var leaf := MeshInstance3D.new()
 		leaf.name = "GateLeaf"
 		leaf.mesh = _gate_leaf_mesh
-		leaf.material_override = _mat(Color("#2c4a4d"))
+		leaf.material_override = _mat(Color("#4a5559"))
 		# Hinged on its pillar; the right leaf is the left one turned round.
 		leaf.position = Vector3(side * 1.04, 0, 0)
 		leaf.rotation.y = 0.0 if side < 0.0 else PI
@@ -2375,6 +2355,8 @@ func show_gate(region: String, open: bool, celebrate: bool) -> void:
 		elif RegionRoutes.counts_down(region) and is_instance_valid(district_host) and district_host.sticker_count() >= 0:
 			status.text = "%d 張 · 還差 %d 張" % [RegionRoutes.threshold(region), RegionRoutes.threshold(region) - district_host.sticker_count()]
 		else: status.text = "%d 張 · 不消耗" % RegionRoutes.threshold(region)
+	var gate := get_node_or_null("Gate_" + region) as Node3D
+	if gate != null: RegionGate.set_signal(gate, open)
 	for leaf: MeshInstance3D in _gate_leaves.get(region, []):
 		var side: float = leaf.get_meta("hinge")
 		var closed := 0.0 if side < 0.0 else PI
@@ -2388,83 +2370,6 @@ func show_gate(region: String, open: bool, celebrate: bool) -> void:
 func gate_leaf_angle(region: String) -> float:
 	var leaves: Array = _gate_leaves.get(region, [])
 	return absf(float(leaves[0].rotation.y)) if not leaves.is_empty() else 0.0
-
-func _zone_crown(index: int, pos: Vector3, color: Color) -> void:
-	match index:
-		1: # Lighthouse beacon, lantern room and cap.
-			_cylinder(pos+Vector3(0,3.72,0),0.27,1.45,CREAM)
-			_cylinder(pos+Vector3(0,4.52,0),0.4,0.2,GOLD)
-			var beacon := _box(pos+Vector3(0,3.98,0),Vector3(0.42,0.45,0.42),Color("#f7d68f"))
-			beacon.material_override=_mat(Color("#f7d68f"),true)
-			var cap := _cone(pos+Vector3(0,4.68,0),color)
-			cap.scale=Vector3(0.48,0.38,0.48)
-		2: # Candy spool and wrapped sugar pinwheels.
-			for side in [-1,1]:
-				_cylinder(pos+Vector3(side*0.62,3.52,0),0.16,1.18,Color("#f1d6a8"))
-				for row in range(3): _box(pos+Vector3(side*0.62,3.18+row*0.34,0.2),Vector3(0.34,0.12,0.09),CORAL if row%2==0 else CREAM)
-			_cylinder(pos+Vector3(0,3.55,0),0.42,0.46,color)
-			_cylinder(pos+Vector3(0,3.82,0),0.5,0.08,GOLD)
-		3: # Night market pagoda roof and hanging lanterns.
-			for row in range(2):
-				var eave_size := Vector3(1.32-row*0.19,0.28,0.55)
-				var eave := _mesh(CylinderMesh.new(),pos+Vector3(0,3.42+row*0.38,0),_finish(color if row==0 else Color("#8d4f4c"),eave_size))
-				eave.scale=eave_size*Vector3(1,0.5,1)
-			for side in [-1,1]: _lantern(pos+Vector3(side*0.88,3.45,0.5))
-		4: # Circus tent peak and striped paper canopy.
-			var tent := _cone(pos+Vector3(0,3.75,0),color)
-			tent.scale=Vector3(1.25,1.15,0.62)
-			_set_registered_surface(tent,_finish(color,tent.scale))
-			for side in [-1,1]:
-				var stripe := _box(pos+Vector3(side*0.38,3.4,0.31),Vector3(0.14,0.72,0.06),CREAM)
-				stripe.rotation.z=side*0.24
-		5: # Toy city clock tower with two visible hands.
-			_box(pos+Vector3(0,3.7,0),Vector3(0.6,1.1,0.55),Color("#98714e"))
-			_cylinder(pos+Vector3(0,4.22,0.32),0.34,0.1,CREAM)
-			_box(pos+Vector3(0,4.38,0.4),Vector3(0.035,0.24,0.035),Color("#514858"))
-			_box(pos+Vector3(0.08,4.29,0.4),Vector3(0.18,0.035,0.035),Color("#514858"))
-			var turret := _cone(pos+Vector3(0,4.43,0),color)
-			turret.scale=Vector3(0.44,0.36,0.44)
-		6: # Greenhouse flower crown, leaf blades and paper blossoms.
-			for side in [-1,1]:
-				var leaf := _box(pos+Vector3(side*0.52,3.54,0),Vector3(0.65,0.17,0.24),Color("#78945d"))
-				leaf.rotation.z=side*0.4
-				_sphere(pos+Vector3(side*0.72,3.86,0.12),0.18,CORAL if side<0 else GOLD)
-			_sphere(pos+Vector3(0,3.72,0),0.25,CREAM)
-		7: # Science flask with a thick glass neck and colored contents.
-			_cylinder(pos+Vector3(0,3.55,0),0.43,0.1,Color("#6a9b9c"),0.24)
-			_cylinder(pos+Vector3(0,3.88,0),0.27,0.62,Color("#89c7c8"),0.13)
-			_box(pos+Vector3(0,4.25,0),Vector3(0.42,0.09,0.42),GOLD)
-			_sphere(pos+Vector3(0,3.55,0.18),0.16,Color("#eb9c6c"))
-		8: # Planet model with a tilted paper ring.
-			_sphere(pos+Vector3(0,3.67,0),0.42,Color("#df9870"))
-			var orbit := _mesh(TorusMesh.new(),pos+Vector3(0,3.67,0),_mat(CREAM))
-			orbit.scale=Vector3(0.82,0.36,0.3)
-			orbit.rotation.z=0.32
-			for side in [-1,1]: _box(pos+Vector3(side*0.72,4.0,0),Vector3(0.11,0.11,0.11),GOLD)
-		10: # The final gate wears the theatre's devil mask over a velvet swag, as one piece.
-			var mask := SceneryKit.Sculpt.new()
-			mask.ball(Vector3.ZERO,0.42,color,color.lightened(0.1),10,4,0.85)
-			for side in [-1.0,1.0]:
-				mask.tube(Vector3(side*0.3,0.42,0),0.1,0.0,0.34,CREAM,6,Basis(Vector3.BACK,-side*0.4))
-				mask.ball(Vector3(side*0.16,0.06,0.3),0.07,GOLD,Color.TRANSPARENT,6,3)
-				mask.box(Vector3(side*0.85,-0.37,0.1),Vector3(0.5,0.5,0.06),color.darkened(0.2),Basis(Vector3.BACK,side*0.5))
-			_mesh(mask.mesh(),pos+Vector3(0,3.62,0),_vertex_color_material("gate-mask"))
-		9: # The last gate is a freestanding mirror oval with a key-like crest.
-			var portal := _mesh(TorusMesh.new(),pos+Vector3(0,3.83,0),_mat(Color("#b9d9d8")))
-			portal.scale=Vector3(0.72,1.05,0.22)
-			portal.rotation_degrees.x=90
-			_gate_mirror(pos+Vector3(0,3.8,-0.06))
-			_cylinder(pos+Vector3(0,4.91,0),0.16,0.4,GOLD)
-
-## An oval looking-glass with two diagonal glints, filling the cinema gate's portal.
-func _gate_mirror(at: Vector3) -> void:
-	var glass := SceneryKit.Sculpt.new()
-	glass.tube(Vector3.ZERO,1.0,1.0,0.06,Color("#6f9aa2"),20,Basis.from_scale(Vector3(0.54,0.81,1.0))*Basis(Vector3.RIGHT,PI*0.5))
-	for glint: Vector4 in [Vector4(-0.4,-0.1,0.14,0.5),Vector4(-0.18,-0.25,0.06,0.45)]:
-		var a := Vector3(glint.x,glint.y,0.035)
-		var rise := Vector3(glint.w,glint.w,0)
-		glass.quad(a,a+rise,a+rise+Vector3(glint.z,0,0),a+Vector3(glint.z,0,0),Color("#d6ecea"))
-	_mesh(glass.mesh(),at,_vertex_color_material("gate-mirror",0.25))
 
 func _fit_npc_rest_texture(texture: Texture2D, role: String) -> Texture2D:
 	if texture != null and texture.get_size() == Vector2(Cast.CANVAS):
