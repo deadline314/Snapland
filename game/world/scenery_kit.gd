@@ -25,6 +25,8 @@ class Sculpt:
 	var _tool := SurfaceTool.new()
 	var _triangles := 0
 	var _committed: ArrayMesh
+	## Saturation and brightness of what is drawn next, to dim borrowed props into a place.
+	var grade := Vector2.ONE
 
 	func _init() -> void:
 		_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -33,6 +35,7 @@ class Sculpt:
 		return _triangles == 0
 
 	func tri(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
+		if grade != Vector2.ONE: color = Color.from_hsv(color.h, color.s * grade.x, color.v * grade.y, color.a)
 		# Vertex colours reach the shader as linear values; convert so they match swatches.
 		var linear := color.srgb_to_linear()
 		_tool.set_color(linear)

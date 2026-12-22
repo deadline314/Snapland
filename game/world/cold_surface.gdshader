@@ -15,15 +15,21 @@ uniform float surface_roughness = 0.86;
 uniform float metal = 0.0;
 uniform float wear = 0.8;
 uniform float rusting = 1.0;
+// Parts that move carry their surface with them instead of sliding under it.
+uniform bool rides = false;
 
 varying vec3 world_position;
 varying vec3 world_normal;
+varying vec3 art_position;
+varying vec3 art_normal;
 varying vec2 roll;
 varying float cap;
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	art_position = rides ? VERTEX : world_position;
+	art_normal = rides ? NORMAL : world_normal;
 	float round_scale = length(MODEL_MATRIX[0].xyz);
 	cap = step(0.7, abs(NORMAL.y));
 	roll = cap > 0.5 ? VERTEX.xz * round_scale : vec2(UV.x * 3.14159 * round_scale, -VERTEX.y * length(MODEL_MATRIX[1].xyz));
@@ -32,21 +38,21 @@ void vertex() {
 void fragment() {
 	float backdrop = building_shade(IN_SHADOW_PASS, -VERTEX.z, SCREEN_UV, FRAGCOORD.xy);
 	if (backdrop < 0.0) { discard; }
-	vec3 facing = normalize(world_normal);
+	vec3 facing = normalize(art_normal);
 	vec2 at;
 	if (unrolled) {
 		at = roll;
 	} else if (abs(facing.y) > 0.7) {
-		at = world_position.xz;
+		at = art_position.xz;
 	} else {
 		// Along the wall whatever its yaw, and up.
 		vec2 along = normalize(vec2(facing.z, -facing.x));
-		at = vec2(dot(world_position.xz, along), -world_position.y);
+		at = vec2(dot(art_position.xz, along), -art_position.y);
 	}
 	vec3 albedo = texture(surface_art, at / metres).rgb * tint.rgb * COLOR.rgb * 1.9;
 	float roughness = surface_roughness;
 	float specular = 0.25;
-	apply_decay_on(albedo, roughness, specular, world_position, facing, wear, rusting);
+	apply_decay_on(albedo, roughness, specular, world_position, normalize(world_normal), rides ? wear * 0.4 : wear, rusting);
 	ALBEDO = albedo * backdrop;
 	// Wet steel shines but never mirrors the sun into one white patch.
 	ROUGHNESS = max(roughness, 0.36);

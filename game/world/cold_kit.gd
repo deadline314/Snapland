@@ -76,6 +76,20 @@ func material(kind: String, unrolled := false) -> Material:
 	return made
 
 
+## A material of its own colour for one big piece: a floor, a yard, a hull. Give
+## `rides` to parts that move, so the surface travels with them.
+func painted(kind: String, tint: Color, metres := 0.0, rides := false) -> Material:
+	var key := "cold:%s:%s:%.2f:%s" % [kind, tint.to_html(), metres, rides]
+	if world.material_cache.has(key): return world.material_cache[key]
+	var made := material(kind).duplicate() as Material
+	if made is ShaderMaterial:
+		made.set_shader_parameter("tint", tint)
+		made.set_shader_parameter("rides", rides)
+		if metres > 0.0: made.set_shader_parameter("metres", metres)
+	world.material_cache[key] = made
+	return made
+
+
 ## A textured block; `center` is its real centre. `solid` adds a collider.
 func slab(kind: String, center: Vector3, size: Vector3, paint := BONE, yaw := 0.0, solid := false) -> void:
 	kit.surface(material(kind)).add(center, size, Basis(Vector3.UP, yaw), paint)
