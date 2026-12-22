@@ -15,6 +15,8 @@ const TitleScreen = preload("res://game/ui/title_screen.gd")
 const InputPrompts = preload("res://game/ui/input_prompts.gd")
 const RoamingThief = preload("res://game/world/roaming_thief.gd")
 const IslandEvents = preload("res://game/world/island_events.gd")
+const EncounterDirector = preload("res://game/combat/encounter_director.gd")
+const EncounterFlow = preload("res://game/combat/encounter_flow.gd")
 const ArcadeMedal = preload("res://game/ui/arcade_medal.gd")
 const ParkVariety = preload("res://game/core/park_variety.gd")
 const RegionTransitionScript = preload("res://game/ui/region_transition.gd")
@@ -92,6 +94,9 @@ static var _skip_title := false
 var field_chip: FieldGameChip
 ## The masked thief who roams the island world; null in a world of its own.
 var thief: Node3D
+## Machines walking the worn ground, and the fights they start.
+var patrols: Node3D
+var encounters: Node
 ## The island's occasional weather and evening events; null in a world of its own.
 var island_events: Node3D
 var quest_label: Label
@@ -305,6 +310,10 @@ func _bind_world() -> void:
 		island_events.sfx_requested.connect(audio.play_sfx)
 		island_events.note_requested.connect(audio.play_note)
 		island_events.sticker_earned.connect(_keep_event_sticker)
+		patrols=EncounterDirector.attach(world,thief)
+		patrols.notice_requested.connect(_notice)
+		if is_instance_valid(encounters): encounters.bind(patrols)
+		else: encounters=EncounterFlow.attach(self,patrols)
 	world.interaction_requested.connect(_on_world_interaction_requested.bind(world))
 	world.area_changed.connect(_on_world_area_changed.bind(world))
 	world.district_changed.connect(_on_district_changed)
@@ -1845,6 +1854,8 @@ func _interact(id: String, title: String) -> void:
 	if is_instance_valid(thief) and thief.activate(id):
 		return
 	if is_instance_valid(island_events) and island_events.activate(id):
+		return
+	if is_instance_valid(patrols) and patrols.activate(id):
 		return
 	if id=="region:welcome":
 		_travel_to_region("welcome")
