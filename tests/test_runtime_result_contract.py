@@ -87,22 +87,11 @@ class RuntimeResultContractTests(unittest.TestCase):
         self.assertEqual(len(labels), len(set(labels)), "runtime suite names must be unique")
         self.assertEqual(set(labels) - {"clean project import"}, set(PASS_MARKERS), "new suites require a completion contract; retired suites cannot leave stale contracts")
 
-    def test_rowing_markers_require_exact_zero_failure_completion(self) -> None:
-        for label in ('rowing cargo model tests', 'rowing cargo driver tests', 'rowing cargo view tests',
-                      'rowing Session tests', 'harbor collection tests', 'rowing Main tests', 'rowing native fixture tests',
-                      'delivered game catalog tests', 'harbor game progress tests', 'sandbar model tests',
-                      'sandbar driver tests', 'sandbar view tests', 'sandbar Session tests', 'sandbar Main tests',
-                      'sandbar native fixture tests', 'prism model tests', 'prism driver tests', 'prism view tests',
-                      'prism Session tests', 'prism Main tests', 'prism native fixture tests', 'tug model tests',
-                      'tug driver tests', 'tug view tests', 'tug Session tests', 'tug Main tests', 'tug native fixture tests',
-                      'crab native fixture tests', 'crab Main tests', 'crab Session tests', 'crab view tests', 'crab driver tests', 'crab model tests',
-                      'cargo native fixture tests', 'cargo Main tests', 'cargo Session tests', 'cargo view tests', 'cargo driver tests', 'cargo model tests',
-                      'relay native fixture tests', 'relay Main tests', 'relay Session tests', 'relay view tests', 'relay driver tests', 'relay model tests',
-                      'sail native fixture tests', 'sail Main tests', 'sail Session tests', 'sail view tests', 'sail driver tests', 'sail model tests',
-                      'shell native fixture tests', 'shell Main tests', 'shell Session tests', 'shell view tests', 'shell driver tests', 'shell model tests',
-                      'anchor native fixture tests', 'anchor Main tests', 'anchor Session tests', 'anchor view tests', 'anchor driver tests', 'anchor model tests',
-                      'gull native fixture tests', 'gull Main tests', 'gull Session tests', 'gull view tests', 'gull driver tests', 'gull model tests',
-                      'lock native fixture tests', 'lock Main tests', 'lock Session tests', 'lock view tests', 'lock driver tests', 'lock model tests'):
+    def test_harbor_markers_require_exact_zero_failure_completion(self) -> None:
+        for label in ('harbor collection tests', 'harbor game progress tests', 'delivered game catalog tests', 'rowing cargo tests',
+                      'tide sandbar tests', 'lighthouse lure tests', 'rope tug tests', 'crab marbles tests',
+                      'cargo balance tests', 'mailbox hook tests', 'buoy sling tests', 'hull knock tests',
+                      'anchor chain tests', 'gull pluck tests', 'tide lock tests'):
             marker = PASS_MARKERS[label]
             with self.subTest(label=label):
                 self.assertIsNone(result_error(label, self.result(marker + '\n')))

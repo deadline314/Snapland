@@ -6,7 +6,7 @@ const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
 const Session = preload("res://game/minigames/session.gd")
 const Pilot = preload("res://game/tests/arcade_controls.gd")
 const MODES := "star_net,shuttle_updraft,lantern_sneak,bee_herd,quiet_steps,page_corridor,rope_bridge,dew_bridge,ghost_window"
-const EARLY := {"hat_catching":"game-005", "tide_sandbar":"game-014"}
+const EARLY := {"hat_catching":"game-005"}
 const FRAMES := 120
 const DT := 1.0 / 30.0
 var film: FileAccess
@@ -115,12 +115,6 @@ func _pier(session: Node, mode: String) -> void:
 				if frame == 84: model.set_axis(1.0)
 				if frame == 112: model.set_axis(-1.0)
 				if frame == 144: model.set_axis(0.0)
-			"tide_sandbar":
-				if frame == 5: model.set_move(Vector2.RIGHT)
-				if frame == 35: model.set_running(true)
-				if frame == 84: model.set_move(Vector2.ZERO)
-				if frame == 95: model.set_move(Vector2.LEFT)
-				if frame == 127: model.set_running(false)
 		session._process(DT)
 		var gait: Visitor.Stride = session.presentation._stride
 		if gait.active: steps[gait.exposure()] = true

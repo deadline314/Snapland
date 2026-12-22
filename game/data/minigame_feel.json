@@ -24,7 +24,7 @@
 		"ribbon_spin": {"steady_clock": true},
 		"rope_bridge": {"steady_clock": true},
 		"filling_press": {"steady_clock": true},
-		"shell_tide": {"steady_clock": true},
+		"hull_knock": {"steady_clock": true},
 		"foley_room": {"steady_clock": true},
 		"hold_still": {"hit": {"trauma": 0.0, "stop": 0.0}},
 		"quiet_steps": {"hit": {"trauma": 0.04}},

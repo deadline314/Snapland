@@ -43,7 +43,7 @@ HALO = {"container_a": 0.5, "container_b": 0.5, "truck_back": 0.5, "car_back": 0
         "dealer_idle": 0.6, "dealer_sweat": 0.6, "dealer_smirk": 0.6}
 
 
-def cut(source: Image.Image, halo: float = 0.0) -> Image.Image:
+def cut(source: Image.Image, halo: float = 0.0, holes: bool = True) -> Image.Image:
     rgb = np.asarray(source.convert("RGB")).astype(np.int16)
     edge = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
     paper = np.median(edge, axis=0)
@@ -53,7 +53,7 @@ def cut(source: Image.Image, halo: float = 0.0) -> Image.Image:
     outside = np.isin(labels, list(rim))
     # Paper seen through a gap (under an arm, between wheels) is as flat as the border.
     for index in range(1, labels.max() + 1):
-        if index in rim:
+        if not holes or index in rim:
             continue
         spot = labels == index
         if spot.sum() > 260 and far[spot].mean() < 9:

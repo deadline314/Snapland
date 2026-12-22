@@ -472,432 +472,324 @@
     {
       "id": "game-013",
       "title": "浪縫運貨",
-      "goal": "划船送三箱貨到浮碼頭。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "浪峰上側滑靠岸一次，不撞箱。",
+      "goal": "貨送到右邊的碼頭。",
+      "ordinary": "銅牌 150 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（570 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "pickup",
-          "title": "先拿貨",
+          "id": "trough",
+          "title": "躲進浪縫",
           "image": "res://assets/ui/tutorials/game-013-step-01.png",
-          "alt": "示範畫面：先拿貨",
-          "goal": "空船靠近貨箱。",
-          "input": "W、S 划槳，A、D 轉舵，Space 拿。",
-          "success": "畫面寫著要送幾號碼頭。"
+          "alt": "小船在兩道浪中間，光照著另一道浪",
+          "goal": "燈一亮就待在浪縫。",
+          "input": "← → 划船，不划會被浪推著走。",
+          "success": "燈只照得到浪峰。"
         },
         {
-          "id": "dock",
-          "title": "側滑靠岸",
+          "id": "crest",
+          "title": "上去撿箱子",
           "image": "res://assets/ui/tutorials/game-013-step-02.png",
-          "alt": "實際載貨小艇、浪峰與速度角度儀表",
-          "goal": "先減速，再對角度。",
-          "input": "Q、E 側滑，Space 交貨。",
-          "success": "中間的近路要看潮位。"
-        },
-        {
-          "id": "result",
-          "title": "交完三箱",
-          "image": "res://assets/ui/tutorials/game-013-step-03.png",
-          "alt": "真正送完三箱後",
-          "goal": "走防波堤那邊浪小。",
-          "input": "撞到貨箱會記一次。",
-          "success": "三箱都交完過關。"
+          "alt": "箱子浮在浪峰上，船正爬上去",
+          "goal": "箱子都在浪峰上。",
+          "input": "划上浪峰，碰到就撿。",
+          "success": "一趟四箱最值錢，也最重。"
         }
       ]
     },
     {
       "id": "game-014",
       "title": "退潮插標",
-      "goal": "退潮時插路標，連三座礁再回來。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "先標高地和中繼沙丘，再連三礁回營。",
+      "goal": "趁退潮插標，濕之前回家。",
+      "ordinary": "銅牌 140 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（570 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "read",
-          "title": "看水位",
+          "id": "plant",
+          "title": "往外插標",
           "image": "res://assets/ui/tutorials/game-014-step-01.png",
-          "alt": "HD-2D沙洲",
-          "goal": "紅框的沙路快淹了，別走。",
-          "input": "WASD 走，Shift 跑。",
-          "success": "金圈是下一個安全點。"
+          "alt": "人在泥灘上插下一支橘色小旗",
+          "goal": "越遠的標分數越高。",
+          "input": "← → 跑，Space 插標。",
+          "success": "回到階梯才算分。"
         },
         {
-          "id": "mark",
-          "title": "插路標",
+          "id": "run",
+          "title": "海回來就跑",
           "image": "res://assets/ui/tutorials/game-014-step-02.png",
-          "alt": "站在礁石中央插路標",
-          "goal": "路標要從營地一路接過去。",
-          "input": "站中央按 Space 或 E。",
-          "success": "落水會被拉回最近的路標。"
-        },
-        {
-          "id": "result",
-          "title": "回營",
-          "image": "res://assets/ui/tutorials/game-014-step-03.png",
-          "alt": "三礁相連並回到營地後",
-          "goal": "三座礁插完就跑。",
-          "input": "輔助按 T 可停水位。",
-          "success": "回到營地過關，每礁 100。"
+          "alt": "大浪追在人後面，海鷗先飛走了",
+          "goal": "海鷗飛走就是真的漲潮。",
+          "input": "往左跑回階梯。",
+          "success": "有時候號角只是叫好玩的。"
         }
       ]
     },
     {
       "id": "game-015",
       "title": "借燈塔的光",
-      "goal": "轉鏡子，用光點亮三座航標。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "只分光一次，三座加側標都亮。",
+      "goal": "帶船繞過石頭進碼頭。",
+      "ordinary": "銅牌 120 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（540 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "select",
-          "title": "轉鏡子",
+          "id": "lead",
+          "title": "用燈帶路",
           "image": "res://assets/ui/tutorials/game-015-step-01.png",
-          "alt": "燈塔光束從左側射出",
-          "goal": "光越粗越亮，霧會吃光。",
-          "input": "A、D 選鏡，Q、E 轉 45 度。",
-          "success": "過門檻線才算亮。"
+          "alt": "兩艘小船跟著一圈燈光繞過石頭",
+          "goal": "船會直直開向燈。",
+          "input": "方向鍵移燈，繞開石頭。",
+          "success": "兩艘一起進港分數更高。"
         },
         {
-          "id": "route",
-          "title": "分光或串接",
+          "id": "bait",
+          "title": "讓警察撞上去",
           "image": "res://assets/ui/tutorials/game-015-step-02.png",
-          "alt": "光束經鏡面一路反射",
-          "goal": "一道分兩邊，或一道穿三座。",
-          "input": "Space 開關遮光板，1 到 8 直接選。",
-          "success": "亮著的鏡子要按兩次才轉。"
-        },
-        {
-          "id": "result",
-          "title": "結算",
-          "image": "res://assets/ui/tutorials/game-015-step-03.png",
-          "alt": "點燈結算後顯示燈塔得分與收藏結果",
-          "goal": "三座都亮再按。",
-          "input": "Enter 點燈。輔助按 Z 退一步。",
-          "success": "每座 100，側標加 50。"
+          "alt": "巡邏艇撞在燈光後面的礁石上",
+          "goal": "巡邏艇也跟著燈走。",
+          "input": "把燈放在石頭後面，等它來。",
+          "success": "按住 Space 關燈，船會停下來等。"
         }
       ]
     },
     {
       "id": "game-016",
       "title": "拖走浮台",
-      "goal": "拖浮台過三道彎，送進碼頭。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "第三道走側灣，不斷繩送到。",
+      "goal": "拖一串浮台回碼頭。",
+      "ordinary": "銅牌 180 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（780 分），給小惡魔拍貼。",
       "steps": [
         {
           "id": "hook",
-          "title": "掛鉤",
+          "title": "碰到就掛上",
           "image": "res://assets/ui/tutorials/game-016-step-01.png",
-          "alt": "三維水灣",
-          "goal": "放慢，靠近繫點再掛。",
-          "input": "W、S 進退，A、D 轉舵，Space 掛鉤。",
-          "success": "浮台只會被繩子拖著走。"
+          "alt": "拖船後面拖著一串浮台",
+          "goal": "每多一座，整串更值錢。",
+          "input": "← → 轉舵，船不會停。",
+          "success": "拖回左邊的碼頭才算錢。"
         },
         {
-          "id": "tow",
-          "title": "收放繩",
+          "id": "owner",
+          "title": "貨主會追",
           "image": "res://assets/ui/tutorials/game-016-step-02.png",
-          "alt": "拖船拉著浮台穿過狹灣",
-          "goal": "短繩好轉，長繩好繞。",
-          "input": "按住 Q 收，按住 E 放。",
-          "success": "張力到紅線就斷，要重掛。"
-        },
-        {
-          "id": "result",
-          "title": "進碼頭",
-          "image": "res://assets/ui/tutorials/game-016-step-03.png",
-          "alt": "浮台送進碼頭後顯示拖船得分與收藏結果",
-          "goal": "停穩再解繩。",
-          "input": "卡住就放長，換個角度。",
-          "success": "過彎、進港各 100。"
+          "alt": "光頭貨主游在最後一座浮台後面",
+          "goal": "他抓到最後一座就會搶走。",
+          "input": "甩開他，也別壓到自己的繩。",
+          "success": "沙發浮台一座抵三座。"
         }
       ]
     },
     {
       "id": "game-017",
       "title": "蟹洞賭珠",
-      "goal": "彈三顆珠子，撞開三扇蟹門。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "一顆反彈後連開兩扇，三扇全開。",
+      "goal": "拍住珠子，賭上面那個洞。",
+      "ordinary": "銅牌 200 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1000 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "aim",
-          "title": "瞄準蓄力",
+          "id": "flip",
+          "title": "拍住珠子",
           "image": "res://assets/ui/tutorials/game-017-step-01.png",
-          "alt": "三維沙盤",
-          "goal": "沙坡會把珠子往箭頭帶。",
-          "input": "A、D 轉角度，按住 Space 蓄力。",
-          "success": "夠快才撞得開門。"
+          "alt": "珍珠落在左拍尖端，正要彈上去",
+          "goal": "珠子掉下去會被吃掉。",
+          "input": "← 左拍，→ 右拍。",
+          "success": "拍尖打得比較遠。"
         },
         {
-          "id": "bank",
-          "title": "借濕沙反彈",
+          "id": "hole",
+          "title": "打亮三盞燈",
           "image": "res://assets/ui/tutorials/game-017-step-02.png",
-          "alt": "彈珠在沙面留下軌跡",
-          "goal": "直線有礁石就打沙堤。",
-          "input": "看上一顆的痕跡再修。",
-          "success": "停下前不能再彈。"
-        },
-        {
-          "id": "result",
-          "title": "開三扇",
-          "image": "res://assets/ui/tutorials/game-017-step-03.png",
-          "alt": "三扇蟹門都開後顯示彈珠得分與收藏結果",
-          "goal": "剩的珠子每顆加 50。",
-          "input": "輔助多兩顆，會畫首段路線。",
-          "success": "三扇全開過關。"
+          "alt": "三隻螃蟹頭上的燈亮著，洞口打開",
+          "goal": "三隻都亮，洞就開。",
+          "input": "洞開著時每撞一隻，獎金加三十。",
+          "success": "洞只開十一秒。"
         }
       ]
     },
     {
       "id": "game-018",
       "title": "壓艙",
-      "goal": "裝六箱貨，兩港卸完，船別翻。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "四道浪都安全，途中移重一次。",
+      "goal": "別讓船翻，撐到船長點貨。",
+      "ordinary": "銅牌 200 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（700 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "load",
-          "title": "裝貨",
+          "id": "run",
+          "title": "跑去高的那邊",
           "image": "res://assets/ui/tutorials/game-018-step-01.png",
-          "alt": "貨船剖面停在碼頭旁",
-          "goal": "重的放低、放中間。",
-          "input": "方向鍵移鉤，Space 吊放，F 綁帶。",
-          "success": "六箱裝完按 Enter 出航。"
+          "alt": "駁船歪一邊，人往高的那邊跑",
+          "goal": "船歪了就跑去高的那邊。",
+          "input": "← → 跑，紅線下面別站。",
+          "success": "貨越多，點貨時單價越高。"
         },
         {
-          "id": "sail",
-          "title": "抵側浪",
+          "id": "kick",
+          "title": "該丟就丟",
           "image": "res://assets/ui/tutorials/game-018-step-02.png",
-          "alt": "航行中船身隨側浪傾斜",
-          "goal": "把一箱移到浪來的那側。",
-          "input": "看預告方向，先移再等。",
-          "success": "沒綁的箱子會滑。"
-        },
-        {
-          "id": "unload",
-          "title": "卸貨",
-          "image": "res://assets/ui/tutorials/game-018-step-03.png",
-          "alt": "兩港卸完後顯示配重得分與收藏結果",
-          "goal": "壓在下面的要先搬開上層。",
-          "input": "第一港卸完按 Enter。",
-          "success": "兩港卸完過關。"
+          "alt": "油桶掉下海，船歪得很斜",
+          "goal": "太重就踢一件下海。",
+          "input": "面向貨按 Space。",
+          "success": "船長每十一秒點一次貨。"
         }
       ]
     },
     {
       "id": "game-019",
       "title": "撈郵筒",
-      "goal": "投浮環套郵筒，三個都弄上岸。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "一個環套住兩個，三個都送到。",
+      "goal": "把郵筒撈上船。",
+      "ordinary": "銅牌 200 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（900 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "throw",
-          "title": "投環",
+          "id": "hook",
+          "title": "看準再放",
           "image": "res://assets/ui/tutorials/game-019-step-01.png",
-          "alt": "橫向海面",
-          "goal": "按越久丟越遠。",
-          "input": "按住 Space 或 W，放開投出。",
-          "success": "郵筒漂進圈就套住。"
+          "alt": "鉤子在船下擺盪，海底有郵筒",
+          "goal": "鉤子擺到郵筒上方就放。",
+          "input": "Space 放鉤。",
+          "success": "重的東西拉很久。"
         },
         {
-          "id": "pass",
-          "title": "拉繩",
+          "id": "cut",
+          "title": "勾錯就剪",
           "image": "res://assets/ui/tutorials/game-019-step-02.png",
-          "alt": "郵筒拉回浮標後蓄力拋向岸邊",
-          "goal": "晃到高點別拉，會滑掉。",
-          "input": "按住 Space 拉。",
-          "success": "拉到手才能再拋。"
-        },
-        {
-          "id": "result",
-          "title": "拋上岸",
-          "image": "res://assets/ui/tutorials/game-019-step-03.png",
-          "alt": "示範畫面：拋上岸",
-          "goal": "出現「鎖定」再拋。",
-          "input": "近的拋浮標，遠的直接上岸。",
-          "success": "遠投多 50，三個到岸過關。"
+          "alt": "繩子剪斷，勾到的東西掉回海底",
+          "goal": "靴子不值錢，水雷會炸。",
+          "input": "拉的時候再按一次就剪線。",
+          "success": "後半場鯊魚會來搶。"
         }
       ]
     },
     {
       "id": "game-020",
       "title": "截燈船",
-      "goal": "開帆船，追上燈船三次。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "順風換舷六秒內追上一次。",
+      "goal": "甩過彎，追上燈船。",
+      "ordinary": "銅牌 180 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1400 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "trim",
-          "title": "吃滿風",
+          "id": "swing",
+          "title": "按住盪過彎",
           "image": "res://assets/ui/tutorials/game-020-step-01.png",
-          "alt": "三維海面",
-          "goal": "正對風會停，走之字。",
-          "input": "A、D 轉舵，Q 收帆，E 放帆。",
-          "success": "「吃風」條越滿越快。"
+          "alt": "快艇用繩子勾住纜樁甩過彎",
+          "goal": "纜樁發亮就按住。",
+          "input": "按住 Space 甩彎。",
+          "success": "船頭對準下一段水道就放。"
         },
         {
-          "id": "chase",
-          "title": "看旗追船",
+          "id": "catch",
+          "title": "彎轉得好才追得到",
           "image": "res://assets/ui/tutorials/game-020-step-02.png",
-          "alt": "浮標旗轉向預告下一次風向",
-          "goal": "旗子先轉，風才跟著變。",
-          "input": "避開浮木，外圈風大。",
-          "success": "追上一次 100。"
-        },
-        {
-          "id": "result",
-          "title": "追三次",
-          "image": "res://assets/ui/tutorials/game-020-step-03.png",
-          "alt": "三次追上燈船後顯示追逐得分與收藏結果",
-          "goal": "追到一次，它就加速跑。",
-          "input": "換舷前先收帆再放。",
-          "success": "三次過關。"
+          "alt": "燈船近在前面，掛滿燈籠",
+          "goal": "放得準，燈船就近一截。",
+          "input": "太早太晚都會撞岸。",
+          "success": "追上一艘，下一艘更快。"
         }
       ]
     },
     {
       "id": "game-021",
       "title": "敲殼對暗號",
-      "goal": "聽潮聲，敲回四個貝殼。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "三段都過，靜默拍一次都沒碰。",
+      "goal": "朋友敲門就回敲，警察就裝死。",
+      "ordinary": "銅牌 170 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（600 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "listen",
-          "title": "先聽",
+          "id": "answer",
+          "title": "照著敲回去",
           "image": "res://assets/ui/tutorials/game-021-step-01.png",
-          "alt": "潮池近景",
-          "goal": "細紋短音，粗紋長音。",
-          "input": "示範時別敲。",
-          "success": "記住哪一拍沒聲音。"
+          "alt": "門下透出橘光，拳頭正在回敲",
+          "goal": "聽他敲幾下、間隔多長。",
+          "input": "換你時用 Space 敲一樣的。",
+          "success": "敲對就開門給貨。"
         },
         {
-          "id": "echo",
-          "title": "敲回去",
+          "id": "silent",
+          "title": "白光別應門",
           "image": "res://assets/ui/tutorials/game-021-step-02.png",
-          "alt": "回應時按下貝殼",
-          "goal": "靜默拍手收好。",
-          "input": "1 到 4 或 ASDF，長音按住。",
-          "success": "對到四分之三過這段。"
-        },
-        {
-          "id": "result",
-          "title": "搶短浪",
-          "image": "res://assets/ui/tutorials/game-021-step-03.png",
-          "alt": "三段完成後顯示聽潮得分與收藏結果",
-          "goal": "早點回應加 50。按 W 等長浪較慢。",
-          "input": "輔助用 Q、E 校延遲。",
-          "success": "三段都過才過關。"
+          "alt": "門縫透白光，一隻手抓住鼻子",
+          "goal": "白光是警察。",
+          "input": "什麼都不要按，等他走。",
+          "success": "他後來會學你們的節奏。"
         }
       ]
     },
     {
       "id": "game-022",
       "title": "拔船",
-      "goal": "繞礁下錨，把船拉回航道。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "同一顆礁繞兩圈，不斷鏈脫困。",
+      "goal": "等浪來，把船絞上岸。",
+      "ordinary": "銅牌 130 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（540 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "rig",
-          "title": "先繞礁",
+          "id": "crank",
+          "title": "順著轉圈",
           "image": "res://assets/ui/tutorials/game-022-step-01.png",
-          "alt": "俯視礁區",
-          "goal": "直接下錨只會拉斷。",
-          "input": "Q、E 選點，F 繞礁或下錨，X 收回。",
-          "success": "鏈條要從側面拉船頭。"
+          "alt": "人推著絞盤，鐵鍊拉直",
+          "goal": "轉一圈，鐵鍊收一截。",
+          "input": "↑ → ↓ ← 照順序按。",
+          "success": "轉反了會把鍊子放掉。"
         },
         {
-          "id": "reel",
-          "title": "收鏈",
+          "id": "swell",
+          "title": "等浪再出力",
           "image": "res://assets/ui/tutorials/game-022-step-02.png",
-          "alt": "收鏈中船頭轉向航道",
-          "goal": "轉矩要超過紅線才會動。",
-          "input": "按住 Space 收，R 換舵向。",
-          "success": "船頭對準航道就脫困。"
-        },
-        {
-          "id": "result",
-          "title": "少斷鏈",
-          "image": "res://assets/ui/tutorials/game-022-step-03.png",
-          "alt": "貨船脫困後顯示救援得分與收藏結果",
-          "goal": "鏈越長、繞越多越沒力。",
-          "input": "輔助不斷鏈，Z 退一步。",
-          "success": "脫困 300，斷一次扣 50。"
+          "alt": "大浪抬起擱淺的船，提示叫人快絞",
+          "goal": "浪來時同一圈拉得更遠。",
+          "input": "浪平時先繃到七成，別拉滿。",
+          "success": "紅了還轉，鐵鍊會斷。"
         }
       ]
     },
     {
       "id": "game-023",
       "title": "偷三根羽毛",
-      "goal": "滑翔，撿三根羽毛，回巢。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "收翼穿岩縫，三根羽毛都帶回。",
+      "goal": "偷三根羽毛回來賣。",
+      "ordinary": "銅牌 150 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（760 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "glide",
-          "title": "借氣流",
+          "id": "pluck",
+          "title": "睡著才拔",
           "image": "res://assets/ui/tutorials/game-023-step-01.png",
-          "alt": "海崖側視",
-          "goal": "飛進上升氣流就升高。",
-          "input": "放開就是展翼。",
-          "success": "紅柱是你會落到的地方。"
+          "alt": "人彎腰拔一隻睡著的海鷗",
+          "goal": "站到牠旁邊慢慢拔。",
+          "input": "← → 走，按住 ↓ 拔毛。",
+          "success": "三根湊齊，拿回左邊賣。"
         },
         {
-          "id": "tuck",
-          "title": "短收翼",
+          "id": "pose",
+          "title": "睜眼就裝鳥",
           "image": "res://assets/ui/tutorials/game-023-step-02.png",
-          "alt": "海鷗收翼俯衝去拿低處的羽毛",
-          "goal": "收翼加速，穿縫用。",
-          "input": "按住 Space、S 或 ↓。",
-          "success": "放開時速度換回高度。"
-        },
-        {
-          "id": "result",
-          "title": "帶齊回巢",
-          "image": "res://assets/ui/tutorials/game-023-step-03.png",
-          "alt": "示範畫面：帶齊回巢",
-          "goal": "少一根就得再繞一圈。",
-          "input": "收著翼進巢算墜落。",
-          "success": "每根 50，回巢 200，墜落扣 30。"
+          "alt": "人戴紙板鳥嘴，旁邊海鷗盯著看",
+          "goal": "頭上出現問號就快裝。",
+          "input": "按住 ↑ 裝海鷗，別動。",
+          "success": "裝得像，牠會請你吃魚。"
         }
       ]
     },
     {
       "id": "game-024",
       "title": "值夜開閘",
-      "goal": "開關閘門，送三艘船進港。",
-      "ordinary": "正式玩完就給普通拍貼，輸了也給。",
-      "bonus": "一次蓄水送兩艘，沒有船擱淺。",
+      "goal": "自己人放行，警察砸下去。",
+      "ordinary": "銅牌 260 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1200 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "lights",
-          "title": "看綠燈",
-          "image": "res://assets/ui/tutorials/game-024-step-01.png",
-          "alt": "船閘剖面",
-          "goal": "水位對齊，另一道關好才亮。",
-          "input": "Q 下閘，E 上閘。",
-          "success": "兩道閘不能同時開。"
-        },
-        {
           "id": "lift",
-          "title": "送船",
-          "image": "res://assets/ui/tutorials/game-024-step-02.png",
-          "alt": "兩艘船在閘室內",
-          "goal": "船進來，關閘，蓄水，開上閘。",
-          "input": "A 放水，D 蓄水，再按一次關閥。",
-          "success": "兩艘一起過省一次水。"
+          "title": "放自己人過",
+          "image": "res://assets/ui/tutorials/game-024-step-01.png",
+          "alt": "小船掛著橘燈從閘門下通過",
+          "goal": "橘燈是走私船。",
+          "input": "按住 Space 拉起閘門。",
+          "success": "船尾過去才放手。"
         },
         {
-          "id": "result",
-          "title": "收工",
-          "image": "res://assets/ui/tutorials/game-024-step-03.png",
-          "alt": "三船過閘後顯示合閘得分與收藏結果",
-          "goal": "三艘進港後閘閥全關。",
-          "input": "R 找人幫開下閘。",
-          "success": "一艘 100，擱淺扣 50。"
+          "id": "drop",
+          "title": "砸警察",
+          "image": "res://assets/ui/tutorials/game-024-step-02.png",
+          "alt": "閘門砸在巡邏艇中間",
+          "goal": "白燈是巡邏艇。",
+          "input": "開到閘門下面再放手。",
+          "success": "一直關著，水會把閘門沖走。"
         }
       ]
     },

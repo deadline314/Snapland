@@ -17,7 +17,8 @@ const AIR_SHADER := preload("res://game/ui/minigame_atmosphere.gdshader")
 ## place on the island that is still painted. One accent per region (art-bible).
 const THEMES := {
 	"welcome": {"shadow": Color("#25384f"), "light": Color("#fff0d2"), "keep": 0.66, "exposure": 0.88, "contrast": 1.12, "mote": Color("#ffe9b8"), "shaft": Color("#ffe3a8"), "drift": Vector2(10.0, -5.0), "count": 18},
-	"harbor": {"shadow": Color("#0f2a30"), "light": Color("#ffd9ac"), "keep": 0.46, "exposure": 0.86, "contrast": 1.24, "mote": Color("#c9d6cf"), "shaft": Color("#ff9a3c"), "drift": Vector2(-46.0, 90.0), "count": 28},
+	# Painted dark and cold already (SG-154), like the side jobs below.
+	"harbor": {"shadow": Color("#12303a"), "light": Color("#ffe6c8"), "keep": 0.9, "exposure": 1.3, "contrast": 1.02, "mote": Color("#c9d6cf"), "shaft": Color("#ff9a3c"), "drift": Vector2(-46.0, 90.0), "count": 28},
 	"candy": {"shadow": Color("#2a2633"), "light": Color("#ffdfe6"), "keep": 0.44, "exposure": 0.88, "contrast": 1.2, "mote": Color("#ff7fae"), "shaft": Color("#ff5b98"), "drift": Vector2(4.0, -16.0), "count": 24},
 	"nightmarket": {"shadow": Color("#161233"), "light": Color("#ffd2ea"), "keep": 0.56, "exposure": 0.84, "contrast": 1.28, "mote": Color("#ff62c0"), "shaft": Color("#ff3fae"), "drift": Vector2(-30.0, 130.0), "count": 32},
 	"circus": {"shadow": Color("#1b1a24"), "light": Color("#eef4ff"), "keep": 0.42, "exposure": 0.98, "contrast": 1.2, "mote": Color("#dfe8f5"), "shaft": Color("#dcebff"), "drift": Vector2(-5.0, 8.0), "count": 18},

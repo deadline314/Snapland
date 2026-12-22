@@ -1,0 +1,267 @@
+{
+ "model": "Qwen-Image",
+ "tool": "tools/art/qwen.py, tools/art/pack_harbor.py",
+ "pictures": {
+  "barge_side": {
+   "prompt": "A long flat empty cargo barge hull seen exactly from the side, perfectly level flat steel deck on top without anything on it, rusty riveted hull with tyres hanging down and barnacles, very wide and low shape. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1341,
+   "reference": []
+  },
+  "boat_fish": {
+   "prompt": "Same character as the reference, same hooded dark rain coat, same black box mask with one glowing cyan lens, same red camera on the chest, same brown boots, same chunky proportions, same pixel art style. No weapon. He sits in a small rusty steel boat with a hand winch and a small orange lamp on a pole, seen exactly from the side, boat bow points to the right, both hands turn the winch crank, hull fully visible. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1351,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "boat_row": {
+   "prompt": "Same character as the reference, same hooded dark rain coat, same black box mask with one glowing cyan lens, same red camera on the chest, same brown boots, same chunky proportions, same pixel art style. No weapon. He sits in a small battered wooden rowing boat and rows, seen exactly from the side, boat bow points to the right, both hands on one oar, the boat hull fully visible with patched planks and a small tarpaulin. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1302,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "boat_top": {
+   "prompt": "A small wooden smuggler motor boat with two crates, seen from exactly above, top-down orthographic view, bow pointing to the right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1395,
+   "reference": []
+  },
+  "bollard_top": {
+   "prompt": "A thick rusty mooring bollard with rope around it, seen from exactly above, top-down orthographic view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1399,
+   "reference": []
+  },
+  "boot": {
+   "prompt": "An old black rubber boot dripping with a tiny crab looking out of the top, side view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1354,
+   "reference": []
+  },
+  "buoy_top": {
+   "prompt": "A rusty round harbor buoy with spikes and a small red lamp, seen from exactly above, top-down orthographic view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1315,
+   "reference": []
+  },
+  "capstan": {
+   "prompt": "A big rusty ship capstan drum on a round steel base, thick chain wound around it, no handles, seen from the side slightly from above. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1372,
+   "reference": []
+  },
+  "crab_a": {
+   "prompt": "A rust red shore crab with one oversized claw, wearing a bottle cap as a hat, front view, both claws raised, one eye stalk replaced by a tiny lamp. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1321,
+   "reference": []
+  },
+  "crab_boss_open": {
+   "prompt": "The head and claws of a gigantic old barnacled crab, front view, seen from slightly above, mouth wide open like a black pit, both huge claws resting at the sides, wide and flat composition, scars and one brass gear eye. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1322,
+   "reference": []
+  },
+  "crab_table": {
+   "prompt": "Front view of a home made pinball table inside a wrecked ship cabin: a flat empty playfield board of wet dark planks and sand filling the middle, seen straight on, framed left and right by rusty riveted steel rails with small sodium orange bulbs, junk and nets in the dark at both outer sides. The middle board is empty and evenly lit. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1320,
+   "reference": []
+  },
+  "crate_side": {
+   "prompt": "One wooden smuggling crate with rope and a tarpaulin corner, stencil scratched off, seen exactly from the front side view, square. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1303,
+   "reference": []
+  },
+  "deck_bg": {
+   "prompt": "Wide side view of a derelict cargo harbor quay at night in heavy weather: a gantry crane beam across the very top of the picture, tall stacked shipping containers and lamps far behind in fog, dark rough water across the lower quarter. The whole middle is empty foggy air. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1340,
+   "reference": []
+  },
+  "drum_side": {
+   "prompt": "A dented blue steel oil drum with rust and a crooked lid, front side view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1342,
+   "reference": []
+  },
+  "duck": {
+   "prompt": "A single dirty yellow rubber duck bath toy, side view facing right, blank stare. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1304,
+   "reference": []
+  },
+  "eyes_cop": {
+   "prompt": "Extreme close up of the eyes of a harbor patrol officer robot seen through a narrow slot, only eyes, two round cold blue-white glowing camera lenses under a peaked black cap brim, scratched pale steel face, face fills the whole picture edge to edge, hostile. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters.",
+   "seed": 1363,
+   "reference": []
+  },
+  "eyes_friend": {
+   "prompt": "Extreme close up of the eyes of an old smuggler woman seen through a narrow slot, only eyes, wrinkles, bushy brows and a wool cap edge, a gold tooth not visible, sly friendly look, warm orange light, face fills the whole picture edge to edge. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters.",
+   "seed": 1362,
+   "reference": []
+  },
+  "fist": {
+   "prompt": "A single clenched fist in a black leather glove with bare fingertips, sleeve of a dark rain coat, knuckles facing away from the viewer about to knock on a door, arm coming up from the bottom of the picture. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1361,
+   "reference": []
+  },
+  "gate_leaf": {
+   "prompt": "One heavy rusty steel sluice gate plate, tall rectangle, rivets, horizontal beams, sharp steel teeth along the bottom edge, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1391,
+   "reference": []
+  },
+  "gull_king": {
+   "prompt": "A gigantic very fat old seagull sleeping, sitting, wearing a stolen captain hat, scars, side view facing right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1384,
+   "reference": []
+  },
+  "gull_look": {
+   "prompt": "The same kind of fat dirty seagull standing upright and staring at the viewer with one huge suspicious glowing orange eye, neck stretched, side view facing right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1382,
+   "reference": []
+  },
+  "gull_mad": {
+   "prompt": "A furious dirty seagull flying with spread wings, beak wide open screaming, glowing orange eyes, facing right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1383,
+   "reference": []
+  },
+  "gull_sleep": {
+   "prompt": "A fat dirty seagull sleeping, standing on one leg, head tucked under its wing, side view facing right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1381,
+   "reference": []
+  },
+  "hatch_bg": {
+   "prompt": "First person view standing right in front of a massive riveted ship bulkhead door in a flooded corridor at night, door fills the middle of the picture, a closed horizontal steel viewing slot at eye height in the exact centre, thick rust, a caged orange lamp above the door, a gap under the door with darkness, pipes at both sides. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1360,
+   "reference": []
+  },
+  "hero_beak": {
+   "prompt": "Same character as the reference, same hooded dark rain coat, same black box mask with one glowing cyan lens, same red camera on the chest, same brown boots, same chunky proportions, same pixel art style. No weapon. He crouches like a bird with bent knees, arms spread like wings with a few white feathers taped to the sleeves, and wears a crooked home made cardboard beak tied over the mask. Side view facing right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1385,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "lampboat_top": {
+   "prompt": "A round party boat full of glowing paper lanterns on strings, seen from exactly above, top-down orthographic view, bow pointing to the right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1398,
+   "reference": []
+  },
+  "ledge_bg": {
+   "prompt": "Wide side view of a flat concrete harbor roof edge at night: a long wet flat roof ledge runs across the lower quarter and is empty, behind it the dark harbor far below with crane silhouettes, few orange lamps, a big moon behind torn clouds, light snow. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1380,
+   "reference": []
+  },
+  "mailbox": {
+   "prompt": "An old red cast iron street post box, round pillar shape, rusty, wrapped in seaweed, envelopes sticking out of the slot, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1352,
+   "reference": []
+  },
+  "mudflat_bg": {
+   "prompt": "Wide side view of an endless mudflat at low tide at night in a derelict cargo harbor: a wet empty flat sand strip fills the lower third, far behind stranded ship hulls, a fallen container crane, broken pier piles, low clouds with a faint orange glow, thin fog on the ground. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1330,
+   "reference": []
+  },
+  "octopus": {
+   "prompt": "A small smug purple octopus sitting, clinging downwards with all arms as if sitting on top of a round head, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1332,
+   "reference": []
+  },
+  "patrol_side": {
+   "prompt": "A small armoured harbor patrol boat, pale steel, searchlight and siren on the cabin roof, exact side view, bow pointing to the right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1393,
+   "reference": []
+  },
+  "patrol_top": {
+   "prompt": "A small armoured harbor patrol boat in pale steel with two spotlights, seen from exactly above, top-down orthographic view, bow pointing to the right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1394,
+   "reference": []
+  },
+  "quay_top": {
+   "prompt": "Seamless tileable texture, top-down orthographic view of a wet concrete harbor quay surface at night with cracks, rust stains, rails, rope scraps and puddles, flat even light, evenly distributed, no big objects. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1400,
+   "reference": []
+  },
+  "raft_sofa": {
+   "prompt": "A small square floating pontoon raft made of planks with an old red sofa and a floor lamp on it, seen from exactly above, top-down orthographic view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1313,
+   "reference": []
+  },
+  "raft_top": {
+   "prompt": "A small square floating pontoon raft made of planks tied on blue plastic barrels, one crate under a tarpaulin on it, seen from exactly above, top-down orthographic view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1312,
+   "reference": []
+  },
+  "reef_bg": {
+   "prompt": "Wide view at night from a steel pier deck towards a jagged black reef in rough sea in a derelict harbor: the pier deck made of wet steel plates fills the lower third and is empty, behind it black water with surf around rocks on the left and a clear dark fairway with two orange buoys on the right, storm clouds. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1370,
+   "reference": []
+  },
+  "rock_a": {
+   "prompt": "A jagged black sea rock with surf foam around its edge, seen from exactly above, top-down orthographic view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1396,
+   "reference": []
+  },
+  "safe_side": {
+   "prompt": "An old heavy steel safe with a big dial, dented, barnacles on it, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1333,
+   "reference": []
+  },
+  "sea_mine": {
+   "prompt": "A rusty round naval mine with horns and one blinking red lamp, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1353,
+   "reference": []
+  },
+  "sea_top": {
+   "prompt": "Top-down orthographic view straight down onto dark oily harbor water at night, small choppy ripples, faint rainbow oil film streaks, a few floating scraps of foam, evenly lit, even density everywhere, no land, no horizon, no objects. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1310,
+   "reference": []
+  },
+  "seabed_bg": {
+   "prompt": "Underwater cross section of a polluted harbor at night: waterline near the top of the picture, dark green murky water below with light shafts from an orange lamp above, seabed at the bottom with sunken containers, tyres, a car wreck, weeds and mud. The middle water is empty. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1350,
+   "reference": []
+  },
+  "sealion_side": {
+   "prompt": "A fat bored sea lion with a scarred nose and a traffic cone on its head, side view facing right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1343,
+   "reference": []
+  },
+  "shark": {
+   "prompt": "A lean scarred shark with a dented steel jaw and one glowing red eye, exact side view, swimming to the right, mouth slightly open. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1355,
+   "reference": []
+  },
+  "sluice_bg": {
+   "prompt": "Wide exact side view cross section of a harbor canal lock at night: massive wet concrete walls left and right, a straight dark water channel runs from left to right across the lower third, in the exact middle two tall steel guide pillars of a sluice gate rise to the top with nothing between them, orange lamp on top, fog, cranes far behind. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1390,
+   "reference": []
+  },
+  "smuggler_side": {
+   "prompt": "A small low wooden smuggler motor boat with crates under a tarpaulin and a small warm orange lantern on the bow, exact side view, bow pointing to the right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1392,
+   "reference": []
+  },
+  "speedboat_top": {
+   "prompt": "A narrow black speedboat with a hooded driver, red camera on the dash, seen from exactly above, top-down orthographic view, bow pointing to the right. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1397,
+   "reference": []
+  },
+  "swell_bg": {
+   "prompt": "Wide night view across the open water of a derelict cargo harbor, horizon in the upper third: a tall lattice steel searchlight tower on a breakwater at the far left with its lamp dark, black silhouettes of a collapsed container crane and a half sunk freighter in the middle distance, low storm clouds lit faintly orange from below. The whole lower half is empty flat black sea without waves. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, dark teal and rust with a few sodium orange lamps, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 1301,
+   "reference": []
+  },
+  "swimmer": {
+   "prompt": "An angry fat bald man with a moustache in a white vest swimming front crawl, seen from above at a steep angle, only head, shoulders and arms above, one fist raised, swimming to the right. No water. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1314,
+   "reference": []
+  },
+  "tentacle": {
+   "prompt": "One giant purple grey octopus tentacle rising up and curling to the left with suckers, wet, barnacles, side view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1371,
+   "reference": []
+  },
+  "tug_top": {
+   "prompt": "A small rusty harbor tugboat seen from exactly above, top-down orthographic view, bow pointing to the right, orange deck lamp, black tyres along both sides, thick tow hook at the stern. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1311,
+   "reference": []
+  },
+  "wave_wall": {
+   "prompt": "A huge breaking tidal wave seen exactly from the side, curling over to the left, dark teal water full of driftwood, fish skeletons, a shopping cart and foam, tall wall of water. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 1331,
+   "reference": []
+  }
+ }
+}
