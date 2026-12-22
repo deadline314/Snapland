@@ -79,6 +79,8 @@ const REGIONS := {
 	},
 	"theatre": {
 		"day": {"sky": Color("#2a2023"), "fog": Color("#37272a"), "fog_density": 0.005, "ambient": Color("#8a7276"), "ambient_energy": 0.8, "sun": Color("#e8cfc6"), "sun_energy": 1.35, "shadow_tint": Color("#3a0f16"), "light_tint": Color("#fff0ea"), "saturation": 0.93, "contrast": 1.24, "vignette": 0.55, "glow": 0.24},
+		"dawn": {"ambient": Color("#8d767c"), "ambient_energy": 1.06, "sun_energy": 1.2},
+		"dusk": {"ambient_energy": 0.95},
 		"night": {"sky": Color("#090405"), "fog": Color("#1c0b0e"), "ambient": Color("#86606a"), "ambient_energy": 1.08},
 	},
 }
