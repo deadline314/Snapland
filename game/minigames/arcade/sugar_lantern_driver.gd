@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## the customer's picture in one stroke; whatever you drew is what they get.
 ## After the first beast the picture is taken away while you are still drawing.
 
-const View = preload("res://game/minigames/arcade/sugar_lantern_view.gd")
 const CENTRE := Vector2(640, 402)
 const SIZE := 205.0
 const FLOW := 150.0
@@ -61,7 +60,7 @@ func _init() -> void:
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "糖錢"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/sugar_lantern_view.gd")
 
 
 func _open() -> void:

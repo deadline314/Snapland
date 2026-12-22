@@ -6,7 +6,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## Mines look like mailboxes in bad light. From half time a shark follows every
 ## catch up and takes it at the last metre if the haul is slow.
 
-const View = preload("res://game/minigames/arcade/mailbox_hook_view.gd")
 const TOP := Vector2(640, 236)
 const REST := 44.0
 const SWING := 1.12
@@ -54,7 +53,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action"]
 	score_label = "撈到"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/mailbox_hook_view.gd")
 
 
 func _start() -> void:

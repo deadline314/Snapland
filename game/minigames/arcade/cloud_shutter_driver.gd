@@ -11,7 +11,6 @@ extends "res://game/minigames/arcade/arcade_driver.gd"
 ## A shape is nine blobs, Vector3(x, y, radius) in a 0..1 box; the cloud melts
 ## from one shape to the next blob by blob.
 
-const View = preload("res://game/minigames/arcade/cloud_shutter_view.gd")
 const SHAPES := {
 	"rabbit": [Vector3(0.5, 0.66, 0.2), Vector3(0.5, 0.4, 0.14), Vector3(0.43, 0.12, 0.055), Vector3(0.57, 0.12, 0.055), Vector3(0.44, 0.24, 0.06),
 		Vector3(0.56, 0.24, 0.06), Vector3(0.74, 0.72, 0.07), Vector3(0.38, 0.86, 0.08), Vector3(0.62, 0.86, 0.08)],
@@ -90,7 +89,7 @@ func _init() -> void:
 		{"id": "tricky", "label": "騙人雲", "decoy": 0.3},
 	]
 	score_label = "拍照得分"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/cloud_shutter_view.gd")
 
 
 func _begin_round(_chosen: Dictionary) -> void:

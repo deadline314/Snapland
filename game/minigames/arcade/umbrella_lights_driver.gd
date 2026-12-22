@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## log every face they can see, so walk under strangers' umbrellas. Strangers
 ## notice after a while, and close them.
 
-const View = preload("res://game/minigames/arcade/umbrella_lights_view.gd")
 const TOP := 156.0
 const BOTTOM := 660.0
 const LEFT_KERB := 148.0
@@ -49,7 +48,7 @@ func _init() -> void:
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "跑腿費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/umbrella_lights_view.gd")
 
 
 func _open() -> void:

@@ -6,7 +6,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## The lantern boat runs ahead. A clean corner closes the gap, a bank costs it.
 ## Catching it pays, and then the next one, faster, is already leaving.
 
-const View = preload("res://game/minigames/arcade/buoy_sling_view.gd")
 const ARM := 100.0
 const REACH := 300.0
 const SPEED_START := 318.0
@@ -52,7 +51,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action"]
 	score_label = "追燈"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/buoy_sling_view.gd")
 
 
 func half() -> float:

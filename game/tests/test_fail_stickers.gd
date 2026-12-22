@@ -72,7 +72,7 @@ func _every_arcade_game_reaches_its_fail() -> void:
 		if not bool(definition.get("arcade", false)):
 			continue
 		var failed := false
-		var patterns := ["idle", "mash", "hold", "arrows", "keep", "lean"]
+		var patterns := ["idle", "mash", "hold", "arrows", "keep", "lean", "crank", "wander"]
 		if definition.mode == "lost_drawers":
 			patterns = ["mismatch"]
 		elif definition.mode == "pump_launch":
@@ -89,6 +89,9 @@ func _every_arcade_game_reaches_its_fail() -> void:
 					break
 				game.step(0.05)
 			_check(game.stage == "play", "handoff to live play " + definition.id)
+			var held: Key = KEY_NONE
+			var clumsy := RandomNumberGenerator.new()
+			clumsy.seed = 9
 			for tick in 1600:
 				if game.snapshot().ended or float(game.snapshot().fail_at) >= 0.0:
 					break
@@ -107,6 +110,18 @@ func _every_arcade_game_reaches_its_fail() -> void:
 					var arrow: Key = [KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT, KEY_SPACE][(tick / 3) % 5]
 					_key(game, arrow, true)
 					_key(game, arrow, false)
+				elif pattern == "crank":
+					# Round and round without ever looking up.
+					_key(game, held, false)
+					held = [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT][tick % 4]
+					_key(game, held, true)
+				elif pattern == "wander" and tick % 6 == 0:
+					# Walks anywhere and tries every door it passes.
+					_key(game, held, false)
+					_key(game, KEY_SPACE, true)
+					_key(game, KEY_SPACE, false)
+					held = [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT][clumsy.randi_range(0, 3)]
+					_key(game, held, true)
 				game.step(0.05)
 			if float(game.snapshot().fail_at) >= 0.0:
 				failed = true

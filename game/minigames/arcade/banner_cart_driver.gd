@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## shoe-shine one is for the inspector. Keep the real one up for as long as he
 ## cannot see it. White boots give the man in plain clothes away.
 
-const View = preload("res://game/minigames/arcade/banner_cart_view.gd")
 const DOOR := 640.0
 const COUNTER := 74.0
 const DEAL := 0.75
@@ -42,7 +41,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action"]
 	score_label = "生意"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/banner_cart_view.gd")
 
 
 func _open() -> void:

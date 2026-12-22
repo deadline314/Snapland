@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## the next hook, let go to fly. Every new hook lights its lamp; skipping one
 ## in a long flight pays double. Hooks are old and none of them holds for long.
 
-const View = preload("res://game/minigames/arcade/lantern_crossing_view.gd")
 const FALL := 1150.0
 const REACH := 205.0
 const ROPE_MIN := 96.0
@@ -44,7 +43,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action"]
 	score_label = "點燈費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/lantern_crossing_view.gd")
 
 
 func _open() -> void:

@@ -7,7 +7,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## Drums roll, crates slide late, safes hardly move. After half time a sea lion
 ## comes aboard. It counts as cargo, and it walks to whichever side is lower.
 
-const View = preload("res://game/minigames/arcade/cargo_balance_view.gd")
 const DECK := 430.0
 const LIFT := 9.0
 const DAMP := 2.1
@@ -63,7 +62,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "貨款"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/cargo_balance_view.gd")
 
 
 func _start() -> void:

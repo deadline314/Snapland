@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## pushing; let go to tuck into the doorway. The other driver gives way or does
 ## not, and his face says which. Whoever waits longest is paid most.
 
-const View = preload("res://game/minigames/arcade/cart_passing_view.gd")
 const START := 960.0
 const CRASH := 46.0
 const MINE := 120.0
@@ -56,7 +55,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action", &"right"]
 	score_label = "面子"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/cart_passing_view.gd")
 
 
 func _open() -> void:

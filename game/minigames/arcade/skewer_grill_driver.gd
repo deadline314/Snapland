@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## first press turns it, the second serves it. The browner the better, right up
 ## to the moment it catches fire. A cat and a man who eats for free also want one.
 
-const View = preload("res://game/minigames/arcade/skewer_grill_view.gd")
 const LANES: Array[StringName] = [&"left", &"up", &"right"]
 const RAW := 0.42
 const FINE := 0.72
@@ -44,7 +43,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"up", &"right"]
 	score_label = "串錢"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/skewer_grill_view.gd")
 
 
 func _open() -> void:

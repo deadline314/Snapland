@@ -6,7 +6,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## Loading helps the next pull and is what breaks the chain. Something under the
 ## ship wants it as well, and from half way it pulls back.
 
-const View = preload("res://game/minigames/arcade/anchor_chain_view.gd")
 const ORDER: Array[StringName] = [&"up", &"right", &"down", &"left"]
 const TURN := PI / 2.0
 const LOAD := 7.5
@@ -57,7 +56,7 @@ func _init() -> void:
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "拖上來"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/anchor_chain_view.gd")
 
 
 func _start() -> void:

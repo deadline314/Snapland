@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## the edge they stop, the more they are worth; over it they are gone. The man
 ## at the far end pushes his own coins, and when he is losing he hits the table.
 
-const View = preload("res://game/minigames/arcade/coin_bank_shot_view.gd")
 const EDGE := 1000.0
 const HALF := 170.0
 const COIN := 27.0
@@ -51,7 +50,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "買路錢"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/coin_bank_shot_view.gd")
 
 
 func _open() -> void:

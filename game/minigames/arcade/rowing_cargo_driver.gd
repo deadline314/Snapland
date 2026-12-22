@@ -6,7 +6,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## The swell carries a patient boat along by itself. Rowing over the top is
 ## three times faster. From half time the lamp comes back for a second look.
 
-const View = preload("res://game/minigames/arcade/rowing_cargo_view.gd")
 const START := 96.0
 const PIER := 1136.0
 const SHELTER := 170.0
@@ -62,7 +61,7 @@ func _init() -> void:
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "運費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/rowing_cargo_view.gd")
 
 
 func _start() -> void:

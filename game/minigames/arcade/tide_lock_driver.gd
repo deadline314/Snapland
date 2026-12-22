@@ -7,7 +7,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## goes. Late in the night something enormous and yellow wants through, and the
 ## gate bounces off it.
 
-const View = preload("res://game/minigames/arcade/tide_lock_view.gd")
 const GATE := 640.0
 const START := -140.0
 const GONE := 1430.0
@@ -57,7 +56,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action"]
 	score_label = "過閘費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/tide_lock_view.gd")
 
 
 func _start() -> void:

@@ -7,7 +7,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## night on the ledge is a bigger loss. A gull that is taken in comes over with
 ## a fish. The king's feather is gold and he sleeps badly.
 
-const View = preload("res://game/minigames/arcade/gull_pluck_view.gd")
 const LEFT := 90.0
 const RIGHT := 1190.0
 const CRATE := 118.0
@@ -58,7 +57,7 @@ func _init() -> void:
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "羽毛錢"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/gull_pluck_view.gd")
 
 
 func _start() -> void:

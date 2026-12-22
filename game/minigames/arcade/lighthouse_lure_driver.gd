@@ -7,7 +7,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## follows the same lamp. It goes round any rock the lamp shows it, so keep the
 ## rock in the dark and the lamp behind it.
 
-const View = preload("res://game/minigames/arcade/lighthouse_lure_view.gd")
 const BAY := Rect2(60, 176, 1160, 456)
 const JETTY := Rect2(60, 470, 190, 162)
 const LAMP_SPEED := 430.0
@@ -48,7 +47,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"up", &"down"]
 	score_label = "帶進港"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/lighthouse_lure_view.gd")
 
 
 func _start() -> void:

@@ -11,7 +11,6 @@ extends "res://game/minigames/arcade/arcade_driver.gd"
 ## needle shivers. Standing still scores nothing. Rules only: the picture
 ## lives in pump_launch_view.gd.
 
-const View = preload("res://game/minigames/arcade/pump_launch_view.gd")
 ## Pressure runs 0..1; at BURST the pump gives way.
 const BURST := 1.0
 const RED := 0.9
@@ -70,7 +69,7 @@ func _init() -> void:
 		{"id": "quick", "label": "快充氣筒", "rise": 1.45, "shiver_from": 0.7, "zone": 1.2},
 	]
 	score_label = "彈射得分"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/pump_launch_view.gd")
 
 
 func _begin_round(_chosen: Dictionary) -> void:

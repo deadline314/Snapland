@@ -6,7 +6,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ##
 ## Nothing pays until a paddle has touched the pearl since the last serving.
 
-const View = preload("res://game/minigames/arcade/crab_marbles_view.gd")
 const LEFT := 372.0
 const RIGHT := 908.0
 const TOP := 168.0
@@ -61,7 +60,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "贏來的"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/crab_marbles_view.gd")
 
 
 func _start() -> void:

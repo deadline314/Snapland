@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## A fuller truck pays much more; one thing over the rail and it all tips out.
 ## Drive off whenever you dare.
 
-const View = preload("res://game/minigames/arcade/stall_loadout_view.gd")
 const WIDE := 7
 const TALL := 6
 const ROOM := 9
@@ -64,7 +63,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"up", &"down", &"action", &"second"]
 	score_label = "搬運費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/stall_loadout_view.gd")
 
 
 func _open() -> void:

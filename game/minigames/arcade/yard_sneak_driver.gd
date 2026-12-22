@@ -3,7 +3,6 @@ extends "res://game/minigames/jobs/job_driver.gd"
 ## the steel boxes throw real shadows. Carry one crate out for little, or three
 ## at once for a lot. Halfway through a drone joins in and heads for the player.
 
-const View = preload("res://game/minigames/arcade/yard_sneak_view.gd")
 const FIELD := Rect2(70, 176, 1140, 456)
 const HOLE := Vector2(104, 404)
 const SAFE := 62.0
@@ -57,7 +56,7 @@ func _init() -> void:
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "贓物"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/yard_sneak_view.gd")
 
 
 func _begin_round(_variant: Dictionary) -> void:

@@ -4,7 +4,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## in one wrap pays far more, but batter burns away behind the ladle and the
 ## roach must stay outside.
 
-const View = preload("res://game/minigames/arcade/pancake_fold_view.gd")
 const CENTRE := Vector2(640, 396)
 const PLATE := 250.0
 const LADLE := 330.0
@@ -43,7 +42,7 @@ func _init() -> void:
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "貨款"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/pancake_fold_view.gd")
 
 
 func _open() -> void:

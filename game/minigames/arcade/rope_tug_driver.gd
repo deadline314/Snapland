@@ -6,7 +6,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## The owner of the floats swims after the last one, climbs on and cuts it
 ## loose for himself. From half time he brings his brother.
 
-const View = preload("res://game/minigames/arcade/rope_tug_view.gd")
 const BASIN := Rect2(70, 180, 1140, 446)
 const PIER := Rect2(70, 330, 74, 150)
 const SPEED_START := 172.0
@@ -56,7 +55,7 @@ func _init() -> void:
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "贓物"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/rope_tug_view.gd")
 
 
 func _start() -> void:

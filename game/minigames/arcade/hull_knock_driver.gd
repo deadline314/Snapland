@@ -7,7 +7,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## keep the spacing. Later the police learn the rhythms and only the light under
 ## the hatch gives them away. Once a night, something with eight arms calls.
 
-const View = preload("res://game/minigames/arcade/hull_knock_view.gd")
 const RHYTHMS := [
 	[[0, 2], [0, 1, 2], [0, 2, 3], [0, 1, 3]],
 	[[0, 2, 3, 4], [0, 1, 2, 4], [0, 3, 4], [0, 2, 4, 5]],
@@ -57,7 +56,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"action"]
 	score_label = "收貨"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/hull_knock_view.gd")
 
 
 func _start() -> void:

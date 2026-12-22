@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## come up the street and only a tarp keeps them off; every tarp is filling
 ## with water and will not hold a second person's worth of waiting.
 
-const View = preload("res://game/minigames/arcade/rain_courier_view.gd")
 const RUN := 345.0
 const GRIP := 9.0
 const DRIZZLE := 0.02
@@ -51,7 +50,7 @@ func _init() -> void:
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "跑腿費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/rain_courier_view.gd")
 
 
 func _open() -> void:

@@ -4,7 +4,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## smell and knock. The wind turns, other things stink too, and late in the
 ## round the stall itself gets up and runs.
 
-const View = preload("res://game/minigames/arcade/scent_trail_view.gd")
 const FIELD := Rect2(66, 176, 1148, 462)
 const WALK := 300.0
 const BODY := 15.0
@@ -64,7 +63,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"up", &"down", &"action"]
 	score_label = "嚮導費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/scent_trail_view.gd")
 
 
 func _open() -> void:

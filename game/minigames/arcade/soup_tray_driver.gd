@@ -3,7 +3,6 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 ## The soup keeps going when the waiter stops, so every dodge costs a sip;
 ## stools come down on marked spots and people fly past at head height.
 
-const View = preload("res://game/minigames/arcade/soup_tray_view.gd")
 const LEFT := 150.0
 const RIGHT := 1130.0
 const TOP_SPEED := 330.0
@@ -59,7 +58,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"down"]
 	score_label = "小費"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/soup_tray_view.gd")
 
 
 func _open() -> void:

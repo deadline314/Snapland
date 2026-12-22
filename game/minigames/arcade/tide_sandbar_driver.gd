@@ -7,7 +7,6 @@ extends "res://game/minigames/harbor/harbor_driver.gd"
 ## water out and scares the gulls off first. Later tides come back faster, and
 ## a chest lies where nobody sensible goes; it is heavy.
 
-const View = preload("res://game/minigames/arcade/tide_sandbar_view.gd")
 const RUN := 8.4
 const LOADED := 6.1
 const FAR := 46.0
@@ -55,7 +54,7 @@ func _init() -> void:
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "標距"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/tide_sandbar_view.gd")
 
 
 func _start() -> void:
