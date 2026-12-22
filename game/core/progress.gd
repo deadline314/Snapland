@@ -348,19 +348,20 @@ func record_field_result(id: String, score: int, medal: int, coin_scale := 1) ->
 ## Changes the refit ledger through `change` and saves; nothing sticks if the
 ## save fails. Returns what `change` returned, or null.
 ## `quiet` skips the island-wide refresh, for changes nothing on screen shows.
-func update_refit(change: Callable, quiet := false) -> Variant:
+func update_refit(change: Callable) -> Variant:
 	var before := refit.duplicate(true)
 	var outcome: Variant = change.call(refit)
 	if not save_progress():
 		refit = before
 		return null
-	if quiet: return outcome
 	_suppress_changed_save = true
 	changed.emit()
 	_suppress_changed_save = false
 	return outcome
 
 ## Film and parts earned in games since the last look: x parts, y film.
+## Not saved on its own: the claim is worked out from the collection, so if the
+## game dies before the next ordinary save it is simply worked out again.
 func claim_refit_income() -> Vector2i:
 	var devils := 0
 	for zone: String in ZONES: devils += devil_count(zone)
@@ -372,8 +373,7 @@ func claim_refit_income() -> Vector2i:
 		golds += int(medal >= 3)
 	var counts := [normal_count(), devils, medals, golds]
 	if refit.claimed == counts: return Vector2i.ZERO
-	var gain: Variant = update_refit(func(ledger: Dictionary) -> Vector2i: return RefitLedger.claim(ledger, counts), true)
-	return gain if gain is Vector2i else Vector2i.ZERO
+	return RefitLedger.claim(refit, counts)
 
 ## One more catch of the roaming thief: coins every time, the keepsake stamp
 ## exactly once on the last catch. Nothing changes if the save fails.

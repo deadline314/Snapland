@@ -281,7 +281,7 @@ func _run_failed_save_child() -> void:
 		if line.begins_with("ERROR:") or line.begins_with("SCRIPT ERROR:"):
 			check(line.strip_edges() == expected,"exact save-failure diagnostic: "+line)
 			diagnostic_count+=1
-	check(diagnostic_count == 4,"exactly four intended Progress file failures, no other errors")
+	check(diagnostic_count == 4,"exactly four intended Progress file failures, no other errors (%d)" % diagnostic_count)
 
 func _frames() -> void:
 	for index in 3: await get_tree().process_frame
