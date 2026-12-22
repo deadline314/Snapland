@@ -40,11 +40,11 @@ const REGIONS := {
 	},
 	# Always night, always raining, whatever the clock says.
 	"nightmarket": {
-		"day": {"sky": Color("#0a0c17"), "fog": Color("#1b1a30"), "fog_density": 0.0042, "ambient": Color("#4c5c86"), "ambient_energy": 0.94, "sun": Color("#7f9bd8"), "sun_energy": 0.68,
+		"day": {"sky": Color("#0a0c17"), "fog": Color("#1b1a30"), "fog_density": 0.0042, "ambient": Color("#5a6288"), "ambient_energy": 1.22, "sun": Color("#7f9bd8"), "sun_energy": 0.68,
 			"glow": 0.42, "saturation": 1.12, "shadow_tint": Color("#1a1c44"), "light_tint": Color("#fff2fa"), "tint_strength": 0.2, "contrast": 1.24, "vignette": 0.5},
-		"dawn": {"sky": Color("#0f1220"), "sun": Color("#7f9bd8"), "sun_energy": 0.80, "ambient_energy": 0.99, "glow": 0.38, "fog": Color("#22213a")},
-		"dusk": {"sky": Color("#0d0b18"), "sun": Color("#a07fc0"), "sun_energy": 0.68, "ambient_energy": 0.94, "glow": 0.42, "ambient": Color("#4f5480"), "fog": Color("#221a30")},
-		"night": {"sky": Color("#070914"), "fog": Color("#17162a"), "ambient": Color("#435280"), "ambient_energy": 0.88, "sun_energy": 0.59, "glow": 0.46},
+		"dawn": {"sky": Color("#0f1220"), "sun": Color("#7f9bd8"), "sun_energy": 0.80, "ambient_energy": 1.28, "glow": 0.38, "fog": Color("#22213a")},
+		"dusk": {"sky": Color("#0d0b18"), "sun": Color("#a07fc0"), "sun_energy": 0.68, "ambient_energy": 1.24, "glow": 0.42, "ambient": Color("#4f5480"), "fog": Color("#221a30")},
+		"night": {"sky": Color("#070914"), "fog": Color("#17162a"), "ambient": Color("#505a84"), "ambient_energy": 1.16, "sun_energy": 0.59, "glow": 0.46},
 	},
 	"circus": {
 		"day": {"sky": Color("#3f3a3c"), "fog": Color("#4c4341"), "fog_density": 0.0036, "ambient": Color("#80777a"), "ambient_energy": 0.61, "sun": Color("#e9e4dc"), "sun_energy": 1.46, "shadow_tint": Color("#2b1c22"), "saturation": 0.93, "contrast": 1.22, "vignette": 0.55},

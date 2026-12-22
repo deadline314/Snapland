@@ -1,9 +1,9 @@
 extends "res://game/world/park_world.gd"
-## Neon night market: a lantern-lit street quarter under big trees, always in dusk
-## or night light with rain in the air. This script owns what the player can do here
-## (walkable land, the covered alley, the roof terrace, opening hours and every
-## interaction point); nightmarket_scenery builds the place and nightmarket_life
-## animates it.
+## The black market that never closes: wet streets between illegal blocks, where it
+## is always night and always raining. This script owns what the player can do here
+## (walkable land, the covered alley, the roof, opening hours and every interaction
+## point); nightmarket_scenery builds the place, nightmarket_life animates it and
+## nightmarket_curios holds the small things that answer when touched.
 
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Atmosphere = preload("res://game/world/nightmarket_atmosphere.gd")
@@ -11,6 +11,7 @@ const Kit := preload("res://game/world/scenery_kit.gd")
 const Props := preload("res://game/world/nightmarket_props.gd")
 const Scenery := preload("res://game/world/nightmarket_scenery.gd")
 const Life := preload("res://game/world/nightmarket_life.gd")
+const Curios := preload("res://game/world/nightmarket_curios.gd")
 const BOUNDS := Rect2(-12, -14.1, 24, 23.6)
 const GROUND_Y := 0.20
 const PANCAKE_ENTRY := Vector3(-8.82, GROUND_Y, -4.38)
@@ -36,10 +37,11 @@ const LAND: Array[Rect2] = [
 	Rect2(-2.2, -3.08, 4.4, 8.11), RAMP, ROOF,
 ]
 const FLOOR_COLORS := [Color("#8093aa"), Color("#73819b"), Color("#73819b"), Color("#8196ab"), Color("#698f95")]
-const SKYLINE := "res://assets/world/nightmarket-skyline.webp"
-const CORAL_NEON := Color("#ff937a")
-const MINT_NEON := Color("#7df0db")
-const PAPER_LIGHT := Color("#fff0cd")
+## The painted blocks, and the older picture that is graded to match when they are missing.
+const SKYLINE := "res://assets/world/nightmarket/skyline.png"
+const OLD_SKYLINE := "res://assets/world/nightmarket-skyline.webp"
+const MAGENTA := Props.MAGENTA
+const CYAN := Props.CYAN
 const TERRACE_Y := Scenery.TERRACE_Y
 const WEST := PI * 0.5
 const EAST := -PI * 0.5
@@ -49,31 +51,32 @@ const EAST := -PI * 0.5
 ## the lane behind it; a "roof" board rides on struts above the stand's awning and a
 ## "wall" board is fixed flat to whatever is behind it.
 const STANDS := [
-	["game-037", "雨棚快遞 · 撐傘送熱餐", Vector3(0, GROUND_Y, 2.85), "umbrella", Vector3(2.77, TERRACE_Y, 2.87), EAST, "parcels", Color(1.25, 0.5, 0.42), "tall", Vector3(3.3, TERRACE_Y, 1.8), CORAL_NEON],
-	["game-038", "炭火串燒 · 翻面收火", Vector3(9.15, GROUND_Y, 3.27), "skewer", Vector3(10.58, GROUND_Y, 3.28), EAST, "grill", Color(1.3, 0.95, 0.45), "tall", Vector3(10.9, GROUND_Y, 1.95), Color("#ffd28e")],
-	["game-039", "燈籠繩渡 · 屋頂掛燈", LANTERN_ENTRY, "lantern", Vector3(5.13, ROOF_Y, -10.41), 0.0, "rope", Color.WHITE, "tall", Vector3(5.2, ROOF_Y, -11.55), Color("#f7bd8a")],
-	["game-044", "紙傘轉燈 · 西側屋頂", UMBRELLA_ENTRY, "parasol", Vector3(-4.16, ROOF_Y, -13.50), 0.0, "parasol", Color.WHITE, "tall", Vector3(-5.15, ROOF_Y, -13.6), PAPER_LIGHT],
-	["game-047", "糖畫牽線 · 東側屋頂糖燈", SUGAR_LANTERN_ENTRY, "sugar", Vector3(4.26, ROOF_Y, -13.74), 0.0, "sugar", Color(1.3, 0.95, 0.45), "roof", Vector3(4.26, ROOF_Y + 2.85, -14.14), PAPER_LIGHT],
-	["game-040", "銅板借彈 · 西街桌檯", COIN_ENTRY, "coin", Vector3(-10.66, GROUND_Y, -2.30), WEST, "coins", Color(0.95, 0.6, 1.3), "tall", Vector3(-10.9, GROUND_Y, -3.6), Color("#f4c38b")],
-	["game-041", "香氣尋攤 · 北街聞香亭", SCENT_ENTRY, "scent", Vector3(-5.65, GROUND_Y, -5.45), 0.0, "jars", Color(0.55, 1.15, 1.0), "roof", Vector3(-5.65, 3.05, -5.85), PAPER_LIGHT],
-	["game-042", "招幌避碰 · 北街推車", BANNER_ENTRY, "banner", Vector3(6.06, GROUND_Y, -5.40), 0.0, "banner", Color.WHITE, "wall", Vector3(6.06, 3.0, -6.2), PAPER_LIGHT],
-	["game-043", "煎餅畫圓 · 西北煎台", PANCAKE_ENTRY, "pancake", Vector3(-8.82, GROUND_Y, -5.44), 0.0, "griddle", Color(1.25, 0.5, 0.42), "roof", Vector3(-8.82, 3.05, -5.84), PAPER_LIGHT],
-	["game-045", "湯碗擺渡 · 西南湯攤", SOUP_ENTRY, "soup", SOUP_ENTRY + Vector3(-0.15, 0, -1.14), 0.0, "pot", Color(1.3, 0.95, 0.45), "tall", Vector3(-5.85, GROUND_Y, 4.95), PAPER_LIGHT],
-	["game-046", "攤車會車 · 東南卸貨巷", CART_PASS_ENTRY, "cart", Vector3(9.96, GROUND_Y, 5.46), 0.0, "cargo", Color.WHITE, "tall", Vector3(11.45, GROUND_Y, 5.15), PAPER_LIGHT],
-	["game-048", "收攤套疊 · 東南收攤台", STALL_LOADOUT_ENTRY, "stack", STALL_LOADOUT_ENTRY + Vector3(0.08, 0, 0.88), 0.0, "nest", Color.WHITE, "wall", Vector3(13.5, 1.12, 10.05), PAPER_LIGHT],
+	["game-037", "雨棚快遞 · 撐傘送熱餐", Vector3(0, GROUND_Y, 2.85), "umbrella", Vector3(2.77, TERRACE_Y, 2.87), EAST, "parcels", Props.TARPS[1], "tall", Vector3(3.3, TERRACE_Y, 1.8), MAGENTA],
+	["game-038", "炭火串燒 · 翻面收火", Vector3(9.15, GROUND_Y, 3.27), "skewer", Vector3(10.58, GROUND_Y, 3.28), EAST, "grill", Props.TARPS[3], "tall", Vector3(10.9, GROUND_Y, 1.95), MAGENTA],
+	["game-039", "燈籠繩渡 · 屋頂掛燈", LANTERN_ENTRY, "lantern", Vector3(5.13, ROOF_Y, -10.41), 0.0, "rope", Color.WHITE, "tall", Vector3(5.2, ROOF_Y, -11.55), MAGENTA],
+	["game-044", "紙傘轉燈 · 西側屋頂", UMBRELLA_ENTRY, "parasol", Vector3(-4.16, ROOF_Y, -13.50), 0.0, "parasol", Color.WHITE, "tall", Vector3(-5.15, ROOF_Y, -13.6), CYAN],
+	["game-047", "糖畫牽線 · 東側屋頂糖燈", SUGAR_LANTERN_ENTRY, "sugar", Vector3(4.26, ROOF_Y, -13.74), 0.0, "sugar", Props.TARPS[3], "roof", Vector3(2.95, ROOF_Y + 2.85, -14.14), MAGENTA],
+	["game-040", "銅板借彈 · 西街桌檯", COIN_ENTRY, "coin", Vector3(-10.66, GROUND_Y, -2.30), WEST, "coins", Props.TARPS[2], "tall", Vector3(-10.9, GROUND_Y, -3.6), CYAN],
+	["game-041", "香氣尋攤 · 北街聞香亭", SCENT_ENTRY, "scent", Vector3(-5.65, GROUND_Y, -5.45), 0.0, "jars", Props.TARPS[0], "roof", Vector3(-5.65, 3.05, -5.85), MAGENTA],
+	["game-042", "招幌避碰 · 北街推車", BANNER_ENTRY, "banner", Vector3(6.06, GROUND_Y, -5.40), 0.0, "banner", Color.WHITE, "wall", Vector3(6.06, 3.3, -6.2), MAGENTA],
+	["game-043", "煎餅畫圓 · 西北煎台", PANCAKE_ENTRY, "pancake", Vector3(-8.82, GROUND_Y, -5.44), 0.0, "griddle", Props.TARPS[1], "roof", Vector3(-8.82, 3.05, -5.84), MAGENTA],
+	["game-045", "湯碗擺渡 · 西南湯攤", SOUP_ENTRY, "soup", SOUP_ENTRY + Vector3(-0.15, 0, -1.14), 0.0, "pot", Props.TARPS[0], "tall", Vector3(-6.75, GROUND_Y, 4.95), MAGENTA],
+	["game-046", "攤車會車 · 東南卸貨巷", CART_PASS_ENTRY, "cart", Vector3(9.96, GROUND_Y, 5.46), 0.0, "cargo", Color.WHITE, "tall", Vector3(11.45, GROUND_Y, 5.15), MAGENTA],
+	["game-048", "收攤套疊 · 東南收攤台", STALL_LOADOUT_ENTRY, "stack", STALL_LOADOUT_ENTRY + Vector3(0.08, 0, 0.88), 0.0, "nest", Color.WHITE, "wall", Vector3(13.5, 1.12, 10.05), MAGENTA],
 ]
 ## Signboard text for each stand (the labels players already know).
 const STAND_SIGNS := {
 	"game-037": "雨棚快遞", "game-038": "炭火串燒", "game-039": "燈籠繩渡", "game-044": "紙傘轉燈", "game-047": "糖畫牽線", "game-040": "銅板借彈",
 	"game-041": "北街聞香", "game-042": "招幌推車", "game-043": "西北煎台", "game-045": "西南湯攤", "game-046": "東南卸貨巷", "game-048": "收攤套疊",
 }
-## The lanterns here stay lit all day; the district is always in dusk or night light.
-const LAMP_LEVELS := {"dawn": 2.4, "noon": 2.2, "dusk": 3.2, "night": 3.8}
-## Under the canopy the trees are dark shapes whatever the hour.
+## Boards that hang higher than usual because something stands right in front of them.
+const SIGN_CLEARANCE := {"game-037": 2.5, "game-039": 2.45, "game-040": 2.2, "game-045": 2.5}
+## The lamps here stay lit all day; the district never sees daylight.
+const LAMP_LEVELS := {"dawn": 3.0, "noon": 2.9, "dusk": 3.5, "night": 3.8}
+## Whatever still grows here is a dark shape at every hour.
 const FOLIAGE_GRADE := {"dawn": Color(0.72, 0.78, 0.95), "noon": Color(0.78, 0.84, 0.98), "dusk": Color(0.7, 0.72, 0.95), "night": Color(0.6, 0.7, 0.98)}
 var _operating := true
 var _status_label: Label3D
-var _rain: Array[CPUParticles3D] = []
 var _atmosphere: Node3D
 var _kit: Kit
 var _scenery: Scenery
@@ -95,10 +98,10 @@ func _build_region_geometry() -> void:
 	await build_pause()
 	_build_entries()
 	_life = Life.new(self, _scenery)
+	Curios.new(self, _scenery, _life).build()
 	_scenery.finish()
 	await build_pause()
 	_kit.finish()
-	_add_rain()
 	_sync_operating()
 	_life.hold_still()
 	current_area = _area_at_position(ENTRY)
@@ -107,8 +110,9 @@ func _build_atmosphere() -> void:
 	_atmosphere = Atmosphere.new()
 	_atmosphere.name = "NightmarketAtmosphere"
 	add_child(_atmosphere)
-	var image := load(SKYLINE) as Texture2D if ResourceLoader.exists(SKYLINE) else null
-	_atmosphere.setup(image, coastal_atlas, AWNING)
+	var path := SKYLINE if ResourceLoader.exists(SKYLINE) else OLD_SKYLINE
+	var image := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_atmosphere.setup(image, AWNING, 0.0 if path == SKYLINE else 1.0)
 
 ## Walkable ground with collision: the wet streets, the ramp and the roof terrace.
 func _build_terrain() -> void:
@@ -149,11 +153,11 @@ func _build_entries() -> void:
 		var stand: Array = STANDS[index]
 		_point(stand[0], stand[1], stand[2])
 		_build_stand(stand, index)
-	_status_label = props.tall_sign(market_status(), Vector3(-5.2, TERRACE_Y, 4.55), MINT_NEON)
-	props.tall_sign("雨棚巷", Vector3(-2.32, GROUND_Y, 4.9), MINT_NEON, "", 1.6)
+	_status_label = props.tall_sign(market_status(), Vector3(-5.2, TERRACE_Y, 4.55), CYAN)
+	props.tall_sign("雨棚巷", Vector3(-2.32, GROUND_Y, 4.9), CYAN, "", 1.6)
 	_build_sign_bench()
-	_npc(STORY_HOST, CORAL_NEON, "阿浪")
-	props.sign("夜市迎賓", STORY_HOST + Vector3(0, 2.92, -0.75), CORAL_NEON)
+	_npc(STORY_HOST, MAGENTA, "阿浪")
+	props.sign("夜市迎賓", STORY_HOST + Vector3(0, 2.92, -0.75), MAGENTA)
 	_point(RegionalVisit.NIGHTMARKET_POINT, "夜市迎賓 · 和阿浪合照", STORY_POINT)
 	props.fit_stacked_labels()
 
@@ -170,7 +174,7 @@ func _build_stand(stand: Array, variation: int) -> void:
 		"cargo", "nest": props.cart(frame, stand[7], kind, variation, false)
 		_: props.cart(frame, stand[7], kind, variation)
 	if stand[8] == "tall":
-		props.tall_sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]))
+		props.tall_sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]), float(SIGN_CLEARANCE.get(stand[0], 1.3)))
 		return
 	props.sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]), board.y)
 	if stand[8] == "roof":
@@ -178,29 +182,29 @@ func _build_stand(stand: Array, variation: int) -> void:
 		for side: float in [-1.0, 1.0]:
 			_kit.detail.box(Vector3(at.x + side * 0.45, (board.y - 0.36 + foot) * 0.5, board.z - 0.06), Vector3(0.05, board.y - 0.36 - foot, 0.05), Props.IRON)
 
-## Two posts and a rope of paper lanterns to ferry across the terrace.
+## Two posts and a line of work lamps to ferry across the roof.
 func _build_lantern_rope(at: Vector3) -> void:
 	var props := _scenery.props
-	_kit.detail.box(at + Vector3(0, 0.08, -0.08), Vector3(0.5, 0.16, 2.1), Props.PLUM)
+	_kit.detail.box(at + Vector3(0, 0.08, -0.08), Vector3(0.5, 0.16, 2.1), Props.IRON)
 	for z: float in [-0.86, 0.69]:
-		_kit.piles().add(at + Vector3(0, 1.2, z), Vector3(0.13, 2.4, 0.13))
-		_kit.detail.box(at + Vector3(0, 2.44, z), Vector3(0.22, 0.1, 0.22), Props.BRASS)
-	props.wire(at + Vector3(0, 2.36, -0.86), at + Vector3(0, 2.36, 0.69), 0.14, Color("#c9b58a"))
+		_kit.detail.tube(at + Vector3(0, 1.2, z), 0.06, 0.05, 2.4, Props.IRON, 7)
+		_kit.detail.box(at + Vector3(0, 2.44, z), Vector3(0.22, 0.1, 0.22), Props.RUST)
+	props.wire(at + Vector3(0, 2.36, -0.86), at + Vector3(0, 2.36, 0.69), 0.14, Props.INK)
 	for hung in range(3):
 		props.lantern(at + Vector3(0, 2.26, -0.5 + 0.43 * float(hung)), Props.LANTERN_COLORS[hung], 0.62)
 
-## A large oil-paper umbrella turns slowly on its stand.
+## A dead umbrella turns on a motor nobody switched off.
 func _build_parasol_stand(at: Vector3) -> void:
 	_kit.detail.tube(at + Vector3(0, 0.18, 0), 0.44, 0.38, 0.36, Props.PLUM, 10)
 	_kit.detail.tube(at + Vector3(0, 1.1, 0), 0.05, 0.05, 1.6, Props.BRASS, 6)
-	var spinner := _mesh(Props.parasol_mesh(Color("#ffb09a"), PAPER_LIGHT), at + Vector3(0, 2.05, 0), _vertex_color_material("scenery-detail"))
+	var spinner := _mesh(Props.parasol_mesh(Props.MAGENTA.darkened(0.35), Props.PLUM.lightened(0.12)), at + Vector3(0, 2.05, 0), _vertex_color_material("scenery-detail"))
 	spinner.scale = Vector3.ONE * 1.6
 	spinner.name = "MarketParasol"
 	_scenery.parasol_spinner = spinner
-	_scenery.props.neon.tube(at + Vector3(0.72, 0.92, 0.0), 0.14, 0.14, 0.28, Props.AMBER, 8)
+	_scenery.props.neon.tube(at + Vector3(0.72, 0.92, 0.0), 0.14, 0.14, 0.28, Props.BULB, 8)
 	_kit.detail.tube(at + Vector3(0.72, 0.4, 0.0), 0.04, 0.04, 0.8, Props.IRON, 6)
 
-## Hand cart carrying a tall cloth banner that stirs in the air.
+## Hand cart carrying a tall, torn banner that stirs in the air.
 func _build_banner_cart(frame: Transform3D) -> void:
 	var detail := _kit.detail
 	_scenery.props.cart(frame, Color.WHITE, "", 1, false)
@@ -209,23 +213,23 @@ func _build_banner_cart(frame: Transform3D) -> void:
 	detail.box(Vector3(0.12, 3.24, 0), Vector3(1.0, 0.06, 0.06), Props.DARK_WOOD)
 	detail.frame = Transform3D.IDENTITY
 	var banners := _kit.batch("banners", Kit.cloth_mesh(Vector2(0.86, 1.7), 4, 6, true), _kit.cloth_material("banner", 0.07))
-	banners.add(frame * Vector3(-0.24, 3.2, 0.02), Vector3.ONE, frame.basis, Color("#b0607f"))
+	banners.add(frame * Vector3(-0.24, 3.2, 0.02), Vector3.ONE, frame.basis, Color("#7d2c55"))
 
 ## The sign repair bench: spare tubes, a ladder and one sign that will not stay lit.
 func _build_sign_bench() -> void:
 	var props := _scenery.props
 	var detail := _kit.detail
 	var at := Vector3(10.9, GROUND_Y, -1.45)
-	_kit.surface(props.wood(Color("#8d7a8a"))).add(at + Vector3(0, 0.45, 0), Vector3(1.6, 0.9, 0.7))
-	_kit.surface(props.wood(Color("#d9b9a6"))).add(at + Vector3(0, 0.93, 0), Vector3(1.72, 0.06, 0.8))
-	detail.box(at + Vector3(-0.45, 1.05, 0.05), Vector3(0.4, 0.2, 0.26), Color("#b5484a"))
+	_kit.surface(props.metal(Color("#5a5666"))).add(at + Vector3(0, 0.45, 0), Vector3(1.6, 0.9, 0.7))
+	_kit.surface(props.wood(Color("#7a6e6a"))).add(at + Vector3(0, 0.93, 0), Vector3(1.72, 0.06, 0.8))
+	detail.box(at + Vector3(-0.45, 1.05, 0.05), Vector3(0.4, 0.2, 0.26), Props.RUST)
 	for tube in range(3):
 		props.neon.box(at + Vector3(0.1 + 0.2 * float(tube), 1.0, 0.1 - 0.12 * float(tube)), Vector3(0.05, 0.05, 0.6), Props.buzzing(Props.NEON_COLORS[tube + 1], float(tube)), Basis(Vector3.UP, 0.3 * float(tube)))
 	for rail: float in [-0.22, 0.22]:
 		detail.box(at + Vector3(0.95 + rail, 1.1, -0.2), Vector3(0.05, 2.3, 0.05), Props.BAMBOO, Basis(Vector3.RIGHT, -0.2))
 	for rung in range(5):
 		detail.box(at + Vector3(0.95, 0.35 + 0.4 * float(rung), -0.02 - 0.08 * float(rung)), Vector3(0.44, 0.04, 0.04), Props.BAMBOO)
-	props.tall_sign("招牌維修台", Vector3(11.7, GROUND_Y, -2.0), CORAL_NEON)
+	props.tall_sign("招牌維修台", Vector3(11.7, GROUND_Y, -2.0), CYAN)
 	_kit.blocker(at + Vector3(0, 0.95, 0), Vector3(1.6, 1.9, 0.7))
 
 func begin_story_photo() -> bool:
@@ -259,7 +263,7 @@ func begin_story_photo() -> bool:
 	_story_photo_camera.make_current()
 	var fill := OmniLight3D.new()
 	fill.position = Vector3(0, -0.85, -6.0)
-	fill.light_color = Color("#ffdfb1")
+	fill.light_color = Color("#ffd2e2")
 	fill.light_energy = 0.69
 	fill.omni_range = 5.9
 	fill.shadow_enabled = false
@@ -283,38 +287,10 @@ func end_story_photo() -> void:
 func _interaction_markers_allowed() -> bool:
 	return not is_instance_valid(_story_photo_camera)
 
-func _add_rain() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var streak := BoxMesh.new()
-	streak.size = Vector3(0.015, 0.31, 0.015)
-	var streak_material := StandardMaterial3D.new()
-	streak_material.albedo_color = Color("#a9add1")
-	streak_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	streak.material = streak_material
-	for side in [-1, 1]:
-		var emitter := CPUParticles3D.new()
-		emitter.position = Vector3(side * 7.2, 6.2, 0.5)
-		emitter.amount = 45
-		emitter.lifetime = 0.83
-		emitter.preprocess = 0.85
-		emitter.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		emitter.emission_box_extents = Vector3(4.5, 0.7, 7.4)
-		emitter.direction = Vector3(0.08, -1.0, 0)
-		emitter.spread = 7
-		emitter.initial_velocity_min = 6.0
-		emitter.initial_velocity_max = 7.0
-		emitter.gravity = Vector3.ZERO
-		emitter.mesh = streak
-		emitter.emitting = not reduced_motion
-		add_child(emitter)
-		_rain.append(emitter)
-
 func apply_settings(settings: Dictionary) -> void:
 	super.apply_settings(settings)
 	_atmosphere.set_reduced_motion(reduced_motion)
-	for emitter in _rain:
-		emitter.emitting = not reduced_motion
+	_scenery.set_rain_depth(1 if render_quality == "low" else 3)
 
 func set_time_of_day(phase_id: Variant) -> void:
 	super.set_time_of_day(phase_id)

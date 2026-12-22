@@ -98,7 +98,7 @@ func _init(owner: Node3D, scenery_kit: Kit) -> void:
 	_ground_y = owner.GROUND_Y
 	_low_water = owner.LOW_WATER
 	_origin = Vector2(owner.position.x, owner.position.z) if owner.embedded_in != null else Vector2.ZERO
-	kit.glow_material.emission = Props.SODIUM
+	kit.tint_glow("harbor", Props.SODIUM)
 
 func build() -> void:
 	_build_water_and_ground()

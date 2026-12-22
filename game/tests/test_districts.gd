@@ -18,7 +18,7 @@ const DISTRICT_BUDGETS := {
 	"harbor": {"nodes": 345, "drawn": 245, "casters": 125, "vertices": 190000},
 	"candy": {"nodes": 240, "drawn": 190, "casters": 110, "vertices": 266000},
 	"garden": {"nodes": 425, "drawn": 315, "casters": 155, "vertices": 87000},
-	"nightmarket": {"nodes": 365, "drawn": 255, "casters": 135, "vertices": 186000},
+	"nightmarket": {"nodes": 425, "drawn": 305, "casters": 135, "vertices": 270000},
 	"toy": {"nodes": 355, "drawn": 257, "casters": 140, "vertices": 144000},
 	"circus": {"nodes": 415, "drawn": 270, "casters": 145, "vertices": 181000},
 }

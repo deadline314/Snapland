@@ -214,7 +214,7 @@ const REGIONS := {
 		],
 	},
 	"nightmarket": {
-		"clouds": 0.0, "reserved_particles": 90,
+		"clouds": 0.0,
 		"particles": [
 			# The soup pot, the terrace steamers and pot, then the pancake griddle.
 			{"kind": "steam", "phases": ALWAYS, "amount": 12, "at": Vector3(-7.75, 1.6, 5.38), "box": Vector3(0.25, 0.04, 0.25)},
@@ -223,8 +223,13 @@ const REGIONS := {
 			# The terrace grills and the skewer stand.
 			{"kind": "ember", "phases": ALWAYS, "amount": 16, "at": Vector3(6.25, 1.5, -0.3), "box": Vector3(0.4, 0.05, 1.6)},
 			{"kind": "ember", "phases": ALWAYS, "amount": 8, "at": Vector3(10.58, 1.35, 3.4), "box": Vector3(0.3, 0.05, 0.5)},
-			# Fireflies drift over the dark meadow along the path home.
-			{"kind": "firefly", "phases": ALWAYS, "amount": 26, "at": Vector3(0.0, 0.2, 16.0), "box": Vector3(17.0, 0.9, 4.5)},
+			# Drains in the south street and the machines beside the ramp breathe out.
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(-1.0, 0.3, 4.9), "box": Vector3(0.4, 0.04, 0.3)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(6.4, 0.3, 9.2), "box": Vector3(0.4, 0.04, 0.2)},
+			{"kind": "smoke", "phases": ALWAYS, "amount": 10, "at": Vector3(-5.3, 2.0, -8.9)},
+			{"kind": "smoke", "phases": ALWAYS, "amount": 10, "at": Vector3(5.3, 2.0, -8.9)},
+			# A split cable over the north street and the roof sign spit sparks.
+			{"kind": "ember", "phases": ALWAYS, "amount": 8, "at": Vector3(4.9, 9.2, -14.7), "box": Vector3(0.3, 0.1, 0.1)},
 		],
 		"critters": [
 			{"kind": "pigeon", "count": 4, "at": Vector3(0.0, 0, 1.2), "spread": 1.1, "phases": ALWAYS},

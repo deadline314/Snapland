@@ -196,7 +196,7 @@ func cable(from: Vector3, to: Vector3, sag := 0.5, thickness := 0.03, paint := D
 	for step in range(1, STEPS + 1):
 		var t := float(step) / STEPS
 		var next := from.lerp(to, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
-		kit.detail.tube((last + next) * 0.5, thickness, thickness, last.distance_to(next) + 0.01, paint, 4, _along(next - last))
+		kit.detail.ribbon(last, next, thickness * 2.0, paint)
 		last = next
 
 
@@ -475,7 +475,8 @@ func reflection(foot: Vector3, height: float, color: Color, width := 0.8, streng
 	var lit := world.material_cache.get(key) as ShaderMaterial
 	if lit == null:
 		lit = _moving(REFLECTION, key)
-		if not steady: _lamp_streaks = lit
+	# Regions share the cache, so another one may have made the streaks already.
+	if not steady: _lamp_streaks = lit
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE
 	var sheet := kit.batch(key, plane, lit)

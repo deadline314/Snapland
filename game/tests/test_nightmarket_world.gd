@@ -24,8 +24,8 @@ func _run() -> void:
 	var baseline: Dictionary = _world.map_snapshot()
 	check(Routes.supports("nightmarket") and Routes.threshold("nightmarket") == 6 and not Routes.supports("moon"),
 		"same-batch access uses six cards and preserves later gates")
-	# Seven fixed points (with the 午夜移動市 gate) plus one per game.
-	check(baseline.region == "nightmarket" and baseline.operating and baseline.points.size() == 8 + Catalog.definitions("nightmarket").size()
+	# Eight fixed points (with the 午夜移動市 gate), six curios and one per game.
+	check(baseline.region == "nightmarket" and baseline.operating and baseline.points.size() == 14 + Catalog.definitions("nightmarket").size()
 		and baseline.land.size() == 7 and not baseline.covered, "world declares its real terrain and uses a stable set of points")
 	check(baseline.points.any(func(point: Dictionary) -> bool: return point.id == "game-038"), "real skewer stand appears on east street chart")
 	_check_paving()
@@ -138,9 +138,9 @@ func _check_paving() -> void:
 	check(paving.get_shader_parameter("reflections_move") and roof.get_shader_parameter("reflections_move"),
 		"continuous glints resume with motion restored")
 
-## Landmarks, light budget and ground cover of the rebuilt quarter.
+## Landmarks, light budget and ground cover of the quarter.
 func _check_scenery() -> void:
-	for landmark in ["MarketNeon", "Scenery_lanterns", "Scenery_parasols", "Scenery_pennants", "Scenery_banners", "CoveredAlleyAwning", "LuckyCatArm", "MarketRotisserie", "MarketParasol", "MarketFan0", "ValleyFloor", "SceneryDetail"]:
+	for landmark in ["MarketNeon", "Scenery_lanterns", "Scenery_bystanders", "Scenery_cold:streak:neon", "Scenery_banners", "CoveredAlleyAwning", "MarketToutArm", "MarketRain0", "MarketRotisserie", "MarketParasol", "MarketFan0", "ValleyFloor", "SceneryDetail"]:
 		check(_world.has_node(landmark), "the market keeps its %s" % landmark)
 	var boards: Array[String] = []
 	for label: Label3D in _world._scenery.props.sign_labels:
@@ -149,7 +149,7 @@ func _check_scenery() -> void:
 	for stand: Array in World.STANDS:
 		check(boards.has(World.STAND_SIGNS[stand[0]]) and Scenery.Props.EMBLEMS.has(stand[3]) and _world._point_by_id(stand[0]).position == stand[2],
 			"%s keeps its signboard text, a pixel emblem and its entry point" % stand[0])
-	check((_world.get_node("Scenery_lanterns") as MultiMeshInstance3D).multimesh.instance_count >= 30, "paper lanterns hang all over the market as one batch")
+	check((_world.get_node("Scenery_lanterns") as MultiMeshInstance3D).multimesh.instance_count >= 24, "work lamps hang all over the market as one batch")
 	check(_world.lamps.size() == Scenery.LAMPS.size() and _world.lamps.size() + Atmosphere.POOLS.size() <= World.ACTIVE_LAMP_LIMIT,
 		"every market light fits the lit budget together with the three lantern pools")
 	for phase in ["dawn", "noon", "dusk", "night"]:
@@ -167,15 +167,15 @@ func _check_scenery() -> void:
 		and Scenery.QUARTER_Y < World.GROUND_Y and Scenery.VALLEY_Y < Scenery.QUARTER_Y, "the street sits on the paved quarter, which sits on the valley floor")
 	check(_world.find_children("*", "Node", true, false).size() + 1 <= NODE_BUDGET, "the market stays inside its node budget")
 
-## The lucky cat greets a visitor, the kitchen turns, and reduced motion stills it all.
+## The shop dummy calls a visitor, the kitchen turns, and reduced motion stills it all.
 func _check_life() -> void:
 	var life: Life = _world._life
-	var arm: MeshInstance3D = _world.get_node("LuckyCatArm")
+	var arm: MeshInstance3D = _world.get_node("MarketToutArm")
 	var spit: MeshInstance3D = _world.get_node("MarketRotisserie")
 	var motion_shaders: Array[ShaderMaterial] = [_world._scenery.props.neon_material, _world._scenery.props.lantern_material,
-		_world.material_cache["cloth:pennant"], _world.material_cache["cloth:banner"]]
+		_world.material_cache["nightmarket:rain:0"], _world.material_cache["cloth:banner"]]
 	await frames(3)
-	check(not life.cat_excited, "the lucky cat idles while the visitor is across the market")
+	check(not life.tout_calling, "the shop dummy idles while the visitor is across the market")
 	var idle_swing := await _swing(arm)
 	var turned := spit.basis
 	await frames(4)
@@ -183,23 +183,27 @@ func _check_life() -> void:
 	var home: Vector3 = _world.player.position
 	_world.player.position = Vector3(-9.6, World.GROUND_Y, 7.2)
 	await frames(3)
-	check(life.cat_excited, "walking up to the shrine makes the lucky cat greet the visitor")
-	check(await _swing(arm) > idle_swing * 1.5, "the greeting is a bigger wave than the idle beckon")
+	check(life.tout_calling, "walking up to the corner makes the dummy call the visitor over")
+	var board: Label3D = _world._scenery.odds.rows
+	var sheet := board.text
+	var bet: Dictionary = _world._point_by_id("nightmarket:curio:bet")
+	check(not (bet.act as Callable).call().is_empty() and board.text != sheet, "a bet returns a line and turns the odds board")
+	check(await _swing(arm) > idle_swing * 1.5, "the call is a bigger wave than the idle one")
 	var saved_count := FileAccess.get_file_as_bytes(OS.get_environment("SNAPLAND_SAVE_PATH")).size()
 	_world.apply_settings({"reduced_motion": true})
 	await frames(2)
 	turned = spit.basis
-	check(is_zero_approx(await _swing(arm)) and is_equal_approx(arm.rotation.z, Life.CAT_GREETING) and spit.basis.is_equal_approx(turned),
-		"reduced motion holds the kitchen still and the cat's paw raised")
+	check(is_zero_approx(await _swing(arm)) and is_equal_approx(arm.rotation.z, -Life.TOUT_CALLING) and spit.basis.is_equal_approx(turned),
+		"reduced motion holds the kitchen still and the dummy's arm raised")
 	for material in motion_shaders:
 		check(is_zero_approx(material.get_shader_parameter("motion")), "reduced motion stills neon, lanterns and cloth")
 	_world.player.position = home
 	await frames(2)
-	check(not life.cat_excited and is_equal_approx(arm.rotation.z, Life.CAT_REST), "the cat lowers its paw once the visitor leaves, without animating")
+	check(not life.tout_calling and is_equal_approx(arm.rotation.z, -Life.TOUT_REST), "the dummy lowers its arm once the visitor leaves, without animating")
 	_world.apply_settings({"reduced_motion": false})
 	for material in motion_shaders:
 		check(is_equal_approx(material.get_shader_parameter("motion"), 1.0), "motion resumes when the setting is cleared")
-	check(FileAccess.get_file_as_bytes(OS.get_environment("SNAPLAND_SAVE_PATH")).size() == saved_count, "greeting the cat writes nothing to the save")
+	check(FileAccess.get_file_as_bytes(OS.get_environment("SNAPLAND_SAVE_PATH")).size() == saved_count, "answering the dummy writes nothing to the save")
 	await frames(3)
 
 ## How far the arm travels over a short while.

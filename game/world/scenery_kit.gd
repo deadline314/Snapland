@@ -7,6 +7,8 @@ extends RefCounted
 const SHORE_WATER := preload("res://game/world/shore_water.gdshader")
 const SHORE_GROUND := preload("res://game/world/shore_ground.gdshader")
 const CLOTH := preload("res://game/world/cloth_flutter.gdshader")
+## Direction from the ground to the camera, which never turns.
+const TO_CAMERA := Vector3(0, 0.545, 0.839)
 const WARM_GLOW := Color("#ffd68b")
 const LAMP_HEIGHT := 2.85
 
@@ -58,6 +60,21 @@ class Sculpt:
 			var along_u: Vector3 = basis * (face[1] * half)
 			var along_v: Vector3 = basis * (face[2] * half)
 			quad(along_normal - along_u + along_v, along_normal + along_u + along_v, along_normal + along_u - along_v, along_normal - along_u - along_v, color)
+
+	## A south-facing rectangle for detail lying flat on a wall. `turn` spins it in the wall.
+	func plate(center: Vector3, size: Vector2, color: Color, turn := Basis.IDENTITY) -> void:
+		var u := turn * Vector3(size.x * 0.5, 0, 0)
+		var v := turn * Vector3(0, size.y * 0.5, 0)
+		quad(center - u + v, center + u + v, center + u - v, center - u - v, color)
+
+	## One flat strip turned toward the fixed camera: cables are a pixel or two wide,
+	## so their round sides would never be seen.
+	func ribbon(from: Vector3, to: Vector3, width: float, color: Color) -> void:
+		var along := (to - from).normalized()
+		var across := along.cross(TO_CAMERA)
+		if across.length_squared() < 0.001: across = Vector3.RIGHT
+		across = across.normalized() * width * 0.5
+		quad(from + across, from - across, to - across, to + across, color)
 
 	## Capped cylinder, cone or frustum around the local Y axis.
 	func tube(center: Vector3, bottom_radius: float, top_radius: float, height: float, color: Color, sides := 8, basis := Basis.IDENTITY) -> void:
@@ -231,6 +248,16 @@ func commit() -> void:
 		if entry.painted:
 			drawn.layers = world.SCENERY_RENDER_LAYER
 			drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Gives this region lit bodies of its own colour. The shared glow follows the
+## island's lamps and is the same material in every region. Call before finish().
+func tint_glow(key: String, color: Color) -> void:
+	var cache_key := key + ":glow"
+	if not world.material_cache.has(cache_key):
+		var made := glow_material.duplicate() as StandardMaterial3D
+		made.emission = color
+		world.material_cache[cache_key] = made
+	glow_material = world.material_cache[cache_key]
 
 ## Lantern bodies stay unlit by day and brighten with the region's lamp level.
 func set_glow(energy: float) -> void:
