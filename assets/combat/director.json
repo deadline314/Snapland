@@ -1,0 +1,24 @@
+{
+ "id": "director",
+ "cell": [384, 320],
+ "columns": 5,
+ "feet": [132, 306],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19],
+  "phase": [20, 21],
+  "special": [22, 23, 24, 25],
+  "special2": [26, 27, 28, 29]
+ },
+ "height_m": 2.7,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"director": {"prompt": "Boss creature: a film studio camera crane come alive, long black jointed steel crane arm rising from a heavy four-wheeled dolly body like a mantis, the head is a big dented megaphone with a red recording lamp deep inside, two thin arms, one holds a cracked clapper board like an axe, the other a hot tungsten studio spotlight, director's torn canvas chair on the dolly, coils of film strip and cables hanging. Pixel art game sprite, single character, full body, feet fully visible, facing right in side three-quarter view, centred on a plain flat light grey background. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, high detail 2D fighting game sprite. No text, no shadow on ground, no other objects.", "seed": 210}}}
+}
