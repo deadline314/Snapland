@@ -77,7 +77,7 @@ def cut_out(rgb: np.ndarray, tolerance: float = 26.0, shadow: np.ndarray | None 
     return ndimage.binary_erosion(solid, iterations=1)
 
 
-def repaint(rgb: np.ndarray, hues: list, saturation: float, light: float = 1.0) -> np.ndarray:
+def repaint(rgb: np.ndarray, hues: list, saturation: float, light: float = 1.0, box: list | None = None) -> np.ndarray:
     """Fades one range of hues (degrees), such as yellow paint to bone white."""
     data = rgb.astype(np.float32)
     high, low = data.max(axis=2), data.min(axis=2)
@@ -86,6 +86,8 @@ def repaint(rgb: np.ndarray, hues: list, saturation: float, light: float = 1.0) 
     hue = 60 * np.where(high == r, ((g - b) / span) % 6, np.where(high == g, (b - r) / span + 2, (r - g) / span + 4))
     soft = 5.0
     part = np.clip((hue - hues[0]) / soft + 1, 0, 1) * np.clip((hues[1] - hue) / soft + 1, 0, 1) * (high - low > 24)
+    if box:
+        part[:box[1]], part[box[3]:], part[:, :box[0]], part[:, box[2]:] = 0, 0, 0, 0
     faded = (high[..., None] - (high[..., None] - data) * saturation) * light
     return np.clip(data + (faded - data) * part[..., None], 0, 255).astype(np.uint8)
 
@@ -184,7 +186,7 @@ class Sheet:
             placed = move(*feet) @ np.diag([scale, scale, 1]) @ move(x0 - frame["origin"][0], y0 - frame["origin"][1])
         else:
             if frame.get("ground"):  # rests on the ground whatever the pose does
-                raised = 60 * WORK
+                raised = self.cell[1] * WORK // 3
                 rows = np.nonzero((self.puppet.draw(frame, size, (feet[0], feet[1] - raised), self.scale * WORK)[..., 3] > 128).sum(axis=1) > 2 * WORK)[0]
                 feet = (feet[0], feet[1] + (feet[1] - raised - rows[-1]))
             return self.puppet.draw(frame, size, feet, self.scale * WORK)

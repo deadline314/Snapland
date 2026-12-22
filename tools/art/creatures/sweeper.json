@@ -41,7 +41,7 @@
   "hu": {"all": {"x": -20, "r": 6}, "body": {"r": 10}, "armN": {"r": 10, "x": -14}, "shield": {"r": 18}, "beacon": {"r": 40}, "hoses": {"bend": 34}, "lit": {"beacon": 0.15}, "ground": 1},
   "st0": {"body": {"r": -9, "y": -12}, "armN": {"r": -24, "x": 10, "y": -10}, "shield": {"r": -42, "x": 20, "y": 30}, "beacon": {"r": -52, "x": 8}, "hoses": {"bend": -8}, "brush": {"y": -6, "sy": 0.8}, "lit": {"beacon": 0}, "ground": 1},
   "st1": {"body": {"r": -11, "y": -16}, "armN": {"r": -26, "x": 10, "y": -14}, "shield": {"r": -42, "x": 18, "y": 36}, "beacon": {"r": -62, "x": 10}, "hoses": {"bend": -4}, "brush": {"y": -6, "sy": 0.76}, "lit": {"beacon": 0.2}, "ground": 1},
-  "dn0": {"all": {"r": 26, "x": 44, "y": -6}, "body": {"r": 12, "y": 6}, "armN": {"r": 30, "x": 20}, "shield": {"r": 50, "x": 60, "y": 20}, "beacon": {"r": 60}, "hoses": {"bend": 50}, "lit": {"beacon": 0.2}, "ground": 1},
+  "dn0": {"all": {"r": 20, "x": 44, "y": -6}, "body": {"r": 12, "y": 6}, "armN": {"r": 30, "x": 20}, "shield": {"r": 50, "x": 60, "y": 20}, "beacon": {"r": 60}, "hoses": {"bend": 50}, "lit": {"beacon": 0.2}, "ground": 1},
   "dn1": {"body": {"r": 16, "x": -34, "y": -66}, "armN": {"r": -14, "x": -4, "y": -20}, "shield": {"r": -88, "x": 90, "y": -40}, "beacon": {"r": 84, "x": -6, "y": -8}, "hoses": {"bend": 30}, "trackN": {"r": -3}, "brush": {"r": -30, "x": 30, "y": -20, "sy": 0.7}, "trackF": {"r": -10, "x": 14}, "lit": {"beacon": 0}, "ground": 1},
   "la": {"all": {"r": 24, "y": 90, "x": 20}, "body": {"r": 4}, "armN": {"r": 22}, "shield": {"r": 26}, "beacon": {"r": 36}, "hoses": {"bend": 44}, "lit": {"beacon": 0}}
  },

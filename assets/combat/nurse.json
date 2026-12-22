@@ -1,0 +1,21 @@
+{
+ "id": "nurse",
+ "cell": [340, 256],
+ "columns": 6,
+ "feet": [150, 243],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19]
+ },
+ "height_m": 2.0,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"nurse": {"prompt": "Edit this robot attendant so it is clearly a broken machine and not a living woman: the head is a glossy white porcelain doll head with painted closed eyes, one large missing shard on the cheek and temple showing dark gears and a dim green light, visible ball joints at neck, elbows and wrists, arms of cracked porcelain and steel. The cap is plain without any cross or symbol, dirty, with a small dead lamp on top. The dress is an old stained grey-green hotel attendant uniform, torn hem showing the rusty iron pedestal. The syringe arm is bigger, as long as her torso, thick glass and steel. IV drip pole with sickly green bag stays. Same pixel art style, single creature, full body visible, feet visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 231, "edit_of": "nurse_m1"}}}
+}

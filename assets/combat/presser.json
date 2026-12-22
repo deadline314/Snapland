@@ -1,0 +1,24 @@
+{
+ "id": "presser",
+ "cell": [384, 320],
+ "columns": 5,
+ "feet": [150, 306],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19],
+  "phase": [20, 21],
+  "special": [22, 23, 24, 25],
+  "special2": [26, 27, 28, 29]
+ },
+ "height_m": 2.7,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"presser": {"prompt": "Edit this machine bear so it is a frightening ruined factory press: the plush fur is filthy, oily and torn away over half of the head showing a riveted steel skull with an exposed steel jaw, one eye is a button hanging on a thread, the other a burning yellow industrial lamp. Instead of paws both arms end in massive square hydraulic press hammers of oily steel with hazard stripes. The belly press has hot yellow light between two scarred steel plates with a crushed small doll arm stuck in it. Hydraulic hoses leak black oil. Heavy, hunched shoulders. Same pixel art style, single creature, full body visible, feet visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 232, "edit_of": "presser_m1"}}}
+}

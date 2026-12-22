@@ -1,0 +1,61 @@
+{
+ "id": "nurse",
+ "height_m": 2.0,
+ "cell": [340, 256],
+ "columns": 6,
+ "foot": [150, 243],
+ "scale": 0.23,
+ "colours": 60,
+ "master": "nurse",
+ "feet": [488, 934],
+ "pictures": {
+  "nurse": {"shadow": [[870, 990]], "keep": [[[472, 125], [540, 125], [567, 164], [567, 210], [554, 257], [529, 266], [502, 258], [475, 246], [442, 235], [423, 206], [423, 156], [446, 129]], [[413, 351], [438, 354], [421, 414], [397, 414]], [[335, 398], [386, 414], [382, 438], [336, 417]], [[414, 306], [449, 305], [449, 338], [415, 342]], [[548, 369], [571, 368], [588, 408], [571, 414]], [[461, 282], [526, 282], [523, 314], [505, 300], [485, 315]], [[581, 479], [634, 468], [663, 591], [608, 598]]], "prompt": "Edit this robot attendant so it is clearly a broken machine and not a living woman: the head is a glossy white porcelain doll head with painted closed eyes, one large missing shard on the cheek and temple showing dark gears and a dim green light, visible ball joints at neck, elbows and wrists, arms of cracked porcelain and steel. The cap is plain without any cross or symbol, dirty, with a small dead lamp on top. The dress is an old stained grey-green hotel attendant uniform, torn hem showing the rusty iron pedestal. The syringe arm is bigger, as long as her torso, thick glass and steel. IV drip pole with sickly green bag stays. Same pixel art style, single creature, full body visible, feet visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 231, "edit_of": "nurse_m1"}
+ },
+ "bones": {
+  "upperF": {"parent": "torso", "pivot": [549, 320], "cut": [[[535, 303], [565, 317], [580, 351], [600, 410], [611, 435], [580, 445], [569, 414], [546, 369], [537, 360]]]},
+  "syringe": {"parent": "upperF", "pivot": [591, 422], "cut": [[[569, 415], [605, 410], [612, 445], [638, 458], [638, 483], [665, 591], [677, 598], [675, 617], [657, 631], [669, 648], [662, 677], [678, 757], [668, 763], [642, 680], [619, 654], [622, 631], [600, 625], [600, 605], [605, 591], [577, 498], [565, 485], [568, 458], [578, 448]]]},
+  "base": {"pivot": [488, 929], "cut": [[[458, 795], [507, 795], [507, 860], [595, 870], [597, 915], [505, 935], [463, 932], [369, 915], [371, 870], [458, 860]]]},
+  "skirt": {"parent": "base", "pivot": [485, 802], "tip": [494, 423], "slices": 14, "cut": [[[454, 408], [535, 408], [565, 475], [588, 629], [600, 764], [592, 788], [540, 808], [494, 815], [402, 804], [365, 773], [381, 660], [408, 522], [431, 460]]]},
+  "torso": {"parent": "skirt", "pivot": [494, 425], "tip": [494, 288], "slices": 6, "under": [[[70, 84, 76], [[442, 291], [471, 291], [471, 368], [448, 368]]]], "cut": [[[438, 285], [459, 275], [485, 282], [534, 278], [549, 310], [555, 352], [548, 368], [536, 398], [534, 429], [454, 429], [450, 391], [440, 368], [458, 360], [458, 314]]]},
+  "head": {"parent": "torso", "pivot": [492, 289], "cut": [[[465, 75], [490, 62], [511, 75], [517, 95], [515, 114], [549, 122], [572, 160], [572, 212], [558, 263], [531, 271], [507, 266], [509, 295], [488, 300], [473, 279], [469, 251], [440, 238], [417, 208], [419, 152], [442, 125], [471, 118]]]},
+  "pole": {"parent": "foreN", "pivot": [308, 391], "limbs": [[[128, 140, 146], [310, 272], [315, 497], 9]], "cut": [[[265, 116], [318, 116], [315, 152], [328, 164], [328, 252], [317, 275], [320, 348], [325, 504], [304, 504], [298, 422], [286, 391], [288, 364], [273, 358], [277, 291], [281, 264], [263, 252], [265, 168]]]},
+  "foreN": {"parent": "upperN", "pivot": [397, 435], "cut": [[[381, 415], [411, 418], [414, 452], [390, 455], [332, 425], [317, 415], [290, 412], [283, 383], [286, 366], [322, 366], [335, 393], [386, 408]]]},
+  "upperN": {"parent": "torso", "pivot": [432, 318], "cut": [[[412, 305], [432, 293], [457, 298], [463, 365], [442, 369], [430, 398], [415, 435], [412, 450], [386, 454], [381, 433], [392, 398], [404, 348], [409, 345]]]}
+ },
+ "order": ["upperF", "base", "skirt", "torso", "syringe", "head", "pole", "foreN", "upperN"],
+ "links": [{"name": "tube", "before": "foreN", "from": ["pole", 288, 285], "to": ["skirt", 403, 645], "width": 5, "colour": [74, 150, 112], "slack": 70}],
+ "lights": {"eyes": {"bone": "head", "at": [455, 195], "radius": 13, "colour": [120, 255, 120]}, "bag": {"bone": "pole", "at": [295, 225], "radius": 24, "colour": [120, 255, 96]}},
+ "frames": {
+  "idle0": {"skirt": {"r": 0, "bend": 0}, "head": {"r": 0}, "upperF": {"r": 0}, "syringe": {"r": 0}, "upperN": {"r": 0}, "foreN": {"r": 0}, "pole": {"r": 0}, "ground": 1},
+  "idle1": {"skirt": {"r": 0, "bend": 2, "sy": 0.985}, "head": {"r": -3}, "upperF": {"r": -2}, "syringe": {"r": 2}, "upperN": {"r": 2}, "foreN": {"r": -3}, "pole": {"r": -1}, "ground": 1},
+  "mv0": {"skirt": {"r": -6, "bend": 3}, "head": {"r": 4}, "upperF": {"r": -14}, "syringe": {"r": -8}, "upperN": {"r": -8}, "foreN": {"r": 4}, "pole": {"r": 13}, "ground": 1},
+  "mv1": {"skirt": {"r": -8, "bend": 4, "sy": 0.985}, "head": {"r": 2}, "upperF": {"r": -20}, "syringe": {"r": -6}, "upperN": {"r": -12}, "foreN": {"r": 8}, "pole": {"r": 18}, "ground": 1},
+  "mv2": {"skirt": {"r": -6, "bend": 2}, "head": {"r": -2}, "upperF": {"r": -12}, "syringe": {"r": -12}, "upperN": {"r": -6}, "foreN": {"r": 2}, "pole": {"r": 12}, "ground": 1},
+  "mv3": {"skirt": {"r": -8, "bend": 4, "sy": 0.985}, "head": {"r": 0}, "upperF": {"r": -18}, "syringe": {"r": -10}, "upperN": {"r": -10}, "foreN": {"r": 6}, "pole": {"r": 16}, "ground": 1},
+  "tel0": {"skirt": {"r": 5, "bend": 3}, "head": {"r": -8}, "upperF": {"r": 120}, "syringe": {"r": 30}, "upperN": {"r": -8}, "foreN": {"r": 6}, "pole": {"r": -12}, "lit": {"eyes": 0.5}, "ground": 1},
+  "tel1": {"skirt": {"r": 9, "bend": 5}, "head": {"r": -14}, "upperF": {"r": 150}, "syringe": {"r": 60}, "upperN": {"r": -16}, "foreN": {"r": 10}, "pole": {"r": -20}, "lit": {"eyes": 1, "bag": 0.4}, "ground": 1},
+  "at0": {"skirt": {"r": -6, "bend": -4}, "head": {"r": 4}, "upperF": {"r": 96}, "syringe": {"r": -10}, "upperN": {"r": 10}, "foreN": {"r": -10}, "pole": {"r": 16}, "lit": {"eyes": 1}, "ground": 1},
+  "at1": {"skirt": {"r": -15, "bend": -14}, "head": {"r": 16}, "upperF": {"r": 100}, "syringe": {"r": 4}, "upperN": {"r": -34}, "foreN": {"r": 10}, "pole": {"r": 73}, "lit": {"eyes": 0.8}, "ground": 1},
+  "at2": {"skirt": {"r": -10, "bend": -8}, "head": {"r": 10}, "upperF": {"r": 66}, "syringe": {"r": 0}, "upperN": {"r": -20}, "foreN": {"r": 10}, "pole": {"r": 38}, "ground": 1},
+  "b0": {"skirt": {"r": 7, "bend": 4}, "head": {"r": -8}, "upperF": {"r": -20}, "syringe": {"r": 20}, "upperN": {"r": -24}, "foreN": {"r": -84}, "pole": {"r": 141}, "lit": {"eyes": 0.7, "bag": 1}, "ground": 1},
+  "b1": {"skirt": {"r": -14, "bend": -12}, "head": {"r": 16}, "upperF": {"r": -40}, "syringe": {"r": -10}, "upperN": {"r": 58}, "foreN": {"r": -170}, "pole": {"r": 42}, "lit": {"eyes": 0.7, "bag": 0.8}, "ground": 1},
+  "b2": {"skirt": {"r": -8, "bend": -6}, "head": {"r": 10}, "upperF": {"r": -20}, "syringe": {"r": -6}, "upperN": {"r": 40}, "foreN": {"r": -160}, "pole": {"r": 70}, "ground": 1},
+  "hu": {"skirt": {"r": 10, "bend": 12}, "head": {"r": 26}, "upperF": {"r": 40}, "syringe": {"r": 30}, "upperN": {"r": -30}, "foreN": {"r": 10}, "pole": {"r": -26}, "lit": {"eyes": 0, "bag": 0.3}, "ground": 1},
+  "st0": {"skirt": {"r": -10, "bend": -34}, "head": {"r": -34}, "upperF": {"r": 34}, "syringe": {"r": -4}, "upperN": {"r": 40}, "foreN": {"r": 46}, "pole": {"r": -100}, "lit": {"eyes": 0, "bag": 0}, "ground": 1},
+  "st1": {"skirt": {"r": -11, "bend": -38, "sy": 0.97}, "head": {"r": -42}, "upperF": {"r": 40}, "syringe": {"r": -6}, "upperN": {"r": 42}, "foreN": {"r": 48}, "pole": {"r": -101}, "lit": {"eyes": 0.2, "bag": 0}, "ground": 1},
+  "dn0": {"skirt": {"r": 0, "bend": 10}, "head": {"r": 14}, "upperF": {"r": 60}, "syringe": {"r": 40}, "upperN": {"r": -60}, "foreN": {"r": -10}, "pole": {"r": 88}, "all": {"r": 42, "x": 190}, "lit": {"eyes": 0.2, "bag": 0.2}, "ground": 1},
+  "dn1": {"skirt": {"r": 0, "bend": 3}, "head": {"r": 10}, "upperF": {"r": 14}, "syringe": {"r": -14}, "upperN": {"r": -4}, "foreN": {"r": 6}, "pole": {"r": 29}, "all": {"r": 84, "x": 330}, "lit": {"eyes": 0, "bag": 0}, "ground": 1},
+  "la": {"skirt": {"r": 0, "bend": 16}, "head": {"r": 20}, "upperF": {"r": 70}, "syringe": {"r": 40}, "upperN": {"r": -70}, "foreN": {"r": -10}, "pole": {"r": 98}, "all": {"r": 36, "x": 170, "y": 40}, "lit": {"eyes": 0, "bag": 0.3}}
+ },
+ "poses": {
+  "idle": ["idle0", "idle1"],
+  "move": ["mv0", "mv1", "mv2", "mv3"],
+  "telegraph": ["tel0", "tel1"],
+  "attack": ["at0", "at1", "at2"],
+  "attack2": ["b0", "b1", "b2"],
+  "hurt": ["hu"],
+  "stagger": ["st0", "st1"],
+  "down": ["dn0", "dn1"],
+  "launch": ["la"]
+ }
+}
