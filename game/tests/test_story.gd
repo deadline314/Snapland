@@ -135,7 +135,7 @@ func _test_conversations() -> void:
 	# Result lines only appear once the result really exists.
 	for step in range(3):
 		for line in story.conversation_for("imp", _state(true, step, 0)).get("lines", []):
-			_check(not str(line.text).contains("綁上"), "unfinished Xiao Jiao never claims the ribbon is tied (step %d)" % step)
+			_check(not str(line.text).contains("綁了彩帶"), "unfinished Xiao Jiao never claims the ribbon is tied (step %d)" % step)
 		for line in story.conversation_for("announcer", _state(true, 0, step)).get("lines", []):
 			_check(not str(line.text).contains("轉正"), "unfinished 阿浪 never claims the sign was turned (step %d)" % step)
 	# Time asides join a conversation once per phase, in the speaker's own voice.

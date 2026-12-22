@@ -3,7 +3,7 @@ extends "res://game/tests/native_minigame_acceptance.gd"
 ## SG-19 native acceptance through the real park station and Main result flow.
 ## Run with --fixed-fps 60 or --write-movie so the round clock is deterministic.
 ## The routes decide lanes the way a player reads the board: "deadline" serves the
-## lane whose head would expire first (what the red "先放這側" card and the
+## lane whose head would expire first (what the red "先放這邊" card and the
 ## patience seconds show); "oldest" serves whoever arrived first and shows the cost.
 ## Inputs are real Q/E keys or clicks on the signal cards; no rule state is written.
 

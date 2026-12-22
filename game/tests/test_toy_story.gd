@@ -62,7 +62,7 @@ func _run() -> void:
 	var interaction: Label3D = world.nearest.get("marker")
 	_check(is_instance_valid(interaction) and interaction.visible, "station prompt visible before talking")
 	world.interact()
-	if not _check(_main.modal_kind == "dialogue" and _main.dialogue[0].speaker == "阿浪" and _main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("47 人"))
+	if not _check(_main.modal_kind == "dialogue" and _main.dialogue[0].speaker == "阿浪" and _main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("47 個人"))
 		and _main.cue_pantomime and Visit.lines(Visit.TOY).all(func(line: Dictionary) -> bool: return _main.Story.cue_valid(line)),
 		"physical interaction opens the short mechanic dialogue on 阿浪 facing the wrong way"):
 		await _finish()
