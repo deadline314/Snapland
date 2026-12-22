@@ -23,20 +23,20 @@ func _run() -> void:
 	_check(int(world.component_motion.statistics().get("by_profile",{}).get("character_hero",0))==0,"authored hero idle has no procedural phase registration")
 	_check(_visible_markers(world).size() <= 1, "world interaction glyphs are limited to the one currently reachable point")
 	await _check_interaction_marker_selection(world)
-	_check(world.district_labels.size()==4,"the four local district titles are cached for bounded visibility updates")
-	for label in world.district_labels:
+	_check(not world.local_sign_labels.is_empty(),"local signs are cached for bounded visibility updates")
+	for label in world.local_sign_labels:
 		var label_position: Vector3=label.global_position
 		world.player.position=Vector3(label_position.x,ParkWorld._ground_surface_y(label_position),label_position.z)
 		world.camera.position=world.player.position+Vector3(3.5,16.5,25.0)
 		world.camera.look_at(world.player.position+Vector3(0,1,0))
 		await physics_frame
-		_check(Vector2(world.player.position.x-label.global_position.x,world.player.position.z-label.global_position.z).length()<=10.0 and label.visible,"district title is visible within 10m of the player even with the offset camera")
+		_check(Vector2(world.player.position.x-label.global_position.x,world.player.position.z-label.global_position.z).length()<=10.0 and label.visible,"a local sign is visible within 10m of the player even with the offset camera")
 		_check(world.camera.global_position.distance_to(label.global_position)>25.0,"the visibility check covers normal offset-camera separation")
-		world.player.position=Vector3(0,0.3,23.2)
+		world.player.position=label_position+Vector3(14,0,0)
 		world.camera.position=world.player.position+Vector3(3.5,16.5,25.0)
 		world.camera.look_at(world.player.position+Vector3(0,1,0))
 		await physics_frame
-		_check(not label.visible,"district titles are hidden when the player is farther than 10m")
+		_check(not label.visible,"local signs are hidden when the player is farther than 10m")
 
 	for index in range(DIRECTIONS.size()):
 		_release_movement()

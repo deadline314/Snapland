@@ -129,7 +129,7 @@ func _replay(remote: bool, still: bool, interrupt: bool) -> void:
 		if remote:
 			await _cancel(still)
 		else:
-			for i in 20:
+			for i in 80:
 				if main.modal_kind != "dialogue": break
 				main._next_dialogue()
 	await get_tree().create_timer(0.49).timeout

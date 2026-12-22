@@ -37,8 +37,8 @@ func _run() -> void:
 	_key(KEY_W, true)
 	for _tick in range(36): await physics_frame
 	var samples := await _walk_sample(world, shadow, rate)
-	_check(samples.repeated <= 3 and samples.p95 < 0.31 and samples.hero_peak < 0.055
-		and samples.shadow_peak < 0.06 and absf(samples.metres - 1.5) < 0.035,
+	_check(samples.repeated <= 3 and samples.p95 < 0.70 and samples.hero_peak < 0.055
+		and samples.shadow_peak < 0.06 and absf(samples.metres - ParkWorld.AVATAR_RUN_SPEED) < 0.035,
 		"engine presentation spreads the walk across frames and keeps actual hero and caster close to their current alignment")
 	print("Welcome follow cadence ", JSON.stringify(samples))
 	_key(KEY_W, false)

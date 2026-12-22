@@ -74,14 +74,18 @@ func _play() -> void:
 	if not _check(main.session != null and main.audio.active_game_profile_id() == ID, "welcome game is active"): return
 	take.mark("seats", true)
 	var prior: int = main.session.get_instance_id()
-	for swap in 6:
-		if not _check(main.session != null, "active bench board"): return
+	# The third table changes its mind, so the number of swaps is not fixed.
+	for swap in 12:
+		if main.session == null or main.session.ended: break
 		var pair: Array = main.session.bench_model._next_optimal_swap()
 		if not _check(pair.size() == 2, "a legal exchange exists"): return
 		for seat in pair:
 			await _key(KEY_1 + int(seat))
 			await _wait(0.22)
 		await _wait(0.46)
+	for beat in 20:
+		if main.session == null: break
+		await _wait(0.1)
 	take.mark("result", true)
 	if not _check(main.session == null and main.modal_kind == "result" and Progress.photos.has("photo-welcome-game-11"), "actual bench result"): return
 	_check(main.audio._reward.playing and main.audio._reward.music_gain() < 0.7, "result audible on island return")

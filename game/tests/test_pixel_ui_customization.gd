@@ -110,7 +110,7 @@ func _run() -> void:
 	await _frames(2)
 	_check(settings_changes.is_empty(),"opening settings reads existing values without saving or emitting Progress.changed")
 	Progress.changed.disconnect(count_setting_changes)
-	_check(settings.tabs.size()==5 and settings.tabs.has_all(["audio", "play", "display", "controls", "text"]),"settings expose exactly Audio, Play, Display, Controls, and Language and Text categories")
+	_check(settings.tabs.size()==6 and settings.tabs.has_all(["audio", "play", "combat", "display", "controls", "text"]),"settings expose exactly Audio, Play, Combat, Display, Controls, and Language and Text categories")
 	_check(settings.content.find_child("Value_master_volume",true,false)!=null and settings.content.find_child("Value_reduced_motion",true,false)==null,"audio category keeps volume and text speed together")
 	settings._show_category("text")
 	_check(settings.tabs["text"].button_pressed and settings.content.find_child("Value_locale",true,false)!=null and settings.content.find_child("Value_font_style",true,false)!=null,"text category exposes locale and font style choices with its fixed tab selected")

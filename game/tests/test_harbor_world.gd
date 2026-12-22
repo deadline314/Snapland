@@ -24,7 +24,7 @@ func _run() -> void:
 		await physics_frame
 		world.blocked = true
 		_check(world.coastal_play == null and world.island_attractions == null and world.npc_activity == null and world.story_landmarks == null, "no welcome controllers or NPCs")
-		_check(world.character_sprites.is_empty() and world.district_labels.is_empty(), "no welcome actors or districts built")
+		_check(world.character_sprites.is_empty(), "no welcome actors built")
 		_check(world.avatar.texture != null and world.avatar_motion_rig == null, "shared complete source avatar")
 		_check(world.current_area == "潮汐碼頭", "initial harbor identity")
 		world.apply_settings({"reduced_motion": true})

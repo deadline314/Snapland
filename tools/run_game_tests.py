@@ -307,7 +307,7 @@ PASS_MARKERS = {
     "toy world tests": "PASS: toy town walking routes, physical rail branches, reversible controls and truthful map",
     "toy story tests": "PASS: toy story framing, scene continuity, atomic visit and replay",
     "garden world tests": "PASS: garden rooms, physical terraces, louver illumination, safe footing and truthful map",
-    "hotel world tests": "PASS: hotel rooms, landmarks, kept stand sites, friendly ghosts, physical routes and truthful map",
+    "hotel world tests": "PASS: hotel rooms, landmarks, kept stand sites, staff machines, curios, physical routes and truthful map",
     "sky world tests": "PASS: sky park decks, ramps without jumps, caught steps, kept stand sites, wind, wheel and truthful map",
     "cinema world tests": "PASS: cinema floors, slopes without jumps, caught steps, kept stand sites, the show and truthful map",
     "theatre world tests": "PASS: theatre islet and two levels, passages, slopes without jumps, kept stand sites, the show, house lights and truthful map",

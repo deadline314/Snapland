@@ -119,7 +119,7 @@ func _test_three_jump_gate_and_equivalent_input() -> void:
 	perfect._process(perfect.FOUNTAIN_JUMP_DURATION)
 	_expect(not perfect.ended, "all eight jump-frame intervals play before result")
 	perfect._process(perfect.FOUNTAIN_LANDING_SETTLE_SECONDS)
-	_expect(perfect.won and perfect.devil_won and perfect.score == 900, "three perfect jumps unlock devil")
+	_expect(perfect.won and perfect.devil_won and perfect.score == 1200, "three perfect jumps unlock devil")
 	perfect.queue_free()
 	cases += 1
 
@@ -160,7 +160,7 @@ func _test_pause_assist_and_reduced_motion() -> void:
 		_press_key(reduced)
 	_expect(reduced.fountain_finish_pending and not reduced.ended, "reduced-motion run still waits for landing")
 	reduced._process(reduced.fountain_finish_at - reduced.phase)
-	_expect(reduced.won and reduced.devil_won and reduced.score == 900, "reduced motion preserves timing and eligibility")
+	_expect(reduced.won and reduced.devil_won and reduced.score == 1200, "reduced motion preserves timing and eligibility")
 	reduced.queue_free()
 	var settling := _new(false)
 	var settle_results: Array[Dictionary] = []
@@ -179,7 +179,7 @@ func _test_pause_assist_and_reduced_motion() -> void:
 	_expect(not settling.ended and settle_results.is_empty(), "resume does not catch up paused landing time")
 	settling._process(0.03)
 	settling._process(0.3)
-	_expect(settle_results.size() == 1 and settle_results[0].success and settle_results[0].devil and settle_results[0].score == 900, "pending perfect result emits exactly once after the landing")
+	_expect(settle_results.size() == 1 and settle_results[0].success and settle_results[0].devil and settle_results[0].score == 1200, "pending perfect result emits exactly once after the landing")
 	settling.queue_free()
 	cases += 3
 
@@ -222,7 +222,7 @@ func _test_assisted_eligibility_and_qualification() -> void:
 		_press_key(assisted)
 	assisted._process(assisted.fountain_finish_at - assisted.phase)
 	var summary: Dictionary = assisted.score_summary()
-	_expect(assisted.won and not assisted.devil_won and assisted.score == 900, "assisted three-perfect round earns ordinary only")
+	_expect(assisted.won and not assisted.devil_won and assisted.score == 1200, "assisted three-perfect round earns ordinary only")
 	_expect(str(summary.get("qualification_text", "")).contains("輔助回合不取得小惡魔"), "assisted result explains why the devil photo was withheld")
 	_expect(str(summary.rows[0].label).contains("慢拍") and str(summary.rows[2].label).contains("休止拍"), "score rows name each phrase")
 	assisted.queue_free()

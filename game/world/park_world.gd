@@ -166,7 +166,6 @@ var lens_finish: LensFinish
 var sun: DirectionalLight3D
 var environment: Environment
 var points: Array[Dictionary] = []
-var district_labels: Array[Label3D] = []
 var local_sign_labels: Array[Label3D] = []
 var daily_pick_ribbons: Array[Label3D] = []
 var _ribbon_count := 0
@@ -1205,18 +1204,6 @@ func _local_label(text: String, pos: Vector3, size: int, color: Color = CREAM) -
 	local_sign_labels.append(label)
 	return label
 
-func _district_label(text: String, pos: Vector3, size: int, color: Color) -> Label3D:
-	# District names are local wayfinding accents; the nearby physical gateway
-	# carries the durable name, so these do not need to hang over the whole island.
-	var label := _label(text,pos,size,color)
-	label.set_meta(SIGN_TITLE, true)
-	# The player-distance gate below owns locality. Disable camera-distance culling:
-	# the offset camera can be ~30m from the player even when the title is nearby.
-	label.visibility_range_end=0.0
-	label.visible=false
-	district_labels.append(label)
-	return label
-
 ## Local signs should disappear as a whole at the edge of an orthographic
 ## view. Keep the top corners clear for the location and album controls.
 func _sign_fits_view(label: Label3D) -> bool:
@@ -1237,7 +1224,7 @@ func _update_district_label_visibility() -> void:
 	var player_x := player.global_position.x
 	var player_z := player.global_position.z
 	var seated: bool = _host().is_riding()
-	for label in district_labels+local_sign_labels:
+	for label in local_sign_labels:
 		if not is_instance_valid(label): continue
 		var dx := label.global_position.x-player_x
 		var dz := label.global_position.z-player_z

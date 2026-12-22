@@ -890,7 +890,7 @@ func _base_rule_text() -> String:
 	match mode:
 		"balloon_delivery": return "每站送達 +150；撞海膽或過快進站不扣分、記一次失誤。限時送達三站才算本局成功；未輔助且零失誤才得小惡魔拍貼。"
 		"kite_rings": return "中心穿環 +100、擦邊 +60，漏環或斷線不加分。五環全過才算本局成功；未輔助、五環全中心且零救援才得小惡魔拍貼。"
-		"fountain_timing": return "三跳總分 0–900；每跳完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超出或沒跳為錯過 0 分。輔助放寬為 ±110／240／340ms。三跳全中才算本局成功；未輔助且三跳完美才得小惡魔拍貼。"
+		"fountain_timing": return "三跳基本分 0–900；每跳完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超出或沒跳為錯過 0 分。輔助放寬為 ±110／240／340ms。三跳全中才算本局成功；未輔助且三跳完美才得小惡魔拍貼。"
 		"crowd_traffic": return "每隊安全通過 +50；開始過路前等不到 2.2 秒 +20、不到 4.4 秒 +10；救援隊及時通行另 +50。六隊全部安全才算本局成功；未輔助、無隊伍改道且總分至少 430 才得小惡魔拍貼。"
 		"hat_catching": return HatRescueModelScript.score_rule_text()
 		"ribbon_rhythm": return RibbonRhythmModelScript.score_rule_text()
