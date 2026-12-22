@@ -779,6 +779,7 @@ func _build_lighting() -> void:
 	sun.light_cull_mask &= ~SCENERY_RENDER_LAYER
 	add_child(sun)
 	contact_shadow_material = _make_contact_shadow_material()
+	contact_shadow_material.set_meta(&"ground_decal", true)
 
 func _make_contact_shadow_material(for_shoes := false) -> StandardMaterial3D:
 	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)

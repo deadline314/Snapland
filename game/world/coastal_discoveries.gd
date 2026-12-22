@@ -2,6 +2,7 @@ extends Node3D
 ## Optional, scene-owned toys: manual optics and a garden that responds to water.
 ## No score, quest event, item, timer pressure or persistent reward.
 const CoastalCircuit = preload("res://game/world/coastal_circuit.gd")
+const BEAM = preload("res://game/world/light_beam.gdshader")
 var world: Node3D
 const RAY_LENGTH := 11.5
 var controlling := false
@@ -40,7 +41,7 @@ func _build_optics() -> void:
 	lens.name = "PlayerLighthouseLens"
 	lens.position = lens_origin
 	add_child(lens)
-	var housing: MeshInstance3D = world._cylinder(lens_origin, 0.42, 0.34, Color("#bb955c"))
+	var housing: MeshInstance3D = world._cylinder(lens_origin, 0.42, 0.34, Color("#4d5559"))
 	housing.reparent(lens)
 	housing.rotation.z = PI * 0.5
 	# This registered light shares the existing eight-light/two-shadow budget.
@@ -57,33 +58,35 @@ func _build_optics() -> void:
 	cone.top_radius = 0.10
 	cone.bottom_radius = 0.84
 	cone.height = RAY_LENGTH
-	cone.radial_segments = 12
+	cone.radial_segments = 20
+	cone.cap_top = false
+	cone.cap_bottom = false
 	beam = MeshInstance3D.new()
 	beam.name = "LighthouseLightShaft"
 	beam.mesh = cone
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var haze := StandardMaterial3D.new()
-	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	haze.cull_mode = BaseMaterial3D.CULL_DISABLED
-	haze.albedo_color = Color(1.0, 0.86, 0.52, 0.065)
+	var haze := ShaderMaterial.new()
+	haze.shader = BEAM
+	haze.set_shader_parameter("beam_color", Color("#ffe2a8"))
+	haze.set_shader_parameter("beam_length", RAY_LENGTH)
+	haze.set_shader_parameter("intensity", 0.5)
 	beam.material_override = haze
 	add_child(beam)
 	for angle in receiver_angles:
 		var direction := Vector3(-cos(angle), -0.42, sin(angle)).normalized()
 		var p := lens_origin + direction * RAY_LENGTH
-		world._cylinder(Vector3(p.x, 0.0, p.z), 0.13, p.y * 2.0, Color("#52776f"))
-		world._cylinder(Vector3(p.x, 0.1, p.z), 0.55, 0.22, Color("#a98c5b"))
-		var reflector: MeshInstance3D = world._sphere(p, 0.48, Color("#668b86"))
+		world._cylinder(Vector3(p.x, 0.0, p.z), 0.13, p.y * 2.0, Color("#5a6468"))
+		world._cylinder(Vector3(p.x, 0.1, p.z), 0.55, 0.22, Color("#8c4238"))
+		var reflector: MeshInstance3D = world._sphere(p, 0.48, Color("#7f9294"))
 		reflector.name = "SeaSignalReflector%d" % receivers.size()
 		reflector.material_override = reflector.material_override.duplicate()
 		receivers.append(reflector)
 	# The low wheel is beside the reachable trail, not on the inaccessible tower.
 	var helm := Vector3(lighthouse_stop.x - 0.9, 0, lighthouse_stop.z)
-	world._cylinder(helm + Vector3(0, 0.7, 0), 0.12, 1.2, Color("#755d40"))
-	var wheel: MeshInstance3D = world._cylinder(helm + Vector3(0, 1.25, 0), 0.37, 0.10, Color("#c49d62"))
+	world._cylinder(helm + Vector3(0, 0.7, 0), 0.12, 1.2, Color("#5a6468"))
+	var wheel: MeshInstance3D = world._cylinder(helm + Vector3(0, 1.25, 0), 0.37, 0.10, Color("#a33a2c"))
 	wheel.rotation.x = PI * 0.5
-	world._box(helm + Vector3(0, 1.25, 0.1), Vector3(0.60, 0.08, 0.08), Color("#486c68"))
+	world._box(helm + Vector3(0, 1.25, 0.1), Vector3(0.60, 0.08, 0.08), Color("#2f383b"))
 
 func _build_garden() -> void:
 	# Keep the four established pots and stems; add distinct buds and petals.
@@ -102,15 +105,15 @@ func _build_garden() -> void:
 			mesh.scale = Vector3(1.0, 0.40, 1.0)
 			mesh.reparent(flower)
 		flowers.append(flower)
-	world._box(glasshouse + Vector3(0, 0.35, 2.4), Vector3(3.6, 0.12, 0.16), Color("#668d8b"))
+	world._box(glasshouse + Vector3(0, 0.35, 2.4), Vector3(3.6, 0.12, 0.16), Color("#7a8486"))
 	for index in 8:
-		var drop: MeshInstance3D = world._sphere(glasshouse + Vector3(-1.2 + float(index % 4) * 0.8, 1.9, 2.65), 0.035, Color("#a6ded7"))
+		var drop: MeshInstance3D = world._sphere(glasshouse + Vector3(-1.2 + float(index % 4) * 0.8, 1.9, 2.65), 0.035, Color("#a9c8c6"))
 		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		droplets.append(drop)
 	# The valve stands on a short post between the trail plaque and the glasshouse door.
 	var valve := glasshouse + Vector3(-0.6, 0, 3.6)
-	world._cylinder(valve + Vector3(0, 0.5, -0.12), 0.06, 1.0, Color("#755d40"))
-	garden_handle = world._cylinder(valve + Vector3(0, 1.0, 0), 0.3, 0.10, Color("#bd925a"))
+	world._cylinder(valve + Vector3(0, 0.5, -0.12), 0.06, 1.0, Color("#5a6468"))
+	garden_handle = world._cylinder(valve + Vector3(0, 1.0, 0), 0.3, 0.10, Color("#a33a2c"))
 	garden_handle.rotation.x = PI * 0.5
 
 func activate(id: String) -> bool:
@@ -171,7 +174,7 @@ func _update_optics() -> void:
 		var mat := receivers[index].material_override as StandardMaterial3D
 		mat.emission_enabled = hit
 		mat.emission = Color("#ffda89") if hit else Color.BLACK
-		mat.albedo_color = Color("#ffe9b0") if hit else Color("#668b86")
+		mat.albedo_color = Color("#ffe9b0") if hit else Color("#7f9294")
 		if hit: receiver_active = index
 
 func _update_garden() -> void:

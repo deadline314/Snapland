@@ -283,6 +283,8 @@ PASS_MARKERS = {
     "pixel UI button depth tests": "PASS: Paper pixel-button depth, state, focus and contrast checks",
     "interface motion tests": "PASS: interface motion rests, button feedback and region cover release (",
     "menu memory tests": "PASS: menu memory reuse; six panels x10 keep baked textures, styles, fonts, glyph sizes and pages and nodes",
+    "outskirts tests": "PASS: outskirts, ",
+    "showroom tests": "Showroom checks finished with 0 failures",
     "scene standards tests": "PASS: scene standards hold or improve in all 11 regions (",
     "island wind tests": "PASS: shared island wind declaration, users and reduced-motion freeze (",
     "picture quality tests": "PASS: picture quality levels, saved setting and world budgets (",

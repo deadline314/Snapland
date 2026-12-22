@@ -164,6 +164,8 @@ func register_geometry(target: GeometryInstance3D, source_material: Material) ->
 	if not _capture_active or not is_instance_valid(target):
 		return
 	var original: Material = target.material_override if target.material_override != null else source_material
+	# A shadow painted on the ground never stands in front of anyone.
+	if original != null and original.has_meta(&"ground_decal"): return
 	var coastal_source := _is_coastal_surface(original)
 	if not coastal_source and not _is_supported_standard_surface(original):
 		_warn_unsupported_material(target, original)

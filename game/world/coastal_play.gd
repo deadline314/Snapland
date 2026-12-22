@@ -41,16 +41,16 @@ func configure(owner_world: Node3D) -> void:
  # can be read from the trail rather than being hidden behind the wheel.
  _wheel=CoastalCircuit.landmark("tide-wheel")
  _wheel.y=0.0
- gate=world._box(_wheel+Vector3(0,0.65,2),Vector3(2.3,0.7,0.14),Color("#b79459"))
+ gate=world._box(_wheel+Vector3(0,0.65,2),Vector3(2.3,0.7,0.14),Color("#a8862f"))
  gate.name="PlayerSluiceGate"
  for side in [-1,1]:
-  world._box(_wheel+Vector3(side*1.3,0.95,2),Vector3(0.16,1.9,0.2),Color("#71583c"))
- world._box(_wheel+Vector3(0,1.85,2),Vector3(2.85,0.16,0.2),Color("#9b8055"))
- spill=world._box(_wheel+Vector3(0,0.61,2.1),Vector3(1.9,0.6,0.045),Color("#8dc6bb"))
- var valve: MeshInstance3D=world._cylinder(_wheel+Vector3(-2.8,1.0,0.6),0.32,0.08,Color("#c9995d"))
+  world._box(_wheel+Vector3(side*1.3,0.95,2),Vector3(0.16,1.9,0.2),Color("#5a6468"))
+ world._box(_wheel+Vector3(0,1.85,2),Vector3(2.85,0.16,0.2),Color("#6d777a"))
+ spill=world._box(_wheel+Vector3(0,0.61,2.1),Vector3(1.9,0.6,0.045),Color("#7fa9a6"))
+ var valve: MeshInstance3D=world._cylinder(_wheel+Vector3(-2.8,1.0,0.6),0.32,0.08,Color("#a33a2c"))
  valve.rotation.x=PI*0.5
  for index in 5:
-  var stream: MeshInstance3D=world._box(_wheel+Vector3(-0.85+index*0.38,0.31,0),Vector3(0.12,0.035,0.6),Color("#a6e1d0"))
+  var stream: MeshInstance3D=world._box(_wheel+Vector3(-0.85+index*0.38,0.31,0),Vector3(0.12,0.035,0.6),Color("#8fb8b2"))
   streams.append(stream)
  _update_gate()
  discoveries=Discoveries.new()
@@ -96,7 +96,7 @@ func _build_ball() -> void:
  world._point("play:recall","拿回海漂球",RECALL_POINT)
  # A low cradle makes the recall position legible without another floating sign.
  for side in [-1,1]:
-  world._box(RECALL_POINT+Vector3(side*0.36,0.04,0),Vector3(0.12,0.32,0.9),Color("#8e7352"))
+  world._box(RECALL_POINT+Vector3(side*0.36,0.04,0),Vector3(0.12,0.32,0.9),Color("#6d777a"))
 
 func activate(id: String) -> bool:
  if not is_instance_valid(world) or world.blocked or not world.is_processing() or not _focused:return false
