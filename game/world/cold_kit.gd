@@ -352,13 +352,32 @@ func set_night(lamp_level: float, by_day := 0.25) -> void:
 # --- Helpers --------------------------------------------------------------------
 
 func _neon_batch() -> Kit.Batch:
+	return kit.batch("cold:neon", kit.unit_post, neon_material(world))
+
+
+## The tube material every neon and indicator in this world shares: instance
+## colour is the gas, instance alpha below 1 makes it stutter.
+static func neon_material(owner_world: Node3D) -> ShaderMaterial:
 	const KEY := "cold:neon"
-	var lit := world.material_cache.get(KEY) as ShaderMaterial
+	var lit := owner_world.material_cache.get(KEY) as ShaderMaterial
 	if lit == null:
-		lit = _moving(NEON, KEY)
+		lit = ShaderMaterial.new()
+		lit.shader = NEON
 		lit.set_shader_parameter("energy", 2.4)
 		lit.set_shader_parameter("flicker", 0.8)
-	return kit.batch(KEY, kit.unit_post, lit)
+		owner_world.material_cache[KEY] = lit
+		owner_world.component_motion.register_shader(lit)
+	return lit
+
+
+## Plain glowing paint for a lamp that moves or changes by itself.
+static func light_material(color: Color, energy: float) -> StandardMaterial3D:
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = color.darkened(0.6)
+	lit.emission_enabled = true
+	lit.emission = color
+	lit.emission_energy_multiplier = energy
+	return lit
 
 
 ## A cached shader material whose `motion` follows the reduced-motion setting.

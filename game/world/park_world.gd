@@ -45,6 +45,8 @@ const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const SIGN_TITLE := &"sign_title"
 const WelcomePrints = preload("res://game/world/welcome_print_booths.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
+const Showroom = preload("res://game/world/showroom.gd")
+const ColdKit = preload("res://game/world/cold_kit.gd")
 const Outskirts = preload("res://game/world/outskirts.gd")
 const WelcomeFerry = preload("res://game/world/welcome_ferry.gd")
 const WATER = preload("res://game/world/water.gdshader")
@@ -266,6 +268,7 @@ var actor_shadow_proxies: Array[Dictionary] = []
 var coastal_rotors: Array[Node3D] = []
 var coastal_play: Node3D
 var outskirts: Node3D
+var showroom: Node3D
 var island_attractions: Node
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
@@ -642,6 +645,7 @@ func standing_region() -> String:
 
 ## Hand the sticker count to the gates (see DistrictHost.set_sticker_count).
 func set_sticker_count(count: int) -> void:
+	if is_instance_valid(showroom): showroom.set_on_file(count > 0)
 	if is_instance_valid(district_host): district_host.set_sticker_count(count)
 
 func _build_region_activities() -> void:
@@ -1730,53 +1734,39 @@ func _build_fitting_batches() -> void:
 	_fitting_batches.clear()
 
 func _lantern(pos: Vector3) -> void:
-	if _batch_fittings:
-		_fitting("lantern-holder","cylinder",_vertex_color_material("lantern-fittings"),Transform3D(Basis().scaled(Vector3(0.28,0.36,0.28)),pos),Color("#805b39"))
-		_fitting("lantern-cap","cone",_vertex_color_material("lantern-fittings"),Transform3D(Basis().scaled(Vector3(0.2,0.12,0.2)),pos+Vector3(0,0.24,0)),Color("#7d6345"))
-	else:
-		_cylinder(pos,0.14,0.36,Color("#805b39"))
-		var cap := _cone(pos+Vector3(0,0.24,0),Color("#7d6345"))
-		cap.scale=Vector3(0.2,0.12,0.2)
-	var shade := _box(pos+Vector3(0,0.05,0),Vector3(0.3,0.3,0.3),Color("#f6ca78"))
-	shade.material_override = _mat(Color("#ffd68b"),true)
-	component_motion.register_component(shade,"soft_scale",float(lamps.size())*0.23)
-	if lamps.size() < 12:
-		var light := OmniLight3D.new()
-		light.position = pos
-		light.light_color = Color("#ffc276")
-		light.omni_range = 4.2
-		light.light_energy = 0.0
-		add_child(light)
-		lamps.append(light)
-		# Keep local light output stable; animated lantern energy reads as flicker.
+	# A strip lamp in a navy clip; all of them share two batched draws.
+	_fitting("lantern-clip","box",_vertex_color_material("lantern-fittings"),Transform3D(Basis().scaled(Vector3(0.2,0.1,0.2)),pos+Vector3(0,0.24,0)),Color("#1f3547"))
+	_led(pos, Vector3(0.09,0.4,0.09), Color("#ffd08a"))
+	if lamps.size() < 12: _street_light(pos, 4.2)
 
-func _arch(pos: Vector3, title: String, color: Color, wide := 5.0) -> void:
-	# Register the arch's opaque frame and its title's local visibility. Lanterns
-	# keep their existing materials; the title hides only when it overlaps the mask.
-	occlusion_controller.begin_building()
-	var left_pillar := _box(pos+Vector3(-wide*0.5,1.65,0),Vector3(0.72,3.3,0.92),Color("#ac9875"),true)
-	_set_registered_surface(left_pillar, _coastal_surface(4,1.7,Color("#e0cdaa")))
-	var blocker := left_pillar.get_child(0) as StaticBody3D
-	var right_pillar := _box(pos+Vector3(wide*0.5,1.65,0),Vector3(0.72,3.3,0.92),Color("#ac9875"),true)
-	_set_registered_surface(right_pillar, _coastal_surface(4,1.7,Color("#e0cdaa")))
-	var arch_beam := _box(pos+Vector3(0,3.35,0),Vector3(wide+1.1,0.86,0.98),color)
-	_set_registered_surface(arch_beam, _coastal_surface(3,2.0,color.lightened(0.08)))
-	var arch_cornice := _box(pos+Vector3(0,3.84,-0.02),Vector3(wide+1.5,0.22,1.2),Color("#315d60"))
-	_set_registered_surface(arch_cornice, _coastal_surface(2,1.5,Color("#92a89a")))
-	var arch_underside := _box(pos+Vector3(0,2.88,-0.03),Vector3(wide+0.95,0.18,0.92),Color("#7e5844"))
-	_set_registered_surface(arch_underside, _coastal_surface(1,1.8,Color("#b99a6f")))
-	for i in range(7):
-		var flag := _box(pos+Vector3(-wide*0.45+i*wide*0.15,2.85,0),Vector3(0.4,0.35,0.04),CORAL if i%2==0 else GOLD)
-		component_motion.register_component(flag,"flag",float(i)*0.6)
-	# Painted on the beam's front face, below the cornice's overhang, so the
-	# deeper cornice can never cover the name (ART-68).
-	var arch_title := _label(title,pos+Vector3(0,3.32,0.51),30)
-	arch_title.set_meta(SIGN_TITLE, true)
-	arch_title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	occlusion_controller.register_visibility_label(arch_title)
-	occlusion_controller.finish_building(blocker)
-	for side in [-1,1]:
-		_lantern(pos+Vector3(side*(wide*0.5-0.4),2.3,0))
+## A lit tube in the shared strip-lamp batch. Past the upkeep line some are dead
+## and some stutter.
+func _led(pos: Vector3, size: Vector3, color: Color) -> bool:
+	var chance := fposmod(sin(pos.x * 12.99 + pos.z * 78.23) * 43758.55, 1.0)
+	var spot := Vector2(pos.x, pos.z)
+	var wild := embedded_in == null and spot.distance_to(IslandScenery.UPKEEP_CENTER) > IslandScenery.WILD_RADIUS
+	# A machine that still takes players keeps its lamp.
+	for entry: Dictionary in IslandLayout.GAME_ENTRIES:
+		if wild and spot.distance_to(Vector2(entry.position.x, entry.position.z)) < 9.0: wild = false
+	if wild and chance < 0.4:
+		_fitting("lantern-clip","box",_vertex_color_material("lantern-fittings"),Transform3D(Basis().scaled(size),pos),Color("#2b3033"))
+		return false
+	_fitting("strip-lamps","cylinder",ColdKit.neon_material(self),Transform3D(Basis().scaled(size),pos),Color(color, 0.4 if wild and chance < 0.62 else 1.0))
+	return true
+
+func _street_light(pos: Vector3, reach: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = Color("#ffcf92")
+	light.omni_range = reach
+	light.light_energy = 0.0
+	# The upkeep line keeps its lamps at full strength; it is on camera all night.
+	if embedded_in == null and Vector2(pos.x, pos.z).distance_to(IslandScenery.UPKEEP_CENTER) < 24.0: light.set_meta(&"strength", 1.7)
+	add_child(light)
+	lamps.append(light)
+
+func _arch(pos: Vector3, title: String, wide := 5.0) -> void:
+	Showroom.portal(self, pos, title, wide)
 
 func _build_dock() -> void:
 	var dock_base := _box(WELCOME_DOCK_CENTER,WELCOME_DOCK_SIZE,Color("#8d6d4c"))
@@ -1809,7 +1799,7 @@ func _build_dock() -> void:
 				var rope := _box(Vector3(side*2.5,1.12,z+1.35),Vector3(0.07,0.08,2.7),Color("#ddcba0"))
 				rope.rotation.x = 0.08
 				if i % 2 == 0: _lantern(Vector3(side*2.5,1.45,z+1.35))
-	_arch(Vector3(0,0,13.8),"SNAPLAND",TEAL,5.5)
+	_arch(Vector3(0,0,13.8),"SNAPLAND",5.5)
 	_box(Vector3(0,0.22,14.4),Vector3(6.6,0.18,0.28),Color("#d7bc8d"))
 	for side in [-1,1]:
 		_cylinder(Vector3(side*3.15,1.5,15.2),0.09,3.0,Color("#755b40"))
@@ -1827,16 +1817,18 @@ func _build_dock() -> void:
 func _build_plaza() -> void:
 	# Tiered fountain anchors the main area's visual silhouette.
 	var fountain_base := _cylinder(Vector3(0,0.45,0),2.8,0.6,Color("#ac9875"))
-	fountain_base.material_override = _coastal_surface(4,2.0,Color("#e1cfab"))
+	var enamel := ColdKit.new(SceneryKit.new(self))
+	fountain_base.material_override = enamel.material("panel")
+	_cylinder(Vector3(0,0.24,0),3.05,0.16,Color("#1f3547"))
 	var rim_tiles: Array[Transform3D] = []
 	var rim_colors: Array[Color] = []
 	for i in range(24):
 		var a := i*TAU/24.0
 		rim_tiles.append(Transform3D(Basis().rotated(Vector3.UP,-a).scaled(Vector3(0.47,0.07,0.2)),Vector3(cos(a)*2.57,0.79,sin(a)*2.57)))
-		rim_colors.append([Color("#dfc99e"),Color("#e7d7b8")][i%2])
+		rim_colors.append([Color("#d6d8d0"),Color("#c4c8c2")][i%2])
 	_multi_mesh(BoxMesh.new(),Vector3.ZERO,rim_tiles,rim_colors,_vertex_color_material("fountain-rim-tiles", 0.9, true)).name = "FountainRimTiles"
 	var fountain_rim := _cylinder(Vector3(0,0.78,0),2.5,0.13,Color("#7ac3c8"))
-	fountain_rim.material_override = _coastal_surface(5,0.8,Color("#d9eee5"))
+	fountain_rim.material_override = enamel.material("tile")
 	fountain_water = ShaderMaterial.new()
 	fountain_water.shader = WATER
 	var disk := CylinderMesh.new()
@@ -1845,16 +1837,17 @@ func _build_plaza() -> void:
 	disk.height=0.07
 	_mesh(disk,Vector3(0,0.86,0),fountain_water)
 	var fountain_spire := _cylinder(Vector3(0,1.2,0),0.55,1.0,Color("#b89b70"))
-	fountain_spire.material_override = _coastal_surface(4,1.25,Color("#ddc79f"))
+	fountain_spire.material_override = enamel.material("panel")
 	var fountain_cap := _cylinder(Vector3(0,1.8,0),1.5,0.25,Color("#ad936c"))
-	fountain_cap.material_override = _coastal_surface(7,1.0,Color("#ceb27a"))
-	_sphere(Vector3(0,2.2,0),0.42,GOLD)
+	fountain_cap.material_override = enamel.material("panel")
+	_cylinder(Vector3(0,1.96,0),1.2,0.07,Color("#1f3547"))
+	_cylinder(Vector3(0,2.03,0),0.5,0.1,Color("#12191e"))
 	for i in range(8):
 		var a := i*TAU/8.0
 		var stream := _box(Vector3(cos(a)*1.15,1.38,sin(a)*1.15),Vector3(0.07,0.64,0.07),Color("#79cbd0"))
 		stream.rotation.z=cos(a)*0.32
 		stream.rotation.x=sin(a)*0.32
-		_cylinder(Vector3(cos(a)*1.55,0.95,sin(a)*1.55),0.11,0.12,GOLD)
+		_cylinder(Vector3(cos(a)*1.55,0.95,sin(a)*1.55),0.11,0.12,Color("#b08a4a"))
 	for i in range(12):
 		var a := i*TAU/12.0
 		var bead := _sphere(Vector3(cos(a)*1.2,1.8,sin(a)*1.2),0.08,Color("#b3e4df"))
@@ -1877,16 +1870,14 @@ func _build_plaza() -> void:
 	shape.shape=cylinder
 	collision.add_child(shape)
 	add_child(collision)
-	_kiosk(Vector3(-8,0,5),"導覽亭",TEAL)
+	_kiosk(Vector3(-8,0,5),"導覽亭")
 	# Keep the whole sprite on one ground level: the raised avenue starts at x=-4.5.
 	_npc(Vector3(-3.8,0,5.0),CORAL,"票票")
 	_point("guide","與票票合照",Vector3(-3.8,0,5.0))
-	_kiosk(Vector3(8,0,5),"拍貼本",CORAL)
+	_kiosk(Vector3(8,0,5),"拍貼本")
 	_point("album","翻閱拍貼收藏",Vector3(8,0,7))
-	_kiosk(Vector3(-9,0,-5),"借用道具",GOLD)
+	_kiosk(Vector3(-9,0,-5),"借用道具")
 	_point("settings","設定與輔助",Vector3(-9,0,-3))
-	_cylinder(Vector3(9,1.1,-5),0.45,2.2,TEAL)
-	_sphere(Vector3(9,2.4,-5),0.7,CREAM)
 	_local_label("日夜鐘",Vector3(9,3.5,-5),26)
 	_point("clock","切換日夜",Vector3(9,0,-3))
 	for side in [-1.0,1.0]:
@@ -1894,29 +1885,21 @@ func _build_plaza() -> void:
 		_bench(Vector3(side*12.0,0,-8.0))
 		_shrub_cluster(Vector3(side*14.0,0,2.0),side)
 		_shrub_cluster(Vector3(side*14.0,0,-5.8),-side)
-	_arch(Vector3(0,0,-11),"迎賓大道",CORAL,8)
+	_arch(Vector3(0,0,-11),"迎賓大道",8)
+	showroom = Showroom.new()
+	showroom.name = "Showroom"
+	add_child(showroom)
+	showroom.build(self)
 
 func _bench(pos: Vector3) -> void:
-	var wood := Color("#956d48")
-	if _batch_fittings:
-		for board in range(3):
-			var tone := wood if board%2==0 else Color("#a77b50")
-			_fitting("bench-" + tone.to_html(false),"box",_wood_material(tone),Transform3D(Basis().scaled(Vector3(2.0,0.09,0.13)),pos+Vector3(0,0.72,board*0.16-0.16)))
-		for side in [-1.0,1.0]:
-			_fitting("bench-iron","box",_vertex_color_material("bench-iron"),Transform3D(Basis().scaled(Vector3(0.11,0.7,0.12)),pos+Vector3(side*0.78,0.38,0)),Color("#5f5142"))
-			_fitting("bench-iron","box",_vertex_color_material("bench-iron"),Transform3D(Basis().scaled(Vector3(0.12,1.05,0.12)),pos+Vector3(side*0.78,1.12,-0.26)),Color("#5f5142"))
-			_fitting("bench-studs","cylinder",_vertex_color_material("bench-iron"),Transform3D(Basis().scaled(Vector3(0.26,0.12,0.26)),pos+Vector3(side*0.78,0.87,0.16)),GOLD)
-		_fitting("bench-" + wood.to_html(false),"box",_wood_material(wood),Transform3D(Basis().scaled(Vector3(1.82,0.16,0.13)),pos+Vector3(0,1.17,-0.26)))
-		return
-	for board in range(3):
-		var seat := _box(pos+Vector3(0,0.72,board*0.16-0.16),Vector3(2.0,0.09,0.13),wood if board%2==0 else Color("#a77b50"))
-		seat.material_override=_wood_material(Color("#956d48") if board%2==0 else Color("#a77b50"))
-	for side in [-1.0,1.0]:
-		_box(pos+Vector3(side*0.78,0.38,0),Vector3(0.11,0.7,0.12),Color("#5f5142"))
-		_box(pos+Vector3(side*0.78,1.12,-0.26),Vector3(0.12,1.05,0.12),Color("#5f5142"))
-		_cylinder(pos+Vector3(side*0.78,0.87,0.16),0.13,0.12,GOLD)
-	var back := _box(pos+Vector3(0,1.17,-0.26),Vector3(1.82,0.16,0.13),wood)
-	back.material_override=_wood_material(wood)
+	Showroom.bench_parts(_place_bench_part, pos)
+
+func _place_bench_part(part: String, size: Vector3, at: Vector3, turn: Basis) -> void:
+	var placed := Transform3D(turn.scaled_local(size), at)
+	if part == "slats":
+		_fitting("bench-slats","box",_wood_material(Color("#8d6a4a")),placed)
+	else:
+		_fitting("bench-iron","box",_vertex_color_material("bench-iron"),placed,Color("#26394a") if part == "iron" else Color("#c2b48a"))
 
 func _shrub_cluster(pos: Vector3, seed_value: float) -> void:
 	if _foliage_has("shrub"):
@@ -1935,88 +1918,20 @@ func _shrub_cluster(pos: Vector3, seed_value: float) -> void:
 		var blossom := _box(pos+Vector3(side*0.3,0.26,0.28),Vector3(0.18,0.12,0.15),CORAL if side<0 else GOLD)
 		blossom.rotation.y=side*0.35
 
-func _kiosk(pos: Vector3, title: String, color: Color) -> void:
-	occlusion_controller.begin_building()
-	var opaque_base := _box(pos+Vector3(0,0.7,0),Vector3(3.8,1.3,2.5),CREAM,true)
-	var blocker := opaque_base.get_child(0) as StaticBody3D
-	_box(pos+Vector3(0,0.48,1.28),Vector3(3.7,0.14,0.11),Color("#876843"))
-	_box(pos+Vector3(0,1.25,1.31),Vector3(3.1,0.12,0.13),Color("#876843"))
-	var product_transforms: Array[Transform3D]=[]
-	var product_colors: Array[Color]=[]
-	for i in range(5):
-		product_transforms.append(Transform3D(Basis().scaled(Vector3(0.34,0.08,0.65)),Vector3(-1.1+i*0.55,1.45,0.7)))
-		product_colors.append([CORAL,GOLD,TEAL,Color("#7abec3"),CORAL][i])
-	_multi_mesh(BoxMesh.new(),pos,product_transforms,product_colors,_vertex_color_material("kiosk-products", 0.9, true))
-	_box(pos+Vector3(0,1.7,0),Vector3(4.2,0.3,3),color)
-	var support_transforms: Array[Transform3D]=[]
-	var support_colors: Array[Color]=[]
-	for side in [-1.0,1.0]:
-		for row in range(2):
-			support_transforms.append(Transform3D(Basis().scaled(Vector3(0.16 if row==0 else 0.12,1.4 if row==0 else 1.2,0.16 if row==0 else 0.12)),Vector3(side*(1.65 if row==0 else 1.87),1.85 if row==0 else 1.9,0.0 if row==0 else 0.8)))
-			support_colors.append(TEAL if row==0 else Color("#9a7854"))
-	_multi_mesh(BoxMesh.new(),pos,support_transforms,support_colors,_vertex_color_material("kiosk-supports", 0.9, true))
-	# Two printed-paper roof planes make the stand read as a little harbor pavilion.
-	var roof_left := _box(pos+Vector3(-1.08,2.62,0),Vector3(2.35,0.28,3.35),color)
-	var roof_right := _box(pos+Vector3(1.08,2.62,0),Vector3(2.35,0.28,3.35),color)
-	roof_left.rotation.z=0.18
-	roof_right.rotation.z=-0.18
-	_box(pos+Vector3(0,2.87,0),Vector3(0.22,0.32,3.45),Color("#866b47"))
-	_box(pos+Vector3(0,2.48,1.69),Vector3(4.85,0.14,0.12),Color("#f1d9a9"))
-	var scallop_transforms: Array[Transform3D]=[]
-	var scallop_colors: Array[Color]=[]
-	for i in range(9):
-		var tilt := 0.04 if i%2==0 else -0.04
-		scallop_transforms.append(Transform3D(Basis().rotated(Vector3.FORWARD,tilt).scaled(Vector3(0.45,0.38,0.13)),Vector3(-1.8+i*0.45,2.25,1.72)))
-		scallop_colors.append(CREAM if i%2==0 else Color("#f1d9a9"))
-	_multi_mesh(BoxMesh.new(),pos,scallop_transforms,scallop_colors,_vertex_color_material("kiosk-awning-fringe", 0.9, true))
-	var plaque := _box(pos+Vector3(0,2.01,1.59),Vector3(2.7,0.54,0.12),Color("#755a3c"))
-	_box(pos+Vector3(0,2.01,1.67),Vector3(2.55,0.4,0.06),color)
-	_local_label(title,pos+Vector3(0,1.94,1.73),19).set_meta(SIGN_TITLE, true)
-	# Small brass studs and roof tiles share batched meshes across each stand.
-	var tile_transforms: Array[Transform3D]=[]
-	var tile_colors: Array[Color]=[]
-	for side in [-1.0,1.0]:
-		for row in range(3):
-			for col in range(5):
-				var tile_basis := Basis().rotated(Vector3.FORWARD,-side*0.18).scaled(Vector3(0.32,0.035,0.58))
-				tile_transforms.append(Transform3D(tile_basis,Vector3(side*(0.32+col*0.43),2.79-row*0.075,-1.0+row*0.8)))
-				tile_colors.append(Color("#a96d55") if (col+row)%3==0 else color)
-	_multi_mesh(BoxMesh.new(),pos,tile_transforms,tile_colors,_vertex_color_material("kiosk-roof-tiles", 0.9, true))
-	var stud_transforms: Array[Transform3D]=[]
-	var stud_colors: Array[Color]=[]
-	for side in [-1.0,1.0]:
-		stud_transforms.append(Transform3D(Basis().scaled(Vector3(0.1,0.1,0.06)),Vector3(side*1.9,1.95,1.73)))
-		stud_colors.append(GOLD)
-	_multi_mesh(BoxMesh.new(),pos,stud_transforms,stud_colors,_vertex_color_material("kiosk-studs", 0.9, true))
-	occlusion_controller.finish_building(blocker)
+func _kiosk(pos: Vector3, title: String) -> void:
+	Showroom.pavilion(self, pos, title)
 
 func _lamppost(pos: Vector3) -> void:
-	if _foliage_has("lamp"):
-		_foliage_sprite("lamp",pos,2.85)
-		var decorative_light := OmniLight3D.new()
-		decorative_light.position=pos+Vector3(0,2.18,0)
-		decorative_light.light_color=Color("#ffd79a")
-		decorative_light.omni_range=5.2
-		decorative_light.light_energy=0.0
-		add_child(decorative_light)
-		lamps.append(decorative_light)
-		# Keep local light output stable; animated lantern energy reads as flicker.
-		return
-	_cylinder(pos+Vector3(0,1.2,0),0.09,2.4,Color("#554c3f"))
-	_cylinder(pos+Vector3(0,2.25,0),0.28,0.12,Color("#92734c"))
-	var glow := _box(pos+Vector3(0,2.55,0),Vector3(0.3,0.42,0.3),Color("#f4d292"))
-	glow.material_override=_mat(Color("#ffe0a0"),true)
-	for side in [-1,1]:
-		_box(pos+Vector3(side*0.21,2.76,0),Vector3(0.06,0.48,0.06),Color("#554c3f"))
-	_cylinder(pos+Vector3(0,2.98,0),0.19,0.08,Color("#554c3f"))
-	var light := OmniLight3D.new()
-	light.position=pos+Vector3(0,2.55,0)
-	light.light_color=Color("#ffd79a")
-	light.omni_range=5.2
-	light.light_energy=0.0
-	add_child(light)
-	lamps.append(light)
-	# Keep local light output stable; animated lantern energy reads as flicker.
+	# Slim steel mast, one arm toward the lens, a strip under it.
+	var steel := _vertex_color_material("lamp-steel")
+	var navy := Color("#26394a")
+	var top := pos + Vector3(0,3.05,0)
+	_fitting("lamp-masts","cylinder",steel,Transform3D(Basis().scaled(Vector3(0.12,3.1,0.12)),pos+Vector3(0,1.55,0)),navy)
+	_fitting("lamp-masts","cylinder",steel,Transform3D(Basis().scaled(Vector3(0.3,0.5,0.3)),pos+Vector3(0,0.25,0)),navy.darkened(0.2))
+	_fitting("lamp-arms","box",steel,Transform3D(Basis().scaled(Vector3(0.1,0.07,0.95)),top+Vector3(0,0,0.36)),navy)
+	_fitting("lamp-arms","box",steel,Transform3D(Basis().scaled(Vector3(0.3,0.09,0.6)),top+Vector3(0,0.02,0.72)),Color("#c9ccc6"))
+	_fitting("lamp-arms","box",steel,Transform3D(Basis().scaled(Vector3(0.18,0.26,0.12)),pos+Vector3(0,1.5,0.1)),Color("#c9ccc6"))
+	if _led(top+Vector3(0,-0.05,0.74), Vector3(0.38,0.05,0.74), Color("#ffdca8")): _street_light(top+Vector3(0,-0.6,0.9), 7.0)
 
 func _build_avenue() -> void:
 	WelcomePrints.build(self)
@@ -2036,7 +1951,7 @@ func _build_avenue() -> void:
 	var bench := _box(Vector3(-0.4,0.7,-37.4),Vector3(2,0.3,0.7),GOLD,true)
 	bench.material_override = _wood_material(Color("#c9a25e"))
 	_point("explore-003","保人合照",Vector3(-0.4,0,-36.1))
-	_arch(IslandLayout.district_point("stage",Vector3(0,0,-45)),"倒影大道",Color("#655178"),5)
+	_arch(IslandLayout.district_point("stage",Vector3(0,0,-45)),"倒影大道",5)
 	_point("rift","查看倒影大道",IslandLayout.district_point("stage",Vector3(0,0,-43)))
 	preload("res://game/world/party_camera.gd").place(self)
 	_point("ride-tide","搭乘潮汐貝殼輪",Vector3(-6.7,0.26,11.2))
@@ -3087,6 +3002,7 @@ func _build_camera() -> void:
 	camera.far=200
 	lens_finish=LensFinish.new()
 	camera.add_child(lens_finish)
+	if is_instance_valid(showroom): showroom.adopt_hero(player, lens_finish)
 	camera.position=player.position+CAMERA_OFFSET
 	add_child(camera)
 	camera.look_at(player.position+Vector3(0,1,0))
@@ -4024,6 +3940,7 @@ func _apply_render_quality(level: String) -> void:
 	render_quality = level
 	var profile := RenderQuality.profile(level)
 	if is_instance_valid(lens_finish): lens_finish.apply_quality(profile)
+	if is_instance_valid(showroom): showroom.apply_quality(profile)
 	if environment != null:
 		environment.ssao_enabled = bool(profile.ssao)
 		environment.glow_enabled = bool(profile.glow)

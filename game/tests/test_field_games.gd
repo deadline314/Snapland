@@ -727,7 +727,7 @@ func _test_stable_nodes() -> void:
 	var district_nodes := 0
 	for district: Node in world.district_host.districts.values():
 		district_nodes += district.find_children("*", "Node", true, false).size() + 1
-	check(nodes + 1 - district_nodes <= 2700, "the island itself stays inside its 2700-node budget (%d)" % (nodes + 1 - district_nodes))
+	check(nodes + 1 - district_nodes <= 3100, "the island itself stays inside its 3100-node budget (%d)" % (nodes + 1 - district_nodes))
 	var lights := field.find_children("*", "Light3D", true, false).size()
 	check(lights == 0, "the field layer adds no lights")
 

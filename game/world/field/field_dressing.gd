@@ -1,10 +1,13 @@
 extends RefCounted
-## How an instant map game station looks: a chunky themed sign with the game's
-## name, an emblem and three medal pips; in a district also a themed play floor
+## How an instant map game station looks: a light-box sign with the game's
+## name, a glyph plate and three medal pips; in a district also a themed play floor
 ## with a soft edge and a few props around it. One theme row per region; every
 ## shape is built once when the station is built, repeated props in batches.
 
 const Kit = preload("res://game/world/field/field_kit.gd")
+const SceneryKit = preload("res://game/world/scenery_kit.gd")
+const ColdKit = preload("res://game/world/cold_kit.gd")
+const Showroom = preload("res://game/world/showroom.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const CANDY_TILE := "res://game/world/candy_tile.gdshader"
 const GARDEN_PAVING := "res://game/world/garden_paving.gdshader"
@@ -16,7 +19,6 @@ const BOARD_Y := 1.45
 const BOARD_HEIGHT := 0.86
 const CHAR_WIDTH := 0.58
 const TITLE_SIZE := 38
-const EMBLEM_RADIUS := 0.4
 ## The floor's top sits this far above the ground; game markers sit higher.
 const PAD_LIFT := 0.03
 const RIM_WIDTH := 0.24
@@ -24,164 +26,158 @@ const PAD_SIDES := 44
 const PROPS_PER_STATION := 3
 const PIP_OFF := Color("#56626a")
 
-## Surface specs (see surface()): coastal atlas tile, wood, stone, painted,
-## candy tile pattern, or greenhouse paving.
+## Surface specs (see surface()): a cold kit material, plain enamel, coastal
+## atlas tile, wood, stone, painted, candy tile pattern, or greenhouse paving.
+## `bulb` is the region's one accent colour (design/07-cold-park/art-bible.md).
 const THEMES := {
-	"welcome": {
-		"board": {"coastal": 1, "size": 0.9, "tint": Color("#f3e3c2")},
-		"roof": {"coastal": 3, "size": 0.8, "tint": Color("#f0b49a")},
-		"ink": Color("#fff6de"), "cap": Color("#f2c75a"), "bulb": Color("#ffd98a"),
-	},
+	"welcome": {"board": {"plain": Color("#1f3547")}, "roof": {"plain": Color("#d6d8d0")}, "ink": Color("#f4ead2"), "cap": Color("#b08a4a"), "bulb": Color("#ffd08a")},
 	"harbor": {
-		"board": {"coastal": 1, "size": 0.9, "tint": Color("#e8d2aa")},
-		"roof": {"coastal": 2, "size": 0.8, "tint": Color("#9cc4c0")},
-		"ink": Color("#fff6de"), "cap": Color("#4b9b9c"), "bulb": Color("#ffe3a0"),
-		"floor": {"coastal": 1, "size": 2.2, "tint": Color("#ead6b0")},
-		"rim": {"wood": Color("#6e5238")},
-		"props": ["crates", "barrel", "rope", "buoy"],
+		"board": {"cold": "corrugated", "tint": Color("#4c5a55")}, "roof": {"cold": "plates", "tint": Color("#6b4a38")},
+		"ink": Color("#f4ead2"), "cap": Color("#8a4b2c"), "bulb": Color("#ff9a3c"),
+		"floor": {"cold": "plates", "tint": Color("#6d756f")}, "rim": {"cold": "planks", "tint": Color("#5a4c3c")},
+		"props": ["crates", "barrel", "rope", "worklight"],
 	},
 	"candy": {
-		"board": {"tile": [Color("#d9607e"), Color("#e2728e"), Color("#a8445e")], "pattern": 2, "size": 0.18},
-		"roof": {"tile": [Color("#e0525a"), Color("#fff3ec"), Color("#b84650")], "pattern": 1, "size": 0.22},
-		"ink": Color("#fff6de"), "cap": Color("#f49ab4"), "bulb": Color("#ffd1e0"),
-		"floor": {"tile": [Color("#fff1e6"), Color("#f6b8c8"), Color("#c98c9a")], "pattern": 0, "size": 0.7},
-		"rim": {"tile": [Color("#e0525a"), Color("#fff3ec"), Color("#b84650")], "pattern": 2, "size": 0.12},
-		"props": ["jar", "lollipop", "gumdrops", "canes"],
+		"board": {"cold": "panel", "tint": Color("#8f8f8a")}, "roof": {"cold": "plates", "tint": Color("#5c5f62")},
+		"ink": Color("#ffe9f1"), "cap": Color("#c8557f"), "bulb": Color("#ff4f9a"),
+		"floor": {"cold": "tile", "tint": Color("#b9b6ae")}, "rim": {"cold": "concrete", "tint": Color("#77787a")},
+		"props": ["vat", "canister", "sacks", "barrel"],
 	},
 	"nightmarket": {
-		"board": {"wood": Color("#7a3e32")},
-		"roof": {"tile": [Color("#c9423a"), Color("#f2c75a"), Color("#7a2c26")], "pattern": 1, "size": 0.25},
-		"ink": Color("#ffe39a"), "cap": Color("#e8674f"), "bulb": Color("#ff9a5a"),
-		# A boarded stall floor framed by a raised timber edge, not a rug on the street (ART-82).
-		"floor": {"coastal": 1, "size": 0.8, "tint": Color("#e0b07a")},
-		"rim": {"wood": Color("#5e3a26")},
+		"board": {"cold": "corrugated", "tint": Color("#2c2f3d")}, "roof": {"cold": "plates", "tint": Color("#3a3444")},
+		"ink": Color("#ffe4f4"), "cap": Color("#7d2f5e"), "bulb": Color("#ff3fa4"),
+		"floor": {"cold": "planks", "tint": Color("#5c5058")}, "rim": {"cold": "plates", "tint": Color("#3b3a48")},
 		"kerb": 0.16,
-		"props": ["lanterns", "stools", "fruit"],
+		"props": ["stools", "battery", "crates"],
 	},
 	"circus": {
-		"board": {"paint": Color("#9e2f3a")},
-		"roof": {"tile": [Color("#f0dcc0"), Color("#d9454e"), Color("#8e2a34")], "pattern": 1, "size": 0.3},
-		"ink": Color("#ffe39a"), "cap": Color("#f2c75a"), "bulb": Color("#ffe8a8"),
-		"floor": {"tile": [Color("#a8343f"), Color("#9a2f3a"), Color("#6e2229")], "pattern": 0, "size": 0.5},
-		"rim": {"coastal": 7, "size": 0.5, "tint": Color("#ffe0a0")},
-		"props": ["stanchions", "drum", "ball"],
+		"board": {"cold": "panel", "tint": Color("#5a2a2a")}, "roof": {"cold": "plates", "tint": Color("#2c2a2c")},
+		"ink": Color("#f1f6fa"), "cap": Color("#7a2f2c"), "bulb": Color("#dcecff"),
+		"floor": {"cold": "plates", "tint": Color("#4a4648")}, "rim": {"cold": "concrete", "tint": Color("#5a3634")},
+		"props": ["mirror", "tripod", "worklight"],
 	},
 	"toy": {
-		"board": {"tile": [Color("#3f6fae"), Color("#4a7cbc"), Color("#2c4f80")], "pattern": 2, "size": 0.2},
-		"roof": {"tile": [Color("#6fa3d8"), Color("#e8674f"), Color("#3a5a8a")], "pattern": 1, "size": 0.3},
-		"ink": Color("#fff2b0"), "cap": Color("#e8674f"), "bulb": Color("#fff2b0"),
-		"floor": {"tile": [Color("#86aed2"), Color("#e8cf86"), Color("#4c6f9a")], "pattern": 0, "size": 0.8},
-		"rim": {"tile": [Color("#e8674f"), Color("#fff3ec"), Color("#a8443a")], "pattern": 2, "size": 0.2},
-		"props": ["blocks", "tower", "ball"],
+		"board": {"cold": "panel", "tint": Color("#6f6a5e")}, "roof": {"cold": "plates", "tint": Color("#4b4438")},
+		"ink": Color("#fff0b8"), "cap": Color("#b98a22"), "bulb": Color("#ffc21f"),
+		"floor": {"cold": "plates", "tint": Color("#767268")}, "rim": {"cold": "concrete", "tint": Color("#8a7a3c")},
+		"props": ["gears", "head", "toolbox"],
 	},
 	"garden": {
-		"board": {"wood": Color("#8a6a48")},
-		"roof": {"garden": 4, "tone": Color("#5f8f4e"), "moss": 0.1},
-		"ink": Color("#fff6de"), "cap": Color("#9fd8c4"), "bulb": Color("#e8ffd0"),
-		"floor": {"garden": 0, "tone": Color("#948f78"), "moss": 0.6},
-		"rim": {"garden": 5, "tone": Color("#8c8572"), "moss": 0.4},
-		"props": ["pot", "can", "pot", "stones"],
+		"board": {"cold": "panel", "tint": Color("#46594f")}, "roof": {"cold": "plates", "tint": Color("#38443e")},
+		"ink": Color("#e2fff0"), "cap": Color("#2f7a66"), "bulb": Color("#38ffc0"),
+		"floor": {"cold": "tile", "tint": Color("#7c8c80")}, "rim": {"cold": "concrete", "tint": Color("#5d685f")},
+		"props": ["tank", "drip", "canister"],
 	},
 	"cinema": {
-		"board": {"paint": Color("#2a2238")},
-		"roof": {"tile": [Color("#a8243a"), Color("#f2d6a0"), Color("#6e1626")], "pattern": 1, "size": 0.25},
-		"ink": Color("#ffe39a"), "cap": Color("#e8b54f"), "bulb": Color("#ffe3a0"),
-		"floor": {"coastal": 1, "size": 0.9, "tint": Color("#6a6070")},
-		"rim": {"coastal": 7, "size": 0.5, "tint": Color("#ffe0a0")},
+		"board": {"plain": Color("#17191f")}, "roof": {"cold": "plates", "tint": Color("#2d2f37")},
+		"ink": Color("#ffe8c4"), "cap": Color("#3f5f9a"), "bulb": Color("#ffb45e"),
+		"floor": {"cold": "planks", "tint": Color("#4c4a50")}, "rim": {"cold": "plates", "tint": Color("#3a3b44")},
 		"props": ["reels", "spot", "chair", "sandbags"],
 	},
 }
 
 ## Prop parts: [shape, surface, position, scale, colour]. "paint" takes the
-## colour per instance; "glow" is the same but unlit (lanterns, bulbs).
+## colour per instance; "glow" is the same but unlit (lamps, live screens).
 const PROPS := {
 	"crates": [
-		["box", {"coastal": 1, "size": 0.7, "tint": Color("#d9c09a")}, Vector3(0, 0.3, 0), Vector3(0.62, 0.6, 0.62), Color.WHITE],
-		["box", {"coastal": 1, "size": 0.7, "tint": Color("#c8ab84")}, Vector3(0.1, 0.82, 0.04), Vector3(0.46, 0.44, 0.46), Color.WHITE],
-		["box", {"coastal": 1, "size": 0.7, "tint": Color("#d9c09a")}, Vector3(0.62, 0.22, 0.2), Vector3(0.44, 0.44, 0.44), Color.WHITE],
+		["box", {"cold": "corrugated"}, Vector3(0, 0.3, 0), Vector3(0.72, 0.6, 0.62), Color("#5d6a66")],
+		["box", {"cold": "panel"}, Vector3(0.1, 0.8, 0.04), Vector3(0.5, 0.4, 0.46), Color("#7a6a52")],
+		["box", {"cold": "planks"}, Vector3(0.7, 0.2, 0.2), Vector3(0.44, 0.4, 0.44), Color("#6f5a42")],
+		["box", "paint", Vector3(0.1, 1.01, 0.04), Vector3(0.52, 0.03, 0.1), Color("#23282b")],
 	],
 	"barrel": [
-		["cyl", {"wood": Color("#8a6a48")}, Vector3(0, 0.38, 0), Vector3(0.58, 0.76, 0.58), Color.WHITE],
-		["cyl", "paint", Vector3(0, 0.17, 0), Vector3(0.61, 0.06, 0.61), Color("#4b3b2c")],
-		["cyl", "paint", Vector3(0, 0.6, 0), Vector3(0.61, 0.06, 0.61), Color("#4b3b2c")],
+		["cyl", {"cold": "plates"}, Vector3(0, 0.42, 0), Vector3(0.56, 0.84, 0.56), Color("#7a4a30")],
+		["cyl", "paint", Vector3(0, 0.28, 0), Vector3(0.6, 0.04, 0.6), Color("#2f2a28")],
+		["cyl", "paint", Vector3(0, 0.56, 0), Vector3(0.6, 0.04, 0.6), Color("#2f2a28")],
+		["cyl", "paint", Vector3(0.14, 0.85, 0.1), Vector3(0.12, 0.05, 0.12), Color("#c2b48a")],
 	],
 	"rope": [
-		["torus", "paint", Vector3(0, 0.08, 0), Vector3(1.0, 1.1, 1.0), Color("#cdb48a")],
-		["torus", "paint", Vector3(0.03, 0.22, 0), Vector3(0.82, 1.1, 0.82), Color("#bfa47a")],
+		["torus", "paint", Vector3(0, 0.08, 0), Vector3(1.0, 1.1, 1.0), Color("#6f6656")],
+		["torus", "paint", Vector3(0.03, 0.22, 0), Vector3(0.82, 1.1, 0.82), Color("#5e574b")],
 	],
-	"buoy": [
-		["cyl", {"wood": Color("#7a5a3c")}, Vector3(0, 0.55, 0), Vector3(0.14, 1.1, 0.14), Color.WHITE],
-		["ring", "paint", Vector3(0, 0.72, 0.1), Vector3(0.9, 1.4, 0.9), Color("#e0525a")],
+	"worklight": [
+		["box", "paint", Vector3(0, 0.04, 0), Vector3(0.6, 0.06, 0.5), Color("#2b3034")],
+		["cyl", "paint", Vector3(0, 0.62, 0), Vector3(0.07, 1.2, 0.07), Color("#4a5257")],
+		["box", "paint", Vector3(0, 1.3, 0), Vector3(0.62, 0.34, 0.16), Color("#2b3034")],
+		["box", "glow", Vector3(0, 1.3, 0.09), Vector3(0.52, 0.25, 0.03), Color("#ffe2b4")],
 	],
-	"jar": [
-		["cyl", "glass", Vector3(0, 0.4, 0), Vector3(0.62, 0.8, 0.62), Color.WHITE],
-		["ball", "paint", Vector3(-0.1, 0.16, 0.05), Vector3(0.26, 0.26, 0.26), Color("#f2c75a")],
-		["ball", "paint", Vector3(0.12, 0.17, -0.06), Vector3(0.26, 0.26, 0.26), Color("#7fc4f2")],
-		["ball", "paint", Vector3(0.02, 0.38, 0.0), Vector3(0.26, 0.26, 0.26), Color("#e0525a")],
-		["cyl", "paint", Vector3(0, 0.84, 0), Vector3(0.66, 0.1, 0.66), Color("#f49ab4")],
-		["ball", "paint", Vector3(0, 0.93, 0), Vector3(0.14, 0.14, 0.14), Color("#fff3ec")],
+	"vat": [
+		["cyl", {"cold": "plates"}, Vector3(0, 0.4, 0), Vector3(0.86, 0.8, 0.86), Color("#8d8f90")],
+		["cyl", "glow", Vector3(0, 0.81, 0), Vector3(0.74, 0.03, 0.74), Color("#ff5fa4")],
+		["cyl", "paint", Vector3(0.52, 0.5, 0), Vector3(0.1, 1.0, 0.1), Color("#5a5f63")],
+		["ball", "glow", Vector3(-0.2, 0.05, 0.5), Vector3(0.46, 0.06, 0.34), Color("#d8437f")],
 	],
-	"lollipop": [
-		["cyl", "paint", Vector3(0, 0.6, 0), Vector3(0.07, 1.2, 0.07), Color("#fff6ec")],
-		["disc", "paint", Vector3(0, 1.4, 0), Vector3(0.84, 0.12, 0.84), Color("#ff8fb0")],
-		["ring", "paint", Vector3(0, 1.4, 0.04), Vector3(0.52, 0.9, 0.52), Color("#fff3ec")],
+	"canister": [
+		["cyl", "paint", Vector3(0, 0.5, 0), Vector3(0.3, 1.0, 0.3), Color("#9aa09c")],
+		["cyl", "paint", Vector3(0.34, 0.42, 0.08), Vector3(0.28, 0.84, 0.28), Color("#5d6f6a")],
+		["cyl", "paint", Vector3(0, 1.06, 0), Vector3(0.1, 0.14, 0.1), Color("#b08a4a")],
+		["cyl", "paint", Vector3(0.34, 0.9, 0.08), Vector3(0.1, 0.14, 0.1), Color("#b08a4a")],
+		["box", "paint", Vector3(0.17, 0.62, 0.17), Vector3(0.66, 0.05, 0.03), Color("#2b3034")],
 	],
-	"gumdrops": [
-		["ball", "paint", Vector3(0, 0.12, 0), Vector3(0.5, 0.42, 0.5), Color("#9fd8c4")],
-		["ball", "paint", Vector3(0.48, 0.1, 0.18), Vector3(0.42, 0.36, 0.42), Color("#f2c75a")],
-		["ball", "paint", Vector3(0.2, 0.1, -0.4), Vector3(0.4, 0.34, 0.4), Color("#e59ab0")],
-	],
-	"canes": [
-		["cyl", {"tile": [Color("#e0525a"), Color("#fff3ec"), Color("#b84650")], "pattern": 2, "size": 0.12}, Vector3(0, 0.55, 0), Vector3(0.16, 1.1, 0.16), Color.WHITE],
-		["cyl", {"tile": [Color("#e0525a"), Color("#fff3ec"), Color("#b84650")], "pattern": 2, "size": 0.12}, Vector3(0.42, 0.4, 0.1), Vector3(0.14, 0.8, 0.14), Color.WHITE],
-		["ball", "paint", Vector3(0, 1.12, 0), Vector3(0.2, 0.2, 0.2), Color("#fff3ec")],
-	],
-	"lanterns": [
-		["cyl", {"wood": Color("#5a3e2c")}, Vector3(0, 1.0, 0), Vector3(0.12, 2.0, 0.12), Color.WHITE],
-		["box", {"wood": Color("#5a3e2c")}, Vector3(0.34, 1.9, 0), Vector3(0.78, 0.08, 0.08), Color.WHITE],
-		["ball", "glow", Vector3(0.6, 1.62, 0), Vector3(0.36, 0.44, 0.36), Color("#ff6a4a")],
-		["ball", "glow", Vector3(0, 2.12, 0), Vector3(0.3, 0.36, 0.3), Color("#ffc25a")],
-		["cyl", "paint", Vector3(0.6, 1.86, 0), Vector3(0.2, 0.05, 0.2), Color("#3a2a24")],
+	"sacks": [
+		["ball", "paint", Vector3(0, 0.14, 0), Vector3(0.66, 0.3, 0.44), Color("#a29d90")],
+		["ball", "paint", Vector3(0.5, 0.14, 0.12), Vector3(0.6, 0.3, 0.42), Color("#8f8a7e")],
+		["ball", "paint", Vector3(0.24, 0.38, 0.04), Vector3(0.6, 0.28, 0.42), Color("#b1aca0")],
+		["box", "paint", Vector3(0.24, 0.5, 0.2), Vector3(0.26, 0.02, 0.12), Color("#c8557f")],
 	],
 	"stools": [
-		["cyl", "paint", Vector3(0, 0.42, 0), Vector3(0.44, 0.08, 0.44), Color("#d9525e")],
-		["cyl", {"wood": Color("#5a3e2c")}, Vector3(0, 0.2, 0), Vector3(0.12, 0.4, 0.12), Color.WHITE],
-		["cyl", "paint", Vector3(0.62, 0.42, 0.2), Vector3(0.44, 0.08, 0.44), Color("#4b9b9c")],
-		["cyl", {"wood": Color("#5a3e2c")}, Vector3(0.62, 0.2, 0.2), Vector3(0.12, 0.4, 0.12), Color.WHITE],
+		["cyl", "paint", Vector3(0, 0.44, 0), Vector3(0.42, 0.07, 0.42), Color("#7d2f5e")],
+		["cyl", "paint", Vector3(0, 0.22, 0), Vector3(0.08, 0.44, 0.08), Color("#3b4046")],
+		["cyl", "paint", Vector3(0, 0.02, 0), Vector3(0.36, 0.04, 0.36), Color("#3b4046")],
+		["cyl", "paint", Vector3(0.62, 0.06, 0.2), Vector3(0.42, 0.12, 0.42), Color("#2f5a66")],
 	],
-	"fruit": [
-		["box", {"coastal": 1, "size": 0.6, "tint": Color("#c8a074")}, Vector3(0, 0.18, 0), Vector3(0.72, 0.36, 0.5), Color.WHITE],
-		["ball", "paint", Vector3(-0.18, 0.42, 0.05), Vector3(0.22, 0.22, 0.22), Color("#f29a3a")],
-		["ball", "paint", Vector3(0.05, 0.43, -0.06), Vector3(0.22, 0.22, 0.22), Color("#f2b03a")],
-		["ball", "paint", Vector3(0.2, 0.42, 0.08), Vector3(0.22, 0.22, 0.22), Color("#e0525a")],
+	"battery": [
+		["box", {"cold": "panel"}, Vector3(0, 0.26, 0), Vector3(0.8, 0.5, 0.42), Color("#4a4e58")],
+		["box", "glow", Vector3(-0.22, 0.36, 0.22), Vector3(0.14, 0.05, 0.02), Color("#46e6e0")],
+		["box", "glow", Vector3(0.0, 0.36, 0.22), Vector3(0.14, 0.05, 0.02), Color("#46e6e0")],
+		["box", "paint", Vector3(0.22, 0.36, 0.22), Vector3(0.14, 0.05, 0.02), Color("#20262a")],
+		["torus", "paint", Vector3(0.62, 0.06, 0.1), Vector3(0.6, 0.8, 0.6), Color("#22262b")],
 	],
-	"stanchions": [
-		["cyl", "paint", Vector3(-0.7, 0.03, 0), Vector3(0.32, 0.06, 0.32), Color("#3a2a24")],
-		["cyl", "paint", Vector3(0.7, 0.03, 0), Vector3(0.32, 0.06, 0.32), Color("#3a2a24")],
-		["cyl", {"coastal": 7, "size": 0.4}, Vector3(-0.7, 0.48, 0), Vector3(0.1, 0.9, 0.1), Color.WHITE],
-		["cyl", {"coastal": 7, "size": 0.4}, Vector3(0.7, 0.48, 0), Vector3(0.1, 0.9, 0.1), Color.WHITE],
-		["ball", {"coastal": 7, "size": 0.4}, Vector3(-0.7, 0.96, 0), Vector3(0.16, 0.16, 0.16), Color.WHITE],
-		["ball", {"coastal": 7, "size": 0.4}, Vector3(0.7, 0.96, 0), Vector3(0.16, 0.16, 0.16), Color.WHITE],
-		["rope", "paint", Vector3(0, 0.84, 0), Vector3(1.4, 0.07, 0.07), Color("#9e2f3a")],
+	"mirror": [
+		["box", "paint", Vector3(0, 0.95, 0), Vector3(0.84, 1.8, 0.07), Color("#2c2a2c")],
+		["box", "mirror", Vector3(0, 0.98, 0.045), Vector3(0.7, 1.62, 0.02), Color("#aebdc6")],
+		["box", "paint", Vector3(0, 0.04, 0), Vector3(0.95, 0.08, 0.5), Color("#2c2a2c")],
+		["box", "mirror", Vector3(0.6, 0.03, 0.3), Vector3(0.26, 0.015, 0.18), Color("#aebdc6")],
 	],
-	"drum": [
-		["cyl", {"tile": [Color("#f0dcc0"), Color("#d9454e"), Color("#8e2a34")], "pattern": 1, "size": 0.18}, Vector3(0, 0.34, 0), Vector3(0.84, 0.68, 0.84), Color.WHITE],
-		["cyl", {"coastal": 7, "size": 0.4}, Vector3(0, 0.7, 0), Vector3(0.9, 0.06, 0.9), Color.WHITE],
-		["ball", "paint", Vector3(0, 0.86, 0), Vector3(0.3, 0.3, 0.3), Color("#7fc4f2")],
+	"tripod": [
+		["cyl", "paint", Vector3(0, 0.6, 0), Vector3(0.06, 1.2, 0.06), Color("#4a5257")],
+		["cyl", "paint", Vector3(0, 0.05, 0), Vector3(0.5, 0.06, 0.5), Color("#2b2d30")],
+		["box", "paint", Vector3(0, 1.32, 0), Vector3(0.3, 0.28, 0.5), Color("#3a3d42")],
+		["disc", "paint", Vector3(0, 1.32, 0.3), Vector3(0.22, 0.12, 0.22), Color("#0d1114")],
+		["ball", "glow", Vector3(0.1, 1.5, 0.12), Vector3(0.07, 0.07, 0.07), Color("#ff4030")],
 	],
-	"ball": [
-		["ball", {"tile": [Color("#f2c75a"), Color("#e8674f"), Color("#a8443a")], "pattern": 1, "size": 0.16}, Vector3(0, 0.34, 0), Vector3(0.68, 0.68, 0.68), Color.WHITE],
+	"gears": [
+		["cyl", {"cold": "plates"}, Vector3(0, 0.07, 0), Vector3(0.8, 0.14, 0.8), Color("#7b6a48")],
+		["cyl", {"cold": "plates"}, Vector3(0.2, 0.2, 0.1), Vector3(0.56, 0.12, 0.56), Color("#5b564c")],
+		["cyl", "paint", Vector3(0.2, 0.28, 0.1), Vector3(0.14, 0.06, 0.14), Color("#22201c")],
+		["disc", {"cold": "plates"}, Vector3(-0.55, 0.34, 0), Vector3(0.68, 0.1, 0.68), Color("#8a7444")],
 	],
-	"blocks": [
-		["box", "paint", Vector3(0, 0.25, 0), Vector3(0.5, 0.5, 0.5), Color("#e8674f")],
-		["box", "paint", Vector3(0.52, 0.22, 0.12), Vector3(0.44, 0.44, 0.44), Color("#6fa3d8")],
-		["box", "paint", Vector3(0.24, 0.7, 0.04), Vector3(0.42, 0.42, 0.42), Color("#f2c75a")],
-		["cone", "paint", Vector3(0.24, 1.08, 0.04), Vector3(0.44, 0.34, 0.44), Color("#7fbf6a")],
+	"head": [
+		["ball", "paint", Vector3(0, 0.34, 0), Vector3(0.82, 0.72, 0.74), Color("#9b8d76")],
+		["ball", "paint", Vector3(-0.32, 0.68, -0.02), Vector3(0.28, 0.28, 0.2), Color("#84775f")],
+		["ball", "paint", Vector3(-0.16, 0.4, 0.33), Vector3(0.14, 0.14, 0.1), Color("#15181a")],
+		["ball", "glow", Vector3(0.17, 0.4, 0.33), Vector3(0.12, 0.12, 0.1), Color("#ffb01f")],
+		["box", "paint", Vector3(0, 0.2, 0.34), Vector3(0.36, 0.04, 0.05), Color("#2c2620")],
+		["box", "paint", Vector3(0.36, 0.7, 0), Vector3(0.05, 0.22, 0.05), Color("#a8453a")],
 	],
-	"tower": [
-		["cyl", "paint", Vector3(0, 0.3, 0), Vector3(0.44, 0.6, 0.44), Color("#6fa3d8")],
-		["box", "paint", Vector3(0, 0.75, 0), Vector3(0.5, 0.3, 0.5), Color("#f2c75a")],
-		["cone", "paint", Vector3(0, 1.1, 0), Vector3(0.56, 0.4, 0.56), Color("#e8674f")],
+	"toolbox": [
+		["box", "paint", Vector3(0, 0.18, 0), Vector3(0.7, 0.32, 0.34), Color("#b98a22")],
+		["box", "paint", Vector3(0, 0.36, 0), Vector3(0.72, 0.05, 0.36), Color("#2b2a26")],
+		["box", "paint", Vector3(0, 0.46, 0), Vector3(0.34, 0.04, 0.05), Color("#2b2a26")],
+		["box", "paint", Vector3(0.62, 0.03, 0.2), Vector3(0.5, 0.05, 0.08), Color("#80868a")],
+	],
+	"tank": [
+		["cyl", "paint", Vector3(0, 0.12, 0), Vector3(0.62, 0.24, 0.62), Color("#38443e")],
+		["cyl", "glass", Vector3(0, 0.74, 0), Vector3(0.5, 1.0, 0.5), Color.WHITE],
+		["cyl", "glow", Vector3(0, 0.6, 0), Vector3(0.1, 0.66, 0.1), Color("#38e0ac")],
+		["ball", "glow", Vector3(0.03, 0.98, 0), Vector3(0.26, 0.2, 0.26), Color("#5affd0")],
+		["cyl", "paint", Vector3(0, 1.28, 0), Vector3(0.58, 0.12, 0.58), Color("#38443e")],
+	],
+	"drip": [
+		["cyl", "paint", Vector3(0, 0.03, 0), Vector3(0.46, 0.05, 0.46), Color("#59645f")],
+		["cyl", "paint", Vector3(0, 0.85, 0), Vector3(0.05, 1.7, 0.05), Color("#8d9893")],
+		["box", "paint", Vector3(0.1, 1.68, 0), Vector3(0.36, 0.04, 0.04), Color("#8d9893")],
+		["box", "glow", Vector3(0.24, 1.46, 0), Vector3(0.2, 0.32, 0.07), Color("#2fbf95")],
 	],
 	"reels": [
 		["cyl", "paint", Vector3(0, 0.05, 0), Vector3(0.66, 0.1, 0.66), Color("#9aa1ab")],
@@ -204,28 +200,11 @@ const PROPS := {
 		["box", "paint", Vector3(0, 0.8, -0.15), Vector3(0.34, 0.06, 0.01), Color("#fff1d6")],
 	],
 	"sandbags": [
-		["ball", "paint", Vector3(0, 0.12, 0), Vector3(0.5, 0.26, 0.36), Color("#c9a873")],
-		["ball", "paint", Vector3(0.44, 0.12, 0.06), Vector3(0.48, 0.26, 0.34), Color("#b8955e")],
-		["ball", "paint", Vector3(0.22, 0.32, 0.02), Vector3(0.46, 0.24, 0.34), Color("#c9a873")],
-	],
-	"pot": [
-		["pot", "paint", Vector3(0, 0.24, 0), Vector3(0.6, 0.48, 0.6), Color("#b8674a")],
-		["ball", "paint", Vector3(0, 0.62, 0), Vector3(0.76, 0.56, 0.76), Color("#5f8f4e")],
-		["ball", "paint", Vector3(0.18, 0.84, 0.12), Vector3(0.16, 0.16, 0.16), Color("#f49ab4")],
-		["ball", "paint", Vector3(-0.16, 0.8, 0.18), Vector3(0.16, 0.16, 0.16), Color("#f2e27a")],
-	],
-	"can": [
-		["cyl", "paint", Vector3(0, 0.2, 0), Vector3(0.36, 0.4, 0.36), Color("#6fa3a0")],
-		["spout", "paint", Vector3(0.26, 0.34, 0), Vector3(0.06, 0.42, 0.06), Color("#6fa3a0")],
-		["ring", "paint", Vector3(-0.04, 0.46, 0), Vector3(0.3, 0.5, 0.3), Color("#4c7a78")],
-	],
-	"stones": [
-		["cyl", {"stone": Color("#a49c86")}, Vector3(0, 0.04, 0), Vector3(0.56, 0.08, 0.44), Color.WHITE],
-		["cyl", {"stone": Color("#968e7a")}, Vector3(0.6, 0.04, 0.3), Vector3(0.46, 0.08, 0.38), Color.WHITE],
-		["cyl", {"stone": Color("#a49c86")}, Vector3(0.1, 0.04, 0.66), Vector3(0.42, 0.08, 0.36), Color.WHITE],
+		["ball", "paint", Vector3(0, 0.12, 0), Vector3(0.5, 0.26, 0.36), Color("#8a7d66")],
+		["ball", "paint", Vector3(0.44, 0.12, 0.06), Vector3(0.48, 0.26, 0.34), Color("#7a6e5a")],
+		["ball", "paint", Vector3(0.22, 0.32, 0.02), Vector3(0.46, 0.24, 0.34), Color("#8a7d66")],
 	],
 }
-
 
 static func theme(region: String) -> Dictionary:
 	return THEMES.get(region, THEMES.welcome)
@@ -236,11 +215,24 @@ static func surface(world: Node3D, spec: Variant) -> Material:
 	if spec is String:
 		match spec:
 			"glow": return _unlit(world)
+			"mirror": return Showroom.enamel(world, Color("#a9b8c0"))
 			"glass": return Kit.clear_material(world, Color(0.86, 0.95, 1.0, 0.4), 0.05)
 			_: return world._vertex_color_material("field-dress")
 	var row: Dictionary = spec
 	if row.has("coastal"):
 		return world._coastal_surface(int(row.coastal), float(row.size), row.get("tint", Color.WHITE))
+	if row.has("cold"):
+		var cold := ColdKit.new(SceneryKit.new(world)).material(String(row.cold))
+		# One tinted copy per theme colour; the painted source stays shared.
+		if not row.has("tint"): return cold
+		var tinted_key := "field-cold:%s:%s" % [row.cold, (row.tint as Color).to_html(false)]
+		if not world.material_cache.has(tinted_key):
+			var copy := cold.duplicate() as ShaderMaterial
+			copy.set_shader_parameter("tint", row.tint)
+			world.material_cache[tinted_key] = copy
+		return world.material_cache[tinted_key]
+	if row.has("plain"):
+		return Showroom.enamel(world, row.plain)
 	if row.has("wood"):
 		return world._wood_material(row.wood)
 	if row.has("stone"):
@@ -302,18 +294,15 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 		var foot := sign.transform * Vector3(side * (width * 0.5 - 0.16), 0, -0.1)
 		posts.append(Vector3(foot.x, world.ground_surface_y(foot), foot.z))
 	Kit.box(sign, Vector3(0, BOARD_Y, 0), Vector3(width, BOARD_HEIGHT, 0.12), surface(world, look.board))
-	var roof := PrismMesh.new()
-	roof.size = Vector3(width + 0.34, 0.32, 0.3)
-	Kit.mesh(sign, roof, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.16, -0.02), surface(world, look.roof))
-	var name_label := Kit.label(sign, title, Vector3(0, BOARD_Y + 0.08, 0.075), TITLE_SIZE, look.ink)
+	Kit.box(sign, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.07, 0.04), Vector3(width + 0.24, 0.07, 0.42), surface(world, look.roof))
+	var name_label := Kit.label(sign, title, Vector3(0.2, BOARD_Y + 0.08, 0.075), TITLE_SIZE, look.ink)
 	_pin(name_label, look.ink)
-	# The emblem: the game's colour and glyph on a round plaque above the roof.
-	var emblem := Kit.cylinder(sign, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.42, 0.12), EMBLEM_RADIUS, 0.08, world._mat(row.color), -1.0, 18)
-	emblem.rotation.x = PI * 0.5
-	var rim := Kit.cylinder(sign, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.42, 0.1), EMBLEM_RADIUS + 0.06, 0.06, world._coastal_surface(Kit.TILE_BRASS, 0.4), -1.0, 18)
-	rim.rotation.x = PI * 0.5
-	var glyph := Kit.label(sign, String(row.glyph), Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.42, 0.17), 40, Color("#fff6de"))
-	_pin(glyph, Color("#fff6de"))
+	# The game's glyph on a small enamel plate bolted over the board's corner.
+	var plate_at := Vector3(-width * 0.5 + 0.08, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.12, 0.12)
+	Kit.box(sign, plate_at, Vector3(0.66, 0.66, 0.06), Showroom.enamel(world, (row.color as Color).lerp(Color("#39444a"), 0.45)))
+	Kit.box(sign, plate_at - Vector3(0, 0, 0.03), Vector3(0.74, 0.74, 0.04), Showroom.enamel(world, Color("#14191c")))
+	var glyph := Kit.label(sign, String(row.glyph), plate_at + Vector3(0, 0, 0.04), 36, look.ink)
+	_pin(glyph, look.ink)
 	var pip := SphereMesh.new()
 	pip.radius = 0.075
 	pip.height = 0.15
@@ -327,13 +316,11 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 	record["pips"] = pips.multimesh
 	record["sign"] = sign
 	record["sign_labels"] = [name_label, glyph]
-	# Marquee bulbs along the roof edge keep the sign easy to find at night.
-	var count := int(width / 0.36)
-	for index in range(count + 1):
-		var x := -width * 0.5 + width * index / float(count)
-		bulbs.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.13), sign.transform * Vector3(x, BOARD_Y + BOARD_HEIGHT * 0.5 - 0.02, 0.1)))
+	# One tube over the board and one under it: easy to find at night.
+	for y: float in [BOARD_HEIGHT * 0.5 + 0.0, -BOARD_HEIGHT * 0.5 - 0.02]:
+		bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(width - 0.1, 0.05, 0.05)), Vector3(0, BOARD_Y + y, 0.1)))
 	var flag_at: Vector3 = posts[1] + Vector3(0, POST_HEIGHT - 0.14, 0)
-	record["pennant"] = Kit.mesh(parent, pennant_mesh, flag_at, world._coastal_surface(Kit.TILE_CANVAS, 0.6, row.color), false)
+	record["pennant"] = Kit.mesh(parent, pennant_mesh, flag_at, world._coastal_surface(Kit.TILE_CANVAS, 0.6, (row.color as Color).lerp(Color("#5a6468"), 0.5)), false)
 	return posts
 
 
@@ -347,12 +334,7 @@ static func _pin(item: Label3D, color: Color) -> void:
 static func build_bulbs(world: Node3D, parent: Node3D, bulbs: Array[Transform3D], region: String) -> void:
 	if bulbs.is_empty():
 		return
-	var ball := SphereMesh.new()
-	ball.radial_segments = 8
-	ball.rings = 4
-	ball.radius = 0.5
-	ball.height = 1.0
-	var lit := Kit.batch(parent, ball, bulbs, _unlit(world), [theme(region).bulb])
+	var lit := Kit.batch(parent, BoxMesh.new(), bulbs, ColdKit.neon_material(world), [theme(region).bulb])
 	lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

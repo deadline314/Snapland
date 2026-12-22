@@ -222,7 +222,7 @@ func _check_foliage_shadows(world: Node) -> void:
 		for parameter in ["outline_soften", "ground_blend"]:
 			if float((sprite.material_override as ShaderMaterial).get_shader_parameter(parameter)) <= 0.0:
 				_fail("The %s billboard keeps its heavy outline or cut base line (%s)." % [kind, parameter])
-	for kind in ["oak", "palm", "pine", "shrub", "planter", "lamp", "rocks"]:
+	for kind in ["oak", "palm", "pine", "shrub", "planter", "rocks"]:
 		if not seen_kinds.has(kind):
 			_fail("No silhouette caster was built for %s billboards." % kind)
 	# Counter-example for the rule above: the former sphere/cylinder/box stand-ins.

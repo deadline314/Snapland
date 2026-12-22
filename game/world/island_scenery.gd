@@ -358,6 +358,12 @@ static func _build_meadows(world: Node3D) -> void:
 				if index % 17 != 0: continue
 			else:
 				blade_colors.append(Color("#547a58") if index % 2 == 0 else Color("#76905c"))
+			# Two shorter leaves lean out of the same root, so it reads as a tuft.
+			for lean: float in [-0.42, 0.38]:
+				var leaf := height * (0.72 + lean * 0.2)
+				var turn := Basis(Vector3.UP, angle + lean * 5.0) * Basis(Vector3.BACK, lean)
+				blades.append(Transform3D(turn.scaled_local(Vector3(0.045, leaf, 0.035)), base + turn * Vector3(0, leaf * 0.5, 0)))
+				blade_colors.append(blade_colors[-1].darkened(0.12))
 			var bloom := 0.55 + _hash(index * 17 + meadow_index) * 0.5
 			flowers.append(Transform3D(Basis().scaled(Vector3(bloom, bloom * 0.55, bloom)), base + Vector3(0, height + 0.03, 0)))
 			flower_colors.append(palette[(index + meadow_index * 2 + int(_hash(index * 29) * 2.0)) % palette.size()])

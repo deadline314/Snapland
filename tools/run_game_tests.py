@@ -855,6 +855,8 @@ def build_checks(executable: str) -> list[tuple[str, list[str]]]:
         ("island ride tests", common + ["--script", "res://game/tests/test_island_ride.gd"]),
         ("island shape tests", common + ["--script", "res://game/tests/test_island_shape.gd"]),
         ("island layout tests", common + ["--script", "res://game/tests/test_island_layout.gd"]),
+        ("outskirts tests", common + ["--script", "res://game/tests/test_outskirts.gd"]),
+        ("showroom tests", common + ["--script", "res://game/tests/test_showroom.gd"]),
         ("district tests", common + ["--script", "res://game/tests/test_districts.gd"]),
         ("promenade free play tests", common + ["--script", "res://game/tests/test_promenade_play.gd"]),
         ("coastal free play tests", common + ["--script", "res://game/tests/test_coastal_play.gd"]),
