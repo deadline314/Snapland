@@ -1707,7 +1707,7 @@ func _dialogue_side(actor_id: String) -> String:
 	return _last_dialogue_side
 
 ## The bust's expression for a line: an explicit "mood", else the staged action or emote.
-const MOOD_BY_EMOTE := {"!":"interact","!?":"interact","?":"interact","sweat":"interact","♪":"greet","♥":"greet"}
+const MOOD_BY_EMOTE := {"!":"interact","!?":"interact","?":"interact","sweat":"crack","♪":"greet","♥":"greet"}
 static func _dialogue_mood(line: Dictionary) -> String:
 	if line.has("mood"): return str(line.mood)
 	var cue: Dictionary = line.get("cue",{}) if line.get("cue",{}) is Dictionary else {}

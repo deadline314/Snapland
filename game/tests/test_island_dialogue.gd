@@ -29,6 +29,7 @@ func _run() -> void:
 	add_child(_panel)
 	add_child(_audio)
 	await get_tree().process_frame
+	_check_faces(dialogue_panel_script.Bust)
 	_panel.finished.connect(func(): _finished = true)
 	_panel.advance_requested.connect(_advance_test_line)
 	_panel.show_line("票票", "職稱刮掉了，剩一個『班』字。", 0)
@@ -180,6 +181,22 @@ func _run() -> void:
 	await get_tree().process_frame
 	print("PASS: island dialogue panel and bounded, speaker-pitched beep")
 	get_tree().quit(0)
+
+
+## The painted cast change face with the line; a mood nobody painted shows the plain one.
+func _check_faces(bust_class: Variant) -> void:
+	for who: String in ["票票", "小角", "阿浪", "糖姨", "露露", "幕幕"]:
+		var faces: Array = ["neutral", "sharp", "crack"].map(func(mood: String) -> Texture2D: return bust_class._photo(who, mood))
+		assert(not faces.has(null) and faces[0] != faces[1] and faces[1] != faces[2] and faces[0] != faces[2], who + " has three different faces")
+		assert(bust_class._photo(who, "unpainted") == faces[0], who + " falls back to the plain face")
+	assert(bust_class._photo("風帆修繕所", "neutral") == null, "a signboard has no face")
+	var bust: Control = bust_class.new()
+	for pose: Array in [["idle", "neutral"], ["interact", "sharp"], ["sweat", "crack"], ["greet", "neutral"]]:
+		bust.show_speaker("票票", pose[0])
+		assert(bust.painted and bust.texture == bust_class._photo("票票", pose[1]), "a %s line shows the %s face" % pose)
+	bust.show_speaker("主角", "crack")
+	assert(not bust.painted and bust.texture != null, "a drawn figure keeps its own worried frame")
+	bust.free()
 
 
 func _advance_test_line() -> void:

@@ -263,6 +263,10 @@ func _request_cancel() -> void:
 class Bust extends Control:
 	const Library = preload("res://game/world/character_animation_library.gd")
 	const ThiefSprites = preload("res://game/world/thief_costume.gd")
+	## Painted file photos of the main cast and the residents, by shown name and mood.
+	const PHOTO_FOLDER := "res://assets/characters/portraits/"
+	## The face for a pose; "sharp" and "crack" may also be named outright. Others are neutral.
+	const FACES := {"interact": "sharp", "sharp": "sharp", "sweat": "crack", "crack": "crack"}
 	const ACTORS := {"小角": "imp", "主角": "traveller", "票票": "ticket", "阿浪": "announcer"}
 	## Share of the figure's height kept: head and shoulders down to the waist.
 	const CROP := 0.56
@@ -272,6 +276,9 @@ class Bust extends Control:
 	var texture: Texture2D
 	var mirrored := false
 	var bob := 0.0
+	## A painted photo fills its frame; a figure from the island is cut at the waist.
+	var painted := false
+	static var _faces: Dictionary = {}
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -279,6 +286,15 @@ class Bust extends Control:
 
 	func show_speaker(who: String, pose: String) -> void:
 		speaker = who
+		painted = false
+		var photo := _photo(who, str(FACES.get(pose, "neutral")))
+		if photo != null:
+			texture = photo
+			painted = true
+			queue_redraw()
+			return
+		# The drawn figures know one worried face.
+		if FACES.has(pose): pose = "interact"
 		if who == "怪盜":
 			texture = _thief_frame(pose)
 			queue_redraw()
@@ -286,6 +302,18 @@ class Bust extends Control:
 		texture = _frame(ACTORS.get(who, ""), pose)
 		if texture == null and pose != "idle": texture = _frame(ACTORS.get(who, ""), "idle")
 		queue_redraw()
+
+	## The painted photo in this mood, else the neutral one, else null.
+	static func _photo(who: String, mood: String) -> Texture2D:
+		if _faces.is_empty():
+			_faces = {"": {}}
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PHOTO_FOLDER + "portraits.json"))
+			for person: Dictionary in parsed.people.values() if parsed is Dictionary else []: _faces[str(person.name)] = person.moods
+		var moods: Dictionary = _faces.get(who, {})
+		for wanted: String in [mood, "neutral"]:
+			var file := PHOTO_FOLDER + str(moods.get(wanted, ""))
+			if moods.has(wanted) and ResourceLoader.exists(file): return load(file) as Texture2D
+		return null
 
 	## The middle frame of an action holds its clearest expression.
 	static func _frame(actor: String, pose: String) -> Texture2D:
@@ -322,7 +350,7 @@ class Bust extends Control:
 			return
 		var figure := _figure(texture)
 		# Keep the imp's hands and prop under the long horns.
-		var crop := 0.94 if speaker == "小角" else (0.72 if speaker == "怪盜" else CROP)
+		var crop := 1.0 if painted else (0.94 if speaker == "小角" else (0.72 if speaker == "怪盜" else CROP))
 		var source := Rect2(figure.position, Vector2(figure.size.x, figure.size.y * crop))
 		var scale_factor := minf(inner.size.x / source.size.x, inner.size.y / source.size.y) * 0.98
 		var drawn := source.size * scale_factor
