@@ -1336,432 +1336,324 @@
     {
       "id": "game-037",
       "title": "雨夜外送",
-      "goal": "送三份熱餐，不能冷也不能濕。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "撐傘護住滑過積水的那份。",
+      "goal": "衝過雨幕，把紙盒裡的湯麵乾著送到叫餐的人手上。",
+      "ordinary": "銅牌 240 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（720 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "route",
-          "title": "選路",
+          "id": "run",
+          "title": "衝到雨棚下",
           "image": "res://assets/ui/tutorials/game-037-step-01.png",
-          "alt": "示範畫面：選路",
-          "goal": "露天快但會濕，雨棚遠。",
-          "input": "A、D 選路，E 取餐。",
-          "success": "選中的路會亮。"
+          "alt": "主角提著紙盒在雨裡跑，前面是雨棚",
+          "goal": "雨幕來之前跑到雨棚下。",
+          "input": "← → 跑。",
+          "success": "乾著送到，錢比較多。"
         },
         {
-          "id": "umbrella",
-          "title": "撐傘",
+          "id": "burst",
+          "title": "雨棚會破",
           "image": "res://assets/ui/tutorials/game-037-step-02.png",
-          "alt": "餐盒正穿過露天缺口",
-          "goal": "傘能擋雨，但走得慢。",
-          "input": "按住 W 走，Space 開收傘。",
-          "success": "溫度濕度都在線上才收。"
-        },
-        {
-          "id": "slide",
-          "title": "滑過去",
-          "image": "res://assets/ui/tutorials/game-037-step-03.png",
-          "alt": "滑遞的餐盒正在越過積水",
-          "goal": "光標進亮區再推。",
-          "input": "E 滑遞。",
-          "success": "三份送到過關。"
+          "alt": "紙盒爛掉，麵掛在主角頭上",
+          "goal": "雨棚積滿水就破，紅字一亮快走。",
+          "input": "別在同一個雨棚站太久。",
+          "success": "紙盒全濕，麵就掛在你頭上。"
         }
       ]
     },
     {
       "id": "game-038",
       "title": "顧三支串",
-      "goal": "烤三串，四面都要熟。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "不加炭，最後一面靠餘溫熟。",
+      "goal": "三支串各有一個鍵，翻一次面，再按一次上桌。越接近焦越貴。",
+      "ordinary": "銅牌 400 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1800 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "heat",
-          "title": "靠近炭",
-          "image": "res://assets/ui/tutorials/game-038-step-01.png",
-          "alt": "炭爐上三串食材各有位置",
-          "goal": "近的熟得快，也焦得快。",
-          "input": "A、D 選串，W 靠近炭。",
-          "success": "金框是正在烤的那面。"
-        },
-        {
           "id": "turn",
-          "title": "翻面",
-          "image": "res://assets/ui/tutorials/game-038-step-02.png",
-          "alt": "烤串正在旋轉",
-          "goal": "烤過的面不會變回生的。",
-          "input": "Space 轉四分之一圈。",
-          "success": "四面都熟才能上桌。"
+          "title": "翻面再上桌",
+          "image": "res://assets/ui/tutorials/game-038-step-01.png",
+          "alt": "三支串在烤台上，各有一個方向鍵",
+          "goal": "一支串按兩下：翻面，上桌。",
+          "input": "← ↑ → 各管一支。",
+          "success": "越接近焦越貴，黑了就沒了。"
         },
         {
-          "id": "residual",
-          "title": "用餘溫",
-          "image": "res://assets/ui/tutorials/game-038-step-03.png",
-          "alt": "兩串已上桌",
-          "goal": "最後一面拉遠慢慢熟。",
-          "input": "S 移遠，熟了按 E 上桌。",
-          "success": "三串上桌過關。"
+          "id": "cat",
+          "title": "有貓也有稽查",
+          "image": "res://assets/ui/tutorials/game-038-step-02.png",
+          "alt": "主角被火燻黑，頭髮炸開",
+          "goal": "貓伸爪子就拍走牠。",
+          "input": "按貓那一支的鍵。",
+          "success": "稽查白吃，端焦的給他就好。"
         }
       ]
     },
     {
       "id": "game-039",
       "title": "高空掛燈",
-      "goal": "用繩子把四盞燈籠掛上鉤。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "同一盞靠擺盪閃過招牌再掛上。",
+      "goal": "抓著屋頂的燈鉤盪過去，每抓到新的鉤子就亮一盞燈。",
+      "ordinary": "銅牌 250 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1500 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "hoists",
-          "title": "調兩端",
-          "image": "res://assets/ui/tutorials/game-039-step-01.png",
-          "alt": "裝燈後滑車停在起點",
-          "goal": "滑車往低的那端跑。",
-          "input": "E 取燈，A、D 選端，W、S 升降。",
-          "success": "先扣煞車再調。"
-        },
-        {
-          "id": "hook",
-          "title": "煞車掛鉤",
-          "image": "res://assets/ui/tutorials/game-039-step-02.png",
-          "alt": "第一盞靠近掛位並已煞停",
-          "goal": "位置、高度、速度都要對。",
-          "input": "Space 煞車，寫「已對準」按 E。",
-          "success": "掛上就換下一盞。"
-        },
-        {
           "id": "swing",
-          "title": "閃招牌",
-          "image": "res://assets/ui/tutorials/game-039-step-03.png",
-          "alt": "燈籠已用實際擺幅避開牌角",
-          "goal": "抬高兩端慢慢過。",
-          "input": "卡住按 R 重送。",
-          "success": "四盞掛完過關。"
+          "title": "按住抓，放開飛",
+          "image": "res://assets/ui/tutorials/game-039-step-01.png",
+          "alt": "主角抓著繩子盪在屋頂之間",
+          "goal": "盪到最高的時候放手。",
+          "input": "按住空白鍵抓，放開飛。",
+          "success": "抓到新鉤子，那盞燈就亮。"
+        },
+        {
+          "id": "laundry",
+          "title": "掉下去有晾衣繩",
+          "image": "res://assets/ui/tutorials/game-039-step-02.png",
+          "alt": "主角掛在晾衣繩上，頭上套著衣服",
+          "goal": "一次飛過兩個鉤子，錢加倍。",
+          "input": "鉤子抓太久會斷，快放。",
+          "success": "掉下去不會死，只是丟臉。"
         }
       ]
     },
     {
       "id": "game-040",
       "title": "三枚買路錢",
-      "goal": "彈三枚銅板進指定的孔。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "同一枚撞兩片斜板再進孔。",
+      "goal": "把銅板推到桌子盡頭，越靠邊越值錢，掉下去就沒了。",
+      "ordinary": "銅牌 200 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（460 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "aim",
-          "title": "直接投",
+          "id": "push",
+          "title": "推到桌邊",
           "image": "res://assets/ui/tutorials/game-040-step-01.png",
-          "alt": "第一孔的邊框亮起",
-          "goal": "太快會彈出來。",
-          "input": "A、D 角度，W、S 力道，Space 投。",
-          "success": "慢慢滾進去才算。"
+          "alt": "銅板在濕濕的鐵桌上往分數格滑",
+          "goal": "停得越靠桌邊越值錢。",
+          "input": "← → 換位置，按住空白鍵再放。",
+          "success": "掉下桌就算他的。"
         },
         {
-          "id": "boards",
-          "title": "用斜板",
+          "id": "slam",
+          "title": "他會拍桌",
           "image": "res://assets/ui/tutorials/game-040-step-02.png",
-          "alt": "兩片斜板都已放下",
-          "goal": "放下斜板改方向。",
-          "input": "F 選 A 或 B，E 放下，A、D 轉。",
-          "success": "藍布面會減速。"
-        },
-        {
-          "id": "double",
-          "title": "撞兩片",
-          "image": "res://assets/ui/tutorials/game-040-step-03.png",
-          "alt": "一枚實際移動的銅板先後撞 A 和 B",
-          "goal": "兩片各撞一次再進。",
-          "input": "輔助按 R 微調。",
-          "success": "三孔都進過關。"
+          "alt": "看門人看著銅板掉進水溝",
+          "goal": "一人三枚，可以撞掉他的。",
+          "input": "把他的銅板推下去。",
+          "success": "他輸急了，整桌銅板會跳。"
         }
       ]
     },
     {
       "id": "game-041",
       "title": "聞出暗攤",
-      "goal": "聞香找出三攤正在煮的。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "兩種香各取一次，標出匯口。",
+      "goal": "在黑漆漆的市場裡逆著香味走，找到還在煮的攤子敲門。",
+      "ordinary": "銅牌 260 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1200 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "upwind",
-          "title": "迎風聞",
+          "id": "smell",
+          "title": "逆著香味走",
           "image": "res://assets/ui/tutorials/game-041-step-01.png",
-          "alt": "入口巷道有順風箭頭",
-          "goal": "香從風箭反方向來。",
-          "input": "WASD 走，Q、E 轉香筒，Space 取樣。",
-          "success": "對準了儀表會亮。"
+          "alt": "主角站在黑漆漆的市場，橘色的煙飄過來",
+          "goal": "橘色的煙從還在煮的攤子來。",
+          "input": "方向鍵走，空白鍵敲門。",
+          "success": "找到了就有得吃，也有錢。"
         },
         {
-          "id": "merge",
-          "title": "找匯口",
+          "id": "wrong",
+          "title": "別敲錯門",
           "image": "res://assets/ui/tutorials/game-041-step-02.png",
-          "alt": "沿逆風抵達共用香流的匯口",
-          "goal": "兩種香在哪個路口混在一起。",
-          "input": "F 換香，匯口按 Space 標記。",
-          "success": "標完再去找攤。"
-        },
-        {
-          "id": "helper",
-          "title": "認攤",
-          "image": "res://assets/ui/tutorials/game-041-step-03.png",
-          "alt": "示範畫面：認攤",
-          "goal": "冷的攤不算，看有沒有火。",
-          "input": "面對攤位按 Space。",
-          "success": "三攤找齊過關。"
+          "alt": "敲錯門，有人圍著浴巾出來",
+          "goal": "粉紅是香水，綠的是水溝。",
+          "input": "看右上角的風往哪吹。",
+          "success": "敲錯門，裡面真的有人。"
         }
       ]
     },
     {
       "id": "game-042",
       "title": "布幌換招牌",
-      "goal": "推三幅招幌到巷尾，別撞屋簷。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "同一幅左右傾各過一道低簷。",
+      "goal": "客人來就掛真招牌，稽查看過來就翻成擦鞋。",
+      "ordinary": "銅牌 220 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（580 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "route",
-          "title": "先選路",
+          "id": "flip",
+          "title": "翻招牌",
           "image": "res://assets/ui/tutorials/game-042-step-01.png",
-          "alt": "外側寬路已選",
-          "goal": "寬路遠，窄路有低簷。",
-          "input": "D 走寬路，按住 F 放低，W 推。",
-          "success": "進了岔路就不能換。"
+          "alt": "店面掛著霓虹招牌，客人站在櫃台前",
+          "goal": "真招牌亮著，客人才會停。",
+          "input": "空白鍵翻招牌。",
+          "success": "亮越久，賣越多。"
         },
         {
-          "id": "tilt",
-          "title": "側著過",
+          "id": "boots",
+          "title": "看鞋子",
           "image": "res://assets/ui/tutorials/game-042-step-02.png",
-          "alt": "最高的滿月布幌已降架並側傾",
-          "goal": "第一道和第二道方向相反。",
-          "input": "Q、E 傾斜，Space 煞車。",
-          "success": "停下來再換邊。"
-        },
-        {
-          "id": "crosswalk",
-          "title": "讓行人",
-          "image": "res://assets/ui/tutorials/game-042-step-03.png",
-          "alt": "車在斑馬線前",
-          "goal": "有人在走就停。",
-          "input": "按住 Space 等。",
-          "success": "三幅到巷尾過關。"
+          "alt": "稽查指著主角，招牌被沒收",
+          "goal": "手電筒照到真招牌就沒收。",
+          "input": "看到白雨鞋就翻成擦鞋。",
+          "success": "快照到才翻，錢比較多。"
         }
       ]
     },
     {
       "id": "game-043",
       "title": "餅皮包貨",
-      "goal": "鋪麵糊煎餅，把料包起來。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "舀回流到鍋邊的糊，補成折耳。",
+      "goal": "用麵糊在鐵板上畫一圈，把滾來滾去的貨包進餅裡。",
+      "ordinary": "銅牌 250 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1100 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "spread",
-          "title": "鋪糊",
+          "id": "ring",
+          "title": "畫一圈",
           "image": "res://assets/ui/tutorials/game-043-step-01.png",
-          "alt": "真實麵糊已流往鍋邊",
-          "goal": "糊要蓋過料和折線。",
-          "input": "Q 換勺，WASD 移，Space 倒糊。",
-          "success": "按方向傾鍋，凝固就不動了。"
+          "alt": "麵糊在鐵板上繞著幾件貨",
+          "goal": "圈起來就變成一張餅。",
+          "input": "方向鍵拉著勺子走。",
+          "success": "一圈包越多越貴。"
         },
         {
-          "id": "scoop",
-          "title": "補薄的",
+          "id": "roach",
+          "title": "別包到蟑螂",
           "image": "res://assets/ui/tutorials/game-043-step-02.png",
-          "alt": "勺中已有實際從鍋邊舀起的餘糊",
-          "goal": "看斜紋的地方補糊。",
-          "input": "R 舀起或補上鍋邊的糊。",
-          "success": "整片都厚才折得起來。"
-        },
-        {
-          "id": "fold",
-          "title": "折起來",
-          "image": "res://assets/ui/tutorials/game-043-step-03.png",
-          "alt": "綠框內是舀回的折耳",
-          "goal": "凝固了再折。",
-          "input": "亮了按 E 包餡。",
-          "success": "料都包住過關。"
+          "alt": "餅長出腳走掉，主角在旁邊看",
+          "goal": "蟑螂有紅圈，繞開牠。",
+          "input": "麵糊會燒掉，別繞太遠。",
+          "success": "包到蟑螂，餅會自己走。"
         }
       ]
     },
     {
       "id": "game-044",
       "title": "傘下躲燈",
-      "goal": "轉傘，讓光照亮四片花瓣。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "兩次休止拍都轉一下再煞停。",
+      "goal": "自己沒帶傘，躲在路人的傘下過街，別被無人機拍到臉。",
+      "ordinary": "銅牌 230 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1000 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "petal",
-          "title": "接光",
+          "id": "hide",
+          "title": "躲進傘下",
           "image": "res://assets/ui/tutorials/game-044-step-01.png",
-          "alt": "掃燈經過第一片花瓣的傘面光窗",
-          "goal": "光窗對準燈。",
-          "input": "A、D 或 ←→ 轉傘。",
-          "success": "照久一點才會亮。"
+          "alt": "路口滿是雨傘，主角躲在其中一把下面",
+          "goal": "走到對面人行道算一趟。",
+          "input": "方向鍵走。",
+          "success": "在傘下，無人機拍不到。"
         },
         {
-          "id": "brake",
-          "title": "擋光",
+          "id": "photo",
+          "title": "別讓牠拍到臉",
           "image": "res://assets/ui/tutorials/game-044-step-02.png",
-          "alt": "第一段留白期間實際按住煞車",
-          "goal": "休止拍要用傘骨擋。",
-          "input": "先轉起來，掃到前按住 Space。",
-          "success": "按到掃完。"
-        },
-        {
-          "id": "core",
-          "title": "照完四片",
-          "image": "res://assets/ui/tutorials/game-044-step-03.png",
-          "alt": "第五拍正用另一條傘骨累計第二段留白",
-          "goal": "虛線是下一次掃燈的方向。",
-          "input": "輔助按 F 逐格轉。",
-          "success": "四片都亮過關。"
+          "alt": "螢幕上三張主角的醜照",
+          "goal": "框變紅之前躲進下一把傘。",
+          "input": "同一把傘跟太久，人家會收傘。",
+          "success": "被拍到，醜照會掛上螢幕。"
         }
       ]
     },
     {
       "id": "game-045",
       "title": "端三碗湯",
-      "goal": "端三碗湯過去，別灑。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "一碗趁回流滑過水槽，三碗都交。",
+      "goal": "端著三碗湯穿過打架的人，送到對面那張桌子。",
+      "ordinary": "銅牌 230 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（940 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "route",
-          "title": "選路",
+          "id": "carry",
+          "title": "慢慢起步",
           "image": "res://assets/ui/tutorials/game-045-step-01.png",
-          "alt": "青花碗在起點",
-          "goal": "外路遠但穩，近路要過水槽。",
-          "input": "A 外路，D 近路，按住 W 走。",
-          "success": "方向鍵平托盤，Space 慢走。"
+          "alt": "主角端著三碗湯站在打架的人前面",
+          "goal": "送到右邊那張桌子。",
+          "input": "← → 走，急停湯會灑。",
+          "success": "湯剩越多，錢越多。"
         },
         {
-          "id": "return",
-          "title": "滑過水槽",
+          "id": "duck",
+          "title": "看地上的影子",
           "image": "res://assets/ui/tutorials/game-045-step-02.png",
-          "alt": "槽前預測落點在接板內",
-          "goal": "等後側的浪回來再滑。",
-          "input": "先按 ↓ 再按 ↑，提示出現按 E。",
-          "success": "要落在接板上。"
-        },
-        {
-          "id": "handoff",
-          "title": "等人伸手",
-          "image": "res://assets/ui/tutorials/game-045-step-03.png",
-          "alt": "已停在終點",
-          "goal": "停好，湯平了再交。",
-          "input": "他手張開時按 E。",
-          "success": "三碗交完過關。"
+          "alt": "湯碗扣在主角頭上",
+          "goal": "影子出現，東西就要掉下來。",
+          "input": "有人橫著飛來，按 ↓ 蹲。",
+          "success": "全灑了，碗就戴在頭上。"
         }
       ]
     },
     {
       "id": "game-046",
       "title": "窄巷會車",
-      "goal": "三台攤車在窄巷裡錯車卸貨。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "只進一次側袋，兩組對向車都過完。",
+      "goal": "兩台車在窄巷對上，按住往前頂，放開閃進門口。比誰撐得久。",
+      "ordinary": "銅牌 300 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1100 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "footprint",
-          "title": "看車多長",
+          "id": "push",
+          "title": "往前頂",
           "image": "res://assets/ui/tutorials/game-046-step-01.png",
-          "alt": "窄巷有三輛不同長度的車",
-          "goal": "頭尾都要有空格才能動。",
-          "input": "Q 換車，方向鍵移車。",
-          "success": "紅的會寫卡在哪。"
+          "alt": "主角推著攤車，上方是對方的臉",
+          "goal": "對方冒汗就會讓。",
+          "input": "按住空白鍵往前頂。",
+          "success": "撐越久才讓，錢越多。"
         },
         {
-          "id": "gap",
-          "title": "進側袋讓車",
+          "id": "dodge",
+          "title": "不讓的就閃",
           "image": "res://assets/ui/tutorials/game-046-step-02.png",
-          "alt": "一輛車完整停進側袋",
-          "goal": "等對面整台過完再出來。",
-          "input": "上下進出。Space 先卸車尾。",
-          "success": "輔助按 Z 退一步。"
-        },
-        {
-          "id": "dock",
-          "title": "卸貨",
-          "image": "res://assets/ui/tutorials/game-046-step-03.png",
-          "alt": "最後一輛攤車完整停在自己的卸貨區",
-          "goal": "整台停進同記號的格子。",
-          "input": "Space 卸貨。",
-          "success": "三台卸完過關。"
+          "alt": "兩台攤車撞在一起",
+          "goal": "眼睛發紅的不會讓。",
+          "input": "放開空白鍵，閃進門口。",
+          "success": "快撞上才閃，最值錢。"
         }
       ]
     },
     {
       "id": "game-047",
       "title": "畫一隻糖獸",
-      "goal": "用糖線畫燈獸，凝固後提起來。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "剩的糖接一條會擺的尾巴。",
+      "goal": "糖漿不會停，照著樣張一筆畫完客人點的動物。",
+      "ordinary": "銅牌 220 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（860 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "strand",
-          "title": "牽線",
+          "id": "trace",
+          "title": "照著線畫",
           "image": "res://assets/ui/tutorials/game-047-step-01.png",
-          "alt": "銅板上已有一段糖線",
-          "goal": "從吊扣開始，一點接一點。",
-          "input": "點兩點，或方向鍵加 E。",
-          "success": "Q 換單雙線，F 回熱。"
+          "alt": "糖勺沿著虛線畫出一隻動物",
+          "goal": "糖不會停，一筆畫完。",
+          "input": "方向鍵轉糖勺。",
+          "success": "越貼線，客人給越多。"
         },
         {
-          "id": "brace",
-          "title": "分散重量",
+          "id": "memory",
+          "title": "樣張會收走",
           "image": "res://assets/ui/tutorials/game-047-step-02.png",
-          "alt": "獸身連到吊扣",
-          "goal": "受力大的地方用雙線。",
-          "input": "裂了先放下，F 補接。",
-          "success": "線都不亮才提。"
-        },
-        {
-          "id": "tail",
-          "title": "提起來",
-          "image": "res://assets/ui/tutorials/game-047-step-03.png",
-          "alt": "糖畫已離開銅板",
-          "goal": "慢慢提，別鬆手。",
-          "input": "按住 Space。",
-          "success": "條滿了還完整就過關。"
+          "alt": "主角黏在一大坨糖上",
+          "goal": "第二隻起，樣張會被收走。",
+          "input": "先記住下一個彎。",
+          "success": "離線太遠，糖就斷了。"
         }
       ]
     },
     {
       "id": "game-048",
       "title": "七分鐘收攤",
-      "goal": "收攤：五件塞進車架，綁好。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "湯鍋從底下抽走，其他不倒。",
+      "goal": "稽查走到之前，把整攤東西塞上車開走。塞越滿越值錢。",
+      "ordinary": "銅牌 300 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1400 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "fit",
-          "title": "塞進去",
+          "id": "pack",
+          "title": "塞上車",
           "image": "res://assets/ui/tutorials/game-048-step-01.png",
-          "alt": "湯鍋已放在車架第一層",
-          "goal": "綠的能放，紅的不行。",
-          "input": "C 換件，方向鍵移，Q 轉，R 換層，E 放。",
-          "success": "重的先放底下。"
+          "alt": "貨車斗裡疊著鍋子、瓦斯桶和箱子",
+          "goal": "滿一排加很多錢。",
+          "input": "← → 挪，↑ 轉，↓ 放。",
+          "success": "疊過欄杆，整車會翻。"
         },
         {
-          "id": "straps",
-          "title": "綁帶",
+          "id": "drive",
+          "title": "趁他還沒到",
           "image": "res://assets/ui/tutorials/game-048-step-02.png",
-          "alt": "五件攤具套合在車架內",
-          "goal": "兩條帶子都要壓到東西。",
-          "input": "F 綁，U 解。",
-          "success": "五件加兩條帶過關。"
-        },
-        {
-          "id": "unload",
-          "title": "抽湯鍋",
-          "image": "res://assets/ui/tutorials/game-048-step-03.png",
-          "alt": "底層湯鍋已沿車口滑出",
-          "goal": "旁邊留一條路給它。",
-          "input": "綁好按 F 抽，再按 E 交車。",
-          "success": "其他件沒倒就成。"
+          "alt": "整車的東西翻倒，主角頂著鍋子",
+          "goal": "稽查走到車邊，全部沒收。",
+          "input": "空白鍵開車。",
+          "success": "車越滿才走，錢越多。"
         }
       ]
     },
