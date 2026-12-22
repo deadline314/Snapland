@@ -1,0 +1,21 @@
+{
+ "id": "usher",
+ "cell": [340, 256],
+ "columns": 6,
+ "feet": [160, 243],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19]
+ },
+ "height_m": 2.0,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"usher": {"prompt": "Pixel art game enemy sprite, full body, facing left in side three-quarter view, single character centered on a plain flat light grey background. A decommissioned theme park mascot robot: cracked smiling rabbit mask, one red camera lens eye, exposed hydraulic arms, torn dirty bellhop uniform, long ticket-punch claw hand, rusted steel legs, cables hanging. Menacing, cold, realistic proportions about four heads tall, crisp dark outline, limited palette of rust, bone white, cold teal, high detail 2D fighting game sprite. No text, no shadow on ground.", "seed": 31}}}
+}

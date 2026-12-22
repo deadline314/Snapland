@@ -1,0 +1,31 @@
+{
+ "id": "hero_night",
+ "cell": [356, 300],
+ "columns": 6,
+ "feet": [174, 272],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "run": [2, 3, 4, 5, 6, 7],
+  "light1": [8, 9, 10],
+  "light2": [11, 12, 13],
+  "light3": [14, 15, 16, 17],
+  "heavy": [18, 19, 20, 21],
+  "charge": [22, 23],
+  "launcher": [24, 25, 26, 27],
+  "air_light": [28, 29, 30],
+  "air_slam": [31, 32, 33],
+  "dodge": [34, 35],
+  "dash_slash": [36, 37, 38],
+  "shutter": [39, 40, 0],
+  "hurt": [41, 42],
+  "down": [43, 44],
+  "rise": [45],
+  "finisher": [46, 47, 48, 49],
+  "suit_up": [50, 51, 52, 53],
+  "dismantle": [54, 55, 56]
+ },
+ "height_m": 1.83,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"hero": {"prompt": "Same character, same outfit, same colours, same pixel art style, same size and position. Change only the weapon: he now holds a long staff-blade made from a black steel telescopic tripod leg, as long as he is tall, gripped at one third with the right hand, with two clamp rings on the tube and the last third a flat straight steel blade with a bright glowing cyan edge. The weapon points forward and down to the right, in front of the body, fully visible. Legs slightly apart, knees bent, ready stance. Plain flat light grey background, no ground shadow.", "seed": 302, "edit_of": "hero_m102"}}}
+}
