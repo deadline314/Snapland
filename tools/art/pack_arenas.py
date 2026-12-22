@@ -1,6 +1,8 @@
 """Turn the painted arena pictures into the files the fights load.
 
-    python tools/art/pack_arenas.py <pictures> <jobs.json>
+    python tools/art/pack_arenas.py <pictures> [jobs.json]
+
+Without a job list only the backdrops are packed again.
 
 Backdrops are photographs of the island's own districts at night, taken with
 
@@ -121,9 +123,12 @@ def dummy(picture: Image.Image) -> None:
 
 
 def main() -> int:
-    pictures, jobs = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+    pictures = Path(sys.argv[1])
+    jobs = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")) if len(sys.argv) > 2 else []
     SETS.mkdir(parents=True, exist_ok=True)
-    made = {}
+    # Pictures packed on an earlier run keep their record.
+    ledger = SETS / "provenance.json"
+    made = json.loads(ledger.read_text(encoding="utf-8"))["pictures"] if ledger.is_file() else {}
     for source in sorted(pictures.glob("*.png")):
         if not (ROOT / "game/combat/data/arenas.gd").read_text(encoding="utf-8").count(f'"bg_{source.stem}"'):
             continue
@@ -149,7 +154,7 @@ def main() -> int:
         made[name] = {"prompt": job["prompt"], "seed": job["seed"]}
         print(f"packed {name}")
     record = {"model": "Qwen Image 2.1 (local)", "tool": "tools/art/pack_arenas.py", "backdrops": "photographed in the game, game/tests/arena_photo.tscn", "pictures": made}
-    (SETS / "provenance.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    ledger.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

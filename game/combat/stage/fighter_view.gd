@@ -91,7 +91,7 @@ func release() -> void:
 
 
 func hit(strength: float, color: Color) -> void:
-	flash = 0.45 if calm else 1.0
+	flash = 0.45 if calm else 0.9
 	flash_color = color
 	squash_speed = strength
 
@@ -111,7 +111,7 @@ func present(alpha: float, delta: float, clock: float) -> void:
 	# A short spring: hits stretch the body, then it settles.
 	squash_speed += (-squash * 420.0 - squash_speed * 22.0) * delta
 	squash = clampf(squash + squash_speed * delta, -0.16, 0.16)
-	flash = maxf(0.0, flash - delta * (9.0 if actor.stop <= 0 else 2.0))
+	flash = maxf(0.0, flash - delta * (9.0 if actor.stop <= 0 else 4.0))
 	var shake := 0.0
 	if actor.stop > 0 and not actor.hero and not calm: shake = 0.045 if int(clock * 60.0) % 2 == 0 else -0.045
 	var size := sheet.size_m()

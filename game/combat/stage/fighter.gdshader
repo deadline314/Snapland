@@ -74,7 +74,8 @@ void fragment() {
 		lit = mix(lit, c.rgb * 1.7, max(red, cyan));
 		float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
 		lit = mix(lit, vec3(0.74, 0.88, 1.0) * (0.2 + smoothstep(0.02, 0.62, grey) * 1.15), mono);
-		ALBEDO = mix(lit, flash.rgb * 1.5, flash.a);
+		// Overexposed, not erased: the drawing stays readable through a hit.
+		ALBEDO = mix(lit, flash.rgb * (0.30 + smoothstep(0.02, 0.5, grey) * 1.3), flash.a);
 	}
 	if (fade < 0.999 && hash21(floor(at / step_uv / 2.0)) > fade) discard;
 }
