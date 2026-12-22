@@ -5,7 +5,6 @@ extends "res://game/minigames/candy/plant_driver.gd"
 ##
 ## Nobody can keep it for long either: a worker who panics eats the evidence.
 
-const View = preload("res://game/minigames/arcade/paper_glide_view.gd")
 const COLUMNS := 6
 const ROWS := 3
 const LEFT := 216.0
@@ -52,7 +51,7 @@ func _init() -> void:
 	]
 	participation_buttons = []
 	score_label = "偷渡"
-	view_script = View
+	view_script = load("res://game/minigames/arcade/paper_glide_view.gd")
 
 
 func _set_up(_choice: Dictionary) -> void:

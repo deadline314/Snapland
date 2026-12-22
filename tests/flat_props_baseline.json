@@ -96,20 +96,12 @@
  "arcade/zoom_match_view.gd": 5,
  "balloon_harbor_view.gd": 5,
  "bench_swap_view.gd": 20,
- "bubble_lift_view.gd": 26,
  "bubble_photo_view.gd": 51,
- "chocolate_etching_view.gd": 46,
- "cookie_mold_view.gd": 2,
- "filling_press_view.gd": 8,
  "hat_rescue_view.gd": 56,
- "ice_slide_view.gd": 5,
  "jobs/job_view.gd": 7,
  "kite_flight_view.gd": 30,
  "melody_memory_view.gd": 57,
- "paper_glide_view.gd": 25,
  "pipe_plan_view.gd": 62,
  "ribbon_rhythm_view.gd": 28,
- "sign_balance_view.gd": 29,
- "sugar_draw_view.gd": 11,
- "syrup_flood_view.gd": 1
+ "sign_balance_view.gd": 29
 }
