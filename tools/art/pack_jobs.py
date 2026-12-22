@@ -43,7 +43,8 @@ HALO = {"container_a": 0.5, "container_b": 0.5, "truck_back": 0.5, "car_back": 0
         "dealer_idle": 0.6, "dealer_sweat": 0.6, "dealer_smirk": 0.6}
 
 
-def cut(source: Image.Image, halo: float = 0.0, holes: bool = True, trim: bool = True) -> Image.Image:
+def cut(source: Image.Image, halo: float = 0.0, holes: bool = True, gap: int = 0, trim: bool = True) -> Image.Image:
+    """`gap` closes holes of that many pixels in a pale outline before the shadow is removed."""
     rgb = np.asarray(source.convert("RGB")).astype(np.int16)
     edge = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
     paper = np.median(edge, axis=0)
@@ -62,7 +63,12 @@ def cut(source: Image.Image, halo: float = 0.0, holes: bool = True, trim: bool =
         level = rgb.mean(axis=2) / paper.mean()
         tinted = np.abs(rgb - paper * level[..., None]).max(axis=2)
         pale = (level > halo) & (tinted < 16)
-        outside = ndimage.binary_propagation(outside, mask=outside | pale)
+        if gap > 0:
+            room = ndimage.binary_erosion(outside | pale, iterations=gap, border_value=1)
+            reached = ndimage.binary_propagation(room & outside, mask=room)
+            outside |= ndimage.binary_dilation(reached, iterations=gap) & (outside | pale)
+        else:
+            outside = ndimage.binary_propagation(outside, mask=outside | pale)
     solid = ndimage.binary_erosion(~outside, iterations=1)
     marks, count = ndimage.label(solid)
     if count > 1:

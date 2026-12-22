@@ -1,0 +1,228 @@
+{
+ "model": "Qwen-Image",
+ "tool": "tools/art/qwen.py, tools/art/pack_candy.py",
+ "liquids": "Painted frame by frame by tools/art/paint_syrup.py, without a model.",
+ "pictures": {
+  "hall_bg": {
+   "prompt": "Wide side view of an enormous derelict sweets factory hall at night, seen from far away: rows of rusted copper boiling kettles, catwalks, chimneys, hanging hooks and chains far in the background, tall broken windows with cold moonlight. The lower fifth is a glowing sea of molten toxic pink syrup lighting everything from below. The middle of the picture is empty misty air. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 901
+  },
+  "mould_bg": {
+   "prompt": "Straight side view of a packing line in a derelict biscuit factory at night: a tall dirty steel wall with pipes, dead monitors, hanging cake moulds and one caged amber lamp in the upper part, all in shadow. The lower quarter is plain dark empty concrete floor with an oily reflection. The middle is empty. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 902
+  },
+  "pipe_bg": {
+   "prompt": "Straight front view of the inside wall of a tall derelict syrup refinery hall at night: a dense wall of vertical rusted pipes, boilers and tanks far behind in haze, evenly spread over the whole picture, no floor and no walkways, dim cold light from high windows, thin streaks of pink syrup running down the pipes, two small amber lamps. The centre is calm and even, nothing stands in the foreground. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 931
+  },
+  "peg_bg": {
+   "prompt": "Straight front view into a tall vertical machine shaft of a derelict candy sorting tower at night: dark empty hollow in the middle, side walls of riveted steel with rails, bolts and small dead lamps at the left and right edges, a pool of glowing pink syrup at the very bottom. The large middle area is empty and dark. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 904
+  },
+  "slab_bg": {
+   "prompt": "Top-down view straight from above of a cold steel workbench at night with one huge perfectly smooth blank rectangular slab of dark chocolate filling the middle of the picture, unobstructed, no marks. Around the slab on the bench: a soldering iron, brass gears, crumbs, tweezers, an oily rag, an ashtray, one small warm lamp in the upper left corner. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 905
+  },
+  "wool_bg": {
+   "prompt": "Top-down view straight from above of the empty floor of a derelict factory hall at night: cracked dark concrete slabs with faded yellow lane markings, oil stains, drains, scattered pink fibre dust, puddles reflecting cold light. Flat orthographic top view, no perspective, no objects, empty floor everywhere. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 906
+  },
+  "freezer_bg": {
+   "prompt": "Top-down view straight from above of an empty industrial freezer room floor at night: dark blue steel tiles covered with thin frost and cracked ice, white frost gathering along the edges, thick frosted steel walls only as a narrow frame around the picture. Flat orthographic top view, no perspective, no objects, empty floor. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 907
+  },
+  "press_bg": {
+   "prompt": "Top-down view straight from above of the empty floor under a giant stamping press in a derelict biscuit factory at night: scarred dark steel plates with rivets, faded hazard stripes along the border, crumbs, oil, dents from huge square stamps. Flat orthographic top view, no perspective, no objects, empty floor. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 908
+  },
+  "bench_bg": {
+   "prompt": "High three-quarter view down onto a night shift packing room in a derelict sweets factory: dark wet concrete floor with faint painted grid lines, long steel wall with tall windows and rain at the top edge, one hanging lamp, a small open ventilation window with cold light at the right edge. The floor is completely empty, no tables, no objects. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 909
+  },
+  "shaft_bg": {
+   "prompt": "Straight front view of three identical open goods lift shafts side by side in a derelict syrup plant at night, dark empty vertical hollows between four riveted steel pillars with rails and hoses, a tank of glowing toxic pink acid at the bottom of the shafts. Symmetrical, empty shafts, no lift cabins. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 910
+  },
+  "scale_bg": {
+   "prompt": "Straight front view of two tall parallel vertical delivery chutes side by side in a derelict sweets factory at night, each chute a wide dark empty flat steel channel, a thick steel pillar with hoses and small dead gauges between them in the middle, rusted machinery at the outer left and right edges. Symmetrical, empty. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 911
+  },
+  "depot_bg": {
+   "prompt": "Top-down view straight from above of an empty robot depot floor at night: dark rubber and steel floor panels, faded white parking boxes, thin cable channels, scratches, one weak pool of cold light in the middle. Flat orthographic top view, no perspective, no objects, empty floor. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, steel grey and rust with toxic magenta-pink syrup as the only bright accent, deep shadows, wet oily surfaces, volumetric haze, bleak realistic cyberpunk mood, derelict industrial sweets factory. No text, no letters, no people.",
+   "seed": 912
+  },
+  "sweets_a": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, each seen from a high three-quarter view: a round plain biscuit; a round disc of pink cream filling; a finished sandwich biscuit with pink cream between two dark biscuits; a sandwich biscuit smashed into crumbs; a square metal baking mould with a star shaped hollow; a dark chocolate gear wheel; a glossy pink jelly ball; a rusty round iron weight with a ring on top. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, cold grimy realistic look. Plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 921,
+   "pieces": [
+    "biscuit",
+    "cream",
+    "sandwich",
+    "mould",
+    "jelly_ball",
+    "weight"
+   ]
+  },
+  "junk_a": {
+   "prompt": "Sprite sheet with ten separate objects in a neat grid of five columns and two rows, wide empty space between them, each seen from a high three-quarter view: a steel bolt; a dented tin mug; a yellow hard hat; a big wrench; a rubber boot; a red fire extinguisher; a wooden crate; a rusty oil drum; a grey vending machine; a small yellow forklift. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, cold grimy realistic look. Plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 922,
+   "pieces": [
+    "junk_bolt",
+    "junk_mug",
+    "junk_helmet",
+    "junk_wrench",
+    "junk_boot",
+    "junk_extinguisher",
+    "junk_crate",
+    "junk_drum",
+    "junk_vending",
+    "junk_forklift"
+   ]
+  },
+  "fluff": {
+   "prompt": "One single big round ball of dirty pink-grey industrial fibre wool, like a giant ball of cotton candy made of glass fibre, frayed threads sticking out, small bits of dust in it, seen straight from above, perfectly round, filling most of the picture. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, cold grimy realistic look. Plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 923,
+   "pieces": [
+    "fluff"
+   ]
+  },
+  "benches": {
+   "prompt": "Sprite sheet with six separate figures in a neat grid of three columns and two rows, wide empty space between them. Each figure is the same tired night shift factory worker with grey overall, rubber gloves, hairnet and a round respirator hanging at the neck, standing behind the same small steel packing table, seen from the front, waist up above the table: 1 working calmly; 2 holding up a folded paper plane in one hand, nervous; 3 sweating in panic, eyes wide; 4 stuffing paper into his mouth with full cheeks; 5 asleep with the head on the table; 6 raising one arm and pointing, angry snitch. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, cold grimy realistic look. Plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 924,
+   "pieces": [
+    "worker_calm",
+    "worker_plane",
+    "worker_panic",
+    "worker_eat",
+    "worker_sleep",
+    "worker_snitch"
+   ]
+  },
+  "barrels": {
+   "prompt": "Sprite sheet with six separate objects in a neat grid of three columns and two rows, wide empty space between them, seen from the front: 1 a small steel syrup keg; 2 a medium blue steel drum with one hoop; 3 a large rusty steel drum with two hoops; 4 a very large black pressure barrel with hazard stripes; 5 an open goods lift platform of riveted steel seen from the front with a railing; 6 a small round patrol robot with one red eye and wheels. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, cold grimy realistic look. Plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 925,
+   "pieces": [
+    "barrel_1",
+    "barrel_2",
+    "barrel_3",
+    "barrel_4"
+   ]
+  },
+  "mice": {
+   "prompt": "Sprite sheet with six separate small factory robots in a neat grid of three columns and two rows, wide empty space between them, each seen straight from above, all facing right: 1 and 2 a round floor sweeping robot with one red eye, two animation frames; 3 a round floor sweeping robot flipped on its back, wheels up; 4 a square frost covered guard robot with one red eye; 5 a square guard robot crushed flat; 6 a brass padlock on a steel floor plate. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, cold grimy realistic look. Plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 926,
+   "pieces": [
+    "mouse_a",
+    "mouse_b",
+    "mouse_flip",
+    "guard",
+    "guard_flat",
+    "padlock"
+   ]
+  },
+  "leak_a": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight front view: 1 a short piece of thick rusted horizontal pipe burst open with a jagged black hole in its middle, torn metal lips bent outward; 2 a square welded steel patch plate with rough bright weld seams around it; 3 a big clean steel crane hook hanging from a short block; 4 the same crane hook completely rusted brown and cracked; 5 a triangular riveted steel fulcrum stand with an axle bolt; 6 an open steel tray box, wide and low, front view; 7 a wide steel catch funnel, hopper, narrow at the bottom; 8 a steel machine hood with a dark opening at the bottom, wide and low. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 943,
+   "pieces": [
+    "pipe_burst",
+    "patch",
+    "hook",
+    "hook_rust",
+    "fulcrum",
+    "tray",
+    "funnel",
+    "hood"
+   ]
+  },
+  "tower_a": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, exact straight front view: 1 a short stubby pneumatic cannon barrel pointing straight down with a brass muzzle ring at the bottom; 2 one round hexagonal steel bolt head with a washer seen from the front; 3 one round shiny brass candy tin seen from the front, lid towards us; 4 a small red explosive gas canister with a steel valve on top and a yellow band; 5 a wide low steel catch tub with a yellow worn rim; 6 a long flat heavy steel plank with hazard stripes at its left end and a rubber pad at its right end; 7 a brass weighing scale pan, shallow bowl, side view; 8 a round steel swivel mount with a pink glass eye in the middle. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 944,
+   "pieces": [
+    "cannon",
+    "peg_bolt",
+    "tin",
+    "canister",
+    "catcher",
+    "pan",
+    "swivel"
+   ]
+  },
+  "ice_a": {
+   "prompt": "Sprite sheet with six separate objects in a neat grid of three columns and two rows, wide empty space between them, seen from above at a high angle: 1 a big square block of clear blue ice, a cube with frosted top face and darker front face, scratches and trapped bubbles; 2 a tall upright coffin sized slab of clear blue ice, front view, empty inside; 3 a pile of broken ice shards; 4 a round circular saw blade lying flat, steel teeth, seen straight from above; 5 a small fat spool of glossy pink sugar thread standing upright; 6 a huge bear paw print stamped deep into cracked concrete, seen straight from above. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 945,
+   "pieces": [
+    "saw",
+    "spool",
+    "paw_print"
+   ]
+  },
+  "plank_b": {
+   "prompt": "One single object: a very long flat heavy steel lever beam lying perfectly horizontal, seen in exact straight side view with no perspective, only its long narrow front edge is visible, thin black and yellow hazard stripes on its left end, a thick black rubber pad lying on top of its right end, rivets along the edge. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 951,
+   "pieces": [
+    "plank"
+   ]
+  },
+  "ice_b": {
+   "prompt": "Sprite sheet with three separate objects in a row, wide empty space between them: 1 a square block of clear light blue ice in classic top-down role-playing game view, facing us straight on, a square frosted white top face and directly below it a darker blue front face of the same width, no isometric angle, trapped bubbles and white scratches; 2 a tall upright rectangular slab of solid clear light blue ice, straight front view, sharp corners, trapped bubbles, white scratches, frosted edges, nothing inside; 3 a wide flat oval hole torn through a riveted steel floor plate, seen at a low angle, jagged metal teeth bent upward around a pure black opening. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 952,
+   "pieces": [
+    "ice_block",
+    "ice_tall",
+    "torn_floor"
+   ]
+  },
+  "press_a": {
+   "prompt": "Sprite sheet with six separate objects in a neat grid of three columns and two rows, wide empty space between them, seen from the front and slightly from above: 1 a massive wide rectangular steel press head, a heavy block with bolts, hazard stripes along its lower edge; 2 an open goods lift cage of riveted steel, front view, empty, pitched steel roof frame on top, thick floor with hazard stripes, no doors; 3 a small wall window with steel frame and wire glass, night rain outside, cold blue light; 4 a folded white paper plane with one pink stripe, seen from above, pointing right; 5 a small wall mounted steel display frame, empty dark inside; 6 a rusty iron weight wrapped in shiny pink and white candy paper with twisted ends. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 946,
+   "pieces": [
+    "press_head",
+    "lift_cage",
+    "window",
+    "plane",
+    "frame",
+    "weight_wrapped"
+   ]
+  },
+  "sweets_b": {
+   "prompt": "Sprite sheet with eight separate objects in a neat grid of four columns and two rows, wide empty space between them, seen from the front: 1 one round glossy red-pink candy ball; 2 one round glossy mint green candy ball; 3 one round glossy pale blue candy ball; 4 one round glossy golden candy ball with a sparkle; 5 a broken triangular shard of dark chocolate; 6 an open steel jaw with sharp teeth, bear trap, shut halfway, front view; 7 a grey rubber gloved hand reaching up out of nothing, fingers spread, wet with pink syrup; 8 a yellow safety helmet dripping with pink syrup. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 947,
+   "pieces": [
+    "candy_red",
+    "candy_mint",
+    "candy_blue",
+    "candy_gold",
+    "shard",
+    "jaw",
+    "hand_syrup",
+    "helmet_syrup"
+   ]
+  },
+  "slab_b": {
+   "prompt": "One single object filling almost the whole picture: a big thick rectangular slab of dark brown chocolate lying flat, seen from straight above, exactly rectangular and parallel to the picture edges, broad bevelled rounded rim lit on its upper and left side and shaded on its lower and right side, smooth middle with fine tool marks, scratches, tiny air bubbles, patches of pale cocoa bloom, a few chips broken out of the rim. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 961,
+   "pieces": [
+    "slab"
+   ]
+  },
+  "rows_a": {
+   "prompt": "Three long horizontal machine parts stacked above each other with wide empty space between them, each one running straight across the whole picture from the left edge to the right edge, exact straight side view, perfectly horizontal: top a thick rusted steel pipe with evenly spaced bolted flange joints; middle a steel catwalk seen from the side, a thin walkway of metal grating on a riveted steel beam; bottom a heavy riveted steel crane rail, an I beam with rivets. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 941,
+   "pieces": [
+    "pipe_run",
+    "grating",
+    "crane_rail"
+   ]
+  },
+  "cols_a": {
+   "prompt": "Sprite sheet with four separate objects in a neat grid of four columns and one row, wide empty space between them, exact straight front view, each one very tall and narrow, standing upright and filling the full height: 1 a rusted steel ladder with worn round rungs and wall brackets, yellow paint nearly gone; 2 a tall vertical steel guide rail with rivets and rack teeth; 3 a thick greased hydraulic piston rod of polished steel with oil streaks; 4 a hanging heavy iron chain. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, dark outlines, lit from the upper left by cold light, worn paint, rust, grime and scratches, cold grimy realistic derelict factory look. Plain flat light grey background, no ground shadow, no text, no letters, no numbers.",
+   "seed": 942,
+   "pieces": [
+    "ladder",
+    "guide_rail",
+    "piston",
+    "chain"
+   ]
+  }
+ }
+}
