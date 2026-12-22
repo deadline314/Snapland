@@ -1,0 +1,383 @@
+extends RefCounted
+## Street furniture of the ruined park, shared by every region: textured masses,
+## containers, pipework, cables, railings, vents, masts, neon, screens, smoke.
+## It draws through a region's scenery kit, so repeated pieces share batches and
+## small parts merge into the region's one trim mesh. Create it next to the kit,
+## place things, then let the kit finish() as usual.
+##
+## Positions are the piece's centre at ground level unless a comment says so.
+
+const Kit := preload("res://game/world/scenery_kit.gd")
+const SURFACE := preload("res://game/world/cold_surface.gdshader")
+const HAZE := preload("res://game/world/haze_sheet.gdshader")
+const SCREEN := preload("res://game/world/live_screen.gdshader")
+const NEON := preload("res://game/world/neon_glow.gdshader")
+const BEAM := preload("res://game/world/light_beam.gdshader")
+
+const STEEL := Color("#4a5459")
+const DARK := Color("#20272b")
+const RUST := Color("#6e3a22")
+const BONE := Color("#a9a69a")
+const HAZARD := Color("#c99a2a")
+
+## Material art: file, metres per repeat, roughness, metal.
+const SURFACES := {
+	"concrete": ["concrete", 4.0, 0.92, 0.0], "corrugated": ["corrugated", 3.0, 0.62, 0.25],
+	"panel": ["panel", 3.2, 0.55, 0.3], "tile": ["tile", 2.4, 0.35, 0.0], "brick": ["brick", 3.2, 0.95, 0.0],
+	"planks": ["planks", 3.0, 0.9, 0.0], "grate": ["grate", 2.4, 0.5, 0.45],
+	"asphalt": ["asphalt", 5.0, 0.7, 0.0], "plates": ["plates", 4.0, 0.45, 0.4],
+}
+
+var kit: Kit
+var world: Node3D
+## Light cones and lit fog, faded together by set_night().
+var beams: Array[ShaderMaterial] = []
+
+
+func _init(scenery_kit: Kit) -> void:
+	kit = scenery_kit
+	world = scenery_kit.world
+
+
+# --- Masses ---------------------------------------------------------------------
+
+## One shared material per kind; paint it per instance with a colour.
+func material(kind: String, unrolled := false) -> Material:
+	var key := "cold:%s:%s" % [kind, unrolled]
+	if world.material_cache.has(key): return world.material_cache[key]
+	var row: Array = SURFACES.get(kind, SURFACES.concrete)
+	var path := "res://assets/world/cold/%s.png" % row[0]
+	var art := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if art == null:
+		push_warning("Cold surface art is missing: %s; using plain paint." % path)
+		return world._vertex_color_material("scenery-detail")
+	var made := ShaderMaterial.new()
+	made.shader = SURFACE
+	made.set_shader_parameter("surface_art", art)
+	made.set_shader_parameter("metres", row[1])
+	made.set_shader_parameter("surface_roughness", row[2])
+	made.set_shader_parameter("metal", row[3])
+	made.set_shader_parameter("unrolled", unrolled)
+	world.material_cache[key] = made
+	return made
+
+
+## A textured block; `center` is its real centre. `solid` adds a collider.
+func slab(kind: String, center: Vector3, size: Vector3, paint := BONE, yaw := 0.0, solid := false) -> void:
+	kit.surface(material(kind)).add(center, size, Basis(Vector3.UP, yaw), paint)
+	if solid: kit.blocker(center, size, yaw)
+
+
+## A textured upright drum: tank, silo, chimney, column.
+func drum(kind: String, center: Vector3, diameter: float, height: float, paint := BONE, solid := false) -> void:
+	kit.rounds(material(kind, true)).add(center, Vector3(diameter, height, diameter), Basis.IDENTITY, paint)
+	if solid: kit.blocker(center, Vector3(diameter * 0.8, height, diameter * 0.8))
+
+
+## Shipping container, 2.4 m wide. `length` 3 to 6 m; stack by raising `at`.
+func container(at: Vector3, length: float, paint: Color, yaw := 0.0, solid := true) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var size := Vector3(length, 2.3, 2.2)
+	slab("corrugated", at + Vector3(0, 1.2, 0), size, paint, yaw, solid)
+	var trim := paint.darkened(0.42)
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.5, 0.5]:
+			_part(at, turn, Vector3(x * length, 1.2, z * 2.2), Vector3(0.14, 2.4, 0.14), trim)
+	for y: float in [0.08, 2.36]:
+		for z: float in [-0.5, 0.5]: _part(at, turn, Vector3(0, y, z * 2.2), Vector3(length, 0.13, 0.13), trim)
+		for x: float in [-0.5, 0.5]: _part(at, turn, Vector3(x * length, y, 0), Vector3(0.13, 0.13, 2.2), trim)
+	for z: float in [-0.62, -0.22, 0.22, 0.62]:
+		_part(at, turn, Vector3(length * 0.5 + 0.06, 1.2, z), Vector3(0.05, 2.0, 0.05), STEEL)
+	kit.contact(at, length + 0.5, 2.8, turn)
+
+
+## Poured jersey barrier.
+func barrier(at: Vector3, length := 1.8, yaw := 0.0, striped := false) -> void:
+	slab("concrete", at + Vector3(0, 0.14, 0), Vector3(length, 0.28, 0.6), BONE.darkened(0.15), yaw)
+	slab("concrete", at + Vector3(0, 0.52, 0), Vector3(length, 0.52, 0.3), BONE, yaw)
+	if striped:
+		for step in int(length / 0.45):
+			_part(at, Basis(Vector3.UP, yaw), Vector3((step + 0.5) * 0.45 - length * 0.5, 0.62, 0.155), Vector3(0.2, 0.2, 0.015), HAZARD if step % 2 == 0 else DARK)
+	kit.blocker(at + Vector3(0, 0.7, 0), Vector3(length, 1.4, 0.6), yaw)
+	kit.contact(at, length + 0.3, 0.95, Basis(Vector3.UP, yaw))
+
+
+# --- Runs -----------------------------------------------------------------------
+
+## Pipe along a polyline, with a flange at every joint.
+func pipe(points: Array[Vector3], radius: float, paint := STEEL, flanges := true) -> void:
+	for index in points.size() - 1:
+		var from := points[index]
+		var to := points[index + 1]
+		kit.detail.tube((from + to) * 0.5, radius, radius, from.distance_to(to), paint, 8, _along(to - from))
+		if flanges: kit.detail.tube(from.lerp(to, 0.5), radius * 1.35, radius * 1.35, 0.09, paint.darkened(0.25), 8, _along(to - from))
+	for point: Vector3 in points:
+		kit.detail.ball(point, radius * 1.28, paint.darkened(0.12), Color.TRANSPARENT, 8, 4)
+
+
+## Hanging cable; keep it above 2.6 m where people walk.
+func cable(from: Vector3, to: Vector3, sag := 0.5, thickness := 0.03, paint := DARK) -> void:
+	const STEPS := 8
+	var last := from
+	for step in range(1, STEPS + 1):
+		var t := float(step) / STEPS
+		var next := from.lerp(to, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
+		kit.detail.tube((last + next) * 0.5, thickness, thickness, last.distance_to(next) + 0.01, paint, 4, _along(next - last))
+		last = next
+
+
+## Bent steel railing between two ground points. `gone` is the share of missing bars.
+func railing(from: Vector3, to: Vector3, height := 0.95, paint := STEEL, gone := 0.15, solid := true) -> void:
+	var run := to - from
+	var length := run.length()
+	var turn := _facing(run)
+	for y: float in [height, height * 0.5]:
+		kit.detail.box((from + to) * 0.5 + Vector3(0, y, 0), Vector3(length, 0.055, 0.055), paint, turn)
+	var bars := maxi(2, int(length / 0.9) + 1)
+	for index in bars:
+		var share := float(index) / float(bars - 1)
+		var seed_value := _chance(from + run * share)
+		if seed_value < gone and index > 0 and index < bars - 1: continue
+		var lean := Basis(turn.x, (seed_value - 0.5) * 0.16)
+		kit.detail.box(from + run * share + Vector3(0, height * 0.5, 0), Vector3(0.06, height, 0.06), paint.darkened(0.12), lean)
+	if solid: kit.blocker((from + to) * 0.5 + Vector3(0, 0.7, 0), Vector3(length, 1.4, 0.2), atan2(-run.z, run.x))
+
+
+## Chain-link panel: posts, top bar and crossed wires.
+func fence(from: Vector3, to: Vector3, height := 2.2, paint := STEEL, solid := true) -> void:
+	var run := to - from
+	var length := run.length()
+	var turn := _facing(run)
+	var posts := maxi(2, int(length / 2.2) + 1)
+	for index in posts:
+		kit.detail.tube(from + run * (float(index) / float(posts - 1)) + Vector3(0, height * 0.5, 0), 0.05, 0.05, height, paint, 6)
+	kit.detail.box((from + to) * 0.5 + Vector3(0, height - 0.04, 0), Vector3(length, 0.05, 0.05), paint, turn)
+	var wires := int(length / 0.34)
+	for index in wires:
+		var at := from + run * ((index + 0.5) / wires) + Vector3(0, height * 0.5, 0)
+		for lean: float in [-0.6, 0.6]:
+			kit.detail.box(at, Vector3(0.014, height * 1.12, 0.014), paint.lightened(0.1), turn * Basis(Vector3.BACK, lean * 0.55))
+	if solid: kit.blocker((from + to) * 0.5 + Vector3(0, height * 0.5, 0), Vector3(length, height, 0.2), atan2(-run.z, run.x))
+
+
+## Rungs up a wall; `at` is the foot, `yaw` 0 faces the camera side (+Z).
+func ladder(at: Vector3, height: float, yaw := 0.0, paint := STEEL) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	for x: float in [-0.22, 0.22]: _part(at, turn, Vector3(x, height * 0.5, 0), Vector3(0.05, height, 0.05), paint)
+	for step in int(height / 0.32): _part(at, turn, Vector3(0, 0.2 + step * 0.32, 0), Vector3(0.44, 0.04, 0.04), paint.lightened(0.08))
+
+
+# --- Small stuff ----------------------------------------------------------------
+
+## Wall or roof air unit with a fan grille; `at` is the centre of its back face.
+func vent(at: Vector3, yaw := 0.0, size := 0.8, paint := BONE) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	_part(at, turn, Vector3(0, 0, size * 0.22), Vector3(size, size * 0.72, size * 0.44), paint)
+	kit.detail.tube(at + turn * Vector3(-size * 0.14, 0, size * 0.45), size * 0.27, size * 0.27, 0.03, DARK, 12, turn * Basis(Vector3.RIGHT, PI * 0.5))
+	for spoke in 3:
+		kit.detail.box(at + turn * Vector3(-size * 0.14, 0, size * 0.475), Vector3(size * 0.5, 0.03, 0.02), paint.darkened(0.3), turn * Basis(Vector3.BACK, spoke * PI / 3.0))
+	_part(at, turn, Vector3(size * 0.34, 0, size * 0.445), Vector3(size * 0.14, size * 0.5, 0.02), paint.darkened(0.35))
+	_part(at, turn, Vector3(0, -size * 0.44, size * 0.2), Vector3(size * 0.9, 0.05, 0.05), RUST)
+
+
+func barrel(at: Vector3, paint := RUST, tipped := false, yaw := 0.0) -> void:
+	var turn := Basis(Vector3.UP, yaw) * (Basis(Vector3.BACK, PI * 0.5) if tipped else Basis.IDENTITY)
+	var center := at + Vector3(0, 0.29 if tipped else 0.45, 0)
+	kit.detail.tube(center, 0.29, 0.29, 0.9, paint, 12, turn)
+	for band: float in [-0.44, -0.15, 0.15, 0.44]:
+		kit.detail.tube(center + turn * Vector3(0, band, 0), 0.31, 0.31, 0.05, paint.darkened(0.25), 12, turn)
+	kit.contact(at, 0.95, 0.85)
+
+
+func crate(at: Vector3, size := 0.8, paint := BONE, yaw := 0.0) -> void:
+	slab("planks", at + Vector3(0, size * 0.5, 0), Vector3.ONE * size, paint, yaw)
+	var turn := Basis(Vector3.UP, yaw)
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.5, 0.5]: _part(at, turn, Vector3(x * size, size * 0.5, z * size), Vector3(0.08, size + 0.02, 0.08), paint.darkened(0.4))
+	kit.contact(at, size + 0.3, size + 0.3, turn)
+
+
+## Heap of broken concrete and bars; `spread` is its radius.
+func rubble(at: Vector3, spread := 0.9, pieces := 9, paint := BONE) -> void:
+	for index in pieces:
+		var seed_value := _chance(at + Vector3(index * 1.7, 0, index * 0.6))
+		var reach := spread * sqrt(float(index) / float(pieces))
+		var spot := at + Vector3(cos(index * 2.4) * reach, 0, sin(index * 2.4) * reach)
+		var size := lerpf(0.46, 0.14, float(index) / float(pieces)) * (0.7 + seed_value * 0.6)
+		kit.detail.box(spot + Vector3(0, size * 0.34, 0), Vector3(size * 1.3, size * 0.7, size), paint.darkened(seed_value * 0.4), Basis.from_euler(Vector3(seed_value * 0.7, index * 1.3, seed_value - 0.5)))
+	for index in 2:
+		var lean := Basis.from_euler(Vector3(0.5, index * 2.1, 0.9))
+		kit.detail.tube(at + Vector3(0, 0.35, 0), 0.02, 0.02, spread * 1.3, RUST, 4, lean)
+	kit.contact(at, spread * 2.2, spread * 1.8)
+
+
+## Hazard tape between two posts.
+func tape(from: Vector3, to: Vector3, height := 0.95) -> void:
+	var run := to - from
+	var turn := _facing(run)
+	var pieces := maxi(2, int(run.length() / 0.32))
+	for index in pieces:
+		var share := (index + 0.5) / pieces
+		var dip := 0.12 * 4.0 * share * (1.0 - share)
+		kit.detail.box(from + run * share + Vector3(0, height - dip, 0), Vector3(run.length() / pieces, 0.09, 0.012), HAZARD if index % 2 == 0 else DARK, turn)
+	for point: Vector3 in [from, to]:
+		kit.detail.tube(point + Vector3(0, height * 0.52, 0), 0.035, 0.05, height * 1.04, HAZARD.darkened(0.2), 6)
+
+
+# --- Light ----------------------------------------------------------------------
+
+## Neon tube along a polyline. `buzz` below 1 makes it stutter at its own rhythm.
+func neon(points: Array[Vector3], color: Color, radius := 0.035, buzz := 1.0) -> void:
+	var tubes := _neon_batch()
+	for index in points.size() - 1:
+		var run := points[index + 1] - points[index]
+		tubes.add((points[index] + points[index + 1]) * 0.5, Vector3(radius * 2.0, run.length() + radius, radius * 2.0), _along(run), Color(color, buzz))
+
+
+## Rectangle of neon around a sign or door, facing `yaw`.
+func neon_frame(center: Vector3, size: Vector2, color: Color, yaw := 0.0, buzz := 1.0) -> void:
+	var turn := Basis(Vector3.UP, yaw)
+	var half := size * 0.5
+	var corners: Array[Vector3] = []
+	for corner: Vector2 in [Vector2(-half.x, -half.y), Vector2(half.x, -half.y), half, Vector2(-half.x, half.y), Vector2(-half.x, -half.y)]:
+		corners.append(center + turn * Vector3(corner.x, corner.y, 0))
+	neon(corners, color, 0.03, buzz)
+
+
+## Backed sign with lettering that stays readable; returns the label.
+func sign_board(center: Vector3, text: String, size: Vector2, paint := DARK, ink := Color("#e8e2d0"), yaw := 0.0) -> Label3D:
+	var turn := Basis(Vector3.UP, yaw)
+	kit.detail.box(center, Vector3(size.x, size.y, 0.09), paint, turn)
+	for y: float in [-0.5, 0.5]: kit.detail.box(center + Vector3(0, y * size.y, 0), Vector3(size.x + 0.08, 0.05, 0.13), paint.darkened(0.35), turn)
+	var label: Label3D = world._label(text, center + turn * Vector3(0, 0, 0.06), 40, ink)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.basis = turn
+	label.pixel_size = minf(size.y * 0.62 / 40.0, size.x * 0.9 / (40.0 * maxf(1.0, text.length())))
+	label.outline_size = 0
+	# Signs are part of the set: unlike name tags they never fade with distance.
+	label.visibility_range_end = 0.0
+	return label
+
+
+## Glowing monitor. `fault` 0 steady to 1 dying.
+func screen(center: Vector3, size: Vector2, color: Color, yaw := 0.0, fault := 0.2, picture: Texture2D = null) -> MeshInstance3D:
+	var turn := Basis(Vector3.UP, yaw)
+	kit.detail.box(center - turn.z * 0.06, Vector3(size.x + 0.12, size.y + 0.12, 0.1), DARK, turn)
+	var key := "cold:screen:%s:%.2f:%s" % [color.to_html(), fault, picture.get_instance_id() if picture != null else 0]
+	var lit := world.material_cache.get(key) as ShaderMaterial
+	if lit == null:
+		lit = _moving(SCREEN, key)
+		lit.set_shader_parameter("colour", color)
+		lit.set_shader_parameter("fault", fault)
+		if picture != null:
+			lit.set_shader_parameter("picture", picture)
+			lit.set_shader_parameter("has_picture", true)
+	var quad := QuadMesh.new()
+	quad.size = size
+	var glass: MeshInstance3D = world._mesh(quad, center, lit, false)
+	glass.basis = turn
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return glass
+
+
+## Work-light mast with a head, a light from the region's budget and its cone.
+func flood_mast(at: Vector3, height := 4.2, color := Color("#ffd9a0"), yaw := 0.0, reach := 8.0) -> OmniLight3D:
+	var turn := Basis(Vector3.UP, yaw)
+	for foot in 3:
+		var out := Basis(Vector3.UP, foot * TAU / 3.0) * Vector3(0.42, 0, 0)
+		kit.detail.tube(at + out * 0.5 + Vector3(0, 0.45, 0), 0.03, 0.03, 1.0, STEEL, 5, _along(Vector3(0, 0.9, 0) - out))
+	kit.detail.tube(at + Vector3(0, height * 0.5, 0), 0.06, 0.045, height, STEEL, 8)
+	_part(at, turn, Vector3(0, height, 0), Vector3(1.1, 0.08, 0.08), DARK)
+	for x: float in [-0.34, 0.34]:
+		_part(at, turn, Vector3(x, height + 0.08, 0.1), Vector3(0.46, 0.32, 0.16), DARK)
+		kit.glow.box(at + turn * Vector3(x, height + 0.08, 0.19), Vector3(0.38, 0.24, 0.03), color, turn)
+	kit.contact(at, 1.0, 1.0)
+	light_cone(at + turn * Vector3(0, height, 0.3), at + turn * Vector3(0, 0, 2.2), 1.9, color, 0.16)
+	return kit.lamp_light(at + turn * Vector3(0, height - 0.4, 0.9), reach, color)
+
+
+## Additive cone from a source to where it lands.
+func light_cone(from: Vector3, to: Vector3, radius: float, color: Color, strength := 0.2) -> MeshInstance3D:
+	var length := from.distance_to(to)
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.12
+	mesh.bottom_radius = radius
+	mesh.height = length
+	mesh.radial_segments = 20
+	mesh.rings = 1
+	mesh.cap_top = false
+	mesh.cap_bottom = false
+	var lit := ShaderMaterial.new()
+	lit.shader = BEAM
+	lit.set_shader_parameter("beam_color", color)
+	lit.set_shader_parameter("beam_length", length)
+	lit.set_meta("strength", strength)
+	beams.append(lit)
+	var cone: MeshInstance3D = world._mesh(mesh, (from + to) * 0.5, lit, false)
+	cone.basis = _along(from - to)
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return cone
+
+
+## Sheet of smoke, steam or lit fog facing the camera; `center` is its middle.
+func haze(center: Vector3, size: Vector2, color: Color, strength := 0.2, drift := Vector2(0.02, 0.05)) -> MeshInstance3D:
+	var key := "cold:haze:%s:%.2f:%s" % [color.to_html(), strength, drift]
+	var smoke := world.material_cache.get(key) as ShaderMaterial
+	if smoke == null:
+		smoke = _moving(HAZE, key)
+		smoke.set_shader_parameter("colour", color)
+		smoke.set_shader_parameter("strength", strength)
+		smoke.set_shader_parameter("drift", drift)
+	var quad := QuadMesh.new()
+	quad.size = size
+	var sheet: MeshInstance3D = world._mesh(quad, center, smoke, false)
+	sheet.basis = kit.view_basis
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return sheet
+
+
+## Call from the region's apply_time_of_day: cones fade out in daylight.
+func set_night(lamp_level: float, by_day := 0.25) -> void:
+	for lit in beams: lit.set_shader_parameter("intensity", float(lit.get_meta("strength")) * lerpf(by_day, 1.0, clampf(lamp_level / 0.82, 0.0, 1.0)))
+
+
+# --- Helpers --------------------------------------------------------------------
+
+func _neon_batch() -> Kit.Batch:
+	const KEY := "cold:neon"
+	var lit := world.material_cache.get(KEY) as ShaderMaterial
+	if lit == null:
+		lit = _moving(NEON, KEY)
+		lit.set_shader_parameter("energy", 2.4)
+		lit.set_shader_parameter("flicker", 0.8)
+	return kit.batch(KEY, kit.unit_post, lit)
+
+
+## A cached shader material whose `motion` follows the reduced-motion setting.
+func _moving(shader: Shader, key: String) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = shader
+	world.material_cache[key] = made
+	world.component_motion.register_shader(made)
+	return made
+
+
+func _part(at: Vector3, turn: Basis, offset: Vector3, size: Vector3, paint: Color) -> void:
+	kit.detail.box(at + turn * offset, size, paint, turn)
+
+
+## Basis whose Y runs along `direction`.
+static func _along(direction: Vector3) -> Basis:
+	var up := direction.normalized()
+	var side := up.cross(Vector3.FORWARD if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
+	return Basis(side, up, side.cross(up))
+
+
+## Basis whose X runs along a level `direction`.
+static func _facing(direction: Vector3) -> Basis:
+	return Basis(Vector3.UP, atan2(-direction.z, direction.x))
+
+
+## Stable 0..1 value for a place, so a rebuilt region looks the same.
+static func _chance(at: Vector3) -> float:
+	return fposmod(sin(at.x * 12.9898 + at.z * 78.233 + at.y * 37.7) * 43758.5453, 1.0)

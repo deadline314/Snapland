@@ -1233,6 +1233,17 @@ func _register_interaction_point(id: String, title: String, pos: Vector3, marker
 		embedded_in.points.append({"id": id, "label": title, "position": to_global(pos), "marker": marker, "region": district})
 	return point
 
+## Something small to press: `act` does its thing in the scene and returns the one
+## line to show ("" for none). It needs no case in main.gd. `sound` is a sound
+## effect id played with it. The label is the hover hint: at most 16 characters.
+func add_curio(id: String, title: String, pos: Vector3, act: Callable, sound := "", marker_height := DEFAULT_MARKER_HEIGHT) -> void:
+	_point(id, title, pos, marker_height)
+	var records: Array[Dictionary] = [points[-1]]
+	if embedded_in != null: records.append(embedded_in.points[-1])
+	for record in records:
+		record["act"] = act
+		record["sound"] = sound
+
 func _register_npc_activity() -> void:
 	npc_activity=NpcActivityScript.new()
 	npc_activity.name="NpcActivity"

@@ -1822,6 +1822,12 @@ func _interact(id: String, title: String) -> void:
 	# A point belongs to the district that built it, wherever the walker's feet are.
 	# Every district has its own free return point, so prefer the one the walker stands at.
 	var record: Dictionary = world.nearest if str(world.nearest.get("id","")) == id else world._point_by_id(id)
+	var act: Callable = record.get("act",Callable())
+	if act.is_valid():
+		var sound := str(record.get("sound",""))
+		if not sound.is_empty(): audio.play_sfx(sound)
+		_notice(str(act.call()))
+		return
 	var here := str(record.get("region","welcome")) if _on_island(world_region) else world_region
 	var place := region_world(here)
 	if RiftCatalog.SHOWS.has(here) and id == RiftCatalog.point_id(here):

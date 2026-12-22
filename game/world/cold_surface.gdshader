@@ -1,0 +1,53 @@
+shader_type spatial;
+render_mode diffuse_burley;
+// Pixel-grain material art for the ruined park: concrete, container steel,
+// panels, tiles, planks. Mapped in metres from the world position, so any box
+// can be any size without stretching; drums unroll around their own axis.
+// Instance or vertex colour is the paint; the texture brings the wear.
+#include "res://game/world/building_shade.gdshaderinc"
+#include "res://game/world/decay.gdshaderinc"
+
+uniform sampler2D surface_art : source_color, repeat_enable, filter_nearest_mipmap;
+uniform float metres = 4.0;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform bool unrolled = false;
+uniform float surface_roughness = 0.86;
+uniform float metal = 0.0;
+uniform float wear = 0.8;
+
+varying vec3 world_position;
+varying vec3 world_normal;
+varying vec2 roll;
+varying float cap;
+
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	float round_scale = length(MODEL_MATRIX[0].xyz);
+	cap = step(0.7, abs(NORMAL.y));
+	roll = cap > 0.5 ? VERTEX.xz * round_scale : vec2(UV.x * 3.14159 * round_scale, -VERTEX.y * length(MODEL_MATRIX[1].xyz));
+}
+
+void fragment() {
+	float backdrop = building_shade(IN_SHADOW_PASS, -VERTEX.z, SCREEN_UV, FRAGCOORD.xy);
+	if (backdrop < 0.0) { discard; }
+	vec3 facing = normalize(world_normal);
+	vec2 at;
+	if (unrolled) {
+		at = roll;
+	} else if (abs(facing.y) > 0.7) {
+		at = world_position.xz;
+	} else {
+		// Along the wall whatever its yaw, and up.
+		vec2 along = normalize(vec2(facing.z, -facing.x));
+		at = vec2(dot(world_position.xz, along), -world_position.y);
+	}
+	vec3 albedo = texture(surface_art, at / metres).rgb * tint.rgb * COLOR.rgb * 1.55;
+	float roughness = surface_roughness;
+	float specular = 0.25;
+	apply_decay(albedo, roughness, specular, world_position, facing, wear);
+	ALBEDO = albedo * backdrop;
+	ROUGHNESS = roughness;
+	SPECULAR = specular;
+	METALLIC = metal;
+}
