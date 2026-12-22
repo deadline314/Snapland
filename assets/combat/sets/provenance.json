@@ -1,0 +1,55 @@
+{
+ "model": "Qwen Image 2.1 (local)",
+ "tool": "tools/art/pack_arenas.py",
+ "backdrops": "photographed in the game, game/tests/arena_photo.tscn",
+ "pictures": {
+  "pr_road": {
+   "prompt": "A toppled ticket turnstile; a rusted ice cream cart with broken umbrella; a stack of wet cardboard boxes and trash bags; a tall surveillance camera pole with loudspeaker. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 131
+  },
+  "dummy": {
+   "prompt": "Pixel art game sprite of a battered training dummy, full body, standing upright, side view facing left: torso made of taped grey foam and burlap on a rusty steel pole with a heavy car wheel base, bucket helmet head with a red painted cross, short stiff padded arms sticking out, dents, stitched patches, crisp dark outline, cold desaturated colours, decayed cyberpunk, on a plain flat light grey background, no shadow, no text.",
+   "seed": 152
+  },
+  "bench_room": {
+   "prompt": "HD-2D pixel art game background, cramped staff dormitory room converted into a workshop at night: metal workbench along the wall with vice, soldering iron, drawers of screws, pegboard with tools, strips of film negatives drying on a wire, bunk bed with grey blanket at one side, time clock and punch cards, one hard warm desk lamp, cold teal darkness elsewhere, realistic decayed cyberpunk, detailed crisp pixel art, no people, no readable text.",
+   "seed": 151
+  },
+  "pr_harbor": {
+   "prompt": "A rusted oil drum pile; a big iron mooring bollard with thick rope; a stack of wooden pallets with fishing net; a portable searchlight on a tripod. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 132
+  },
+  "pr_candy": {
+   "prompt": "A dented steel syrup barrel leaking pink syrup; a valve manifold with gauges; a pallet of sugar sacks; a chemical tank on wheels. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 133
+  },
+  "pr_market": {
+   "prompt": "A street food cart with tarpaulin; a broken vending machine glowing magenta; a pile of plastic crates; an air conditioner unit with cables. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 134
+  },
+  "pr_circus": {
+   "prompt": "A tall cracked standing mirror in a tarnished gold frame; a striped circus pedestal faded red; a camera on a scaffold tower; a pile of torn curtains. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 135
+  },
+  "pr_toy": {
+   "prompt": "A headless mascot robot body on a hook stand; a crate full of robot arms; a yellow hydraulic control console; a wind-up key taller than a man leaning. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 136
+  },
+  "pr_garden": {
+   "prompt": "A cracked glass specimen tank with glowing teal plant; a huge drooping bioluminescent teal flower; a lab bench overgrown with vines; a rusty watering robot. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 137
+  },
+  "pr_hotel": {
+   "prompt": "A hospital IV stand with bags; an overturned wheelchair; an open sleeping pod with torn mattress; a cleaning trolley with sheets. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 138
+  },
+  "pr_cinema": {
+   "prompt": "A big studio tungsten lamp on a stand; an old film camera on a dolly; a director chair with megaphone; a plywood fake tree flat with scaffold brace. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 139
+  },
+  "pr_theatre": {
+   "prompt": "A server rack with hanging cables and red lights; a pile of film reels; a darkroom red lamp on a stand; a drying line rack with photographic negatives. Four separate game props in one row with wide empty gaps between them, side view, pixel art with crisp dark outline, decayed cyberpunk theme park, cold desaturated colours, on a plain flat light grey background, no shadow on ground, no text.",
+   "seed": 140
+  }
+ }
+}

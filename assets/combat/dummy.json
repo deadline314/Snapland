@@ -1,0 +1,1 @@
+{"id": "dummy", "cell": [256, 224], "columns": 4, "feet": [128, 212], "pixels_per_metre": 96, "faces": "left", "poses": {"idle": [0], "move": [0], "telegraph": [3], "attack": [1], "attack2": [1], "hurt": [2, 1], "stagger": [1, 3], "down": [2], "launch": [2]}, "height_m": 1.9}

@@ -1,0 +1,251 @@
+extends Node3D
+## Draws one simulated fighter: the standing sprite, its cast shadow, its
+## reflection in the puddles and the pose that fits the simulation's state.
+## Views are pooled by the stage and bound to whoever needs one.
+
+const Actor = preload("res://game/combat/combat_actor.gd")
+const Sheets = preload("res://game/combat/stage/sprite_sheets.gd")
+const HeroMoves = preload("res://game/combat/data/hero_moves.gd")
+const FIGHTER = preload("res://game/combat/stage/fighter.gdshader")
+const ECHO = preload("res://game/combat/stage/floor_echo.gdshader")
+const State = Actor.State
+## The camera looks down a little; standing sprites are stretched back to square pixels.
+const UPRIGHT := 1.064
+const ECHO_SIZE := Vector2(6.0, 4.4)
+
+static var _quad: QuadMesh
+static var _echo: PlaneMesh
+
+var actor: Actor
+var sheet: Sheets.Sheet
+var body: MeshInstance3D
+var shadow: MeshInstance3D
+var mirror: MeshInstance3D
+var skin: ShaderMaterial
+var shade: ShaderMaterial
+var pool: ShaderMaterial
+var frame := 0
+var flash := 0.0
+var flash_color := Color.WHITE
+var squash := 0.0
+var squash_speed := 0.0
+var calm := false
+var show_mirror := true
+var _stride := 0.0
+var _seen := 0.0
+var _mono := 0.0
+var _spawn := 0.0
+
+
+func _init() -> void:
+	if _quad == null:
+		_quad = QuadMesh.new()
+		_quad.center_offset = Vector3(0, 0.5, 0)
+		_echo = PlaneMesh.new()
+		_echo.size = ECHO_SIZE
+	body = _part(_quad, FIGHTER, 0)
+	shadow = _part(_echo, ECHO, 2)
+	mirror = _part(_echo, ECHO, 1)
+	skin = body.material_override
+	shade = shadow.material_override
+	pool = mirror.material_override
+	pool.set_shader_parameter("mirror", true)
+	pool.set_shader_parameter("strength", 0.7)
+	hide()
+
+
+func _part(mesh: Mesh, shader: Shader, priority: int) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.render_priority = priority
+	part.material_override = material
+	add_child(part)
+	return part
+
+
+func materials() -> Array[ShaderMaterial]:
+	return [skin, shade, pool]
+
+
+func bind(who: Actor, sheet_id: String) -> void:
+	actor = who
+	sheet = Sheets.sheet(sheet_id)
+	for material: ShaderMaterial in materials():
+		material.set_shader_parameter("sheet", sheet.texture)
+	skin.set_shader_parameter("texel", Vector2.ONE / sheet.texture.get_size())
+	flash = 0.0
+	squash = 0.0
+	squash_speed = 0.0
+	_mono = 0.0
+	_spawn = 0.0
+	frame = -1
+	show()
+
+
+func release() -> void:
+	actor = null
+	hide()
+
+
+func hit(strength: float, color: Color) -> void:
+	flash = 0.45 if calm else 1.0
+	flash_color = color
+	squash_speed = strength
+
+
+## World height of the sprite's middle, where sparks and rings belong.
+func chest() -> Vector3:
+	return body.global_position + Vector3(0, actor.height * 0.55, 0.05) if actor != null else global_position
+
+
+func present(alpha: float, delta: float, clock: float) -> void:
+	if actor == null: return
+	var at := actor.last.lerp(actor.pos, alpha)
+	var moved := Vector2(actor.pos.x - actor.last.x, actor.pos.z - actor.last.z).length()
+	_stride += moved
+	_seen += delta
+	_spawn = minf(1.0, _spawn + delta * 3.0)
+	# A short spring: hits stretch the body, then it settles.
+	squash_speed += (-squash * 420.0 - squash_speed * 22.0) * delta
+	squash = clampf(squash + squash_speed * delta, -0.16, 0.16)
+	flash = maxf(0.0, flash - delta * (9.0 if actor.stop <= 0 else 2.0))
+	var shake := 0.0
+	if actor.stop > 0 and not actor.hero and not calm: shake = 0.045 if int(clock * 60.0) % 2 == 0 else -0.045
+	var size := sheet.size_m()
+	var wide := size.x * (1.0 + squash * 0.8)
+	var tall := size.y * UPRIGHT * (1.0 - squash)
+	var facing := actor.facing * sheet.faces
+	var foot_x := (0.5 - sheet.feet.x / float(sheet.cell.x)) * wide * float(facing)
+	var foot_y := (1.0 - sheet.feet.y / float(sheet.cell.y)) * tall
+	global_position = Vector3.ZERO
+	var float_bob := sin(clock * 2.6 + actor.sway) * 0.09 if actor.hover() > 0.0 and actor.state != State.FROZEN else 0.0
+	var stand := Vector3(at.x + shake + foot_x, at.y - foot_y + float_bob, at.z)
+	body.position = stand
+	body.scale = Vector3(wide, tall, 1.0)
+	_pick_frame(clock)
+	var rect := sheet.rect(frame)
+	var flip := 1.0 if facing < 0 else 0.0
+	_mono = move_toward(_mono, 1.0 if actor.state == State.FROZEN else 0.0, delta * 9.0)
+	skin.set_shader_parameter("cell", rect)
+	skin.set_shader_parameter("flip", flip)
+	skin.set_shader_parameter("base", Vector3(at.x, 0, at.z))
+	skin.set_shader_parameter("clock", clock)
+	skin.set_shader_parameter("flash", Color(flash_color, clampf(flash, 0.0, 1.0)))
+	skin.set_shader_parameter("mono", _mono)
+	skin.set_shader_parameter("aura", _aura(clock))
+	skin.set_shader_parameter("glitch", 1.0 if actor.fake else 0.0)
+	skin.set_shader_parameter("fade", _spawn if actor.state == State.SPAWN or _spawn < 1.0 else 1.0)
+	var plane := Vector4(stand.x - wide * 0.5, stand.y, wide, tall)
+	# A mirror double gives itself away: it throws no shadow.
+	shadow.visible = not actor.fake
+	shadow.position = Vector3(at.x + 0.7, 0.012, at.z + ECHO_SIZE.y * 0.5 - 0.15)
+	_echo_params(shade, plane, at.z, rect, flip)
+	mirror.visible = show_mirror
+	if show_mirror:
+		mirror.position = Vector3(at.x, 0.008, at.z + ECHO_SIZE.y * 0.5 - 0.02)
+		_echo_params(pool, plane, at.z, rect, flip)
+		pool.set_shader_parameter("clock", clock)
+
+
+func _echo_params(material: ShaderMaterial, plane: Vector4, depth: float, rect: Vector4, flip: float) -> void:
+	material.set_shader_parameter("plane", plane)
+	material.set_shader_parameter("plane_z", depth)
+	material.set_shader_parameter("cell", rect)
+	material.set_shader_parameter("flip", flip)
+
+
+func _aura(clock: float) -> Color:
+	if actor.hero: return Color(0, 0, 0, 0)
+	if actor.breakable():
+		# Open for a finisher: a slow, unmistakable pulse.
+		return Color(1.0, 0.72, 0.3, 1.0) if fmod(clock, 0.5) < 0.3 else Color(0, 0, 0, 0)
+	if actor.buffed > 0: return Color(0.95, 0.15, 0.2, 1.0)
+	if actor.state == State.WARN and actor.warn_left() <= 15 and actor.attack.get("kind", "") != "feint": return Color(1.3, 1.25, 1.1, 1.0)
+	return Color(0, 0, 0, 0)
+
+
+func _pick_frame(clock: float) -> void:
+	frame = hero_frame(clock) if actor.hero else foe_frame(clock)
+
+
+func _loop(pose: String, clock: float, fps: float) -> int:
+	return sheet.loop(pose, clock, fps)
+
+
+func _strike(pose: String, t: int, startup: int, active: int, recovery: int) -> int:
+	# One drawing holds the blow itself, the ones before it the wind-up,
+	# the last the follow-through.
+	var list := sheet.frames(pose)
+	var count := list.size()
+	if count == 1: return int(list[0])
+	if t > startup + active:
+		var past := float(t - startup - active) / float(maxi(1, recovery))
+		return int(list[count - 1]) if past < 0.82 or not sheet.has("idle") else int(sheet.frames("idle")[0])
+	var blow := maxi(1, count - 2)
+	if t > startup: return int(list[blow])
+	return int(list[clampi(int(float(t) / float(maxi(1, startup)) * blow), 0, blow - 1)])
+
+
+func hero_frame(clock: float) -> int:
+	var t := actor.t
+	match actor.state:
+		State.FREE:
+			if Vector2(actor.vel.x, actor.vel.z).length() > 0.7:
+				var run := sheet.frames("run")
+				return int(run[int(_stride / 0.42) % run.size()])
+			return _loop("idle", clock, 2.2)
+		State.CHARGE: return sheet.at("charge", 0.0 if actor.charge < 24 else (0.99 if fmod(clock, 0.16) < 0.08 else 0.0))
+		State.MOVE:
+			var move := actor.move
+			var active := int(move.active)
+			if actor.move_id == "slam":
+				var drop := sheet.frames("air_slam")
+				if t <= int(move.startup): return int(drop[0])
+				return int(drop[mini(1, drop.size() - 1)]) if not actor.landed else int(drop[drop.size() - 1])
+			return _strike(str(move.pose), t, int(move.startup), active, int(move.recovery))
+		State.DODGE: return sheet.at("dodge", float(t) / 16.0)
+		State.HURT, State.HELD: return sheet.at("hurt", 0.0 if t < 8 else 0.99)
+		State.AIR: return sheet.at("hurt", 0.99) if actor.hp <= 0.0 or actor.iframes > 0 or absf(actor.vel.x) > 2.0 else sheet.at("air_light", 0.0)
+		State.DOWN: return sheet.at("down", 0.0 if t < 7 else 0.99)
+		State.RISE: return sheet.at("rise", 0.0)
+		State.FINISH:
+			if actor.move_id == "dismantle":
+				if t < 36: return sheet.at("dismantle", fmod(float(t) / 12.0, 1.0))
+				return sheet.at("finisher", 0.55 if t < 42 else 0.99)
+			return sheet.at("shutter", 0.0 if t < 12 else (0.5 if t < 26 else 0.99))
+	return sheet.at("idle", 0.0)
+
+
+func foe_frame(clock: float) -> int:
+	var t := actor.t
+	var attack := actor.attack
+	match actor.state:
+		State.SPAWN: return sheet.at("telegraph", 0.0) if actor.boss() else sheet.at("launch", 0.0)
+		State.FREE:
+			if Vector2(actor.vel.x, actor.vel.z).length() > 0.35: return _loop("move", _stride * 1.7 + actor.sway, 1.0)
+			return _loop("idle", clock + actor.sway, 1.8)
+		State.WARN:
+			var special := str(attack.get("pose", "attack"))
+			if special.begins_with("special") and sheet.has(special): return sheet.at(special, clampf(actor.warn_share() * 0.5, 0.0, 0.49))
+			return sheet.at("telegraph", 0.0 if actor.warn_share() < 0.55 else 0.99)
+		State.ATTACK:
+			var pose := str(attack.get("pose", "attack"))
+			if not sheet.has(pose): pose = "attack"
+			var share := clampf(float(t) / float(maxi(1, mini(int(attack.get("active", 8)), 20))), 0.0, 0.99)
+			if pose.begins_with("special"): return sheet.at(pose, 0.5 + share * 0.49)
+			return sheet.at(pose, share * 0.66)
+		State.RECOVER:
+			if attack.is_empty(): return sheet.at("phase", fmod(float(t) / 24.0, 1.0)) if sheet.has("phase") else _loop("idle", clock, 6.0)
+			var last := str(attack.get("pose", "attack"))
+			if not sheet.has(last): last = "attack"
+			return sheet.at(last, 0.99) if t < int(actor.hold * 0.75) else sheet.at("idle", 0.0)
+		State.HURT: return sheet.at("hurt", 0.99)
+		State.AIR: return sheet.at("launch", 0.99)
+		State.DOWN: return sheet.at("down", 0.0 if t < 6 else 0.99)
+		State.RISE: return sheet.at("stagger", 0.0)
+		State.STAGGER, State.CRITICAL, State.HELD: return _loop("stagger", clock, 2.4)
+		State.FROZEN: return frame if frame >= 0 else sheet.at("telegraph", 0.99)
+	return sheet.at("idle", 0.0)

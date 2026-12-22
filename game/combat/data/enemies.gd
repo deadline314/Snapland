@@ -1,0 +1,152 @@
+extends RefCounted
+## Enemy bodies and attacks as data. Ticks are 1/60 s; distances metres.
+##
+## Every attack has a red telegraph of `warn` ticks (never under 27 = 0.45 s).
+## `lock` is how many ticks before the blow the aim stops following the hero.
+## kind: strike (in place) / lunge (travels `travel` metres) / charge (runs until
+## the wall) / shot / zones (floor marks) / feint / buff / heal / grab / summon.
+## `use`: distance band to the hero in which the attack may be picked.
+
+const MIN_WARN := 27
+
+const BODIES := {
+	"usher": {"name": "剪票兔", "trait": "撲過來前會先蹲。等紅線亮滿再閃。", "height": 1.95, "radius": 0.42, "hp": 120, "poise": 72, "speed": 2.5,
+		"mass": 1.0, "range": [1.5, 3.0], "rest": 50, "parts": 1, "attacks": ["usher_lunge", "usher_snip"]},
+	"sweeper": {"name": "清場機", "trait": "正面有擋板。繞到背後，或用破防。", "height": 1.7, "radius": 0.6, "hp": 150, "poise": 80, "speed": 1.9,
+		"mass": 1.5, "range": [1.4, 2.6], "rest": 58, "parts": 2, "guard": true, "attacks": ["sweeper_brush", "sweeper_dash"]},
+	"balloon": {"name": "氣球攝影機", "trait": "飄在遠處開槍。快門能打散子彈。", "height": 1.15, "radius": 0.45, "hp": 62, "poise": 40, "speed": 2.6,
+		"mass": 0.7, "range": [4.0, 6.0], "rest": 70, "parts": 1, "hover": 1.15, "attacks": ["balloon_shot", "balloon_burst"]},
+	"choir": {"name": "合唱隊", "trait": "唱歌時旁邊的都會變硬。先打它。", "height": 1.45, "radius": 0.6, "hp": 104, "poise": 60, "speed": 1.7,
+		"mass": 1.2, "range": [4.5, 6.5], "rest": 90, "parts": 2, "attacks": ["choir_hymn", "choir_scream"]},
+	"porter": {"name": "行李員", "trait": "會抓人。往側邊閃，別後退。", "height": 2.35, "radius": 0.62, "hp": 260, "poise": 130, "speed": 1.7,
+		"mass": 2.2, "range": [1.8, 3.0], "rest": 64, "parts": 3, "sturdy": true, "attacks": ["porter_grab", "porter_slam", "porter_throw"]},
+	"swan": {"name": "天鵝船", "trait": "直線衝撞。引它去撞牆。", "height": 2.0, "radius": 0.68, "hp": 180, "poise": 100, "speed": 2.2,
+		"mass": 1.9, "range": [4.0, 7.5], "rest": 70, "parts": 2, "attacks": ["swan_charge", "swan_peck"]},
+	"clown": {"name": "鏡面小丑", "trait": "沒有紅線的那次是假的。等。", "height": 1.85, "radius": 0.42, "hp": 140, "poise": 84, "speed": 3.0,
+		"mass": 0.95, "range": [1.6, 3.2], "rest": 44, "parts": 2, "attacks": ["clown_feint", "clown_flurry"]},
+	"nurse": {"name": "房務員", "trait": "幫別人補血，針筒會讓你變慢。", "height": 1.75, "radius": 0.45, "hp": 112, "poise": 66, "speed": 2.3,
+		"mass": 1.0, "range": [3.6, 5.6], "rest": 74, "parts": 2, "attacks": ["nurse_heal", "nurse_needle", "nurse_jab"]},
+	"dummy": {"name": "假人", "trait": "", "height": 1.85, "radius": 0.45, "hp": 9999, "poise": 60, "speed": 0.0,
+		"mass": 1.0, "range": [0.0, 1.0], "rest": 100, "parts": 0, "attacks": []},
+	# --- bosses: `phases` are health shares at which the next phase starts -------
+	"ringmaster": {"name": "團長", "title": "鏡之馬戲團・前任團長", "trait": "三個都像他。只有真的那個有影子。", "height": 2.25, "radius": 0.5, "hp": 900, "poise": 210, "speed": 3.1,
+		"mass": 2.6, "range": [1.8, 3.4], "rest": 38, "parts": 10, "boss": true, "sturdy": true, "phases": [0.62, 0.28],
+		"attacks": ["ring_cane", "ring_whip", "ring_doubles"], "later": {"1": ["ring_vanish"], "2": ["ring_spot"]}},
+	"presser": {"name": "壓床熊", "title": "發條玩具城・第三產線", "trait": "它的壓床也壓它自己。站到熊旁邊等。", "height": 3.0, "radius": 0.95, "hp": 1100, "poise": 240, "speed": 1.5,
+		"mass": 6.0, "range": [1.9, 3.4], "rest": 50, "parts": 12, "boss": true, "sturdy": true, "phases": [0.6, 0.25],
+		"attacks": ["press_fist", "press_drop", "press_sweep"], "later": {"1": ["press_charge"], "2": ["press_quake"]}},
+	"director": {"name": "導演", "title": "星光影城・七年沒喊卡", "trait": "他喊什麼就做什麼。做對了他會愣住。", "height": 2.9, "radius": 0.85, "hp": 960, "poise": 220, "speed": 2.0,
+		"mass": 5.0, "range": [3.0, 5.4], "rest": 46, "parts": 12, "boss": true, "sturdy": true, "phases": [0.62, 0.3],
+		"attacks": ["dir_boom", "dir_lamp", "dir_cue"], "later": {"1": ["dir_reel", "dir_extras"], "2": ["dir_cut"]}},
+	"registrar": {"name": "名冊", "title": "地底劇場・主機", "trait": "它在找你的檔案。被圈到就快走。", "height": 3.2, "radius": 0.95, "hp": 1300, "poise": 250, "speed": 1.6,
+		"mass": 8.0, "range": [3.6, 6.0], "rest": 40, "parts": 16, "boss": true, "sturdy": true, "phases": [0.7, 0.4, 0.15],
+		"attacks": ["reg_erase", "reg_rows", "reg_hand"], "later": {"1": ["reg_burst"], "2": ["reg_summon"], "3": ["reg_blackout"]}},
+}
+
+const ATTACKS := {
+	"usher_lunge": {"kind": "lunge", "pose": "attack", "warn": 40, "lock": 12, "active": 12, "recovery": 40, "travel": 3.0, "use": [1.2, 4.2],
+		"reach": [-0.3, 1.25], "depth": 0.6, "height": [0.0, 2.0], "damage": 11, "push": 5.0, "heavy": false},
+	"usher_snip": {"kind": "strike", "pose": "attack2", "warn": 32, "lock": 8, "active": 5, "recovery": 34, "travel": 0.7, "use": [0.0, 1.7],
+		"reach": [-0.2, 1.7], "depth": 0.75, "height": [0.0, 2.0], "damage": 9, "push": 4.0, "heavy": false},
+	"sweeper_brush": {"kind": "strike", "pose": "attack", "warn": 38, "lock": 10, "active": 16, "recovery": 42, "travel": 1.2, "use": [0.0, 2.2],
+		"reach": [-0.2, 1.8], "depth": 0.9, "height": [0.0, 1.2], "damage": 10, "push": 6.0, "heavy": false},
+	"sweeper_dash": {"kind": "lunge", "pose": "attack2", "warn": 46, "lock": 14, "active": 20, "recovery": 54, "travel": 4.6, "use": [2.0, 5.0],
+		"reach": [-0.4, 0.95], "depth": 0.7, "height": [0.0, 1.6], "damage": 13, "push": 7.0, "heavy": true, "armour": true},
+	"balloon_shot": {"kind": "shot", "pose": "attack", "warn": 44, "lock": 16, "active": 2, "recovery": 40, "use": [2.4, 9.0], "shots": 1, "gap": 0,
+		"speed": 6.2, "radius": 0.26, "damage": 8, "push": 3.0, "shot": "flash", "heavy": false},
+	"balloon_burst": {"kind": "shot", "pose": "attack2", "warn": 52, "lock": 18, "active": 26, "recovery": 48, "use": [3.0, 9.0], "shots": 3, "gap": 12,
+		"speed": 7.0, "radius": 0.24, "damage": 7, "push": 3.0, "shot": "flash", "heavy": false},
+	"choir_hymn": {"kind": "buff", "pose": "attack", "warn": 60, "lock": 20, "active": 6, "recovery": 60, "use": [0.0, 12.0], "ticks": 300, "needs_ally": true},
+	"choir_scream": {"kind": "zones", "pose": "attack2", "warn": 48, "lock": 12, "active": 8, "recovery": 60, "use": [0.0, 3.6],
+		"zones": [{"shape": "circle", "at": "self", "radius": 2.2, "delay": 0, "active": 8, "damage": 9, "push": 8.0}], "heavy": false},
+	"porter_grab": {"kind": "grab", "pose": "attack", "warn": 46, "lock": 14, "active": 10, "recovery": 52, "travel": 2.3, "use": [0.8, 3.8],
+		"reach": [-0.2, 1.7], "depth": 0.55, "height": [0.0, 2.2], "damage": 18, "push": 9.0, "heavy": true, "armour": true, "hold": 44},
+	"porter_slam": {"kind": "strike", "pose": "attack2", "warn": 48, "lock": 12, "active": 6, "recovery": 56, "travel": 0.6, "use": [0.0, 2.4],
+		"reach": [-0.4, 2.3], "depth": 1.1, "height": [0.0, 2.6], "damage": 16, "push": 7.0, "heavy": true, "armour": true},
+	"porter_throw": {"kind": "shot", "pose": "attack", "warn": 54, "lock": 18, "active": 2, "recovery": 60, "use": [4.0, 9.0], "shots": 1, "gap": 0,
+		"speed": 8.4, "radius": 0.42, "damage": 14, "push": 7.0, "shot": "luggage", "heavy": true},
+	"swan_charge": {"kind": "charge", "pose": "attack", "warn": 56, "lock": 18, "active": 110, "recovery": 36, "speed": 10.5, "use": [2.2, 12.0],
+		"reach": [-0.6, 1.0], "depth": 0.68, "height": [0.0, 2.0], "damage": 16, "push": 9.0, "heavy": true, "armour": true, "wall_stun": 88},
+	"swan_peck": {"kind": "strike", "pose": "attack2", "warn": 34, "lock": 9, "active": 5, "recovery": 40, "travel": 0.5, "use": [0.0, 2.2],
+		"reach": [-0.2, 1.9], "depth": 0.7, "height": [0.0, 2.0], "damage": 9, "push": 4.0, "heavy": false},
+	"clown_feint": {"kind": "feint", "pose": "attack2", "warn": 30, "lock": 6, "active": 1, "recovery": 12, "use": [0.0, 4.0], "then": "clown_slash"},
+	"clown_slash": {"kind": "lunge", "pose": "attack", "warn": 28, "lock": 8, "active": 8, "recovery": 44, "travel": 2.6, "use": [9.0, 9.0],
+		"reach": [-0.3, 1.5], "depth": 0.75, "height": [0.0, 2.0], "damage": 13, "push": 5.0, "heavy": false},
+	"clown_flurry": {"kind": "lunge", "pose": "attack", "warn": 38, "lock": 10, "active": 9, "recovery": 40, "travel": 2.4, "use": [0.0, 3.6],
+		"reach": [-0.3, 1.5], "depth": 0.7, "height": [0.0, 2.0], "damage": 9, "push": 3.0, "heavy": false},
+	"nurse_heal": {"kind": "heal", "pose": "attack2", "warn": 62, "lock": 20, "active": 4, "recovery": 56, "use": [0.0, 12.0], "amount": 26, "needs_ally": true},
+	"nurse_needle": {"kind": "shot", "pose": "attack", "warn": 46, "lock": 14, "active": 2, "recovery": 46, "use": [2.2, 9.0], "shots": 1, "gap": 0,
+		"speed": 8.6, "radius": 0.2, "damage": 6, "push": 2.0, "shot": "needle", "heavy": false, "slow": 150},
+	"nurse_jab": {"kind": "strike", "pose": "attack", "warn": 32, "lock": 8, "active": 4, "recovery": 38, "travel": 0.9, "use": [0.0, 1.8],
+		"reach": [-0.2, 1.5], "depth": 0.6, "height": [0.0, 1.9], "damage": 8, "push": 3.0, "heavy": false, "slow": 120},
+	# --- 團長 ---------------------------------------------------------------------
+	"ring_cane": {"kind": "lunge", "pose": "attack", "warn": 34, "lock": 9, "active": 8, "recovery": 30, "travel": 2.6, "use": [0.0, 4.0],
+		"reach": [-0.3, 1.9], "depth": 0.8, "height": [0.0, 2.2], "damage": 12, "push": 5.0, "heavy": false, "armour": true, "follow": "ring_cane2"},
+	"ring_cane2": {"kind": "lunge", "pose": "attack2", "warn": 27, "lock": 7, "active": 7, "recovery": 48, "travel": 2.0, "use": [99.0, 99.0],
+		"reach": [-0.3, 2.1], "depth": 0.9, "height": [0.0, 2.2], "damage": 14, "push": 8.0, "heavy": true, "armour": true},
+	"ring_whip": {"kind": "zones", "pose": "special", "warn": 44, "lock": 14, "active": 8, "recovery": 46, "use": [2.4, 12.0], "armour": true,
+		"zones": [{"shape": "lane", "at": "self", "length": 7.5, "width": 0.55, "delay": 0, "active": 7, "damage": 13, "push": 5.0}], "heavy": false},
+	"ring_doubles": {"kind": "doubles", "pose": "special2", "warn": 40, "lock": 0, "active": 1, "recovery": 20, "use": [0.0, 12.0], "copies": 2, "armour": true, "cool": 520},
+	"ring_vanish": {"kind": "vanish", "pose": "special2", "warn": 30, "lock": 0, "active": 1, "recovery": 4, "use": [2.0, 12.0], "then": "ring_cane", "armour": true, "cool": 300},
+	"ring_spot": {"kind": "zones", "pose": "special", "warn": 46, "lock": 0, "active": 60, "recovery": 40, "use": [0.0, 12.0], "armour": true, "cool": 260,
+		"zones": [{"shape": "circle", "at": "hero", "radius": 1.25, "delay": 0, "active": 7, "damage": 12, "push": 5.0},
+			{"shape": "circle", "at": "hero", "radius": 1.25, "delay": 26, "active": 7, "damage": 12, "push": 5.0},
+			{"shape": "circle", "at": "hero", "radius": 1.25, "delay": 52, "active": 7, "damage": 12, "push": 5.0}], "heavy": true},
+	# --- 壓床熊 ---------------------------------------------------------------------
+	"press_fist": {"kind": "strike", "pose": "attack", "warn": 44, "lock": 12, "active": 7, "recovery": 58, "travel": 1.0, "use": [0.0, 3.4],
+		"reach": [-0.4, 2.9], "depth": 1.1, "height": [0.0, 2.6], "damage": 17, "push": 8.0, "heavy": true, "armour": true},
+	"press_drop": {"kind": "zones", "pose": "special", "warn": 58, "lock": 0, "active": 70, "recovery": 64, "use": [0.0, 12.0], "armour": true, "cool": 260, "press": true,
+		"zones": [{"shape": "circle", "at": "hero", "radius": 1.45, "delay": 0, "active": 8, "damage": 18, "push": 6.0, "hits_all": true},
+			{"shape": "circle", "at": "hero", "radius": 1.45, "delay": 34, "active": 8, "damage": 18, "push": 6.0, "hits_all": true},
+			{"shape": "circle", "at": "hero", "radius": 1.45, "delay": 68, "active": 8, "damage": 18, "push": 6.0, "hits_all": true}], "heavy": true},
+	"press_sweep": {"kind": "zones", "pose": "attack2", "warn": 50, "lock": 10, "active": 10, "recovery": 60, "use": [0.0, 4.2], "armour": true,
+		"zones": [{"shape": "circle", "at": "self", "radius": 3.0, "delay": 0, "active": 8, "damage": 15, "push": 10.0}], "heavy": true},
+	"press_charge": {"kind": "charge", "pose": "attack2", "warn": 60, "lock": 18, "active": 120, "recovery": 40, "speed": 8.6, "use": [2.5, 12.0],
+		"reach": [-0.8, 1.3], "depth": 1.0, "height": [0.0, 2.8], "damage": 20, "push": 11.0, "heavy": true, "armour": true, "wall_stun": 130, "cool": 240},
+	"press_quake": {"kind": "zones", "pose": "special2", "warn": 54, "lock": 0, "active": 70, "recovery": 60, "use": [0.0, 12.0], "armour": true, "cool": 320,
+		"zones": [{"shape": "ring", "at": "self", "radius": 2.6, "inner": 0.0, "delay": 0, "active": 7, "damage": 14, "push": 7.0},
+			{"shape": "ring", "at": "self", "radius": 5.2, "inner": 2.6, "delay": 30, "active": 7, "damage": 14, "push": 7.0},
+			{"shape": "ring", "at": "self", "radius": 8.4, "inner": 5.2, "delay": 60, "active": 7, "damage": 14, "push": 7.0}], "heavy": true},
+	# --- 導演 -----------------------------------------------------------------------
+	"dir_boom": {"kind": "zones", "pose": "attack", "warn": 46, "lock": 12, "active": 8, "recovery": 48, "use": [0.0, 5.6], "armour": true,
+		"zones": [{"shape": "lane", "at": "self", "length": 5.6, "width": 0.8, "delay": 0, "active": 7, "damage": 14, "push": 8.0}], "heavy": true},
+	"dir_lamp": {"kind": "zones", "pose": "attack2", "warn": 52, "lock": 0, "active": 74, "recovery": 44, "use": [0.0, 12.0], "armour": true, "cool": 200,
+		"zones": [{"shape": "circle", "at": "hero", "radius": 1.2, "delay": 0, "active": 7, "damage": 12, "push": 4.0},
+			{"shape": "circle", "at": "ahead", "radius": 1.2, "delay": 24, "active": 7, "damage": 12, "push": 4.0},
+			{"shape": "circle", "at": "hero", "radius": 1.2, "delay": 48, "active": 7, "damage": 12, "push": 4.0},
+			{"shape": "circle", "at": "ahead", "radius": 1.2, "delay": 72, "active": 7, "damage": 12, "push": 4.0}], "heavy": true},
+	"dir_cue": {"kind": "cue", "pose": "special", "warn": 60, "lock": 0, "active": 110, "recovery": 30, "use": [0.0, 12.0], "armour": true, "cool": 420, "damage": 20},
+	"dir_reel": {"kind": "shot", "pose": "special2", "warn": 46, "lock": 14, "active": 44, "recovery": 44, "use": [2.0, 12.0], "shots": 4, "gap": 14, "armour": true,
+		"speed": 7.4, "radius": 0.34, "damage": 10, "push": 4.0, "shot": "reel", "heavy": false, "cool": 180},
+	"dir_extras": {"kind": "summon", "pose": "special", "warn": 48, "lock": 0, "active": 2, "recovery": 40, "use": [0.0, 12.0], "who": ["usher", "balloon"], "cap": 2, "armour": true, "cool": 720},
+	"dir_cut": {"kind": "vanish", "pose": "special2", "warn": 32, "lock": 0, "active": 1, "recovery": 4, "use": [0.0, 12.0], "then": "dir_boom", "armour": true, "cool": 240},
+	# --- 名冊 -----------------------------------------------------------------------
+	"reg_erase": {"kind": "zones", "pose": "attack", "warn": 50, "lock": 0, "active": 86, "recovery": 44, "use": [0.0, 12.0], "armour": true,
+		"zones": [{"shape": "circle", "at": "hero", "radius": 1.15, "delay": 0, "active": 7, "damage": 12, "push": 3.0},
+			{"shape": "circle", "at": "hero", "radius": 1.15, "delay": 28, "active": 7, "damage": 12, "push": 3.0},
+			{"shape": "circle", "at": "hero", "radius": 1.15, "delay": 56, "active": 7, "damage": 12, "push": 3.0},
+			{"shape": "circle", "at": "hero", "radius": 1.15, "delay": 84, "active": 7, "damage": 12, "push": 3.0}], "heavy": false},
+	"reg_rows": {"kind": "zones", "pose": "special", "warn": 56, "lock": 0, "active": 60, "recovery": 50, "use": [0.0, 12.0], "armour": true, "cool": 200,
+		"zones": [{"shape": "row", "at": "field", "row": 0, "delay": 0, "active": 10, "damage": 15, "push": 4.0},
+			{"shape": "row", "at": "field", "row": 2, "delay": 0, "active": 10, "damage": 15, "push": 4.0},
+			{"shape": "row", "at": "field", "row": 1, "delay": 50, "active": 10, "damage": 15, "push": 4.0}], "heavy": true},
+	"reg_hand": {"kind": "strike", "pose": "attack2", "warn": 40, "lock": 10, "active": 7, "recovery": 50, "travel": 0.8, "use": [0.0, 3.4],
+		"reach": [-0.5, 2.9], "depth": 1.1, "height": [0.0, 2.6], "damage": 16, "push": 9.0, "heavy": true, "armour": true},
+	"reg_burst": {"kind": "shot", "pose": "special2", "warn": 48, "lock": 10, "active": 50, "recovery": 46, "use": [1.5, 12.0], "shots": 5, "gap": 12, "armour": true, "spread": 0.5,
+		"speed": 7.0, "radius": 0.26, "damage": 9, "push": 3.0, "shot": "flash", "heavy": false, "cool": 160},
+	"reg_summon": {"kind": "summon", "pose": "special", "warn": 48, "lock": 0, "active": 2, "recovery": 40, "use": [0.0, 12.0], "who": ["sweeper", "choir", "nurse"], "cap": 1, "armour": true, "cool": 800},
+	"reg_blackout": {"kind": "zones", "pose": "special2", "warn": 54, "lock": 0, "active": 100, "recovery": 70, "use": [0.0, 12.0], "armour": true, "cool": 340, "dark": true,
+		"zones": [{"shape": "row", "at": "field", "row": 1, "delay": 0, "active": 10, "damage": 14, "push": 4.0},
+			{"shape": "circle", "at": "hero", "radius": 1.3, "delay": 34, "active": 7, "damage": 12, "push": 3.0},
+			{"shape": "row", "at": "field", "row": 0, "delay": 60, "active": 10, "damage": 14, "push": 4.0},
+			{"shape": "row", "at": "field", "row": 2, "delay": 60, "active": 10, "damage": 14, "push": 4.0},
+			{"shape": "circle", "at": "hero", "radius": 1.3, "delay": 94, "active": 7, "damage": 12, "push": 3.0}], "heavy": true},
+}
+
+
+static func body(kind: String) -> Dictionary:
+	return BODIES.get(kind, BODIES.usher)
+
+
+static func is_boss(kind: String) -> bool:
+	return bool(body(kind).get("boss", false))

@@ -24,6 +24,54 @@
       "text": "Controls",
       "source": "操作"
     },
+    "settings.combat": {
+      "text": "Combat",
+      "source": "戰鬥"
+    },
+    "settings.combat.title": {
+      "text": "Combat help",
+      "source": "戰鬥輔助"
+    },
+    "settings.combat_half_damage": {
+      "text": "Take half damage",
+      "source": "受傷減半"
+    },
+    "settings.combat_long_warning": {
+      "text": "Longer warnings: red lines fill 40% slower",
+      "source": "預告加長：紅線慢四成才滿"
+    },
+    "settings.combat_auto_combo": {
+      "text": "Auto combo: hold light attack",
+      "source": "自動連段：按住輕攻擊就會接招"
+    },
+    "settings.combat_intro": {
+      "text": "Play the fight intro",
+      "source": "播放進戰演出"
+    },
+    "settings.combat.hint": {
+      "text": "None of these change ranks, parts or film.",
+      "source": "三項輔助不影響評價、零件與底片。"
+    },
+    "settings.combat.keys": {
+      "text": "Combat keys",
+      "source": "戰鬥按鍵"
+    },
+    "combat.light": {
+      "text": "Light",
+      "source": "輕攻擊"
+    },
+    "combat.heavy": {
+      "text": "Heavy",
+      "source": "重攻擊"
+    },
+    "combat.dodge": {
+      "text": "Dodge",
+      "source": "閃避"
+    },
+    "combat.shutter": {
+      "text": "Shutter",
+      "source": "快門"
+    },
     "settings.text": {
       "text": "Language and text",
       "source": "語言與文字"

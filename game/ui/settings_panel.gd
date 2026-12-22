@@ -3,6 +3,7 @@ const RenderQuality = preload("res://game/world/render_quality.gd")
 ## Compact, single-page settings with fixed category navigation.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const CombatInput = preload("res://game/combat/combat_input.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 var host: Node
 var body: VBoxContainer
@@ -17,7 +18,7 @@ func open(main: Node, modal_body: VBoxContainer) -> void:
 	heading.name="SettingsCategories"
 	heading.add_theme_constant_override("separation",6)
 	body.add_child(heading)
-	for entry in [["audio","settings.audio"],["play","settings.play"],["display","settings.display"],["controls","settings.controls"],["text","settings.text"]]:
+	for entry in [["audio","settings.audio"],["play","settings.play"],["combat","settings.combat"],["display","settings.display"],["controls","settings.controls"],["text","settings.text"]]:
 		var key: String=entry[0]
 		var button := Paper.button(_t(str(entry[1])),func(): _show_category(key),heading)
 		button.name="SettingsTab_"+key
@@ -47,6 +48,7 @@ func _show_category(category: String) -> void:
 		"audio": _fill_audio()
 		"play": _fill_play()
 		"display": _fill_display()
+		"combat": _fill_combat()
 		"controls": _fill_controls()
 		"text": _fill_text()
 	# After the refill: clearing the page would also clear the leaf.
@@ -109,6 +111,19 @@ func _fill_display() -> void:
 	content.add_child(Paper.label(_t("settings.ui_scale.hint"),16,Paper.TEAL))
 	_add_choice("graphics_quality", _t("settings.graphics_quality"), RenderQuality.LEVELS, {"high": _t("quality.high"), "balanced": _t("quality.balanced"), "low": _t("quality.low")})
 	(content.get_node("Setting_graphics_quality/Value_graphics_quality") as Control).tooltip_text = _t("settings.graphics_quality.hint")
+
+func _fill_combat() -> void:
+	content.add_child(Paper.section_title(_t("settings.combat.title"),Paper.TEAL))
+	for key in ["combat_half_damage","combat_long_warning","combat_auto_combo"]: _add_toggle(key,_t("settings."+key))
+	content.add_child(Paper.label(_t("settings.combat.hint"),16,Paper.TEAL))
+	_add_toggle("combat_intro",_t("settings.combat_intro"))
+	content.add_child(Paper.section_title(_t("settings.combat.keys"),Paper.TEAL))
+	CombatInput.ensure()
+	var row := HBoxContainer.new()
+	row.name="CombatKeys"
+	row.add_theme_constant_override("separation",18)
+	content.add_child(row)
+	for verb in ["light","heavy","dodge","shutter"]: row.add_child(Paper.label("%s　%s" % [_t("combat."+verb),CombatInput.label(verb)],18))
 
 func _fill_controls() -> void:
 	_heading("settings.controls.title")
