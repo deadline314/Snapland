@@ -106,6 +106,8 @@ var marathon: Dictionary = {}
 var fresh_fail_sticker := ""
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 const RiftPass = preload("res://game/ui/rift_pass.gd")
+const JobBoard = preload("res://game/ui/job_board.gd")
+const SideJobs = preload("res://game/core/side_jobs.gd")
 var _rift_album_page := -1
 ## The finale's closing picture (curtain call or keepsake of a loss), grabbed while it is on screen.
 var rift_shot: Image
@@ -1856,6 +1858,9 @@ func _interact(id: String, title: String) -> void:
 		if not sound.is_empty(): audio.play_sfx(sound)
 		_notice(str(act.call()))
 		return
+	if id.begins_with(SideJobs.PREFIX):
+		_open_job(id)
+		return
 	var here := str(record.get("region","welcome")) if _on_island(world_region) else world_region
 	var place := region_world(here)
 	if RiftCatalog.SHOWS.has(here) and id == RiftCatalog.point_id(here):
@@ -2771,6 +2776,73 @@ func _launch_rift(zone: String, assisted := false) -> void:
 		_notice(str(rift.place)+"打不開，等一下再試。")
 		return
 	audio.play_context("game",str(rift.music))
+
+## A side job (SG-152): a short game outside the 128. Its slip, the round, and
+## the pay go through here; the medals themselves are Progress.field_records.
+func _open_job(id: String) -> void:
+	var job := SideJobs.find(id)
+	if job.is_empty() or session!=null or changing_region or quitting: return
+	var body := _open(str(job.name),"散工  /  "+str(job.where),"job")
+	var start := JobBoard.mount(body,job,Progress,_launch_job)
+	_back(body)
+	start.grab_focus()
+
+
+func _launch_job(id: String, assisted := false) -> void:
+	var job := SideJobs.find(id)
+	if quitting or changing_region or session!=null or job.is_empty(): return
+	photo_frames.clear()
+	photo_original_frames.clear()
+	# Jobs leave no sticker, so nothing is photographed along the way.
+	next_snapshot=INF
+	overlay.hide()
+	modal_kind=""
+	hud.hide()
+	world.blocked=true
+	world.hide()
+	world.set_process(false)
+	session=Session.new()
+	session.avatar_source=world.avatar_renderer
+	session.encounter=job
+	ui.add_child(session)
+	session.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	session.theme=Paper.theme()
+	session.finished.connect(_job_finished)
+	session.cancelled.connect(_session_cancelled)
+	session.note_played.connect(audio.play_note)
+	session.feedback.connect(audio.play_gameplay_feedback)
+	session.pause_changed.connect(audio.set_paused)
+	if session.has_method("set_time_of_day"):
+		session.set_time_of_day(TimeOfDay.normalize(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE)))
+	session.start(id,assisted)
+	if session==null or session.game_id!=id or session.ended:
+		_cancel_game(false)
+		_notice("現在沒缺人，晚點再來。")
+		return
+	audio.play_context("game",str(job.music))
+
+
+func _job_finished(result: Dictionary) -> void:
+	var id := str(result.get("game_id",""))
+	var job := SideJobs.find(id)
+	var summary: Dictionary = result.get("score_summary",{})
+	var medal := ParkVariety.medal_of(result)
+	var practice := bool(result.get("practice",false))
+	var pay := {} if practice else SideJobs.settle(Progress,id,int(result.get("score",0)),medal)
+	_cancel_game(false)
+	audio.play_sfx("success" if medal>0 else "miss")
+	var body := _open("%s  ·  %s"%[str(job.name),"收工" if medal>0 else "沒做成"],"散工  /  "+str(job.where),"job_result")
+	var detail := VBoxContainer.new()
+	detail.name="JobResult"
+	body.add_child(detail)
+	_render_arcade_result(detail,summary)
+	var line := Paper.label(SideJobs.pay_line(pay),20,Paper.TEAL)
+	line.name="JobPay"
+	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(line)
+	Paper.button("再做一次",_launch_job.bind(id,bool(result.get("assisted",false))),modal_footer).name="JobAgain"
+	_back(body)
+
 
 func _grab_rift_shot(owner_id: int) -> void:
 	await RenderingServer.frame_post_draw
@@ -3948,6 +4020,7 @@ func _menu_preferred_size(kind: String) -> Vector2:
 	if kind=="ticket": return Vector2(1060,560)
 	if kind=="album": return Vector2(1200,660)
 	if kind=="rift": return Vector2(908, 554)
+	if kind=="job": return Vector2(860, 590)
 	if kind=="time": return Vector2(1000,500)
 	if kind=="wardrobe": return Vector2(1080,650)
 	if kind=="tasks": return Vector2(1040,650)

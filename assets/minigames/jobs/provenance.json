@@ -1,0 +1,271 @@
+{
+ "model": "Qwen-Image",
+ "tool": "tools/art/qwen.py, tools/art/pack_jobs.py",
+ "pictures": {
+  "lock_bg": {
+   "prompt": "Straight front view, close-up, of a heavy steel maintenance door in a flooded service corridor of a dead theme park at night. The middle of the picture is one large plain riveted dark steel door plate, empty and unobstructed. Around it: pipes, a caged amber lamp above the door as the only warm light, hazard stripes half scraped off, a dead surveillance camera, water dripping, cables. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 701,
+   "reference": []
+  },
+  "hack_bg": {
+   "prompt": "Straight front view of a hacker's nest inside a server closet: one huge old CRT monitor fills the middle of the picture, its screen completely black, empty and flat, slightly rounded corners, thick grimy plastic bezel with scratches. Around it: open rack cabinets with tiny green lights, bundles of cables, a paper cup, tape, a small desk fan, cold teal light from below. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 702,
+   "reference": []
+  },
+  "chase_sky": {
+   "prompt": "Wide panorama of a dead theme park city skyline at night seen from an elevated highway: black silhouettes of a broken ferris wheel, roller coaster track, container cranes and tower blocks with few lit windows, thin magenta and amber neon lines far away, low clouds lit from below, heavy rain haze. The lower third is empty dark fog. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 703,
+   "reference": []
+  },
+  "bomb_bg": {
+   "prompt": "Top-down view straight from above of a dented open steel suitcase on a dirty workbench at night. The inside of the case is one large flat empty dark rubber panel, unobstructed, filling the middle of the picture. Around the case on the bench: pliers, screws, a cracked party hat, curled party ribbon, an ashtray, a hand lamp giving one warm amber light from the upper left corner. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 704,
+   "reference": []
+  },
+  "yard_ground": {
+   "prompt": "Top-down orthographic view of the empty ground of a container port yard at night: cracked wet asphalt, puddles, faded yellow lane lines, a drain grate, tyre marks, oil stains, scattered rust flakes. Only flat ground, no objects, even dim cold light. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 705,
+   "reference": []
+  },
+  "duel_bg": {
+   "prompt": "Wide side view of an abandoned theme park ticket hall at night, theatre stage composition: a flat empty wet tiled floor across the lower third seen slightly from above, a row of rusted turnstiles far in the back, closed ticket windows with broken blinds, hanging cables, one single hard cold white ceiling lamp making a cone of light in the middle, a red exit light far away. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 706,
+   "reference": []
+  },
+  "tower_wall": {
+   "prompt": "Straight front view of the outside wall of a decaying capsule hotel tower at night, an even grid of 4 columns and 4 rows of dark square windows with steel frames, all windows unlit, between them rusty air conditioners, drain pipes, cables, water stains on pale green tiles. Flat orthographic, no perspective, no sky. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 707,
+   "reference": []
+  },
+  "tower_city": {
+   "prompt": "Night view from high up beside a tower: far below a foggy dead theme park with a few amber lamps, broken ferris wheel, wet roofs, low clouds, everything small and hazy, cold teal, very dark at the sides. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 708,
+   "reference": []
+  },
+  "cards_bg": {
+   "prompt": "First person view across a gambling table in a windowless back room: a worn dark green felt table top fills the lower half, empty and clean, a single low hanging lamp with a metal shade above the middle of the table gives one warm cone of light, the far side of the table is empty darkness with cigarette haze, faint shelves with stacked shoes, watches and coats that people lost. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, wet surfaces, volumetric haze, bleak realistic cyberpunk mood. No text, no letters, no people.",
+   "seed": 709,
+   "reference": []
+  },
+  "bike_back": {
+   "prompt": "Same character as the reference, same hooded dark rain coat, same black box mask with one glowing cyan lens, same red camera on the chest, same brown boots, same chunky proportions, same pixel art style. No weapon in his hands. He rides a small battered electric delivery motorbike, seen exactly from behind, camera directly behind him, leaning forward, coat flapping, one red tail light, a steel delivery box on the rack, wheels centered at the bottom. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 711,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "rope_down": {
+   "prompt": "Same character as the reference, same hooded dark rain coat, same black box mask with one glowing cyan lens, same red camera on the chest, same brown boots, same chunky proportions, same pixel art style. No weapon in his hands. He is rappelling down a wall on a rope, seen from the side facing right, both hands hold the rope at his waist, body leaning back almost horizontal, knees bent, both soles flat against an invisible wall on the right. Only the short piece of rope near his hands. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 713,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "rope_dangle": {
+   "prompt": "Same character as the reference, same hooded dark rain coat, same black box mask with one glowing cyan lens, same red camera on the chest, same brown boots, same chunky proportions, same pixel art style. No weapon in his hands. He hangs upside down from a rope tangled around one ankle, arms dangling down, coat hanging down over his shoulders, helpless, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 714,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "hero_guard": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. He stands in a low defensive stance facing right, side three-quarter view, holding the folded black steel tripod staff with both hands horizontally in front of his chest to block a blow. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 715,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "hero_parry": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. He faces right, side three-quarter view, sweeping the black steel tripod staff upwards with both hands to knock a blow away, body twisted, one foot forward, coat flying. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 716,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "hero_hit": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. He faces right, side three-quarter view, knocked off balance backwards, one foot in the air, arms flung out, dropping the black steel tripod staff. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 717,
+   "reference": [
+    "hero_m102.png"
+   ]
+  },
+  "usher_wind": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. The rabbit robot faces left, side three-quarter view, winds up an attack: the long scissor claw is raised high behind its head, body leaning back, knees bent, red eye glowing bright. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 721,
+   "reference": [
+    "usher_master.png"
+   ]
+  },
+  "usher_strike": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. The rabbit robot faces left, side three-quarter view, lunging far forward with a long low step, the scissor claw arm stretched out fully towards the left. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 722,
+   "reference": [
+    "usher_master.png"
+   ]
+  },
+  "usher_idle": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. The rabbit robot faces left, side three-quarter view, standing in a slouched ready stance with the scissor claw held low in front. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 723,
+   "reference": [
+    "usher_master.png"
+   ]
+  },
+  "usher_break": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. The rabbit robot faces left, side three-quarter view, stunned: dropped on one knee, head hanging, arms limp on the floor, sparks at the neck. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 724,
+   "reference": [
+    "usher_master.png"
+   ]
+  },
+  "clown_idle": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the slim black and white mirror clown with an ice-glass blade in each hand, facing left, side three-quarter view, standing in a ready duel stance. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 731,
+   "reference": [
+    "clown_m1.png"
+   ]
+  },
+  "clown_wind": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the slim black and white mirror clown with an ice-glass blade in each hand, facing left, side three-quarter view, winding up an attack: weapon raised high behind the head, body coiled back. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 732,
+   "reference": [
+    "clown_m1.png"
+   ]
+  },
+  "clown_strike": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the slim black and white mirror clown with an ice-glass blade in each hand, facing left, side three-quarter view, lunging far forward with a long step, weapon arm stretched out fully towards the left. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 733,
+   "reference": [
+    "clown_m1.png"
+   ]
+  },
+  "clown_break": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the slim black and white mirror clown with an ice-glass blade in each hand, facing left, side three-quarter view, stunned: dropped on one knee, head hanging, arms limp. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 734,
+   "reference": [
+    "clown_m1.png"
+   ]
+  },
+  "ring_idle": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the ringmaster in a top hat, mirror mask and wine red tailcoat with a cane sword, facing left, side three-quarter view, standing in a ready duel stance. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 741,
+   "reference": [
+    "ringmaster_m1.png"
+   ]
+  },
+  "ring_wind": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the ringmaster in a top hat, mirror mask and wine red tailcoat with a cane sword, facing left, side three-quarter view, winding up an attack: weapon raised high behind the head, body coiled back. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 742,
+   "reference": [
+    "ringmaster_m1.png"
+   ]
+  },
+  "ring_strike": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the ringmaster in a top hat, mirror mask and wine red tailcoat with a cane sword, facing left, side three-quarter view, lunging far forward with a long step, weapon arm stretched out fully towards the left. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 743,
+   "reference": [
+    "ringmaster_m1.png"
+   ]
+  },
+  "ring_break": {
+   "prompt": "Same character, same outfit, same colours, same pixel art style. It is the ringmaster in a top hat, mirror mask and wine red tailcoat with a cane sword, facing left, side three-quarter view, stunned: dropped on one knee, head hanging, arms limp. Crisp pixel art game sprite with dark outline and hard cel shading, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 744,
+   "reference": [
+    "ringmaster_m1.png"
+   ]
+  },
+  "dealer_idle": {
+   "prompt": "A card dealer sits behind a table, upper body only from the waist up, front view, both hands resting in front of him. He is a heavy tired man in a stained grey shirt, sleeve garters, a green plastic eyeshade, one eye replaced by a dull brass camera lens, stubble. Blank poker face, mouth closed. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 801,
+   "reference": []
+  },
+  "dealer_sweat": {
+   "prompt": "Same man, same clothes, same colours, same framing, same pixel art style. His one human eye looks sideways, he bites his lower lip and scratches his neck with one hand, a drop of sweat on the temple. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 802,
+   "reference": [
+    "dealer_idle.png"
+   ]
+  },
+  "dealer_smirk": {
+   "prompt": "Same man, same clothes, same colours, same framing, same pixel art style. A thin crooked smile, his eyebrow raised, he leans forward and taps the table with one finger. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 803,
+   "reference": [
+    "dealer_idle.png"
+   ]
+  },
+  "id_faces": {
+   "prompt": "A sheet of eight small passport photographs in an even grid of 4 columns and 2 rows with thin black gaps. Every photo is a different tired theme park visitor, head and shoulders, front view, flat dull teal photo backdrop, harsh flash light: an old woman, a bald man, a girl with braids, a man with a beard, a boy with a cap, a woman with glasses, a man in a raincoat hood, a woman with short grey hair. Neutral faces. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, bleak realistic cyberpunk mood. No text, no letters.",
+   "seed": 811,
+   "reference": []
+  },
+  "id_inspector": {
+   "prompt": "A passport photograph filling the whole picture: head and shoulders of a rabbit-headed ticket inspector robot with a cracked white porcelain rabbit mask, one red glowing eye, long steel ears, black uniform collar, front view, blood red photo backdrop, harsh flash light. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, bleak realistic cyberpunk mood. No text, no letters.",
+   "seed": 812,
+   "reference": []
+  },
+  "truck_back": {
+   "prompt": "Rear view of a dark box truck, exactly from behind, camera directly behind at road height, rear roller door half open with cardboard boxes and round metal film cans inside, two red tail lights, mud flaps, dirty steel, chains. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 821,
+   "reference": []
+  },
+  "car_back": {
+   "prompt": "Rear view of an old battered black sedan car, exactly from behind, two red tail lights, dented trunk, wet paint. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 822,
+   "reference": []
+  },
+  "car_front": {
+   "prompt": "Front view of an old battered grey van driving towards the viewer, exactly from the front, two bright white headlights, cracked windscreen, bull bar. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 823,
+   "reference": []
+  },
+  "barrier": {
+   "prompt": "A heavy concrete road barrier seen exactly from the front, with half scraped hazard stripes in dull amber and black and one amber warning lamp on top. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 824,
+   "reference": []
+  },
+  "drone": {
+   "prompt": "A small flying security drone with four rotors, a red camera eye and a loudspeaker below, front view. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 825,
+   "reference": []
+  },
+  "hand_pick": {
+   "prompt": "A gloved hand in black leather with bare fingertips, coming in from the right side, holding a thin steel lock pick that points to the left, horizontally, side view, sleeve of a dark rain coat. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 831,
+   "reference": []
+  },
+  "cutters": {
+   "prompt": "A pair of old red handled wire cutters, jaws open and pointing straight up, vertical, seen from above. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 832,
+   "reference": []
+  },
+  "resident": {
+   "prompt": "An annoyed old man in a grey undershirt and plaid shorts, slippers, holding a toothbrush in his mouth and a cup in one hand, standing front view, full body, hair messy. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 833,
+   "reference": []
+  },
+  "container_a": {
+   "prompt": "One closed shipping container seen exactly from straight above, top-down orthographic, long side horizontal, corrugated steel roof, rusty dark teal paint, rust patches, puddle. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 841,
+   "reference": []
+  },
+  "container_b": {
+   "prompt": "One closed shipping container seen exactly from straight above, top-down orthographic, long side horizontal, corrugated steel roof, rusty dull red paint, rust patches, bird droppings. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 842,
+   "reference": []
+  },
+  "loot_case": {
+   "prompt": "A small open wooden crate full of round metal film cans, seen from high three-quarter angle. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 843,
+   "reference": []
+  },
+  "lamp_tower": {
+   "prompt": "A tall steel searchlight tower with a big round lamp on top, ladder, cables, seen from a high three-quarter angle, lamp off. Crisp pixel art game sprite with dark outline and hard cel shading, cold desaturated colours, cold rim light, single subject, centered, fully visible, plain flat light grey background, no ground shadow, no text.",
+   "seed": 844,
+   "reference": []
+  },
+  "window_man": {
+   "prompt": "A square apartment window seen straight from the front, brightly lit from inside with warm yellow light, an angry man in an undershirt leans out of the open window with a raised fist, steel window frame, pale green tile wall around it. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, cold desaturated palette of blue-black, teal and rust, deep shadows, bleak realistic cyberpunk mood. No text, no letters.",
+   "seed": 851,
+   "reference": []
+  }
+ }
+}

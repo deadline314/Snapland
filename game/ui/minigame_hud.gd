@@ -368,6 +368,13 @@ func _build_pause_layer() -> void:
 	_pause_layer.hide()
 	add_child(_pause_layer)
 
+
+## Rounds outside the catalogue have no written lesson, so no button for one.
+func hide_help() -> void:
+	for button_name: String in ["HelpButton", "HelpFromPauseButton"]:
+		var button := find_child(button_name, true, false) as Button
+		if button != null: button.hide()
+
 func _build_score_layer() -> void:
 	_score_layer = _overlay("ScoreDetailsOverlay")
 	_score_panel = _dialog_panel(_score_layer, Vector2(390, 170), Vector2(500, 380))

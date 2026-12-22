@@ -319,6 +319,7 @@ func _pop(text: String, color: Color, weight: float, at := Vector2.INF) -> Pop:
 	pop.weight = weight
 	# Neighbouring pops fan out instead of printing over each other.
 	pop.at = at if at.is_finite() else anchor + Vector2(118.0 + 34.0 * float(_next_pop % 3), -26.0 - 22.0 * float(_next_pop % 2))
+	pop.at.x = minf(pop.at.x, 1190.0)
 	return pop
 
 

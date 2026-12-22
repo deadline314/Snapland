@@ -12,6 +12,7 @@ const Kit := preload("res://game/world/scenery_kit.gd")
 const ColdKit := preload("res://game/world/cold_kit.gd")
 const Props := preload("res://game/world/outskirts_props.gd")
 const Curios := preload("res://game/world/outskirts_curios.gd")
+const JobCorners := preload("res://game/world/job_corners.gd")
 
 ## The plaza the park still pays for: centre and the radius where upkeep stops.
 const UPKEEP_CENTER := IslandScenery.UPKEEP_CENTER
@@ -43,6 +44,10 @@ func build(owner_world: Node3D) -> void:
 	add_child(curios)
 	# What can be pressed picks its place first; clutter fills what is left.
 	curios.build(self)
+	var corners := JobCorners.new()
+	corners.name = "JobCorners"
+	add_child(corners)
+	corners.build(self)
 	_build_line()
 	for path in IslandLayout.paths():
 		if path.id in BARE_PATHS: continue

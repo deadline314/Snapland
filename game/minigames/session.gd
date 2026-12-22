@@ -346,6 +346,7 @@ func _ready() -> void:
 	minigame_hud.pause_requested.connect(func(): set_paused(true))
 	minigame_hud.resume_requested.connect(func(): set_paused(false))
 	minigame_hud.help_requested.connect(request_help)
+	if not encounter.is_empty(): minigame_hud.hide_help()
 	minigame_hud.details_requested.connect(func(): minigame_hud.set_score_details(score_summary()))
 	minigame_hud.practice_requested.connect(func(): set_practice_mode(true))
 	minigame_hud.retry_requested.connect(_retry_from_hud)

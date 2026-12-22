@@ -1,13 +1,14 @@
 extends Node
 ## Contact pictures of real minigame sessions (HUD, air, grade and feedback
 ## included). Arguments after `--`:
-##   games=game-001,game-050  or  games=welcome  at=1.0,6.0  reduced=0  phase=dusk
+##   games=game-001,game-050  or  games=welcome  or  games=jobs  at=1.0,6.0  reduced=0  phase=dusk
 ##   twist=1  opens a welcome game at the point where its extra offer stands
 ##   end=8  jumps an arcade round to its last second at that mark, to see the closing card
 ## Arcade games are played by the pilot of their rule test when it has one.
 ## Not a claim that a person played them.
 const Session = preload("res://game/minigames/session.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
+const SideJobs = preload("res://game/core/side_jobs.gd")
 
 var options := {"games": "welcome", "at": "3.0,9.0", "reduced": "0", "phase": "dusk", "pilot": "play", "seed": "-1", "end": "-1", "twist": "0"}
 
@@ -29,6 +30,8 @@ func _run() -> void:
 	for token: String in options.games.split(","):
 		if Catalog.DATA_PATHS.has(token):
 			for row: Dictionary in Catalog.definitions(token): ids.append(str(row.id))
+		elif token == "jobs":
+			for row in SideJobs.all(): ids.append(str(row.id))
 		else:
 			ids.append(token)
 	var progress := get_node_or_null("/root/Progress")
@@ -43,6 +46,7 @@ func _visit(id: String, out: String) -> void:
 	add_child(session)
 	session.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	session.set_time_of_day(options.phase)
+	session.encounter = SideJobs.find(id)
 	session.start(id)
 	if int(options.seed) >= 0 and session.active_driver != null and "round_seed" in session.active_driver:
 		session.active_driver.round_seed = int(options.seed)

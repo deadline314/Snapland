@@ -30,6 +30,14 @@
 		"quiet_steps": {"hit": {"trauma": 0.04}},
 		"focus_ring": {"hit": {"trauma": 0.0, "stop": 0.0, "punch": 0.0}},
 		"bench_swap": {"hit": {"stop": 0.0}},
-		"flower_pipes": {"hit": {"trauma": 0.05}}
+		"flower_pipes": {"hit": {"trauma": 0.05}},
+		"pin_pick": {"hit": {"stop": 0.05, "trauma": 0.06, "sound": [["ui_unlock", 0.4]]}, "big": {"stop": 0.1, "trauma": 0.35, "sound": [["guard_break", 0.4], ["ui_unlock", 0.6]]}},
+		"packet_run": {"hit": {"stop": 0.0, "trauma": 0.05, "sound": [["ui_confirm", 0.3]]}},
+		"night_chase": {"hit": {"stop": 0.0, "trauma": 0.04, "sound": [["pickup_film", 0.3]]}, "near": {"slow": [0.3, 0.16], "trauma": 0.3, "punch": 0.022, "flash": 0.55}, "miss": {"stop": 0.12, "trauma": 1.0, "sound": [["hit_heavy", 0.7], ["hit_metal", 0.6]]}},
+		"wire_cut": {"hit": {"stop": 0.06, "trauma": 0.12}, "miss": {"stop": 0.1, "trauma": 0.9}},
+		"yard_sneak": {"hit": {"trauma": 0.05}, "miss": {"stop": 0.14, "flash": 1.0, "trauma": 0.4}},
+		"punch_parry": {"hit": {"stop": 0.09, "trauma": 0.42, "punch": 0.022, "sound": [["guard_break", 0.35], ["hit_metal", 0.4]]}, "miss": {"stop": 0.1, "trauma": 0.85, "sound": [["hit_heavy", 0.6]]}},
+		"rope_drop": {"hit": {"stop": 0.0, "trauma": 0.02, "punch": 0.0, "flash": 0.12, "sound": []}, "miss": {"stop": 0.1, "trauma": 0.8}},
+		"shoe_bet": {"hit": {"stop": 0.04, "trauma": 0.12, "sound": [["pickup_part", 0.35]]}, "miss": {"stop": 0.16, "trauma": 0.8, "flash": 1.0}}
 	}
 }

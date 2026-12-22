@@ -1,0 +1,10 @@
+[
+	{"id": "job-01", "mode": "pin_pick", "arcade": true, "name": "撬鎖", "goal": "摸出彈子的位置，把門一扇扇撬開。", "instructions": "按住頂起彈子，手一抖就放開。", "air": "job", "music": "game-009", "ordinary": "", "devil": "", "devil_hint": "", "where": "維修門", "cover": "lock_bg"},
+	{"id": "job-02", "mode": "packet_run", "arcade": true, "name": "駭入接線", "goal": "撿齊四份檔案，從出口送走。", "instructions": "方向鍵選下一個路口。", "air": "job", "music": "game-012", "ordinary": "", "devil": "", "devil_hint": "", "where": "機房", "cover": "hack_bg"},
+	{"id": "job-03", "mode": "night_chase", "arcade": true, "name": "追車", "goal": "跟著卡車撿底片，別撞上別人。", "instructions": "左右換車道，越晚閃越值錢。", "air": "job", "music": "game-020", "ordinary": "", "devil": "", "devil_hint": "", "where": "濱海道路", "cover": "chase_sky"},
+	{"id": "job-04", "mode": "wire_cut", "arcade": true, "name": "拆彈", "goal": "找出閃燈那頭的線，剪斷它。", "instructions": "左右換線，空白鍵剪。", "air": "job", "music": "game-060", "ordinary": "", "devil": "", "devil_hint": "", "where": "後臺行李", "cover": "bomb_bg"},
+	{"id": "job-05", "mode": "yard_sneak", "arcade": true, "name": "躲探照燈", "goal": "把箱子搬到圍籬洞口，別被照到。", "instructions": "方向鍵走，貼著貨櫃躲光。", "air": "job", "music": "game-039", "ordinary": "", "devil": "", "devil_hint": "", "where": "貨櫃場", "cover": "yard_ground"},
+	{"id": "job-06", "mode": "punch_parry", "arcade": true, "name": "格擋", "goal": "擋下每一刀，把剪票員打退。", "instructions": "刀光一閃就按空白鍵。", "air": "job", "music": "game-060", "ordinary": "", "devil": "", "devil_hint": "", "where": "售票大廳", "cover": "duel_bg"},
+	{"id": "job-07", "mode": "rope_drop", "arcade": true, "name": "垂降", "goal": "躲開亮著的窗，把自己放到地面。", "instructions": "按住放繩，放開煞住。", "air": "job", "music": "game-009", "ordinary": "", "devil": "", "devil_hint": "", "where": "旅館外牆", "cover": "tower_city"},
+	{"id": "job-08", "mode": "shoe_bet", "arcade": true, "name": "押注翻牌", "goal": "翻旅客照片加賭金，翻到查票員就輸光。", "instructions": "空白鍵再翻，X 或下鍵收錢。", "air": "job", "music": "game-039", "ordinary": "", "devil": "", "devil_hint": "", "where": "黑市牌桌", "cover": "cards_bg"}
+]
