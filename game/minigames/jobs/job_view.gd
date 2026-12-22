@@ -1,9 +1,11 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Shared painting kit of the eight side jobs (SG-152): painted pieces from
-## assets/minigames/jobs drawn two design pixels per texel, lamps that add
-## light, and rain. Views stay pure functions of the driver state.
+## Shared painting kit of the side jobs (SG-152) and the painted regions:
+## pictures drawn two design pixels per texel, fighters borrowed from the combat
+## sheets, lamps that add light, and rain. Views stay pure functions of the
+## driver state. A region keeps its pictures elsewhere by setting `art_path`
+## in its own _init().
 
-const ART := "res://assets/minigames/jobs/%s.png"
+const Sheets = preload("res://game/combat/stage/sprite_sheets.gd")
 const GRAIN := 2.0
 const NIGHT := Color("#070b12")
 const STEEL := Color("#8da3ad")
@@ -12,6 +14,7 @@ const WARM := Color("#f3b453")
 const RED := Color("#ff4f43")
 const RAIN := 46
 
+var art_path := "res://assets/minigames/jobs/%s.png"
 var _pieces: Dictionary[String, Texture2D] = {}
 var _drops: PackedVector2Array = []
 var _glow: Texture2D
@@ -39,11 +42,12 @@ func _set_the_stage() -> void:
 	pass
 
 
+## A picture by its short name in this region, or by its full path.
 func piece(art: String) -> Texture2D:
 	if not _pieces.has(art):
-		var path := ART % art
+		var path := art if art.begins_with("res://") else art_path % art
 		var picture := load(path) as Texture2D if ResourceLoader.exists(path) else null
-		if picture == null: push_warning("Side job picture %s is missing." % path)
+		if picture == null: push_warning("Minigame picture %s is missing." % path)
 		_pieces[art] = picture
 	return _pieces[art]
 
@@ -73,6 +77,25 @@ func prop(art: String, at: Vector2, grow := Vector2.ONE, tint := Color.WHITE, tu
 	draw_set_transform(at, turn, grow)
 	draw_texture_rect(picture, Rect2(extent * -0.5, extent), false, tint)
 	draw_set_transform(Vector2.ZERO)
+
+
+## A fighter from assets/combat standing on `feet`: pose names are in its JSON.
+## `share` runs 0..1 through the pose; `grow` 1 is 96 design pixels a metre.
+func actor(id: String, pose: String, share: float, feet: Vector2, grow := 1.0, mirrored := false, tint := Color.WHITE, turn := 0.0) -> void:
+	var sheet := Sheets.sheet(id)
+	if sheet.texture == null: return
+	var frame := sheet.at(pose, clampf(share, 0.0, 0.9999))
+	var cell := Vector2(sheet.cell)
+	var source := Rect2(Vector2(frame % sheet.columns, int(float(frame) / sheet.columns)) * cell, cell)
+	var flip := -1.0 if mirrored != (sheet.faces < 0) else 1.0
+	draw_set_transform(feet, turn, Vector2(grow * flip, grow))
+	draw_texture_rect_region(sheet.texture, Rect2(-sheet.feet, cell), source, tint)
+	draw_set_transform(Vector2.ZERO)
+
+
+## 0..1 again and again, `rate` times a second; held at 0 when motion is reduced.
+func loop(rate: float, offset := 0.0) -> float:
+	return 0.0 if reduced_motion else fposmod(now * rate + offset, 1.0)
 
 
 ## Soft pool of light.
