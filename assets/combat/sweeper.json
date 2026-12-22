@@ -1,0 +1,21 @@
+{
+ "id": "sweeper",
+ "cell": [340, 256],
+ "columns": 6,
+ "feet": [140, 243],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19]
+ },
+ "height_m": 1.95,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"sweeper": {"prompt": "A decommissioned theme park crowd-cleaning robot: a squat wide barrel drum body on two thick rubber caterpillar tracks, a big flat curved steel riot shield bolted on its front arm with a faded painted smiling cartoon bear face, scratched and dented, a rotating street sweeping brush arm behind, one single small amber lamp eye under a cracked safety beacon, hazard stripes worn off, dirty wet brush bristles, hanging cables. Pixel art game sprite, single character, full body, feet fully visible, facing right in side three-quarter view, centred on a plain flat light grey background. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, high detail 2D fighting game sprite. No text, no shadow on ground, no other objects.", "seed": 201}}}
+}

@@ -77,6 +77,19 @@ def cut_out(rgb: np.ndarray, tolerance: float = 26.0, shadow: np.ndarray | None 
     return ndimage.binary_erosion(solid, iterations=1)
 
 
+def repaint(rgb: np.ndarray, hues: list, saturation: float, light: float = 1.0) -> np.ndarray:
+    """Fades one range of hues (degrees), such as yellow paint to bone white."""
+    data = rgb.astype(np.float32)
+    high, low = data.max(axis=2), data.min(axis=2)
+    span = np.maximum(high - low, 1)
+    r, g, b = data[..., 0], data[..., 1], data[..., 2]
+    hue = 60 * np.where(high == r, ((g - b) / span) % 6, np.where(high == g, (b - r) / span + 2, (r - g) / span + 4))
+    soft = 5.0
+    part = np.clip((hue - hues[0]) / soft + 1, 0, 1) * np.clip((hues[1] - hue) / soft + 1, 0, 1) * (high - low > 24)
+    faded = (high[..., None] - (high[..., None] - data) * saturation) * light
+    return np.clip(data + (faded - data) * part[..., None], 0, 255).astype(np.uint8)
+
+
 def inside(polygons: list, shape: tuple[int, int]) -> np.ndarray:
     board = Image.new("L", (shape[1], shape[0]))
     for polygon in polygons:
@@ -143,6 +156,9 @@ class Sheet:
         band = np.zeros(rgb.shape[:2], bool)
         for top, bottom in info.get("shadow", []):
             band[top:bottom] = True
+        paint = np.array(rgb)
+        for change in info.get("repaint", []):
+            paint = repaint(paint, **change)
         solid = cut_out(rgb, info.get("tolerance", 26.0), band, info.get("shadow_tint", 9.0))
         if "keep" in info:  # paper-white paint inside a creature
             solid |= inside(info["keep"], solid.shape)
@@ -151,7 +167,7 @@ class Sheet:
             solid &= ~(inside(info["holes"], solid.shape) & pale)
         for x0, y0, x1, y1 in info.get("erase", []):
             solid[y0:y1, x0:x1] = False
-        return np.dstack([rgb, (solid * 255).astype(np.uint8)])
+        return np.dstack([paint, (solid * 255).astype(np.uint8)])
 
     def posed(self, name: str) -> np.ndarray:
         """The frame at WORK times the sheet size, premultiplied RGBA."""
@@ -167,6 +183,10 @@ class Sheet:
             scale = frame["scale"] * WORK
             placed = move(*feet) @ np.diag([scale, scale, 1]) @ move(x0 - frame["origin"][0], y0 - frame["origin"][1])
         else:
+            if frame.get("ground"):  # rests on the ground whatever the pose does
+                raised = 60 * WORK
+                rows = np.nonzero((self.puppet.draw(frame, size, (feet[0], feet[1] - raised), self.scale * WORK)[..., 3] > 128).sum(axis=1) > 2 * WORK)[0]
+                feet = (feet[0], feet[1] + (feet[1] - raised - rows[-1]))
             return self.puppet.draw(frame, size, feet, self.scale * WORK)
         lean = np.array([[1, -math.tan(math.radians(frame.get("lean", 0))), 0], [0, 1, 0], [0, 0, 1.0]])
         change = turn(frame.get("turn", 0)) @ lean @ np.diag([frame.get("wide", 1.0), frame.get("tall", 1.0), 1.0])

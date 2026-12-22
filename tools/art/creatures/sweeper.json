@@ -1,0 +1,59 @@
+{
+ "id": "sweeper",
+ "height_m": 1.95,
+ "cell": [340, 256],
+ "columns": 6,
+ "foot": [140, 243],
+ "scale": 0.275,
+ "colours": 56,
+ "master": "sweeper",
+ "feet": [460, 846],
+ "pictures": {
+  "sweeper": {"shadow": [[795, 900]], "prompt": "A decommissioned theme park crowd-cleaning robot: a squat wide barrel drum body on two thick rubber caterpillar tracks, a big flat curved steel riot shield bolted on its front arm with a faded painted smiling cartoon bear face, scratched and dented, a rotating street sweeping brush arm behind, one single small amber lamp eye under a cracked safety beacon, hazard stripes worn off, dirty wet brush bristles, hanging cables. Pixel art game sprite, single character, full body, feet fully visible, facing right in side three-quarter view, centred on a plain flat light grey background. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, high detail 2D fighting game sprite. No text, no shadow on ground, no other objects.", "seed": 201}
+ },
+ "bones": {
+  "trackF": {"parent": "chassis", "pivot": [660, 780], "cut": [[[560, 700], [700, 694], [750, 720], [768, 760], [762, 800], [720, 828], [660, 836], [560, 828]]]},
+  "hoses": {"parent": "body", "pivot": [262, 470], "tip": [250, 670], "slices": 8, "cut": [[[246, 420], [282, 414], [282, 580], [262, 610], [258, 660], [290, 640], [300, 660], [250, 690], [205, 640], [200, 590], [214, 520], [250, 488]]]},
+  "chassis": {"pivot": [450, 850], "under": [[[14, 22, 26], [[300, 620], [600, 620], [640, 820], [440, 830], [300, 760]]]], "cut": [[[280, 640], [330, 612], [560, 612], [610, 690], [640, 720], [640, 825], [560, 828], [450, 760], [300, 740]]]},
+  "body": {"pivot": [430, 645], "tip": [430, 330], "under": [[[44, 68, 74], [[330, 352], [610, 365], [606, 655], [330, 655]]]], "cut": [[[278, 400], [300, 358], [345, 350], [345, 315], [400, 300], [495, 300], [535, 315], [540, 350], [549, 360], [549, 655], [310, 655], [310, 625], [278, 612]]], "less": [[[320, 436], [338, 414], [470, 410], [549, 430], [549, 540], [500, 505], [412, 494], [392, 526], [334, 530], [316, 500]]]},
+  "beacon": {"parent": "body", "pivot": [455, 302], "cut": [[[418, 172], [502, 172], [502, 262], [482, 272], [498, 305], [428, 305], [434, 266], [418, 256]]]},
+  "brush": {"parent": "chassis", "pivot": [655, 712], "cut": [[[590, 695], [715, 692], [716, 730], [740, 785], [720, 800], [566, 800], [582, 755], [592, 728]]]},
+  "trackN": {"parent": "chassis", "pivot": [380, 850], "cut": [[[196, 740], [212, 692], [265, 655], [340, 645], [430, 655], [540, 690], [572, 720], [575, 770], [552, 822], [470, 852], [330, 844], [228, 818], [200, 780]]]},
+  "armN": {"parent": "body", "pivot": [350, 468], "cut": [[[316, 436], [334, 412], [400, 408], [470, 410], [560, 434], [560, 532], [500, 505], [412, 494], [392, 528], [334, 532], [316, 504]]]},
+  "shield": {"parent": "armN", "pivot": [552, 480], "cut": [[[546, 300], [575, 284], [640, 268], [700, 276], [748, 310], [762, 380], [772, 520], [800, 560], [812, 596], [806, 632], [784, 640], [786, 682], [700, 698], [560, 692], [546, 680]]]}
+ },
+ "lights": {"beacon": {"bone": "beacon", "at": [466, 234], "radius": 20, "colour": [255, 150, 40]}},
+ "frames": {
+  "idle0": {"ground": 1},
+  "idle1": {"body": {"sy": 0.985, "y": -2}, "beacon": {"r": 3}, "shield": {"y": -4}, "hoses": {"bend": 4}, "ground": 1},
+  "mv0": {"all": {"r": -1}, "body": {"r": -3}, "beacon": {"r": 8}, "shield": {"r": 2, "y": 8}, "hoses": {"bend": -10}, "brush": {"sx": 1.04}, "ground": 1},
+  "mv1": {"all": {"y": 4}, "body": {"r": -1, "y": 4}, "beacon": {"r": -4}, "shield": {"r": -1}, "hoses": {"bend": -16}, "brush": {"sx": 0.95}, "trackN": {"y": 3}, "ground": 1},
+  "mv2": {"all": {"r": 1}, "body": {"r": -3}, "beacon": {"r": -9}, "shield": {"r": 1, "y": 4}, "hoses": {"bend": -8}, "brush": {"sx": 1.05}, "ground": 1},
+  "mv3": {"all": {"y": 3}, "body": {"r": -2, "y": -3}, "beacon": {"r": 4}, "shield": {"r": -2, "y": 6}, "hoses": {"bend": -14}, "brush": {"sx": 0.97}, "trackF": {"y": 3}, "ground": 1},
+  "tel0": {"all": {"x": -24}, "body": {"r": 5}, "armN": {"x": -34}, "shield": {"r": 5}, "beacon": {"r": -10}, "hoses": {"bend": 14}, "lit": {"beacon": 0.6}, "ground": 1},
+  "tel1": {"all": {"x": -46, "r": 3}, "body": {"r": 9}, "armN": {"x": -66}, "shield": {"r": 9}, "beacon": {"r": -16}, "hoses": {"bend": 22}, "lit": {"beacon": 1}, "ground": 1},
+  "at0": {"all": {"x": 20, "r": -2}, "body": {"r": -8}, "armN": {"x": 70}, "shield": {"r": -4}, "beacon": {"r": 14}, "hoses": {"bend": -24}, "lit": {"beacon": 0.7}, "ground": 1},
+  "at1": {"all": {"x": 44, "r": -4}, "body": {"r": -14}, "armN": {"x": 150, "sx": 1.3}, "shield": {"r": 2, "x": -10, "y": 50}, "beacon": {"r": 30}, "hoses": {"bend": -36}, "lit": {"beacon": 0.5}, "ground": 1},
+  "at2": {"all": {"x": 24}, "body": {"r": -5}, "armN": {"x": 50}, "shield": {"r": -6, "y": -8}, "beacon": {"r": -10}, "hoses": {"bend": -10}, "ground": 1},
+  "b0": {"all": {"x": -10, "r": 8}, "body": {"r": 4}, "armN": {"r": 34, "y": 10}, "shield": {"r": 14}, "brush": {"y": 6, "sx": 1.1}, "beacon": {"r": -12}, "hoses": {"bend": 16}, "lit": {"beacon": 0.8}, "ground": 1},
+  "b1": {"all": {"x": 36, "r": -5}, "body": {"r": -12}, "armN": {"r": -10, "x": 30, "y": -24}, "shield": {"r": -26, "y": 44}, "brush": {"x": 50, "sx": 1.25, "r": 6}, "beacon": {"r": 34}, "hoses": {"bend": -34}, "lit": {"beacon": 0.5}, "ground": 1},
+  "b2": {"all": {"x": 20}, "body": {"r": -6, "y": -5}, "armN": {"r": -4, "x": 14, "y": -10}, "shield": {"r": -10, "y": -14}, "brush": {"x": 20, "sx": 1.1}, "beacon": {"r": -12}, "hoses": {"bend": -10}, "ground": 1},
+  "hu": {"all": {"x": -20, "r": 6}, "body": {"r": 10}, "armN": {"r": 10, "x": -14}, "shield": {"r": 18}, "beacon": {"r": 40}, "hoses": {"bend": 34}, "lit": {"beacon": 0.15}, "ground": 1},
+  "st0": {"body": {"r": -9, "y": -12}, "armN": {"r": -24, "x": 10, "y": -10}, "shield": {"r": -42, "x": 20, "y": 30}, "beacon": {"r": -52, "x": 8}, "hoses": {"bend": -8}, "brush": {"y": -6, "sy": 0.8}, "lit": {"beacon": 0}, "ground": 1},
+  "st1": {"body": {"r": -11, "y": -16}, "armN": {"r": -26, "x": 10, "y": -14}, "shield": {"r": -42, "x": 18, "y": 36}, "beacon": {"r": -62, "x": 10}, "hoses": {"bend": -4}, "brush": {"y": -6, "sy": 0.76}, "lit": {"beacon": 0.2}, "ground": 1},
+  "dn0": {"all": {"r": 26, "x": 44, "y": -6}, "body": {"r": 12, "y": 6}, "armN": {"r": 30, "x": 20}, "shield": {"r": 50, "x": 60, "y": 20}, "beacon": {"r": 60}, "hoses": {"bend": 50}, "lit": {"beacon": 0.2}, "ground": 1},
+  "dn1": {"body": {"r": 16, "x": -34, "y": -66}, "armN": {"r": -14, "x": -4, "y": -20}, "shield": {"r": -88, "x": 90, "y": -40}, "beacon": {"r": 84, "x": -6, "y": -8}, "hoses": {"bend": 30}, "trackN": {"r": -3}, "brush": {"r": -30, "x": 30, "y": -20, "sy": 0.7}, "trackF": {"r": -10, "x": 14}, "lit": {"beacon": 0}, "ground": 1},
+  "la": {"all": {"r": 24, "y": 90, "x": 20}, "body": {"r": 4}, "armN": {"r": 22}, "shield": {"r": 26}, "beacon": {"r": 36}, "hoses": {"bend": 44}, "lit": {"beacon": 0}}
+ },
+ "poses": {
+  "idle": ["idle0", "idle1"],
+  "move": ["mv0", "mv1", "mv2", "mv3"],
+  "telegraph": ["tel0", "tel1"],
+  "attack": ["at0", "at1", "at2"],
+  "attack2": ["b0", "b1", "b2"],
+  "hurt": ["hu"],
+  "stagger": ["st0", "st1"],
+  "down": ["dn0", "dn1"],
+  "launch": ["la"]
+ }
+}

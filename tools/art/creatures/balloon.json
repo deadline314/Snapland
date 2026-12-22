@@ -42,7 +42,7 @@
   "st0": {"hide": ["c2"], "all": {"y": -120, "x": -6}, "balloon": {"sx": 0.92, "sy": 0.66, "r": -10, "bend": -62}, "pod": {"r": -13}, "lit": {"lens": 0}, "rib1": {"bend": 10}, "rib2": {"bend": 24}, "rib3": {"bend": 0}},
   "st1": {"hide": ["c2"], "all": {"y": -138, "x": -4}, "balloon": {"sx": 0.95, "sy": 0.6, "r": -16, "bend": -82}, "pod": {"r": -17, "y": -4}, "lit": {"lens": 0.12}, "rib1": {"bend": -8}, "rib2": {"bend": 40}, "rib3": {"bend": 0}},
   "dn0": {"hide": ["c0"], "all": {"y": -110, "r": 10, "x": 70}, "balloon": {"sx": 0.7, "sy": 0.62, "r": 36, "bend": 95}, "pod": {"r": 34, "y": -10}, "lit": {"lens": 0}, "rib1": {"bend": -50}, "rib2": {"bend": -70}, "rib3": {"bend": -30}},
-  "dn1": {"all": {"y": -215, "x": -40}, "balloon": {"sx": 0.42, "sy": 0.86, "r": -84, "bend": -26, "y": -120, "x": -40}, "pod": {"r": 14}, "lit": {"lens": 0}, "rib1": {"r": -80}, "rib2": {"r": -88, "bend": 20}, "rib3": {"r": 70}, "hide": ["c0", "c1", "c2"], "order": ["balloon", "rib1", "rib2", "rib3", "barrel", "pod"]},
+  "dn1": {"all": {"y": -215, "x": -40}, "balloon": {"sx": 0.42, "sy": 0.86, "r": -84, "bend": -26, "y": -120, "x": -40}, "pod": {"r": 14}, "lit": {"lens": 0}, "rib1": {"r": -80}, "rib2": {"r": -88, "bend": 20}, "rib3": {"r": 70}, "hide": ["c0", "c1", "c2"], "order": ["balloon", "rib1", "rib2", "rib3", "barrel", "pod"], "ground": 1},
   "la": {"all": {"r": 140, "y": 60, "x": 50}, "balloon": {"sx": 0.9, "sy": 0.95, "bend": -30}, "pod": {"r": 26, "y": -14}, "lit": {"lens": 0}, "rib1": {"bend": -60}, "rib2": {"bend": -80}, "rib3": {"bend": -40}}
  },
  "poses": {
