@@ -195,18 +195,22 @@ const REGIONS := {
 	"candy": {
 		"clouds": 0.55,
 		"particles": [
-			{"kind": "sparkle", "phases": ALWAYS, "amount": 34},
-			# Kettles along the hall wall, the two hall chimneys and the cooling tower.
-			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(5.9, 2.4, -10.9)},
-			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(8.5, 2.4, -10.9)},
+			# Fumes off the vats, the settling tank, the channel and the drain under the hall door.
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(5.9, 2.5, -10.9)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(8.5, 2.7, -10.9)},
 			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(11.1, 2.4, -10.9)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 18, "at": Vector3(-9.1, 0.8, 8.75), "box": Vector3(2.4, 0.05, 2.2)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(9.5, 0.0, 2.5), "box": Vector3(3.0, 0.05, 1.8)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(0.0, 0.3, -12.3), "box": Vector3(1.6, 0.05, 0.3)},
+			# The two hall chimneys and the cooling tower.
 			{"kind": "smoke", "phases": ALWAYS, "amount": 10, "at": Vector3(-9.0, 12.7, -18.5)},
 			{"kind": "smoke", "phases": ALWAYS, "amount": 10, "at": Vector3(5.5, 11.9, -20.5)},
 			{"kind": "smoke", "phases": ALWAYS, "amount": 12, "at": Vector3(23.5, 6.7, -8.5), "box": Vector3(1.0, 0.05, 1.0)},
-			{"kind": "firefly", "phases": ["night"], "amount": 20},
 		],
 		"critters": [
-			{"kind": "sparrow", "count": 4, "at": Vector3(-7.0, 0, 2.4), "spread": 1.1},
+			# Pigeons pick at the spilled powder; moths take the lamp by the lab.
+			{"kind": "pigeon", "count": 3, "at": Vector3(1.9, 0, 9.0), "spread": 0.9},
+			{"kind": "moth", "count": 3, "at": Vector3(-3.4, 0, 1.4), "spread": 0.8, "height": 2.3, "phases": ALWAYS},
 		],
 	},
 	"nightmarket": {

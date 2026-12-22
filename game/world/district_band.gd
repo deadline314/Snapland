@@ -51,9 +51,9 @@ const BANDS := {
 		"tiles": [Color("#d7b06a"), Color("#c99f5a"), Color("#dcb878"), Color("#e0504a"), Color("#3b82c4")],
 	},
 	"candy": {
-		"density": 0.45, "props": [["cane_post", 3.0, 0.0], ["sugar_rock", 2.0, 0.0], ["gumballs", 2.5, 0.0], ["pipe", 1.2, 0.4]],
-		"colors": [Color("#e85a7a"), Color("#8fd6c2"), Color("#f6d36b"), Color("#b79be0"), Color("#f7f0e6")],
-		"tiles": [Color("#f3e5cf"), Color("#f5c9d6"), Color("#cfe9df"), Color("#efdcc4")],
+		"density": 0.45, "props": [["pipe", 3.5, 0.0], ["sugar_rock", 2.5, 0.0]],
+		"colors": [Color("#7d858a"), Color("#a39f95"), Color("#6b4336"), Color("#5b656b"), Color("#b9b5aa")],
+		"tiles": [Color("#a8a59b"), Color("#8d9092"), Color("#77797b"), Color("#b4b0a4")],
 		"edges": [Vector4(-12, 28, 14, 28)],
 	},
 	"circus": {
@@ -573,7 +573,7 @@ func _cane_post(h: PackedFloat32Array, _pal: Array) -> Array[Vector3]:
 	return []
 
 func _sugar_rock(h: PackedFloat32Array, pal: Array) -> Array[Vector3]:
-	props.tube(Vector3(0, 0.07, 0), 0.38, 0.27, 0.2, Color("#e3d5ec"), 6)
+	props.tube(Vector3(0, 0.07, 0), 0.38, 0.27, 0.2, Color("#cbc7c0"), 6)
 	var count := 4 + int(h[0] * 3.0)
 	for index in count:
 		var angle := TAU * float(index) / float(count) + h[1] * 3.0

@@ -31,10 +31,10 @@ func _run() -> void:
 		_check(world.character_sprites.is_empty() and world.district_labels.is_empty(), "no welcome actors or districts")
 		_check(world.avatar.texture != null and world.avatar_motion_rig == null, "shared complete source avatar")
 		_check(world.current_area == "糖果工廠" and world.map_snapshot().temperature == 0, "reentry starts in cold factory")
-		var backdrop := world.get_node("ChocolateBackdrop") as MeshInstance3D
-		_check(backdrop != null and backdrop.position.y < -0.4 and backdrop.find_children("*", "CollisionObject3D", true, false).is_empty(), "bounded chocolate scenery stays below land without fake walkable collision")
-		_check(backdrop.mesh is PlaneMesh and (backdrop.mesh as PlaneMesh).size == Vector2(110, 110), "chocolate backdrop has fixed dimensions")
-		_check(world._temperature_label.font_size == 32 and is_equal_approx(world._temperature_label.pixel_size, 0.02), "physical sign uses larger glyphs")
+		var backdrop := world.get_node("FactoryBackdrop") as MeshInstance3D
+		_check(backdrop != null and backdrop.position.y < -0.4 and backdrop.find_children("*", "CollisionObject3D", true, false).is_empty(), "the dark bed stays below land without fake walkable collision")
+		_check(backdrop.mesh is PlaneMesh and (backdrop.mesh as PlaneMesh).size == Vector2(110, 110), "the dark bed has fixed dimensions")
+		_check(world._temperature_label.font_size == 32 and world._temperature_label.pixel_size * 32.0 >= 0.3, "the bench sign is lettered at least 30 cm high")
 		var game_signs: Array = world.local_sign_labels.filter(func(label: Label3D): return label.text.begins_with("工廠遊戲 "))
 		world.player.position = Vector3(0, script.GROUND_Y, -10.8)
 		world.player.velocity = Vector3.ZERO
@@ -64,7 +64,7 @@ func _run() -> void:
 					_check(absf(hit.position.y - world.ground_surface_y(sample)) < 0.001, "floor height agreement")
 		var reached := _reachable_cells(snapshot, Vector2i(0, 9))
 		_check(reached.has(Vector2i(9, 2)), "the canal bridge joins the pipe gallery and the bubble mooring")
-		_check(snapshot.points.size() == world.points.size() and snapshot.points.size() == expected_games.size() + 6, "all actual factory interactions mapped")
+		_check(snapshot.points.size() == world.points.size() - 6 and snapshot.points.size() == expected_games.size() + 6, "every factory destination mapped, curios left to find")
 		for point in snapshot.points:
 			_check(point.size() == 3 and point.position is Vector3, "point contains only id/label/position")
 			_check(point.id in ["region:welcome", "candy:temperature", "candy:reset", "candy:rift"] or point.id.begins_with("candy:info:") or point.id in expected_games, "only delivered games and observation IDs")
@@ -151,16 +151,16 @@ func _run() -> void:
 ## ambient motions and the dispenser that answers the player. Leaves the world blocked,
 ## at noon, with motion enabled and the player at the entrance.
 func _check_district(world, script) -> void:
-	for landmark in ["CandyLawn", "SyrupRiver", "SyrupCanal", "CandyBanks", "CandyFloor4", "SceneryDetail", "CandyGloss", "SceneryLanterns", "GumballGlobe", "GumballTumble", "CookiePressHead", "CanalPaddleWheel", "ConveyorSlats", "ConveyorDough", "ConveyorSweets", "FactoryGears", "KettleBubbles", "MooringBubbles", "RiverMarshmallows", "DispenserSample", "TemperatureNeedle"]:
+	for landmark in ["FactoryYard", "SyrupWorks", "SyrupStock", "AisleDrain", "RiverLining", "CandyFloor4", "SceneryDetail", "CultureGlobe", "CultureHead", "CultureGlove", "TabletTumble", "TabletPressHead", "ChannelPaddle", "TankScraper", "CentrifugeBasket", "ConveyorSlats", "PressCharges", "HalfWrappedSweets", "FactoryGears", "VatFroth", "RiverDrums", "ReliefSteam", "DrenchWater", "PunchCard", "DispenserSample", "TemperatureNeedle"]:
 		_check(world.find_child(landmark, true, false) != null, "factory landmark %s exists" % landmark)
-	var lawn := world.find_child("CandyLawn", true, false) as MeshInstance3D
-	var river := world.find_child("SyrupRiver", true, false) as MeshInstance3D
-	var cover: AABB = lawn.get_aabb()
+	var yard := world.find_child("FactoryYard", true, false) as MeshInstance3D
+	var syrup := world.find_child("SyrupWorks", true, false) as MeshInstance3D
+	var cover: AABB = yard.get_aabb()
 	var bounds: Rect2 = script.BOUNDS
-	_check(cover.position.x <= bounds.position.x - 40.0 and cover.end.x >= bounds.end.x + 40.0 and cover.position.z <= bounds.position.y - 40.0 and cover.end.z >= bounds.end.y + 40.0, "the lawn runs far past anything the camera can show")
-	_check(lawn.position.y <= script.GROUND_Y - 0.02 and lawn.position.y > Scenery.SYRUP_Y + 0.1 and lawn.find_children("*", "CollisionObject3D", true, false).is_empty(), "the lawn lies under the floors, above the syrup, and is not walkable")
-	_check(river.get_aabb().position.z <= -60.0 and river.get_aabb().end.z >= 60.0 and river.get_aabb().position.y < lawn.position.y - 0.1, "the syrup river crosses the whole view below its banks")
-	_check(is_equal_approx(world.ground_surface_y(Vector3(-20, 0, 20)), Scenery.LAWN_Y) and is_equal_approx(world.ground_surface_y(Vector3(15, 0, 2)), Scenery.SYRUP_Y) and is_equal_approx(world.ground_surface_y(Vector3(9, 0, 2.5)), script.GROUND_Y), "ground heights of lawn, syrup and bridge deck")
+	_check(cover.position.x <= bounds.position.x - 40.0 and cover.end.x >= bounds.end.x + 40.0 and cover.position.z <= bounds.position.y - 40.0 and cover.end.z >= bounds.end.y + 40.0, "the yard runs far past anything the camera can show")
+	_check(yard.position.y <= script.GROUND_Y - 0.02 and yard.position.y > Scenery.SYRUP_Y + 0.1 and yard.find_children("*", "CollisionObject3D", true, false).is_empty(), "the yard lies under the floors, above the syrup, and is not walkable")
+	_check(syrup.get_aabb().position.z <= -60.0 and syrup.get_aabb().end.z >= 60.0 and syrup.get_aabb().position.y < yard.position.y - 0.1, "the syrup river crosses the whole view below its banks")
+	_check(is_equal_approx(world.ground_surface_y(Vector3(-20, 0, 20)), Scenery.YARD_GROUND_Y) and is_equal_approx(world.ground_surface_y(Vector3(15, 0, 2)), Scenery.SYRUP_Y) and is_equal_approx(world.ground_surface_y(Vector3(9, 0, 2.5)), script.GROUND_Y), "ground heights of yard, syrup and bridge deck")
 	# Solid props leave every interaction point 1.2 m clear and never fool a floor probe.
 	var solid_props := 0
 	for body in world.get_children():
@@ -172,27 +172,29 @@ func _check_district(world, script) -> void:
 		for point in world.points:
 			var at := Vector2(point.position.x, point.position.z)
 			_check(at.distance_to(at.clamp(footprint.position, footprint.end)) >= 1.2, "solid prop keeps 1.2 m clear of %s" % point.id)
-	_check(solid_props >= 6, "bench, shelf, tanks, basin, mould table and dispenser are solid")
+	_check(solid_props >= 6, "bench, shelf, tanks, centrifuge, mould table and dispenser are solid")
 	world.player.position = Vector3(12, script.GROUND_Y, 11)
 	await physics_frame
 	await physics_frame
 	for sign_label in world.local_sign_labels:
 		_check(sign_label.visible, "sign lettering stays on at any distance")
-	# Lamps: eight canes, nothing outside the budget, windows and syrup glow after dark.
+	# Four work lamps and four syrup wells, nothing outside the budget; the stock glows all day.
 	var lights: Array = world.find_children("*", "Light3D", true, false).filter(func(light: Light3D) -> bool: return not light is DirectionalLight3D)
-	_check(world.lamps.size() == 8 and lights.size() == 8, "eight cane lamps and no light outside the lamp list")
+	_check(world.lamps.size() == 8 and lights.size() == 8, "eight lamps and no light outside the lamp list")
 	world.set_time_of_day("night")
 	var lit: int = world.lamps.filter(func(lamp: Light3D) -> bool: return lamp.light_energy > 0.0).size()
 	var shadowed: int = world.lamps.filter(func(lamp: Light3D) -> bool: return lamp.shadow_enabled).size()
 	_check(lit == mini(8, world.active_lamp_budget) and shadowed <= world.SHADOW_LAMP_LIMIT, "every lamp is lit at night within the shadow budget")
-	_check(world._kit.glow_material.emission_energy_multiplier > 0.5 and float(world._scenery.syrup_material.get_shader_parameter("glow")) > 0.0, "windows, lanterns and syrup glow at night")
+	var night_glow := float(world._scenery.syrup_material.get_shader_parameter("glow"))
 	world.set_time_of_day("noon")
-	_check(world.lamps.all(func(lamp: Light3D) -> bool: return is_zero_approx(lamp.light_energy)) and is_zero_approx(world._kit.glow_material.emission_energy_multiplier), "lamps and windows are off at noon")
+	_check(world.lamps.all(func(lamp: Light3D) -> bool: return is_zero_approx(lamp.light_energy)), "lamps are off at noon")
+	var noon_glow := float(world._scenery.syrup_material.get_shader_parameter("glow"))
+	_check(noon_glow > 0.0 and night_glow > noon_glow * 2.0, "syrup glows by day and carries the light after dark")
 	# Reduced motion holds every moving part, even with a visitor at the dispenser.
 	var life = world._life
-	var wheel := world.find_child("CanalPaddleWheel", true, false) as Node3D
-	var press := world.find_child("CookiePressHead", true, false) as Node3D
-	var tumble := world.find_child("GumballTumble", true, false) as Node3D
+	var wheel := world.find_child("ChannelPaddle", true, false) as Node3D
+	var press := world.find_child("TabletPressHead", true, false) as Node3D
+	var tumble := world.find_child("TabletTumble", true, false) as Node3D
 	var beside_dispenser := Vector3(Scenery.DISPENSER_AT.x + 0.95, script.GROUND_Y, Scenery.DISPENSER_AT.z)
 	world.apply_settings({"reduced_motion": true})
 	world.blocked = false
@@ -201,15 +203,15 @@ func _check_district(world, script) -> void:
 	await create_timer(0.25).timeout
 	var still_wheel := wheel.rotation
 	var still_press := press.position
-	var still_dough: float = life.dough_state(0).z
+	var still_charge: float = life.charge_state(0).z
 	await create_timer(0.25).timeout
-	_check(wheel.rotation == still_wheel and press.position == still_press and is_equal_approx(life.dough_state(0).z, still_dough) and tumble.rotation == Vector3.ZERO, "reduced motion holds the wheel, press, conveyor and gumballs still")
+	_check(wheel.rotation == still_wheel and press.position == still_press and is_equal_approx(life.charge_state(0).z, still_charge) and tumble.rotation == Vector3.ZERO, "reduced motion holds the wheel, press, conveyor and tablets still")
 	_check(life.pops == 0 and is_zero_approx(life.sample_height()), "reduced motion keeps the sample in its cup")
 	_check(is_zero_approx(float(world._scenery.syrup_material.get_shader_parameter("motion"))), "reduced motion stops the syrup")
 	world.apply_settings({"reduced_motion": false})
 	world.player.position = script.ENTRY
 	await create_timer(0.3).timeout
-	_check(wheel.rotation != still_wheel and not is_equal_approx(life.dough_state(0).z, still_dough) and tumble.rotation != Vector3.ZERO and is_equal_approx(float(world._scenery.syrup_material.get_shader_parameter("motion")), 1.0), "wheel, conveyor, gumballs and syrup move with motion enabled")
+	_check(wheel.rotation != still_wheel and not is_equal_approx(life.charge_state(0).z, still_charge) and tumble.rotation != Vector3.ZERO and is_equal_approx(float(world._scenery.syrup_material.get_shader_parameter("motion")), 1.0), "wheel, conveyor, tablets and syrup move with motion enabled")
 	# From here the test steps the clock itself, so results do not depend on frame rate.
 	world.blocked = true
 	var deepest := 0.0
@@ -217,13 +219,13 @@ func _check_district(world, script) -> void:
 		world.time += 0.05
 		life.animate(0.05)
 		deepest = maxf(deepest, life.press_drop())
-	_check(deepest > Life.PRESS_LIFT * 0.6, "the press comes down on passing dough")
+	_check(deepest > Life.PRESS_LIFT * 0.6, "the press comes down on passing powder")
 	var pressed := 0
-	for index in range(life._dough_count):
-		var state: Dictionary = life.dough_state(index)
-		_check(state.pressed == (state.z > Scenery.PRESS_Z), "dough is flat only after the press")
+	for index in range(life._charge_count):
+		var state: Dictionary = life.charge_state(index)
+		_check(state.pressed == (state.z > Scenery.PRESS_Z), "powder is a tablet only after the press")
 		if state.pressed: pressed += 1
-	_check(pressed > 0 and pressed < life._dough_count, "the line carries dough to the press and cookies away from it")
+	_check(pressed > 0 and pressed < life._charge_count, "the line carries powder to the press and tablets away from it")
 	_check(life.pops == 0, "the dispenser waits while nobody is near")
 	var far_turn: float = life._tumble
 	for step in range(20):
@@ -236,7 +238,9 @@ func _check_district(world, script) -> void:
 		world.time += 0.05
 		life.animate(0.05)
 	near_turn = (life._tumble - near_turn) * 0.5
-	_check(near_turn > far_turn * 2.0, "gumballs tumble faster while someone watches")
+	_check(near_turn > far_turn * 2.0, "tablets tumble faster while someone watches")
+	var toward := Vector2(world.player_spot().x - world._scenery.globe_centre.x, world.player_spot().z - world._scenery.globe_centre.z)
+	_check(absf(angle_difference(life.head.rotation.y, atan2(toward.x, toward.y))) < 0.35, "the head in the globe turns to face the walker")
 	world.player.position = beside_dispenser
 	var highest := 0.0
 	for step in range(40):
@@ -256,8 +260,33 @@ func _check_district(world, script) -> void:
 	for step in range(30):
 		world.time += 0.05
 		life.animate(0.05)
+	_check_curios(world, life)
 	world.player.position = script.ENTRY
 	world.player.velocity = Vector3.ZERO
+
+## Every curio answers with one short line and changes something you can see.
+func _check_curios(world, life) -> void:
+	var curios: Array = world.points.filter(func(point: Dictionary) -> bool: return str(point.id).begins_with("candy:curio:"))
+	_check(curios.size() == 6, "six curios stand in the plant")
+	for curio: Dictionary in curios:
+		var line := str(curio.act.call())
+		_check(line.length() > 4 and line.length() <= 24, "%s answers in one short line" % curio.id)
+	_check(world._scenery.accident_label.text == "001", "the accident board takes a new number")
+	life.animate(0.05)
+	var card: float = life._card.position.z
+	for step in range(20):
+		world.time += 0.05
+		life.animate(0.05)
+	_check(life._card.position.z > card + 0.1, "the punch clock pushes the card back out")
+	_check(life.venting() and life.showering(), "steam leaves the stack and the shower runs")
+	_check(life.belt_travel() > 0.1, "a kick jerks the dead belt along")
+	for step in range(80):
+		world.time += 0.05
+		life.animate(0.05)
+	var stopped: float = life.belt_travel()
+	life.animate(0.05)
+	_check(is_equal_approx(life.belt_travel(), stopped) and world._scenery.accident_label.text == "000", "the belt dies again and the board falls back to zero")
+	_check(not life.venting() and not life.showering(), "steam and water clear away")
 
 func _floor_hit(world, at: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, 0.8, at.z), Vector3(at.x, -1, at.z))

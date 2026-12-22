@@ -52,7 +52,7 @@ const SITES := {
 		"arrival": Vector3(0, 0.2, 9),
 		"gate": Vector3(0.9, 28.3, 0),
 		"cutouts": [Rect2(12.1, -26, 8.3, 54), Rect2(4, 0, 9.3, 5)],
-		"ground": Color("#c98fa6"), "ground_strength": 0.6,
+		"ground": Color("#8f8b86"), "ground_strength": 0.6,
 	},
 	"garden": {
 		"script": "res://game/world/garden_world.gd",
@@ -84,7 +84,7 @@ const SITES := {
 		"arrival": Vector3(0, 0.2, 7.65),
 		"gate": Vector3(0, 29.9, 0),
 		"cutouts": [],
-		"ground": Color("#9fb860"), "ground_strength": 0.4,
+		"ground": Color("#857d70"), "ground_strength": 0.6,
 	},
 	"circus": {
 		"script": "res://game/world/circus_world.gd",

@@ -1,14 +1,14 @@
 extends "res://game/world/park_world.gd"
-## Candy factory district: tiled factory floors between a syrup river and the pastel
-## halls. This script owns what the player can do here (walkable land, the temperature
-## bench, the free return, every interaction point); candy_scenery builds the place and
-## candy_life animates it. Local material observation never grants progress or rewards.
+## Sweetener plant: the old candy park, refitted and never cleaned. This script owns
+## what the player can do here (walkable land, the temperature bench, the free
+## return, every interaction point); candy_scenery builds the place and candy_life
+## animates it. Local material observation never grants progress or rewards.
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Props := preload("res://game/world/candy_props.gd")
 const Scenery := preload("res://game/world/candy_scenery.gd")
 const Life := preload("res://game/world/candy_life.gd")
 const BOUNDS := Rect2(-13, -12, 26, 24)
-## Main aisle, material lab, pipe gallery, bubble mooring and the canal bridge.
+## Main aisle, material lab, pipe gallery, loading dock and the channel bridge.
 const LAND: Array[Rect2] = [
 	Rect2(-4, -12, 8, 24), Rect2(-13, -5, 9, 10),
 	Rect2(4, -9, 9, 9), Rect2(4, 5, 9, 7),
@@ -16,8 +16,8 @@ const LAND: Array[Rect2] = [
 ]
 const GROUND_Y := 0.2
 const ENTRY := Vector3(0, GROUND_Y, 9)
-const TEMPERATURE_LABELS := ["冷 · 糖塊挺立，黏度高", "溫 · 糖團柔軟，可以拉伸", "熱 · 糖漿攤開，流動較快"]
-const TEMPERATURE_SIGN_LABELS := ["冷｜硬糖塊", "溫｜可拉伸", "熱｜糖漿流"]
+const TEMPERATURE_LABELS := ["冷 · 甜味劑結成硬塊", "溫 · 變軟，可以拉長", "熱 · 攤成一灘，流得快"]
+const TEMPERATURE_SIGN_LABELS := ["冷｜結塊", "溫｜可拉長", "熱｜會流"]
 const TEMPERATURE_SCALES := [Vector3(0.65, 1.1, 0.65), Vector3(1, 0.65, 1), Vector3(1.5, 0.2, 1.5)]
 ## The sample rests on the hot plate of the lab bench.
 const SAMPLE_AT := Vector3(-11, 1.66, 0)
@@ -38,8 +38,10 @@ func _build_region_geometry() -> void:
 	await build_pause()
 	_build_temperature_bench()
 	_build_entries()
+	_scenery.finish()
 	_life = Life.new(self, _scenery)
 	_life.build()
+	_build_curios()
 	await build_pause()
 	_kit.finish()
 	_life.hold_still()
@@ -52,22 +54,36 @@ func _build_temperature_bench() -> void:
 	_temperature_display = _sphere(SAMPLE_AT, SAMPLE_RADIUS, CREAM)
 	_temperature_display.name = "TemperatureSample"
 	var needle := Kit.Sculpt.new()
-	needle.box(Vector3(0, 0.17, 0), Vector3(0.06, 0.4, 0.02), Props.DARK)
-	needle.box(Vector3(0, 0.38, 0), Vector3(0.12, 0.1, 0.02), Props.RED)
+	needle.box(Vector3(0, 0.17, 0), Vector3(0.05, 0.4, 0.02), Props.INK)
+	needle.box(Vector3(0, 0.34, 0), Vector3(0.1, 0.09, 0.02), Props.TOXIC)
 	_temperature_needle = _mesh(needle.mesh(), _scenery.needle_pivot, _vertex_color_material("scenery-detail"))
 	_temperature_needle.name = "TemperatureNeedle"
-	_temperature_label = Props.signboard(self, _kit, Vector3(-7.3, GROUND_Y, -4.62), TEMPERATURE_SIGN_LABELS[0], 32)
+	_temperature_label = _bench_sign(Vector3(-7.3, GROUND_Y, -4.62))
 	_apply_temperature()
+
+## Enamel plate on two posts by the lab fence. Its lettering is a local sign label,
+## so it stays legible at the size the district map expects.
+func _bench_sign(foot: Vector3) -> Label3D:
+	var center := foot + Vector3(0, 1.75, 0)
+	for side: float in [-0.8, 0.8]: _kit.detail.box(foot + Vector3(side, 0.85, -0.05), Vector3(0.07, 1.7, 0.07), Props.STEEL)
+	_kit.detail.box(center, Vector3(2.1, 0.62, 0.08), Props.STAIN.darkened(0.2))
+	_kit.detail.box(center + Vector3(0, 0, 0.02), Vector3(1.98, 0.5, 0.08), Props.CHALK)
+	var label := _local_label(TEMPERATURE_SIGN_LABELS[0], center + Vector3(0, 0, 0.075), 32, Props.INK)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.pixel_size = 0.011
+	label.outline_size = 0
+	label.visible = true
+	return label
 
 func _build_entries() -> void:
 	_point("region:welcome", "返回迎賓大道 · 免費", Vector3(0, GROUND_Y, 10))
-	_point("candy:temperature", "溫度觀察台 · 切換冷／溫／熱", Vector3(-8, GROUND_Y, 0))
+	_point("candy:temperature", "轉溫度台 · 冷／溫／熱", Vector3(-8, GROUND_Y, 0))
 	_point("candy:reset", "免費回到工廠入口", Vector3(9, GROUND_Y, 9))
-	_point("candy:info:workbench", "材料工作台 · 不影響進度", Vector3(-8, GROUND_Y, 3))
-	_point("candy:info:pipes", "糖漿管道與輸送廊", Vector3(9, GROUND_Y, -4))
+	_point("candy:info:workbench", "翻看材料工作台", Vector3(-8, GROUND_Y, 3))
+	_point("candy:info:pipes", "查看投料管廊", Vector3(9, GROUND_Y, -4))
 	_point("candy:rift", "查看反重力糖廠", Vector3(11.6, GROUND_Y, -3.3))
-	# The gate stands just north of its point, between the pipe note and the syrup tanks.
-	Props.rift_gate(self, _kit, Vector3(11.6, GROUND_Y, -5.0), 2.6)
+	# The gate stands just north of its point, between the pipe note and the dosing tanks.
+	Props.rift_gate(_scenery.cold, _scenery.pools, Vector3(11.6, GROUND_Y, -5.0), 2.6)
 	_point("game-025", "拉糖橋 · 抓端搭橋與運糖", Vector3(0, GROUND_Y, -9))
 	_point("game-026", "餅乾翻模 · 鬆角翻轉與滑接", Vector3(-5, GROUND_Y, 2))
 	_point("game-027", "糖漿分洪 · 冷熱切管與關閥", Vector3(7, GROUND_Y, -6))
@@ -80,6 +96,15 @@ func _build_entries() -> void:
 	_point("game-034", "糖紙滑翔 · 摺翼穿窗落籃", Vector3(-2.6, GROUND_Y, 6.55))
 	_point("game-035", "汽泡升降梯 · 踩泵運桶跨熱槽", Vector3(2.6, GROUND_Y, -7.0))
 	_point("game-036", "熔糖抽絲 · 控溫拉出三段糖絲", Vector3(2.6, GROUND_Y, 2.8))
+
+## Six things to poke at. Each returns a line for the notice and stirs the plant.
+func _build_curios() -> void:
+	add_curio("candy:curio:valve", "轉開洩壓閥", Vector3(4.5, GROUND_Y, -1.5), _life.open_relief, "dodge")
+	add_curio("candy:curio:belt", "踢一下輸送帶", Vector3(-3.45, GROUND_Y, 10.8), _life.kick_belt, "dismantle")
+	add_curio("candy:curio:punch", "打卡上班", Vector3(-3.0, GROUND_Y, -11.4), _life.punch_in, "game_touch")
+	add_curio("candy:curio:globe", "對玻璃槽揮手", Vector3(-7.9, GROUND_Y, -4.2), _life.wave_at_globe)
+	add_curio("candy:curio:board", "翻無事故天數", Vector3(6.0, GROUND_Y, 6.3), _life.flip_accidents, "game_touch")
+	add_curio("candy:curio:shower", "拉緊急沖洗", Vector3(-11.3, GROUND_Y, 3.7), _life.pull_shower)
 
 ## After dark the lamps carry the light, so they burn brighter than on the open island (ART-70).
 func lamp_level(_lamp: Light3D) -> float:
@@ -122,7 +147,7 @@ func _area_at_position(_position: Vector3) -> String:
 func ground_surface_y(position: Vector3) -> float:
 	var at := Vector2(position.x, position.z)
 	if _is_land(at): return GROUND_Y
-	return Scenery.SYRUP_Y if Scenery.is_syrup(at) else Scenery.LAWN_Y
+	return Scenery.SYRUP_Y if Scenery.is_syrup(at) else Scenery.YARD_GROUND_Y
 
 func _is_land(point: Vector2) -> bool:
 	for rect in LAND:
@@ -170,5 +195,7 @@ func reset_to_entry() -> bool:
 func map_snapshot() -> Dictionary:
 	var map_points: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		map_points.append({"id": point.id, "label": point.label, "position": point.position})
 	return {"bounds": BOUNDS, "land": LAND.duplicate(), "points": map_points, "player": player_spot() if is_instance_valid(player) else ENTRY, "temperature": _temperature, "region": "candy"}

@@ -35,8 +35,8 @@ const REGIONS := {
 		"night": {"sky": Color("#0c1417"), "fog": Color("#182628"), "ambient": Color("#58747c"), "ambient_energy": 0.70},
 	},
 	"candy": {
-		"day": {"sky": Color("#6b6268"), "fog": Color("#85727c"), "fog_density": 0.0045, "ambient": Color("#a08d98"), "sun_energy": 1.60, "shadow_tint": Color("#43263a"), "light_tint": Color("#fff0f2"), "saturation": 1.00},
-		"night": {"fog": Color("#33192b"), "ambient": Color("#7a4c69"), "shadow_tint": Color("#3a1730")},
+		"day": {"sky": Color("#686a70"), "fog": Color("#7f7a80"), "fog_density": 0.0045, "ambient": Color("#9a9ba3"), "sun_energy": 1.60, "shadow_tint": Color("#2e3340"), "light_tint": Color("#fbf7f2"), "saturation": 1.00},
+		"night": {"fog": Color("#271c2a"), "ambient": Color("#5f6478"), "shadow_tint": Color("#231d30")},
 	},
 	# Always night, always raining, whatever the clock says.
 	"nightmarket": {

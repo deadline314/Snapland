@@ -39,6 +39,7 @@ var beams: Array[ShaderMaterial] = []
 ## Lamp streaks on wet ground; neon ones burn at every hour.
 var _lamp_streaks: ShaderMaterial
 var _pools: ShaderMaterial
+var _lit: ShaderMaterial
 
 
 func _init(scenery_kit: Kit) -> void:
@@ -81,6 +82,52 @@ func slab(kind: String, center: Vector3, size: Vector3, paint := BONE, yaw := 0.
 func drum(kind: String, center: Vector3, diameter: float, height: float, paint := BONE, solid := false) -> void:
 	kit.rounds(material(kind, true)).add(center, Vector3(diameter, height, diameter), Basis.IDENTITY, paint)
 	if solid: kit.blocker(center, Vector3(diameter * 0.8, height, diameter * 0.8))
+
+
+## Rounded cap for a tank or silo; `base` is the centre of its flat underside.
+func dome(kind: String, base: Vector3, diameter: float, height: float, paint := BONE) -> void:
+	_cap_batch(kind, "dome").add(base, Vector3(diameter, height, diameter), Basis.IDENTITY, paint)
+
+
+## Tapered round mass: hopper, chimney foot, conical roof. `top` below `bottom`
+## narrows upward; turn it over with `flipped` for a hopper. `base` is the low end.
+func taper(kind: String, base: Vector3, diameter: float, height: float, paint := BONE, flipped := false, share := 0.35) -> void:
+	var turn := Basis(Vector3.RIGHT, PI) if flipped else Basis.IDENTITY
+	_cap_batch(kind, "taper%.2f" % share).add(base + Vector3(0, height if flipped else 0.0, 0), Vector3(diameter, height, diameter), turn, paint)
+
+
+## Lathed mass from [radius, height] rows, for shapes a drum cannot make.
+func lathe(kind: String, base: Vector3, rows: Array[Vector2], paint := BONE, sides := 20) -> MeshInstance3D:
+	var made: MeshInstance3D = world._mesh(_turned(rows, sides, paint), base, material(kind))
+	return made
+
+
+func _cap_batch(kind: String, shape: String) -> Kit.Batch:
+	var key := "cold-%s:%s" % [shape, kind]
+	if kit._batches.has(key): return kit._batches[key]
+	var rows: Array[Vector2] = [Vector2(0.5, 0.0), Vector2(0.46, 0.38), Vector2(0.35, 0.7), Vector2(0.18, 0.93), Vector2(0.0, 1.0)]
+	if shape != "dome": rows = [Vector2(0.5, 0.0), Vector2(0.5 * float(shape.trim_prefix("taper")), 1.0), Vector2(0.0, 1.0)]
+	return kit.batch(key, _turned(rows, 18, Color.WHITE), material(kind))
+
+
+static func _turned(rows: Array[Vector2], sides: int, paint: Color) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var linear := paint.srgb_to_linear()
+	for row in rows.size() - 1:
+		var low := rows[row]
+		var high := rows[row + 1]
+		var slope := Vector2(high.y - low.y, low.x - high.x).normalized()
+		for side in sides:
+			var from := TAU * side / sides
+			var to := TAU * (side + 1) / sides
+			for corner: Array in [[to, low], [to, high], [from, high], [to, low], [from, high], [from, low]]:
+				var ring: Vector2 = corner[1]
+				var out := Vector3(cos(corner[0]), 0, sin(corner[0]))
+				tool.set_color(linear)
+				tool.set_normal(Vector3(out.x * slope.x, slope.y, out.z * slope.x))
+				tool.add_vertex(Vector3(out.x * ring.x, ring.y, out.z * ring.x))
+	return tool.commit()
 
 
 ## Shipping container, 2.4 m wide. `length` 3 to 6 m; stack by raising `at`.
@@ -305,6 +352,32 @@ func sign_board(center: Vector3, text: String, size: Vector2, paint := DARK, ink
 	return label
 
 
+## Lettering painted flat on the ground, worn like the paint around it.
+func stencil(text: String, at: Vector3, height := 0.5, ink := BONE, yaw := 0.0) -> Label3D:
+	var label: Label3D = world._label(text, at + Vector3(0, 0.012, 0), 40, Color(ink, 0.72))
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -PI * 0.5)
+	label.pixel_size = height / 40.0
+	label.outline_size = 0
+	label.shaded = true
+	label.visibility_range_end = 0.0
+	return label
+
+
+## Bracketed work light on a steel post, with one light from the region's budget.
+func work_lamp(at: Vector3, height := 2.9, color := Color("#e4ecef"), yaw := 0.0, reach := 7.5) -> OmniLight3D:
+	var turn := Basis(Vector3.UP, yaw)
+	slab("concrete", at + Vector3(0, 0.14, 0), Vector3(0.36, 0.28, 0.36), BONE.darkened(0.2), yaw)
+	kit.detail.tube(at + Vector3(0, height * 0.5, 0), 0.05, 0.04, height, STEEL.darkened(0.2), 7)
+	_part(at, turn, Vector3(0, height * 0.42, 0.07), Vector3(0.2, 0.34, 0.12), STEEL)
+	_part(at, turn, Vector3(0, height - 0.04, 0.26), Vector3(0.05, 0.05, 0.56), STEEL.darkened(0.2))
+	_part(at, turn, Vector3(0, height - 0.06, 0.62), Vector3(0.5, 0.12, 0.26), DARK)
+	lit_panel(at + turn * Vector3(0, height - 0.13, 0.62), Vector3(0.42, 0.04, 0.19), color, turn)
+	lit_panel(at + turn * Vector3(0, height - 0.07, 0.755), Vector3(0.4, 0.06, 0.02), color, turn)
+	kit.contact(at, 0.7, 0.7)
+	return kit.lamp_light(at + turn * Vector3(0, height - 0.55, 0.75), reach, color)
+
+
 ## Glowing monitor. `fault` 0 steady to 1 dying.
 func screen(center: Vector3, size: Vector2, color: Color, yaw := 0.0, fault := 0.2, picture: Texture2D = null) -> MeshInstance3D:
 	var turn := Basis(Vector3.UP, yaw)
@@ -340,6 +413,18 @@ func flood_mast(at: Vector3, height := 4.2, color := Color("#ffd9a0"), yaw := 0.
 	kit.contact(at, 1.0, 1.0)
 	light_cone(at + turn * Vector3(0, height, 0.3), at + turn * Vector3(0, 0, 2.2), 1.9, color, 0.16)
 	return kit.lamp_light(at + turn * Vector3(0, height - 0.4, 0.9), reach, color)
+
+
+## Glowing face in its own colour (lamp heads, indicator strips, lit glass); all of
+## them share one batch and follow set_night(). `buzz` below 1 makes it stutter.
+func lit_panel(center: Vector3, size: Vector3, color: Color, turn := Basis.IDENTITY, buzz := 1.0) -> void:
+	const KEY := "cold:lit"
+	if _lit == null:
+		_lit = world.material_cache.get(KEY) as ShaderMaterial
+		if _lit == null:
+			_lit = _moving(NEON, KEY)
+			_lit.set_shader_parameter("flicker", 0.8)
+	kit.batch(KEY, kit.unit_box, _lit).add(center, size, turn, Color(color, buzz))
 
 
 ## Additive cone from a source to where it lands.
@@ -464,6 +549,7 @@ func drip(lip: Vector3, fall: float) -> void:
 func set_night(lamp_level: float, by_day := 0.25) -> void:
 	if _pools != null: _pools.set_shader_parameter("intensity", clampf(lamp_level / 0.82, 0.0, 1.0))
 	if _lamp_streaks != null: _lamp_streaks.set_shader_parameter("level", clampf(lamp_level / 0.82, 0.0, 1.0))
+	if _lit != null: _lit.set_shader_parameter("energy", lerpf(0.55, 2.6, clampf(lamp_level / 0.82, 0.0, 1.0)))
 	for lit in beams: lit.set_shader_parameter("intensity", float(lit.get_meta("strength")) * lerpf(by_day, 1.0, clampf(lamp_level / 0.82, 0.0, 1.0)))
 
 
