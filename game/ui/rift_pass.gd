@@ -89,7 +89,12 @@ func _draw() -> void:
 	draw_rect(base.grow(-2), CREAM)
 	var side := h - 12.0
 	if art != null:
-		draw_texture_rect_region(art, Rect2(6, 6, side, side), Art.cell(art, district, 2))
+		# Shown the way a guard sees it: a cold monitor with the brightness down.
+		draw_texture_rect_region(art, Rect2(6, 6, side, side), Art.cell(art, district, 2), Color(0.52, 0.66, 0.72))
+		var line := maxf(2.0, roundf(h / 48.0))
+		for row in int(side / (line * 2.0)):
+			draw_rect(Rect2(6, 6 + row * line * 2.0, side, line), Color(0.02, 0.05, 0.07, 0.42))
+		draw_circle(Vector2(6 + side * 0.90, 6 + side * 0.10), maxf(2.0, h * 0.03), Color("#ff4a36"))
 	var stub := w - minf(h * 1.65, w * 0.22)
 	draw_rect(Rect2(stub, 4, w - stub - 4, h - 8), JAM)
 	for i in 10:

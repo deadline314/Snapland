@@ -104,9 +104,6 @@ func register_light(target: Light3D, seed: float = 0.0) -> bool:
 
 
 func register_shader(material: ShaderMaterial) -> void:
-	if _finished:
-		push_warning("ComponentAnimation: shader registration after finish_registration() was ignored.")
-		return
 	if not is_instance_valid(material) or material.shader == null:
 		push_warning("ComponentAnimation: invalid shader material was ignored.")
 		return

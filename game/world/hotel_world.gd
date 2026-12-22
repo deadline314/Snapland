@@ -78,7 +78,7 @@ func _build_region_geometry() -> void:
 	for lamp in lamps: lamp.set_meta(&"level", true)
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
 	_point("hotel:bell", "櫃檯服務鈴 · 叮一下", BELL_POINT)
-	_point("hotel:corridor", "折頁走廊 · 摸摸紙牆", CORRIDOR_POINT)
+	_point("hotel:corridor", "折頁走廊 · 推一下屏風", CORRIDOR_POINT)
 	_point("hotel:lost", "失物室 · 翻翻失物", LOST_POINT)
 	_point("hotel:dream", "夢境客房 · 拍拍枕頭", DREAM_POINT)
 	_build_curios()
@@ -181,7 +181,7 @@ func ring_bell() -> String:
 
 func rustle_pages() -> String:
 	_life.rustle_pages()
-	return "紙牆翻了一頁，後面還是牆。"
+	return "屏風一片接一片倒過去，後面還是屏風。"
 
 
 ## A different lost thing each time; the overhead rail runs on to show it off.
