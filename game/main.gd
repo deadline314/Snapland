@@ -383,7 +383,7 @@ func _travel_to_region(destination: String) -> bool:
 	if not Progress.SUPPORTED_REGIONS.has(destination) or destination==world_region: return false
 	var threshold := RegionRoutes.threshold(destination)
 	if Progress.normal_count() < threshold:
-		_notice("還差 %d 張普通拍貼。拍貼不會扣。" % (threshold-Progress.normal_count()))
+		_notice("還差 %d 張普通拍貼才能進去。拍貼不會被扣掉。" % (threshold-Progress.normal_count()))
 		return false
 	changing_region=true
 	# Until the walker lands, the save points at the destination's arrival point.
@@ -392,7 +392,7 @@ func _travel_to_region(destination: String) -> bool:
 	if not Progress.set_current_region(destination):
 		Progress.player_position=saved_position
 		changing_region=false
-		_notice("沒存到，再試一次。")
+		_notice("剛剛沒有存到，再試一次。")
 		return false
 	world.blocked=true
 	_begin_region_travel(destination)
@@ -437,7 +437,7 @@ func _replace_region(destination: String, returning: bool = false) -> void:
 		if not spot.is_finite():
 			world_region=departure
 			Progress.set_current_region(departure)
-			_notice("%s封閉中。" % RegionRoutes.title(destination))
+			_notice("%s現在沒有開放。" % RegionRoutes.title(destination))
 		else:
 			world.place_player(spot)
 			world.settle_avatar()
@@ -672,7 +672,7 @@ func _build_ui() -> void:
 	ticket_button.anchor_left=1.0
 	ticket_button.anchor_right=1.0
 	ticket_button.custom_minimum_size=Vector2(120,44)
-	ticket_button.tooltip_text="拿出員工證"
+	ticket_button.tooltip_text="把員工證拿出來"
 	Collage.dress(ticket_button,"stub",4,"ticket")
 	premiere_stub=Paper.button("",_show_album.bind(Programme.REGION),hud)
 	premiere_stub.name="TheatreProgramme"
@@ -1194,7 +1194,7 @@ func _process(delta: float) -> void:
 			if context_action.text!=prompt:
 				context_action.text=prompt
 				context_action.get_node("CollageArt").queue_redraw()
-				context_action.tooltip_text = "F 對站著的人揮手" if not world.is_riding() and STORY_CHARACTER_BY_POINT.has(str(world.nearest.get("id", ""))) else ""
+				context_action.tooltip_text = "按 F 可以跟他揮手" if not world.is_riding() and STORY_CHARACTER_BY_POINT.has(str(world.nearest.get("id", ""))) else ""
 				_adapt_hud()
 		if context_appeared:
 			PaperMotion.fade_in(context_bar,0.12)
@@ -1244,7 +1244,7 @@ func _guide_newcomer(delta: float) -> void:
 	if _coach_clock>150.0: coach.teach("menu")
 
 func _context_prompt() -> String:
-	if world.is_riding(): return "E   下來走走"
+	if world.is_riding(): return "E   下來走路"
 	var id := str(world.nearest.get("id",""))
 	var play_prompt: String=world.coastal_play.prompt(id) if is_instance_valid(world.coastal_play) else ""
 	if is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.controlling: return play_prompt
@@ -1252,7 +1252,7 @@ func _context_prompt() -> String:
 	var errand_prompt := _errand_prompt(id)
 	if not errand_prompt.is_empty(): return "E   "+errand_prompt
 	if id.begins_with("game-"): return "E   玩"+str(_definition(id).get("name","這個遊戲"))
-	var actor_prompts := {"guide":"和票票說話","quest-001":"和小角說話","quest-002":"和阿浪說話","arrival":"重聽報到那段","ride-tide":"搭乘貝殼輪"}
+	var actor_prompts := {"guide":"和票票說話","quest-001":"和小角說話","quest-002":"和阿浪說話","arrival":"再聽一次報到那段","ride-tide":"搭乘貝殼輪"}
 	return "E   "+str(actor_prompts.get(id,world.nearest.get("label","附近")))
 
 func _input(event: InputEvent) -> void:
@@ -1410,7 +1410,7 @@ func _restore_time_capture_ui(token: int, overlay_visible: bool, hud_visible: bo
 func _show_time_panel() -> void:
 	if modal_kind != "" or not is_instance_valid(world):
 		return
-	var body := _open("切換時段", "四個時段，各有一套相片", "time")
+	var body := _open("切換時段", "四個時段都可以各拍一套相片", "time")
 	time_panel = TimePanel.new()
 	time_capture_token += 1
 	var at_photo_station := session == null and str(world.nearest.get("id", "")) == "guide"
@@ -1420,7 +1420,7 @@ func _show_time_panel() -> void:
 	time_panel.open(self, time_card, Progress.settings.get("time_phase", TimeOfDay.DEFAULT_PHASE), Progress.photos, at_photo_station, _select_time_phase, _collect_time_postcard)
 	if session != null:
 		session.process_mode = Node.PROCESS_MODE_DISABLED
-		body.add_child(Paper.label("本局暫停。關掉面板就接著玩。", 18, Paper.TEAL))
+		body.add_child(Paper.label("這一局先暫停，關掉這個畫面就可以繼續玩。", 18, Paper.TEAL))
 	if is_instance_valid(time_panel.collect_button):
 		time_panel.collect_button.reparent(modal_footer)
 		time_panel.collect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1452,7 +1452,7 @@ func _open_tutorial_lesson(target_id: String) -> void:
 		return
 	var opened: bool = await tutorial_panel.open_tutorial(target_id)
 	if not opened:
-		_notice("教學打不開，先玩吧。")
+		_notice("教學打不開，你先直接玩吧。")
 		_finish_tutorial_panel()
 
 func _finish_tutorial_panel() -> void:
@@ -1487,7 +1487,7 @@ func _tutorial_start(_target_id: String) -> void:
 		return
 	if target.begins_with("game-"):
 		if origin in ["first_entry", "game_info"] and not Progress.mark_game_tutorial_seen(target):
-			_notice("教學紀錄沒存到，下次會再出現。")
+			_notice("教學的紀錄沒有存到，下次還會再出現一次。")
 		_launch_game(target,assisted_mode,false)
 
 func _tutorial_practice(_target_id: String) -> void:
@@ -1546,7 +1546,7 @@ func _show_pause() -> void:
 	stack.add_theme_constant_override("v_separation",8)
 	actions.add_child(stack)
 	for entry: Array in [
-		["差事",_show_tasks,"PauseTasksButton","task"],
+		["工作",_show_tasks,"PauseTasksButton","task"],
 		["員工證",_show_ticket,"PauseTicketButton","ticket"],
 		["成就",_show_achievements,"PauseAchievementsButton","star"],
 		["操作速查",_show_controls,"PauseControlsButton","book"],
@@ -1665,10 +1665,10 @@ func _render_dialogue() -> void:
 	if is_instance_valid(boat_stage):
 		boat_stage.show_beat(dialogue_index,str(line.get("pose","idle")))
 		dialogue_panel.cancel_button.text="直接下船"
-		dialogue_panel.cancel_button.tooltip_text="不看了，直接下船" if boat_first_run else "不看了，回原地"
+		dialogue_panel.cancel_button.tooltip_text="不看了，直接下船去" if boat_first_run else "不看了，回原地"
 	elif not dialogue_skip_label.is_empty():
 		dialogue_panel.cancel_button.text=dialogue_skip_label
-		dialogue_panel.cancel_button.tooltip_text="回到這張照片" if is_instance_valid(album_memory) and dialogue_skip_label in ["略過", "回相簿"] else "跳過剩下的對話"
+		dialogue_panel.cancel_button.tooltip_text="回到這張照片" if is_instance_valid(album_memory) and dialogue_skip_label in ["略過", "回相簿"] else "跳過後面的對話"
 	else:
 		dialogue_panel.cancel_button.text="結束對話"
 		dialogue_panel.cancel_button.tooltip_text=""
@@ -1969,7 +1969,7 @@ func _interact(id: String, title: String) -> void:
 			_show_game_info(id)
 		elif id=="harbor:tide":
 			place.set_tide(not place.is_high_tide())
-			_notice(district_talk.with_remark(id,"漲潮，沙洲走不過去。搭渡船。" if place.is_high_tide() else "退潮，沙洲可以走。"))
+			_notice(district_talk.with_remark(id,"現在漲潮，沙洲走不過去，要搭渡船。" if place.is_high_tide() else "現在退潮，沙洲可以走過去。"))
 		elif id.begins_with("harbor:ferry:"):
 			place.take_ferry(id)
 		elif id.begins_with("harbor:info:"):
@@ -2008,7 +2008,7 @@ func _interact(id: String, title: String) -> void:
 	elif id=="settings": _show_settings()
 	elif id=="clock":
 		world.set_night(not world.night)
-		_notice("切到夜間。清場前記得回來。" if world.night else "切到日間。")
+		_notice("換成晚上了，清場之前記得回來。" if world.night else "換成白天了。")
 	elif id.begins_with("coast:"):
 		var discovery: Dictionary = world.coast_description(id)
 		if not discovery.is_empty():
@@ -2026,13 +2026,13 @@ func _interact(id: String, title: String) -> void:
 				if RegionRoutes.supports(zone.id):
 					var threshold := RegionRoutes.threshold(zone.id)
 					var remaining := maxi(threshold-Progress.normal_count(),0)
-					body.add_child(Paper.label("門檻：%d 張普通拍貼，不扣\n目前：%d 張\n%s" % [threshold,Progress.normal_count(),"夠了，可以去%s。"%zone.name if remaining==0 else "還差 %d 張。"%remaining],22))
+					body.add_child(Paper.label("門檻：%d 張普通拍貼，不會扣掉\n目前：%d 張\n%s" % [threshold,Progress.normal_count(),"張數夠了，可以去%s。"%zone.name if remaining==0 else "還差 %d 張。"%remaining],22))
 					if remaining==0:
 						var travel := Paper.button("前往"+str(zone.name),_travel_to_region.bind(str(zone.id)),body)
 						travel.name=RegionRoutes.travel_button(zone.id)
-						travel.tooltip_text="拍滿 %d 張就能去。來回都不收費。" % threshold
+						travel.tooltip_text="拍滿 %d 張就能去，來回都不用錢。" % threshold
 				else:
-					body.add_child(Paper.label("門檻：%d 張普通拍貼\n目前：%d 張\n\n這區還沒開。"%[zone.threshold,Progress.normal_count()],22))
+					body.add_child(Paper.label("門檻：%d 張普通拍貼\n目前：%d 張\n\n這一區還沒開放。"%[zone.threshold,Progress.normal_count()],22))
 				_back(body)
 				break
 
@@ -2056,7 +2056,7 @@ func _errand_open(region: String) -> bool:
 
 func _accept_errand(region: String) -> void:
 	if Progress.advance_errand(region,-1):
-		_notice("接下差事：%s　%s" % [Errands.title(region),Errands.step(region,0).goal])
+		_notice("接到新工作：%s　%s" % [Errands.title(region),Errands.step(region,0).goal])
 		_refresh_quest_line()
 
 func _errand_prompt(id: String) -> String:
@@ -2088,7 +2088,7 @@ func _start_party() -> void:
 		var left := ClosingParty.missing(Progress)
 		body.add_child(Paper.section_title("普通拍貼  %d / 60　　　十區報到  %d / 10" % [mini(60, Progress.normal_count()), 10 - left.size()]))
 		body.add_child(Paper.label(ClosingParty.invitation(Progress), 21, Paper.TEAL))
-		body.add_child(Paper.label("人數不足，相機不會動。拍貼不會扣。", 18))
+		body.add_child(Paper.label("人數不夠，相機不會動。拍貼不會被扣掉。", 18))
 		if not left.is_empty() and left[0] != "welcome" and Progress.normal_count() >= RegionRoutes.threshold(left[0]):
 			Paper.button("前往" + RegionRoutes.title(left[0]), _travel_to_region.bind(left[0]), body)
 		Paper.button("翻相簿", _show_album, body)
@@ -2105,13 +2105,13 @@ func _open_bow() -> void:
 	var body := _open("謝幕台", "名冊 312", "bow")
 	var replay := Progress.photos.has(Finale.ID)
 	body.add_child(Paper.section_title("名冊主機"))
-	body.add_child(Paper.label("可以換背景重走，第一張不會被蓋掉。" if replay else "金星底下有風扇聲。它叫了你的員工編號。", 21, Paper.TEAL))
+	body.add_child(Paper.label("你可以換背景再走一次，第一張照片不會被蓋掉。" if replay else "金星下面有風扇的聲音。它剛剛叫了你的員工編號。", 21, Paper.TEAL))
 	var button := Paper.button("再走一次" if replay else "跟主機對帳", _start_finale, body)
 	button.name = "StartCurtainCall"
-	button.tooltip_text = "看紀錄，拍最後一張"
-	var practise := Paper.button("只鞠個躬", _practise_bow, body)
+	button.tooltip_text = "先看紀錄，再拍最後一張"
+	var practise := Paper.button("只練習鞠躬", _practise_bow, body)
 	practise.name = "PractiseBow"
-	practise.tooltip_text = "練習謝幕"
+	practise.tooltip_text = "練習怎麼謝幕"
 	_back(body)
 
 
@@ -2196,7 +2196,7 @@ func _pin_postcard(id: String) -> void:
 	postcard_guide.pin(stop)
 	_close()
 	if world_region != stop.region:
-		_notice("先去%s，再跟箭頭找%s。" % [RegionRoutes.title(stop.region), stop.spot])
+		_notice("先去%s，再跟著箭頭找%s。" % [RegionRoutes.title(stop.region), stop.spot])
 
 
 func _try_postcard() -> bool:
@@ -2208,7 +2208,7 @@ func _try_postcard() -> bool:
 	coach.done("photo")
 	var needed := RegionRoutes.threshold(world_region) - Progress.normal_count()
 	if needed > 0:
-		_notice("還差 %d 張拍貼才能合照。" % needed)
+		_notice("你還差 %d 張拍貼，才能在這裡合照。" % needed)
 		return true
 	_open_postcard(stop)
 	return true
@@ -2272,8 +2272,8 @@ func _take_postcard() -> void:
 	elif stop.kind == "story" and not Progress.record_region_story_visit(world_region, "", ""):
 		owner.retry()
 		return
-	var notice := RegionalVisit.saved_notice(world_region) if stop.kind == "story" else "「%s」入冊。" % stop.title
-	owner.show_print("重拍完成。第一張還在。" if replay else notice)
+	var notice := RegionalVisit.saved_notice(world_region) if stop.kind == "story" else "「%s」收進名冊了。" % stop.title
+	owner.show_print("重拍好了，第一張照片還在。" if replay else notice)
 	_refresh_quest_line()
 
 
@@ -2353,7 +2353,7 @@ func _start_region_story_visit(region: String, from_album := false, errand := fa
 		_start_dialogue(lines, back_to_album, back_to_album, "回相簿")
 		return
 	if not from_album and Progress.normal_count() < RegionRoutes.threshold(region):
-		_notice("拍滿 %d 張，才能在這裡合照。" % RegionRoutes.threshold(region))
+		_notice("要拍滿 %d 張，才能在這裡合照。" % RegionRoutes.threshold(region))
 		return
 	var stop := PostcardStops.lookup(photo_id)
 	if not stop.is_empty():
@@ -2377,7 +2377,7 @@ func _open_region_story_photo(region: String, from_album: bool, errand := false)
 		if from_album:
 			_restore_album(region)
 		else:
-			_notice("相機沒開。再找%s說一次。" % RegionalVisit.host_name(region))
+			_notice("相機沒有打開，再去找%s講一次。" % RegionalVisit.host_name(region))
 		return
 	visit_photo_from_album = from_album
 	visit_photo_errand = errand
@@ -2477,7 +2477,7 @@ func _take_region_story_photo() -> void:
 			owner.show_retry()
 			return
 	_exit_region_story_photo()
-	_notice("重拍完成。第一張還在。" if replay else (Errands.saved_notice(region) if errand else RegionalVisit.saved_notice(region)))
+	_notice("重拍好了，第一張照片還在。" if replay else (Errands.saved_notice(region) if errand else RegionalVisit.saved_notice(region)))
 	_refresh_quest_line()
 
 func _owns_story_photo(owner: Control) -> bool:
@@ -2503,7 +2503,7 @@ func _save_region_story_photo(region: String, source_id: String, image: Image) -
 func _complete_first_guide_conversation() -> void:
 	if not Progress.grant_photo("photo-welcome-story-1"): return
 	if is_instance_valid(world): world.react_story_npc("ticket", "interact")
-	_notice("報到照入冊。拍滿六張，票票替你送件。")
+	_notice("報到照收進名冊了。拍滿六張之後，票票會幫你送件。")
 
 func _character_conversation(character_id: String) -> Array:
 	var conversation: Dictionary=story.conversation_for(character_id,_story_snapshot())
@@ -2532,7 +2532,7 @@ func _show_game_info(id: String) -> void:
 	_dispose_retake()
 	var definition := _definition(id)
 	if definition.is_empty():
-		_notice("這攤沒人顧。去別攤。")
+		_notice("這攤現在沒有人顧，先去別攤吧。")
 		return
 	id=str(definition.id)
 	for child in overlay.get_children():
@@ -2556,7 +2556,7 @@ func _show_game_info(id: String) -> void:
 func _show_game_rules(id: String) -> void:
 	var definition := _definition(id)
 	if definition.is_empty():
-		_notice("這攤沒人顧。去別攤。")
+		_notice("這攤現在沒有人顧，先去別攤吧。")
 		return
 	id=str(definition.id)
 	var body := _open(str(definition.get("name",id)),RegionRoutes.title(Catalog.identity(id).get("zone","welcome"))+"  /  玩法與選項","game_rules")
@@ -2564,19 +2564,19 @@ func _show_game_rules(id: String) -> void:
 	entry_stamp.add_theme_constant_override("separation",8)
 	body.add_child(entry_stamp)
 	entry_stamp.add_child(Paper.icon("ticket",23,Paper.CORAL))
-	entry_stamp.add_child(Paper.label("重玩不用錢   ·   拍貼不會扣",18,Paper.TEAL))
+	entry_stamp.add_child(Paper.label("再玩一次不用錢   ·   拍貼不會被扣掉",18,Paper.TEAL))
 	var objective_card := Paper.card(body,Paper.FRAME,8)
 	objective_card.name="GameRulesDetails"
 	var notes := [
 		{"kind":"goal","definition":definition},
-		{"kind":"instructions","text":str(definition.get("instructions","照畫面上的按。"))},
-		{"text":"小惡魔："+str(definition.get("devil_hint","條件看現場。")),"color":Paper.TEAL},
+		{"kind":"instructions","text":str(definition.get("instructions","照畫面上寫的按就可以了。"))},
+		{"text":"小惡魔："+str(definition.get("devil_hint","條件要到現場才看得到。")),"color":Paper.TEAL},
 		{"text":"玩到結束就有普通拍貼，輸贏都算。小惡魔照上面的條件，或直接補拍。","color":Paper.INK},
-		{"text":"輔助：時間或判定變寬，普通拍貼照給。練習不記分。","color":Paper.TEAL},
+		{"text":"輔助：時間或判定會放寬，一樣拿得到普通拍貼。練習的時候不會記分。","color":Paper.TEAL},
 	]
 	if bool(definition.get("arcade",false)):
-		notes[3].text = "銅牌就有普通拍貼。沒牌就沒有，馬上能再玩。"
-		notes[4].text = "輔助：慢一點、寬一點。小惡魔要不開輔助拿金牌。"
+		notes[3].text = "拿到銅牌就會有普通拍貼。沒拿到牌就沒有，但是可以馬上再玩一次。"
+		notes[4].text = "輔助：速度會變慢，判定會變寬。沒有開輔助拿到金牌，才會有小惡魔。"
 	_content_pager(objective_card,"GameRulesExtraDetails",notes,_render_game_rules_page,1,entry_stamp)
 	var row := HFlowContainer.new()
 	row.name="GameRulesActions"
@@ -2627,7 +2627,7 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 	if quitting or changing_region: return
 	var definition := _definition(id)
 	if definition.is_empty():
-		_notice("這攤打不開。去別攤。")
+		_notice("這攤現在打不開，先去別攤吧。")
 		return
 	id=str(definition.id)
 	if not _can_access_game(id): return
@@ -2662,7 +2662,7 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 	session.start(id,assist)
 	if session == null or session.game_id != id or session.ended:
 		_cancel_game(false)
-		_notice("沒開成。走出去再進來。")
+		_notice("剛剛沒有打開。你先走出去，再進來一次。")
 		return
 	if practice and session.has_method("set_practice_mode"):
 		session.set_practice_mode(true)
@@ -2670,9 +2670,9 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 		if practice and retake_practice_target.get("id","") == id:
 			_cancel_game(false)
 			retake_practice_target.clear()
-			_notice("紀錄沒存到，還不能補拍。再練習一次。")
+			_notice("紀錄沒有存到，所以還不能補拍。再練習一次吧。")
 			return
-		var message := "紀錄沒存到。這局照玩，補拍等下次。"
+		var message := "紀錄沒有存到。這一局可以繼續玩，補拍要等下次。"
 		_notice(message)
 		session.show_launch_notice(message)
 	audio.play_context("game", id)
@@ -2725,7 +2725,7 @@ func _launch_rift(zone: String, assisted := false) -> void:
 	session.start(str(rift.id),assisted)
 	if session==null or session.game_id!=str(rift.id) or session.ended:
 		_cancel_game(false)
-		_notice(str(rift.place)+"打不開，等一下再試。")
+		_notice(str(rift.place)+"現在打不開，等一下再試試看。")
 		return
 	audio.play_context("game",str(rift.music))
 
@@ -2734,7 +2734,7 @@ func _launch_rift(zone: String, assisted := false) -> void:
 func _open_job(id: String) -> void:
 	var job := SideJobs.find(id)
 	if job.is_empty() or session!=null or changing_region or quitting: return
-	var body := _open(str(job.name),"散工  /  "+str(job.where),"job")
+	var body := _open(str(job.name),"打零工  /  "+str(job.where),"job")
 	var start := JobBoard.mount(body,job,Progress,_launch_job)
 	_back(body)
 	start.grab_focus()
@@ -2769,7 +2769,7 @@ func _launch_job(id: String, assisted := false) -> void:
 	session.start(id,assisted)
 	if session==null or session.game_id!=id or session.ended:
 		_cancel_game(false)
-		_notice("現在沒缺人，晚點再來。")
+		_notice("現在沒有缺人，你晚一點再來。")
 		return
 	audio.play_context("game",str(job.music))
 
@@ -2783,7 +2783,7 @@ func _job_finished(result: Dictionary) -> void:
 	var pay := {} if practice else SideJobs.settle(Progress,id,int(result.get("score",0)),medal)
 	_cancel_game(false)
 	audio.play_sfx("success" if medal>0 else "miss")
-	var body := _open("%s  ·  %s"%[str(job.name),"收工" if medal>0 else "沒做成"],"散工  /  "+str(job.where),"job_result")
+	var body := _open("%s  ·  %s"%[str(job.name),"收工" if medal>0 else "沒有成功"],"打零工  /  "+str(job.where),"job_result")
 	var detail := VBoxContainer.new()
 	detail.name="JobResult"
 	body.add_child(detail)
@@ -2823,7 +2823,7 @@ func _rift_finished(result: Dictionary) -> void:
 	var body := _open(str(rift.won) if cleared else str(rift.lost),str(rift.name),"result")
 	body.add_child(Paper.label("%s %d 分"%[str(result.get("score_summary",{}).get("label","得分")),int(result.get("score",0))],24))
 	if practice:
-		body.add_child(Paper.label("練習，不記分。",20))
+		body.add_child(Paper.label("這次是練習，不會記分。",20))
 	elif cleared and bool(reward.get("first",false)):
 		body.add_child(Paper.label(str(rift.kept)+"代幣 +%d"%int(reward.get("coins",0)),20,Paper.TEAL))
 	elif cleared:
@@ -2877,7 +2877,7 @@ func _session_cancelled() -> void:
 		return
 	marathon.clear()
 	_cancel_game(false)
-	_notice("連玩放棄。隨時能再跑。")
+	_notice("你放棄連玩了，想玩的時候隨時可以再來。")
 
 func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_original_frames: Array[String] = [], story_notified: bool = false) -> void:
 	if not marathon.is_empty():
@@ -2913,16 +2913,16 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	_cancel_game(false)
 	audio.play_sfx("success" if result.get("success",false) else "miss")
 	var definition := _definition(id)
-	var result_title := "練習結束" if practice else ("過關，照片歸你" if result.get("success",false) else "沒過，攤子還開著")
+	var result_title := "練習結束" if practice else ("過關了，照片是你的" if result.get("success",false) else "沒過關，不過攤子還開著")
 	var body := _open(result_title,"本局紀錄  /  "+str(definition.get("name",id)),"result")
 	var result_summary := HBoxContainer.new()
 	result_summary.add_theme_constant_override("separation",8)
 	body.add_child(result_summary)
 	result_summary.add_child(Paper.icon("album",23,Paper.CORAL if practice else Paper.TEAL))
 	var arcade_result := bool(result.get("score_summary",{}).get("arcade",false))
-	var score_line := "練習 %d 分（不記）"%int(result.get("score",0)) if practice else "本次成績 %d   ·   %s"%[int(result.get("score",0)),"輔助遊玩" if result.get("assisted",false) else "標準遊玩"]
+	var score_line := "練習 %d 分（不會記錄）"%int(result.get("score",0)) if practice else "本次成績 %d   ·   %s"%[int(result.get("score",0)),"輔助遊玩" if result.get("assisted",false) else "標準遊玩"]
 	# An arcade result shows its one score on the medal card below.
-	if arcade_result: score_line="練習（不記）" if practice else ("輔助遊玩" if result.get("assisted",false) else "標準遊玩")
+	if arcade_result: score_line="練習（不會記錄）" if practice else ("輔助遊玩" if result.get("assisted",false) else "標準遊玩")
 	var score_record := Paper.label(score_line,20)
 	result_summary.add_child(score_record)
 	# The record keeps its full text from the first frame (readers and checks
@@ -2933,29 +2933,29 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		award.add_theme_constant_override("separation",8)
 		body.add_child(award)
 		award.add_child(Paper.icon("album",24,Paper.TEAL))
-		award.add_child(Paper.label("普通拍貼入冊",20,Paper.TEAL))
+		award.add_child(Paper.label("普通拍貼收進名冊了",20,Paper.TEAL))
 		if success and result.get("devil",false):
 			award.add_child(Paper.icon("devil",24,Paper.CORAL))
-			award.add_child(Paper.label("小惡魔拍貼入冊",20,Paper.CORAL))
+			award.add_child(Paper.label("小惡魔拍貼收進名冊了",20,Paper.CORAL))
 	elif ordinary_eligible:
-		body.add_child(Paper.label("沒存到。按重試再存一次。",20,Paper.CORAL))
+		body.add_child(Paper.label("剛剛沒有存到。按「重試」再存一次。",20,Paper.CORAL))
 	if fresh_fail_sticker==id:
-		var fail_note := Paper.label("糗照入冊。相簿「失敗拍貼」能重播。",18,Paper.CORAL)
+		var fail_note := Paper.label("糗照收進名冊了。去相簿的「失敗拍貼」可以重播。",18,Paper.CORAL)
 		fail_note.name="FailStickerSaved"
 		body.add_child(fail_note)
 	fresh_fail_sticker=""
 	if daily_coins>0:
-		var bonus := Paper.label("今日推薦攤：獎牌代幣加倍 +%d"%daily_coins,20,Paper.GOLD)
+		var bonus := Paper.label("這是今日推薦的攤位，獎牌代幣加倍 +%d"%daily_coins,20,Paper.GOLD)
 		bonus.name="DailyPickBonus"
 		body.add_child(bonus)
 	elif practice:
-		body.add_child(Paper.label("練習不記分，也不給照片。",20,Paper.DEEP_TEAL))
+		body.add_child(Paper.label("練習的時候不會記分，也不會給照片。",20,Paper.DEEP_TEAL))
 	elif not arcade_result:
 		var comment := Paper.label(Catalog.verdict_of(id,ParkVariety.medal_of(result) if success else 0),22)
 		comment.name="ResultVerdict"
 		body.add_child(comment)
 	if ordinary_eligible and reward_saved and not photos_saved:
-		body.add_child(Paper.label("拍貼有了，照片沒存到。按重試。",18,Paper.CORAL))
+		body.add_child(Paper.label("拍貼拿到了，可是照片沒有存到。按「重試」再存一次。",18,Paper.CORAL))
 	if ordinary_eligible and (not reward_saved or not photos_saved):
 		var retry := Paper.button("重試",_game_finished.bind(result,saved_frames,saved_original_frames,story_notified),modal_footer)
 		retry.name="RetryGameSave"
@@ -2985,7 +2985,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		var rows: Array=[]
 		for score_row in score_rows:
 			if score_row is Dictionary: rows.append(score_row)
-		if rows.is_empty(): rows.append({"label":"分數在上面。","empty":true})
+		if rows.is_empty(): rows.append({"label":"分數寫在上面。","empty":true})
 		_content_pager(detail,"ResultScorePages",rows,_render_score_row,1)
 	if not practice:
 		var frames := GridContainer.new()
@@ -3009,7 +3009,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 			thumbnail.size_flags_vertical=Control.SIZE_EXPAND_FILL
 			if not saved_frames.is_empty(): thumbnail.texture=_photo_texture(saved_frames[mini(i,saved_frames.size()-1)])
 			content.add_child(thumbnail)
-			content.add_child(Paper.label("第 %d 格%s"%[i+1," · 未拍攝" if saved_frames.is_empty() else ""],16,Paper.TEAL))
+			content.add_child(Paper.label("第 %d 格%s"%[i+1," · 沒有拍到" if saved_frames.is_empty() else ""],16,Paper.TEAL))
 	var again := Paper.button("再練一次" if practice else "再玩一次",func(): _launch_game(id,bool(result.get("assisted",false)),practice),modal_footer)
 	var again_art := Collage.dress(again,"stamp",0)
 	again_art.primary=true
@@ -3021,7 +3021,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		if tier>0: CollageLife.celebrate(medal_node if medal_node!=null else overlay.find_child("AdaptiveMenuTitle",true,false) as Control,tier,medal_node)
 		else: CollageLife.flop(overlay.find_child("CollageHeadline",true,false) as Control,again_art,medal_node)
 	if practice and retake_practice_target.get("id","") == id:
-		Paper.button("返回所選補拍",_request_retake.bind(id,bool(retake_practice_target.devil)),modal_footer).name="PracticeReturnRetake"
+		Paper.button("回去補拍那張",_request_retake.bind(id,bool(retake_practice_target.devil)),modal_footer).name="PracticeReturnRetake"
 	if not practice:
 		Paper.button("練習操作",func(): _launch_game(id,bool(result.get("assisted",false)),true),modal_footer)
 		Paper.button("輔助重試",func(): _launch_game(id,true),modal_footer)
@@ -3038,7 +3038,7 @@ func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[Str
 
 func _show_album(album_region := "", devil_page := -1) -> void:
 	_rift_album_page = -1
-	var body := _open("相簿","已拍的相片","album")
+	var body := _open("相簿","已經拍到的相片","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
@@ -3060,7 +3060,7 @@ func _can_access_game(id: String) -> bool:
 	if identity.is_empty(): return false
 	var threshold := RegionRoutes.threshold(identity.zone)
 	if Progress.normal_count() < threshold and Progress.current_region != identity.zone:
-		_notice("去%s還差 %d 張。先拍迎賓大道的。" % [RegionRoutes.title(identity.zone),threshold-Progress.normal_count()])
+		_notice("要去%s還差 %d 張，先去拍迎賓大道的。" % [RegionRoutes.title(identity.zone),threshold-Progress.normal_count()])
 		return false
 	return true
 
@@ -3078,11 +3078,11 @@ func _request_retake(id: String, devil: bool) -> void:
 	var identity := Catalog.identity(id)
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
 	if Progress.photos.has(photo_id):
-		_notice("已經有了。相簿看得到原圖。")
+		_notice("這張你已經有了，原圖在相簿裡看得到。")
 		return
 	if not Progress.has_attempted_game(id):
 		var body := _open("先練一次，才能補拍",photo_id,"retake_practice")
-		body.add_child(Paper.label("進去練習，隨時退出，回來就能補拍。",20))
+		body.add_child(Paper.label("先進去練習一下，隨時可以退出，回來之後就能補拍。",20))
 		Paper.button("進入練習",_practice_for_retake.bind(id,devil),modal_footer).name="RetakePracticeStart"
 		_back(body)
 		return
@@ -3113,7 +3113,7 @@ func _retake_capture(image: Image, owner: Control, generation: int, id: String, 
 	if not is_instance_valid(owner) or owner != retake_panel or owner.is_queued_for_deletion() or not owner.is_inside_tree(): return
 	if generation != retake_generation or modal_kind != "retake" or retake_target != {"id":id,"devil":devil}: return
 	if image == null or image.is_empty() or image.get_size() != Vector2i(1280,720):
-		owner.set_capture_result(false,"沒拍完整，再按一次。")
+		owner.set_capture_result(false,"剛剛沒有拍完整，再按一次。")
 		return
 	retake_saving=true
 	var identity := Catalog.identity(id)
@@ -3139,43 +3139,43 @@ func _retake_capture(image: Image, owner: Control, generation: int, id: String, 
 			if not referenced: _remove_photo_paths([path])
 	retake_saving=false
 	if is_instance_valid(owner) and owner == retake_panel and generation == retake_generation:
-		owner.set_capture_result(saved,"入冊。這是補拍，不算過關。" if saved else "沒存到，再按一次快門。")
+		owner.set_capture_result(saved,"收進名冊了。這張是補拍的，不算過關。" if saved else "剛剛沒有存到，再按一次快門。")
 
 func _show_tasks() -> void:
 	if world_region!="welcome":
-		var harbor_body := _open(_region_name()+"的差事","目前的工作","tasks")
+		var harbor_body := _open(_region_name()+"的工作","目前接到的工作","tasks")
 		if Errands.has(world_region):
 			var errand_card := Paper.label(_errand_status(world_region),22)
 			errand_card.name="ErrandStatus"
 			harbor_body.add_child(errand_card)
 		if world_region == Programme.REGION:
-			harbor_body.add_child(Paper.label("主機鎖著八道。到後台看節目單，或回地面辦差事。", 22))
+			harbor_body.add_child(Paper.label("主機有八道鎖。你可以到後台看節目單，或是先回地面把工作做完。", 22))
 		else:
-			harbor_body.add_child(Paper.label("選一站，跟箭頭走。到了按 R 或手把 X。", 19, Paper.TEAL))
+			harbor_body.add_child(Paper.label("選一站，然後跟著箭頭走。到了之後按 R 或手把 X。", 19, Paper.TEAL))
 			for stop in PostcardStops.for_region(world_region):
 				if stop.kind != "quest":
 					continue
 				var kept := Progress.photos.has(stop.id)
 				var button := Paper.button("%s  ·  %s" % [stop.title, stop.spot], _pin_postcard.bind(stop.id), harbor_body)
 				button.name = "Errand_" + str(stop.id)
-				button.tooltip_text = "看照片" if kept else "帶路"
+				button.tooltip_text = "看照片" if kept else "帶我過去"
 				if kept:
 					button.text += "  已收藏"
 		Paper.button("回迎賓大道",func(): _travel_to_region("welcome"),harbor_body)
 		_back(harbor_body)
 		return
-	var body := _open("誰在找你","目前的工作","tasks")
-	body.add_child(Paper.label("差事辦到一半也會記著。",18,Paper.DEEP_TEAL))
+	var body := _open("誰在找你","目前接到的工作","tasks")
+	body.add_child(Paper.label("工作做到一半先離開也沒關係，進度會留著。",18,Paper.DEEP_TEAL))
 	_content_pager(body,"TaskPages",["quest-001","quest-002"],_render_task_card,1)
-	body.add_child(Paper.label("小角、阿浪在迎賓大道兩側。",18,Paper.TEAL))
+	body.add_child(Paper.label("小角和阿浪都在迎賓大道的兩邊。",18,Paper.TEAL))
 	_back(body)
 
 func _errand_status(region: String) -> String:
 	var host := RegionalVisit.host_name(region)
 	var step := Progress.errand_step(region)
-	if Progress.photos.has(Errands.photo_id(region)): return "%s · 結案，合照在相簿。" % Errands.title(region)
-	if not Progress.photos.has(RegionalVisit.photo_id(region)): return "先找%s報到。%s還有事沒說。" % [host,host]
-	if step<0: return "%s在躲人。去找%s問清楚。" % [host,host]
+	if Progress.photos.has(Errands.photo_id(region)): return "%s · 已經完成了，合照在相簿裡。" % Errands.title(region)
+	if not Progress.photos.has(RegionalVisit.photo_id(region)): return "先去找%s報到。%s還有事情沒跟你說。" % [host,host]
+	if step<0: return "%s在躲人。你去找%s問清楚。" % [host,host]
 	return "%s · 進度 %d / 3\n%s" % [Errands.title(region),step+1,Errands.step(region,step).goal]
 
 ## Where the walker should head for a region's errand, in island coordinates;
@@ -3194,7 +3194,7 @@ func _render_task_card(parent: VBoxContainer, id: String, _index: int) -> void:
 	card.name="Task_"+id
 	card.add_child(Paper.section_title(str(quest.get("title",id))))
 	card.add_child(Paper.label("%s  ·  進度 %d / 3"%["已完成" if step>=3 else "進行中" if step>0 else "尚未開始",step],18,Paper.DEEP_TEAL))
-	Paper.button("%s差事"%["查看" if step>=3 else "接續" if step>0 else "開始"],func(): _show_quest(id),card)
+	Paper.button("%s工作"%["查看" if step>=3 else "繼續" if step>0 else "開始"],func(): _show_quest(id),card)
 
 func _render_rules_note(parent: VBoxContainer, note: Dictionary, index: int) -> void:
 	var label := Paper.label(str(note.text),18,note.color)
@@ -3210,10 +3210,10 @@ func _mark_daily_picks() -> void:
 func _daily_picks_line() -> Label:
 	var names: Array[String]=[]
 	for id in _daily_picks(): names.append(str(_definition(id).get("name",id)))
-	var line := Paper.label("★ 今日推薦：%s　這三攤代幣加倍。"%"、".join(names),17,Paper.GOLD)
+	var line := Paper.label("★ 今日推薦：%s　這三攤的代幣會加倍。"%"、".join(names),17,Paper.GOLD)
 	line.name="DailyPicksLine"
 	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	line.tooltip_text="每種獎牌一天加倍一次。"
+	line.tooltip_text="每種獎牌一天只會加倍一次。"
 	line.mouse_filter=Control.MOUSE_FILTER_PASS
 	return line
 
@@ -3238,7 +3238,7 @@ func _start_marathon() -> void:
 	if session!=null: return
 	var opened := ParkVariety.opened_games(Progress.normal_count(),true)
 	if opened.is_empty():
-		_notice("先開一區有街機的，才能連玩。")
+		_notice("你要先開一個有街機的區，才能玩連玩挑戰。")
 		return
 	var games := ParkVariety.marathon_games(opened,randi())
 	marathon={"games":games,"index":0,"total":0,"scores":[],"medals":[],"lines":ParkVariety.marathon_lines(games)}
@@ -3261,7 +3261,7 @@ func _marathon_round_finished(result: Dictionary) -> void:
 		_finish_marathon()
 		return
 	var count: int=marathon.games.size()
-	var body := _open("連玩挑戰 %d / %d"%[marathon.index,count],"五款連玩，回合減半","marathon")
+	var body := _open("連玩挑戰 %d / %d"%[marathon.index,count],"連續玩五款，每款時間減半","marathon")
 	var total := Paper.label("目前總分 %d"%int(marathon.total),34,Paper.GOLD)
 	total.name="MarathonRunningTotal"
 	body.add_child(total)
@@ -3305,7 +3305,7 @@ func _marathon_round_finished(result: Dictionary) -> void:
 		line.custom_minimum_size.x=72
 		goals.add_child(line)
 	if reached<3:
-		var chase := Paper.label("再 %d 分拿%s"%[int(marathon.lines[reached])-int(marathon.total),ArcadeMedal.NAMES[reached+1]],18,Paper.TEAL)
+		var chase := Paper.label("再拿 %d 分就有%s"%[int(marathon.lines[reached])-int(marathon.total),ArcadeMedal.NAMES[reached+1]],18,Paper.TEAL)
 		chase.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		chase.autowrap_mode=TextServer.AUTOWRAP_OFF
 		goals.add_child(chase)
@@ -3326,7 +3326,7 @@ func _finish_marathon() -> void:
 	var detail := VBoxContainer.new()
 	detail.name="MarathonResult"
 	body.add_child(detail)
-	_render_arcade_result(detail,{"medal":earned,"total":total,"verdict":["五攤跑完，口袋是空的。","五攤跑完，夠付晚餐。","有兩攤不准你再來。","五攤的老闆都認得你了。"][earned]})
+	_render_arcade_result(detail,{"medal":earned,"total":total,"verdict":["五攤都跑完了，可是口袋還是空的。","五攤都跑完了，賺的夠你吃一頓晚餐。","有兩攤的老闆叫你不要再來了。","現在五攤的老闆都認得你了。"][earned]})
 	var best := Paper.label("最佳紀錄 %d 分%s　·　銅 %d　銀 %d　金 %d"%[int(record.best)," · 新紀錄！" if bool(record.new_best) else "",int(lines[0]),int(lines[1]),int(lines[2])],18,Paper.TEAL)
 	best.name="MarathonBest"
 	body.add_child(best)
@@ -3335,8 +3335,8 @@ func _finish_marathon() -> void:
 		coins.name="MarathonCoins"
 		body.add_child(coins)
 	elif not bool(record.saved):
-		body.add_child(Paper.label("紀錄沒存到，下次再記。",18,Paper.CORAL))
-	Paper.button("再挑戰一趟",_start_marathon,modal_footer).name="MarathonAgain"
+		body.add_child(Paper.label("這次的紀錄沒有存到，要等下次了。",18,Paper.CORAL))
+	Paper.button("再挑戰一次",_start_marathon,modal_footer).name="MarathonAgain"
 	_back(body)
 
 ## Arcade games end on one score, one medal and one line; no breakdown.
@@ -3388,20 +3388,20 @@ func _show_quest(id: String) -> void:
 	var step := int(Progress.quests.get(id,0))
 	var quest_title := str(quest.get("title","")).strip_edges()
 	if quest_title.is_empty(): quest_title="要做的事"
-	var subtitle := "差事 · 結案" if step>=3 else "差事 · 第%d步 / 3"%(step+1)
+	var subtitle := "工作 · 完成" if step>=3 else "工作 · 第%d步 / 3"%(step+1)
 	var body := _open(quest_title,subtitle,"quest")
 	var mission: Dictionary=story.quest_mission_data(id)
 	if step>=3:
 		var outcome := str(mission.get("outcome","")).strip_edges()
 		if not outcome.is_empty():
 			body.add_child(Paper.label(outcome,22,Paper.DEEP_TEAL))
-		body.add_child(Paper.label("結案。照片在相簿，帳在保人名下。",24))
+		body.add_child(Paper.label("這個工作完成了。照片在相簿裡，帳記在保人名下。",24))
 		_back(body)
 		return
 	var steps: Array=mission.get("steps",[])
 	if step < 0 or step >= steps.size():
 		push_error("Story mission '%s' has no step at saved cursor %d." % [id, step])
-		body.add_child(Paper.label("這件差事讀不到進度。先回園區。",20,Paper.CORAL))
+		body.add_child(Paper.label("這個工作的進度讀不到，你先回園區吧。",20,Paper.CORAL))
 		_back(body)
 		return
 	var data: Dictionary=steps[step]
@@ -3409,12 +3409,12 @@ func _show_quest(id: String) -> void:
 	var step_title := str(data.get("title","")).strip_edges()
 	if step_title.is_empty(): step_title="要做的事"
 	prompt_card.add_child(Paper.section_title("第 %d 步  ·  %s"%[step+1,step_title]))
-	prompt_card.add_child(Paper.label(str(data.get("goal","照上面寫的做。")),22))
+	prompt_card.add_child(Paper.label(str(data.get("goal","照上面寫的做就可以了。")),22))
 	match str(data.get("kind","")):
-		"photo": prompt_card.add_child(Paper.label("拍完指定合照，自動記一步。",18,Paper.TEAL))
-		"observation": prompt_card.add_child(Paper.label("去看展示燈，或拍下對準的歡迎牆。",18,Paper.TEAL))
-		"minigame_result": prompt_card.add_child(Paper.label("正式過關才算，練習不算。",18,Paper.TEAL))
-		_: prompt_card.add_child(Paper.label("找他本人，按 E。",18,Paper.TEAL))
+		"photo": prompt_card.add_child(Paper.label("把指定的合照拍完，就會自動完成這一步。",18,Paper.TEAL))
+		"observation": prompt_card.add_child(Paper.label("去看展示燈，或是把歡迎牆對準了再拍下來。",18,Paper.TEAL))
+		"minigame_result": prompt_card.add_child(Paper.label("要正式過關才算，練習的不算。",18,Paper.TEAL))
+		_: prompt_card.add_child(Paper.label("走到他旁邊，按 E 跟他說話。",18,Paper.TEAL))
 	_back(body)
 
 func _advance_quest(id: String, step: int, quest: Dictionary) -> void:
@@ -3485,8 +3485,8 @@ func _stored_mission_evidence(quest_id: String, cursor: int) -> Dictionary:
 func _show_exploration(id: String) -> void:
 	var index := int(id.trim_prefix("explore-"))
 	var titles := ["花壇裡的眼睛","歡迎牌的影子","保人合照"]
-	var prompts := ["花壇的感應器跟著你轉。它在等你擺表情。","影子歪在框外面。轉燈座，看箭頭指哪裡。","長椅空一個位子。借用架上是小角的立牌，押金兩千。"]
-	var choices := [["假笑，等它眨眼","翻白眼，等它眨眼"],["向左轉  ·  對準空框","向右轉  ·  看看影子"],["借一個小角立牌","給立牌戴帽子"]]
+	var prompts := ["花壇的感應器一直跟著你轉，它在等你擺表情。","影子歪到框外面去了。轉一下燈座，看箭頭指哪裡。","長椅上空了一個位子。借用架上有小角的立牌，押金要兩千。"]
+	var choices := [["假笑，等它眨眼","翻白眼，等它眨眼"],["向左轉  ·  對準空框","向右轉  ·  看看影子"],["借一個小角立牌","幫立牌戴帽子"]]
 	var body := _open(titles[index-1],"自由探索","explore")
 	var zones := HBoxContainer.new()
 	zones.name="ExplorationZones"
@@ -3527,13 +3527,13 @@ func _show_exploration(id: String) -> void:
 			,controls)
 	Paper.button("按下快門",func():
 		if index==1 and stage.flower_face==0:
-			_notice("先擺表情。它一直在看。")
+			_notice("你要先擺個表情，它一直在看你。")
 			return
 		if index==2 and absf(stage.offset)>15:
-			_notice("影子還沒進框，再轉。")
+			_notice("影子還沒有進到框裡，再轉一下。")
 			return
 		if index==3 and not stage.borrowed:
-			_notice("先去借用架拿小角的立牌。")
+			_notice("先去借用架拿小角的立牌過來。")
 			return
 		if world.has_method("play_action"): world.play_action("photo")
 		var photo_id := "photo-welcome-explore-%d" % index
@@ -3541,7 +3541,7 @@ func _show_exploration(id: String) -> void:
 		_record_story_mission_event({"type":"photo_collected","id":photo_id})
 		audio.play_sfx("success")
 		_close()
-		_notice("拍貼入冊："+titles[index-1])
+		_notice("拍貼收進名冊了："+titles[index-1])
 	,controls)
 	_back(body)
 
@@ -3588,7 +3588,7 @@ func _show_map() -> void:
 				return_button.name="CinemaReturnButton"
 			elif world_region=="theatre":
 				return_button.name="TheatreReturnButton"
-			return_button.tooltip_text="回去不收費。"
+			return_button.tooltip_text="回去不用錢。"
 		_back(harbor_body)
 		return
 	_show_island_map()
@@ -3610,7 +3610,7 @@ func _show_island_map() -> void:
 	body.add_child(map_panel)
 	var party_button := Paper.button("找員工大合照", _pin_party, modal_footer)
 	party_button.name = "PinClosingParty"
-	party_button.tooltip_text = "標記月影劇台的相機"
+	party_button.tooltip_text = "在地圖上標出月影劇台的相機"
 	_back(body)
 
 func _show_region_games() -> void:
@@ -3632,7 +3632,7 @@ func _show_region_games() -> void:
 	back.grab_focus()
 
 func _show_settings() -> void:
-	var body := _open("設定","聲音、畫面、輔助","settings")
+	var body := _open("設定","聲音、畫面和輔助","settings")
 	var settings := SettingsPanel.new()
 	settings.open(self,body)
 	_back(body)
@@ -3711,12 +3711,12 @@ func _on_thief_arc_finished() -> void:
 	# scene is staged on him; he slips away in his puff once it closes.
 	_start_dialogue([
 		{"speaker":"怪盜","text":"","pantomime":true,"cue":{"frame":"thief","zoom":0.55,"emote":"sweat","hold":1.2}},
-		{"speaker":"怪盜","text":"……三次。你那年也追了我三次。","cue":{"emote":"…"}},
-		{"speaker":"怪盜","text":"東西還你。氣球、帽子、魚、招牌，裡面各有一顆鏡頭。","cue":{"frame":"two","zoom":0.7}},
-		{"speaker":"怪盜","text":"面具你拿去。戴著，門口那個很有禮貌的就認不出你。","mood":"interact","cue":{"emote":"!","hold":0.4}},
-		{"speaker":"主角","text":"那你戴什麼？","cue":{"emote":"?","emote_on":"player"}},
+		{"speaker":"怪盜","text":"……你抓到我三次了。你那年也是追了我三次。","cue":{"emote":"…"}},
+		{"speaker":"怪盜","text":"東西都還你。氣球、帽子、魚和招牌，每個裡面都有一顆鏡頭。","cue":{"frame":"two","zoom":0.7}},
+		{"speaker":"怪盜","text":"這個面具給你。戴著它，門口那個很有禮貌的就認不出你。","mood":"interact","cue":{"emote":"!","hold":0.4}},
+		{"speaker":"主角","text":"那你自己要戴什麼？","cue":{"emote":"?","emote_on":"player"}},
 		{"speaker":"怪盜","text":"","pantomime":true,"cue":{"emote":"sweat","hold":0.9}},
-		{"speaker":"旁白","text":"「我的臉早就有人在用了。」他說完就不見了。面具收進成就頁，背面有字。","cue":{"frame":"wide"}},
+		{"speaker":"旁白","text":"「我的臉早就有人在用了。」他說完就不見了。面具放進成就頁了，背面有寫字。","cue":{"frame":"wide"}},
 	],Callable())
 
 func _achievement_toast(id: String) -> void:
@@ -4056,21 +4056,21 @@ func _layout_open_panel(panel: Control) -> void:
 func _show_ticket() -> void:
 	var body := _open("員工證",_region_name(),"ticket")
 	if world_region=="candy":
-		body.add_child(Paper.label("共開放 %d / 12 款。溫度台能看糖漿冷熱，不算進度。" % Catalog.definitions("candy").size(),18,Paper.TEAL))
+		body.add_child(Paper.label("現在開了 %d / 12 款。去溫度台可以看糖漿是冷是熱，不會算進度。" % Catalog.definitions("candy").size(),18,Paper.TEAL))
 	elif world_region=="nightmarket":
-		var note := Paper.label("入口找阿浪合照。攤街、雨棚、屋頂共 %d / 12 款。" % Catalog.definitions("nightmarket").size(),18,Paper.TEAL)
+		var note := Paper.label("先去入口找阿浪合照。攤街、雨棚和屋頂總共有 %d / 12 款。" % Catalog.definitions("nightmarket").size(),18,Paper.TEAL)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(note)
 	elif world_region=="circus":
-		var note := Paper.label("西邊鏡廊，東邊影子台。共 %d / 12 款。" % Catalog.definitions("circus").size(),18,Paper.TEAL)
+		var note := Paper.label("鏡廊在西邊，影子台在東邊，總共有 %d / 12 款。" % Catalog.definitions("circus").size(),18,Paper.TEAL)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(note)
 	elif world_region=="toy":
-		var note := Paper.label("入口東側找阿浪合照。西北維修台能重置列車。共 %d / 12 款。" % Catalog.definitions("toy").size(),18,Paper.TEAL)
+		var note := Paper.label("去入口東邊找阿浪合照。西北邊的維修台可以重置列車。總共有 %d / 12 款。" % Catalog.definitions("toy").size(),18,Paper.TEAL)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(note)
 	elif world_region=="garden":
-		var note := Paper.label("日照窗旁找票票合照。東側坡道上葉臺。共 %d / 12 款。" % Catalog.definitions("garden").size(),18,Paper.TEAL)
+		var note := Paper.label("去日照窗旁邊找票票合照。從東邊的坡道可以上葉臺。總共有 %d / 12 款。" % Catalog.definitions("garden").size(),18,Paper.TEAL)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(note)
 	var variety := HBoxContainer.new()
@@ -4083,7 +4083,7 @@ func _show_ticket() -> void:
 	var best := int(Progress.field_records.get(ParkVariety.MARATHON_RECORD,{}).get("best",0))
 	var marathon_button := Paper.button("連玩挑戰"+(" · 最佳 %d"%best if best>0 else ""),_start_marathon,variety)
 	marathon_button.name="MarathonStartButton"
-	marathon_button.tooltip_text="五款連玩，比總分"
+	marathon_button.tooltip_text="連續玩五款，比總分"
 	Collage.dress(marathon_button,"stamp",1).primary=true
 	var groups := GridContainer.new()
 	groups.columns=2
@@ -4095,10 +4095,10 @@ func _show_ticket() -> void:
 	body.add_child(groups)
 	var lesson_label: String = {"candy":"工廠教學","nightmarket":"夜市教學","circus":"馬戲團教學","toy":"玩具城教學","garden":"溫室教學","hotel":"旅館教學","sky":"雲端教學","cinema":"影城教學","theatre":"劇場教學"}.get(world_region,"本區教學")
 	var entries := [
-		["島嶼地圖",_show_map,"看位置與各區門檻","map"], ["差事",_show_tasks,"目前的工作與進度","task"],
-		["相簿",_show_album,"名冊裡已拍的相片","album"], ["成就",_show_achievements,"看拿到的成就","star"],
-		["衣櫃與服飾店",_show_wardrobe,"換外觀，花代幣","hat"], ["切換時段",_open_time_panel_from_ticket,"切換清晨到深夜","clock"],
-		["設定與輔助",_show_settings,"聲音、畫面、輔助","gear"], [lesson_label,_show_region_tutorial,"看各款遊戲怎麼玩","book"],
+		["島嶼地圖",_show_map,"看你在哪裡、各區要幾張","map"], ["工作",_show_tasks,"看目前的工作和進度","task"],
+		["相簿",_show_album,"看已經拍到的相片","album"], ["成就",_show_achievements,"看你拿到的成就","star"],
+		["衣櫃與服飾店",_show_wardrobe,"換外觀、用代幣買衣服","hat"], ["切換時段",_open_time_panel_from_ticket,"從清晨到晚上都可以換","clock"],
+		["設定與輔助",_show_settings,"聲音、畫面和輔助","gear"], [lesson_label,_show_region_tutorial,"看每一款遊戲怎麼玩","book"],
 	]
 	for index in range(entries.size()):
 		var entry: Array=entries[index]

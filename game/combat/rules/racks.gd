@@ -9,7 +9,7 @@ var _wait := 220
 
 
 func lesson() -> String:
-	return "底片架一排一排倒。換排。"
+	return "底片架會一排一排倒下來，記得換一排站。"
 
 
 func step() -> void:

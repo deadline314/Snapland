@@ -539,7 +539,7 @@ func _build_ui() -> void:
 	_text_panel.move_child(_step_title,0)
 	_goal_label = _section_label(text_column, "這一步", Paper.INK)
 	_input_label = _section_label(text_column, "操作", Paper.TEAL)
-	_success_label = _section_label(text_column, "怎樣算過", Paper.GOLD.darkened(0.25))
+	_success_label = _section_label(text_column, "怎樣算過關", Paper.GOLD.darkened(0.25))
 	_ordinary_section=VBoxContainer.new()
 	_ordinary_section.name="TutorialOrdinarySection"
 	_ordinary_section.add_theme_constant_override("separation",3)
@@ -687,7 +687,7 @@ func _render_step() -> void:
 			_missing_images[image_path] = true
 			push_warning("TutorialPanel: screenshot missing or unreadable for %s step %d: %s" % [target_id, current_step + 1, image_path])
 		_image_placeholder.visible = true
-		_image_placeholder.text = "圖沒載到，看右邊的字。"
+		_image_placeholder.text = "圖片沒有載到，先看右邊的字。"
 	else:
 		_image_placeholder.visible = false
 	_image.visible = _image.texture != null

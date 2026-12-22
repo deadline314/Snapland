@@ -12,11 +12,11 @@ const SETTING := "island_events"
 const FIRST_DELAY := 150.0
 
 const EVENTS := [
-	{"id": "shower", "sticker": "event-shower", "title": "午後陣雨", "how": "下雨時踩三個水窪，雨停拍彩虹。",
+	{"id": "shower", "sticker": "event-shower", "title": "午後陣雨", "how": "下雨的時候踩三個水窪，等雨停了拍彩虹。",
 		"phases": ["dawn", "noon"], "seconds": 100.0, "cooldown": 300.0, "weight": 1.0},
-	{"id": "wind", "sticker": "event-wind", "title": "追風氣球", "how": "起風時追上氣球。",
+	{"id": "wind", "sticker": "event-wind", "title": "追風氣球", "how": "起風的時候去把氣球追到。",
 		"phases": ["noon", "dusk"], "seconds": 70.0, "cooldown": 300.0, "weight": 1.0},
-	{"id": "fireworks", "sticker": "event-fireworks", "title": "海灣煙火", "how": "傍晚到海風觀景台，煙火最大時按快門。",
+	{"id": "fireworks", "sticker": "event-fireworks", "title": "海灣煙火", "how": "傍晚去海風觀景台，等煙火最大朵的時候按快門。",
 		"phases": ["dusk", "night"], "seconds": 90.0, "cooldown": 360.0, "weight": 1.0},
 ]
 

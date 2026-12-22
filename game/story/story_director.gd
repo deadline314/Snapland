@@ -19,30 +19,30 @@ const QUESTS: Dictionary = {
 	"quest-001": {
 		"id": "quest-001", "title": "替小角作保", "photo_id": "photo-welcome-quest-1",
 		"steps": [
-			{"prompt": "門第二次退件，缺什麼？", "options": ["保人", "尾巴", "停車證"], "correct": 0, "feedback": "小角認識的人裡，只有你有臉。"},
-			{"prompt": "保人全身照要拍誰？", "options": ["拍你自己", "拍鞋子就好", "拍票票"], "correct": 0, "feedback": "鞋子也要入鏡，方便日後指認。"},
-			{"prompt": "拱門的鏡頭怎麼辦？", "options": ["用彩帶擋住", "跟它講道理", "請它吃飯"], "correct": 0, "feedback": "裝飾而已。誰問都這樣講。"}
+			{"prompt": "門第二次退件了，是缺什麼？", "options": ["保人", "尾巴", "停車證"], "correct": 0, "feedback": "小角認識的人裡面，只有你有臉。"},
+			{"prompt": "保人的全身照要拍誰？", "options": ["拍你自己", "拍鞋子就好", "拍票票"], "correct": 0, "feedback": "鞋子也要拍進去，以後找人比較好認。"},
+			{"prompt": "拱門上的鏡頭要怎麼辦？", "options": ["用彩帶擋住", "跟它講道理", "請它吃飯"], "correct": 0, "feedback": "那只是裝飾。不管誰來問都這樣講。"}
 		]
 	},
 	"quest-002": {
 		"id": "quest-002", "title": "被轉過的入口牌", "photo_id": "photo-welcome-quest-2",
 		"steps": [
-			{"prompt": "牌子昨晚被轉去哪邊？", "options": ["維護線外", "餐廳", "天上"], "correct": 0, "feedback": "照著走的那團，今天少兩個。"},
-			{"prompt": "入口箭頭該指哪裡？", "options": ["園區裡面", "碼頭", "維護線"], "correct": 0, "feedback": "阿浪拿焊槍出來了。"},
-			{"prompt": "今天的稿怎麼唸？", "options": ["照牌子唸", "照稿子唸", "不唸"], "correct": 0, "feedback": "扣八百。他當門票錢。"}
+			{"prompt": "牌子昨天晚上被轉去哪邊？", "options": ["維護線外", "餐廳", "天上"], "correct": 0, "feedback": "照著牌子走的那團，今天少了兩個人。"},
+			{"prompt": "入口的箭頭應該指哪裡？", "options": ["園區裡面", "碼頭", "維護線"], "correct": 0, "feedback": "阿浪把焊槍拿出來了。"},
+			{"prompt": "今天的稿子要怎麼唸？", "options": ["照牌子唸", "照稿子唸", "不唸"], "correct": 0, "feedback": "被扣八百。他說就當作是買門票。"}
 		]
 	}
 }
 
 const EXPLORATIONS: Array[Dictionary] = [
-	{"id": "explore-001", "zone": "welcome", "title": "花壇裡的眼睛", "interaction": "花壇的感應器會跟著人轉。站上腳印，擺個表情，等它眨眼時拍照。", "hint": "花壇旁畫著腳印。", "photo_id": "photo-welcome-explore-1"},
-	{"id": "explore-002", "zone": "welcome", "title": "歡迎牌的影子", "interaction": "轉動展示燈，把歡迎字樣的影子對進牆上的框，再按快門。", "hint": "牆上有框，燈座能轉。", "photo_id": "photo-welcome-explore-2"},
-	{"id": "explore-003", "zone": "welcome", "title": "保人合照", "interaction": "借一塊小角立牌放上長椅，坐到旁邊，按扶手上的快門。", "hint": "立牌在長椅旁的借用架。", "photo_id": "photo-welcome-explore-3"}
+	{"id": "explore-001", "zone": "welcome", "title": "花壇裡的眼睛", "interaction": "花壇的感應器會跟著人轉。站到腳印上擺個表情，等它眨眼的時候拍照。", "hint": "花壇旁邊的地上有畫腳印。", "photo_id": "photo-welcome-explore-1"},
+	{"id": "explore-002", "zone": "welcome", "title": "歡迎牌的影子", "interaction": "轉動展示燈，讓歡迎字樣的影子落進牆上的框，再按快門。", "hint": "牆上有一個框，燈座可以轉。", "photo_id": "photo-welcome-explore-2"},
+	{"id": "explore-003", "zone": "welcome", "title": "保人合照", "interaction": "借一塊小角的立牌放到長椅上。坐在它旁邊，再按扶手上的快門。", "hint": "立牌放在長椅旁邊的借用架上。", "photo_id": "photo-welcome-explore-3"}
 ]
 
 const PROLOGUE_ENTRY: Dictionary = {
 	"id": "prologue-boat", "title": "晚風號，末班", "status": "available", "replayable": true,
-	"description": "重看靠岸前那一分鐘。看完回到原地。"
+	"description": "重看靠岸前的那一分鐘，看完會回到原地。"
 }
 
 var _story_data: Dictionary = {}

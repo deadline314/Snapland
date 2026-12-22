@@ -10,9 +10,9 @@ const TITLE := "員工大合照，十點交"
 const WELCOME := "photo-welcome-story-1"
 const SEATS := ["靠燈塔", "正中間", "靠摩天輪"]
 const CHOICES := [
-	"燈塔旁。夜班下來就看得到。",
-	"正中間。誰都別想裝沒看見。",
-	"靠摩天輪。最上面那車還沒下來。",
+	"放在燈塔旁邊。上夜班的人下班就看得到。",
+	"放在正中間。誰都不能裝作沒看到。",
+	"放在靠摩天輪那邊。最上面那節的人還沒下來。",
 ]
 
 enum Beat { INVITE, PRINT, CAKE, COUNT, CALL, JOIN, SHUTTER, SIGNED, END }
@@ -45,12 +45,12 @@ static func invitation(progress: Node) -> String:
 	var left := missing(progress)
 	var count := int(progress.normal_count())
 	if count < REQUIRED:
-		return "還差 %d 張拍貼。相簿的空格有寫去哪拍。" % (REQUIRED - count)
+		return "還差 %d 張拍貼。相簿的空格有寫要去哪裡拍。" % (REQUIRED - count)
 	if not left.is_empty():
 		var district := left.front() as String
 		if district == "welcome": return "先回迎賓大道找票票報到。"
-		return "還有 %d 區沒報到。先去%s找%s。" % [left.size(), Routes.title(district), Visit.host_name(district)]
-	return "十區都報到了。月影劇台，十點前要交。"
+		return "還有 %d 區沒有報到。先去%s找%s。" % [left.size(), Routes.title(district), Visit.host_name(district)]
+	return "十區都報到了。去月影劇台拍合照，十點以前要交。"
 
 
 static func validate(progress: Node, details: Dictionary) -> bool:
@@ -140,15 +140,15 @@ func skip_lines() -> void:
 
 func line() -> Array:
 	match beat:
-		Beat.INVITE: return ["票票", "公司要一張員工大合照，十點交。少一個，扣全體餐費。", "選背景"]
-		Beat.PRINT: return ["露露", "挑一張掛後面。他們說要『有生氣的』。", "就這張"]
-		Beat.CAKE: return ["糖姨", "過期十一天，還能吃。先擺著，給沒來的。", "放這裡"]
-		Beat.COUNT: return ["阿浪", "名單六個，框裡六個，好。……右邊那個是誰？", "看右邊"]
-		Beat.CALL: return ["小角", "他沒照片，上個月我也沒有。露露，直播不要關。", "搖鈴"]
-		Beat.JOIN: return ["團長", "別拍我。我的臉有人在用。", "往中間站"]
-		Beat.SHUTTER: return ["露露", "四萬人在線上。想說什麼用臉說，三秒。", "按快門"]
-		Beat.SIGNED: return ["阿浪", "公司打來了。……我兩隻手都沒空，讓它響。", "看外面"]
-	return ["旁白", "外面的人看到了。留言四萬則。船沒有來。", "回園區"]
+		Beat.INVITE: return ["票票", "公司要一張員工大合照，十點以前要交。少一個人，大家的餐費都要扣。", "選背景"]
+		Beat.PRINT: return ["露露", "挑一張照片掛在後面。他們說要『有生氣的』。", "就這張"]
+		Beat.CAKE: return ["糖姨", "這蛋糕過期十一天了，還可以吃。先擺著，留給沒來的人。", "放這裡"]
+		Beat.COUNT: return ["阿浪", "名單上六個人，框裡面也是六個，好。……右邊那個是誰？", "看右邊"]
+		Beat.CALL: return ["小角", "他沒有照片啦，我上個月也沒有啊。露露，直播先不要關。", "搖鈴"]
+		Beat.JOIN: return ["團長", "不要拍我。我的臉有別人在用。", "往中間站"]
+		Beat.SHUTTER: return ["露露", "現在有四萬人在線上。想講什麼就用表情講，給你們三秒。", "按快門"]
+		Beat.SIGNED: return ["阿浪", "公司打電話來了。……我兩隻手都沒空，就讓它響吧。", "看外面"]
+	return ["旁白", "外面的人看到了，留言有四萬則。船沒有來。", "回園區"]
 
 
 func tip() -> String:
@@ -156,9 +156,9 @@ func tip() -> String:
 		Beat.INVITE: return TITLE
 		Beat.PRINT: return "%s   %d / %d　·　左右換照片，上下換區" % [Routes.title(region()), index + 1, prints.size()]
 		Beat.CAKE: return SEATS[seat] + "　·　" + CHOICES[seat]
-		Beat.COUNT: return "名單上沒有他。員工編號是 001。"
-		Beat.CALL: return "小角旁邊那顆鈴，搖了他就會過來"
-		Beat.JOIN: return "馬戲團說他出差。出差七年。"
-		Beat.SHUTTER: return "重拍不會蓋掉第一張" if old_print else "合照收進迎賓大道那一冊"
+		Beat.COUNT: return "名單上沒有他這個人。他的員工編號是 001。"
+		Beat.CALL: return "小角旁邊有一顆鈴，你搖一下他就會過來"
+		Beat.JOIN: return "馬戲團說他去出差了，已經出差七年。"
+		Beat.SHUTTER: return "重拍不會蓋掉第一張" if old_print else "合照會收進迎賓大道那一冊"
 		Beat.SIGNED: return "第一張還在" if old_print else "合照已收進相簿"
-	return "地底劇場還有一台機器。拍滿 180 張，它才開門。"
+	return "地底劇場還有一台機器。要拍滿 180 張，它才會開門。"

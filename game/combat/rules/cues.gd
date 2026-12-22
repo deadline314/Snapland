@@ -12,7 +12,7 @@ var _before := 0
 
 
 func lesson() -> String:
-	return "導播喊什麼就做什麼。四秒。"
+	return "導播喊什麼你就做什麼，每次有四秒。"
 
 
 func step() -> void:

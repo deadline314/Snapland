@@ -111,11 +111,11 @@ func _build_region_geometry() -> void:
 ## Six things to poke at. Each returns a line for the notice and stirs the place.
 func _build_curios() -> void:
 	add_curio("garden:curio:tank", "敲標本槽", Vector3(1.95, GROUND_Y, -2.35), _life.knock_tank, "guard_break")
-	add_curio("garden:curio:pots", "數一次花盆", Vector3(-1.85, Scenery.TERRAIN_Y, 13.4), _life.count_pots, "game_touch")
+	add_curio("garden:curio:pots", "數一數花盆", Vector3(-1.85, Scenery.TERRAIN_Y, 13.4), _life.count_pots, "game_touch")
 	add_curio("garden:curio:filter", "取下第三十九格", Vector3(10.4, GROUND_Y, 7.95), _life.take_filter, "ui_deny")
-	add_curio("garden:curio:valve", "開營養閥", Vector3(-4.35, GROUND_Y, 4.5), _life.open_feed, "dodge")
-	add_curio("garden:curio:drip", "捏點滴袋", Vector3(-6.45, GROUND_Y, -9.2), _life.squeeze_bag, "game_touch")
-	add_curio("garden:curio:gauge", "敲供氧表", Vector3(-10.55, GROUND_Y, -5.75), _life.tap_gauge, "hit_heavy")
+	add_curio("garden:curio:valve", "打開營養閥", Vector3(-4.35, GROUND_Y, 4.5), _life.open_feed, "dodge")
+	add_curio("garden:curio:drip", "捏一下點滴袋", Vector3(-6.45, GROUND_Y, -9.2), _life.squeeze_bag, "game_touch")
+	add_curio("garden:curio:gauge", "敲敲供氧表", Vector3(-10.55, GROUND_Y, -5.75), _life.tap_gauge, "hit_heavy")
 
 
 ## The walkable floors keep their plan: lab tile in the middle, bare concrete on

@@ -319,7 +319,7 @@ func _ready() -> void:
 	title_stack.add_child(_detail_title)
 	_detail_body.add_child(_detail_text)
 
-	var legend := Paper.label("白方塊：你　金框：目的地　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這" if not thief_area.is_empty() else "") + ("　小旗：差事" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
+	var legend := Paper.label("白方塊：你　金框：目的地　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這附近" if not thief_area.is_empty() else "") + ("　小旗：工作" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
 	legend.name = "IslandMapLegend"
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Drawn above the focused back stub's rim, which reaches up past the footer.
@@ -330,7 +330,7 @@ func _ready() -> void:
 
 func _add_destination_buttons() -> void:
 	_hub = _make_button("海風碼頭", "MapHub")
-	_hub.tooltip_text = "下船的地方"
+	_hub.tooltip_text = "你下船的地方"
 	_connect_selection(_hub, _select_hub)
 	for index in range(mini(12, _games.size())):
 		var game: Dictionary = _games[index]
@@ -355,7 +355,7 @@ func _add_destination_buttons() -> void:
 		var zone_name := str(zone.get("name", zone_id))
 		var playable := RegionRoutes.supports(zone_id)
 		var threshold := RegionRoutes.threshold(zone_id) if playable else int(zone.get("threshold", 0))
-		gate.tooltip_text = "%s｜%d 張普通拍貼 · %s" % [zone_name, threshold, "不消耗" if playable else "還沒開"]
+		gate.tooltip_text = "%s｜%d 張普通拍貼 · %s" % [zone_name, threshold, "不會扣掉" if playable else "還沒開"]
 		for pick in daily_picks:
 			if str(GameCatalog.identity(str(pick)).get("zone", "")) == zone_id:
 				_mark_pick(gate)
@@ -482,15 +482,15 @@ func _bearing(point: Vector3) -> String:
 func _select_hub() -> void:
 	if not _set_map_selection(_hub, _position("arrival")):
 		return
-	_detail_title.text = "海風碼頭｜下船的地方"
-	_detail_text.text = "地圖最南邊。沿木棧橋往北就到廣場。"
+	_detail_title.text = "海風碼頭｜你下船的地方"
+	_detail_text.text = "在地圖的最南邊。沿著木棧橋往北走就會到廣場。"
 
 func _select_game(button: Button, game_id: String, number: int, game: Dictionary) -> void:
 	var point := _position(game_id)
 	if not _set_map_selection(button, point):
 		return
 	_detail_title.text = "第 %02d 站｜%s" % [number, str(game.get("name", game_id))]
-	var goal := str(game.get("goal", "玩一局再說。"))
+	var goal := str(game.get("goal", "先玩一局再說。"))
 	_detail_text.text = goal if not point.is_finite() else "%s｜%s\n%s" % [_bearing(point), IslandShape.area_at(Vector2(point.x, point.z)), goal]
 
 func _select_zone(button: Button, zone: Dictionary) -> void:
@@ -501,15 +501,15 @@ func _select_zone(button: Button, zone: Dictionary) -> void:
 		return
 	var threshold := RegionRoutes.threshold(region) if playable else int(zone.get("threshold", 0))
 	var remaining := maxi(threshold - _normal_count, 0)
-	var arrival := ("可前往" if remaining == 0 else "還進不去") if playable else "還沒開"
-	_detail_title.text = "%s｜%s" % [str(zone.get("name", "沒掛牌的區")), arrival]
-	var qualification := "夠了，可以進" if remaining == 0 else "還差 %d 張" % remaining
-	var progress := "普通拍貼 %d / %d 張\n%s。拍貼不會扣。" % [_normal_count, threshold, qualification]
+	var arrival := ("可以去了" if remaining == 0 else "還進不去") if playable else "還沒開"
+	_detail_title.text = "%s｜%s" % [str(zone.get("name", "還沒掛牌子的區")), arrival]
+	var qualification := "張數夠了，可以進去" if remaining == 0 else "還差 %d 張" % remaining
+	var progress := "普通拍貼 %d / %d 張\n%s。拍貼不會被扣掉。" % [_normal_count, threshold, qualification]
 	if playable:
-		var location := "在島的%s邊，回來不收費。" % _bearing(point) if point.is_finite() else "回來不收費。"
+		var location := "在島的%s邊，回來不用錢。" % _bearing(point) if point.is_finite() else "回來不用錢。"
 		_detail_text.text = progress + "\n" + location
 	else:
-		_detail_text.text = "%s\n%s" % [str(zone.get("theme", "沒人說裡面有什麼。")), progress]
+		_detail_text.text = "%s\n%s" % [str(zone.get("theme", "沒有人說過裡面有什麼。")), progress]
 
 func _set_map_selection(button: Button, point: Vector3) -> bool:
 	if button == _selected:

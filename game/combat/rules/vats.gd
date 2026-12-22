@@ -11,7 +11,7 @@ var _clocks: Array[int] = [0, 0]
 
 
 func lesson() -> String:
-	return "重擊打翻糖缸，黏住的都一樣慢。"
+	return "用重擊打翻糖缸，誰被黏住都會變慢。"
 
 
 func begin() -> void:

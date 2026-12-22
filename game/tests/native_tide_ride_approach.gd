@@ -29,7 +29,7 @@ func _run() -> void:
    _check(world.island_attractions._ride_lights[0].light_energy>0.0 and world.island_attractions._ride_lights[1].light_energy>0.0,"both visible boardwalk lamps illuminate the nighttime ride")
   await _key(KEY_E);await _frames(2)
   _check(world.is_riding(),phase+" E boards the existing ride")
-  _check(main.context_action.text=="E   下來走走",phase+" HUD names the actual exit")
+  _check(main.context_action.text=="E   下來走路",phase+" HUD names the actual exit")
   for checkpoint in 4:
    await _frames(20)
    _check(world.is_riding(),phase+" remains seated before natural finish")

@@ -104,7 +104,7 @@ func _put_block() -> bool:
 	var shift: Vector2i = [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT][selection]
 	var next := Vector2i.ZERO if blocks.is_empty() else blocks[-1] + shift
 	if blocks.has(next):
-		tip = "那格滿了，換個方向。"
+		tip = "那一格滿了，換個方向。"
 		return false
 	blocks.append(next)
 	return blocks.size() == 3
@@ -134,11 +134,11 @@ func press(credit := "") -> bool:
 				return false
 		"align", "catch":
 			if not aligned():
-				tip = "往黃框移一格。" if aiming() else "等它進黃框再按。"
+				tip = "再往黃框移一格。" if aiming() else "等它進到黃框再按。"
 				return false
 		"pick":
 			if beat.target >= 0 and selection != beat.target:
-				tip = "不對，換一個。"
+				tip = "不對，再換一個。"
 				return false
 			swatch = selection
 			caption = beat.options[selection]
@@ -159,7 +159,7 @@ func press(credit := "") -> bool:
 		"credit":
 			caption = "特別演出　" + _clean_credit(credit)
 		_:
-			tip = "布景沒載好，出去再進來。"
+			tip = "布景沒有載好，先出去再進來一次。"
 			return false
 	step += 1
 	_enter()

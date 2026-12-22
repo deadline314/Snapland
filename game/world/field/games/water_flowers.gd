@@ -154,7 +154,7 @@ func press() -> void:
 	else:
 		wasted += 1
 		feedback("miss")
-		field.say("還不渴啦", 0.6)
+		field.say("它還不渴啦", 0.6)
 
 
 func conclude(medal: int) -> void:

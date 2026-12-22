@@ -108,7 +108,7 @@ func _run() -> void:
 	album._refresh_book()
 	tile = album.find_child("AlbumPhoto_photo-harbor-game-1", true, false) as Button
 	tile.pressed.emit()
-	expect(overlay.find_child("PhotoViewer", true, false) == null and album._photo_details.text.contains("先留在本子裡"), "missing harbor images retain card with safe explanation")
+	expect(overlay.find_child("PhotoViewer", true, false) == null and album._photo_details.text.contains("留在本子裡"), "missing harbor images retain card with safe explanation")
 	album.queue_free()
 	await frames()
 	progress.achievements.erase("ACH_GAME_013")

@@ -61,7 +61,7 @@ func _run() -> void:
 	await _frames(2)
 	if not bool(_finished_result.success) or bool(_finished_result.devil) or int(_finished_model.qualified_count) != 2 or int(_finished_model.perfect_count) != 2 or int(_finished_model.misses) != 1 or int(_finished_result.score) <= 0 or not progress.photos.has(SHADOW_PHOTO) or progress.photos.has(SHADOW_DEVIL_PHOTO):
 		await _fail("Two precise plates and a miss did not earn ordinary-only success: "+str(_finished_result)); return
-	if not _find_label_text(main.overlay,"精準定影") or not _find_label_text(main.overlay,"未達投影門檻") or not _find_label_text(main.overlay,"普通拍貼入冊"):
+	if not _find_label_text(main.overlay,"精準定影") or not _find_label_text(main.overlay,"未達投影門檻") or not _find_label_text(main.overlay,"普通拍貼收進名冊了"):
 		await _fail("Ordinary result does not distinguish its precise and missed plates"); return
 	if not main._capture("shadow-real-ordinary-result.png"): await _fail("Capture ordinary result"); return
 	var file := FileAccess.open(path.get_base_dir().path_join("outcomes.json"),FileAccess.WRITE)

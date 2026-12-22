@@ -29,7 +29,7 @@ const STEP := 1.0 / 60.0
 const MAX_CATCH_UP := 4
 ## The first fight ever: one line at a time, gone as soon as it has been done.
 ## verb counter in the model -> what to say, with the button's name put in.
-const LESSONS := [["light1", "light", "%s 斬，連按三下"], ["dodge", "dodge", "紅線亮滿前按 %s 閃開"], ["perfect", "shutter", "白框出現時按 %s"], ["dismantle", "heavy", "跪下的，按 %s 拆掉"]]
+const LESSONS := [["light1", "light", "按 %s 揮刀，可以連按三下"], ["dodge", "dodge", "紅線亮滿之前，按 %s 閃開"], ["perfect", "shutter", "看到白框的時候按 %s"], ["dismantle", "heavy", "他跪下來的時候，按 %s 把他拆掉"]]
 const OUTRO_WON := 1.15
 const OUTRO_LOST := 1.5
 

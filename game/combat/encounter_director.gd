@@ -144,7 +144,7 @@ func _call_boss(player: Vector3) -> bool:
 		add_patrol(boss, spot, Vector2.RIGHT)
 		if not _announced.has(boss):
 			_announced[boss] = true
-			notice_requested.emit("%s出來了，在附近等你。" % Enemies.body(Encounters.TABLE[boss].boss).name)
+			notice_requested.emit("%s跑出來了，他在附近等你。" % Enemies.body(Encounters.TABLE[boss].boss).name)
 		return true
 	return false
 
@@ -262,7 +262,7 @@ func take_bag() -> void:
 	if not is_instance_valid(_progress): return
 	var taken: Variant = _progress.update_refit(func(ledger: Dictionary) -> int: return Ledger.pick_up(ledger))
 	if taken is int and taken > 0:
-		notice_requested.emit("撿回零件 %d" % taken)
+		notice_requested.emit("撿回了 %d 個零件" % taken)
 		bag_taken.emit(taken)
 	refresh_bag()
 

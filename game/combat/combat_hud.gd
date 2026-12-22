@@ -102,10 +102,10 @@ func take(events: Array[Dictionary]) -> void:
 				_cue = str(event.text)
 				_cue_life = 2.6
 			"cue_done":
-				_cue = "卡。過了。"
+				_cue = "卡，這個過了。"
 				_cue_life = 1.0
 			"cue_missed":
-				_cue = "重來"
+				_cue = "再來一次"
 				_cue_life = 0.9
 			"rule": hint(str(event.text), 1.8)
 			"combo_end":

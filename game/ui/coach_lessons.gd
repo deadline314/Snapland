@@ -8,16 +8,16 @@ extends RefCounted
 const LONGEST := 16
 const TABLE := {
 	"move": {"caps": ["move"], "text": "走動", "hold": 14.0},
-	"interact": {"caps": ["interact"], "text": "對話、使用眼前的東西", "hold": 10.0},
-	"photo": {"caps": ["photo"], "text": "拍一張，存進名冊", "hold": 10.0},
-	"map": {"caps": ["map"], "text": "打開地圖，查下一站", "hold": 10.0},
+	"interact": {"caps": ["interact"], "text": "跟人說話，或用眼前的東西", "hold": 10.0},
+	"photo": {"caps": ["photo"], "text": "拍一張照片，會存進名冊", "hold": 10.0},
+	"map": {"caps": ["map"], "text": "打開地圖，看下一站在哪", "hold": 10.0},
 	"menu": {"caps": ["menu"], "text": "相簿、衣櫃、設定", "hold": 8.0},
-	"fight": {"caps": ["attack"], "text": "打機台，相片補血", "hold": 10.0},
-	"dodge": {"caps": ["dodge"], "text": "亮紅光時閃開", "hold": 10.0},
-	"shutter": {"caps": ["shutter"], "text": "快門可以定住牠們", "hold": 10.0},
-	"upgrade": {"caps": ["interact"], "text": "用零件換改裝", "hold": 10.0},
-	"film": {"caps": [], "text": "底片少，留給大的", "hold": 8.0},
-	"gate": {"caps": [], "text": "相片夠了，門才會開", "hold": 8.0},
+	"fight": {"caps": ["attack"], "text": "打機台，拿到相片會補血", "hold": 10.0},
+	"dodge": {"caps": ["dodge"], "text": "亮紅光的時候要閃開", "hold": 10.0},
+	"shutter": {"caps": ["shutter"], "text": "按快門可以把牠們定住", "hold": 10.0},
+	"upgrade": {"caps": ["interact"], "text": "可以用零件換改裝", "hold": 10.0},
+	"film": {"caps": [], "text": "底片很少，要留給大隻的", "hold": 8.0},
+	"gate": {"caps": [], "text": "相片拍夠了，門才會開", "hold": 8.0},
 }
 
 

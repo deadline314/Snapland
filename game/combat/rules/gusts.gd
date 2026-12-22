@@ -12,7 +12,7 @@ var _clock := 0
 
 
 func lesson() -> String:
-	return "順風挑飛，會撞上護欄。"
+	return "順著風把人挑起來，他會撞上護欄。"
 
 
 func begin() -> void:
@@ -22,7 +22,7 @@ func begin() -> void:
 func step() -> void:
 	_clock += 1
 	var left := EVERY - _clock % EVERY
-	if left == NOTICE: _tell("風要轉向", model.hero.pos)
+	if left == NOTICE: _tell("風要換方向了", model.hero.pos)
 	if left == EVERY:
 		way = -way
 		model.say("gust", model.hero.pos, {"dir": int(way)})

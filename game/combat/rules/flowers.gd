@@ -10,7 +10,7 @@ var _clocks: Array[int] = [0, 0, 0]
 
 
 func lesson() -> String:
-	return "對著花按快門，它會開。"
+	return "對著花按快門，花就會開。"
 
 
 func begin() -> void:

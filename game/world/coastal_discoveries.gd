@@ -130,8 +130,8 @@ func activate(id: String) -> bool:
 
 func prompt(id: String) -> String:
 	if controlling: return "←／→ 或拖曳轉燈鏡 · E 離開"
-	if id == "coast:lighthouse": return "轉動燈鏡，找海上的回光"
-	if id == "coast:glass-garden": return "關閉灑水，留下花朵" if garden_open else "打開溫室灑水"
+	if id == "coast:lighthouse": return "轉動燈鏡，找出海上的反光"
+	if id == "coast:glass-garden": return "關掉灑水，花會留著" if garden_open else "打開溫室的灑水"
 	return ""
 
 func end_control() -> bool:

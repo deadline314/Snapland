@@ -288,7 +288,7 @@ func _reset_to_entry() -> bool:
 
 func switch_tracks() -> String:
 	if not _train.select_next_branch():
-		return "車還沒回站，不能換"
+		return "車還沒有回站，現在不能換"
 	_sync_station_controls()
 	return "換到" + _train.branch_label()
 
@@ -302,7 +302,7 @@ func operate_train() -> String:
 func reset_train() -> String:
 	_train.reset()
 	_sync_station_controls()
-	return "車回站，左線"
+	return "車回站了，走左線"
 
 
 func train_state() -> Dictionary:

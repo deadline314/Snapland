@@ -175,7 +175,7 @@ func _album_replays(region: String, photo_id: String, record: Dictionary) -> boo
 		_check(false, "%s: album shows both the greeting and the errand photo" % region)
 		return false
 	var status := tile.find_child("AlbumPhotoStatus", true, false) as Label
-	_check(status != null and status.text == "已收藏 · 差事", "%s: the errand tile is marked as a collected errand" % region)
+	_check(status != null and status.text == "已收藏 · 工作", "%s: the errand tile is marked as a collected errand" % region)
 	tile.pressed.emit()
 	var replay := main.overlay.find_child("PhotoViewerReplayStory", true, false) as Button
 	if replay == null:

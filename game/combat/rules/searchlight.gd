@@ -14,7 +14,7 @@ var _light: Dictionary
 
 
 func lesson() -> String:
-	return "別站在燈裡。機器被照到會瞎。"
+	return "不要站在燈光裡。機器被照到會看不見。"
 
 
 func begin() -> void:
@@ -41,7 +41,7 @@ func step() -> void:
 	_called += 1
 	var side := -1.0 if model.hero.pos.x > 0.0 else 1.0
 	model.add_foe("sweeper", Vector3(side * (model.half.x - 0.6), 0, 0))
-	_tell("照到了。清場機來了。", model.hero.pos)
+	_tell("你被照到了，清場機要來了。", model.hero.pos)
 
 
 func hero_damage(foe: Actor) -> float:
@@ -49,4 +49,4 @@ func hero_damage(foe: Actor) -> float:
 
 
 func hud_line() -> String:
-	return "燈在找人" if _rest <= 0 else "警報中"
+	return "燈正在找人" if _rest <= 0 else "警報中"

@@ -94,7 +94,7 @@ func _run() -> void:
 		missing_tile.emit_signal("pressed")
 		await _frames(1)
 		_check(_overlay.find_child("PhotoViewer", true, false) == null, "a collected card with no real image never opens a fake viewer")
-		_check((_overlay.find_child("AlbumPhotoDetails", true, false) as Label).text.contains("先留在本子裡"), "a missing photo gives a gentle explanation in the book")
+		_check((_overlay.find_child("AlbumPhotoDetails", true, false) as Label).text.contains("留在本子裡"), "a missing photo gives a gentle explanation in the book")
 	if tile is Button:
 		tile.grab_focus()
 		await _frames(1)

@@ -26,7 +26,7 @@ func _ready() -> void:
 	tracker = Paper.button("", clear_pin, self)
 	tracker.name = "PinnedPostcard"
 	tracker.focus_mode = FOCUS_NONE
-	tracker.tooltip_text = "取消指引"
+	tracker.tooltip_text = "不用帶路了"
 	tracker.hide()
 	resized.connect(_layout)
 
@@ -77,7 +77,7 @@ func update_nearby(world: Node3D, region: String, delta: float) -> void:
 		action.visible = not active.is_empty()
 		if action.visible:
 			action.text = "R   %s · %s" % ["重拍" if kept else Stops.TYPES[stop.kind], stop.title]
-			action.tooltip_text = "手把 X · 舊的還在" if kept else "手把 X"
+			action.tooltip_text = "手把 X · 舊的那張還在" if kept else "手把 X"
 			_layout()
 	if pinned.is_empty():
 		return

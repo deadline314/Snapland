@@ -22,7 +22,7 @@ static func attach(world: Node3D, open: Callable) -> Node3D:
 	dorm._build(world)
 	# Not add_curio(): the world has already settled its marker animations by now.
 	var spot := Vector3(SITE.x + 0.9, IslandLayout.LAWN_Y, SITE.y + 2.3)
-	var point: Dictionary = world._register_interaction_point(POINT, "進員工宿舍", spot, world._label("◇", spot + Vector3(0, 1.75, 0), 38, LAMP))
+	var point: Dictionary = world._register_interaction_point(POINT, "進去員工宿舍", spot, world._label("◇", spot + Vector3(0, 1.75, 0), 38, LAMP))
 	point["sound"] = "ui_open"
 	point["act"] = func() -> String:
 		open.call()

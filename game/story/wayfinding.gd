@@ -77,7 +77,7 @@ static func entry_status(entry: Dictionary, snapshot: Dictionary) -> String:
 			if step >= QUEST_STEP_COUNT:
 				return "完成 ✓"
 			# Same count as the HUD quest line: steps already done out of three.
-			return "有事找你" if step <= 0 else "差事 %d/3" % step
+			return "有事找你" if step <= 0 else "工作 %d/3" % step
 		"games":
 			var ids: Array = target.get("ids", [])
 			var collected := 0

@@ -140,8 +140,8 @@ func _rotor(at: Vector3, reach: float, blades: int) -> Node3D:
 
 func _pull_brake() -> String:
 	_braked = not _braked
-	if _braked: return _say("wind-off", ["葉片停了。廣場的燈閃了一下。", "又停了。儀表說你欠 3 度電。"])
-	return _say("wind-on", ["轉起來了。沒有人來道謝。", "電往廣場去，這裡沒有。"])
+	if _braked: return _say("wind-off", ["葉片停了。廣場的燈閃了一下。", "又停了。儀表上寫你欠 3 度電。"])
+	return _say("wind-on", ["風車轉起來了。沒有人來跟你說謝謝。", "電都送去廣場了，這裡沒有。"])
 
 
 # --- Tide: the water plant ------------------------------------------------------------
@@ -203,7 +203,7 @@ func _drink() -> String:
 	var tween := create_tween()
 	tween.tween_property(_rake, "position:y", 1.1, 0.12)
 	tween.tween_property(_rake, "position:y", 0.98, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	return _say("tide", ["有鐵味。帳上扣 12 元。", "黃的。先放著沉一沉。", "今天的 0.8 公升喝完了。", "水龍頭不理你。"])
+	return _say("tide", ["水有鐵的味道。你的帳上扣了 12 元。", "水是黃的。要先放一陣子讓它沉澱。", "你今天的 0.8 公升已經喝完了。", "水龍頭完全沒有反應。"])
 
 
 # --- Lookout: the search tower -------------------------------------------------------------
@@ -264,7 +264,7 @@ func _lookout_lit(cold: ColdKit) -> void:
 
 func _call_tower() -> String:
 	_aim_player = 4.0
-	return _say("lookout", ["燈轉過來，停在你臉上。", "它數了一次。又數一次。", "塔裡沒有人。燈還是轉過來。"])
+	return _say("lookout", ["燈轉過來，停在你的臉上。", "它數了一次，然後又數了一次。", "塔裡面沒有人，燈還是轉過來了。"])
 
 
 # --- Stage: nobody came back for the gear ----------------------------------------------------
@@ -356,7 +356,7 @@ func _stage_lit(cold: ColdKit) -> void:
 
 func _speak() -> String:
 	_wall_on = 2.4
-	return _say("stage", ["你的聲音晚了兩秒才回來。", "喇叭裡有人咳嗽。不是你。", "「……今天也是美好的一天。」", "只剩電流聲。"])
+	return _say("stage", ["你的聲音過了兩秒才傳回來。", "喇叭裡有人在咳嗽。那不是你。", "「……今天也是美好的一天。」", "只剩下電流的聲音。"])
 
 
 # --- Motion ------------------------------------------------------------------------------

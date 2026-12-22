@@ -544,7 +544,7 @@ func _ready() -> void:
 	tide.name=prefix+str({"candy":"Temperature","nightmarket":"Status","circus":"Status","toy":"Status","garden":"Status","hotel":"Status","sky":"Status","cinema":"Status","theatre":"Status"}.get(region,"Tide"))
 	add_child(tide)
 	if snapshot.has("errand"):
-		var errand := Paper.label("小旗：差事｜" + str(snapshot.errand.goal), 17, Paper.CORAL)
+		var errand := Paper.label("小旗：工作｜" + str(snapshot.errand.goal), 17, Paper.CORAL)
 		errand.name = prefix + "Errand"
 		add_child(errand)
 	var split := region not in ["harbor", "candy", "nightmarket"]
@@ -600,7 +600,7 @@ func _ready() -> void:
 
 func _status_text(region: String) -> String:
 	match region:
-		"candy": return "糖漿："+str(["冷 · 糖塊挺立","溫 · 糖團柔軟","熱 · 糖漿流動"][int(snapshot.temperature)])
+		"candy": return "糖漿："+str(["冷 · 糖塊是硬的","溫 · 糖團是軟的","熱 · 糖漿會流動"][int(snapshot.temperature)])
 		"nightmarket":
 			return "%s · %s" % ["營業中" if snapshot.operating else "已收攤","你在雨棚下" if snapshot.covered else "你在露天區"]
 		"circus", "hotel", "sky", "cinema": return "你在" + String(snapshot.area)
@@ -615,19 +615,19 @@ func _status_text(region: String) -> String:
 			elif train.running:
 				state = "行駛"
 			return "你在%s · %s／%s" % [snapshot.area, side, state]
-	return "漲潮 · 沙洲走不過去" if snapshot.high_tide else "退潮 · 沙洲可以走"
+	return "漲潮中 · 沙洲走不過去" if snapshot.high_tide else "退潮中 · 沙洲可以走過去"
 
 func _legend_text(region: String) -> String:
 	match region:
-		"candy": return "金點是你，紅號是工作台。\n輸送廊通每一台。回迎賓大道免費。"
-		"nightmarket": return "金點是你。綠色雨棚巷，淡紫屋頂。\n北邊斜坡上屋頂。回迎賓大道免費。"
-		"circus": return "金環是你。中間往安全墊，兩側回入口。"
-		"toy": return "金環是你，方點是車。實線是現在的岔道。\n積木街通維修台。回迎賓大道免費。"
-		"garden": return "金環是你，光圈是照得到的地方。\n西邊木棧道，東邊上葉臺。"
-		"cinema": return "金環是你。淺色較高，紅毯通首映台。"
+		"candy": return "金色的點是你，紅色號碼是工作台。\n輸送廊可以走到每一台。回迎賓大道免費。"
+		"nightmarket": return "金色的點是你。綠色是雨棚巷，淡紫色是屋頂。\n北邊的斜坡可以上屋頂。回迎賓大道免費。"
+		"circus": return "金色的圈是你。中間通往安全墊，兩邊可以回入口。"
+		"toy": return "金色的圈是你，方形的點是車，實線是現在的岔道。\n積木街可以到維修台。回迎賓大道免費。"
+		"garden": return "金色的圈是你，光圈是照得到光的地方。\n西邊是木棧道，東邊可以上葉臺。"
+		"cinema": return "金色的圈是你。顏色淺的比較高，走紅毯到首映台。"
 		"theatre":
-			if snapshot.get("below", false): return "金環是你。坡道上舞台，兩側下觀眾席，南端回地面。"
-			return "金環是你。過棧橋，大階梯往下。"
-		"sky": return "金環是你。淺色較高，走斜坡或雲梯上去。"
-		"hotel": return "金環是你，金牌是房號。南邊外廊，北門通海岸。"
-	return "金點是你，紅號能互動。\n漲潮走環岸或搭渡船。回迎賓大道免費。"
+			if snapshot.get("below", false): return "金色的圈是你。坡道上舞台，兩邊下觀眾席，從南邊回地面。"
+			return "金色的圈是你。過了棧橋，從大階梯往下走。"
+		"sky": return "金色的圈是你。顏色淺的比較高，走斜坡或雲梯上去。"
+		"hotel": return "金色的圈是你，金色牌子是房號。南邊是外廊，北門通到海岸。"
+	return "金色的點是你，紅色號碼可以互動。\n漲潮要走環岸步道或搭渡船。回迎賓大道免費。"

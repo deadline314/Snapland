@@ -21,66 +21,66 @@
     }
   },
   "prologue_lines": [
-    {"speaker": "阿浪", "text": "今天也是美好的一天。……靠岸了，行李自己拿，搬運要收費。", "pose": "idle", "cue": {"frame": "announcer", "zoom": 0.6, "action": "greet", "emote": "♪"}},
-    {"speaker": "主角", "text": "等一下，鞋帶。", "pose": "interact", "cue": {"frame": "player", "zoom": 0.55}},
-    {"speaker": "主角", "text": "島不大。亮的那一小塊，還沒有一半。", "pose": "photograph", "cue": {"frame": "island", "zoom": 1.05, "hold": 0.8}},
+    {"speaker": "阿浪", "text": "今天也是美好的一天。……船靠岸了，行李請自己拿，請人搬要收費。", "pose": "idle", "cue": {"frame": "announcer", "zoom": 0.6, "action": "greet", "emote": "♪"}},
+    {"speaker": "主角", "text": "等一下，我綁個鞋帶。", "pose": "interact", "cue": {"frame": "player", "zoom": 0.55}},
+    {"speaker": "主角", "text": "這座島不大，有亮燈的地方還不到一半。", "pose": "photograph", "cue": {"frame": "island", "zoom": 1.05, "hold": 0.8}},
     {"speaker": "主角", "text": "", "pantomime": true, "pose": "photograph", "cue": {"frame": "player", "zoom": 0.5, "emote": "!", "emote_on": "imp", "hold": 1.5}},
-    {"speaker": "主角", "text": "……剛剛橋上有條尾巴。", "pose": "idle", "cue": {"emote": "?", "emote_on": "player", "hold": 0.5}},
-    {"speaker": "阿浪", "text": "麥關了。你在跟誰揮手？手放下，會有人記你。", "pose": "wave", "cue": {"frame": "two", "zoom": 0.8, "action": "greet", "emote": "…"}},
-    {"speaker": "主角", "text": "信上叫我帶相機來。相機就放在同一箱。", "pose": "idle", "cue": {"frame": "wide"}}
+    {"speaker": "主角", "text": "……剛剛橋上有一條尾巴晃過去。", "pose": "idle", "cue": {"emote": "?", "emote_on": "player", "hold": 0.5}},
+    {"speaker": "阿浪", "text": "麥克風關了。你在跟誰揮手？手放下來，會有人把你記下來。", "pose": "wave", "cue": {"frame": "two", "zoom": 0.8, "action": "greet", "emote": "…"}},
+    {"speaker": "主角", "text": "信上叫我帶相機來，相機就跟信放在同一箱。", "pose": "idle", "cue": {"frame": "wide"}}
   ],
   "intro_lines": [
-    {"speaker": "票票", "text": "員工證。……拿正，我這台掃描機比我還老。", "cue": {"frame": "ticket", "zoom": 0.6, "action": "greet"}},
-    {"speaker": "主角", "text": "信上叫我來。證件裝在信封裡，照片是我。", "cue": {"frame": "player", "zoom": 0.7}},
-    {"speaker": "小角", "text": "欸，你那台相機不錯，借我看一下。看一下又不會少一塊。", "cue": {"frame": "imp", "zoom": 0.55, "emote": "!", "hold": 0.6, "action": "greet"}},
-    {"speaker": "主角", "text": "手拿開。", "cue": {"frame": "player", "zoom": 0.7}},
-    {"speaker": "票票", "text": "發證日期七年前。你走錯島，還是走錯年？", "cue": {"frame": "ticket", "zoom": 0.6, "emote": "?"}},
-    {"speaker": "票票", "text": "職稱刮掉了，剩一個『班』字。系統裡沒有你。"},
-    {"speaker": "票票", "text": "沒有的人，照規矩我要按這顆鈕。清場機五分鐘到。", "cue": {"emote": "…", "hold": 0.9}},
-    {"speaker": "小角", "text": "……那個，我先走了。我本來就沒在這裡。", "cue": {"frame": "imp", "zoom": 0.55, "emote": "sweat"}},
-    {"speaker": "票票", "text": "手痠，不按了。進來，到導覽亭找我。相機抓緊。", "cue": {"frame": "ticket", "zoom": 0.6, "hold": 0.8}},
-    {"speaker": "小角", "text": "她沒按。她居然沒按。", "cue": {"frame": "imp", "zoom": 0.6, "emote": "!?"}}
+    {"speaker": "票票", "text": "員工證給我看一下。……拿正一點，我這台掃描機比我還老。", "cue": {"frame": "ticket", "zoom": 0.6, "action": "greet"}},
+    {"speaker": "主角", "text": "是信上叫我來的。證件就裝在信封裡，照片上的人是我。", "cue": {"frame": "player", "zoom": 0.7}},
+    {"speaker": "小角", "text": "欸，你這台相機不錯耶，借我看一下。看一下又不會少一塊肉。", "cue": {"frame": "imp", "zoom": 0.55, "emote": "!", "hold": 0.6, "action": "greet"}},
+    {"speaker": "主角", "text": "把手拿開。", "cue": {"frame": "player", "zoom": 0.7}},
+    {"speaker": "票票", "text": "這張是七年前發的耶。你是走錯島，還是走錯年份？", "cue": {"frame": "ticket", "zoom": 0.6, "emote": "?"}},
+    {"speaker": "票票", "text": "職稱被刮掉了，只剩一個『班』字。系統裡也查不到你。"},
+    {"speaker": "票票", "text": "照規定，名冊上沒有的人我就要按這個按鈕。清場機五分鐘就會到。", "cue": {"emote": "…", "hold": 0.9}},
+    {"speaker": "小角", "text": "……那個，我先走了。你們就當我沒有來過。", "cue": {"frame": "imp", "zoom": 0.55, "emote": "sweat"}},
+    {"speaker": "票票", "text": "我手痠，不按了。你先進來，再到導覽亭找我。相機要抓好。", "cue": {"frame": "ticket", "zoom": 0.6, "hold": 0.8}},
+    {"speaker": "小角", "text": "她沒有按耶。她居然沒有按。", "cue": {"frame": "imp", "zoom": 0.6, "emote": "!?"}}
   ],
   "main_lines": [
-    {"speaker": "票票", "text": "相機沒連線，照規定要沒收。放桌上。", "cue": {"frame": "ticket", "zoom": 0.44, "action": "greet"}},
-    {"speaker": "阿浪", "text": "各位來賓，清場八點準時開始……靠，這頁是內部的。", "cue": {"frame": "announcer", "zoom": 0.46, "emote": "sweat"}},
-    {"speaker": "小角", "text": "沒收喔？那我幫你拿去沒收。給我、給我——", "cue": {"frame": "imp", "zoom": 0.4, "emote": "!", "action": "greet"}},
-    {"speaker": "主角", "text": "你的臉貼在鏡頭上了。", "cue": {"frame": "two", "zoom": 0.6}},
-    {"speaker": "小角", "text": "你按了？我聽到了，你按了。刪掉，我不能有照片。", "cue": {"frame": "imp", "zoom": 0.4, "emote": "!?"}},
-    {"speaker": "票票", "text": "這台刪不掉，它沒連線。……你後面那扇門開了。", "cue": {"frame": "ticket", "zoom": 0.44, "hold": 0.7}},
-    {"speaker": "小角", "text": "少來。它七年沒理過我。", "cue": {"frame": "imp", "zoom": 0.4, "emote": "…"}},
-    {"speaker": "小角", "text": "……它說歡迎光臨。它跟我說歡迎光臨。", "cue": {"hold": 1.0}},
-    {"speaker": "票票", "text": "相機我沒看到。每多一張臉，名冊就多一個人，我也沒看到。", "cue": {"frame": "ticket", "zoom": 0.44}},
-    {"speaker": "票票", "text": "拍滿六張，我替你報一個臨時工。"},
-    {"speaker": "主角", "text": "職稱寫什麼？", "cue": {"frame": "player", "zoom": 0.6}},
-    {"speaker": "票票", "text": "雜工。死了不用賠的那種。", "cue": {"frame": "ticket", "zoom": 0.44}}
+    {"speaker": "票票", "text": "你這台相機沒有連線，照規定我要沒收。先放在桌上。", "cue": {"frame": "ticket", "zoom": 0.44, "action": "greet"}},
+    {"speaker": "阿浪", "text": "各位來賓，清場八點準時開始……靠，這一頁是給內部看的。", "cue": {"frame": "announcer", "zoom": 0.46, "emote": "sweat"}},
+    {"speaker": "小角", "text": "要沒收喔？那我幫你拿去沒收。來，給我，給我——", "cue": {"frame": "imp", "zoom": 0.4, "emote": "!", "action": "greet"}},
+    {"speaker": "主角", "text": "你的臉貼到鏡頭了。", "cue": {"frame": "two", "zoom": 0.6}},
+    {"speaker": "小角", "text": "你按快門了？我有聽到，你按了。快刪掉，我不能有照片。", "cue": {"frame": "imp", "zoom": 0.4, "emote": "!?"}},
+    {"speaker": "票票", "text": "這台沒有連線，照片刪不掉。……欸，你後面那扇門開了。", "cue": {"frame": "ticket", "zoom": 0.44, "hold": 0.7}},
+    {"speaker": "小角", "text": "少騙我了，那扇門七年沒有理過我。", "cue": {"frame": "imp", "zoom": 0.4, "emote": "…"}},
+    {"speaker": "小角", "text": "……它說歡迎光臨。它居然跟我說歡迎光臨。", "cue": {"hold": 1.0}},
+    {"speaker": "票票", "text": "相機我就當作沒看到。你多拍一張臉，名冊就多一個人，這個我也沒看到。", "cue": {"frame": "ticket", "zoom": 0.44}},
+    {"speaker": "票票", "text": "你先拍滿六張，我就用臨時工的名義幫你報到。"},
+    {"speaker": "主角", "text": "職稱要寫什麼？", "cue": {"frame": "player", "zoom": 0.6}},
+    {"speaker": "票票", "text": "寫雜工，就是死了公司不用賠的那種。", "cue": {"frame": "ticket", "zoom": 0.44}}
   ],
   "quest_missions": {
     "quest-001": {
       "title": "替小角作保",
       "speaker": "小角",
-      "motivation": "門第二次要小角補件，要一張保人合照和保人的全身照。他認識的人裡只有玩家有臉。",
+      "motivation": "門第二次要小角補件，要保人合照，還要保人的全身照。他認識的人裡面只有玩家有臉。",
       "legacy_progress_max": 3,
       "completion_photo_id": "photo-welcome-quest-1",
       "steps": [
-        {"step_id": "meet_imp", "kind": "interaction", "target_id": "quest-001", "title": "到大道左側找小角", "goal": "聽小角開價。", "evidence": "玩家與既有 quest-001 互動點互動。"},
-        {"step_id": "frame_the_tail", "kind": "photo", "target_id": "photo-welcome-explore-3", "title": "拍一張保人合照", "goal": "到大道後段長椅，跟小角的立牌合照。", "evidence": "既有 explore-003 拍照成功，Progress.photos 含指定 photo_id。"},
-        {"step_id": "test_bubble_camera", "kind": "minigame_result", "target_id": "game-010", "title": "補保人全身照", "goal": "完成泡泡合照，拍下自己的全身。", "evidence": "game-010 正式或輔助回合成功；practice 回合不算。"}
+        {"step_id": "meet_imp", "kind": "interaction", "target_id": "quest-001", "title": "到大道左側找小角", "goal": "去問小角要做什麼，順便聽他開價。", "evidence": "玩家與既有 quest-001 互動點互動。"},
+        {"step_id": "frame_the_tail", "kind": "photo", "target_id": "photo-welcome-explore-3", "title": "拍一張保人合照", "goal": "走到大道後段的長椅，跟小角的立牌拍一張合照。", "evidence": "既有 explore-003 拍照成功，Progress.photos 含指定 photo_id。"},
+        {"step_id": "test_bubble_camera", "kind": "minigame_result", "target_id": "game-010", "title": "補保人全身照", "goal": "玩一次泡泡合照，把自己的全身拍下來。", "evidence": "game-010 正式或輔助回合成功；practice 回合不算。"}
       ],
-      "outcome": "小角把彩帶綁上拱門，剛好蓋住那顆掃描鏡頭。"
+      "outcome": "小角在拱門上綁了彩帶，剛好蓋住那顆掃描鏡頭。"
     },
     "quest-002": {
       "title": "被轉過的入口牌",
       "speaker": "阿浪",
-      "motivation": "入口箭頭每晚被轉向維護線外。阿浪照稿唸，人就照著走。他要一個人證。",
+      "motivation": "入口的箭頭每天晚上都被人轉到維護線外面。阿浪照稿唸，大家就照著走。他要找一個人證。",
       "legacy_progress_max": 3,
       "completion_photo_id": "photo-welcome-quest-2",
       "steps": [
-        {"step_id": "meet_announcer", "kind": "interaction", "target_id": "quest-002", "title": "到大道右側找阿浪", "goal": "到廣播亭，聽他把麥關掉再講。", "evidence": "玩家與既有 quest-002 互動點互動。"},
-        {"step_id": "inspect_welcome_sign", "kind": "observation", "target_id": "explore-002", "proof_photo_id": "photo-welcome-explore-2", "title": "核對入口箭頭", "goal": "到展示燈前，看箭頭指向哪裡。", "evidence": "既有 explore-002 展示燈／影子互動完成；可用其成功拍照 photo-welcome-explore-2 記錄。"},
-        {"step_id": "guide_the_crowd", "kind": "minigame_result", "target_id": "game-004", "title": "把人帶過路口", "goal": "完成路口指揮，六隊都要過去。", "evidence": "game-004 正式或輔助回合成功；practice 回合不算。"}
+        {"step_id": "meet_announcer", "kind": "interaction", "target_id": "quest-002", "title": "到大道右側找阿浪", "goal": "到廣播亭找他，等他關掉麥克風再聽他講。", "evidence": "玩家與既有 quest-002 互動點互動。"},
+        {"step_id": "inspect_welcome_sign", "kind": "observation", "target_id": "explore-002", "proof_photo_id": "photo-welcome-explore-2", "title": "核對入口箭頭", "goal": "走到展示燈前面，看箭頭指到哪裡。", "evidence": "既有 explore-002 展示燈／影子互動完成；可用其成功拍照 photo-welcome-explore-2 記錄。"},
+        {"step_id": "guide_the_crowd", "kind": "minigame_result", "target_id": "game-004", "title": "把人帶過路口", "goal": "玩一次路口指揮，讓六隊人都走過去。", "evidence": "game-004 正式或輔助回合成功；practice 回合不算。"}
       ],
-      "outcome": "入口牌轉正了。阿浪今天漏唸了一句『美好的』。"
+      "outcome": "入口牌轉正了。阿浪今天少唸了一句『美好的』。"
     }
   },
   "conversations": {
@@ -92,9 +92,9 @@
           "complete": ["quest-001", "quest-002"]
         },
         "lines": [
-          {"speaker": "票票", "text": "拱門那條彩帶是誰綁的，我沒看到。鏡頭壞了我也沒看到。"},
-          {"speaker": "主角", "text": "那妳看到什麼？"},
-          {"speaker": "票票", "text": "看到你還有空。六張開三道門，三十張再三道。去拍。"}
+          {"speaker": "票票", "text": "拱門那條彩帶是誰綁的，我沒看到。鏡頭壞掉，我也沒看到。"},
+          {"speaker": "主角", "text": "那妳有看到什麼？"},
+          {"speaker": "票票", "text": "我看到你還有空。六張可以開三道門，三十張再開三道，快去拍。"}
         ]
       },
       {
@@ -105,9 +105,9 @@
           "incomplete": ["quest-002"]
         },
         "lines": [
-          {"speaker": "票票", "text": "你替小角作保？利息算過沒有？"},
-          {"speaker": "主角", "text": "有利息？"},
-          {"speaker": "票票", "text": "他吃飯開始記帳了，記在保人名下。去找阿浪，他也有事不敢播。"}
+          {"speaker": "票票", "text": "你去幫小角當保人喔？利息你有沒有算過？"},
+          {"speaker": "主角", "text": "還有利息喔？"},
+          {"speaker": "票票", "text": "他現在吃飯可以記帳了，帳都記在保人名下。你再去找阿浪，他有事情不敢播。"}
         ]
       },
       {
@@ -118,43 +118,43 @@
           "incomplete": ["quest-001"]
         },
         "lines": [
-          {"speaker": "票票", "text": "阿浪今天沒照稿唸，扣八百。他自己跑來繳的，還在笑。"},
-          {"speaker": "票票", "text": "小角在拱門邊繞第十二圈了。你去問他要什麼，不要先給錢。"}
+          {"speaker": "票票", "text": "阿浪今天沒有照稿唸，被扣八百。他還自己跑來繳，一邊繳一邊笑。"},
+          {"speaker": "票票", "text": "小角在拱門旁邊繞第十二圈了。你去問他要做什麼，先不要給他錢。"}
         ]
       },
       {
         "id": "ticket-underway",
         "when": {"story_photo": true, "started_any": true},
         "lines": [
-          {"speaker": "票票", "text": "事情做一半放著，不罰錢。員工證上有寫，按 M 自己看。"},
-          {"speaker": "票票", "text": "別問我哪一件比較急。兩件都有人在等，兩個都不會承認。"}
+          {"speaker": "票票", "text": "事情做到一半放著，不會罰你錢。做到哪裡員工證上都有寫，按 M 就看得到。"},
+          {"speaker": "票票", "text": "不要問我哪一件比較急。兩件都有人在等，只是他們兩個都不會承認。"}
         ]
       },
       {
         "id": "ticket-open-day",
         "when": {"story_photo": true},
         "lines": [
-          {"speaker": "票票", "text": "拱門左邊那個要人作保，廣播亭那個要人作證。挑一個。"},
+          {"speaker": "票票", "text": "拱門左邊那個在找保人，廣播亭那個在找證人。你挑一個去幫忙。"},
           {"speaker": "主角", "text": "有差嗎？"},
-          {"speaker": "票票", "text": "作保會賠錢，作證會被記名。大道上的攤子倒是都能打工。"}
+          {"speaker": "票票", "text": "當保人會賠錢，當證人會被記名字。不然大道上的攤子也都可以打工。"}
         ]
       },
       {
         "id": "ticket-thirty",
         "when": {"story_photo": true, "cards": [30, 59]},
         "lines": [
-          {"speaker": "票票", "text": "三十張。試用期過了，恭喜，開始算你住宿費。"},
-          {"speaker": "主角", "text": "我沒有住這裡。"},
-          {"speaker": "票票", "text": "床位有。馬戲團、玩具城、溫室，三邊的門都改認你了。"}
+          {"speaker": "票票", "text": "三十張了。你試用期過了，恭喜，今天開始要算你住宿費。"},
+          {"speaker": "主角", "text": "我又沒有住在這裡。"},
+          {"speaker": "票票", "text": "床位有幫你留，不過要算錢。馬戲團、玩具城、溫室，這三邊的門現在都認得你了。"}
         ]
       },
       {
         "id": "ticket-slip",
         "when": {"story_photo": true, "cards": [30, 59]},
         "lines": [
-          {"speaker": "主角", "text": "那張號碼牌，312 號，換什麼的？"},
-          {"speaker": "票票", "text": "停電那晚發的，叫到號去避難。叫到 311，燈就來了。"},
-          {"speaker": "主角", "text": "差一號。"},
+          {"speaker": "主角", "text": "妳那張 312 號的號碼牌，是要換什麼的？"},
+          {"speaker": "票票", "text": "停電那晚發的，叫到號碼的人才能去避難。叫到 311 號，燈就亮了。"},
+          {"speaker": "主角", "text": "就差一號。"},
           {"speaker": "票票", "text": "……下一位。"}
         ]
       },
@@ -162,9 +162,9 @@
         "id": "ticket-sixty",
         "when": {"story_photo": true, "cards": [60, 9999]},
         "lines": [
-          {"speaker": "票票", "text": "系統半夜自己把你升成『值班代理』。我沒送件。"},
-          {"speaker": "主角", "text": "代理誰？"},
-          {"speaker": "票票", "text": "它沒寫。這個職缺空了七年，沒人敢問以前是誰。"}
+          {"speaker": "票票", "text": "系統半夜自己把你升成『值班代理』了。我沒有幫你送件。"},
+          {"speaker": "主角", "text": "是代理誰的班？"},
+          {"speaker": "票票", "text": "它沒有寫。這個位子空了七年，沒有人敢問以前是誰在做。"}
         ]
       },
       {
@@ -174,10 +174,10 @@
           "photos": ["photo-welcome-closing-party"]
         },
         "lines": [
-          {"speaker": "票票", "text": "四萬人看了那張合照。總公司回了一封信。"},
-          {"speaker": "主角", "text": "寫什麼？"},
-          {"speaker": "票票", "text": "『感謝您的寶貴意見。』我裱起來了，掛廁所。"},
-          {"speaker": "票票", "text": "船別等了。劇場底下還有一台機器，拍滿一百八才給進。"}
+          {"speaker": "票票", "text": "有四萬人看了那張合照。總公司還回了一封信。"},
+          {"speaker": "主角", "text": "信上寫什麼？"},
+          {"speaker": "票票", "text": "『感謝您的寶貴意見。』我把它裱起來，掛在廁所。"},
+          {"speaker": "票票", "text": "船你就不要等了。劇場底下還有一台機器，要拍滿一百八十張才能進去。"}
         ]
       },
       {
@@ -188,10 +188,10 @@
           "answer": "signed"
         },
         "lines": [
-          {"speaker": "票票", "text": "你的帳單到了。311 份，收件人寫你本名。"},
-          {"speaker": "主角", "text": "多少？"},
-          {"speaker": "票票", "text": "別看。放這個抽屜，跟我的疊在一塊，反正都還不完。"},
-          {"speaker": "票票", "text": "……中午糖姨煮多了。你去不去，不去我倒掉。"}
+          {"speaker": "票票", "text": "你的帳單到了，總共 311 份，收件人寫你的本名。"},
+          {"speaker": "主角", "text": "加起來多少錢？"},
+          {"speaker": "票票", "text": "不要看。跟我的帳單放在同一個抽屜就好，反正都還不完。"},
+          {"speaker": "票票", "text": "……中午糖姨煮太多了。你要不要去吃？你不去我就倒掉。"}
         ]
       },
       {
@@ -202,16 +202,16 @@
           "answer": "blank"
         },
         "lines": [
-          {"speaker": "票票", "text": "員工餐我報兩份。系統問第二份給誰，我填『雜工』。"},
-          {"speaker": "主角", "text": "它信嗎？"},
-          {"speaker": "票票", "text": "它問了三次。我跟它說，等一下。"}
+          {"speaker": "票票", "text": "員工餐我報了兩份。系統問第二份要給誰，我就填『雜工』。"},
+          {"speaker": "主角", "text": "它有相信嗎？"},
+          {"speaker": "票票", "text": "它連續問了我三次。我就跟它說，等一下。"}
         ]
       },
       {
         "id": "ticket-fallback",
         "when": {},
         "lines": [
-          {"speaker": "票票", "text": "先去導覽亭登記。沒登記的人，我跟你說話要扣錢。"}
+          {"speaker": "票票", "text": "你先去導覽亭登記。跟沒登記的人講話，我會被扣錢。"}
         ]
       }
     ],
@@ -220,45 +220,45 @@
         "id": "imp-ask",
         "when": {"steps": {"quest-001": 0}},
         "lines": [
-          {"speaker": "小角", "text": "那個門啊，第二次就不認了。說我資料不齊，要保人。"},
-          {"speaker": "主角", "text": "你要我當保人。"},
-          {"speaker": "小角", "text": "我認識的人裡面，只有你有臉。長椅那邊有我的立牌，合照先補。"},
-          {"speaker": "小角", "text": "五十？……好啦不收你錢，走啦。"}
+          {"speaker": "小角", "text": "那扇門啊，第二次就不認我了。它說我資料不齊，要找一個保人。"},
+          {"speaker": "主角", "text": "所以你要找我當保人？"},
+          {"speaker": "小角", "text": "我認識的人裡面，只有你有臉啊。長椅那邊有我的立牌，你先去補一張合照。"},
+          {"speaker": "小角", "text": "收你五十就好？……好啦，不收你錢，快走啦。"}
         ]
       },
       {
         "id": "imp-bench",
         "when": {"steps": {"quest-001": 1}},
         "lines": [
-          {"speaker": "小角", "text": "長椅，大道後段左邊。立牌借用免費，弄壞兩千。"},
+          {"speaker": "小角", "text": "長椅在大道後段的左邊。立牌免費借你，弄壞要賠兩千。"},
           {"speaker": "主角", "text": "你怎麼不自己去？"},
-          {"speaker": "小角", "text": "那邊路燈壞了。……我是說風大。頭套會飛。"}
+          {"speaker": "小角", "text": "那邊的路燈壞了。……我是說那邊風很大，頭套會被吹走。"}
         ]
       },
       {
         "id": "imp-bubble",
         "when": {"steps": {"quest-001": 2}},
         "lines": [
-          {"speaker": "小角", "text": "它又退件。說保人要附全身照，鞋子也要入鏡。"},
-          {"speaker": "主角", "text": "它問我鞋子幹嘛？"},
-          {"speaker": "小角", "text": "人不見的時候，鞋子比較好認。去玩泡泡那攤，拍你自己。"}
+          {"speaker": "小角", "text": "它又退件了。它說保人要附全身照，連鞋子都要拍進去。"},
+          {"speaker": "主角", "text": "它要看我的鞋子幹嘛？"},
+          {"speaker": "小角", "text": "人不見的時候，看鞋子比較好認啊。你去玩泡泡那一攤，拍一張你自己。"}
         ]
       },
       {
         "id": "imp-done",
         "when": {"complete": ["quest-001"]},
         "lines": [
-          {"speaker": "小角", "text": "過了。我剛剛進出十四次，每次都唸我的編號。"},
-          {"speaker": "主角", "text": "拱門那條彩帶呢？"},
-          {"speaker": "小角", "text": "裝飾啊。蓋住鏡頭？有嗎？哎呀，好巧。"}
+          {"speaker": "小角", "text": "過了，過了。我剛剛進進出出十四次，它每次都有唸我的編號。"},
+          {"speaker": "主角", "text": "那拱門上的彩帶是怎麼回事？"},
+          {"speaker": "小角", "text": "那是裝飾啊。有蓋到鏡頭喔？有嗎？哎呀，好巧喔。"}
         ]
       },
       {
         "id": "imp-done-encore",
         "when": {"complete": ["quest-001"]},
         "lines": [
-          {"speaker": "小角", "text": "員工餐廳的飯好難吃。我吃了三碗。"},
-          {"speaker": "小角", "text": "……別這樣看我。帳記在你那邊啦。"}
+          {"speaker": "小角", "text": "員工餐廳的飯好難吃喔，我吃了三碗。"},
+          {"speaker": "小角", "text": "……你不要這樣看我啦。對，帳是記在你那邊。"}
         ]
       },
       {
@@ -268,9 +268,9 @@
           "photos": ["photo-welcome-closing-party"]
         },
         "lines": [
-          {"speaker": "小角", "text": "有人留言說我可愛。我把他檢舉了。"},
-          {"speaker": "主角", "text": "站右邊那個人呢？"},
-          {"speaker": "小角", "text": "團長喔，拍完就走了。他說他要去找他的臉。"}
+          {"speaker": "小角", "text": "有人留言說我很可愛，我把他檢舉了。"},
+          {"speaker": "主角", "text": "那站在右邊的那個人呢？"},
+          {"speaker": "小角", "text": "你說團長喔，他拍完就走了。他說他要去把他的臉找回來。"}
         ]
       },
       {
@@ -280,9 +280,9 @@
           "answer": "signed"
         },
         "lines": [
-          {"speaker": "小角", "text": "門現在會叫你名字。我聽到了，它唸錯一個字。"},
-          {"speaker": "主角", "text": "你不問我那晚的事？"},
-          {"speaker": "小角", "text": "……你欠我兩千五百五十五餐。我算過了，去還。"}
+          {"speaker": "小角", "text": "門現在會叫你的名字了。我有聽到，它唸錯一個字。"},
+          {"speaker": "主角", "text": "你不問我那天晚上的事嗎？"},
+          {"speaker": "小角", "text": "……你欠我兩千五百五十五餐。我有算過，你要還我。"}
         ]
       },
       {
@@ -292,15 +292,15 @@
           "answer": "blank"
         },
         "lines": [
-          {"speaker": "小角", "text": "來，站我後面。門現在認得我。"},
-          {"speaker": "小角", "text": "開一次五十。過夜加二十。……先欠著啦，你又跑不掉。"}
+          {"speaker": "小角", "text": "來，你站我後面。門現在認得我了。"},
+          {"speaker": "小角", "text": "開一次門五十塊，過夜再加二十。……先欠著啦，反正你又跑不掉。"}
         ]
       },
       {
         "id": "imp-fallback",
         "when": {},
         "lines": [
-          {"speaker": "小角", "text": "我是吉祥物，不負責帶路。帶路要錢。"}
+          {"speaker": "小角", "text": "我是吉祥物，沒有負責帶路。要我帶路要另外收錢。"}
         ]
       }
     ],
@@ -309,43 +309,43 @@
         "id": "announcer-ask",
         "when": {"steps": {"quest-002": 0}},
         "lines": [
-          {"speaker": "阿浪", "text": "入口就在您的前方！……好，麥關了。那句是假的。"},
-          {"speaker": "阿浪", "text": "牌子昨晚被轉過。上禮拜照著走的那團，今天名冊少兩個。"},
-          {"speaker": "主角", "text": "你還照稿唸？"},
-          {"speaker": "阿浪", "text": "我欠三十八萬。你去展示燈看箭頭指哪，回來我就敢改稿。"}
+          {"speaker": "阿浪", "text": "入口就在您的前方！……好，麥克風關了。剛剛那句是假的。"},
+          {"speaker": "阿浪", "text": "牌子昨天晚上被人轉過。上禮拜有一團照著走，今天名冊上就少了兩個人。"},
+          {"speaker": "主角", "text": "那你還照稿唸？"},
+          {"speaker": "阿浪", "text": "我欠公司三十八萬啊。你去展示燈那邊看箭頭指到哪，回來跟我說，我就敢改稿。"}
         ]
       },
       {
         "id": "announcer-sign",
         "when": {"steps": {"quest-002": 1}},
         "lines": [
-          {"speaker": "阿浪", "text": "展示燈，大道後段右邊。燈轉一轉，影子會落進牆上那個框。"},
-          {"speaker": "阿浪", "text": "你去看，我不去。上面有鏡頭，我站在那裡會很難解釋。"}
+          {"speaker": "阿浪", "text": "展示燈在大道後段的右邊。你把燈轉一轉，影子就會落進牆上那個框。"},
+          {"speaker": "阿浪", "text": "你去看就好，我不去。那上面有鏡頭，我站在那裡會很難解釋。"}
         ]
       },
       {
         "id": "announcer-crowd",
         "when": {"steps": {"quest-002": 2}},
         "lines": [
-          {"speaker": "阿浪", "text": "指園區裡面？確定？……好，那現在路上六隊都走反了。"},
-          {"speaker": "阿浪", "text": "你去站路口，把他們擋回來。號誌你按，喇叭歸我。"}
+          {"speaker": "阿浪", "text": "應該要指園區裡面？你確定？……好，那現在路上六隊人全都走反了。"},
+          {"speaker": "阿浪", "text": "你去路口把他們擋回來。號誌給你按，喇叭我來喊。"}
         ]
       },
       {
         "id": "announcer-done",
         "when": {"complete": ["quest-002"]},
         "lines": [
-          {"speaker": "阿浪", "text": "六隊都回來了，一個沒少。我連數三遍，手還在抖。"},
-          {"speaker": "主角", "text": "牌子呢？"},
-          {"speaker": "阿浪", "text": "轉正了。用焊的。要轉，叫他們自己來燙手。"}
+          {"speaker": "阿浪", "text": "六隊都回來了，一個都沒有少。我連續數了三遍，手到現在還在抖。"},
+          {"speaker": "主角", "text": "那牌子呢？"},
+          {"speaker": "阿浪", "text": "轉正了，我用焊的。誰還想轉，就叫他自己來燙手。"}
         ]
       },
       {
         "id": "announcer-done-ferry",
         "when": {"complete": ["quest-002"]},
         "lines": [
-          {"speaker": "阿浪", "text": "今天少唸一句『美好的』，扣八百。我把它當門票。"},
-          {"speaker": "阿浪", "text": "欸，那晚總控那個值班的，講話跟你一樣慢。……沒事，亂講的。"}
+          {"speaker": "阿浪", "text": "我今天少唸一句『美好的』，被扣八百。我就當作是買門票。"},
+          {"speaker": "阿浪", "text": "欸，那天晚上總控那個值班的，講話跟你一樣慢。……沒事，我亂講的。"}
         ]
       },
       {
@@ -355,9 +355,9 @@
           "photos": ["photo-welcome-closing-party"]
         },
         "lines": [
-          {"speaker": "阿浪", "text": "四萬人在線上。電話響了一整晚，我以為是船。"},
-          {"speaker": "主角", "text": "是誰？"},
-          {"speaker": "阿浪", "text": "問門票多少錢。還有一個問停車方不方便。……幹。"}
+          {"speaker": "阿浪", "text": "那天有四萬人在線上。電話響了一整晚，我還以為是船要來了。"},
+          {"speaker": "主角", "text": "結果是誰打來的？"},
+          {"speaker": "阿浪", "text": "有人問門票多少錢，還有一個問停車方不方便。……幹。"}
         ]
       },
       {
@@ -367,8 +367,8 @@
           "answer": "signed"
         },
         "lines": [
-          {"speaker": "阿浪", "text": "今天的稿我自己寫的。311 個名字，唸了四十分鐘。"},
-          {"speaker": "阿浪", "text": "唸完公司打來，問廣告什麼時候進。我說等一下。"}
+          {"speaker": "阿浪", "text": "今天的稿是我自己寫的。311 個名字，我唸了四十分鐘。"},
+          {"speaker": "阿浪", "text": "唸完公司就打電話來，問廣告什麼時候要進。我跟他們說，等一下。"}
         ]
       },
       {
@@ -378,38 +378,38 @@
           "answer": "blank"
         },
         "lines": [
-          {"speaker": "阿浪", "text": "有人打進來問，那晚按鈕的是誰。"},
-          {"speaker": "主角", "text": "你怎麼說？"},
-          {"speaker": "阿浪", "text": "我說訊號不好。然後它就真的不好了，我把線拔了。"}
+          {"speaker": "阿浪", "text": "有人打電話進來，問那天晚上按按鈕的人是誰。"},
+          {"speaker": "主角", "text": "你怎麼回他？"},
+          {"speaker": "阿浪", "text": "我說訊號不好。然後訊號就真的不好了，因為我把線拔掉了。"}
         ]
       },
       {
         "id": "announcer-fallback",
         "when": {},
         "lines": [
-          {"speaker": "阿浪", "text": "今天也是美好的一天。……好了你走吧，我還有四十遍。"}
+          {"speaker": "阿浪", "text": "今天也是美好的一天。……好了你先走吧，我還有四十遍要唸。"}
         ]
       }
     ]
   },
   "time_asides": {
     "ticket": {
-      "dawn": "清場剛收工。地上的東西別踩，也別問是什麼。",
-      "noon": "中午鏡頭開最多，走路抬頭，表情收一收。",
-      "dusk": "再兩小時清場。沒照片的朋友，叫他們先找地方站。",
-      "night": "九點以後大門不認人，只認照片。你自己算時間。"
+      "dawn": "清場剛剛結束。地上的東西不要踩，也不要問那是什麼。",
+      "noon": "中午開的鏡頭最多。走路頭抬起來，表情收一下。",
+      "dusk": "再兩個小時就要清場了。你那些沒照片的朋友，叫他們先找地方待著。",
+      "night": "九點以後大門只認照片，不認人。你自己抓一下時間。"
     },
     "imp": {
-      "dawn": "我沒睡。不是怕黑，是在值夜。沒人叫我值也算。",
-      "noon": "頭套裡面四十三度。脫？你先脫。",
-      "dusk": "欸，等下你往哪走？沒有啊，剛好順路而已。",
-      "night": "路燈怎麼又少一顆……你走前面。我殿後，比較專業。"
+      "dawn": "我整個晚上都沒睡。我沒有怕黑喔，我是在值夜班。沒人叫我值也算啊。",
+      "noon": "這個頭套裡面有四十三度。叫我脫掉？你先脫啊。",
+      "dusk": "欸，你等一下要往哪邊走？沒有啊，我剛好順路而已。",
+      "night": "路燈怎麼又壞了一顆……你走前面啦。我走後面顧著你，這樣比較專業。"
     },
     "announcer": {
-      "dawn": "第一班船，下來零個人。我還是得說歡迎光臨。",
-      "noon": "同一段唸到第二十遍，字會自己散掉，你試過沒有。",
-      "dusk": "等下要唸清場通知。喇叭開大聲一點，能多躲三分鐘。",
-      "night": "夜場稿子最後一句是『晚安』。後面還有一行，叫我別唸。"
+      "dawn": "第一班船到了，沒有半個人下來。我還是要講歡迎光臨。",
+      "noon": "同一段話唸到第二十遍，就會越唸越不像字。你有沒有試過？",
+      "dusk": "等一下要唸清場通知。我喇叭開大聲一點，大家可以多躲三分鐘。",
+      "night": "晚上的稿子最後一句是『晚安』。後面還有一行字，寫著叫我不要唸。"
     }
   }
 }

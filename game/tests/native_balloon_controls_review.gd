@@ -93,7 +93,7 @@ func _run() -> void:
 	if progress.photos != formal_photos or progress.normal_count() != formal_normal or progress.devil_count() != formal_devil or progress.achievements != formal_achievements:
 		await _fail("Successful practice changed saved photos, completion counts, or achievements")
 		return
-	if not is_instance_valid(main) or main.modal_kind != "result" or not _result_text_contains("分數、拍貼、差事都沒記") or not _result_text_contains("練習 450 分（不記）"):
+	if not is_instance_valid(main) or main.modal_kind != "result" or not _result_text_contains("分數、拍貼、差事都沒記") or not _result_text_contains("練習 450 分（不會記錄）"):
 		await _fail("Practice result UI did not explain that the run is not recorded")
 		return
 	await _shot("balloon-controls-pointer-practice-result")

@@ -86,7 +86,7 @@ func _ready() -> void:
 	if _view != null:
 		var again := Paper.button("重播", restart, controls)
 		again.name = "FailReplayAgain"
-		again.tooltip_text = "再摔一次"
+		again.tooltip_text = "再看你摔一次"
 	var close := Paper.button("返回", _close, controls)
 	close.name = "FailReplayClose"
 	close.tooltip_text = "回到相簿"

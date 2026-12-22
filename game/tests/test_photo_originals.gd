@@ -133,7 +133,7 @@ func _run() -> void:
 	viewer = _overlay.find_child("PhotoViewer", true, false) as Control
 	displayed = viewer.find_child("PhotoViewerImage", true, false) as TextureRect if viewer != null else null
 	_check(displayed != null and displayed.texture is Texture2D and displayed.texture.get_width() == 320, "legacy record without an original still opens its saved thumbnail")
-	_check((_overlay.find_child("AlbumPhotoDetails", true, false) as Label).text.contains("原圖不在了"), "legacy fallback explains the missing full-size picture in player-friendly language")
+	_check((_overlay.find_child("AlbumPhotoDetails", true, false) as Label).text.contains("原圖已經不在了"), "legacy fallback explains the missing full-size picture in player-friendly language")
 	_check(progress.normal_count() == cards_before_open and progress.devil_count("welcome") == devils_before_open, "viewing the original does not award or spend cards")
 	_finish()
 

@@ -13,7 +13,7 @@ var _glimpse := 0
 
 
 func lesson() -> String:
-	return "燈會熄。黑的時候打得比較重。"
+	return "燈過一陣子就會熄掉，暗的時候你打人比較痛。"
 
 
 func step() -> void:

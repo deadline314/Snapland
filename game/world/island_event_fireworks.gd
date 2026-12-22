@@ -83,7 +83,7 @@ func begin(director: Node3D, player: Vector3) -> void:
 		dirs.resize(SPARKS)
 		_shells.append({"age": INF, "base": Vector3.ZERO, "apex": Vector3.ZERO, "colour": Color.WHITE, "kind": "peony", "dirs": dirs})
 	var near := Vector2(player.x - lookout.x, player.z - lookout.z).length() < VIEW_RADIUS
-	director.say("煙火來了。開到最大時按 E 或 P。" if near else "公司要放煙火給外面看。到觀景台（地圖星號）拍。")
+	director.say("煙火來了。開到最大的時候按 E 或 P。" if near else "公司要放煙火給外面的人看。去觀景台拍，就是地圖上的星號。")
 	director.note(4)
 	_player = player
 	if not near: _next_launch = TEASER_FIRST
@@ -131,16 +131,16 @@ func shutter(_player: Vector3) -> void:
 	var score := shot_score()
 	participation += 1
 	if score <= 0:
-		_director.say("太早，還沒開。")
+		_director.say("太早按了，煙火還沒開。")
 		return
-	var line := "最大那發，拍到了。%d 分" % score if score >= 85 else ("還行。%d 分" % score if score >= STICKER_SCORE else "慢了。%d 分" % score)
+	var line := "拍到最大的那一發了。%d 分" % score if score >= 85 else ("還可以。%d 分" % score if score >= STICKER_SCORE else "太慢按了。%d 分" % score)
 	if score > best:
 		best = score
 		if participation > 1: line += "（新高）"
 	else:
 		line += "（最佳 %d 分）" % best
 	if score >= STICKER_SCORE and _director.earn("fireworks"):
-		line += " 「海灣煙火」入冊。"
+		line += " 「海灣煙火」收進相簿了。"
 	_director.say(line)
 
 

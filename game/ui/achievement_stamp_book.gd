@@ -99,7 +99,7 @@ func _ready() -> void:
 	_game_summary.vertical=true
 	_game_summary.add_theme_constant_override("separation",6)
 	_summary_title=Paper.section_title("%s設施｜首張拍貼 · %d 枚" % [{"welcome":"迎賓","harbor":"碼頭","candy":"糖廠"}.get(_zone,"迎賓"),_games.size()])
-	_summary_copy=Paper.label("這區還沒開攤，沒有章。" if _games.is_empty() else "每款拍到一張就蓋章，哪種都行。",16,Paper.INK)
+	_summary_copy=Paper.label("這一區還沒有開攤，所以沒有章。" if _games.is_empty() else "每一款拍到一張就會蓋章，哪一種都可以。",16,Paper.INK)
 	_game_summary.add_child(_summary_title)
 	_game_summary.add_child(_summary_copy)
 	_game_body.add_child(_game_summary)
@@ -136,8 +136,8 @@ func _ready() -> void:
 		title.name="StampCaption"
 		title.custom_minimum_size.x=140.0/Paper.physical_scale(self)
 		copy.add_child(title)
-		copy.add_child(Paper.label("已蓋章" if unlocked else "還沒",15,Paper.TEAL if unlocked else Paper.INK))
-		var condition := Paper.label("拍到一張就蓋",16,Paper.INK)
+		copy.add_child(Paper.label("已蓋章" if unlocked else "還沒有",15,Paper.TEAL if unlocked else Paper.INK))
+		var condition := Paper.label("拍到一張就會蓋章",16,Paper.INK)
 		condition.name="StampCondition"
 		copy.add_child(condition)
 		row.add_child(copy)
@@ -168,10 +168,10 @@ func _ready() -> void:
 	var thief_catches := int(_progress.get("thief_catches")) if "thief_catches" in _progress else 0
 	var milestones := [
 		{"id":"ACH_WELCOME_CLEAR","number":"N","title":"迎賓普通拍貼收齊","condition":"迎賓大道 12 張普通遊戲拍貼","current":normal_games,"target":12},
-		{"id":"ACH_WELCOME_DEVILS","number":"D","title":"尾巴藏不住","condition":"迎賓大道 12 張小惡魔","current":welcome_devils,"target":12},
+		{"id":"ACH_WELCOME_DEVILS","number":"D","title":"尾巴藏不住了","condition":"迎賓大道 12 張小惡魔","current":welcome_devils,"target":12},
 		{"id":"ACH_ALL_DEVILS","number":"120","title":"一個都沒漏","condition":"十區 120 張小惡魔","current":total_devils,"target":120},
 		{"id":TimeOfDay.ACHIEVEMENT_ALL_POSTCARDS,"number":"4","title":"四時留影","condition":"凌晨、中午、傍晚、晚上各拍一張","current":time_count,"target":4},
-		{"id":ProgressScript.THIEF_ACHIEVEMENT,"number":"M","title":"團長的面具","condition":"抓到怪盜三次","current":thief_catches,"target":ProgressScript.THIEF_CATCH_GOAL,
+		{"id":ProgressScript.THIEF_ACHIEVEMENT,"number":"M","title":"團長的面具","condition":"要抓到怪盜三次","current":thief_catches,"target":ProgressScript.THIEF_CATCH_GOAL,
 			"back":"背面蓋章：「馬戲團資產，團長專用」。報廢日期是七年前。"},
 	]
 	for item in milestones:
@@ -197,7 +197,7 @@ func _ready() -> void:
 			copy.add_child(back)
 		row.add_child(copy)
 		_milestone_section.add_child(tile)
-	milestone_card.tooltip_text="只存在這台。還沒連 Steam。"
+	milestone_card.tooltip_text="只存在這台，還沒連 Steam。"
 	content.add_child(_game_section)
 	content.add_child(milestone_card)
 	_page_controls=HBoxContainer.new()
@@ -243,9 +243,9 @@ func _fit_stamp_columns(grid: GridContainer) -> void:
 	_game_summary.vertical=not compact
 	_game_summary.custom_minimum_size.x=0.0
 	_summary_title.text=("%s印章 · %d 枚" if compact else "%s設施｜首張拍貼 · %d 枚") % [{"welcome":"迎賓","harbor":"碼頭","candy":"糖廠"}.get(_zone,"迎賓"),_games.size()]
-	_summary_copy.text="灰色還沒拍到，哪種都算" if compact else "每款拍到一張就蓋章，哪種都行。"
-	if _games.is_empty(): _summary_copy.text="這區還沒開攤，沒有章。"
-	_summary_copy.tooltip_text="這區還沒開攤，沒有章。" if _games.is_empty() else "每款拍到一張就蓋章，哪種都行。"
+	_summary_copy.text="灰色是還沒拍到的，哪一種都算" if compact else "每一款拍到一張就會蓋章，哪一種都可以。"
+	if _games.is_empty(): _summary_copy.text="這一區還沒有開攤，所以沒有章。"
+	_summary_copy.tooltip_text="這一區還沒有開攤，所以沒有章。" if _games.is_empty() else "每一款拍到一張就會蓋章，哪一種都可以。"
 	_summary_title.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN if compact else Control.SIZE_EXPAND_FILL
 	_summary_title.autowrap_mode=TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART
 	_summary_copy.autowrap_mode=TextServer.AUTOWRAP_OFF if compact else TextServer.AUTOWRAP_WORD_SMART

@@ -8,16 +8,16 @@ extends RefCounted
 
 const Finale = preload("res://game/story/theatre_finale.gd")
 const PAGES := {
-	"photo-harbor-story-1": {"page": 6, "clue": "glove", "text": "00:41　碼頭問，船能不能開。\n總部說不准。\n我跟他說，等一下。"},
-	"photo-candy-story-1": {"page": 7, "clue": "hat", "text": "01:15　糖廠送上來三百份糖水。\n紙條寫：先喝，喝完再決定。"},
-	"photo-hotel-story-1": {"page": 8, "clue": "cape", "text": "01:50　旅館客滿，走廊也躺滿了。\n907 讓給帶小孩的那家。\n我反正不會睡。"},
-	"photo-sky-story-1": {"page": 9, "clue": "hat", "text": "02:34　摩天輪最高那車還有人在揮手。\n我把窗簾拉上了。"},
-	"photo-cinema-story-1": {"page": 10, "clue": "glove", "text": "03:08　總部傳來名單，312 個。\n附註：由值班員一人確認。"},
+	"photo-harbor-story-1": {"page": 6, "clue": "glove", "text": "00:41　碼頭來問，船可不可以開。\n總部說不准。\n我跟他說，等一下。"},
+	"photo-candy-story-1": {"page": 7, "clue": "hat", "text": "01:15　糖廠送了三百份糖水上來。\n紙條上寫：先喝，喝完再決定。"},
+	"photo-hotel-story-1": {"page": 8, "clue": "cape", "text": "01:50　旅館客滿，走廊也躺滿了人。\n907 讓給帶小孩的那一家。\n反正我也不會睡。"},
+	"photo-sky-story-1": {"page": 9, "clue": "hat", "text": "02:34　摩天輪最高那節還有人在揮手。\n我把窗簾拉上了。"},
+	"photo-cinema-story-1": {"page": 10, "clue": "glove", "text": "03:08　總部傳來一份名單，312 個人。\n附註：由值班員一人確認。"},
 	"photo-welcome-story-1": {"page": 1, "clue": "cape", "text": "值班日誌\n22:40　末班船離港。島上 1,204 人。\n咖啡，三顆糖。"},
 	"photo-nightmarket-story-1": {"page": 2, "clue": "glove", "text": "23:05　夜市跳電兩次。\n總部來電：照常營業，\n直播不能斷。"},
-	"photo-circus-story-1": {"page": 3, "clue": "cape", "text": "23:31　觀眾困在鏡廊。\n團長說他留下來帶路。\n我准了。"},
-	"photo-toy-story-1": {"page": 4, "clue": "hat", "text": "23:58　列車停在第四站，47 人。\n站長問開不開門。\n我說，等一下。"},
-	"photo-garden-story-1": {"page": 5, "clue": "glove", "text": "00:20　溫室停機。\n空氣剩 892 人份。\n數了三次，還是 892。"},
+	"photo-circus-story-1": {"page": 3, "clue": "cape", "text": "23:31　觀眾困在鏡廊裡。\n團長說他留下來帶路。\n我准了。"},
+	"photo-toy-story-1": {"page": 4, "clue": "hat", "text": "23:58　列車停在第四站，車上 47 人。\n站長問要不要開門。\n我說，等一下。"},
+	"photo-garden-story-1": {"page": 5, "clue": "glove", "text": "00:20　溫室停機。\n空氣只剩 892 人份。\n我數了三次，還是 892。"},
 }
 const CLUES := ["cape", "glove", "hat"]
 

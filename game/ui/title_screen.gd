@@ -36,7 +36,7 @@ func _init() -> void:
 func setup(has_shift: bool, photos: int) -> void:
 	_has_shift = has_shift
 	_photos = photos
-	_status.text = "名冊　%d 張相片" % photos if has_shift else "名冊　未到職"
+	_status.text = "名冊　%d 張相片" % photos if has_shift else "名冊　還沒到職"
 	_layout()
 	_show_menu()
 
@@ -72,15 +72,15 @@ func _ready() -> void:
 	add_child(_status)
 	_menu = _list("TitleMenu")
 	_entry(_menu, "繼續值班", "回到上次離開的地方", continue_requested.emit, "TitleContinue")
-	_entry(_menu, "重新到職", "清空進度，從頭開始", _new_shift, "TitleNew")
-	_entry(_menu, "設定", "聲音、畫面、輔助", settings_requested.emit, "TitleSettings")
+	_entry(_menu, "重新到職", "把進度清掉，從頭開始", _new_shift, "TitleNew")
+	_entry(_menu, "設定", "聲音、畫面和輔助", settings_requested.emit, "TitleSettings")
 	_entry(_menu, "離開", "關閉遊戲", quit_requested.emit, "TitleQuit")
 	_ask = _list("TitleAsk")
 	var question := Paper.label("", 20, Paper.CORAL)
 	question.name = "TitleQuestion"
 	_ask.add_child(question)
-	_entry(_ask, "清空並到職", "相片與進度全部歸零", new_requested.emit, "TitleWipe").danger = true
-	_entry(_ask, "保留進度", "取消，什麼都不清", _show_menu, "TitleKeep")
+	_entry(_ask, "清空並到職", "相片和進度會全部清掉", new_requested.emit, "TitleWipe").danger = true
+	_entry(_ask, "保留進度", "取消，什麼都不會清掉", _show_menu, "TitleKeep")
 	resized.connect(_layout)
 	get_window().size_changed.connect(_layout)
 	_layout()
@@ -109,7 +109,7 @@ func _new_shift() -> void:
 	if not _has_shift:
 		new_requested.emit()
 		return
-	(_ask.get_node("TitleQuestion") as Label).text = "會清掉 %d 張相片和全部進度。" % _photos
+	(_ask.get_node("TitleQuestion") as Label).text = "這樣會清掉 %d 張相片和全部的進度。" % _photos
 	_menu.hide()
 	_ask.show()
 	(_ask.get_node("TitleKeep") as Button).grab_focus()

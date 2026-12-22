@@ -64,9 +64,9 @@ func _shingle(cold: ColdKit, at: Vector3) -> void:
 	cold.kit.detail.box(at + Vector3(0.36, 3.12, 0), Vector3(0.8, 0.05, 0.05), ColdKit.STEEL)
 	cold.kit.detail.box(at + Vector3(0.42, 2.72, 0), Vector3(0.98, 0.56, 0.1), ColdKit.DARK)
 	cold.lit_panel(at + Vector3(0.42, 2.72, 0.055), Vector3(0.88, 0.46, 0.02), Color("#ffb03c"), Basis.IDENTITY, 0.85)
-	var label: Label3D = world._label("散工", at + Vector3(0.42, 2.72, 0.075), 40, Color("#1c1206"))
+	var label: Label3D = world._label("打零工", at + Vector3(0.42, 2.72, 0.075), 40, Color("#1c1206"))
 	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	label.pixel_size = 0.0088
+	label.pixel_size = 0.0068
 	label.outline_size = 0
 	label.visibility_range_end = 0.0
 
@@ -82,7 +82,7 @@ func _front(outskirts: Node3D, at: Vector3, path_id: String) -> Vector3:
 	return at
 
 
-## A poster pasted to anything flat: 散工, a price and a tear-off fringe.
+## A poster pasted to anything flat: work going, a price and a tear-off fringe.
 func _notice_sheet(cold: ColdKit, at: Vector3, yaw := 0.0) -> void:
 	var turn := Basis(Vector3.UP, yaw)
 	cold.kit.detail.box(at, Vector3(0.34, 0.44, 0.012), PAPER, turn)

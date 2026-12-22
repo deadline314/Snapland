@@ -199,8 +199,8 @@ func _wind() -> void:
 		events.advance(STEP, START)
 		seconds += STEP
 		if is_instance_valid(wind) and wind.stage == Wind.Stage.LOST: lost = true
-	_check(lost and notices.any(func(text: String) -> bool: return text.contains("沒了")), "a missed balloon sails off with a goodbye")
-	_check(notices.any(func(text: String) -> bool: return text.contains("又跑一顆")), "a second gust frees another balloon")
+	_check(lost and notices.any(func(text: String) -> bool: return text.contains("沒追到")), "a missed balloon sails off with a goodbye")
+	_check(notices.any(func(text: String) -> bool: return text.contains("又跑掉一顆")), "a second gust frees another balloon")
 	_check(not events.is_active() and seconds <= float(Catalog.find("wind").seconds) + 1.0, "after two misses the wind dies down (%.0f s)" % seconds)
 	await _settle()
 

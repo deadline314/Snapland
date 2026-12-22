@@ -77,7 +77,7 @@ func begin(director: Node3D, player: Vector3) -> void:
 			droplets.preprocess = 0.0
 			add_child(droplets)
 	_last_player = player
-	director.say("下雨了。水窪踩三個。")
+	director.say("下雨了，去踩三個水窪。")
 	director.note(1)
 
 
@@ -104,7 +104,7 @@ func step(delta: float, player: Vector3) -> bool:
 			_check_splashes(player, speed)
 			if t >= 1.0:
 				_next(Stage.RAINBOW)
-				_director.say("雨停，有彩虹。按 E 或 P。" if participation >= SPLASH_GOAL else "雨停，有彩虹。")
+				_director.say("雨停了，有彩虹。按 E 或 P 拍下來。" if participation >= SPLASH_GOAL else "雨停了，有彩虹。")
 		Stage.RAINBOW:
 			if _stage_time >= RAINBOW_SECONDS: _next(Stage.FADING)
 		Stage.FADING:
@@ -136,11 +136,11 @@ func prompt(_player: Vector3) -> String:
 func shutter(_player: Vector3) -> void:
 	photographed = true
 	if participation >= SPLASH_GOAL and _director.earn("shower"):
-		_director.say("拍到了。「午後陣雨」入冊。")
+		_director.say("拍到了。「午後陣雨」收進相簿了。")
 	elif participation >= SPLASH_GOAL:
 		_director.say("拍到了。")
 	else:
-		_director.say("彩虹有了，水窪沒踩滿三個。下次。")
+		_director.say("有拍到彩虹，可是水窪沒有踩滿三個。下次再來。")
 
 
 func close() -> void:
@@ -222,7 +222,7 @@ func _splash(index: int) -> void:
 		_director.say("踩到了 %d / %d" % [participation, SPLASH_GOAL])
 	elif participation == SPLASH_GOAL:
 		_director.sfx("success")
-		_director.say("三個。等雨停，拍彩虹。")
+		_director.say("踩滿三個了。等雨停就可以拍彩虹。")
 
 
 ## Puddles left far behind reopen ahead of the walker, so a walk in the rain

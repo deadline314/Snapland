@@ -12,7 +12,7 @@ var _last := 0
 
 
 func lesson() -> String:
-	return "十下不挨打，賠率就漲。"
+	return "連打十下都沒有被打到，賠率就會漲。"
 
 
 func step() -> void:
@@ -25,7 +25,7 @@ func step() -> void:
 
 
 func hero_hurt() -> void:
-	if odds > 1.0: _tell("莊家通吃", model.hero.pos)
+	if odds > 1.0: _tell("被莊家贏走了", model.hero.pos)
 	odds = 1.0
 	_run = 0
 

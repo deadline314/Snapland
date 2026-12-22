@@ -203,7 +203,7 @@ func _advance_test_line() -> void:
 	if _panel.text_label.visible_characters != -1 and _panel.text_label.visible_characters < _panel.text_label.text.length():
 		_panel.reveal_all()
 	else:
-		_panel.show_line("小角", "少來。它七年沒理過我。", 1)
+		_panel.show_line("小角", "少騙我了，那扇門七年沒有理過我。", 1)
 
 
 func _frames(count: int) -> void:

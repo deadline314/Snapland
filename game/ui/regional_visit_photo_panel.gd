@@ -29,15 +29,15 @@ func _ready() -> void:
 	row.add_child(_status)
 	var cancel := Paper.button("取消", func(): cancel_requested.emit(), row)
 	cancel.name = "StoryPhotoCancel"
-	cancel.tooltip_text = "不拍了"
+	cancel.tooltip_text = "我不拍了"
 	_shutter = Paper.button("快門 · P", func(): shutter_requested.emit(), row)
 	_shutter.name = "StoryPhotoShutter"
-	_shutter.tooltip_text = "拍下畫框內的合照"
+	_shutter.tooltip_text = "把框裡的合照拍下來"
 	if replay:
 		cancel.text = "回相簿"
-		cancel.tooltip_text = "回到原照"
-		_shutter.text = "重演快門 · P"
-		_shutter.tooltip_text = "保留原照"
+		cancel.tooltip_text = "回到原本的照片"
+		_shutter.text = "重拍一次 · P"
+		_shutter.tooltip_text = "原本的照片會留著"
 	_shutter.grab_focus()
 	get_viewport().size_changed.connect(_fit)
 	_bottom.minimum_size_changed.connect(_layout_bar)
@@ -49,7 +49,7 @@ func set_busy(value: bool) -> void:
 		_shutter.grab_focus()
 
 func show_retry() -> void:
-	_status.text = "沒存到，再拍一次。"
+	_status.text = "剛剛沒有存到，再拍一次。"
 	set_busy(false)
 
 func _fit() -> void:

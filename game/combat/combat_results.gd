@@ -122,10 +122,10 @@ func _numbers() -> Array:
 
 func _notes() -> Array:
 	var notes: Array = []
-	if int(outcome.get("dropped_parts", 0)) > 0: notes.append(["%d 個零件掉在原地，回去撿得到。" % int(outcome.dropped_parts), PARTS])
+	if int(outcome.get("dropped_parts", 0)) > 0: notes.append(["有 %d 個零件掉在原地，回去就撿得到。" % int(outcome.dropped_parts), PARTS])
 	if not str(report.get("contract", "")).is_empty(): notes.append(["懸賞完成：%s" % Contracts.TABLE[report.contract].name, Color("#ffd35a")])
-	elif report.get("new_best", false): notes.append(["刷新紀錄", Color("#ffd35a")])
-	elif report.get("first", false): notes.append(["第一次清掉這裡", Color("#ffd35a")])
+	elif report.get("new_best", false): notes.append(["你破紀錄了", Color("#ffd35a")])
+	elif report.get("first", false): notes.append(["你第一次打贏這裡", Color("#ffd35a")])
 	var names: Array = outcome.get("names", [])
 	if not names.is_empty():
 		var list := PackedStringArray()
@@ -142,12 +142,12 @@ func _draw_goal(at: Vector2) -> void:
 	var short := int(goal.parts) + int(goal.film)
 	var full := maxi(1, int(row.parts) + int(row.film))
 	if short == 0:
-		_words(at, "夠買「%s」了，廣場西邊員工宿舍" % row.name, 20, Color("#ffd35a"))
+		_words(at, "可以買「%s」了，去廣場西邊的員工宿舍" % row.name, 20, Color("#ffd35a"))
 	else:
 		var lack := PackedStringArray()
 		if int(goal.parts) > 0: lack.append("零件 %d" % int(goal.parts))
 		if int(goal.film) > 0: lack.append("底片 %d" % int(goal.film))
-		_words(at, "再 %s：%s" % ["、".join(lack), row.name], 20, INK)
+		_words(at, "還差%s，就能買「%s」" % ["、".join(lack), row.name], 20, INK)
 	draw_rect(Rect2(at + Vector2(0, 14), Vector2(492, 8)), Color("#1a2226"))
 	draw_rect(Rect2(at + Vector2(0, 14), Vector2(492.0 * (1.0 - float(short) / full), 8)), Color("#ffd35a") if short == 0 else PARTS)
 

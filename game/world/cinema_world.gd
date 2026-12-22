@@ -298,26 +298,26 @@ func safe_reset_count() -> int:
 ## The premiere: every flash along the carpet fires at once and the doors open.
 func walk_carpet() -> String:
 	_life.flash_carpet()
-	return "閃光燈全亮。拍一次算一次工，沒算你的。"
+	return "閃光燈全部亮起來。拍一次算一次工錢，沒有算你的。"
 
 
 ## Another tape: the broadcast on the big screen changes.
 func change_reel() -> String:
 	_reel = (_reel + 1) % REELS.size()
 	_life.change_reel(_reel)
-	return "換片。" + String(REELS[_reel])
+	return "換了一捲帶子。" + String(REELS[_reel])
 
 
 ## A painted flat tips over flat on its face, then the film rewinds it back up.
 func topple_flat() -> String:
 	_life.topple_flat()
-	return "牆倒了，三秒後自己站回去。底下的灰沒動。"
+	return "牆倒下來，過三秒又自己站回去。地上的灰塵都沒有動。"
 
 
 ## The crane swoops, the clapper snaps and the lights flare.
 func call_action() -> String:
 	_life.call_action()
-	return "搖臂自己動，鏡頭找到你才停。"
+	return "搖臂自己動起來，鏡頭找到你才停。"
 
 
 func reel_index() -> int:

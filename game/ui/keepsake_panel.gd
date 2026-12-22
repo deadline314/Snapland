@@ -39,7 +39,7 @@ func mount(scene: Control, sound: Node) -> void:
 	accept = _button("Confirm", "", "空白鍵或手把 A", confirm)
 	Paper.set_button_role(accept, "primary")
 	leave = _button("Leave", "離開", "Esc 或手把 B", close)
-	skip = _button("Skip", "略過對話", "直接到下一個操作", skip_lines)
+	skip = _button("Skip", "略過對話", "直接跳到下一個操作", skip_lines)
 	previous = _button("Previous", "◀", "左", move.bind(-1, false))
 	next = _button("Next", "▶", "右", move.bind(1, false))
 	resized.connect(_layout)
@@ -69,7 +69,7 @@ func say(words: Array, guidance: String, select := false, skippable := false) ->
 	speaker.text = words[0]
 	line.text = words[1]
 	accept.text = words[2]
-	hint.text = "沒存到，再按一次快門。" if retrying else guidance
+	hint.text = "剛剛沒有存到，再按一次快門。" if retrying else guidance
 	hint.add_theme_color_override("font_color", Color("#ff6a4d") if retrying else JADE)
 	previous.visible = select
 	next.visible = select

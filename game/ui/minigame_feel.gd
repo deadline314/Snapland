@@ -244,7 +244,7 @@ func cue(kind: StringName, strength := 1.0, at := Vector2.INF) -> void:
 
 ## The last word on a round of an older game: the picture stops, a stamp lands.
 func verdict(success: bool, gold: bool) -> void:
-	_verdict = "全拿" if gold else ("過關" if success else "沒過")
+	_verdict = "全拿" if gold else ("過關" if success else "沒過關")
 	_verdict_tier = 3 if gold else (1 if success else 0)
 	_verdict_age = 0.0
 	streak = 0

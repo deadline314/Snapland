@@ -10,7 +10,7 @@ var _wait := 200
 
 
 func lesson() -> String:
-	return "多出來的是鏡子。拍一張就知道。"
+	return "多出來的都是鏡子，拍一張就知道是哪個。"
 
 
 func step() -> void:

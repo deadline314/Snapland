@@ -9,12 +9,12 @@ const Landmarks = preload("res://game/world/coastal_landmarks.gd")
 ## Six landmarks on the coastal loop. Where each plaque and landmark stands is
 ## IslandLayout.COAST_STOPS; this table holds what the visitor reads.
 const STOPS := [
-	{"id":"sail-loft", "name":"風帆修繕所", "text":"帆四十一張，出海紀錄零次。老鍾還在補。"},
-	{"id":"storm-bell", "name":"聽潮鐘亭", "text":"起霧敲三下。牌子下面有人刻：已經沒船了。"},
-	{"id":"lighthouse", "name":"回聲燈塔", "text":"牆上三條水線。最高那條標 23:58，沒寫年份。"},
-	{"id":"star-court", "name":"北岸觀星庭", "text":"銅環指北。指針被人撬走，拿去抵了兩百。"},
-	{"id":"glass-garden", "name":"海玻璃溫室", "text":"違建，已開罰三次。罰單拿來糊窗縫。"},
-	{"id":"tide-wheel", "name":"潮汐水車", "text":"發電量供全島三成。水車自己那盞燈沒接。沿石路走能回碼頭。"},
+	{"id":"sail-loft", "name":"風帆修繕所", "text":"這裡有四十一張帆，一次都沒有出過海。老鍾還在補。"},
+	{"id":"storm-bell", "name":"聽潮鐘亭", "text":"起霧的時候要敲三下。牌子下面有人刻了字：已經沒有船了。"},
+	{"id":"lighthouse", "name":"回聲燈塔", "text":"牆上有三條水線。最高的那條寫著 23:58，沒有寫年份。"},
+	{"id":"star-court", "name":"北岸觀星庭", "text":"銅環是指北邊的。指針被人撬走，拿去抵了兩百塊。"},
+	{"id":"glass-garden", "name":"海玻璃溫室", "text":"這間是違建，已經被罰三次。罰單都拿來糊窗戶的縫。"},
+	{"id":"tide-wheel", "name":"潮汐水車", "text":"全島有三成的電靠它發，它自己那盞燈卻沒有接電。沿著石頭路走可以回碼頭。"},
 ]
 ## Offshore rocks that give the open sea a horizon: x, z.
 const ISLETS := [Vector2(-74,-216), Vector2(-38,-176), Vector2(-14,-240), Vector2(40,-240), Vector2(98,-234), Vector2(128,-160), Vector2(-100,-98)]

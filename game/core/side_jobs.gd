@@ -57,16 +57,16 @@ static func medal_of(progress: Node, id: String) -> int:
 
 ## One dry line about what the round paid.
 static func pay_line(pay: Dictionary) -> String:
-	if pay.is_empty(): return "練習回合不給酬勞。"
-	if not bool(pay.saved): return "紀錄沒存進去，再做一次就會補上。"
+	if pay.is_empty(): return "練習的時候不會給酬勞。"
+	if not bool(pay.saved): return "剛剛的紀錄沒有存到，你再做一次就會補上。"
 	var parts: Array[String] = []
 	if bool(pay.waiting):
-		if bool(pay.first): parts.append("底片一份")
-		if bool(pay.gold): parts.append("零件一份")
-		return "記在帳上：%s。改造臺開了就領。" % "、".join(parts)
+		if bool(pay.first): parts.append("一份底片")
+		if bool(pay.gold): parts.append("一份零件")
+		return "先幫你記在帳上：%s。等改造臺開了就可以領。" % "、".join(parts)
 	if int(pay.film) > 0: parts.append("底片 +%d" % int(pay.film))
 	if int(pay.parts) > 0: parts.append("零件 +%d" % int(pay.parts))
-	if int(pay.coins) > 0: parts.append("遊園幣 +%d" % int(pay.coins))
+	if int(pay.coins) > 0: parts.append("代幣 +%d" % int(pay.coins))
 	if not parts.is_empty(): return "　".join(parts)
-	if bool(pay.new_best): return "新紀錄 %d 分。酬勞領過了。" % int(pay.best)
-	return "最高 %d 分。沒有新的酬勞。" % int(pay.best) if int(pay.best) > 0 else "沒有獎牌，沒有酬勞。"
+	if bool(pay.new_best): return "你破紀錄了，%d 分。不過酬勞之前就領過了。" % int(pay.best)
+	return "你的最高分是 %d 分，這次沒有新的酬勞。" % int(pay.best) if int(pay.best) > 0 else "沒有拿到獎牌，所以沒有酬勞。"

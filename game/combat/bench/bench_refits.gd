@@ -34,17 +34,17 @@ func detail() -> Dictionary:
 	match refusal:
 		"owned":
 			act = "拆下" if worn else "裝上"
-			say = "裝著了。鬆了再拿來。" if worn else "你的。要換自己換，工具在左邊。"
+			say = "已經裝在你身上了，鬆掉的話再拿來找我。" if worn else "這個是你的了。要換的話自己換，工具在左邊。"
 		"":
 			act = "買下"
-			say = "%s，%s。不二價。" % [row.name, price(row)]
-		"need": say = "先裝「%s」。線路是串的，跳不過去。" % Modules.TABLE[Modules.need(id())].name
+			say = "%s要%s，不能殺價。" % [row.name, price(row)]
+		"need": say = "你要先裝「%s」，線路是串在一起的，沒辦法跳過。" % Modules.TABLE[Modules.need(id())].name
 		"price":
 			var lack := {"parts": maxi(0, int(row.parts) - int(ledger.parts)), "film": maxi(0, int(row.film) - int(ledger.film))}
-			say = "還差%s。外面走的那些身上就有。" % price(lack)
+			say = "你還差%s。外面走來走去的那些，身上就有。" % price(lack)
 	var partners := PackedStringArray()
 	for other: String in row.with: partners.append(str(Modules.TABLE[other].name) + ("（有）" if ledger.owned.has(other) else ""))
-	return {"name": row.name, "chip": row.verb, "lines": [[row.text, INK], ["搭 %s 更好用" % "、".join(partners), DIM]], "price": row if refusal != "owned" else {}, "say": say, "act": act, "try": "試打"}
+	return {"name": row.name, "chip": row.verb, "lines": [[row.text, INK], ["跟 %s 一起裝更好用" % "、".join(partners), DIM]], "price": row if refusal != "owned" else {}, "say": say, "act": act, "try": "試打"}
 
 
 static func price(row: Dictionary) -> String:
@@ -101,7 +101,7 @@ func _lock(canvas: CanvasItem, centre: Vector2) -> void:
 
 func _slots(canvas: CanvasItem) -> void:
 	var y := TOP + 3 * ROW + 2.0
-	words(canvas, Vector2(LEFT, y + 32), "裝著", 19, DIM)
+	words(canvas, Vector2(LEFT, y + 32), "已裝", 19, DIM)
 	for index in range(Modules.SLOTS):
 		var rect := Rect2(LEFT + 60.0 + index * 178.0, y, 168, 50)
 		canvas.draw_rect(rect, PLATE)

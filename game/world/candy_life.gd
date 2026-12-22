@@ -210,18 +210,18 @@ func _build_bursts() -> void:
 
 func open_relief() -> String:
 	_vent_left = PUFF_SECONDS
-	return "錶針掉一格，又自己爬回紅區。"
+	return "指針掉了一格，又自己爬回紅色那區。"
 
 
 func kick_belt() -> String:
 	if not _posed_still: _kick_left = KICK_SECONDS
-	return "皮帶走了 50 公分，又停了。"
+	return "輸送帶走了 50 公分，又停了。"
 
 
 func punch_in() -> String:
 	_card_left = CARD_SECONDS
 	_punched += 1
-	return "打卡成功。遲到扣 40 元。" if _punched % 2 == 1 else "重複打卡。再扣 40 元。"
+	return "打卡成功。你遲到了，扣 40 元。" if _punched % 2 == 1 else "你重複打卡，再扣 40 元。"
 
 
 func wave_at_globe() -> String:
@@ -232,12 +232,12 @@ func wave_at_globe() -> String:
 func flip_accidents() -> String:
 	_flip_left = FLIP_SECONDS
 	scenery.accident_label.text = "001"
-	return "翻到 1。兩秒後它跳回 0。"
+	return "你翻到 1，過兩秒它又跳回 0。"
 
 
 func pull_shower() -> String:
 	_shower_left = SHOWER_SECONDS
-	return "沖了三秒。帳單多 30 元。"
+	return "沖了三秒，你的帳單多了 30 元。"
 
 
 # --- Reading the state ------------------------------------------------------------------

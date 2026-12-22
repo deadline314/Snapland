@@ -49,7 +49,7 @@ func build(encounter: Dictionary, loadout: Dictionary) -> void:
 
 
 func _keys() -> Array:
-	return [[Pad.label("light"), "斬擊，連按三段"], [Pad.label("heavy"), "重擊，按住蓄力"], [Pad.label("dodge"), "閃避，擦身算完美"], [Pad.label("shutter"), "快門，紅光亮起時按"]]
+	return [[Pad.label("light"), "斬擊，可以連按三下"], [Pad.label("heavy"), "重擊，按住可以蓄力"], [Pad.label("dodge"), "閃避，剛好閃過算完美"], [Pad.label("shutter"), "快門，紅光亮起來的時候按"]]
 
 
 func _combos() -> Array:

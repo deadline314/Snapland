@@ -239,22 +239,22 @@ func step_piano() -> void:
 
 func halt_press() -> String:
 	_halt = PRESS_HALT
-	return "停 5 秒。單位時薪扣 1 小時。"
+	return "壓床停了 5 秒，扣你 1 小時的時薪。"
 
 
 func shake_line() -> String:
 	_swing = 1.0
-	return "15 具一起晃，沒有一具出聲。"
+	return "15 個全部跟著晃，沒有一個出聲。"
 
 
 func take_eye() -> String:
 	_stare = STARE
-	return "拿走一顆。其餘 311 顆看著你。"
+	return "你拿走一顆，剩下的 311 顆都看著你。"
 
 
 func shut_great_eye() -> String:
 	_shut = EYE_SHUT
-	return "它閉眼 3 秒。電費照算。"
+	return "它閉上眼睛 3 秒，電費還是照算。"
 
 
 func strike_arc() -> String:
@@ -265,7 +265,7 @@ func strike_arc() -> String:
 func punch_card() -> String:
 	_cards += 1
 	scenery.punch_label.text = str(312 + _cards)
-	return "%d 號，遲到 7 年 4 個月。" % (312 + _cards)
+	return "%d 號，你遲到 7 年 4 個月了。" % (312 + _cards)
 
 
 # --- State the world and the tests can read ------------------------------------------

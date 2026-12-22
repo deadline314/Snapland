@@ -38,7 +38,7 @@
     },
     "settings.combat_long_warning": {
       "text": "Longer warnings: red lines fill 40% slower",
-      "source": "預告加長：紅線慢四成才滿"
+      "source": "預告加長：紅線會慢四成才亮滿"
     },
     "settings.combat_auto_combo": {
       "text": "Auto combo: hold light attack",
@@ -50,7 +50,7 @@
     },
     "settings.combat.hint": {
       "text": "None of these change ranks, parts or film.",
-      "source": "三項輔助不影響評價、零件與底片。"
+      "source": "這三項輔助都不會影響評價、零件和底片。"
     },
     "settings.combat.keys": {
       "text": "Combat keys",
@@ -58,11 +58,11 @@
     },
     "settings.combat.keys.hint": {
       "text": "Pick a slot, then press a key. Duplicates swap.",
-      "source": "點一格，再按要用的鍵。重複會互換。"
+      "source": "先點一格，再按你要用的鍵。重複的話會互換。"
     },
     "settings.combat.keys.change": {
       "text": "Click, then press a key",
-      "source": "點一下，再按新的鍵"
+      "source": "點一下，再按新的按鍵"
     },
     "settings.combat.keys.wait": {
       "text": "Press a key",
@@ -70,7 +70,7 @@
     },
     "settings.combat.keys.taken": {
       "text": "That key is reserved. Try another.",
-      "source": "這個鍵留給移動或系統，換一個。"
+      "source": "這個鍵是移動或系統要用的，換一個吧。"
     },
     "settings.combat.keys.reset": {
       "text": "Reset",
@@ -134,11 +134,11 @@
     },
     "settings.assist": {
       "text": "Assist: looser timing and judging. Stickers still count.",
-      "source": "輔助：時間和判定放寬，拍貼照給"
+      "source": "輔助：時間和判定放寬，拍貼一樣會給"
     },
     "settings.reduced_motion": {
       "text": "Reduce motion: water and decorations stay still",
-      "source": "降低動態：水波和裝飾不動"
+      "source": "降低動態：水波和裝飾不會動"
     },
     "settings.roaming_thief": {
       "text": "Thief: turns up in the park now and then",
@@ -146,7 +146,7 @@
     },
     "settings.roaming_thief.hint": {
       "text": "Off keeps him away. Past catches still count.",
-      "source": "關掉他就不來。抓過幾次照算。"
+      "source": "關掉他就不會來，抓過的還是算。"
     },
     "settings.island_events": {
       "text": "Random events: showers, gusts, evening fireworks",
@@ -154,7 +154,7 @@
     },
     "settings.island_events.hint": {
       "text": "Off stops them. Stickers you have stay.",
-      "source": "關掉就不發生。拿到的拍貼還在。"
+      "source": "關掉就不會發生，拿到的拍貼還在。"
     },
     "settings.fullscreen": {
       "text": "Fullscreen",
@@ -170,7 +170,7 @@
     },
     "settings.graphics_quality.hint": {
       "text": "Lower saves power: lamp shadows go first, then cloud shade and dust.",
-      "source": "越低越省電，先關燈影，再關雲影和飄塵。"
+      "source": "越低越省電。會先關掉燈影，再關掉雲影和飄塵。"
     },
     "quality.high": {
       "text": "High",
@@ -186,7 +186,7 @@
     },
     "settings.ui_scale.hint": {
       "text": "Enlarges text only. Buttons keep their size.",
-      "source": "只放大字，按鈕大小不變。"
+      "source": "只有字會變大，按鈕大小不會變。"
     },
     "settings.controls.title": {
       "text": "Keyboard controls",
@@ -318,7 +318,7 @@
     },
     "hud.premiere_tip": {
       "text": "Bronze or a retake lights an act. Open the programme.",
-      "source": "銅牌或補拍亮一場。點開節目單。"
+      "source": "銅牌或補拍會亮一場，點開看節目。"
     },
     "hud.coins": {
       "text": "{count} tokens",

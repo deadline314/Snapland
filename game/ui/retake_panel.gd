@@ -54,7 +54,7 @@ class SetPicture extends Control:
 			var height := 270.0*zoom
 			var width := height*prop.get_width()/prop.get_height()
 			draw_texture_rect(prop,Rect2(center+170*zoom-width/2,620-height,width,height),false)
-		draw_string(Paper.font(),Vector2(50,64),title+"｜補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#e8dcc0"))
+		draw_string(Paper.font(),Vector2(50,64),title+"｜這是補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#e8dcc0"))
 		draw_string(Paper.font(),Vector2(80,168),"示範背景",HORIZONTAL_ALIGNMENT_LEFT,400,22,Color("#e8dcc0"))
 		draw_rect(Rect2(24,24,1232,672),Color("#f3b453"),false,4)
 
@@ -131,7 +131,7 @@ static func _prop_keys(definition: Dictionary) -> Array:
 
 func _load_set() -> bool:
 	if _definition.is_empty():
-		_status.text = "資料對不上。關掉重選。"
+		_status.text = "資料對不起來。先關掉，再重新選一次。"
 		return false
 	var path: String = _lesson.steps[0].image
 	if not path.begins_with(Lessons.SCREENSHOT_ROOT) or path.contains("..") or not path.ends_with(".png") or not ResourceLoader.exists(path):
@@ -166,7 +166,7 @@ func _load_set() -> bool:
 
 func _source_error() -> bool:
 	_source = null
-	_status.text = "布景沒載好。關掉再試，沒扣東西。"
+	_status.text = "布景沒有載好。關掉再試一次，沒有扣你東西。"
 	return false
 
 func _build_ui() -> void:
@@ -247,8 +247,8 @@ func _layout() -> void:
 
 func _refresh() -> void:
 	_title.text = "免費補拍｜%s · %s卡" % [_definition.get("name","未命名"),"小惡魔" if _devil else "普通"]
-	_step.text = ["1／3 觀察示範","2／3 調整布景","3／3 拍攝布景"][current_step]
-	_hint.text = ["這張是示範。下一步自己擺，不計時。", "補拍，不算過關。Tab 選項、Enter 輪選；可隨時返回。", "預覽就是快門影像。補拍只收藏所選卡，不代表完成挑戰。"][current_step]
+	_step.text = ["1／3 先看示範","2／3 調整布景","3／3 拍攝布景"][current_step]
+	_hint.text = ["這張是示範。下一步換你自己擺，不會計時。", "這是補拍，不算過關。按 Tab 換選項、Enter 換下一個，隨時都可以返回。", "預覽是什麼樣子，拍出來就是什麼樣子。補拍只會拿到你選的這張卡，不算完成挑戰。"][current_step]
 	_choices.visible = current_step == 1 and _valid
 	_preview.texture = _source if current_step == 0 else _viewport.get_texture()
 	if _valid:
@@ -295,7 +295,7 @@ func _previous_step() -> void:
 func _request_capture() -> void:
 	if _shutter.disabled: return
 	if DisplayServer.get_name() == "headless":
-		_status.text = "相機沒畫面。回遊戲視窗再試。"
+		_status.text = "相機沒有畫面。先回到遊戲視窗，再試一次。"
 		return
 	_capturing = true
 	_capture_generation += 1
@@ -309,7 +309,7 @@ func _request_capture() -> void:
 	var image := _viewport.get_texture().get_image()
 	_capturing = false
 	if image == null or image.is_empty() or image.get_size() != PHOTO_SIZE:
-		_status.text = "沒拍到，再按。"
+		_status.text = "剛剛沒有拍到，再按一次。"
 		_refresh()
 		return
 	_awaiting_result = true
@@ -321,7 +321,7 @@ func set_capture_result(saved: bool, message: String) -> void:
 	if not _awaiting_result or _closed: return
 	_awaiting_result = false
 	_saved = saved
-	_status.text = message if not message.is_empty() else ("入冊。" if saved else "沒存到，再試一次。")
+	_status.text = message if not message.is_empty() else ("收進名冊了。" if saved else "剛剛沒有存到，再試一次。")
 	_refresh()
 	(_close if saved else _shutter).grab_focus()
 

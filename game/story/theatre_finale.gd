@@ -12,11 +12,11 @@ const POINT := "theatre:bow"
 ## "signed" puts the player's photograph into the frame, "blank" leaves it open.
 const ANSWERS := ["signed", "blank"]
 const CHOICES := ["貼上我的照片", "讓它空著"]
-const COSTS := ["名字回來。那晚的紀錄也掛你的名字。", "門不認你。也沒人查得到是誰按的。"]
+const COSTS := ["名字會還給你。那天晚上的紀錄也會掛你的名字。", "門不會認得你。也沒有人查得到是誰按的。"]
 const PAGE := {"page": 11, "clue": "", "text": "03:12　確認者：\n\n（這一欄空著。）"}
 const PAGE_BY_ANSWER := {
 	"signed": "03:12　確認者：\n\n是我。",
-	"blank": "03:12　確認者：\n\n（空著。旁邊是票票的字：）\n他人在這裡，別問了。",
+	"blank": "03:12　確認者：\n\n（空著。旁邊是票票的字：）\n他人就在這裡，不要再問了。",
 }
 const LOANS := ["拍貼機", "救生圈", "糖果", "燈籠", "魔術帽", "齒輪", "嫩芽", "床頭燈", "風箏", "膠卷"]
 ## ORDERED to SWAPPED are the log, read one entry at a time over the stage.
@@ -36,10 +36,10 @@ static func ready(progress: Node) -> bool:
 static func hint(progress: Node) -> String:
 	if not progress.photos.has(Party.ID): return "先回月影劇台，拍員工大合照。"
 	var missing := Programme.ACTS - Programme.count(progress.photos)
-	if missing > 0: return "主機還鎖著 %d 道。劇場的攤子拿銅牌解鎖。" % missing
-	if progress.normal_count() < Routes.threshold(Programme.REGION): return "名冊還沒補完。先收齊十區拍貼。"
-	if progress.photos.has(ID): return "可以再走一次。第一張不會被蓋掉。"
-	return "去舞台後面的金星，主機在等你。"
+	if missing > 0: return "主機還有 %d 道鎖。去玩劇場的攤子，拿到銅牌就會解鎖。" % missing
+	if progress.normal_count() < Routes.threshold(Programme.REGION): return "名冊還沒有補完。你先把十區的拍貼收齊。"
+	if progress.photos.has(ID): return "可以再重來一次。第一張照片不會被蓋掉。"
+	return "去舞台後面的金色星星那裡，主機在等你。"
 
 
 static func validate(progress: Node, details: Dictionary) -> bool:
@@ -89,38 +89,38 @@ func skip_lines() -> void:
 
 func line() -> Array:
 	match beat:
-		Beat.INVITE: return ["票票", "門口貼今晚客滿。我在島上十一年，這場沒賣出過一張票。", "拉起布景"]
-		Beat.SCENERY: return ["糖姨", "機器要一張底圖才肯動。挑一區。我那區別挑，沒拖地。", "就這區"]
-		Beat.LENS: return ["露露", "觀眾席沒人。……你從觀景窗看。先別出聲。", "看觀眾席"]
-		Beat.CALL: return ["小角", "我數了兩遍，311。公司說少 312 個，少的那個在哪？", "叫主機出來"]
-		Beat.JOIN: return ["幕幕", "歡迎回來。您上次離開座位，是七年前的 03:12。", "認錯人了"]
-		Beat.ORDERED: return ["幕幕", "03:08，總部要求刪除 312 筆。您回覆：『等一下』。", "然後呢"]
-		Beat.PRESSED: return ["幕幕", "四分鐘沒有回電。03:12 您按了確認，共 311 次。", "……"]
-		Beat.SLIP: return ["票票", "312 號是我。號碼牌我還留著，那晚沒叫到。", "最後一筆"]
-		Beat.SWAPPED: return ["幕幕", "是的。您把那一格改成自己，她留下來，您離職。", "看那一格"]
-		Beat.CHOICE: return ["幕幕", "這一格今天還空著。要補嗎？補與不補都不另外收費。", CHOICES[answer]]
+		Beat.INVITE: return ["票票", "門口貼著今晚客滿。我在島上十一年，這一場從來沒有賣出過一張票。", "拉起布景"]
+		Beat.SCENERY: return ["糖姨", "這台機器要一張底圖才肯動，你挑一區。不要挑我那區，我還沒有拖地。", "就這區"]
+		Beat.LENS: return ["露露", "觀眾席沒有人。……你從觀景窗看看，先不要出聲。", "看觀眾席"]
+		Beat.CALL: return ["小角", "我數了兩遍，都是 311 個。公司說少了 312 個，那還有一個在哪裡？", "叫主機出來"]
+		Beat.JOIN: return ["幕幕", "歡迎回來。您上次離開座位，是七年前的 03:12。", "你認錯人了"]
+		Beat.ORDERED: return ["幕幕", "03:08，總部要求刪除 312 筆資料。您當時的回覆是：『等一下』。", "然後呢"]
+		Beat.PRESSED: return ["幕幕", "之後四分鐘，沒有人回電給您。03:12 您按下確認，總共按了 311 次。", "……"]
+		Beat.SLIP: return ["票票", "312 號就是我。號碼牌我還留著，那天晚上沒有叫到我。", "最後一筆"]
+		Beat.SWAPPED: return ["幕幕", "是的。您把那一格改成了您自己，所以她留下來，您離職。", "看那一格"]
+		Beat.CHOICE: return ["幕幕", "這一格到今天還是空的。請問要補上嗎？補或不補都不會另外收費。", CHOICES[answer]]
 		Beat.SHUTTER:
-			if signed(): return ["露露", "站中間。……頭抬起來，那晚的事不在地上。", "按快門"]
-			return ["露露", "中間留一個人的寬度。對，就是你那格。……大家別動。", "按快門"]
+			if signed(): return ["露露", "你站中間。……頭抬起來，那天晚上的事不在地上。", "按快門"]
+			return ["露露", "中間留一個人的寬度。對，就是留你的那一格。……大家不要動。", "按快門"]
 		Beat.SIGNED:
-			if signed(): return ["小角", "門叫你名字了欸。唸錯一個字，難聽死了。", "翻到背面"]
-			return ["小角", "走我後面。門現在認得我。……看屁看，跟上啦。", "翻到背面"]
-	if signed(): return ["幕幕", "名冊共 312 筆，已補齊。本介面沒有下一個步驟了。", "上去吧"]
-	return ["幕幕", "那麼本介面繼續等候補件。您慢走，小心階梯。", "上去吧"]
+			if signed(): return ["小角", "門叫你的名字了耶。它還唸錯一個字，難聽死了。", "翻到背面"]
+			return ["小角", "你走我後面，門現在認得我了。……看屁喔，快點跟上啦。", "翻到背面"]
+	if signed(): return ["幕幕", "名冊共 312 筆，已經全部補齊。本介面沒有下一個步驟了。", "上去吧"]
+	return ["幕幕", "那麼本介面會繼續等候您補件。您慢走，請小心階梯。", "上去吧"]
 
 
 func tip() -> String:
 	match beat:
 		Beat.INVITE: return "名冊主機 · 地底劇場"
 		Beat.SCENERY: return "%s的%s　·　左右換區，上下跳五區" % [Routes.title(Routes.ORDER[index]), LOANS[index]]
-		Beat.LENS: return "這台相機沒連線，拍得到系統刪掉的東西。"
-		Beat.CALL: return "左邊有人站很久了。穿披風。"
-		Beat.JOIN: return "團長的臉。不是團長的聲音。"
-		Beat.ORDERED: return "碼頭那晚等的，也是這三個字。"
-		Beat.PRESSED: return "三顆糖的咖啡。左手的臂章。907 的門。"
-		Beat.SLIP: return "叫到 311，燈就來了。"
-		Beat.SWAPPED: return "當晚寄出相機一台，指定七年後送達。"
+		Beat.LENS: return "這台相機沒有連線，所以拍得到系統刪掉的東西。"
+		Beat.CALL: return "左邊有個人站很久了，他穿著披風。"
+		Beat.JOIN: return "是團長的臉，可是聲音不是團長。"
+		Beat.ORDERED: return "停電那晚碼頭等到的，也是這三個字。"
+		Beat.PRESSED: return "三顆糖的咖啡、左手的臂章、907 的門。"
+		Beat.SLIP: return "叫到 311 號，燈就亮了。"
+		Beat.SWAPPED: return "那天晚上寄出了一台相機，指定七年後送達。"
 		Beat.CHOICE: return COSTS[answer]
-		Beat.SHUTTER: return "這次重走不會蓋掉第一張" if old_print else "照片和選擇都會留下，改不掉"
-		Beat.SIGNED: return "第一張還在" if old_print else "合照收進劇場那一冊"
-	return "背面是日誌最後一頁。在劇場相簿裡翻得到。"
+		Beat.SHUTTER: return "這次重拍不會蓋掉第一張" if old_print else "照片和選擇都會留下來，之後不能改"
+		Beat.SIGNED: return "第一張還在" if old_print else "合照會收進劇場那一冊"
+	return "背面是日誌的最後一頁，在劇場相簿裡翻得到。"

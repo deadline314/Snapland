@@ -134,7 +134,7 @@ const HOUSE_DARK := {"backstage": 0.0, "house": 1.0, "pit": 1.0, "stage": 0.7, "
 const HOUSE_FADE := 1.6
 const LINK_OVERLAP := 0.6
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, 0.30)]
-const PROGRAMME := "節目單只印一行：今晚客滿。日期是七年前，往後每一天都有人用原子筆打勾。"
+const PROGRAMME := "節目單上只印了一行：今晚客滿。日期是七年前，後面的每一天都有人用原子筆打勾。"
 const COSTUMES := ["迎賓大道的剪票背心", "潮汐碼頭的防水領巾", "糖果工廠的膠圍裙", "霓虹夜市的雨衣", "馬戲團的亮片背心",
 	"玩具城的工具背帶", "苔光溫室的濾芯面罩", "幽幽旅館的門僮帽", "雲端遊樂場的安全繩", "星光影城的場記帽"]
 
@@ -462,7 +462,7 @@ func read_programme() -> String:
 func rummage_costumes() -> String:
 	_costume = (_costume + 1) % COSTUMES.size()
 	_life.swing_costumes(_costume)
-	return "十區的戲服掛成一排。%s，名條被剪掉了。旁邊空一個衣架，掛牌寫團長。" % COSTUMES[_costume]
+	return "十區的戲服掛成一排。%s上面的名條被剪掉了。旁邊有一個空衣架，牌子上寫著團長。" % COSTUMES[_costume]
 
 
 func costume_index() -> int:
@@ -471,18 +471,18 @@ func costume_index() -> int:
 
 func strike_up() -> String:
 	_life.strike_up()
-	return "樂池的譜還翻在第三小節。角落那張椅子，自己往後挪了一點。"
+	return "樂池的譜還翻在第三小節。角落那張椅子自己往後移了一點。"
 
 
 func take_spotlight() -> String:
 	_life.flare_spotlight()
-	return "聚光燈自己跟過來，停在你臉上。控制台沒有人。"
+	return "聚光燈自己跟過來，停在你的臉上。控制台那邊沒有人。"
 
 
 func practise_bow() -> String:
 	_life.shower_cards()
 	_host().play_action("celebrate")
-	return "你練習謝幕。台下有人拍了一下手，又停了。"
+	return "你練習謝幕。台下有人拍了一下手，又停下來了。"
 
 
 func _process(delta: float) -> void:

@@ -10,7 +10,7 @@ const EDGE := Color("#4a5c66")
 const CREAM := Color("#ffedbe")
 const TEAL := Color("#9fe3df")
 const MEDALS: Array[Color] = [Color("#c98d61"), Color("#dbe4e8"), Color("#ffd166")]
-const PAY: Array[String] = ["銅牌給底片", "銀牌留紀錄", "金牌給零件"]
+const PAY: Array[String] = ["銅牌會給底片", "銀牌會留紀錄", "金牌會給零件"]
 
 var job: Dictionary = {}
 var medal := 0
@@ -38,11 +38,11 @@ static func mount(body: VBoxContainer, row: Dictionary, progress: Node, play: Ca
 	var doors := HBoxContainer.new()
 	doors.add_theme_constant_override("separation", ceili(34 * pixel))
 	margin.add_child(doors)
-	var start := Paper.button("接這份工", play.bind(str(row.id), false), doors)
+	var start := Paper.button("接這份工作", play.bind(str(row.id), false), doors)
 	start.name = "JobStart"
-	var assist := Paper.button("放慢一點", play.bind(str(row.id), true), doors)
+	var assist := Paper.button("放慢一點做", play.bind(str(row.id), true), doors)
 	assist.name = "JobStartAssisted"
-	assist.tooltip_text = "目標慢一點，酬勞照給"
+	assist.tooltip_text = "目標會慢一點，酬勞一樣給"
 	for button: Button in [start, assist]: button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Collage.dress(start, "stamp", 5, "star", Color("#f8c969"), -0.25)
 	Collage.dress(assist, "stamp", 6, "", Color("#acddc9"), 0.18)
@@ -93,4 +93,4 @@ func _draw() -> void:
 		if done: draw_polyline(PackedVector2Array([Vector2(left + 9 * unit, row), Vector2(left + 14 * unit, row + 6 * unit), Vector2(left + 24 * unit, row - 7 * unit)]), PLATE, 4.0 * unit)
 		var point := maxi(10, floori(minf(22 * unit, (room - 42 * unit) / 8.5)))
 		draw_string(face, Vector2(left + 42 * unit, row + 8 * unit), PAY[index], HORIZONTAL_ALIGNMENT_LEFT, room - 42 * unit, point, CREAM if not done else TEAL)
-	draw_string(face, Vector2(left, size.y - 18 * unit), "最高 %d 分" % best if best > 0 else "還沒做過", HORIZONTAL_ALIGNMENT_LEFT, room, maxi(10, floori(20 * unit)), TEAL)
+	draw_string(face, Vector2(left, size.y - 18 * unit), "最高 %d 分" % best if best > 0 else "你還沒做過", HORIZONTAL_ALIGNMENT_LEFT, room, maxi(10, floori(20 * unit)), TEAL)

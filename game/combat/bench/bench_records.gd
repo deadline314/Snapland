@@ -39,20 +39,20 @@ func detail() -> Dictionary:
 	var fight := id()
 	var row: Dictionary = Encounters.TABLE[fight]
 	if not known(fight):
-		return {"name": "沒碰過", "chip": str(Arenas.row(str(row.arena)).name), "lines": [["在%s附近走動。" % Arenas.row(str(row.arena)).name, DIM]], "price": {}, "say": "沒有紀錄的我不登記。先去碰一次。", "act": "", "try": "", "encounter": ""}
+		return {"name": "還沒打過", "chip": str(Arenas.row(str(row.arena)).name), "lines": [["他們在%s附近走來走去。" % Arenas.row(str(row.arena)).name, DIM]], "price": {}, "say": "沒有紀錄的我不能登記，你先去打一次。", "act": "", "try": "", "encounter": ""}
 	var best: Dictionary = ledger.best.get(fight, {})
 	var lines: Array = []
 	if best.is_empty(): lines.append(["還沒贏過。", RED])
 	else:
 		lines.append(["最好　%s　%.1f 秒" % [best.rank, float(best.seconds)], TONES[best.rank]])
-		lines.append(["最長 %d 連段　清過 %d 次" % [int(best.combo), int(best.clears)], DIM])
+		lines.append(["最長 %d 連段　打贏過 %d 次" % [int(best.combo), int(best.clears)], DIM])
 	var kinds := PackedStringArray()
 	for wave: Array in row.waves:
 		for kind: String in wave:
 			var who := str(Enemies.body(kind).name)
 			if not kinds.has(who): kinds.append(who)
 	if not row.has("boss"): lines.append(["、".join(kinds), DIM])
-	return {"name": fight_name(fight), "chip": str(Arenas.row(str(row.arena)).name), "lines": lines, "price": {}, "say": "重打照付零件，評價另計。" if not best.is_empty() else "上次是你躺著出來的。", "act": "進場", "try": "", "encounter": fight}
+	return {"name": fight_name(fight), "chip": str(Arenas.row(str(row.arena)).name), "lines": lines, "price": {}, "say": "再打一次還是會給零件，評價另外算。" if not best.is_empty() else "上次你是被抬出來的。", "act": "進場", "try": "", "encounter": fight}
 
 
 func paint(canvas: CanvasItem) -> void:
@@ -68,7 +68,7 @@ func paint(canvas: CanvasItem) -> void:
 		words(canvas, rect.position + Vector2(14, 26 if boss else 22), fight_name(fight), 19 if boss else 15, INK)
 		var best: Dictionary = ledger.best.get(fight, {})
 		if best.is_empty():
-			words(canvas, rect.position + Vector2(14, rect.size.y - 14), "未清", 15, RED)
+			words(canvas, rect.position + Vector2(14, rect.size.y - 14), "還沒贏", 15, RED)
 			continue
 		words(canvas, rect.position + Vector2(14, rect.size.y - 11), "%.1f 秒" % float(best.seconds), 15, DIM)
 		words_right(canvas, rect.end - Vector2(10, 10), str(best.rank), 40 if boss else 26, TONES[best.rank], true)

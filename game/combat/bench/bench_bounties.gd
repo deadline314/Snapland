@@ -27,7 +27,7 @@ func open(contract: String) -> bool:
 func detail() -> Dictionary:
 	var row: Dictionary = Contracts.TABLE[id()]
 	if not open(id()):
-		return {"name": "還沒貼出來", "chip": "", "lines": [["再完成 %d 張就貼。" % (Contracts.ORDER.find(id()) - OPEN_FIRST - ledger.contracts.size() + 1), DIM]], "price": {}, "say": "那張還在印。先把牆上的做完。", "act": "", "try": ""}
+		return {"name": "還沒貼出來", "chip": "", "lines": [["再完成 %d 張懸賞，這張就會貼出來。" % (Contracts.ORDER.find(id()) - OPEN_FIRST - ledger.contracts.size() + 1), DIM]], "price": {}, "say": "那張還在印，你先把牆上的做完。", "act": "", "try": ""}
 	var fight: Dictionary = Encounters.TABLE[row.encounter]
 	var times := int(ledger.contracts.get(id(), 0))
 	var twists := PackedStringArray()
@@ -35,7 +35,7 @@ func detail() -> Dictionary:
 	var lines: Array = [[row.text, INK], ["條件　%s" % Contracts.ask_text(id()), GOLD]]
 	if not twists.is_empty(): lines.append(["加註　%s" % "、".join(twists), RED])
 	var pay := {"parts": int(row.parts) if times == 0 else ceili(int(row.parts) / 2.0), "film": int(row.film) if times == 0 else 0}
-	return {"name": row.name, "chip": str(Arenas.row(str(fight.arena)).name), "lines": lines, "price": pay, "pay": true, "say": "做過 %d 次了。第二次起半價。" % times if times > 0 else "做完拿來蓋章，當場付。", "act": "接下", "try": "", "encounter": row.encounter}
+	return {"name": row.name, "chip": str(Arenas.row(str(fight.arena)).name), "lines": lines, "price": pay, "pay": true, "say": "這個你做過 %d 次了，第二次開始只給一半。" % times if times > 0 else "做完之後拿來給我蓋章，我當場付給你。", "act": "接下", "try": "", "encounter": row.encounter}
 
 
 func paint(canvas: CanvasItem) -> void:

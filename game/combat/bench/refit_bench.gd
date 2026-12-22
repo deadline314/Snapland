@@ -380,5 +380,5 @@ func _draw_over() -> void:
 	var row: Dictionary = Modules.TABLE[pages[0].id()]
 	_over.draw_rect(Rect2(wide * 0.5 - 330, 20, 660, 58), Color("#070b0e", 0.8))
 	Page.words(_over, Vector2(wide * 0.5 - 312, 44), "試打　%s" % row.name, 20, Page.PARTS, true)
-	Page.words_right(_over, Vector2(wide * 0.5 + 312, 44), "%s 回桌邊" % ("Start" if Pad.on_pad else "Esc"), 15, Page.DIM)
+	Page.words_right(_over, Vector2(wide * 0.5 + 312, 44), "按 %s 回到桌邊" % ("Start" if Pad.on_pad else "Esc"), 15, Page.DIM)
 	Page.words(_over, Vector2(wide * 0.5 - 312, 68), str(row.text), 16, Page.INK)

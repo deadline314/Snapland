@@ -20,66 +20,66 @@ const ERRANDS := {
 	RegionalVisit.CIRCUS: {
 		"id": "photo-circus-quest-1",
 		"title": "逾期未還的領結",
-		"instructions": "去鏡廊追回領結，再找小角合照。",
-		"saved_notice": "領結到手，合照入冊。",
+		"instructions": "先去鏡廊把領結追回來，再找小角合照。",
+		"saved_notice": "領結拿回來了，合照也收進相簿了。",
 		# The reflection bows, holds up 小角's bowtie and slips away with it.
 		"intro": [
 			{"speaker": "小角", "text": "", "pantomime": true, "cue": {"frame": "imp", "zoom": 0.55, "action": "greet", "action_on": "imp_mirror", "prop": "bowtie", "prop_on": "imp_mirror", "hold": 1.4}},
 			{"speaker": "小角", "text": "", "pantomime": true, "cue": {"exit": "imp_mirror", "emote": "!?", "hold": 0.9}},
-			{"speaker": "小角", "text": "……我倒影把領結收走了。說是公司財產，逾期沒還。", "cue": {"emote": "sweat"}},
-			{"speaker": "主角", "text": "你拿公司的？", "cue": {"frame": "two", "zoom": 0.7}},
-			{"speaker": "小角", "text": "團長送的！他出差之前。你先去鏡廊啦，它往那邊跑。"},
+			{"speaker": "小角", "text": "……我的倒影把領結收走了。它說那是公司財產，我逾期沒有還。", "cue": {"emote": "sweat"}},
+			{"speaker": "主角", "text": "你拿公司的東西喔？", "cue": {"frame": "two", "zoom": 0.7}},
+			{"speaker": "小角", "text": "那是團長送我的！他出差之前送的。你先去鏡廊啦，它往那邊跑了。"},
 		],
 		"finale": [
-			{"speaker": "小角", "text": "到手。燕子從三樓跳下來搶的，沒掛網。", "cue": {"frame": "imp", "zoom": 0.6, "prop": "bowtie", "emote": "♪"}},
-			{"speaker": "主角", "text": "為什麼不掛？"},
-			{"speaker": "小角", "text": "租一次三千二。她說骨折比較便宜。……快拍，她在瞪我。"},
+			{"speaker": "小角", "text": "拿到了。是燕子從三樓跳下來搶的，她還沒有掛網。", "cue": {"frame": "imp", "zoom": 0.6, "prop": "bowtie", "emote": "♪"}},
+			{"speaker": "主角", "text": "她為什麼不掛網？"},
+			{"speaker": "小角", "text": "網子租一次要三千二。她說骨折還比較便宜。……快點拍啦，她在瞪我。"},
 		],
 		"steps": [
-			{"goal": "到鏡廊找領結", "kind": "reach", "point": "circus:mirrors", "done": "領結在鏡子裡一閃，往聚光燈跑了。"},
-			{"goal": "玩一場追聚光燈", "kind": "field_game", "point": "field:circus-spotlight", "done": "燈跟丟了。領結掉在地上，標籤寫著『團長』。"},
+			{"goal": "到鏡廊找領結", "kind": "reach", "point": "circus:mirrors", "done": "領結在鏡子裡閃了一下，往聚光燈那邊跑了。"},
+			{"goal": "玩一場追聚光燈", "kind": "field_game", "point": "field:circus-spotlight", "done": "燈跟丟了。領結掉在地上，標籤上寫著『團長』。"},
 			{"goal": "回入口找小角合照", "kind": "talk", "point": RegionalVisit.CIRCUS_POINT},
 		],
 	},
 	RegionalVisit.TOY: {
 		"id": "photo-toy-quest-1",
 		"title": "兵兵卡在立正",
-		"instructions": "陪兵兵玩木頭人，送螺絲到維修台，再找阿浪合照。",
-		"saved_notice": "兵兵稍息了，合照入冊。",
+		"instructions": "先陪兵兵玩木頭人，再把螺絲送到維修台，最後找阿浪合照。",
+		"saved_notice": "兵兵終於稍息了，合照也收進相簿了。",
 		"intro": [
-			{"speaker": "阿浪", "text": "兵兵卡在立正。站三天了，順子的車都不敢開。"},
-			{"speaker": "主角", "text": "他在對誰敬禮？"},
-			{"speaker": "阿浪", "text": "他只敬值班的。……卡住而已啦，陪他玩一場木頭人。"},
+			{"speaker": "阿浪", "text": "兵兵卡在立正的姿勢，已經站三天了。順子都不敢開車。"},
+			{"speaker": "主角", "text": "他是在跟誰敬禮？"},
+			{"speaker": "阿浪", "text": "他只會跟值班的敬禮。……他只是卡住而已啦，你去陪他玩一場木頭人。"},
 		],
 		"finale": [
-			{"speaker": "阿浪", "text": "阿鎚把自己膝蓋那顆拆給他了。現在換阿鎚站不起來。"},
-			{"speaker": "主角", "text": "一顆多少？"},
-			{"speaker": "阿浪", "text": "四百八，從薪水扣。他上個月薪水是負的。……看鏡頭。"},
+			{"speaker": "阿浪", "text": "阿鎚把自己膝蓋的螺絲拆給他了。現在換阿鎚站不起來。"},
+			{"speaker": "主角", "text": "那一顆要多少錢？"},
+			{"speaker": "阿浪", "text": "四百八，從他薪水扣。他上個月的薪水就已經是負的了。……看鏡頭。"},
 		],
 		"steps": [
-			{"goal": "陪兵兵玩木頭人", "kind": "field_game", "point": "field:toy-statue", "done": "兵兵放下手，掉出一顆崩牙的螺絲。"},
-			{"goal": "把螺絲送到維修台", "kind": "reach", "point": "toy:repair", "done": "阿鎚看了一眼：『缺貨。我身上有。』"},
+			{"goal": "陪兵兵玩木頭人", "kind": "field_game", "point": "field:toy-statue", "done": "兵兵把手放下來，掉出一顆崩牙的螺絲。"},
+			{"goal": "把螺絲送到維修台", "kind": "reach", "point": "toy:repair", "done": "阿鎚看了一眼說：『這個缺貨。我身上有一顆。』"},
 			{"goal": "回車站找阿浪合照", "kind": "talk", "point": RegionalVisit.TOY_POINT},
 		],
 	},
 	RegionalVisit.GARDEN: {
 		"id": "photo-garden-quest-1",
 		"title": "第三十九顆濾芯",
-		"instructions": "去濕地查粉、吹散蒲公英，再找票票合照。",
-		"saved_notice": "紅燈滅了，合照入冊。",
+		"instructions": "先去濕地看粉從哪裡來，再吹散蒲公英，最後找票票合照。",
+		"saved_notice": "紅燈熄了，合照也收進相簿了。",
 		"intro": [
-			{"speaker": "票票", "text": "溫室在飄粉。阿苔一顆濾芯用三個月，該一個月換。"},
-			{"speaker": "主角", "text": "換一顆多少？"},
-			{"speaker": "票票", "text": "他欠到第三十九顆了。先去濕地看，粉從哪裡來。"},
+			{"speaker": "票票", "text": "溫室裡面在飄粉。濾芯應該一個月換一次，阿苔一顆用三個月。"},
+			{"speaker": "主角", "text": "換一顆要多少錢？"},
+			{"speaker": "票票", "text": "他已經欠到第三十九顆了。你先去濕地看看，粉是從哪裡來的。"},
 		],
 		"finale": [
-			{"speaker": "票票", "text": "粉停了。阿苔睡了十一個鐘頭，我去摸了三次，有在喘。"},
-			{"speaker": "主角", "text": "濾芯呢？"},
-			{"speaker": "票票", "text": "糖姨拿飯票換的。這句你沒聽到。看鏡頭。"},
+			{"speaker": "票票", "text": "粉沒有再飄了。阿苔睡了十一個小時，我去摸了三次，他有在呼吸。"},
+			{"speaker": "主角", "text": "那濾芯怎麼辦？"},
+			{"speaker": "票票", "text": "糖姨拿飯票去換了一顆。這句話你就當作沒聽到。看鏡頭。"},
 		],
 		"steps": [
-			{"goal": "到濕地找粉從哪來", "kind": "reach", "point": "garden:wetland", "done": "濕地沒事。粉是外面那片蒲公英飄進來的。"},
-			{"goal": "到溫室外吹散蒲公英", "kind": "toy", "point": "toy:garden-dandelion", "done": "絨毛散了。通風口的紅燈滅了一格。"},
+			{"goal": "到濕地看粉從哪裡來", "kind": "reach", "point": "garden:wetland", "done": "濕地沒有問題。粉是從外面那片蒲公英飄進來的。"},
+			{"goal": "到溫室外面吹散蒲公英", "kind": "toy", "point": "toy:garden-dandelion", "done": "絨毛都吹散了。通風口的紅燈熄了一格。"},
 			{"goal": "回日照窗找票票合照", "kind": "talk", "point": RegionalVisit.GARDEN_POINT},
 		],
 	},
@@ -124,7 +124,7 @@ static func hud_line(region: String, progress: int) -> String:
 	return "" if current.is_empty() else "%s  %d / 3｜%s" % [title(region), progress + 1, current.goal]
 
 ## What the host says when visited before the current step is done.
-const REMINDERS := {"票票": "人先別回來。%s。", "小角": "還沒去喔？%s啊，我又不會跑。", "阿浪": "我這邊走不開。%s，拜託。"}
+const REMINDERS := {"票票": "你先不要回來。你要%s。", "小角": "你還沒去喔？先%s啦，我又不會跑掉。", "阿浪": "我這邊走不開，拜託你%s。"}
 
 static func reminder(region: String, progress: int) -> Array:
 	var current := step(region, progress)

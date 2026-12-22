@@ -11,7 +11,7 @@ func setup(world: Node3D, sound: Node) -> void:
 	var portrait := make_stage()
 	portrait.prepare(story, world)
 	mount(portrait, sound)
-	skip.tooltip_text = "略過對話 · X"
+	skip.tooltip_text = "跳過對話 · X"
 	_refresh()
 
 

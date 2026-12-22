@@ -109,7 +109,7 @@ func _ready() -> void:
 	heading.add_child(gap)
 	cancel_button = Paper.button("結束對話", _request_cancel, heading)
 	cancel_button.name = "DialogueCancel"
-	cancel_button.tooltip_text = "跳過剩下的對話"
+	cancel_button.tooltip_text = "跳過後面的對話"
 	text_label = Paper.label("", 22, Paper.INK)
 	text_label.add_theme_color_override("font_color", Collage.INK)
 	text_label.name = "DialogueSubtitle"
@@ -129,7 +129,7 @@ func _ready() -> void:
 	text_label.add_child(_typewriter)
 	text_label.add_theme_color_override("font_color", Color(0, 0, 0, 0))
 	advance_button = Paper.button(ADVANCE_REVEAL_TEXT, _request_advance, copy)
-	advance_button.tooltip_text = "顯示整句，再按繼續"
+	advance_button.tooltip_text = "先顯示整句，再按會繼續"
 	advance_button.name = "DialogueAdvance"
 	# It holds the focus through every line; its hint would never leave.
 	advance_button.set_meta(&"hint_on_hover", true)

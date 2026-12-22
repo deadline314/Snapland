@@ -3,8 +3,8 @@ extends RefCounted
 ## Never use these keys to qualify a player for the park's 180-card gate.
 const ACTS := 8
 const REGION := "theatre"
-const HINT := "一場一張。銅牌或補拍都算。"
-const ENCORE_HINT := "不開輔助拿金牌，或補拍。"
+const HINT := "一場可以拿一張，拿到銅牌或補拍都算。"
+const ENCORE_HINT := "沒有開輔助拿到金牌，或是用補拍的。"
 
 
 static func count(photos: Dictionary, devil := false) -> int:

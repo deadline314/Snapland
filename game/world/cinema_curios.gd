@@ -7,13 +7,13 @@ const Scenery := preload("res://game/world/cinema_scenery.gd")
 const Life := preload("res://game/world/cinema_life.gd")
 
 const LINES := {
-	"sun": ["太陽，17 盞。四秒後自動復歸。", "開關旁寫著：直播中嚴禁天黑。", "電費單壓在下面。欠兩年。"],
-	"prompter": ["今天也是美好的一天。", "下一句：今天也是美好的一天。", "第 2557 版。一個字都沒改。"],
-	"laugh": ["笑聲 B 帶。三十人，錄於開幕日。", "掌聲八秒。手的數目對不上。", "鼓掌燈亮了。沒有人鼓掌。"],
-	"ids": ["312 張臨演證。照片全是同一張。", "背面印：下戲後請歸還臉。", "有一張沒照片，也沒名字。"],
-	"chair": ["露露：你站左邊三分之一就好。", "露露：那邊是背面，不要拍。", "椅背的名字貼了四層。"],
-	"model": ["廣場，1:40。紅色小人是你。", "紅色小人底下的膠還沒乾。", "水池是藍紙，噴泉是棉花。"],
-	"wind": ["海風三段。現在二段：宜人。", "海鷗用鐵絲撐著。", "浪聲在隔壁棚錄，慢兩拍。"],
+	"sun": ["這顆太陽有 17 盞燈，四秒後會自己亮回來。", "開關旁邊寫著：直播中嚴禁天黑。", "下面壓著電費單，已經欠兩年了。"],
+	"prompter": ["今天也是美好的一天。", "下一句：今天也是美好的一天。", "這是第 2557 版，一個字都沒有改。"],
+	"laugh": ["這是笑聲 B 帶，開幕那天找三十個人錄的。", "掌聲有八秒，可是手的數目對不上。", "鼓掌燈亮了，可是沒有人鼓掌。"],
+	"ids": ["這裡有 312 張臨演證，照片全部都是同一張。", "背面印著：下戲後請歸還臉。", "有一張沒有照片，也沒有名字。"],
+	"chair": ["露露：你站在左邊三分之一的位置就好。", "露露：那邊是背面，不要拍。", "椅背上的名字貼了四層。"],
+	"model": ["這是 1:40 的廣場模型，紅色小人就是你。", "紅色小人底下的膠還沒乾。", "水池是用藍色的紙做的，噴泉是棉花。"],
+	"wind": ["海風有三段，現在開第二段：宜人。", "海鷗是用鐵絲撐著的。", "海浪聲是在隔壁棚錄的，慢了兩拍。"],
 }
 
 var life: Life
@@ -67,7 +67,7 @@ func _prompter(at: Vector3) -> void:
 	kit.contact(foot, 1.1, 0.9)
 	kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.5))
 	var bar := lamp(foot + tilt * Vector3(0, -0.31, 0.085) + Vector3(0, 1.42, 0), Vector3(0.9, 0.03, 0.02), Props.TALLY, 0.3, tilt)
-	world.add_curio("cinema:curio:prompter", "讀提詞機", at, func() -> String:
+	world.add_curio("cinema:curio:prompter", "看提詞機", at, func() -> String:
 		shine(bar, 4.0, 1.2, 0.3)
 		# The words roll out of the top and come back the same.
 		nudge(line, "position:y", line.position.y + 0.05, 0.08, 0.1, 0.2)

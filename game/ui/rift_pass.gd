@@ -33,8 +33,8 @@ static func mount(body: VBoxContainer, show: Dictionary, progress: Node, play: C
 		for game in Catalog.definitions(zone):
 			var photo := str(Catalog.identity(str(game.id)).get("devil_photo_id", ""))
 			if not progress.photos.has(photo): missing.append(str(game.name))
-		_copy(body, "%s還差 %d 張小惡魔，才開得了%s。" % [Routes.title(zone), STAMPS - ticket.punches, show.place])
-		var where := _copy(body, "還沒拍到：" + "、".join(missing))
+		_copy(body, "%s還差 %d 張小惡魔，才能打開%s。" % [Routes.title(zone), STAMPS - ticket.punches, show.place])
+		var where := _copy(body, "你還沒拍到：" + "、".join(missing))
 		where.name = "RiftMissing"
 		return null
 	_copy(body, str(show.intro))
@@ -50,13 +50,13 @@ static func mount(body: VBoxContainer, show: Dictionary, progress: Node, play: C
 	margin.add_child(doors)
 	var enter := Paper.button("進入" + str(show.name), play.bind(zone, false), doors)
 	enter.name = "RiftEnter"
-	enter.tooltip_text = "異空間街機，另存劇照"
+	enter.tooltip_text = "異空間的街機，劇照會另外存"
 	var assist := Paper.button(str(show.assist), play.bind(zone, true), doors)
 	assist.name = "RiftEnterAssisted"
-	assist.tooltip_text = "劇照和代幣照給"
+	assist.tooltip_text = "劇照和代幣一樣會給"
 	Collage.dress(enter, "stamp", 5).primary = true
 	Collage.dress(assist, "stamp", 6)
-	_copy(body, "劇照另外存，不算拍貼數。隨時能走。", 17)
+	_copy(body, "劇照會另外存，不會算進拍貼數。你隨時都可以離開。", 17)
 	return enter
 
 
@@ -115,4 +115,4 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	point = maxi(12, floori(minf(h * 0.32, (w - stub) / 4.5)))
 	draw_string(Paper.numeral_font(), Vector2(stub, h * 0.47), "%02d / 12" % punches, HORIZONTAL_ALIGNMENT_CENTER, w - stub, point, CREAM)
-	draw_string(Paper.font(), Vector2(stub, h * 0.8), "開演" if punches >= STAMPS else "集章中", HORIZONTAL_ALIGNMENT_CENTER, w - stub, maxi(11, floori(point * 0.72)), CREAM)
+	draw_string(Paper.font(), Vector2(stub, h * 0.8), "開演" if punches >= STAMPS else "還在集章", HORIZONTAL_ALIGNMENT_CENTER, w - stub, maxi(11, floori(point * 0.72)), CREAM)

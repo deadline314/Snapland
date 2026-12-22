@@ -84,7 +84,7 @@ func _assisted_reduced_keyboard_route() -> bool:
 	if not progress.photos.has("photo-welcome-game-3") or progress.photos.has("photo-welcome-devil-3"):
 		await _fail("Assisted round must collect only the ordinary photo")
 		return false
-	if not _result_shows(["本次成績 900", "輔助遊玩", "輔助回合不取得小惡魔拍貼", "普通拍貼入冊"]) or _result_shows(["小惡魔拍貼入冊"]):
+	if not _result_shows(["本次成績 900", "輔助遊玩", "輔助回合不取得小惡魔拍貼", "普通拍貼收進名冊了"]) or _result_shows(["小惡魔拍貼收進名冊了"]):
 		await _fail("Assisted result did not explain ordinary-only eligibility: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg18-assist-result.png"): return false
@@ -116,7 +116,7 @@ func _standard_keyboard_route() -> bool:
 	if not progress.photos.has("photo-welcome-devil-3") or not progress.achievements.has("ACH_GAME_003"):
 		await _fail("Standard devil clear did not persist the devil photo and achievement")
 		return false
-	if not _result_shows(["本次成績 900", "標準遊玩", "已達成小惡魔條件", "小惡魔拍貼入冊"]):
+	if not _result_shows(["本次成績 900", "標準遊玩", "已達成小惡魔條件", "小惡魔拍貼收進名冊了"]):
 		await _fail("Devil result did not explain its qualification: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg18-standard-devil-result.png"): return false

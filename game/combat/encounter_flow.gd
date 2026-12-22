@@ -208,7 +208,7 @@ func _ended(outcome: Dictionary) -> void:
 		if not outcome.cleared and _at.is_finite() and not _board: Ledger.drop(ledger, int(outcome.dropped_parts), _at)
 		return Ledger.bank(ledger, outcome, contract))
 	if report == null:
-		main._notice("沒有存到，這場不算。")
+		main._notice("剛剛沒有存到，這一場不算。")
 		report = {}
 	if _board or not _at.is_finite(): outcome["dropped_parts"] = 0
 	results = Results.new()
@@ -311,7 +311,7 @@ func _walk_home(outcome: Dictionary) -> void:
 	var spot: Vector3 = main.world.arrival_point(main.world_region)
 	if spot.is_finite(): main.world.place_player(spot)
 	var parts := int(outcome.get("dropped_parts", 0))
-	main._notice("被拖回入口。零件 %d 還在原地。" % parts if parts > 0 else "被拖回入口。")
+	main._notice("你被拖回入口了，有 %d 個零件還留在原地。" % parts if parts > 0 else "你被拖回入口了。")
 
 
 func _exit_tree() -> void:

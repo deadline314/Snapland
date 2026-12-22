@@ -60,7 +60,7 @@ func open(
 func _build() -> void:
 	# Keep phase choices and the selected postcard in a fixed, non-scrolling page.
 	phase_summary = Paper.label("", 25)
-	phase_summary.tooltip_text = "只換光線，不影響進度。"
+	phase_summary.tooltip_text = "只會換光線，不影響進度。"
 	body.add_child(phase_summary)
 	var choices := GridContainer.new()
 	choices.columns = 2
@@ -88,7 +88,7 @@ func _build() -> void:
 	postcard_content.add_theme_constant_override("separation", 6)
 	postcard_scroll.add_child(postcard_content)
 	collection_summary = Paper.label("", 18, Paper.TEAL)
-	collection_summary.tooltip_text = "到廣場導覽亭，拍這個時段的明信片。"
+	collection_summary.tooltip_text = "去廣場的導覽亭，拍這個時段的明信片。"
 	postcard_content.add_child(collection_summary)
 	postcard_grid = GridContainer.new()
 	postcard_grid.name = "SelectedTimePostcard"
@@ -135,7 +135,7 @@ func _refresh_postcard_cards() -> void:
 	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	card_body.add_child(copy)
 	copy.add_child(Paper.label("%s · %s" % [str(phase.label), str(phase.clock)], 20, Paper.TEAL))
-	copy.add_child(Paper.label("入冊" if earned else "還沒拍", 16))
+	copy.add_child(Paper.label("拍到了" if earned else "還沒拍", 16))
 	postcard_grid.add_child(card)
 
 
@@ -143,10 +143,10 @@ func _choose_phase(phase_id: String) -> void:
 	if phase_id == current_phase:
 		return
 	if not on_select_phase.is_valid() or on_select_phase.call(phase_id) != true:
-		_set_status("沒換成，再試一次。")
+		_set_status("剛剛沒有換成功，再試一次。")
 		return
 	current_phase = phase_id
-	_set_status("已切換到%s。" % TimeOfDay.phase_for_id(current_phase).label)
+	_set_status("已經換成%s了。" % TimeOfDay.phase_for_id(current_phase).label)
 	_refresh()
 
 
@@ -156,7 +156,7 @@ func _collect_current() -> void:
 	if collecting or not can_collect_here or collected.has(card_id):
 		return
 	if not on_collect_postcard.is_valid():
-		_set_status("沒拍到。站到導覽亭再拍。")
+		_set_status("剛剛沒有拍到。你要站到導覽亭再拍。")
 		return
 	collecting = true
 	_refresh()
@@ -165,12 +165,12 @@ func _collect_current() -> void:
 		return
 	collecting = false
 	if typeof(frame_path) != TYPE_STRING or str(frame_path).is_empty():
-		_set_status("沒存到，再試一次。沒扣錢。")
+		_set_status("剛剛沒有存到，再試一次。沒有扣你錢。")
 		_refresh()
 		return
 	collected.append(card_id)
 	frame_paths[phase_id] = str(frame_path)
-	_set_status("%s那張入冊，代幣 +20。" % TimeOfDay.phase_for_id(phase_id).label)
+	_set_status("%s的那張收進名冊了，代幣 +20。" % TimeOfDay.phase_for_id(phase_id).label)
 	_refresh()
 
 
@@ -178,7 +178,7 @@ func _refresh() -> void:
 	var phase: Dictionary = TimeOfDay.phase_for_id(current_phase)
 	phase_summary.text = "目前時段：%s　%s" % [str(phase.label), str(phase.clock)]
 	var current_collected := collected.has(TimeOfDay.postcard_id(current_phase))
-	collection_summary.text = "四時拍貼：%d / %d　·　%s：%s" % [collected.size(), TimeOfDay.PHASES.size(), str(phase.label), "入冊" if current_collected else "還沒拍"]
+	collection_summary.text = "四時拍貼：%d / %d　·　%s：%s" % [collected.size(), TimeOfDay.PHASES.size(), str(phase.label), "拍到了" if current_collected else "還沒拍"]
 	for phase_id in phase_buttons:
 		var button: Button = phase_buttons[phase_id]
 		button.button_pressed = phase_id == current_phase

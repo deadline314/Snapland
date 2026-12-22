@@ -59,10 +59,10 @@ func _run() -> void:
 	var welcome_map: Node=main.overlay.find_child("MapGate_harbor",true,false)
 	_check(welcome_map!=null, "welcome retains its station map")
 	welcome_map.pressed.emit()
-	_check(_labels(main.overlay).contains("可前往"), "welcome map truthfully shows open harbor")
+	_check(_labels(main.overlay).contains("可以去了"), "welcome map truthfully shows open harbor")
 	var candy_gate: Button=main.overlay.find_child("MapGate_candy",true,false)
 	candy_gate.pressed.emit()
-	_check(_labels(main.overlay).contains("糖果工廠｜可前往") and candy_gate.tooltip_text.contains("不消耗"), "welcome map truthfully shows open candy with free-return qualification")
+	_check(_labels(main.overlay).contains("糖果工廠｜可以去了") and candy_gate.tooltip_text.contains("不會扣掉"), "welcome map truthfully shows open candy with free-return qualification")
 	main._close()
 	main._start_dialogue([{ "speaker":"票票", "text":"測試對話" }],Callable())
 	_check(not main._travel_to_region("harbor"), "dialogue owns the world")
@@ -177,7 +177,7 @@ func _nightmarket_trip(before: Dictionary) -> void:
 	var welcome: Node = main.world
 	welcome.interaction_requested.emit("gate:nightmarket", "霓虹夜市")
 	var travel := main.overlay.find_child("TravelNightmarketButton", true, false) as Button
-	_check(travel != null and travel.tooltip_text.contains("不收費"), "six-card Nightmarket gate offers free travel")
+	_check(travel != null and travel.tooltip_text.contains("不用錢"), "six-card Nightmarket gate offers free travel")
 	if travel == null:
 		main._close()
 		return
@@ -225,7 +225,7 @@ func _same_batch_trip(region: String) -> void:
 	var before := _snapshot()
 	welcome.interaction_requested.emit(gate, title)
 	var travel := main.overlay.find_child(Routes.travel_button(region), true, false) as Button
-	_check(Progress.normal_count() == threshold and travel != null and travel.tooltip_text.contains("%d 張" % threshold) and travel.tooltip_text.contains("不收費"),
+	_check(Progress.normal_count() == threshold and travel != null and travel.tooltip_text.contains("%d 張" % threshold) and travel.tooltip_text.contains("不用錢"),
 		"%d different ordinary cards enable the actual entrance for %s" % [threshold, title])
 	if travel == null:
 		await _dispose()
@@ -263,7 +263,7 @@ func _same_batch_trip(region: String) -> void:
 		main._show_map()
 		await _frames(3)
 	var leave := main.overlay.find_child(prefix + "ReturnButton", true, false) as Button
-	_check(leave != null and _within_viewport(leave) and leave.tooltip_text.contains("不收費"), title + " map includes a reachable free return")
+	_check(leave != null and _within_viewport(leave) and leave.tooltip_text.contains("不用錢"), title + " map includes a reachable free return")
 	if leave != null:
 		leave.pressed.emit()
 		await _frames(4)
@@ -339,7 +339,7 @@ func _candy_trips(before: Dictionary) -> void:
 		Progress.photos=saved_cards
 		main._interact("gate:candy","糖果工廠")
 		var travel: Button=main.overlay.find_child("TravelCandyButton",true,false)
-		_check(travel!=null and travel.tooltip_text.contains("不收費"), "qualified candy gate has a truthful explicit travel action")
+		_check(travel!=null and travel.tooltip_text.contains("不用錢"), "qualified candy gate has a truthful explicit travel action")
 		main._close()
 		_check(main._travel_to_region("harbor"), "existing harbor remains reachable after candy return")
 		await _frames(4)
@@ -403,7 +403,7 @@ func _candy_ui() -> void:
 				"Sky park album lists each delivered game under its own slot number")
 	main._close()
 	main._show_tasks()
-	_check(_labels(main.overlay).contains("糖果工廠的差事") and main.overlay.find_child("Errand_photo-candy-quest-2",true,false) != null and main.overlay.find_child("Task_quest-001",true,false)==null, "candy tasks name the current region and preserve welcome quest destination")
+	_check(_labels(main.overlay).contains("糖果工廠的工作") and main.overlay.find_child("Errand_photo-candy-quest-2",true,false) != null and main.overlay.find_child("Task_quest-001",true,false)==null, "candy tasks name the current region and preserve welcome quest destination")
 	main._close()
 	main._show_achievements()
 	await _frames(3)

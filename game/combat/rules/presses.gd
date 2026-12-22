@@ -15,7 +15,7 @@ var _wait := 200
 
 
 func lesson() -> String:
-	return "輸送帶會送人。壓床不認人。"
+	return "輸送帶會把人送走，壓床誰都會壓。"
 
 
 func begin() -> void:

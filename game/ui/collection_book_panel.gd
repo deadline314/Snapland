@@ -103,7 +103,7 @@ func _sync_door(have: int) -> void:
 	if not _door.visible: return
 	var show: Dictionary = RiftCatalog.SHOWS[_region]
 	_door.text = str(show.name) if have >= 12 else "%s · 還差 %d 張" % [show.place, 12 - have]
-	_door.tooltip_text = str(show.goal) if have >= 12 else "查看還缺哪些小惡魔拍貼"
+	_door.tooltip_text = str(show.goal) if have >= 12 else "看看還缺哪些小惡魔拍貼"
 
 
 func _ready() -> void:
@@ -112,7 +112,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	size_flags_vertical=Control.SIZE_EXPAND_FILL
-	tooltip_text="拍貼不會扣，重拍不多算。點一格看怎麼拍。"
+	tooltip_text="拍貼不會被扣掉，重拍也不會多算。點一格可以看要怎麼拍。"
 	_scroll=ScrollContainer.new()
 	_scroll.name="AdaptiveMenuScroll"
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -165,12 +165,12 @@ func _ready() -> void:
 	_time_button.name="AlbumTab_time"
 	_fail_button=Paper.button("失敗拍貼  0 / 0",func(): _set_category("fail"),_tabs)
 	_fail_button.name="AlbumTab_fail"
-	_fail_button.tooltip_text="糗照，能重播"
+	_fail_button.tooltip_text="都是糗照，可以重播"
 	for button in [_normal_button,_devil_button,_time_button,_fail_button]:
 		button.custom_minimum_size=Vector2(0,44)
 		var category := str(button.name).trim_prefix("AlbumTab_")
 		Collage.dress(button,"stamp",TAB_TONES.keys().find(category),"",TAB_TONES[category])
-	_photo_details=Paper.label("點一格，看怎麼拿。",16,Paper.INK)
+	_photo_details=Paper.label("點一格，就會告訴你怎麼拿。",16,Paper.INK)
 	_photo_details.name="AlbumPhotoDetails"
 	_photo_details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_photo_details.custom_minimum_size.y=32.0/Paper.physical_scale(self)
@@ -184,7 +184,7 @@ func _ready() -> void:
 	for region in RegionRoutes.ORDER:
 		regions.add_item(RegionRoutes.title(region))
 	regions.select(RegionRoutes.ORDER.find(_region))
-	regions.tooltip_text="換一區看。"
+	regions.tooltip_text="換到別區看看。"
 	regions.item_selected.connect(func(index: int):
 		_region=RegionRoutes.ORDER[index]
 		_definitions=GameCatalog.definitions(_region)
@@ -264,7 +264,7 @@ func _refresh_book() -> void:
 	_photo_details.text = _category_prompt()
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
 	_collection_state.visible = not any_photos and _category != "fail"
-	_collection_state.text = "拿銅牌就有第一幕。" if _region == Programme.REGION else "一張都沒有。票票在等你。"
+	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
 	_time_button.visible=_region=="welcome"
 	for tab in [_normal_button,_devil_button,_time_button,_fail_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
@@ -273,21 +273,21 @@ func _refresh_book() -> void:
 	_empty_message.text="這頁還是空的。"
 	var entries := _entries()
 	if _region=="nightmarket" and entries.is_empty():
-		_empty_message.text="夜市的攤子還沒擺。"
+		_empty_message.text="夜市的攤子還沒有擺出來。"
 	elif _region=="circus" and entries.is_empty():
-		_empty_message.text="馬戲團這頁還沒開。"
+		_empty_message.text="馬戲團這一頁還沒有開放。"
 	elif _region=="toy" and entries.is_empty():
-		_empty_message.text="玩具城這頁還沒開。"
+		_empty_message.text="玩具城這一頁還沒有開放。"
 	elif _region=="garden" and entries.is_empty():
-		_empty_message.text="溫室這頁還沒開。"
+		_empty_message.text="溫室這一頁還沒有開放。"
 	elif _region=="hotel" and entries.is_empty():
-		_empty_message.text="旅館的攤子還沒擺。"
+		_empty_message.text="旅館的攤子還沒有擺出來。"
 	elif _region=="sky" and entries.is_empty():
-		_empty_message.text="雲端的攤子還沒擺。"
+		_empty_message.text="雲端的攤子還沒有擺出來。"
 	elif _region=="cinema" and entries.is_empty():
-		_empty_message.text="影城的攤子還沒擺。"
+		_empty_message.text="影城的攤子還沒有擺出來。"
 	elif _region=="theatre" and entries.is_empty():
-		_empty_message.text="劇場那八場在另一冊。"
+		_empty_message.text="劇場那八場在另外一本裡面。"
 	var capacity := _page_capacity()
 	var page_count := maxi(1,ceili(float(entries.size())/float(capacity)))
 	_page=clampi(_page,0,page_count-1)
@@ -453,8 +453,8 @@ func _entries() -> Array[Dictionary]:
 				if identity.get("zone", "") != _region: continue
 				entries.append(_game_entry(game,identity,false))
 			if _region == Programme.REGION and _progress != null and _progress.photos.has(Finale.ID):
-				entries.append(_entry(Finale.ID, "第 312 格", "翻面是日誌最後一頁。回謝幕台可重走。"))
-			var explorations := [{"id":"photo-welcome-explore-1","name":"花壇裡的眼睛","how":"站上腳印，擺表情再拍。"},{"id":"photo-welcome-explore-2","name":"歡迎牌的影子","how":"轉展示燈，影子進框再拍。"},{"id":"photo-welcome-explore-3","name":"保人合照","how":"借小角立牌，坐長椅拍照。"},{"id":"photo-welcome-story-1","name":"門第一次開","how":"到導覽亭找票票報到。"},{"id":"photo-welcome-quest-1","name":"替小角作保","how":"辦完小角的三步差事。"},{"id":"photo-welcome-quest-2","name":"被轉過的入口牌","how":"辦完阿浪的三步差事。"}] if _region=="welcome" else []
+				entries.append(_entry(Finale.ID, "第 312 格", "翻到背面是日誌的最後一頁。回謝幕台可以再走一次。"))
+			var explorations := [{"id":"photo-welcome-explore-1","name":"花壇裡的眼睛","how":"站到腳印上，先擺好表情再拍。"},{"id":"photo-welcome-explore-2","name":"歡迎牌的影子","how":"轉動展示燈，等影子進到框裡再拍。"},{"id":"photo-welcome-explore-3","name":"保人合照","how":"去借小角的立牌，坐在長椅上拍照。"},{"id":"photo-welcome-story-1","name":"門第一次開","how":"去導覽亭找票票報到。"},{"id":"photo-welcome-quest-1","name":"替小角作保","how":"把小角的三步工作做完。"},{"id":"photo-welcome-quest-2","name":"被轉過的入口牌","how":"把阿浪的三步工作做完。"}] if _region=="welcome" else []
 			for exploration in explorations:
 				var item := _entry(str(exploration.id),str(exploration.name),str(exploration.how))
 				if item.id == WELCOME_STORY: item.story_region = "welcome"
@@ -480,20 +480,20 @@ func _entries() -> Array[Dictionary]:
 				for index in 2:
 					var id := RiftCatalog.photo_id(_region, index == 1)
 					if _progress.photos.has(id):
-						entries.append(_entry(id,str(keepsakes[index * 2]),str(keepsakes[index * 2 + 1])+"不算拍貼數。"))
+						entries.append(_entry(id,str(keepsakes[index * 2]),str(keepsakes[index * 2 + 1])+"這張不會算進拍貼數。"))
 		"time":
 			if _region!="welcome": return entries
 			if _progress.photos.has(ClosingParty.ID):
-				entries.append(_entry(ClosingParty.ID, "員工大合照 · 多一個人", "月影劇台拍的。直播沒關。回三腳架可重拍。"))
+				entries.append(_entry(ClosingParty.ID, "員工大合照 · 多一個人", "在月影劇台拍的，直播忘了關。回到三腳架那裡可以重拍。"))
 			for phase in _time_phases:
 				var id := str(phase.get("id",""))
-				entries.append(_entry(TimeOfDay.postcard_id(id),str(phase.get("label","時段"))+" · "+str(phase.get("clock","")),"換到這個時段，去導覽亭拍。"))
+				entries.append(_entry(TimeOfDay.postcard_id(id),str(phase.get("label","時段"))+" · "+str(phase.get("clock","")),"換到這個時段，再去導覽亭拍。"))
 			# Island events' souvenir stickers share the page: they too are moments of the day.
 			for row: Dictionary in IslandEventCatalog.EVENTS:
 				entries.append(_entry(str(row.sticker),str(row.title),str(row.how)))
 		"fail":
 			for game in _arcade_games():
-				var entry := _entry("fail-"+str(game.id),str(game.name)+" · 失敗","輸一次就有。不算拍貼數。")
+				var entry := _entry("fail-"+str(game.id),str(game.name)+" · 失敗","輸一次就會有，不會算進拍貼數。")
 				entry.fail_game=str(game.id)
 				entries.append(entry)
 	var collected: Array[Dictionary] = []
@@ -511,23 +511,23 @@ func _category_prompt() -> String:
 	if _region == Programme.REGION and _category == "normal":
 		return "終場節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
 	match _category:
-		"devil": return "小惡魔拍貼｜空格點進去能補拍。補拍不算過關。"
-		"time": return "明信片與事件｜換時段，或剛好遇到。"
-		"fail": return "失敗拍貼｜每款第一次輸的樣子。點了重播。"
+		"devil": return "小惡魔拍貼｜點空的格子可以補拍，但是補拍不算過關。"
+		"time": return "明信片與事件｜換時段去拍，或是剛好遇到。"
+		"fail": return "失敗拍貼｜每一款第一次輸掉的樣子，點了就會重播。"
 		_:
 			if _region == "welcome":
-				return "普通拍貼｜空格點進去看怎麼拿。"
-			return "普通拍貼｜12 款遊戲、3 處探索、1 張報到照、2 件差事。"
+				return "普通拍貼｜點空的格子可以看怎麼拿。"
+			return "普通拍貼｜12 款遊戲、3 處探索、1 張報到照、2 件工作。"
 
 func _game_entry(game: Dictionary, identity: Dictionary, devil: bool) -> Dictionary:
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
-	var instructions := ("條件："+str(game.devil_hint)) if devil else "玩到結束就有，輸贏都算。"
-	if not devil and bool(game.get("arcade",false)): instructions="拿到銅牌就有。"
+	var instructions := ("條件："+str(game.devil_hint)) if devil else "玩到結束就會有，輸了也算。"
+	if not devil and bool(game.get("arcade",false)): instructions="拿到銅牌就會有。"
 	instructions += "｜%s · %s · %s" % [RegionRoutes.title(identity.zone),game.name,photo_id]
 	if _progress.photos.has(photo_id):
 		var record: Dictionary = _progress.photos[photo_id]
-		instructions += "｜"+("補拍的" if record.get("acquisition_method","")=="retake" else "玩到的")
-		if devil: instructions += "｜"+("真的過了" if record.get("challenge_earned",record.get("acquisition_method","")!="retake") else "還沒真的過")
+		instructions += "｜"+("這張是補拍的" if record.get("acquisition_method","")=="retake" else "這張是玩到的")
+		if devil: instructions += "｜"+("你有真的過關" if record.get("challenge_earned",record.get("acquisition_method","")!="retake") else "你還沒真的過關")
 	else:
 		instructions += "｜"+("可以補拍" if _progress.has_attempted_game(str(game.id)) else "先練一次才能補拍")
 	var entry := _entry(photo_id,str(game.name)+(" · 小惡魔" if devil else ""),instructions)
@@ -590,7 +590,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	var stop := PostcardStops.lookup(entry.id)
 	tile.tooltip_text = "查看原圖" if collected and entry.id in [ClosingParty.ID, Finale.ID] else str(entry.instructions)
 	if not stop.is_empty():
-		tile.tooltip_text = "查看原圖" if collected else "指引到" + str(stop.spot)
+		tile.tooltip_text = "查看原圖" if collected else "帶你去" + str(stop.spot)
 	if entry.has("game_id"):
 		tile.tooltip_text="查看原圖" if collected else ("可以補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練一次才能補拍")
 	var inset := MarginContainer.new()
@@ -633,7 +633,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		photo_frame.add_child(thumbnail)
 	else:
-		var fallback_text := "糊了" if collected else "沒拍"
+		var fallback_text := "照片糊了" if collected else "還沒拍"
 		var blank := Paper.label(fallback_text,16,Paper.TEAL if collected else Paper.INK)
 		blank.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		blank.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -655,17 +655,17 @@ func _photo_tile(entry: Dictionary) -> Control:
 		copy_column.add_child(title)
 	else:
 		content_row.add_child(title)
-	var status := Paper.label("已收藏" if collected else "沒拍",16,Paper.TEAL if collected else Paper.INK)
+	var status := Paper.label("已收藏" if collected else "還沒拍",16,Paper.TEAL if collected else Paper.INK)
 	if collected and entry.id == Finale.ID:
 		status.text = "已收藏 · 謝幕"
 	elif collected and entry.has("story_region"):
 		status.text="已收藏 · 主線"
 		tile.tooltip_text="翻看照片"
 	if collected and entry.has("story_errand"):
-		status.text="已收藏 · 差事"
+		status.text="已收藏 · 工作"
 	if entry.has("fail_game"):
-		status.text="已收藏 · 可重播" if collected else "還沒失敗過"
-		tile.tooltip_text="重播" if collected else "輸一次就有"
+		status.text="已收藏 · 可重播" if collected else "你還沒輸過"
+		tile.tooltip_text="重播" if collected else "輸一次就會有"
 	if collected and entry.has("game_id"):
 		status.text="已收藏 · "+("補拍" if _progress.photos[entry.id].get("acquisition_method","")=="retake" else "遊戲")
 	if not collected and entry.has("game_id"):
@@ -715,9 +715,9 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	if texture == null:
 		texture = _saved_texture(photo_id)
 		if texture != null and not has_original:
-			_photo_details.text = str(entry.title) + "｜原圖不在了，只剩這格。"
+			_photo_details.text = str(entry.title) + "｜原圖已經不在了，只剩下這一格。"
 		elif texture != null:
-			_photo_details.text = str(entry.title) + "｜原圖打不開，先看這格。"
+			_photo_details.text = str(entry.title) + "｜原圖打不開，先看這一格吧。"
 	var illustration := texture != null and texture.resource_path == WELCOME_PRINT
 	# Welcome has always awarded a story card, without a frame file.
 	# For an unreadable old regional card never invent a saved photograph.
@@ -738,11 +738,11 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		elif entry.has("story_errand"):
 			errand_replay_requested.emit(str(entry.story_errand))
 		else:
-			_photo_details.text="這張照片糊了，先留在本子裡。"
+			_photo_details.text="這張照片糊掉了，先幫你留在本子裡。"
 		return
 	var modal_overlay := _find_modal_overlay()
 	if modal_overlay == null:
-		_photo_details.text="這張打不開。"
+		_photo_details.text="這張照片打不開。"
 		return
 	var viewer := PhotoViewer.new()
 	var replay := Callable()
@@ -775,7 +775,7 @@ func _open_fail_replay(entry: Dictionary, tile: Button) -> void:
 		return
 	var modal_overlay := _find_modal_overlay()
 	if modal_overlay == null:
-		_photo_details.text="這張打不開。"
+		_photo_details.text="這張照片打不開。"
 		return
 	var path := "res://game/minigames/arcade/%s_driver.gd" % str(GameCatalog.find(game_id).get("mode",""))
 	var view_script: Script = (load(path) as Script).new().view_script if ResourceLoader.exists(path) else null
@@ -824,7 +824,7 @@ func _blank_tile() -> Control:
 	var blank := PanelContainer.new()
 	blank.custom_minimum_size=Vector2(0,98)
 	blank.add_theme_stylebox_override("panel",Paper.plaque())
-	var label := Paper.label("空的",16,Paper.INK)
+	var label := Paper.label("空格",16,Paper.INK)
 	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	blank.add_child(label)
 	return blank

@@ -213,7 +213,7 @@ func _run() -> void:
 	if not main._capture(".review/native-bubble-photo-practice-result.png"):
 		await _fail("Could not capture the qualified practice-photo result")
 		return
-	if not _find_label_text(main.overlay, "練習結束") or not _find_label_text(main.overlay, "練習 %d 分（不記）" % _practice_expected_score):
+	if not _find_label_text(main.overlay, "練習結束") or not _find_label_text(main.overlay, "練習 %d 分（不會記錄）" % _practice_expected_score):
 		await _fail("Practice result did not show the actual ledger-derived no-award score")
 		return
 	if not await _activate_main_button("返回", "leave private bubble practice result"): return

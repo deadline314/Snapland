@@ -420,7 +420,7 @@ func _look_at_camera() -> String:
 	for blink in 3:
 		_flash.tween_property(tally, "scale", Vector3.ONE * 2.2, 0.06)
 		_flash.tween_property(tally, "scale", Vector3.ONE, 0.12)
-	return "鏡頭對焦在你臉上，停了一下。" if _on_file else "鏡頭一直在找焦點。它看不到你。"
+	return "鏡頭對焦到你的臉上，停了一下。" if _on_file else "鏡頭一直對不到焦，它看不到你。"
 
 
 func _wave_at_mascot() -> String:
@@ -428,4 +428,4 @@ func _wave_at_mascot() -> String:
 	_flash = create_tween()
 	_flash.tween_property(_mascot, "scale", Vector3(1.15, 0.85, 1.15), 0.1)
 	_flash.tween_property(_mascot, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	return "它朝你旁邊的空位揮手。" if not _on_file else "「歡迎回來，員工！」笑容沒有動。"
+	return "它對著你旁邊的空位揮手。" if not _on_file else "「歡迎回來，員工！」它的笑容都沒有動。"

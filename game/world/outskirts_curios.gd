@@ -232,7 +232,7 @@ func _vending(cold: ColdKit, at: Vector3) -> Callable:
 			can.position = at + Vector3(0, 0.3, 0.45)
 			can.show()
 			_move(can).tween_property(can, "position", at + Vector3(0.35, 0.07, 1.15), 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		return _say("vending", ["吞了你一枚硬幣。", "裡面有東西卡住。", "掉出一罐。過期六年。", "空了。它還在亮。"])
+		return _say("vending", ["它吞了你一枚硬幣。", "裡面有東西卡住了。", "掉出一罐飲料，已經過期六年。", "裡面空了，可是燈還亮著。"])
 
 
 func _watcher(cold: ColdKit, at: Vector3) -> Callable:
@@ -253,7 +253,7 @@ func _watcher(cold: ColdKit, at: Vector3) -> Callable:
 		for blink in 3:
 			tween.tween_property(lamp.material_override, "emission_energy_multiplier", 0.0, 0.05)
 			tween.tween_property(lamp.material_override, "emission_energy_multiplier", 5.0, 0.12)
-		return _say("watcher", ["線早就斷了。它還跟著你轉。", "你往左，它往左。", "紅燈閃三下。有人在看。"])
+		return _say("watcher", ["線早就斷了，它還是跟著你轉。", "你往左走，它也往左轉。", "紅燈閃了三下。有人在看。"])
 
 
 ## A wall of staff photographs. Most have been taken out.
@@ -276,7 +276,7 @@ func _name_wall(cold: ColdKit, at: Vector3) -> Callable:
 			tween.tween_property(loose, "rotation:z", 0.4, 0.25)
 			tween.tween_property(loose, "position", at + Vector3(0.4, 0.03, 0.4), 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 			tween.parallel().tween_property(loose, "rotation:x", -PI * 0.5, 0.3)
-		return _say("name_wall", ["312 個釘孔。照片剩四張。", "這一格是空的，框還很新。", "掉下來那張，背面寫著你的員編。"])
+		return _say("name_wall", ["牆上有 312 個釘孔，照片只剩四張。", "這一格是空的，框還很新。", "有一張掉下來，背面寫著你的員工編號。"])
 
 
 func _breaker(cold: ColdKit, at: Vector3) -> Callable:
@@ -300,7 +300,7 @@ func _breaker(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_callback(func() -> void: _burst(_sparks, at + Vector3(0.24, 1.3, 0.35)))
 		for index in bulbs.size(): _glow(bulbs[index], 3.4, 2.2 + index * 0.08)
 		_flash(at + Vector3(0, 2.2, 1.2), Color("#ffc987"), 2.4, 2.9)
-		return _say("breaker", ["亮了三秒。跳掉。", "配額 0.02。只夠三秒。", "再推，總部會收到通知。"])
+		return _say("breaker", ["電亮了三秒就跳掉了。", "你的配額是 0.02，只夠用三秒。", "你再推下去，總部會收到通知。"])
 
 
 func _cleaner(cold: ColdKit, at: Vector3) -> Callable:
@@ -325,7 +325,7 @@ func _cleaner(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_property(shell, "rotation:y", 0.0, 0.8)
 		_glow(eye, 5.0, 1.4)
 		_burst(_sparks, at + Vector3(0.1, 0.6, 0.4))
-		return _say("cleaner", ["「請、請、請出示照片。」", "它眨了一下，又死了。", "輪子朝你轉了半圈。別再踢。"])
+		return _say("cleaner", ["「請、請、請出示照片。」", "它眨了一下眼睛，又不動了。", "輪子朝你轉了半圈。不要再踢了。"])
 
 
 func _clock(cold: ColdKit, at: Vector3) -> Callable:
@@ -346,7 +346,7 @@ func _clock(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_property(slip, "position:y", at.y + 0.98, 0.07)
 		tween.tween_property(slip, "position:y", at.y + 1.18, 0.22).set_delay(0.12)
 		_move(pointer).tween_property(pointer, "rotation:z", pointer.rotation.z - TAU / 6.0, 0.25)
-		return _say("clock", ["上班 08:00。下班欄沒有孔。", "加班 61,320 小時。未核准。", "卡片印出你的名字，日期是七年前。"])
+		return _say("clock", ["上班 08:00，下班那一欄沒有打過孔。", "加班 61,320 小時，沒有核准。", "卡片印出你的名字，日期是七年前。"])
 
 
 func _valve(cold: ColdKit, at: Vector3) -> Callable:
@@ -363,7 +363,7 @@ func _valve(cold: ColdKit, at: Vector3) -> Callable:
 	return func() -> String:
 		_move(wheel).tween_property(wheel, "rotation:z", wheel.rotation.z - PI, 0.5).set_trans(Tween.TRANS_BACK)
 		_burst(_steam, at + Vector3(0.45, 2.0, -0.2))
-		return _say("valve", ["噴出來的是溫的。底下還在運轉。", "壓力表沒有動。", "底下有人敲了兩下管子。"])
+		return _say("valve", ["噴出來的是溫的，底下的機器還在運轉。", "壓力表都沒有動。", "底下有人在管子上敲了兩下。"])
 
 
 func _phone(cold: ColdKit, at: Vector3) -> Callable:
@@ -385,7 +385,7 @@ func _phone(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_interval(1.6)
 		tween.tween_property(handset, "position", at + Vector3(-0.14, 1.36, -0.13), 0.15)
 		tween.parallel().tween_property(handset, "rotation:z", 0.0, 0.15)
-		return _say("phone", ["「您的通話費已自薪資扣除。」", "有人在呼吸。掛了。", "「……這裡是值班室。你怎麼還在外面？」"])
+		return _say("phone", ["「您的通話費已經從薪水裡扣除。」", "對面有人在呼吸，然後就掛掉了。", "「……這裡是值班室。你怎麼還在外面？」"])
 
 
 func _locker(cold: ColdKit, at: Vector3) -> Callable:
@@ -407,7 +407,7 @@ func _locker(cold: ColdKit, at: Vector3) -> Callable:
 	return func() -> String:
 		var open := _turn("locker") % 2 == 0
 		_move(door).tween_property(door, "rotation:y", -1.9 if open else 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		return _say("locker", ["濾芯一顆，童鞋一隻。", "關上。鎖早就壞了。", "多了一張紙條：別關燈。", "你把門帶上。"])
+		return _say("locker", ["裡面有一顆濾芯，還有一隻小孩的鞋子。", "你把門關上。鎖早就壞掉了。", "裡面多了一張紙條，寫著：不要關燈。", "你又把門關上了。"])
 
 
 func _fire(cold: ColdKit, at: Vector3) -> Callable:
@@ -429,7 +429,7 @@ func _fire(cold: ColdKit, at: Vector3) -> Callable:
 			tween.tween_property(flame, "scale", Vector3.ONE, 1.3)
 		_burst(_sparks, at + Vector3(0, 1.2, 0))
 		_flash(at + Vector3(0, 1.8, 0.6), Color("#ff9a4d"), 3.0, 1.6)
-		return _say("fire", ["板子上有字：遊客止步。燒得很好。", "手暖了一點。", "旁邊有三個人坐過的印子。"])
+		return _say("fire", ["木板上寫著：遊客止步。燒起來很旺。", "你的手比較暖了。", "旁邊有三個人坐過的痕跡。"])
 
 
 func _mascot(cold: ColdKit, at: Vector3) -> Callable:
@@ -454,7 +454,7 @@ func _mascot(cold: ColdKit, at: Vector3) -> Callable:
 		_shake(skull, 0.05)
 		_glow(eyes[0], 4.0, 1.1)
 		if _turn("mascot") > 0: _glow(eyes[1], 4.0, 0.7)
-		return _say("mascot", ["空的。有回音。", "「歡、迎、光、臨。」電池居然還有。", "裡面有人睡過。被子還在。"])
+		return _say("mascot", ["頭是空的，敲起來有回音。", "「歡、迎、光、臨。」電池居然還有電。", "裡面有人睡過，被子還在。"])
 
 
 func _generator(cold: ColdKit, at: Vector3) -> Callable:
@@ -471,7 +471,7 @@ func _generator(cold: ColdKit, at: Vector3) -> Callable:
 		if _turn("generator") % 3 == 2:
 			_glow(needle, 3.0, 2.4)
 			_flash(at + Vector3(0.4, 1.8, 1.0), Color("#a9ecd0"), 2.0, 2.6)
-		return _say("generator", ["咳了一聲。", "再拉一下。差一點。", "動了。燒的是你的配額。", "沒油了。這次是真的。"])
+		return _say("generator", ["它咳了一聲。", "差一點就動了，再拉一下。", "發動了。燒掉的是你的配額。", "沒有油了，這次是真的沒有了。"])
 
 
 func _drone(cold: ColdKit, at: Vector3) -> Callable:
@@ -499,7 +499,7 @@ func _drone(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_property(hull, "position:y", at.y + 0.13, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tween.parallel().tween_property(hull, "rotation:z", 0.3, 0.32)
 		tween.tween_callback(func() -> void: _burst(_sparks, at + Vector3(0, 0.3, 0)))
-		return _say("drone", ["「清場路線……遺失。」", "飛起來，又想起自己壞了。", "它把你登記成一塊石頭。"])
+		return _say("drone", ["「清場路線……遺失。」", "它飛起來，又想起自己壞掉了。", "它把你登記成一塊石頭。"])
 
 
 func _scale(cold: ColdKit, at: Vector3) -> Callable:
@@ -520,7 +520,7 @@ func _scale(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_property(step, "position:y", at.y + 0.15, 0.3).set_delay(0.5)
 		var owed: int = [312, 4018, 9999][mini(_turn("scale"), 2)]
 		tween.parallel().tween_method(func(value: float) -> void: digits.text = "%04d" % int(value), 0.0, float(owed), 0.7)
-		return _say("scale", ["秤的不是體重。是欠款，單位萬。", "它把站著的時間也算進去了。", "數字到頂。它要你先還一點。"])
+		return _say("scale", ["這台秤的是你的欠款，單位是萬。", "連你站在上面的時間，它也算進去了。", "數字已經到頂了，它要你先還一點。"])
 
 
 func _cart(cold: ColdKit, at: Vector3) -> Callable:
@@ -545,7 +545,7 @@ func _cart(cold: ColdKit, at: Vector3) -> Callable:
 	return func() -> String:
 		_shake(shell, 0.03)
 		_glow(beam, 5.0, 0.8)
-		return _say("cart", ["喇叭只剩半個音。", "表定 6 分鐘一班。上一班是七年前。", "後座的安全帶還扣著。"])
+		return _say("cart", ["喇叭只剩下半個音。", "班表上寫 6 分鐘一班。上一班是七年前。", "後座的安全帶還扣著。"])
 
 
 func _candle(cold: ColdKit, at: Vector3) -> Callable:
@@ -564,7 +564,7 @@ func _candle(cold: ColdKit, at: Vector3) -> Callable:
 		var next := mini(2 + _turn("candle"), flames.size() - 1)
 		_glow(flames[next], 3.5, 0.0)
 		_flash(at + Vector3(0, 1.1, 0.7), Color("#ffb765"), 1.6, 2.2)
-		return _say("candle", ["照片框是空的。蠟燭是新的。", "背面刻了一串員編。", "你不認識這個人。大概吧。", "剩下的留給別人點。"])
+		return _say("candle", ["相框是空的，蠟燭是新的。", "背面刻了一串員工編號。", "你應該不認識這個人。……應該吧。", "剩下的蠟燭留給別人點。"])
 
 
 func _speaker(cold: ColdKit, at: Vector3) -> Callable:
@@ -578,7 +578,7 @@ func _speaker(cold: ColdKit, at: Vector3) -> Callable:
 	cone.rotation = Vector3(0.3, 0.2, 0)
 	return func() -> String:
 		_shake(cone, 0.18)
-		return _say("speaker", ["「今天也是美好的——」斷了。", "「——美好的——美好的——」", "阿浪的聲音：「拍夠了沒，我在下班。」"])
+		return _say("speaker", ["「今天也是美好的——」斷了。", "「——美好的——美好的——」", "阿浪的聲音：「你拍夠了沒，我已經下班了。」"])
 
 
 func _turnstile(cold: ColdKit, at: Vector3) -> Callable:
@@ -595,7 +595,7 @@ func _turnstile(cold: ColdKit, at: Vector3) -> Callable:
 	return func() -> String:
 		_move(rotor).tween_property(rotor, "rotation:x", rotor.rotation.x - TAU / 3.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_glow(pass_lamp, 6.0, 0.0)
-		return _say("turnstile", ["出園計數：0。", "只能進。往外轉它不動。", "計數跳了一下，又退回 0。"])
+		return _say("turnstile", ["出園人數：0。", "這個門只能進，往外轉都轉不動。", "數字跳了一下，又退回 0。"])
 
 
 func _mail(cold: ColdKit, at: Vector3) -> Callable:
@@ -618,7 +618,7 @@ func _mail(cold: ColdKit, at: Vector3) -> Callable:
 		var lift := _move(envelope)
 		lift.tween_property(envelope, "position:y", at.y + 1.75, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		lift.tween_property(envelope, "position:y", at.y + 1.0, 0.25).set_delay(0.9)
-		return _say("mail", ["查無此人。查無此人。查無此人。", "寄件人都是媽媽。", "有一封收件人是你。裡面空的。"])
+		return _say("mail", ["查無此人。查無此人。查無此人。", "寄件人全部都寫媽媽。", "有一封的收件人是你，裡面是空的。"])
 
 
 func _lens(cold: ColdKit, at: Vector3) -> Callable:
@@ -635,7 +635,7 @@ func _lens(cold: ColdKit, at: Vector3) -> Callable:
 		tween.tween_property(head, "rotation:y", 0.7, 0.5)
 		tween.tween_property(head, "rotation:y", -0.5, 0.9)
 		tween.tween_property(head, "rotation:y", 0.0, 0.4)
-		return _say("lens", ["對岸的燈亮著。他們看不到這裡。", "海上沒有船。航線圖上也沒有島。", "有人在對岸，也拿著望遠鏡。"])
+		return _say("lens", ["對岸的燈亮著，他們看不到這裡。", "海上沒有船，航線圖上也沒有這座島。", "對岸也有一個人拿著望遠鏡。"])
 
 
 func _wheel(cold: ColdKit, at: Vector3) -> Callable:
@@ -654,7 +654,7 @@ func _wheel(cold: ColdKit, at: Vector3) -> Callable:
 	return func() -> String:
 		# Nine slices in ten lose, and the tenth is weighted.
 		_move(plate).tween_property(plate, "rotation:z", plate.rotation.z - TAU * 2.0 - TAU / 10.0 * (4 + _turn("wheel") % 3), 1.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		return _say("wheel", ["十格。九格寫「謝謝惠顧」。", "差一格。每次都差一格。", "白的那格背後黏著鉛塊。"])
+		return _say("wheel", ["總共有十格，九格寫「謝謝惠顧」。", "就差一格。每次都差一格。", "白色那格的背後黏著鉛塊。"])
 
 
 ## Spent air filters hung on wire, one for each month somebody lasted.
@@ -678,7 +678,7 @@ func _chimes(cold: ColdKit, at: Vector3) -> Callable:
 			tween.tween_property(hung[index], "rotation:x", 0.7, 0.14)
 			tween.tween_property(hung[index], "rotation:x", -0.35, 0.3)
 			tween.tween_property(hung[index], "rotation:x", 0.0, 0.4)
-		return _say("chimes", ["用完的濾芯。一個月一顆，七顆。", "第八個月沒有掛上去。", "聲音悶悶的，像有人在咳。"])
+		return _say("chimes", ["都是用完的濾芯，一個月一顆，總共七顆。", "第八個月沒有掛上去。", "聲音悶悶的，很像有人在咳嗽。"])
 
 
 func _map(cold: ColdKit, at: Vector3) -> Callable:
@@ -694,7 +694,7 @@ func _map(cold: ColdKit, at: Vector3) -> Callable:
 			tween.tween_property(here.material_override, "emission_energy_multiplier", 5.0, 0.08)
 			tween.tween_property(here.material_override, "emission_energy_multiplier", 0.0, 0.18)
 		_flash(at + Vector3(0, 1.6, 1.0), Color("#6fc7c0"), 1.4, 1.8)
-		return _say("map", ["「您在這裡。」紅點在海上。", "地圖上有第十一區。沒有路。", "它改口了：「您不在這裡。」"])
+		return _say("map", ["「您在這裡。」紅點在海上。", "地圖上有第十一區，可是沒有路過去。", "它又改口說：「您不在這裡。」"])
 
 
 func _wreath(cold: ColdKit, at: Vector3) -> Callable:
@@ -714,4 +714,4 @@ func _wreath(cold: ColdKit, at: Vector3) -> Callable:
 		petal.position = at + Vector3(0.1, 0.9, 0.05)
 		var tween := _move(petal)
 		tween.tween_property(petal, "position", at + Vector3(0.45, 0.03, 0.5), 1.3).set_trans(Tween.TRANS_SINE)
-		return _say("wreath", ["塑膠花。每年都有人換新的。", "緞帶上寫：給沒上船的。", "花籃底下壓著一張收據，票票的字。"])
+		return _say("wreath", ["花是塑膠的，每年都有人來換新的。", "緞帶上寫著：給沒有上船的人。", "花籃底下壓著一張收據，是票票的字。"])

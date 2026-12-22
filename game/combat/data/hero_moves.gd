@@ -73,12 +73,12 @@ const MOVES := {
 
 ## What each verb teaches; the bench and the first fights read these.
 const LESSONS := [
-	["light", "輕攻擊，連按三下"], ["heavy", "重攻擊，按住蓄力"], ["dodge", "閃避，可取消攻擊"], ["shutter", "紅光快滅時按快門"],
+	["light", "輕攻擊，連按三下"], ["heavy", "重攻擊，按住蓄力"], ["dodge", "閃避，攻擊到一半也能用"], ["shutter", "紅光快要滅的時候按快門"],
 ]
 
 ## Button strings the pause card shows.
 const COMBOS := [
-	["輕 輕 輕", "第三下打退"], ["輕 輕 重", "挑空，再按輕追上去"], ["輕 重", "破防"], ["空中 輕 輕 重", "砸地"],
+	["輕 輕 輕", "第三下會把人打退"], ["輕 輕 重", "把人挑起來，再按輕追上去"], ["輕 重", "破防"], ["空中 輕 輕 重", "砸地"],
 	["閃避中 輕", "衝刺斬"], ["按住 重", "蓄力"], ["失衡時 重", "拆解：零件"], ["失衡時 快門", "存證：底片"],
 ]
 

@@ -146,7 +146,7 @@ func _review_main_menus(width: int) -> bool:
 	_key(KEY_ESCAPE)
 	await _frames(3)
 	for menu_item in [
-		["map", "島嶼地圖"], ["tasks", "差事"], ["album", "拍貼收藏本"],
+		["map", "島嶼地圖"], ["tasks", "工作"], ["album", "拍貼收藏本"],
 		["achievements", "成就"], ["wardrobe", "衣櫃與服飾店"],
 		["time", "切換時段"], ["settings", "設定與輔助"]
 	]:

@@ -40,7 +40,7 @@ func _ready() -> void:
 	title.name = "InviteTitle"
 	title.theme_type_variation = &"TitleLabel"
 	body.add_child(title)
-	var invitation := Paper.label(str(definition.get("island_invitation",definition.get("goal","玩一局。"))),20)
+	var invitation := Paper.label(str(definition.get("island_invitation",definition.get("goal","來玩一局吧。"))),20)
 	invitation.name = "InviteLine"
 	invitation.custom_minimum_size.x = 520
 	body.add_child(invitation)
@@ -54,7 +54,7 @@ func _ready() -> void:
 	Paper.set_button_role(start,"primary")
 	var rules := Paper.button("玩法與選項",func(): rules_requested.call(),controls)
 	rules.name = "InviteRules"
-	rules.tooltip_text = "看規則、練習或輔助"
+	rules.tooltip_text = "可以看規則、練習或開輔助"
 	var back := Paper.button("不玩",func(): close_requested.call(),controls)
 	back.name = "InviteBack"
 	back.tooltip_text = "回到園區"
