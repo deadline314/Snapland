@@ -456,7 +456,7 @@ func _check_reduced_wind_legend() -> bool:
 
 func _return_to_station_info() -> bool:
 	if not await _require_live_main("_return_to_station_info"): return false
-	var button := _find(main.overlay, "返回園區")
+	var button := _find(main.overlay, "返回")
 	if button == null or not await _native_click_button(button, "return to harbor park"):
 		return false
 	if not await _require_live_main("station action completion"): return false

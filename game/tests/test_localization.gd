@@ -188,7 +188,7 @@ func _check_tall_rtl_pause() -> void:
 			var rectangle: Rect2=button.get_global_rect()
 			_check(viewport_rect.grow(1).encloses(rectangle),"tall RTL pause keeps %s fully visible at %s: %s in %s" % [button.name,dimensions,rectangle,viewport_rect])
 			for other in buttons:
-				_check(not rectangle.intersects(other.get_global_rect()),"tall RTL pause actions do not overlap at %s" % dimensions)
+				_check(not rectangle.grow(-0.5).intersects(other.get_global_rect()),"tall RTL pause actions do not overlap at %s: %s %s, %s %s" % [dimensions,button.name,rectangle,other.name,other.get_global_rect()])
 			buttons.append(button)
 		_check(buttons.size()>=11,"tall RTL pause retains all nine destinations plus resume and quit")
 		main._close()

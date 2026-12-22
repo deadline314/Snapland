@@ -9,8 +9,8 @@ def main():
     rows=json.loads((REVIEW/"before/frames.json").read_text(encoding="utf-8"))["frames"]
     groups={}
     for row in rows:groups.setdefault((row["family"],row["view"]),[]).append(row)
-    font=ImageFont.truetype(str(ROOT/"assets/fonts/NotoSansCJKtc-Regular.otf"),24)
-    small=ImageFont.truetype(str(ROOT/"assets/fonts/NotoSansCJKtc-Regular.otf"),18)
+    font=ImageFont.truetype(str(ROOT/"assets/fonts/terminal/SnaplandText-Regular.otf"),24)
+    small=ImageFont.truetype(str(ROOT/"assets/fonts/terminal/SnaplandText-Regular.otf"),18)
     names={"island-hero":"原島嶼主角","announcer-walk":"NPC 左右行走","announcer-walk_candidate":"NPC 正面候選（未採用）","ticket-walk_candidate":"售票員候選（未採用）"}
     paths=[]
     for case,items in sorted(groups.items()):

@@ -9,8 +9,16 @@
       "source": "聲音"
     },
     "settings.play": {
-      "text": "Play and display",
-      "source": "遊玩與畫面"
+      "text": "Play",
+      "source": "遊玩"
+    },
+    "settings.display": {
+      "text": "Display",
+      "source": "畫面"
+    },
+    "settings.display.title": {
+      "text": "Screen and quality",
+      "source": "螢幕與畫質"
     },
     "settings.controls": {
       "text": "Controls",
@@ -53,8 +61,8 @@
       "source": "對話文字速度"
     },
     "settings.play.title": {
-      "text": "Play and display",
-      "source": "遊玩與畫面"
+      "text": "How you play",
+      "source": "遊玩方式"
     },
     "settings.assist": {
       "text": "Assist: looser timing and judging. Stickers still count.",
@@ -189,12 +197,12 @@
       "source": "Esc"
     },
     "button.back": {
-      "text": "Back to the park  ·  Esc",
-      "source": "返回園區  ·  Esc"
+      "text": "Back  ·  Esc",
+      "source": "返回  ·  Esc"
     },
     "font.rounded": {
-      "text": "Rounded",
-      "source": "圓體字型"
+      "text": "Terminal",
+      "source": "終端機字型"
     },
     "font.readable": {
       "text": "Readable",

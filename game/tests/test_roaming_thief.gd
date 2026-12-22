@@ -215,7 +215,7 @@ func _map_marker() -> void:
 	var canvas: Node = main.overlay.find_child("IslandChartCanvas", true, false)
 	var legend: Label = main.overlay.find_child("IslandMapLegend", true, false) as Label
 	_check(canvas != null and not (canvas.get("thief_area") as Dictionary).is_empty() and float(area.radius) > 0.0, "the island map draws his rough area")
-	_check(legend != null and legend.text.contains("面具：怪盜在這"), "the map legend explains the mask")
+	_check(legend != null and legend.text.contains("紅圈：怪盜在這"), "the map legend explains the ring")
 	main._close()
 
 

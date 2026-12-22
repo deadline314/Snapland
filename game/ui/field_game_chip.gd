@@ -7,8 +7,8 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 
 const MEDAL_WORDS := ["銅", "銀", "金"]
-const MEDAL_TINTS := [Color("#e0a070"), Color("#dfe6ea"), Color("#ffc66d")]
-const DIM := Color("#7f9199")
+const MEDAL_TINTS := [Color("#d08f5e"), Color("#dfe0d8"), Color("#f3b453")]
+const DIM := Color("#8f8772")
 const RESULT_SECONDS := 4.5
 
 var title_label: Label
@@ -95,10 +95,10 @@ func _on_progress(seconds_left: int, score: int, medal: int) -> void:
 	var text := "%d 分" % score
 	if score_label.text != text:
 		score_label.text = text
-		PaperMotion.pop(score_label, 1.25)
+		PaperMotion.flash(score_label)
 	while _medal < medal and _medal < ticks.size():
 		ticks[_medal].add_theme_color_override("font_color", MEDAL_TINTS[_medal])
-		PaperMotion.pop(ticks[_medal], 1.4)
+		PaperMotion.flash(ticks[_medal], PaperMotion.GAIN_TINT)
 		_medal += 1
 
 
@@ -111,7 +111,7 @@ func _on_finished(result: Dictionary) -> void:
 	if not bool(result.saved):
 		notes.append("沒存到")
 	elif bool(result.new_best):
-		notes.append("新紀錄！")
+		notes.append("新紀錄")
 	else:
 		notes.append("最佳 %d 分" % int(result.best))
 	if int(result.coins) > 0:

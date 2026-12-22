@@ -60,7 +60,7 @@ func _run() -> void:
 	if progress.normal_count() != 0 or progress.devil_count("welcome") != 0:
 		await _fail("Incomplete 500-point Fountain run unexpectedly awarded a collection photo")
 		return
-	if not await _activate_main_button("返回園區", "return from the 500-point Fountain result"): return
+	if not await _activate_main_button("返回", "return from the 500-point Fountain result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "500-point Fountain result returns to park"): return
 
 	progress.settings["assist"] = true
@@ -92,7 +92,7 @@ func _run() -> void:
 	if int(_result_snapshot.get("score", -1)) != 100 or not bool(_result_snapshot.get("assisted", false)):
 		await _fail("Assisted/reduced Fountain result did not preserve its live rules: %s" % str(_result_snapshot))
 		return
-	if not await _activate_main_button("返回園區", "return from the assisted Fountain result"): return
+	if not await _activate_main_button("返回", "return from the assisted Fountain result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "assisted Fountain result returns to park"): return
 
 	progress.settings["assist"] = false

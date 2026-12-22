@@ -3,11 +3,11 @@ extends Control
 ## `paint` is shared by the arcade play view and the result card.
 
 const NAMES: Array[String] = ["未得牌", "銅牌", "銀牌", "金牌"]
-const FACES: Array[Color] = [Color("#5d6470"), Color("#d08a52"), Color("#d8dde6"), Color("#ffd166")]
-const SHADES: Array[Color] = [Color("#3f4550"), Color("#8f5630"), Color("#8e98a8"), Color("#c98f2b")]
-const RIBBON := Color("#e2506a")
-const RIBBON_DARK := Color("#9c2f4a")
-const OUTLINE := Color("#1b1626")
+const FACES: Array[Color] = [Color("#4d565c"), Color("#b9794a"), Color("#cfd2cc"), Color("#f3b453")]
+const SHADES: Array[Color] = [Color("#333b40"), Color("#74452a"), Color("#858c8c"), Color("#a86f22")]
+const RIBBON := Color("#8e2f22")
+const RIBBON_DARK := Color("#571b14")
+const OUTLINE := Color("#080b0e")
 ## The disc as rows of [first column, width] on a 12 x 12 grid.
 const DISC: Array[Vector2i] = [Vector2i(4, 4), Vector2i(2, 8), Vector2i(1, 10), Vector2i(1, 10), Vector2i(0, 12), Vector2i(0, 12),
 	Vector2i(0, 12), Vector2i(0, 12), Vector2i(1, 10), Vector2i(1, 10), Vector2i(2, 8), Vector2i(4, 4)]

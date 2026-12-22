@@ -375,7 +375,7 @@ func _assert_result(label: String, expect_assisted: bool, expect_practice: bool)
 
 func _return_to_station() -> bool:
 	if not await _require_live_main("_return_to_station"): return false
-	var button := _find(main.overlay, "返回園區")
+	var button := _find(main.overlay, "返回")
 	if button == null or not await _native_click_button(button, "return to the harbor park"):
 		return false
 	if not await _require_live_main("station action completion"): return false

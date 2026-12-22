@@ -6,7 +6,7 @@ const DIRECTIONS := ["front", "front_right", "right", "back_right", "back", "bac
 const ACTORS := ["traveller", "ticket", "imp", "announcer"]
 const CATEGORIES := ["stance", "idle", "greet", "interact", "emotion", "special", "walk"]
 const CLIP_WATCHDOG_SECONDS := 300.0
-const FONT := preload("res://assets/fonts/NotoSansCJKtc-Regular.otf")
+const FONT := preload("res://assets/fonts/terminal/SnaplandText-Regular.otf")
 const IMAGE_DIR := "pm/Snapland-art/images"
 
 var library: RefCounted

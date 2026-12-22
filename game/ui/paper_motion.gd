@@ -9,9 +9,9 @@ extends RefCounted
 ## * Effects only touch draw properties (modulate, self_modulate, scale and the
 ##   position of controls that no Container manages), so layout is unchanged.
 
-const ENTER_SECONDS := 0.16
-const FLASH_SECONDS := 0.18
-const POP_SECONDS := 0.24
+const ENTER_SECONDS := 0.1
+const FLASH_SECONDS := 0.12
+const POP_SECONDS := 0.12
 const RISE_SECONDS := 1.1
 const STATIC_NOTE_SECONDS := 1.6
 const HOVER_TINT := Color(1.16, 1.14, 1.08)
@@ -23,10 +23,10 @@ const _ENTER_REST := &"paper_motion_enter_rest"
 const _FLASH_TWEEN := &"paper_motion_flash"
 const _POP_TWEEN := &"paper_motion_pop"
 const _COUNT_TWEEN := &"paper_motion_count"
-const SWING_SECONDS := 0.26
-const TURN_SECONDS := 0.24
-const COUNT_SECONDS := 0.45
-const STAGGER_SECONDS := 0.026
+const SWING_SECONDS := 0.16
+const TURN_SECONDS := 0.14
+const COUNT_SECONDS := 0.36
+const STAGGER_SECONDS := 0.014
 const STAGGER_CAP := 8
 
 static var _reduced := false
@@ -100,7 +100,7 @@ static func _start(node: Node, key: StringName) -> Tween:
 
 ## Fade and slide a control into its resting place. Only for controls whose
 ## position no Container manages (full-rect layers, anchored HUD pieces).
-static func enter(control: Control, from_offset := Vector2(0.0, 14.0), seconds := ENTER_SECONDS) -> void:
+static func enter(control: Control, from_offset := Vector2(0.0, 6.0), seconds := ENTER_SECONDS) -> void:
 	if not is_instance_valid(control) or not control.is_inside_tree():
 		return
 	var rest: Vector2 = control.get_meta(_ENTER_REST, control.position)
@@ -142,8 +142,8 @@ static func flash(item: CanvasItem, tint := HOVER_TINT, seconds := FLASH_SECONDS
 	_start(item, _FLASH_TWEEN).tween_property(item, "self_modulate", Color.WHITE, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
-## Springy size pulse around the control's centre, for values that just changed.
-static func pop(control: Control, peak := 1.18, seconds := POP_SECONDS) -> void:
+## One hard size step around the control's centre, for values that just changed.
+static func pop(control: Control, peak := 1.08, seconds := POP_SECONDS) -> void:
 	if not is_instance_valid(control) or not control.is_inside_tree():
 		return
 	_stop(control, _POP_TWEEN)
@@ -152,7 +152,7 @@ static func pop(control: Control, peak := 1.18, seconds := POP_SECONDS) -> void:
 		return
 	control.pivot_offset = control.size * 0.5
 	control.scale = Vector2.ONE * peak
-	_start(control, _POP_TWEEN).tween_property(control, "scale", Vector2.ONE, seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_start(control, _POP_TWEEN).tween_property(control, "scale", Vector2.ONE, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Let a short-lived note rise and fade, then free it. With reduced motion the
@@ -208,13 +208,12 @@ static func swing(node: Node, property: StringName, amplitude: float, seconds :=
 
 
 ## Entrance delay for the `index`-th item of a group, capped so the whole group
-## settles inside half a second.
+## settles inside a quarter of a second.
 static func stagger(index: int) -> float:
 	return minf(index, STAGGER_CAP) * STAGGER_SECONDS
 
 
-## Swap a whole sheet in like turning a journal page: it unfolds from its left
-## edge. Only for controls whose transform no Container manages.
+## Bring a whole plate up like an old tube: one line that opens to full height. Only for controls whose transform no Container manages.
 static func page_turn(control: Control, seconds := TURN_SECONDS) -> void:
 	if not is_instance_valid(control) or not control.is_inside_tree():
 		return
@@ -223,11 +222,11 @@ static func page_turn(control: Control, seconds := TURN_SECONDS) -> void:
 	control.modulate.a = 1.0
 	if not enabled():
 		return
-	control.pivot_offset = Vector2(0.0, control.size.y * 0.5)
-	control.scale = Vector2(0.55, 1.0)
+	control.pivot_offset = control.size * 0.5
+	control.scale = Vector2(1.0, 0.04)
 	control.modulate.a = 0.0
 	var tween := _start(control, _ENTER_TWEEN).set_parallel(true)
-	tween.tween_property(control, "scale", Vector2.ONE, seconds).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, "scale", Vector2.ONE, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(control, "modulate:a", 1.0, seconds * 0.6)
 
 

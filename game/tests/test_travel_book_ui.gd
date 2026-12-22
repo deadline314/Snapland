@@ -70,7 +70,7 @@ func _test_map() -> void:
 	_check(stations.size()==12,"map exposes all twelve real welcome-game stations")
 	_check(gates.size()==10,"map exposes the other ten park entrances, the final theatre among them")
 	var legend: Node=_main.overlay.find_child("IslandMapLegend",true,false)
-	_check(legend!=null and _has_label(legend,"珊瑚線：迎賓大道") and _has_label(legend,"青綠線：海岸環線") and _has_label(legend,"藍點：你的位置") and _has_label(legend,"金菱：目的地") and not _has_label(legend,"九島準備中"),"map legend preserves route colors and truthfully labels regional gates without claiming all nine are unavailable")
+	_check(legend!=null and _has_label(legend,"淺線：迎賓大道") and _has_label(legend,"灰線：海岸環線") and _has_label(legend,"白方塊：你") and _has_label(legend,"金框：目的地") and not _has_label(legend,"九島準備中"),"map legend preserves route colors and truthfully labels regional gates without claiming all nine are unavailable")
 	var map_detail: Node=_main.overlay.find_child("DestinationDetails",true,false)
 	_check(map_detail!=null,"map has a readable destination details panel")
 	var original_position: Vector3=_main.world.player.global_position
@@ -266,10 +266,10 @@ func _test_album() -> void:
 			var status := card.find_child("AlbumPhotoStatus",true,false) as Label
 			var frame := card.find_child("SavedPhotoFrame",true,false) as Control
 			var physical_scale := Paper.physical_scale(card)
-			if title==null or title.size.x*physical_scale<180 or status==null or not status.visible or frame==null or card.size.x*physical_scale<232 or frame.size.x*physical_scale<219 or frame.size.y*physical_scale<123 or card.size.y*physical_scale>205 or card.size.y*physical_scale<200: readable_cards=false
+			if title==null or title.size.x*physical_scale<180 or status==null or not status.visible or frame==null or card.size.x*physical_scale<232 or frame.size.x*physical_scale<219 or frame.size.y*physical_scale<123 or card.size.y*physical_scale>341 or card.size.y*physical_scale<200: readable_cards=false
 			if title!=null and not card.get_global_rect().encloses(title.get_global_rect()): readable_cards=false
 			if status!=null and not card.get_global_rect().encloses(status.get_global_rect()): readable_cards=false
-		_check(readable_cards,"four album cards keep at least 232×200px, 16:9 photos, and readable captions")
+		_check(readable_cards,"album cards keep at least 232×200px, roomy prints and readable captions")
 		_check(visible_count==4,"the ordinary collection shows one four-photo row at wide physical widths")
 		var album_scroll := _main.overlay.find_child("AdaptiveMenuScroll",true,false) as ScrollContainer
 		var viewport_rect := get_tree().root.get_visible_rect()
@@ -307,9 +307,9 @@ func _test_album() -> void:
 			var fitted_width := minf(texture_area.x,texture_area.y*texture_aspect)
 			var fitted_height := fitted_width/texture_aspect
 			print("ALBUM_SAVED_IMAGE_PHYSICAL ",Vector2(fitted_width,fitted_height))
-			_check(saved_texture_rect.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_CENTERED and is_equal_approx(texture_aspect,16.0/9.0) and fitted_width>=219 and fitted_height>=123,"album texture uses a complete centered 16:9 image at 220×124 minimum without crop or distortion")
+			_check(saved_texture_rect.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED and is_equal_approx(texture_aspect,16.0/9.0) and texture_area.x>=219 and texture_area.y>=123,"album print is filled by an undistorted photo of at least 220×124")
 		else:
-			_check(false,"album texture uses a complete centered 16:9 image at 220×124 minimum without crop or distortion")
+			_check(false,"album print is filled by an undistorted photo of at least 220×124")
 		var corrupt := grid.find_child("AlbumPhoto_photo-welcome-game-2",true,false)
 		_check(corrupt!=null and _has_label(corrupt,"糊了"),"an unreadable saved image falls back to an honest labeled print frame")
 		var normal_next := _main.overlay.find_child("AlbumNextPage",true,false) as Button

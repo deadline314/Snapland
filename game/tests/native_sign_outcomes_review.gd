@@ -35,7 +35,7 @@ func _run() -> void:
 	if not await _review_result_pages("sign-ordinary"):return
 	var file:=FileAccess.open(path.get_base_dir().path_join("outcomes.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify({"failed":failed,"retry_at_input":reset,"ordinary":{"result":_result_snapshot,"model":_finish_state},"result_pages_actual_pointer":true},"  "));file.close()
-	if not await _activate_main_button("返回園區","leave ordinary sign result"):return
+	if not await _activate_main_button("返回","leave ordinary sign result"):return
 	if not await _wait_until(func():return main.session==null and main.modal_kind=="","ordinary sign returns to park"):return
 	print("PASS: native sign seven actual wrong-direction stages fail with complete-save safety, real retry reset, five precise stages plus two missed stages earn500 ordinary only; all result pages clicked and return to park")
 	await main._quit_game()

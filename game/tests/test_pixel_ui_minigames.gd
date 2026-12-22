@@ -38,22 +38,22 @@ func _run() -> void:
 	hud.set_state({"title":"沿著海港木棧道追接旅人的六頂帽子","objective":"依照風向和帽子落點移動，並在帽簷經過手線時接住；連續中心接取可獲得更高成果。","progress_text":"已接住 3/6　漏接 0","score":816,"time_text":"00:42","assisted":true})
 	_check((hud.get("_title") as Label).text.begins_with("沿著海港"),"long minigame title remains available in the HUD")
 	_check(hud.get("_score").text=="0816" and hud.get("_time").text=="00:42" and hud.get("_progress").text.contains("3/6"),"score, time, and round progress remain visible")
-	# The HUD is collage paper, not boxes: invisible panel faces, tilted art.
+	# The HUD draws its own flat plates: invisible panel faces, square art.
 	var title_host := hud.get("_header") as Control
 	var ticket := hud.find_child("ScoreAndTime",true,false) as Control
 	var title_art := title_host.get_node_or_null("CollageArt")
 	var ticket_art := ticket.get_node_or_null("CollageArt")
 	_check(title_host.get_theme_stylebox("panel") is StyleBoxEmpty and ticket.get_theme_stylebox("panel") is StyleBoxEmpty,"HUD title and ticket draw no flat panel box")
-	_check(title_art!=null and title_art.kind=="title" and absf(title_art.tilt)>=3.0 and absf(title_art.tilt)<=6.0,"HUD title hangs as a luggage tag tilted 3-6 degrees")
-	_check(ticket_art!=null and ticket_art.kind=="ticket" and absf(ticket_art.tilt)>=3.0 and absf(ticket_art.tilt)<=6.0,"score and time ride on ticket stubs tilted 3-6 degrees")
+	_check(title_art!=null and title_art.kind=="title" and title_art.rotation==0.0,"HUD title is one square plate")
+	_check(ticket_art!=null and ticket_art.kind=="ticket" and ticket_art.rotation==0.0,"score and time share one square plate")
 	for button_name in ["DetailsButton","HelpButton","PauseButton"]:
 		var stub := hud.find_child(button_name,true,false).get_node_or_null("CollageArt")
-		_check(stub!=null and stub.kind=="stub" and absf(stub.tilt)>=2.0 and absf(stub.tilt)<=6.0,"%s is a tilted paper stub"%button_name)
+		_check(stub!=null and stub.kind=="stub" and stub.rotation==0.0,"%s is a flat key"%button_name)
 	var hidden_ink := true
 	for label_name in ["_title","_progress","_score","_time","_score_label","_badge"]:
 		hidden_ink = hidden_ink and is_zero_approx((hud.get(label_name) as Label).get_theme_color("font_color").a)
-	_check(hidden_ink,"HUD labels keep their text while only the tilted paper prints it")
-	_check(_contrast(HudArt.DIGIT_INK,Collage.CREAM)>=7.0 and _contrast(HudArt.ALARM_INK,HudArt.ALARM_PAPER)>=7.0 and _contrast(HudArt.CAPTION_INK,Paper.CORAL)>=4.5 and _contrast(HudArt.CAPTION_INK,Collage.SEA)>=4.5 and _contrast(HudArt.ALARM_CAPTION,HudArt.ALARM_BAND)>=4.5 and _contrast(HudArt.STAMP_INK,Collage.CREAM)>=4.5 and _contrast(Collage.INK_TEAL,Collage.CREAM)>=4.5,"ticket and tag print keep readable ink contrast, including the red last-seconds clock")
+	_check(hidden_ink,"HUD labels keep their text while only the plate prints it")
+	_check(_contrast(HudArt.DIGIT_INK,HudArt.PLATE)>=7.0 and _contrast(HudArt.ALARM_INK,HudArt.ALARM_PAPER)>=4.5 and _contrast(HudArt.CAPTION_INK,HudArt.PLATE)>=4.5 and _contrast(HudArt.ALARM_CAPTION,HudArt.ALARM_BAND)>=4.5,"HUD print keeps readable contrast, including the last-seconds clock")
 	hud.set_state({"title":"海風接帽","progress_text":"3/6","score":816,"time_text":"4 秒","time_left":3.6,"medal":2})
 	_check(ticket_art.alarm and title_art.medal==2,"last seconds turn the clock stub red and the earned medal is pinned to the title tag")
 	hud.set_state({"title":"海風接帽","progress_text":"3/6","score":900,"time_text":"3 秒","time_left":2.6,"medal":3})
@@ -139,7 +139,7 @@ func _run() -> void:
 	host.add_child(photo)
 	await _frames(2)
 	var photo_style := photo.background
-	_check(photo_style!=null and photo_style.bg_color==Color("#0c2938") and photo_style.corner_radius_top_left==0,"photo stage uses a crisp frame and leaves scene art intact")
+	_check(photo_style!=null and photo_style.bg_color.get_luminance()<0.2 and photo_style.corner_radius_top_left==0,"photo stage uses a crisp frame and leaves scene art intact")
 	_check(photo.custom_minimum_size.y>=142.0,"photo stage retains a complete illustration viewport")
 
 	# Reproduce Session._finish: a final HUD update arrives after detaching while

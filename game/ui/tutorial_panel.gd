@@ -11,8 +11,9 @@ signal close_requested()
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const CatalogScript = preload("res://game/ui/tutorial_catalog.gd")
+const HintLine = preload("res://game/ui/hint_line.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
-const DIM_COLOR := Color(0.04, 0.10, 0.14, 0.74)
+const DIM_COLOR := Color(0.02, 0.028, 0.035, 0.9)
 
 # A ScrollContainer normally reports the entire document's height as its own
 # minimum, which makes a long lesson force the enclosing card off screen. The
@@ -100,7 +101,6 @@ func _ready() -> void:
 	# The lesson card is a journal sheet like the park menus; its own margin
 	# container already pads the content.
 	Collage.sheet(_card)
-	Collage.paperize(self)
 	visible = false
 	get_viewport().size_changed.connect(_queue_responsive_layout)
 	call_deferred("_apply_responsive_layout")
@@ -171,11 +171,13 @@ func _apply_responsive_layout(scale_override: float = -1.0) -> void:
 	# Compact controls retain physical type and hit-target sizes, so their
 	# logical height grows as the window scale shrinks. Use the available
 	# expanded viewport height instead of capping a 600px window at 412px.
-	var card_height := maxf(320.0, viewport_size.y - 32.0) if compact else minf(660.0, maxf(320.0, viewport_size.y - 32.0))
+	var line := HintLine.reserve() / scale_factor
+	var room := maxf(320.0, viewport_size.y - line - 20.0)
+	var card_height := room if compact else minf(660.0, room)
 	_card.offset_left = -card_width * 0.5
 	_card.offset_right = card_width * 0.5
-	_card.offset_top = -card_height * 0.5
-	_card.offset_bottom = card_height * 0.5
+	_card.offset_top = -card_height * 0.5 - line * 0.5
+	_card.offset_bottom = card_height * 0.5 - line * 0.5
 	_card.custom_minimum_size = Vector2(card_width, card_height)
 	_margin.add_theme_constant_override("margin_left", 12 if compact else 24)
 	_margin.add_theme_constant_override("margin_right", 12 if compact else 24)

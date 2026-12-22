@@ -218,7 +218,7 @@ func _fireworks() -> void:
 	main._show_island_map()
 	var canvas: Node = main.overlay.find_child("IslandChartCanvas", true, false)
 	var legend := main.overlay.find_child("IslandMapLegend", true, false) as Label
-	_check(not area.is_empty() and canvas != null and not (canvas.get("event_area") as Dictionary).is_empty() and legend.text.contains("星星：島上活動"), "the island map marks the lookout")
+	_check(not area.is_empty() and canvas != null and not (canvas.get("event_area") as Dictionary).is_empty() and legend.text.contains("金十字：島上活動"), "the island map marks the lookout")
 	main._close()
 	show.shutter(lookout)
 	_check(show.best == 0 and progress.photos.has("event-fireworks") == false, "a shot before any shell opens scores nothing")

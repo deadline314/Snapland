@@ -50,7 +50,7 @@ func build_controls(labels: Array, normal: Color, active: Color, edge: Color, ac
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_stylebox_override("normal", normal_box)
 		button.add_theme_stylebox_override("pressed", active_box)
-		button.add_theme_color_override("font_color", Color("#fff1de"))
+		button.add_theme_color_override("font_color", Color("#e8dcc0"))
 		add_child(button)
 		button.position = button_rect(index).position
 		button.size = button_rect(index).size
@@ -76,10 +76,10 @@ func use_key_caps(icons: Array, tone: Color) -> void:
 			button.add_theme_stylebox_override(style, _key_text_box(true))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for colour in ["font_color", "font_hover_color", "font_focus_color"]:
-			button.add_theme_color_override(colour, Color("#f6ecd8"))
+			button.add_theme_color_override(colour, Color("#e8dcc0"))
 		for colour in ["font_pressed_color", "font_hover_pressed_color"]:
-			button.add_theme_color_override(colour, Color("#ffe3a8"))
-		button.add_theme_color_override("font_disabled_color", Color("#a3968c"))
+			button.add_theme_color_override(colour, Paper.TICKET_INK)
+		button.add_theme_color_override("font_disabled_color", Color("#6a6f70"))
 
 static func _key_text_box(held: bool) -> StyleBoxEmpty:
 	var box := StyleBoxEmpty.new()
@@ -142,7 +142,7 @@ func clear_pointers() -> void:
 class KeyBed extends Control:
 	var buttons: Array[Button] = []
 	var icons: Array = []
-	var tone := Color("#5a3a34")
+	var tone := Color("#1a2228")
 	var _signature := -1
 
 	func _ready() -> void:
@@ -165,7 +165,10 @@ class KeyBed extends Control:
 				continue
 			var rect := Rect2(button.position, button.size)
 			var held := button.button_pressed and not button.disabled
-			# A spent key sinks into the stall's shadow instead of turning harbour grey.
-			Props.key_cap(self, rect, held, true, tone if not button.disabled else tone.lerp(Color("#1c1216"), 0.55))
-			var ink := Color("#ffc66d") if held else (Color("#f2d9a6") if not button.disabled else Color("#8c7f78"))
+			# The same flat plate as every other key; the round's own tone is only
+			# a strip on its left edge.
+			draw_rect(rect, Paper.GOLD if held else (Paper.KEY if not button.disabled else Paper.KEY_DEAD))
+			Paper.Board.outline(get_canvas_item(), rect, Paper.GOLD if held else (Paper.HAIR_LIT if not button.disabled else Paper.WOOD))
+			if not button.disabled: draw_rect(Rect2(rect.position, Vector2(4, rect.size.y)), Paper.TICKET_INK if held else tone.lerp(Paper.TEAL, 0.5))
+			var ink := Color("#0b0e11") if held else (Color("#e8dcc0") if not button.disabled else Color("#6a6f70"))
 			Props.icon(self, str(icons[index]), rect.position + Vector2(25, (rect.size.y - 8.0) * 0.5 + (KEY_SINK if held else 0.0)), ink)

@@ -1086,6 +1086,20 @@ func load_progress() -> void:
 	changed.emit()
 	_suppress_changed_save = false
 
+## Onboarding lines the player has already had (game/ui/coach.gd). Kept as a plain
+## list among the save's extra fields; a damaged one only means a line shows twice.
+## Written with the next ordinary save (leaving the game makes one), never on its own.
+func has_seen_lesson(id: String) -> bool:
+	var seen: Variant = _extra_fields.get("lessons_seen")
+	return seen is Array and (seen as Array).has(id)
+
+func mark_lesson_seen(id: String) -> void:
+	if has_seen_lesson(id): return
+	var seen: Variant = _extra_fields.get("lessons_seen")
+	var kept: Array = (seen as Array).duplicate() if seen is Array else []
+	kept.append(id)
+	_extra_fields["lessons_seen"] = kept
+
 func reset_progress() -> void:
 	_reset_memory()
 	changed.emit()

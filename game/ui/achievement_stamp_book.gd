@@ -10,26 +10,15 @@ const ProgressScript = preload("res://game/core/progress.gd")
 class StampMark extends Control:
 	var number := "01"
 	var unlocked := false
-	## A perforated postage stamp: inked coral with a cancellation ring once
-	## earned, an empty pencilled outline until then.
+	## A stamped serial: solid amber once earned, an empty ruled cell until then.
 	func _draw() -> void:
-		var bounds := Rect2(Vector2(4, 4), size - Vector2(8, 8))
-		var edge: PackedVector2Array = Collage.stamp_shape(bounds)
-		var center := size * 0.5
-		if unlocked:
-			draw_set_transform(Vector2(2, 3))
-			draw_colored_polygon(edge, Color(Paper.SHADOW, 0.6))
-			draw_set_transform(Vector2.ZERO)
-			draw_colored_polygon(edge, Paper.CORAL)
-			Collage.outline(self, edge, Collage.INK_CORAL, 2.0)
-			draw_rect(bounds.grow(-7.0), Color(Collage.CREAM, 0.9), false, 2.0)
-		else:
-			Collage.outline(self, edge, Color(Collage.CREAM, 0.35), 2.0)
-		draw_string(ThemeDB.fallback_font, center + Vector2(-13, 6), number, HORIZONTAL_ALIGNMENT_CENTER, -1, 15, Collage.CREAM if unlocked else Color(Collage.CREAM, 0.6))
-		if unlocked:
-			draw_arc(center + Vector2(10, -8), 11.0, 0.0, TAU, 18, Color(Collage.INK, 0.55), 2.0)
-			draw_line(center + Vector2(-2, -12), center + Vector2(22, -12), Color(Collage.INK, 0.45), 2.0)
-			draw_line(center + Vector2(-2, -6), center + Vector2(22, -6), Color(Collage.INK, 0.45), 2.0)
+		var bounds := Rect2(Vector2(4, 4), size - Vector2(8, 8)).abs()
+		if unlocked: draw_rect(bounds, Paper.GOLD)
+		Paper.Board.outline(get_canvas_item(), bounds, Paper.GOLD if unlocked else Paper.WOOD, 2.0)
+		var face := Paper.numeral_font()
+		var type := 24
+		var baseline := roundf(size.y * 0.5 + (face.get_ascent(type) - face.get_descent(type)) * 0.5)
+		draw_string(face, Vector2(0, baseline), number, HORIZONTAL_ALIGNMENT_CENTER, size.x, type, Paper.TICKET_INK if unlocked else Paper.TEAL)
 
 var _progress: Node
 var _games: Array = []
@@ -204,7 +193,7 @@ func _ready() -> void:
 			var back := Paper.label("背面｜"+str(item.back),15,Paper.INK)
 			back.name="AchievementBack_"+str(item.id)
 			back.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-			back.add_theme_color_override("font_color",Color("#8d3c33"))
+			back.add_theme_color_override("font_color",Paper.TEAL)
 			copy.add_child(back)
 		row.add_child(copy)
 		_milestone_section.add_child(tile)
@@ -362,6 +351,7 @@ func _set_section(section: String) -> void:
 	_milestone_section.get_parent().visible=not show_games
 	_game_tab.button_pressed=show_games
 	_milestone_tab.button_pressed=not show_games
+	for tab: Button in [_game_tab,_milestone_tab]: Paper.set_button_role(tab,"tab_selected" if tab.button_pressed else "tab_idle")
 	_page=0
 	_update_pages()
 

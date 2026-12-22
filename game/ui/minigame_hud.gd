@@ -10,11 +10,11 @@ signal retry_requested
 signal leave_requested
 
 const DESIGN_SIZE := Vector2(1280, 720)
-const INK := Color("#f1efdc")
-const PAPER := Color("#f1efdc")
-const MINT := Color("#91e8c9")
-const GOLD := Color("#ffcf72")
-const TICKET_LABEL := Color("#1f6570")
+const INK := Paper.PAPER
+const PAPER := Paper.PAPER
+const MINT := Paper.TEAL
+const GOLD := Paper.GOLD
+const TICKET_LABEL := Paper.TEAL
 const TICKET_GAP := 22
 const SCORE_GAP := 6
 const PLATE_PADDING := 8.0
@@ -27,13 +27,12 @@ const Paper := preload("res://game/ui/paper_ui.gd")
 const PaperMotion := preload("res://game/ui/paper_motion.gd")
 const Collage := preload("res://game/ui/collage_kit.gd")
 const HudArt := preload("res://game/ui/hud_collage.gd")
-## Rail buttons as small ticket stubs: icon, swatch and resting tilt.
-const RAIL_STUBS := {"DetailsButton": ["task", Color("#2f9a8d"), -3.0], "HelpButton": ["help", Color("#dfa458"), 4.0], "PauseButton": ["pause", Color("#f08f73"), -2.5]}
-## Band width of a rail stub with its icon, and in a crowded compact rail.
+## Rail keys: icon and hint.
+const RAIL_STUBS := {"DetailsButton": ["task", "查看本局計分"], "HelpButton": ["help", "重看操作教學"], "PauseButton": ["pause", "暫停這一局"]}
+## Icon column of a rail key, and in a crowded compact rail.
 const STUB_BAND := 30.0
 const STUB_BAND_COMPACT := 4.0
-## Width of the title tag's eyelet band, normal and compact.
-const TAG_BAND_COMPACT := 14.0
+const TAG_BAND_COMPACT := 4.0
 
 var _details: Dictionary = {}
 var _header: PanelContainer
@@ -218,8 +217,8 @@ func _build_header() -> void:
 	_header.position = Vector2(24, 18)
 	_header.size = Vector2(392, 84)
 	_header.mouse_filter = Control.MOUSE_FILTER_STOP
-	# The tag art draws the paper; the face only keeps the text clear of the
-	# eyelet band and the medal pin.
+	# The art draws the plate; the face only keeps the text clear of its lit
+	# edge and the medal.
 	_header_face = _face(HudArt.TAG_BAND + 10.0, 16.0, 10.0, 13.0)
 	_header.add_theme_stylebox_override("panel", _header_face)
 	add_child(_header)
@@ -276,7 +275,7 @@ func _build_header() -> void:
 	_score_label = _label("得分", 14, TICKET_LABEL)
 	_score_label.name = "ScoreLabel"
 	score_col.add_child(_score_label)
-	_score = _label("0000", 19, Color("#3a2410"))
+	_score = _label("0000", 19, Paper.PAPER)
 	# Score and clock print in the chunky numeral role (font_profiles.gd).
 	_score.add_theme_font_override("font", FontProfiles.role_font("numeral"))
 	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -308,7 +307,6 @@ func _build_header() -> void:
 	var help_button := _button("教學", 15)
 	help_button.name = "HelpButton"
 	help_button.custom_minimum_size = Vector2(92, 44)
-	help_button.tooltip_text = "看教學"
 	help_button.pressed.connect(func(): help_requested.emit())
 	_status_rail.add_child(help_button)
 	var pause_button := _button("暫停", 15)
@@ -319,13 +317,9 @@ func _build_header() -> void:
 	var index := 0
 	for button: Button in [detail_button, help_button, pause_button]:
 		var look: Array = RAIL_STUBS[button.name]
-		var art := Collage.dress(button, "stub", index + 4, str(look[0]), look[1], float(look[2]))
+		var art := Collage.dress(button, "stub", index + 4, str(look[0]))
+		button.tooltip_text = str(look[1])
 		art.set_band(STUB_BAND)
-		# Neighbours on the rail only just overlap.
-		art.reach = Vector2(4, 4)
-		# The stubs drop onto the rail after the ticket, one after another.
-		art.fly = Vector2(0.0, -46.0)
-		art.fly_in(0.1 + PaperMotion.stagger(index + 1))
 		button.set_meta("hud_icon", str(look[0]))
 		index += 1
 
@@ -409,7 +403,7 @@ func _build_result_layer() -> void:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 12)
 	_result_panel.add_child(body)
-	_result_title = _label("過了", 29, Color("#ffdb82"))
+	_result_title = _label("過了", 29, Paper.GOLD)
 	body.add_child(_result_title)
 	_result_status = _label("", 17, PAPER)
 	body.add_child(_result_status)
@@ -443,7 +437,7 @@ func _overlay(node_name: String) -> ColorRect:
 	var layer := ColorRect.new()
 	layer.name = node_name
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.color = Color("#071521", 0.72)
+	layer.color = Color(Paper.DEEP, 0.8)
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	return layer
 
@@ -472,13 +466,7 @@ func _button(text: String, font_size: int, role := "secondary") -> Button:
 	button.add_theme_font_override("font", FontProfiles.current_font())
 	button.add_theme_font_size_override("font_size", font_size)
 	button.set_meta("hud_base_font_size", font_size)
-	button.add_theme_color_override("font_color", PAPER)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", Color.WHITE)
-	button.add_theme_color_override("font_focus_color", Color.WHITE)
-	button.add_theme_color_override("font_disabled_color", Color("#b7c3c0"))
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		button.add_theme_stylebox_override(state, Paper.role_style(role, state))
+	Paper.set_button_role(button, role)
 	return button
 
 ## An invisible panel face that only keeps the content margins.
@@ -646,7 +634,7 @@ func _fit_semantic_text_and_targets(fitted: float) -> void:
 					var icon_name := "" if compact else str(button.get_meta("hud_icon"))
 					if art.icon_name != icon_name:
 						art.icon_name = icon_name
-						art.far_margin = 16.0 if not compact else 4.0
+						art.far_margin = 12.0 if not compact else 4.0
 						art.set_band(STUB_BAND if not compact else STUB_BAND_COMPACT)
 			elif child is Label and child.has_meta("hud_base_font_size"):
 				var base_font_size := int(child.get_meta("hud_base_font_size"))

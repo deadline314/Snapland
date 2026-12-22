@@ -1,7 +1,7 @@
 extends "res://game/tests/native_layout_review.gd"
 
 const WalkRenderer = preload("res://game/world/avatar_renderer.gd")
-const GalleryFont = preload("res://assets/fonts/NotoSansCJKtc-Regular.otf")
+const GalleryFont = preload("res://assets/fonts/terminal/SnaplandText-Regular.otf")
 var gallery: Control
 
 func _run() -> void:

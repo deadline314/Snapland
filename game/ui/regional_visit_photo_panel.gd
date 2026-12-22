@@ -5,7 +5,7 @@ signal shutter_requested
 signal cancel_requested
 
 const Paper = preload("res://game/ui/paper_ui.gd")
-const EDGE := Color("#f2ddab")
+const EDGE := Color("#ddd2b6")
 var photo_title := ""
 var replay := false
 var _status: Label
@@ -17,7 +17,7 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_bottom = PanelContainer.new()
 	_bottom.name = "StoryPhotoControls"
-	_bottom.add_theme_stylebox_override("panel", Paper.signboard(Color("#233048")))
+	_bottom.add_theme_stylebox_override("panel", Paper.signboard(Paper.DEEP))
 	add_child(_bottom)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)

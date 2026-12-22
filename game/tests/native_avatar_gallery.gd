@@ -1,6 +1,6 @@
 extends Node
 const RENDERER=preload('res://game/world/avatar_renderer.gd')
-const FONT=preload('res://assets/fonts/NotoSansCJKtc-Regular.otf')
+const FONT=preload('res://assets/fonts/terminal/SnaplandText-Regular.otf')
 var renderer=RENDERER.new()
 var layout:Control
 func _ready() -> void:

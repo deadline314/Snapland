@@ -4,11 +4,11 @@ extends Control
 signal cancelled
 signal shutter
 const Paper := preload("res://game/ui/paper_ui.gd")
-const INK := Color("#141729")
-const EDGE := Color("#422639")
-const WHITE := Color("#fff3d3")
-const GOLD := Color("#ffd070")
-const JADE := Color("#95e9ce")
+const INK := Color("#0b0e11")
+const EDGE := Color("#3a474f")
+const WHITE := Color("#e8dcc0")
+const GOLD := Color("#f3b453")
+const JADE := Color("#a9bda6")
 var stage: Control
 var busy := false
 var retrying := false
@@ -70,7 +70,7 @@ func say(words: Array, guidance: String, select := false, skippable := false) ->
 	line.text = words[1]
 	accept.text = words[2]
 	hint.text = "沒存到，再按一次快門。" if retrying else guidance
-	hint.add_theme_color_override("font_color", Color("#ffbf91") if retrying else JADE)
+	hint.add_theme_color_override("font_color", Color("#ff6a4d") if retrying else JADE)
 	previous.visible = select
 	next.visible = select
 	skip.visible = skippable
@@ -151,8 +151,8 @@ func _draw() -> void:
 		for side in [frame.position.x * 0.5, size.x - frame.position.x * 0.5]:
 			for index in 14:
 				var pos := Vector2(side, (index + 0.5) * _floor / 14)
-				draw_rect(Rect2(pos - Vector2(10,6),Vector2(20,12)), Color("#313145"))
-	draw_line(Vector2(0, _floor), Vector2(size.x, _floor), Color("#a75d51"), 3)
+				draw_rect(Rect2(pos - Vector2(10,6),Vector2(20,12)), Color("#1a2228"))
+	draw_line(Vector2(0, _floor), Vector2(size.x, _floor), Color("#3a474f"), 3)
 	draw_rect(_speaker_rect, GOLD)
 	draw_circle(_speaker_rect.position + Vector2(0, _speaker_rect.size.y * 0.5), 3.5, INK)
 	draw_circle(_speaker_rect.end - Vector2(0, _speaker_rect.size.y * 0.5), 3.5, INK)

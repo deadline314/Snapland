@@ -1,6 +1,6 @@
 extends Control
-## Island dialogue as a collage: the speaker's bust photo and a torn note with
-## their name tag, docked to the speaker's side along the bottom of the screen.
+## Island dialogue: the speaker's file photo against the height lines and a plate
+## with their name, docked to the speaker's side along the bottom of the screen.
 
 signal advance_requested
 signal finished
@@ -17,9 +17,7 @@ const ADVANCE_REVEAL_TEXT := "顯示整句  ›"
 const ADVANCE_NEXT_TEXT := "下一句  ›"
 const ADVANCE_LAST_TEXT := "完成  ›"
 
-## Name tag colours: soft papers that keep the ink name readable.
-const TAG_TONES := {"票票": Color("#bfe3d6"), "小角": Color("#f6b7a5"), "阿浪": Color("#ffd98a"), "主角": Color("#bcd8ef")}
-const BUST_SIZE := Vector2(150, 176)
+const BUST_SIZE := Vector2(170, 214)
 const NOTE_WIDTH := 880.0
 const NOTE_SHARE := 0.64
 
@@ -38,7 +36,6 @@ var _plaque: PanelContainer
 var _heading: HBoxContainer
 var _copy: VBoxContainer
 var _bust: Bust
-var _name_tag: Control
 ## Draws the subtitle with a per-character pop; `text_label` stays the source of
 ## truth (text, reveal, layout, assistive reading) with its own ink hidden.
 var _typewriter: RichTextLabel
@@ -55,7 +52,6 @@ func _ready() -> void:
 	name = "IslandDialoguePanel"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# A taped bust photo and a torn note, docked on the speaker's side of the screen.
 	_dock = Control.new()
 	_dock.name = "DialogueDock"
 	_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,28 +63,27 @@ func _ready() -> void:
 	# pinned to the safe edge instead of pushing the last button offscreen.
 	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row.add_theme_constant_override("separation", -10)
+	_row.add_theme_constant_override("separation", 0)
 	_dock.add_child(_row)
 	_bust = Bust.new()
 	_bust.name = "DialoguePortrait"
 	_bust.size_flags_vertical = Control.SIZE_SHRINK_END
 	_row.add_child(_bust)
-	Collage.backing(_bust, "snapshot", 4, Color("#fbf7ec"), 6.0)
+	Collage.backing(_bust, "photo", 4)
 	var plaque := PanelContainer.new()
 	plaque.name = "DialoguePlaque"
 	plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	plaque.size_flags_vertical = Control.SIZE_SHRINK_END
 	_plaque = plaque
-	var face := StyleBoxEmpty.new()
-	face.content_margin_left = 14
-	face.content_margin_right = 14
-	face.content_margin_top = 10
-	face.content_margin_bottom = 14
+	var face := Paper.signboard(Paper.DEEP)
+	face.bg_color = Color(Paper.DEEP, 0.97)
+	face.content_margin_left = 10
+	face.content_margin_right = 10
+	face.content_margin_top = 6
+	face.content_margin_bottom = 8
 	plaque.add_theme_stylebox_override("panel", face)
 	plaque.mouse_filter = Control.MOUSE_FILTER_STOP
 	_row.add_child(plaque)
-	Collage.backing(plaque, "note", 9, Collage.CREAM)
-	Collage.paperize(plaque)
 	var margin := MarginContainer.new()
 	for side in ["left", "right"]: margin.add_theme_constant_override("margin_" + side, 18)
 	for side in ["top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 10)
@@ -102,20 +97,19 @@ func _ready() -> void:
 	_heading = heading
 	heading.add_theme_constant_override("separation", 10)
 	copy.add_child(heading)
-	speaker_label = Paper.label("", 24, Paper.TEAL)
+	speaker_label = Paper.label("", 26, Paper.GOLD)
 	speaker_label.name = "DialogueNameTag"
-	speaker_label.add_theme_color_override("font_color", Collage.INK)
+	speaker_label.theme_type_variation = &"TitleLabel"
 	speaker_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	speaker_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	heading.add_child(speaker_label)
-	# The speaker's name is a tilted collage tag in that speaker's colour.
-	_name_tag = Collage.backing(speaker_label, "chip", 1, Collage.RIM, 6.0)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	heading.add_child(gap)
 	cancel_button = Paper.button("結束對話", _request_cancel, heading)
 	cancel_button.name = "DialogueCancel"
+	cancel_button.tooltip_text = "跳過剩下的對話"
 	text_label = Paper.label("", 22, Paper.INK)
 	text_label.add_theme_color_override("font_color", Collage.INK)
 	text_label.name = "DialogueSubtitle"
@@ -135,8 +129,10 @@ func _ready() -> void:
 	text_label.add_child(_typewriter)
 	text_label.add_theme_color_override("font_color", Color(0, 0, 0, 0))
 	advance_button = Paper.button(ADVANCE_REVEAL_TEXT, _request_advance, copy)
-	advance_button.tooltip_text = "E 或空白鍵顯示整句，再按一次繼續"
+	advance_button.tooltip_text = "顯示整句，再按繼續"
 	advance_button.name = "DialogueAdvance"
+	# It holds the focus through every line; its hint would never leave.
+	advance_button.set_meta(&"hint_on_hover", true)
 	advance_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	advance_button.custom_minimum_size.y = 42
 	advance_button.grab_focus()
@@ -152,9 +148,6 @@ func show_line(speaker: String, text: String, _line_index: int = 0, is_last := f
 	text_label.visible_characters = 0
 	_is_last_line = is_last
 	_sync_advance_text()
-	if is_instance_valid(_name_tag):
-		_name_tag.set("swatch", TAG_TONES.get(speaker, Collage.RIM))
-		_name_tag.queue_redraw()
 	_bust.show_speaker(speaker, pose)
 	_set_side(dock_side if dock_side in ["left", "right"] else ("right" if speaker == "主角" else "left"))
 	visible = true
@@ -170,7 +163,7 @@ func _set_side(wanted: String) -> void:
 func fit(viewport: Vector2, scale_factor: float) -> void:
 	var compact := viewport.y * scale_factor < 680.0
 	var gutter := (16.0 if compact else 24.0) / scale_factor
-	_bust.custom_minimum_size = (Vector2(116, 154) if compact else BUST_SIZE) / scale_factor
+	_bust.custom_minimum_size = (Vector2(122, 154) if compact else BUST_SIZE) / scale_factor
 	var width := minf(viewport.x * NOTE_SHARE, NOTE_WIDTH / scale_factor)
 	if compact: width = minf(viewport.x, NOTE_WIDTH / scale_factor)
 	width = minf(width, viewport.x - _bust.custom_minimum_size.x - gutter * 2.0)
@@ -214,8 +207,8 @@ func _process(delta: float) -> void:
 		_clock += delta
 		_sync_typewriter()
 		_sync_advance_text()
-		# The bust bobs while its line is still being spoken.
-		var bob := 0.0 if reduced_motion or not is_revealing() else -absf(sin(_clock * 13.0)) * 4.0
+		# The photo twitches by one step while its line is still being spoken.
+		var bob := 0.0 if reduced_motion or not is_revealing() or fposmod(_clock, 0.26) < 0.13 else -2.0
 		if _bust.bob != bob:
 			_bust.bob = bob
 			_bust.queue_redraw()
@@ -265,8 +258,8 @@ func _request_cancel() -> void:
 	hide()
 	finished.emit()
 
-## The speaker's upper body cut from their authored front frame, like a photo
-## taped beside the note. The pose picks the expression; mirrored on the right.
+## The speaker's upper body cut from their authored front frame, printed as the
+## photo in their file with the file number under it. The pose picks the expression; mirrored on the right.
 class Bust extends Control:
 	const Library = preload("res://game/world/character_animation_library.gd")
 	const ThiefSprites = preload("res://game/world/thief_costume.gd")
@@ -317,18 +310,23 @@ class Bust extends Control:
 		return _used[texture]
 
 	func _draw() -> void:
-		var inner := Rect2(Vector2(8, 8), size - Vector2(16, 16))
+		var inner := Rect2(Vector2(8, 8), size - Vector2(16, 30))
+		var number := Paper.serial(speaker)
+		draw_string(Paper.numeral_font(), Vector2(8, size.y - 6.0), number, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 12, Paper.TICKET_INK)
 		if texture == null:
-			draw_circle(inner.get_center(), minf(inner.size.x, inner.size.y) * 0.32, Color("#e8b990"))
-			draw_string(ThemeDB.fallback_font, inner.get_center() + Vector2(-11, 8), speaker.substr(0, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#12303b"))
+			# Nobody on file: a blank head and shoulders.
+			var middle := inner.get_center().x
+			var wide := inner.size.x * 0.5
+			draw_rect(Rect2(middle - wide * 0.27, inner.position.y + inner.size.y * 0.3, wide * 0.54, wide * 0.62).abs(), Color("#0f1418"))
+			draw_rect(Rect2(middle - wide * 0.6, inner.end.y - inner.size.y * 0.3, wide * 1.2, inner.size.y * 0.3).abs(), Color("#0f1418"))
 			return
 		var figure := _figure(texture)
 		# Keep the imp's hands and prop under the long horns.
 		var crop := 0.94 if speaker == "小角" else (0.72 if speaker == "怪盜" else CROP)
 		var source := Rect2(figure.position, Vector2(figure.size.x, figure.size.y * crop))
-		var scale_factor := minf(inner.size.x / source.size.x, inner.size.y / source.size.y) * 1.08
+		var scale_factor := minf(inner.size.x / source.size.x, inner.size.y / source.size.y) * 0.98
 		var drawn := source.size * scale_factor
-		# Waist sits on the photo's bottom edge; the head peeks a little above it.
+		# Waist sits on the photo's bottom edge.
 		var at := Vector2(inner.get_center().x - drawn.x * 0.5, inner.end.y - drawn.y + bob)
 		if mirrored:
 			draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))

@@ -19,11 +19,11 @@ const Caption = preload("res://game/ui/caption_style.gd")
 const DESIGN := Vector2(1280, 720)
 ## Dusky plum the circus sprites' shadows lean toward.
 const SPRITE_SHADE := Color(0.05, 0.02, 0.09)
-const INK := Color("#1b1626")
-const CREAM := Color("#fff5dc")
-const GOLD := Color("#ffd166")
-const MINT := Color("#70e1c1")
-const ROSE := Color("#ff6f7d")
+const INK := Color("#0b0e11")
+const CREAM := Color("#e8dcc0")
+const GOLD := Color("#f3b453")
+const MINT := Color("#a9bda6")
+const ROSE := Color("#ff6a4d")
 ## Dark lacquer, gilt and velvet for the shared overlays.
 const LACQUER := Color("#3a2433")
 const GILT := Color("#c9953e")
@@ -56,7 +56,6 @@ var _font: Font
 ## Title/caption role and chunky digits role (font_profiles.gd).
 var _display: Font
 var _digits: Font
-var _paper_shapes: Dictionary = {}
 var player_art := Visitor.new()
 
 
@@ -276,25 +275,29 @@ func label_width(content: String, font_size: int) -> float:
 	return _font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if _font != null else 0.0
 
 
-## A lacquered pixel plate with a gilt pinstripe and rivets, casting a shadow.
+## A flat dark plate with a hairline.
 func plate(rect: Rect2, face: Color, edge: Color, _outline := INK) -> void:
-	draw_rect(Rect2(rect.position + Vector2(4, 7), rect.size), Color(edge.darkened(0.4), 0.55))
-	panel(rect.grow(3.0), "lacquer", face, GILT, 3.0)
+	draw_rect(rect, face)
+	Paper.Board.outline(get_canvas_item(), rect, edge, 2.0)
 
 
 ## A keyboard key cap centred on `center`; returns its width.
 func key_cap(center: Vector2, content: String, pressed := false, font_size := 20) -> float:
-	var width := maxf(44.0, label_width(content, font_size) + 26.0)
-	var height := font_size + 18.0
-	var drop := 4.0 if pressed else 0.0
-	var rect := Rect2(center.x - width * 0.5, center.y - height * 0.5 + drop, width, height)
-	# An ivory key top on a deeper skirt that shrinks as the key goes down.
-	panel(Rect2(rect.position + Vector2(-3, 2), rect.size + Vector2(6, 9.0 - drop)), "lacquer", Color("#8a7660"), Color(0, 0, 0, 0), 3.0)
-	panel(rect.grow(3.0), "key", GOLD if pressed else CREAM, Color(0, 0, 0, 0), 3.0)
+	var width := maxf(40.0, label_width(content, font_size) + 22.0)
+	var height := font_size + 16.0
+	var rect := Rect2(center.x - width * 0.5, center.y - height * 0.5, width, height).abs()
+	draw_rect(rect, GOLD if pressed else Paper.KEY)
+	Paper.Board.outline(get_canvas_item(), rect, GOLD if pressed else Paper.HAIR_LIT, 2.0)
 	if _font != null:
 		var extent := _font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		draw_string(_font, Vector2(center.x - extent.x * 0.5, center.y + drop + extent.y * 0.32), content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
+		draw_string(_font, Vector2(center.x - extent.x * 0.5, center.y + (_font.get_ascent(font_size) - _font.get_descent(font_size)) * 0.5), content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK if pressed else CREAM)
 	return width
+
+
+## A flat slip of photo stock with a hairline, for a word on the stage.
+func paper_scrap(rect: Rect2, _angle: float, _salt: int, tone := Collage.CREAM) -> void:
+	draw_rect(rect, tone)
+	Paper.Board.outline(get_canvas_item(), rect, INK, 2.0)
 
 
 # --- Shared layers ----------------------------------------------------------
@@ -354,7 +357,7 @@ func _draw_hint() -> void:
 	var tapping := str(state.get("stage", "")) == "ready" and pulse(1.8) > 0.62
 	for pair: Array in pairs:
 		var cap := maxf(44.0, label_width(str(pair[0]), font_size) + 26.0)
-		key_cap(Vector2(x + cap * 0.5, y - 3.0), str(pair[0]), tapping, font_size)
+		key_cap(Vector2(x + cap * 0.5, y), str(pair[0]), tapping, font_size)
 		x += cap + 12.0
 		var words := label_width(str(pair[1]), font_size)
 		label(Vector2(x + words * 0.5, y), str(pair[1]), font_size, TERM_BONE, 1.0, 1.0, false)
@@ -372,30 +375,6 @@ func _side_plate(content: String, left: float, lamp: Color) -> void:
 	terminal_plate(rect)
 	draw_rect(Rect2(left + 12.0, 684.0, 9, 9), Color(lamp, 0.6 + 0.4 * pulse(0.8)))
 	label(Vector2(left + 28.0 + label_width(content, 17) * 0.5, 689.0), content, 17, TERM_BONE, 1.0, 1.0, false)
-
-
-## A torn scrap of paper with a shadow, tilted `angle` degrees about its centre.
-## Shapes are cached per size, so a scrap drawn every frame costs no allocation.
-func paper_scrap(rect: Rect2, angle: float, salt: int, tone := Collage.CREAM) -> void:
-	var key := "%d|%d|%d" % [int(rect.size.x), int(rect.size.y), salt]
-	if not _paper_shapes.has(key):
-		_paper_shapes[key] = Collage.torn(Rect2(-rect.size * 0.5, rect.size), salt, 2.0, 9.0)
-	var shape: PackedVector2Array = _paper_shapes[key]
-	var centre := rect.get_center()
-	draw_set_transform(centre + Vector2(5, 7), deg_to_rad(angle))
-	draw_colored_polygon(shape, Color(SPRITE_SHADE, 0.45))
-	draw_set_transform(centre, deg_to_rad(angle))
-	draw_colored_polygon(shape, tone)
-	_outline(shape, Props.deepen(tone, 0.55))
-	draw_set_transform(Vector2.ZERO)
-
-
-func _outline(shape: PackedVector2Array, color: Color) -> void:
-	if not _paper_shapes.has(shape):
-		var closed := shape.duplicate()
-		closed.append(shape[0])
-		_paper_shapes[shape] = closed
-	draw_polyline(_paper_shapes[shape], color, 2.0)
 
 
 func _draw_word() -> void:

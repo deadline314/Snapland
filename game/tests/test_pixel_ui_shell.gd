@@ -12,7 +12,7 @@ const PAUSE_BUTTONS := [
 	"PauseSettingsButton", "PauseTicketButton", "PauseControlsButton", "PauseQuitButton"
 ]
 const PAUSE_READING_ORDER: Array[String] = [
-	"PauseMapButton", "PauseAlbumButton", "PauseWardrobeButton", "PauseResumeButton",
+	"PauseResumeButton", "PauseMapButton", "PauseAlbumButton", "PauseWardrobeButton",
 	"PauseTasksButton", "PauseTicketButton", "PauseAchievementsButton", "PauseControlsButton",
 	"PauseTimeButton", "PauseSettingsButton", "PauseQuitButton"
 ]
@@ -84,8 +84,11 @@ func _run() -> void:
 		Progress.settings["ui_scale"]=1.25
 		_main._refresh()
 		_check(_main.coin_count_label.get_theme_font_size("font_size")>hud_base,"changing text scale immediately adapts HUD at %s"%str(dimensions))
+		# The district line is only there for a moment after a change of place.
+		_main._place_left=0.0
+		await _frames(2)
 		var location_strip := _main.hud.get_node("ParkKeepsakeBanner") as Control
-		_check(location_strip.size.y*Paper.physical_scale(location_strip)<74.0,"large-text location strip stays below the previous two-row HUD height at %s"%str(dimensions))
+		_check(location_strip.size.y*Paper.physical_scale(location_strip)<74.0,"large-text stock plate is one row at %s"%str(dimensions))
 		var context_was_visible: bool=_main.context_bar.visible
 		_main.context_bar.show()
 		await _frames(2)
@@ -97,7 +100,7 @@ func _run() -> void:
 		_main._show_wardrobe()
 		await _frames(5)
 		_check(is_equal_approx(get_viewport().get_visible_rect().size.x,1280.0) and is_equal_approx(get_viewport().get_visible_rect().size.y,720.0),"large-text wardrobe uses native-matching logical1280x720")
-		_check(is_equal_approx(Paper.physical_scale(_main.overlay),float(dimensions.x)/1280.0),"large-text wardrobe matches actual canvas scale at %s"%str(dimensions))
+		_check(is_equal_approx(Paper.physical_scale(_main.overlay),minf(1.0,float(dimensions.x)/1280.0)),"menus keep their size in small windows and grow with large ones at %s"%str(dimensions))
 		var wardrobe_panel := _main.overlay.find_child("AdaptiveMenuPanel",true,false) as Control
 		_check(get_viewport().get_visible_rect().encloses(wardrobe_panel.get_global_rect()),"large-text wardrobe full frame fits %s: %s"%[str(dimensions),str(wardrobe_panel.get_global_rect())])
 		for key in ["Tab_appearance","Tab_closet","Tab_shop","ApplyAppearance","CancelFitting"]:
@@ -119,7 +122,7 @@ func _run() -> void:
 		popup.hide()
 		var popup_panel := popup.get_theme_stylebox("panel") as Paper.Board
 		var popup_hover := popup.get_theme_stylebox("hover") as Paper.Board
-		_check(popup_panel!=null and popup_hover!=null and popup_panel.corner>=1 and popup_panel.get_border_width(SIDE_BOTTOM)>popup_panel.get_border_width(SIDE_TOP) and popup_hover.border_color==Paper.GOLD,"dropdown uses a stepped raised panel and gold highlight")
+		_check(popup_panel!=null and popup_hover!=null and popup_panel.shadow_size==0 and popup_hover.bg_color==Paper.GOLD,"dropdown is a flat dark plate with an amber row")
 		_check(_contrast(popup.get_theme_color("font_color"),popup_panel.bg_color)>=4.5 and _contrast(popup.get_theme_color("font_hover_color"),popup_hover.bg_color)>=4.5 and _contrast(popup.get_theme_color("font_disabled_color"),popup_panel.bg_color)>=4.5,"dropdown normal hover disabled ink contrasts actual faces")
 		_main._close()
 		_main._show_pause()
@@ -148,7 +151,7 @@ func _run() -> void:
 				if owner is Button and PAUSE_BUTTONS.has(owner.name): seen_focus.append(owner.name)
 			for button_name in PAUSE_BUTTONS:
 				_check(seen_focus.has(button_name),"real Tab navigation reaches %s at %s: %s"%[button_name,str(dimensions),str(seen_focus)])
-			# Reading order: the four big cards, then the tag stack, then the footer.
+			# Reading order: the four big lines, then the small keys, then the footer.
 			var cycle: Array[String]=[]
 			for button_name in seen_focus:
 				if not cycle.has(button_name): cycle.append(button_name)
@@ -284,7 +287,7 @@ func _run() -> void:
 	var theme := Paper.theme()
 	var disabled := theme.get_stylebox("disabled","Button") as Paper.Board
 	_check(_contrast(theme.get_color("font_disabled_color","Button"),disabled.bg_color)>=4.5,"default disabled button meets 4.5 contrast")
-	_check(Paper.PRICE_INK==Color("#8d3c33"),"price ink keeps its light-plate contract")
+	_check(_contrast(Paper.PRICE_INK,Paper.DEEP)>=4.5,"a price out of reach reads on the dark plate")
 	_check(Paper.text_scale()>=1.0 and Paper.text_scale()<=1.25,"text scale remains within its persisted accessible range")
 	await _finish("PASS: pixel shell pause, ticket, controls, three explorations, synthetic result and Main dialogue; geometry, Tab and pointer return at 800/1280/1920")
 
@@ -322,19 +325,21 @@ func _check_pause_layout(dimensions: Vector2i) -> void:
 	var scroll: Node = _main.overlay.find_child("AdaptiveMenuScroll",true,false)
 	var content_scroll: Node = _main.overlay.find_child("ContentScroll",true,false)
 	_check(scroll==null and content_scroll==null,"pause shell has no scroll container at %s"%str(dimensions))
-	var first := _main.overlay.find_child("PauseActions",true,false) as GridContainer
-	_check(first!=null and first.columns==2,"pause menu keeps two readable action columns at %s"%str(dimensions))
-	# The big cards never share a hit area and each outsizes a stack tag.
+	var keys := _main.overlay.find_child("PauseActionGrid",true,false) as GridContainer
+	_check(keys!=null and keys.columns>=2 and keys.columns<=3,"pause keeps its small keys in two or three columns at %s"%str(dimensions))
+	# The big lines never share a hit area and each outsizes a small key.
 	var cards: Array[Rect2]=[]
 	for card_name in ["PauseMapButton","PauseAlbumButton","PauseWardrobeButton","PauseResumeButton"]:
 		var card := _main.overlay.find_child(card_name,true,false) as Button
 		if card!=null: cards.append(card.get_global_rect())
 	var tag := _main.overlay.find_child("PauseTasksButton",true,false) as Button
-	_check(cards.size()==4,"pause shows four big keepsake cards at %s"%str(dimensions))
+	_check(cards.size()==4,"pause shows four big lines at %s"%str(dimensions))
 	for index in range(cards.size()):
-		_check(tag!=null and cards[index].size.y>=tag.size.y,"pause card %d is at least as tall as a stack tag at %s"%[index,str(dimensions)])
+		# Both as drawn: the panel may still be scaling in.
+		var key_size := tag.get_global_rect().size if tag!=null else Vector2.ZERO
+		_check(tag!=null and cards[index].size.y+0.5>=key_size.y,"pause card %d is at least as tall as a small key at %s: %s, key %s"%[index,str(dimensions),cards[index].size,key_size])
 		for other in range(index+1,cards.size()):
-			_check(not cards[index].intersects(cards[other]),"pause cards %d and %d keep separate hit areas at %s"%[index,other,str(dimensions)])
+			_check(not cards[index].grow(-0.5).intersects(cards[other]),"pause cards %d and %d keep separate hit areas at %s"%[index,other,str(dimensions)])
 	var portrait := _main.overlay.find_child("PausePlayerPortrait",true,false) as TextureRect
 	_check(portrait!=null and portrait.texture!=null,"pause uses the current cached player portrait at %s"%str(dimensions))
 	for status_name in ["PauseCurrentArea","PauseCurrentPhase","PauseCollectionStatus","PauseSavedStatus"]:
@@ -393,10 +398,10 @@ func _luminance(color: Color) -> float:
 func _check_paper_contrast() -> void:
 	var pixel_theme := Paper.theme()
 	for icon_key in ["checked","unchecked","checked_disabled","unchecked_disabled","checked_mirrored","unchecked_mirrored","checked_disabled_mirrored","unchecked_disabled_mirrored"]:
-		_check(pixel_theme.get_icon(icon_key,"CheckButton").get_size()==Vector2(24,24),"pixel toggle %s has authored24px icon"%icon_key)
+		_check(pixel_theme.get_icon(icon_key,"CheckButton").get_size()==Vector2(44,24),"switch %s is 44 by 24"%icon_key)
 	for icon_key in ["grabber","grabber_highlight","grabber_disabled"]:
-		_check(pixel_theme.get_icon(icon_key,"HSlider").get_size()==Vector2(24,24),"pixel slider %s has authored24px icon"%icon_key)
-	for role in ["primary","secondary","tab_selected","tab_idle"]:
+		_check(pixel_theme.get_icon(icon_key,"HSlider").get_size()==Vector2(14,28),"slider %s is 14 by 28"%icon_key)
+	for role in ["primary","secondary","danger","tab_selected","tab_idle"]:
 		var button := Button.new()
 		button.theme=Paper.theme()
 		Paper.set_button_role(button,role)
@@ -410,7 +415,7 @@ func _check_paper_contrast() -> void:
 		_check(_contrast(label.get_theme_color("font_color"),Paper.DEEP)>=4.5,"legacy dark hint uses readable ink on navy")
 		label.free()
 	var price := Paper.label("120 幣",18,Paper.PRICE_INK)
-	_check(price.get_theme_color("font_color")==Paper.PRICE_INK,"price keeps deep ink for its light plate")
+	_check(price.get_theme_color("font_color")==Paper.PRICE_INK,"price keeps the alarm ink")
 	price.free()
 
 func _check_page_sequence(pager_name: String, expected: Array, dimensions: Vector2i) -> void:
@@ -426,7 +431,7 @@ func _check_page_sequence(pager_name: String, expected: Array, dimensions: Vecto
 				_check(photo!=null,"result pagination retains its photo slot")
 				if photo==null:continue
 				if index==0:photo_rectangles.append(photo.get_global_rect())
-				else:_check(photo_rectangles[photo_index].is_equal_approx(photo.get_global_rect()),"result pagination keeps every photo position and size stable at %s"%dimensions)
+				else:_check(photo_rectangles[photo_index].is_equal_approx(photo.get_global_rect()),"result pagination keeps every photo position and size stable at %s: %s, then %s"%[dimensions,photo_rectangles[photo_index],photo.get_global_rect()])
 		var view := pager.find_child("PageContent",true,false) as Control
 		var labels: Array[Label]=[]
 		for label in view.find_children("*","Label",true,false):

@@ -618,6 +618,11 @@ static func _token(radius: int, color: Color) -> ImageTexture:
 				image.set_pixel(x, y, shade)
 		return image)
 
+## The icon as a white texture, for callers that tint and place it themselves.
+static func icon_texture(icon_name: String) -> ImageTexture:
+	return _icon(icon_name)
+
+
 static func _icon(icon_name: String) -> ImageTexture:
 	return _cached("icon:" + icon_name, func() -> Image:
 		var rows: Array = ICONS[icon_name]

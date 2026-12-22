@@ -6,10 +6,10 @@ const Take = preload("res://game/story/postcard_take.gd")
 const Stage = preload("res://game/ui/postcard_stage.gd")
 const Stops = preload("res://game/story/postcard_stops.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
-const MIDNIGHT := Color("#201934")
-const CREAM := Color("#ffedd1")
-const MINT := Color("#9ae9d5")
-const HONEY := Color("#ffce70")
+const MIDNIGHT := Color("#0b0e11")
+const CREAM := Color("#e8dcc0")
+const MINT := Color("#a9bda6")
+const HONEY := Color("#f3b453")
 var take: Take
 var stage: Stage
 var replay := false
@@ -134,10 +134,10 @@ func _draw() -> void:
 	for x in [card.position.x, card.end.x]:
 		var side := -1 if x < size.x * 0.5 else 1
 		for i in range(0, int(card.size.y) - 20, 28):
-			draw_rect(Rect2(x + side * 28 - 6, card.position.y + i + 5, 12, 17), Color("#4c3a5c"))
-	draw_rect(card.grow(8), Color("#100d23"))
+			draw_rect(Rect2(x + side * 28 - 6, card.position.y + i + 5, 12, 17), Color("#1a2228"))
+	draw_rect(card.grow(8), Color("#080b0e"))
 	draw_rect(card.grow(5), CREAM)
-	draw_rect(card.grow(2), Color("#674058"))
+	draw_rect(card.grow(2), Color("#3a474f"))
 
 
 func _refresh() -> void:

@@ -8,6 +8,11 @@ const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const CollageLife = preload("res://game/ui/collage_life.gd")
 const FieldGameChip = preload("res://game/ui/field_game_chip.gd")
+const Coach = preload("res://game/ui/coach.gd")
+const HintLine = preload("res://game/ui/hint_line.gd")
+const StaffCard = preload("res://game/ui/staff_card.gd")
+const TitleScreen = preload("res://game/ui/title_screen.gd")
+const InputPrompts = preload("res://game/ui/input_prompts.gd")
 const RoamingThief = preload("res://game/world/roaming_thief.gd")
 const IslandEvents = preload("res://game/world/island_events.gd")
 const ArcadeMedal = preload("res://game/ui/arcade_medal.gd")
@@ -74,6 +79,16 @@ var context_bar: PanelContainer
 var ticket_button: Button
 var premiere_stub: Button
 var toast: Label
+## HUD values by id: photos, parts, film.
+var stock_labels := {}
+var place_row: Control
+var _place_left := 0.0
+var _pointer_left := 0.0
+var coach: Coach
+var hint_line: HintLine
+var title_screen: Control
+## The scene was reloaded to start a new save: go straight into it.
+static var _skip_title := false
 var field_chip: FieldGameChip
 ## The masked thief who roams the island world; null in a world of its own.
 var thief: Node3D
@@ -195,15 +210,77 @@ func _ready() -> void:
 	if capture_mode:
 		world.player.position=Vector3(0,0.4,9)
 		_capture_sequence.call_deferred()
-	elif world_region=="welcome" and not Progress.intro_seen:
-		if not Progress.prologue_seen: _show_boat_prologue(true)
-		else: _show_arrival()
+	elif _launched_by_player() and not _skip_title: show_title()
+	else: _begin_shift()
+	_skip_title=false
 	var user_args := OS.get_cmdline_user_args()
 	if user_args.has("--smoke-test"):
 		if user_args.has("--smoke-art"):
 			_smoke_art_test.call_deferred()
 		else:
 			_smoke_test.call_deferred()
+
+## True when a person started the game, not a check or a capture that carries
+## the scene inside its own.
+func _launched_by_player() -> bool:
+	return get_tree().current_scene==self and DisplayServer.get_name()!="headless" and OS.get_cmdline_user_args().is_empty()
+
+## First arrival on the island, for a save that has not had it.
+func _begin_shift() -> void:
+	if world_region!="welcome" or Progress.intro_seen: return
+	if not Progress.prologue_seen: _show_boat_prologue(true)
+	else: _show_arrival()
+
+func show_title() -> void:
+	if is_instance_valid(title_screen): return
+	title_screen=TitleScreen.new()
+	ui.add_child(title_screen)
+	ui.move_child(title_screen,overlay.get_index())
+	title_screen.continue_requested.connect(_leave_title)
+	title_screen.new_requested.connect(_start_over)
+	title_screen.settings_requested.connect(_show_settings)
+	title_screen.quit_requested.connect(_quit_game)
+	title_screen.setup(Progress.prologue_seen or Progress.intro_seen or Progress.normal_count()>0,Progress.normal_count())
+	_back_to_title()
+
+## The still covers the park, so nothing behind it needs to run or draw.
+func _back_to_title() -> void:
+	hud.hide()
+	world.blocked=true
+	world.set_process(false)
+	get_viewport().disable_3d=true
+	audio.set_paused(false)
+	audio.play_context("menu")
+	hint_line.menu=true
+	hint_line.can_go_back=false
+	title_screen.focus_first()
+
+func _leave_title() -> void:
+	if not is_instance_valid(title_screen): return
+	title_screen.queue_free()
+	title_screen=null
+	get_viewport().disable_3d=false
+	hint_line.menu=false
+	hint_line.can_go_back=true
+	world.blocked=false
+	world.set_process(true)
+	hud.show()
+	audio.play_context(_island_audio_context())
+	_pointer_left=0.0
+	_begin_shift()
+
+## A new save needs a new park: districts, characters and gates all read the
+## progress when they are built.
+func _start_over() -> void:
+	if quitting or not is_instance_valid(title_screen): return
+	var kept: Dictionary=Progress.settings.duplicate(true)
+	Progress.reset_progress()
+	Progress.settings.merge(kept,true)
+	Progress.save_progress()
+	get_viewport().disable_3d=false
+	_skip_title=true
+	quitting=true
+	get_tree().reload_current_scene()
 
 func _bind_world() -> void:
 	if is_instance_valid(world.coastal_play):
@@ -256,7 +333,7 @@ func _on_district_changed(region: String) -> void:
 	_hud_seen=_collection_totals()
 	_refresh_quest_line()
 	_sync_audio_environment()
-	if session==null: audio.play_context(_island_audio_context())
+	if session==null and not is_instance_valid(title_screen): audio.play_context(_island_audio_context())
 
 func _on_gate_opened(region: String) -> void:
 	audio.play_sfx("success")
@@ -278,7 +355,9 @@ func _region_name() -> String:
 
 func _on_world_area_changed(area: String, source: Node3D) -> void:
 	if quitting or changing_region or source!=world: return
-	area_label.text=area
+	if area_label.text!=area:
+		area_label.text=area
+		_place_left=4.0
 	_update_premiere_visibility()
 	_update_breadcrumb(area)
 	_sync_audio_environment()
@@ -318,9 +397,8 @@ func _begin_region_travel(destination: String) -> void:
 		# Interaction signals can still be on the old world's stack.
 		_replace_region.call_deferred(destination,true)
 		return
-	var market := destination=="nightmarket"
 	region_transition.move_to_front()
-	region_transition.cover(Color("#17132b") if market else Color("#08202b"),Color("#f7bd9d") if market else Paper.TEAL)
+	region_transition.cover()
 	await region_transition.covered
 	if quitting or not is_instance_valid(region_transition): return
 	_replace_region(destination,true)
@@ -522,97 +600,88 @@ func _build_ui() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui.add_child(hud)
-	# One idle clock for the park overlays' keepsakes (ART-77): the same sway the
-	# collage menus use; it rests while the HUD is hidden or motion is reduced.
-	var hud_idle := Collage.Idle.new()
-	hud_idle.name="CollageIdle"
-	hud.set_meta(&"collage_idle",hud_idle)
-	hud.add_child(hud_idle)
+	# Only what the player steers by stays on screen: the current job, photos,
+	# parts and film. Place and time show when they change; the menu key shows
+	# while the pointer is in use.
 	var banner := PanelContainer.new()
 	banner.name="ParkKeepsakeBanner"
 	banner.position=Vector2(24,20)
-	banner.custom_minimum_size=Vector2(320,48)
-	banner.size=Vector2(320,48)
-	# A torn note taped to the corner of the screen instead of a dark plate;
-	# the margins match the old plate so the layout does not move.
-	var banner_face := StyleBoxEmpty.new()
-	var plate := Paper.nameplate()
-	for side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]: banner_face.set_content_margin(side,plate.get_content_margin(side))
+	var banner_face := Paper.nameplate(Paper.DEEP)
+	banner_face.bg_color=Color(Paper.DEEP,0.82)
+	banner_face.content_margin_top=5
+	banner_face.content_margin_bottom=5
 	banner.add_theme_stylebox_override("panel",banner_face)
 	hud.add_child(banner)
-	Collage.backing(banner,"note",3,Collage.CREAM,2.0)
 	var banner_box := VBoxContainer.new()
-	banner_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	banner_box.add_theme_constant_override("separation",4)
+	banner_box.add_theme_constant_override("separation",2)
 	banner.add_child(banner_box)
-	var island_row := HBoxContainer.new()
-	island_row.add_theme_constant_override("separation",8)
-	banner_box.add_child(island_row)
-	island_row.add_child(Paper.icon("pin",20,Paper.CORAL))
-	area_label=Paper.label("海風碼頭",20)
-	area_label.add_theme_color_override("font_color",Collage.INK)
+	var stock := HBoxContainer.new()
+	stock.name="ParkStock"
+	stock.add_theme_constant_override("separation",8)
+	banner_box.add_child(stock)
+	for entry: Array in [["photos","相片"],["parts","零件"],["film","底片"]]:
+		var caption := Paper.label(str(entry[1]),16,Paper.TEAL)
+		caption.autowrap_mode=TextServer.AUTOWRAP_OFF
+		caption.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		stock.add_child(caption)
+		var value := Paper.label("",20,Paper.PAPER)
+		value.name="Stock_"+str(entry[0])
+		value.theme_type_variation=&"NumeralLabel"
+		value.autowrap_mode=TextServer.AUTOWRAP_OFF
+		value.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		stock.add_child(value)
+		stock_labels[entry[0]]=value
+	place_row=HBoxContainer.new()
+	place_row.name="ParkPlaceNote"
+	place_row.add_theme_constant_override("separation",12)
+	place_row.visible=false
+	banner_box.add_child(place_row)
+	area_label=Paper.label("海風碼頭",20,Paper.GOLD)
 	area_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-	island_row.add_child(area_label)
+	place_row.add_child(area_label)
 	phase_label=Paper.label("",16,Paper.TEAL)
-	phase_label.add_theme_color_override("font_color",Collage.INK_TEAL)
 	phase_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	phase_label.custom_minimum_size.x=98
-	island_row.add_child(phase_label)
+	phase_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	place_row.add_child(phase_label)
+	# This district's own totals: read by the theatre stub and the checks, shown
+	# on the staff card instead of here.
 	var keepsakes := HBoxContainer.new()
 	keepsakes.name="ParkCollectionDetails"
 	keepsakes.visible=false
-	keepsakes.add_theme_constant_override("separation",6)
 	banner_box.add_child(keepsakes)
-	var album_mark := Paper.icon("album",18,Paper.TEAL)
-	album_mark.tooltip_text="普通拍貼收藏"
-	keepsakes.add_child(album_mark)
 	normal_count_label=Paper.label("",18)
-	normal_count_label.add_theme_color_override("font_color",Collage.INK)
-	normal_count_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-	normal_count_label.custom_minimum_size.x=88
-	normal_count_label.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	keepsakes.add_child(normal_count_label)
-	var devil_mark := Paper.icon("devil",18,Paper.CORAL)
-	devil_mark.tooltip_text="小惡魔拍貼收藏"
-	keepsakes.add_child(devil_mark)
 	devil_count_label=Paper.label("",18,Paper.CORAL)
-	devil_count_label.add_theme_color_override("font_color",Collage.INK_CORAL)
-	devil_count_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-	devil_count_label.custom_minimum_size.x=102
-	devil_count_label.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	keepsakes.add_child(devil_count_label)
 	coin_count_label=Paper.label("",18,Paper.GOLD)
-	coin_count_label.add_theme_color_override("font_color",Collage.INK_BRASS)
-	coin_count_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-	coin_count_label.custom_minimum_size.x=62
-	coin_count_label.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
-	keepsakes.add_child(Paper.icon("ticket",18,Paper.GOLD))
 	keepsakes.add_child(coin_count_label)
-	ticket_button=Paper.button("員工證  ·  M",_show_ticket,hud)
+	ticket_button=Paper.button("員工證  M",_show_ticket,hud)
 	ticket_button.name="VoyageTicket"
 	ticket_button.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	ticket_button.anchor_left=1.0
 	ticket_button.anchor_right=1.0
-	ticket_button.offset_left=-222.0
-	ticket_button.offset_right=-24.0
-	ticket_button.offset_top=24.0
-	ticket_button.offset_bottom=72.0
-	ticket_button.custom_minimum_size=Vector2(198,48)
-	# A hanging voyage ticket stub; the button keeps its text and hit area.
-	Collage.dress(ticket_button,"stub",4,"ticket",Color("#4f9fc4"),2.0)
+	ticket_button.custom_minimum_size=Vector2(120,44)
+	ticket_button.tooltip_text="拿出員工證"
+	Collage.dress(ticket_button,"stub",4,"ticket")
 	premiere_stub=Paper.button("",_show_album.bind(Programme.REGION),hud)
 	premiere_stub.name="TheatreProgramme"
 	premiere_stub.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	premiere_stub.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	premiere_stub.custom_minimum_size=Vector2(198,46)
 	premiere_stub.hide()
-	Collage.dress(premiere_stub,"stub",7,"album",Color("#98364a"),-1.0)
-	quest_label=Paper.label("",18,Color("#fffaf0"))
-	quest_label.position=Vector2(28,80)
+	Collage.dress(premiere_stub,"stub",7,"album")
+	quest_label=Paper.label("",18,Paper.PAPER)
+	quest_label.position=Vector2(24,70)
 	quest_label.size=Vector2(376,48)
-	quest_label.add_theme_color_override("font_shadow_color",Color("#203e47"))
-	quest_label.add_theme_constant_override("shadow_offset_x",1)
-	quest_label.add_theme_constant_override("shadow_offset_y",1)
+	quest_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+	# The job line gets the same dark strip as the stock count above it.
+	var strip := StyleBoxFlat.new()
+	strip.bg_color=Color(Paper.DEEP,0.88)
+	strip.border_color=Paper.GOLD
+	strip.border_width_left=3
+	for side: Side in [SIDE_LEFT,SIDE_RIGHT]: strip.set_content_margin(side,10)
+	for side: Side in [SIDE_TOP,SIDE_BOTTOM]: strip.set_content_margin(side,3)
+	quest_label.add_theme_stylebox_override("normal",strip)
 	hud.add_child(quest_label)
 	context_bar=PanelContainer.new()
 	context_bar.grow_horizontal=Control.GROW_DIRECTION_BOTH
@@ -639,30 +708,20 @@ func _build_ui() -> void:
 	context_action.name="ContextAction"
 	context_action.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	context_action.visible=false
-	# A coral key sticker with a hand on its band instead of a flat red bar (ART-78);
-	# the button keeps its text, hit area and focus.
-	Collage.dress(context_action,"stub",6,"grab",Paper.CORAL,-1.5)
+	Collage.dress(context_action,"prompt",6)
 	context_bar.visible=false
 	postcard_guide = PostcardGuide.new()
 	postcard_guide.requested.connect(_try_postcard)
 	hud.add_child(postcard_guide)
-	# Notices arrive as a cream voyage ticket so they read over any scene.
-	toast=Paper.label("",21,Paper.TICKET_INK)
+	toast=Paper.label("",20,Paper.PAPER)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	toast.position=Vector2(-310,130)
-	toast.size=Vector2(620,90)
 	toast.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	toast.add_theme_color_override("font_color",Paper.TICKET_INK)
-	# A torn note taped over the scene (ART-78); it slaps down with each notice.
-	var toast_paper := StyleBoxEmpty.new()
-	toast_paper.content_margin_left=28
-	toast_paper.content_margin_right=28
-	toast_paper.content_margin_top=12
-	toast_paper.content_margin_bottom=14
-	toast.add_theme_stylebox_override("normal",toast_paper)
+	var toast_face := Paper.nameplate(Paper.DEEP)
+	toast_face.content_margin_left=24
+	toast_face.content_margin_right=24
+	toast.add_theme_stylebox_override("normal",toast_face)
 	toast.visible=false
 	hud.add_child(toast)
-	Collage.backing(toast,"note",5,Collage.CREAM,2.0)
 	field_chip=FieldGameChip.new()
 	hud.add_child(field_chip)
 	arrival_stamp=ArrivalStampScript.new()
@@ -671,6 +730,16 @@ func _build_ui() -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(overlay)
 	overlay.hide()
+	coach=Coach.new()
+	ui.add_child(coach)
+	# Lessons belong to the walk: whatever hides the HUD hides them too, a
+	# photograph included.
+	hud.visibility_changed.connect(func(): coach.visible=hud.visible)
+	hint_line=HintLine.new()
+	# Full-screen cards (photo, lesson, retake) are added later; the line stays
+	# above them and they keep clear of it.
+	hint_line.z_index=1001
+	ui.add_child(hint_line)
 	region_transition=RegionTransitionScript.new()
 	ui.add_child(region_transition)
 	_update_breadcrumb("海風碼頭")
@@ -681,7 +750,7 @@ func _update_breadcrumb(current: String) -> void:
 	var active := 0 if current=="海風碼頭" else (2 if current=="迎賓大道" else 1)
 	for i in range(breadcrumbs.size()):
 		if not is_instance_valid(breadcrumbs[i]): continue
-		breadcrumbs[i].add_theme_color_override("font_color",Paper.CORAL if i==active else Color("#80918a"))
+		breadcrumbs[i].add_theme_color_override("font_color",Paper.CORAL if i==active else Paper.DEAD_INK)
 		breadcrumbs[i].add_theme_font_size_override("font_size",14 if i==active else 12)
 
 func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
@@ -690,9 +759,9 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	# Re-rendering the panel that is already showing (paging, tabs) must not replay its entrance.
 	var same_panel := was_open and modal_kind==kind
 	_dispose_retake()
-	# Between collage pages the old table is swept off above the new one.
+	# From one page to the next, the old one is cut away above the new one.
 	var swept: Control = null
-	if was_open and not same_panel and Collage.KINDS.has(modal_kind) and Collage.KINDS.has(kind) and PaperMotion.enabled():
+	if was_open and not same_panel and PaperMotion.enabled():
 		swept=overlay.get_node_or_null("AdaptiveMenuCenter") as Control
 	for child in overlay.get_children():
 		overlay.remove_child(child)
@@ -713,29 +782,23 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	world.set_process(kind!="pause")
 	audio.set_paused(kind == "pause" or session != null)
 	if not was_open: audio.play_sfx("ui_open")
-	var market_menu := world_region=="nightmarket"
-	var collage := Collage.KINDS.has(kind)
 	var dim := ColorRect.new()
-	dim.color=Color(0.12,0.09,0.19,0.77) if market_menu else Color(0.06,0.14,0.19,0.74)
+	dim.color=Color(Paper.DEEP,0.8)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(dim)
 	hud.hide()
+	hint_line.menu=true
+	hint_line.can_go_back=true
 	var center := CenterContainer.new()
 	center.name="AdaptiveMenuCenter"
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_bottom=-HintLine.reserve()/Paper.physical_scale(overlay)
 	overlay.add_child(center)
 	var panel := PanelContainer.new()
 	panel.name="AdaptiveMenuPanel"
 	panel.custom_minimum_size=Vector2.ZERO
-	var menu_face := Paper.signboard()
-	if market_menu:
-		menu_face.bg_color=Color("#201b36")
-		menu_face.border_color=Color("#725a88")
-		menu_face.shadow_color=Color("#100e2099")
-	panel.add_theme_stylebox_override("panel",menu_face)
 	center.add_child(panel)
-	if collage: Collage.sheet(panel,market_menu)
-	if Collage.PAPER_KINDS.has(kind): Collage.paperize(panel)
+	Collage.sheet(panel)
 	_layout_open_panel(panel)
 	var margin := MarginContainer.new()
 	margin.name="AdaptiveMenuMargin"
@@ -749,34 +812,22 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	shell.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	shell.add_theme_constant_override("separation",8)
 	margin.add_child(shell)
-	if not collage:
-		var frame := Paper.PixelFrame.new()
-		frame.name="PixelOrnamentFrame"
-		if market_menu:
-			frame.frame_color=Color("#6a4a75")
-			frame.accent_color=Color("#eca58a")
-		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		panel.add_child(frame)
 	var ticket_heading := HBoxContainer.new()
 	ticket_heading.name="AdaptiveMenuHeader"
 	ticket_heading.add_theme_constant_override("separation",12)
 	ticket_heading.custom_minimum_size.y=56
 	shell.add_child(ticket_heading)
-	var header_accent := Color("#f7bd9d") if market_menu else Paper.TEAL
-	if not collage: ticket_heading.add_child(Paper.icon("shell",24,header_accent))
 	var heading_stack := VBoxContainer.new()
 	heading_stack.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	heading_stack.add_theme_constant_override("separation",1)
 	ticket_heading.add_child(heading_stack)
-	var eyebrow := Paper.label("SNAPLAND   /   "+subtitle,14,header_accent)
+	var eyebrow := Paper.label(subtitle,14,Paper.TEAL)
 	eyebrow.name="AdaptiveMenuEyebrow"
 	heading_stack.add_child(eyebrow)
-	var title_label := Paper.label(title,25)
+	var title_label := Paper.label(title,36)
 	title_label.name="AdaptiveMenuTitle"
 	heading_stack.add_child(title_label)
-	# The pause title hangs into a corner of the page the polaroid keeps clear.
-	if collage: Collage.headline(title_label,eyebrow,market_menu,2.2 if kind=="pause" else 0.0)
+	Collage.headline(title_label,eyebrow)
 	var content := VBoxContainer.new()
 	content.name="AdaptiveMenuContent"
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -794,10 +845,8 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	if not get_tree().root.size_changed.is_connected(_adapt_open_menu):
 		get_tree().root.size_changed.connect(_adapt_open_menu)
 	if not same_panel:
-		# The next collage page is dealt onto the table: the sheet slides in and
-		# its keepsakes fly in one after another.
-		if collage and was_open: PaperMotion.enter(center,Vector2(70.0,12.0),0.22)
-		else: PaperMotion.enter(center)
+		if was_open: PaperMotion.fade_in(center)
+		else: PaperMotion.page_turn(center)
 		if not was_open: PaperMotion.fade_in(dim)
 	return content
 
@@ -932,6 +981,10 @@ func _close() -> void:
 	if overlay.visible and modal_kind!="": audio.play_sfx("ui_back")
 	overlay.hide()
 	modal_kind=""
+	hint_line.menu=false
+	if is_instance_valid(title_screen):
+		_back_to_title()
+		return
 	world.blocked=session!=null
 	world.set_process(true)
 	audio.set_paused(false)
@@ -968,6 +1021,11 @@ func _refresh_collection_labels() -> void:
 		normal_count_label.text=Localization.text("hud.normal_count", {"count": Progress.normal_count_for_zone(world_region)})
 		devil_count_label.text=Localization.text("hud.devil_count", {"count": Progress.devil_count(world_region)})
 	coin_count_label.text=Localization.text("hud.coins", {"count": Progress.coins})
+	var refit: Variant = Progress.get("refit")
+	var stock := {"photos":Progress.normal_count(),"parts":0,"film":0}
+	if refit is Dictionary:
+		for id in ["parts","film"]: stock[id]=int(refit.get(id,0))
+	for id in stock_labels: stock_labels[id].text=str(stock[id])
 	_update_premiere_visibility()
 
 func _collection_totals() -> Dictionary:
@@ -1031,10 +1089,8 @@ func _back(parent: Node, caption := "") -> void:
 	var button := Paper.button(Localization.text("button.back") if caption.is_empty() else caption,_close,modal_footer)
 	button.name="MenuBackButton"
 	button.custom_minimum_size=Vector2(190,44)
-	if Collage.KINDS.has(modal_kind):
-		# Roomy pages take a ticket stub; the busy result footer a slim stamp.
-		if modal_kind=="result": Collage.dress(button,"stamp",9,"",Collage.CREAM)
-		else: Collage.dress(button,"stub",9,"door",Color("#1d4f5b"))
+	button.tooltip_text="回到上一個畫面"
+	Collage.dress(button,"stamp",9)
 	button.grab_focus()
 
 func _refresh() -> void:
@@ -1092,10 +1148,15 @@ func _refresh_quest_line() -> void:
 	if world_region == Programme.REGION and not Progress.photos.has(Finale.ID) and Finale.ready(Progress):
 		quest_label.text = "名冊主機 · 舞台後的金星"
 	quest_label.visible=not quest_label.text.is_empty()
+	quest_label.size=quest_label.get_combined_minimum_size()
 
 func _process(delta: float) -> void:
 	if quitting or changing_region: return
 	if modal_kind=="wardrobe" and wardrobe_panel!=null: wardrobe_panel.prepare_clothes()
+	# Dialogue has its own key beside the words; everything else that covers the
+	# park gets the line along the bottom.
+	hint_line.menu=is_instance_valid(title_screen) or modal_kind not in ["","dialogue"] or is_instance_valid(tutorial_panel)
+	hint_line.can_go_back=modal_kind!="" or is_instance_valid(tutorial_panel)
 	if cue_hold_left>0.0:
 		cue_hold_left-=delta
 		if cue_hold_left<=0.0: _end_cue_hold()
@@ -1110,6 +1171,7 @@ func _process(delta: float) -> void:
 		_sample_photo.call_deferred()
 	if is_instance_valid(world) and modal_kind=="" and session==null and not world.nearest.is_empty():
 		_errand_event("reach",str(world.nearest.get("id","")))
+	_guide_newcomer(delta)
 	if is_instance_valid(world) and modal_kind=="" and session==null:
 		postcard_guide.update_nearby(world, world_region, delta)
 		var has_context: bool = not world.nearest.is_empty() or world.is_riding()
@@ -1121,7 +1183,7 @@ func _process(delta: float) -> void:
 			if context_action.text!=prompt:
 				context_action.text=prompt
 				context_action.get_node("CollageArt").queue_redraw()
-				context_action.tooltip_text = "F 對站著的人揮手。" if not world.is_riding() and STORY_CHARACTER_BY_POINT.has(str(world.nearest.get("id", ""))) else ""
+				context_action.tooltip_text = "F 對站著的人揮手" if not world.is_riding() and STORY_CHARACTER_BY_POINT.has(str(world.nearest.get("id", ""))) else ""
 				_adapt_hud()
 		if context_appeared:
 			PaperMotion.fade_in(context_bar,0.12)
@@ -1145,6 +1207,31 @@ func _process(delta: float) -> void:
 			var current_speaker := str(dialogue[dialogue_index].get("speaker", "")) if dialogue_index < dialogue.size() else ""
 			audio.play_dialogue_beep(current_speaker, dialogue_label.text.substr(char_index, 1), dialogue_clock_msec)
 
+## Onboarding by doing: each line comes up the first time its action is possible
+## and goes away once the player has done it (game/ui/coach.gd). Also fades out
+## the parts of the HUD that only matter for a moment.
+var _coach_from := Vector3.INF
+var _coach_clock := 0.0
+func _guide_newcomer(delta: float) -> void:
+	var walking: bool = is_instance_valid(world) and modal_kind=="" and session==null and not is_instance_valid(title_screen) and not is_instance_valid(boat_stage)
+	_place_left=maxf(0.0,_place_left-delta)
+	if place_row.visible!=(_place_left>0.0):
+		place_row.visible=_place_left>0.0
+		_adapt_hud()
+	_pointer_left=maxf(0.0,_pointer_left-delta)
+	ticket_button.visible=_pointer_left>0.0 or ticket_button.has_focus()
+	if not walking or not Progress.intro_seen: return
+	var here: Vector3 = world.player.global_position
+	if _coach_from==Vector3.INF: _coach_from=here
+	coach.teach("move")
+	if _coach_from.distance_to(here)>1.5: coach.done("move")
+	if not coach.seen("move"): return
+	_coach_clock+=delta
+	if not world.nearest.is_empty(): coach.teach("interact")
+	if not postcard_guide.active.is_empty(): coach.teach("photo")
+	if _coach_clock>40.0 or Progress.normal_count()>0: coach.teach("map")
+	if _coach_clock>150.0: coach.teach("menu")
+
 func _context_prompt() -> String:
 	if world.is_riding(): return "E   下來走走"
 	var id := str(world.nearest.get("id",""))
@@ -1158,6 +1245,7 @@ func _context_prompt() -> String:
 	return "E   "+str(actor_prompts.get(id,world.nearest.get("label","附近")))
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton: _pointer_left=3.0
 	# Any key or click finishes a running celebration; the press still counts.
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
@@ -1190,7 +1278,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
 	if modal_kind in ["postcard", "party", "finale"]:
 		return
-	var back_from_show: bool = modal_kind in ["album", "rift", "bow"] and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+	if is_instance_valid(title_screen) and modal_kind=="":
+		var pad_back: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+		if pad_back or event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+			title_screen.back()
+			get_viewport().set_input_as_handled()
+		return
+	var back_from_show: bool = modal_kind!="" and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
 	if event.is_action_pressed("pause") or back_from_show:
 		if modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
 		elif modal_kind=="" and session==null and is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.end_control(): pass
@@ -1305,11 +1399,11 @@ func _restore_time_capture_ui(token: int, overlay_visible: bool, hud_visible: bo
 func _show_time_panel() -> void:
 	if modal_kind != "" or not is_instance_valid(world):
 		return
-	var body := _open("換時段，拍四時明信片。", "ISLAND TIME", "time")
+	var body := _open("切換時段", "四個時段，各有一套相片", "time")
 	time_panel = TimePanel.new()
 	time_capture_token += 1
 	var at_photo_station := session == null and str(world.nearest.get("id", "")) == "guide"
-	var time_card := Paper.card(body,Color("#fffaf0"),8)
+	var time_card := Paper.card(body,Paper.FRAME,8)
 	time_card.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	(time_card.get_parent() as Control).size_flags_vertical=Control.SIZE_EXPAND_FILL
 	time_panel.open(self, time_card, Progress.settings.get("time_phase", TimeOfDay.DEFAULT_PHASE), Progress.photos, at_photo_station, _select_time_phase, _collect_time_postcard)
@@ -1403,154 +1497,82 @@ func _tutorial_practice(_target_id: String) -> void:
 	_launch_game(target,assisted_mode,true)
 
 func _show_pause() -> void:
-	var body := _open("永晝島 · 員工選單","PAUSE","pause")
+	coach.done("menu")
+	var body := _open("值班終端","永晝育樂　園區 "+world_region.to_upper(),"pause")
 	var columns := HBoxContainer.new()
 	columns.name="PauseNavigation"
 	columns.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation",16)
+	columns.add_theme_constant_override("separation",32)
 	body.add_child(columns)
-	# Left: the hero's polaroid, pinned below the corner the stamped title hangs in.
-	var island_column := VBoxContainer.new()
-	island_column.add_theme_constant_override("separation",0)
-	columns.add_child(island_column)
-	var title_clearance := Control.new()
-	title_clearance.name="PauseTitleClearance"
-	title_clearance.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	island_column.add_child(title_clearance)
-	var island_panel := PanelContainer.new()
-	island_panel.name="PauseIslandStatus"
-	island_panel.custom_minimum_size.x=200
-	var note_face := StyleBoxEmpty.new()
-	note_face.set_content_margin_all(12)
-	note_face.content_margin_bottom=18
-	island_panel.add_theme_stylebox_override("panel",note_face)
-	island_column.add_child(island_panel)
-	Collage.backing(island_panel,"snapshot",0,Color("#fbf7ec"),6.0)
-	var island := VBoxContainer.new()
-	island.add_theme_constant_override("separation",6)
-	island_panel.add_child(island)
-	var portrait := TextureRect.new()
-	portrait.name="PausePlayerPortrait"
-	portrait.custom_minimum_size=Vector2(176,202)
-	portrait.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	portrait.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	if world.avatar_renderer!=null:
-		portrait.texture=world.avatar_renderer.texture(Progress.appearance,Progress.equipped,"front",0,"idle")
-	island.add_child(portrait)
-	Collage.backing(portrait,"window",1)
-	var place_row := HBoxContainer.new()
-	place_row.add_theme_constant_override("separation",7)
-	island.add_child(place_row)
-	place_row.add_child(Paper.icon("pin",20,Collage.INK_CORAL))
-	var place := Paper.label(str(world.current_area if not world.current_area.is_empty() else area_label.text),20,Paper.PAPER)
-	place.add_theme_color_override("font_color",Collage.INK)
-	place.name="PauseCurrentArea"
-	place_row.add_child(place)
-	var phase_data := TimeOfDay.phase_for_id(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE))
-	var phase := Paper.label("時間  "+str(phase_data.get("label","中午"))+"  "+str(phase_data.get("clock","12:00")),16,Paper.TEAL)
-	phase.add_theme_color_override("font_color",Collage.INK_TEAL)
-	phase.name="PauseCurrentPhase"
-	island.add_child(phase)
-	var collection := VBoxContainer.new()
-	collection.name="PauseCollectionStatus"
-	collection.add_theme_constant_override("separation",2)
-	island.add_child(collection)
-	var in_theatre := world_region == Programme.REGION
-	var normal := Programme.number(Progress.photos) if in_theatre else "%d / 18" % Progress.normal_count_for_zone(world_region)
-	var devil := Programme.number(Progress.photos, true) if in_theatre else "%d / 12" % Progress.devil_count(world_region)
-	for stat in [["終場" if in_theatre else "拍貼",normal,Collage.INK_BRASS],["小惡魔",devil,Collage.INK_CORAL],["代幣","%d"%Progress.coins,Collage.INK_BRASS]]:
-		var stat_row := HBoxContainer.new()
-		stat_row.add_theme_constant_override("separation",8)
-		collection.add_child(stat_row)
-		var stat_label := Paper.label(str(stat[0]),14,Paper.PAPER)
-		stat_label.add_theme_color_override("font_color",Collage.INK)
-		stat_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		stat_row.add_child(stat_label)
-		var stat_value := Paper.label(str(stat[1]),14,stat[2])
-		stat_value.add_theme_color_override("font_color",stat[2])
-		stat_value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-		stat_value.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		stat_row.add_child(stat_value)
-	var nav_panel := PanelContainer.new()
-	nav_panel.name="PauseMenuPanel"
-	nav_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	nav_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	nav_panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	columns.add_child(nav_panel)
-	# Two columns: four big keepsake cards, then a small stack of luggage tags.
-	var actions := GridContainer.new()
+	var actions := VBoxContainer.new()
 	actions.name="PauseActions"
-	actions.columns=2
-	actions.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	actions.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	actions.add_theme_constant_override("h_separation",16)
-	nav_panel.add_child(actions)
-	var board := Collage.Board.new()
+	actions.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	actions.add_theme_constant_override("separation",18)
+	columns.add_child(actions)
+	# Four places worth a whole line, then everything else as small keys.
+	var board := GridContainer.new()
 	board.name="PauseCardBoard"
-	board.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	board.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	board.columns=1
+	board.add_theme_constant_override("h_separation",16)
+	board.add_theme_constant_override("v_separation",0)
 	actions.add_child(board)
+	for entry: Array in [
+		["繼續巡查",_close,"PauseResumeButton"],
+		["島嶼地圖",_show_map,"PauseMapButton"],
+		["相簿",_show_album,"PauseAlbumButton"],
+		["衣櫃",_show_wardrobe,"PauseWardrobeButton"],
+	]:
+		var line := Paper.button(str(entry[0]),entry[1],board)
+		line.name=str(entry[2])
+		line.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		line.theme_type_variation=&"TitleLabel"
+		Collage.dress(line,"entry",board.get_child_count()-1)
 	var stack := GridContainer.new()
 	stack.name="PauseActionGrid"
-	stack.columns=1
-	stack.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	stack.columns=3
+	stack.add_theme_constant_override("h_separation",10)
+	stack.add_theme_constant_override("v_separation",8)
 	actions.add_child(stack)
-	# Sized by importance and tilted every which way; the map's slot starts low
-	# so the title's corner stays clear. Reading order: map, album, coat, ticket.
-	var cards := [
-		["島嶼地圖",_show_map,"PauseMapButton","map",Rect2(0.0,0.15,0.6,0.45),-7.0],
-		["拍貼收藏",_show_album,"PauseAlbumButton","album",Rect2(0.63,0.0,0.37,0.52),8.0],
-		["衣櫃換裝",_show_wardrobe,"PauseWardrobeButton","hanger",Rect2(0.0,0.62,0.37,0.38),-5.0],
-		["回園區  ·  Esc",_close,"PauseResumeButton","ticket",Rect2(0.4,0.6,0.6,0.4),10.0],
-	]
-	for index in range(cards.size()):
-		var card: Array=cards[index]
-		var button := Paper.button(str(card[0]),card[1],board)
-		button.name=str(card[2])
-		if index<3: button.tooltip_text=str(card[0])
-		Collage.pin(board,button,card[4])
-		Collage.dress(button,str(card[3]),index,"",Color(0,0,0,0),float(card[5]))
-	var links := [
+	for entry: Array in [
 		["差事",_show_tasks,"PauseTasksButton","task"],
 		["員工證",_show_ticket,"PauseTicketButton","ticket"],
 		["成就",_show_achievements,"PauseAchievementsButton","star"],
 		["操作速查",_show_controls,"PauseControlsButton","book"],
 		["切換時段",_show_time_panel,"PauseTimeButton","clock"],
 		["設定與輔助",_show_settings,"PauseSettingsButton","gear"],
-	]
-	for entry in links:
-		var button := _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
-		button.tooltip_text=str(entry[0])
+	]: _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
 	if session==null and world_region=="welcome":
-		var replay := _pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
-		replay.tooltip_text="看完回原地。"
+		_pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
 	if session!=null:
-		var tutorial := _pause_action(stack,"本局圖解教學",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
-		tutorial.tooltip_text="本局圖解教學"
+		_pause_action(stack,"本局圖解教學",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
+	var card := StaffCard.new()
+	columns.add_child(card)
+	var phase_data := TimeOfDay.phase_for_id(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE))
+	var in_theatre := world_region == Programme.REGION
+	var picture: Texture2D = world.avatar_renderer.texture(Progress.appearance,Progress.equipped,"front",0,"idle") if world.avatar_renderer!=null else null
+	card.fill(picture,str(world.current_area if not world.current_area.is_empty() else area_label.text),str(phase_data.get("label","中午"))+"  "+str(phase_data.get("clock","12:00")),[
+		["終場" if in_theatre else "拍貼",Programme.number(Progress.photos) if in_theatre else "%d / 18" % Progress.normal_count_for_zone(world_region)],
+		["小惡魔",Programme.number(Progress.photos, true) if in_theatre else "%d / 12" % Progress.devil_count(world_region)],
+		["代幣","%d"%Progress.coins],
+	])
 	modal_footer.alignment=BoxContainer.ALIGNMENT_BEGIN
-	modal_footer.add_child(Paper.icon("gear",18,Collage.SEA))
 	var saved := Paper.label("自動存檔",16,Paper.TEAL)
 	saved.name="PauseSavedStatus"
 	modal_footer.add_child(saved)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	modal_footer.add_child(spacer)
 	var leave := Paper.button("儲存並離開",_quit_game,modal_footer)
 	leave.name="PauseQuitButton"
 	leave.custom_minimum_size=Vector2(180,0)
-	Collage.dress(leave,"stamp",9,"",Collage.CREAM)
+	Collage.dress(leave,"stamp",9).danger=true
 	(board.get_node("PauseResumeButton") as Button).grab_focus()
 
-## One luggage tag on the pause menu's side stack; tags read after the cards.
+## One small key under the pause menu's big lines.
 func _pause_action(stack: GridContainer,label: String,callback: Callable,node_name: String,motif: String) -> Button:
 	var button := Paper.button(label,callback,stack)
 	button.name=node_name
 	button.custom_minimum_size=Vector2(0,0)
 	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	Collage.dress(button,"tag",stack.get_child_count()+3,motif).set_band(40.0)
+	Collage.dress(button,"tag",stack.get_child_count()-1,motif)
 	return button
 
 func _show_boat_prologue(first_run: bool = false) -> void:
@@ -1613,6 +1635,7 @@ func _start_dialogue(lines: Array, done: Callable, cancelled: Callable = Callabl
 		_dialogue_panel_resized()
 		if not get_tree().root.size_changed.is_connected(_dialogue_panel_resized):
 			get_tree().root.size_changed.connect(_dialogue_panel_resized)
+		hint_line.keep_clear=dialogue_panel.find_child("DialoguePlaque",true,false)
 	else:
 		dialogue_panel.show()
 		dialogue_panel.set_process_unhandled_key_input(true)
@@ -1812,6 +1835,7 @@ func _dialogue_panel_resized() -> void:
 
 func _interact(id: String, title: String) -> void:
 	if quitting or changing_region or session!=null or modal_kind!="": return
+	coach.done("interact")
 	audio.play_sfx("interact")
 	if is_instance_valid(world.field_games) and world.field_games.activate(id):
 		if id.begins_with("toy:"): _errand_event("toy",id)
@@ -1981,7 +2005,7 @@ func _interact(id: String, title: String) -> void:
 		var data: Dictionary=world.park_data()
 		for zone in data.zones:
 			if zone.id==id.trim_prefix("gate:"):
-				var body := _open(zone.name,"NEXT ADVENTURE","gate")
+				var body := _open(zone.name,"園區閘門","gate")
 				body.add_child(Paper.label(zone.theme,25))
 				if RegionRoutes.supports(zone.id):
 					var threshold := RegionRoutes.threshold(zone.id)
@@ -2044,7 +2068,7 @@ func _start_party() -> void:
 	if world_region != "welcome" or modal_kind != "" or session != null: return
 	postcard_guide.clear_pin()
 	if not ClosingParty.ready(Progress):
-		var body := _open("公司通知", "AFTER HOURS", "party_invitation")
+		var body := _open("公司通知", "打烊後", "party_invitation")
 		var left := ClosingParty.missing(Progress)
 		body.add_child(Paper.section_title("普通拍貼  %d / 60　　　十區報到  %d / 10" % [mini(60, Progress.normal_count()), 10 - left.size()]))
 		body.add_child(Paper.label(ClosingParty.invitation(Progress), 21, Paper.TEAL))
@@ -2062,7 +2086,7 @@ func _open_bow() -> void:
 	if not Finale.ready(Progress):
 		_practise_bow()
 		return
-	var body := _open("謝幕台", "REGISTER 312", "bow")
+	var body := _open("謝幕台", "名冊 312", "bow")
 	var replay := Progress.photos.has(Finale.ID)
 	body.add_child(Paper.section_title("名冊主機"))
 	body.add_child(Paper.label("可以換背景重走，第一張不會被蓋掉。" if replay else "金星底下有風扇聲。它叫了你的員工編號。", 21, Paper.TEAL))
@@ -2165,6 +2189,7 @@ func _try_postcard() -> bool:
 	var stop := PostcardGuide.nearby(world, world_region)
 	if stop.is_empty():
 		return false
+	coach.done("photo")
 	var needed := RegionRoutes.threshold(world_region) - Progress.normal_count()
 	if needed > 0:
 		_notice("還差 %d 張拍貼才能合照。" % needed)
@@ -2523,8 +2548,8 @@ func _show_game_rules(id: String) -> void:
 	entry_stamp.add_theme_constant_override("separation",8)
 	body.add_child(entry_stamp)
 	entry_stamp.add_child(Paper.icon("ticket",23,Paper.CORAL))
-	entry_stamp.add_child(Paper.label("重玩不用錢　·　拍貼不會扣",18,Paper.TEAL))
-	var objective_card := Paper.card(body,Color("#fffaf0"),8)
+	entry_stamp.add_child(Paper.label("重玩不用錢   ·   拍貼不會扣",18,Paper.TEAL))
+	var objective_card := Paper.card(body,Paper.FRAME,8)
 	objective_card.name="GameRulesDetails"
 	var notes := [
 		{"kind":"goal","definition":definition},
@@ -2616,10 +2641,12 @@ func _show_game_rules(id: String) -> void:
 		button.name="KioskRetakeDevil" if devil else "KioskRetakeOrdinary"
 	Paper.button("圖解教學",func(): _open_tutorial(id,"game_info",bool(Progress.settings.get("assist",false))),row)
 	Paper.button("練習操作",func(): _launch_game(id,bool(Progress.settings.get("assist",false)),true),row)
-	Paper.button("開始遊玩",func(): _request_game_start(id,bool(Progress.settings.get("assist",false))),row).grab_focus()
+	var start := Paper.button("開始遊玩",func(): _request_game_start(id,bool(Progress.settings.get("assist",false))),row)
+	Collage.dress(start,"stamp",1).primary=true
 	Paper.button("輔助挑戰",func(): _request_game_start(id,true),row)
 	_back(body)
 	modal_footer.get_node("MenuBackButton").reparent(row)
+	start.grab_focus()
 
 func _render_game_rules_page(parent: VBoxContainer, entry: Dictionary, index: int) -> void:
 	if entry.get("kind","")=="instructions":
@@ -2705,9 +2732,9 @@ func _open_rift(zone: String, title: String, album_page := -1) -> void:
 	if not RiftCatalog.SHOWS.has(zone) or session != null or changing_region or quitting: return
 	rift_zone = zone
 	_rift_album_page = album_page
-	var body := _open(title.trim_prefix("查看"), "LITTLE DEVILS", "rift")
+	var body := _open(title.trim_prefix("查看"), "異空間", "rift")
 	var enter := RiftPass.mount(body, RiftCatalog.SHOWS[zone], Progress, _launch_rift)
-	_back(body, "返回相簿  ·  Esc" if album_page >= 0 else "")
+	_back(body, "返回  ·  Esc" if album_page >= 0 else "")
 	if enter != null: enter.grab_focus()
 
 
@@ -2894,7 +2921,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		body.add_child(fail_note)
 	fresh_fail_sticker=""
 	if daily_coins>0:
-		var bonus := Paper.label("★ 今日推薦攤：獎牌代幣加倍 +%d"%daily_coins,20,Paper.GOLD)
+		var bonus := Paper.label("今日推薦攤：獎牌代幣加倍 +%d"%daily_coins,20,Paper.GOLD)
 		bonus.name="DailyPickBonus"
 		body.add_child(bonus)
 	elif practice:
@@ -2952,6 +2979,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 			frames.add_child(content)
 			var thumbnail := TextureRect.new()
 			thumbnail.name="ResultPhoto%d"%i
+			if saved_frames.is_empty(): thumbnail.draw.connect(_draw_blank_frame.bind(thumbnail))
 			thumbnail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 			thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			thumbnail.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -2959,7 +2987,8 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 			content.add_child(thumbnail)
 			content.add_child(Paper.label("第 %d 格%s"%[i+1," · 未拍攝" if saved_frames.is_empty() else ""],16,Paper.TEAL))
 	var again := Paper.button("再練一次" if practice else "再玩一次",func(): _launch_game(id,bool(result.get("assisted",false)),practice),modal_footer)
-	var again_art := Collage.dress(again,"stamp",0,"play",Paper.CORAL)
+	var again_art := Collage.dress(again,"stamp",0)
+	again_art.primary=true
 	again.grab_focus()
 	if not practice:
 		# Stamp and confetti by medal; without one, a shrug and a swinging stamp.
@@ -2972,10 +3001,10 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	if not practice:
 		Paper.button("練習操作",func(): _launch_game(id,bool(result.get("assisted",false)),true),modal_footer)
 		Paper.button("輔助重試",func(): _launch_game(id,true),modal_footer)
-	# Every remaining result action is a cream stamp beside the coral one.
+	# One amber key, the rest plain.
 	for index in range(modal_footer.get_child_count()):
 		var action := modal_footer.get_child(index) as Button
-		if action!=null and not action.has_node("CollageArt"): Collage.dress(action,"stamp",index+1,"",Collage.CREAM)
+		if action!=null and not action.has_node("CollageArt"): Collage.dress(action,"stamp",index+1)
 	_back(body)
 
 func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[String], saved_original_frames: Array[String] = []) -> bool:
@@ -2985,7 +3014,7 @@ func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[Str
 
 func _show_album(album_region := "", devil_page := -1) -> void:
 	_rift_album_page = -1
-	var body := _open("相簿","PHOTO COLLECTION","album")
+	var body := _open("相簿","已拍的相片","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
@@ -3028,7 +3057,7 @@ func _request_retake(id: String, devil: bool) -> void:
 		_notice("已經有了。相簿看得到原圖。")
 		return
 	if not Progress.has_attempted_game(id):
-		var body := _open("先練一次，才能補拍。",photo_id,"retake_practice")
+		var body := _open("先練一次，才能補拍",photo_id,"retake_practice")
 		body.add_child(Paper.label("進去練習，隨時退出，回來就能補拍。",20))
 		Paper.button("進入練習",_practice_for_retake.bind(id,devil),modal_footer).name="RetakePracticeStart"
 		_back(body)
@@ -3090,7 +3119,7 @@ func _retake_capture(image: Image, owner: Control, generation: int, id: String, 
 
 func _show_tasks() -> void:
 	if world_region!="welcome":
-		var harbor_body := _open(_region_name()+"的差事",world_region.to_upper()+" QUESTS","tasks")
+		var harbor_body := _open(_region_name()+"的差事","目前的工作","tasks")
 		if Errands.has(world_region):
 			var errand_card := Paper.label(_errand_status(world_region),22)
 			errand_card.name="ErrandStatus"
@@ -3111,7 +3140,7 @@ func _show_tasks() -> void:
 		Paper.button("回迎賓大道",func(): _travel_to_region("welcome"),harbor_body)
 		_back(harbor_body)
 		return
-	var body := _open("誰在找你","ISLAND QUESTS","tasks")
+	var body := _open("誰在找你","目前的工作","tasks")
 	body.add_child(Paper.label("差事辦到一半也會記著。",18,Paper.DEEP_TEAL))
 	_content_pager(body,"TaskPages",["quest-001","quest-002"],_render_task_card,1)
 	body.add_child(Paper.label("小角、阿浪在迎賓大道兩側。",18,Paper.TEAL))
@@ -3137,7 +3166,7 @@ func _errand_target(region: String) -> Vector3:
 func _render_task_card(parent: VBoxContainer, id: String, _index: int) -> void:
 	var quest: Dictionary=story.quest_data(id)
 	var step := int(Progress.quests.get(id,0))
-	var card := Paper.card(parent,Color("#fffaf0"),6)
+	var card := Paper.card(parent,Paper.FRAME,6)
 	card.name="Task_"+id
 	card.add_child(Paper.section_title(str(quest.get("title",id))))
 	card.add_child(Paper.label("%s  ·  進度 %d / 3"%["已完成" if step>=3 else "進行中" if step>0 else "尚未開始",step],18,Paper.DEEP_TEAL))
@@ -3208,7 +3237,7 @@ func _marathon_round_finished(result: Dictionary) -> void:
 		_finish_marathon()
 		return
 	var count: int=marathon.games.size()
-	var body := _open("連玩挑戰 %d / %d"%[marathon.index,count],"MARATHON","marathon")
+	var body := _open("連玩挑戰 %d / %d"%[marathon.index,count],"五款連玩，回合減半","marathon")
 	var total := Paper.label("目前總分 %d"%int(marathon.total),34,Paper.GOLD)
 	total.name="MarathonRunningTotal"
 	body.add_child(total)
@@ -3269,7 +3298,7 @@ func _finish_marathon() -> void:
 	var earned := ParkVariety.marathon_medal(total,lines)
 	marathon.clear()
 	var record := Progress.record_field_result(ParkVariety.MARATHON_RECORD,total,earned,ParkVariety.MARATHON_COIN_SCALE)
-	var body := _open("連玩挑戰完成","MARATHON","marathon_result")
+	var body := _open("連玩挑戰完成","五款總分","marathon_result")
 	var detail := VBoxContainer.new()
 	detail.name="MarathonResult"
 	body.add_child(detail)
@@ -3352,7 +3381,7 @@ func _show_quest(id: String) -> void:
 		_back(body)
 		return
 	var data: Dictionary=steps[step]
-	var prompt_card := Paper.card(body,Color("#fffaf0"),8)
+	var prompt_card := Paper.card(body,Paper.FRAME,8)
 	var step_title := str(data.get("title","")).strip_edges()
 	if step_title.is_empty(): step_title="要做的事"
 	prompt_card.add_child(Paper.section_title("第 %d 步  ·  %s"%[step+1,step_title]))
@@ -3434,7 +3463,7 @@ func _show_exploration(id: String) -> void:
 	var titles := ["花壇裡的眼睛","歡迎牌的影子","保人合照"]
 	var prompts := ["花壇的感應器跟著你轉。它在等你擺表情。","影子歪在框外面。轉燈座，看箭頭指哪裡。","長椅空一個位子。借用架上是小角的立牌，押金兩千。"]
 	var choices := [["假笑，等它眨眼","翻白眼，等它眨眼"],["向左轉  ·  對準空框","向右轉  ·  看看影子"],["借一個小角立牌","給立牌戴帽子"]]
-	var body := _open(titles[index-1],"DISCOVERY / 自由探索","explore")
+	var body := _open(titles[index-1],"自由探索","explore")
 	var zones := HBoxContainer.new()
 	zones.name="ExplorationZones"
 	zones.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -3493,7 +3522,7 @@ func _show_exploration(id: String) -> void:
 	_back(body)
 
 func _show_achievements() -> void:
-	var body := _open("成就",world_region.to_upper()+"  /  "+_region_name()+"成就","achievements")
+	var body := _open("成就",_region_name(),"achievements")
 	var stamp_script = load("res://game/ui/achievement_stamp_book.gd")
 	var stamp_book = stamp_script.new()
 	stamp_book.setup(Progress,Catalog.definitions(world_region),world_region)
@@ -3503,8 +3532,9 @@ func _show_achievements() -> void:
 	_back(body)
 
 func _show_map() -> void:
+	coach.done("map")
 	if world_region!="welcome":
-		var harbor_body := _open(RegionRoutes.map_title(world_region),world_region.to_upper()+" MAP","map")
+		var harbor_body := _open(RegionRoutes.map_title(world_region),"本區平面圖","map")
 		var harbor_map = load("res://game/ui/harbor_map_panel.gd").new()
 		var region_snapshot: Dictionary=region_world().map_snapshot()
 		region_snapshot["daily_picks"]=_daily_picks()
@@ -3541,7 +3571,7 @@ func _show_map() -> void:
 
 ## The whole island with every district, its gates and where the walker stands.
 func _show_island_map() -> void:
-	var body := _open("迎賓大道地圖","ISLAND MAP","map")
+	var body := _open("島嶼地圖","迎賓大道與各區閘門","map")
 	var map_script = load("res://game/ui/island_map_panel.gd")
 	var map_panel = map_script.new()
 	var park_data: Dictionary=world.park_data()
@@ -3560,7 +3590,7 @@ func _show_island_map() -> void:
 	_back(body)
 
 func _show_region_games() -> void:
-	var body := _open(_region_name()+" · 遊戲入口",world_region.to_upper()+" GAMES","region_games")
+	var body := _open(_region_name()+"遊戲入口","本區可玩的遊戲","region_games")
 	var entries := GridContainer.new()
 	entries.name="RegionalGameEntriesGrid"
 	entries.columns=2
@@ -3572,13 +3602,13 @@ func _show_region_games() -> void:
 		action.name=("NightmarketGame" if world_region=="nightmarket" else "HarborGame")+str(definition.id)
 		action.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		action.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	var back := Paper.button("返回地圖 · Esc",_show_map,modal_footer)
+	var back := Paper.button("返回地圖",_show_map,modal_footer)
 	back.name="MenuBackButton"
 	back.custom_minimum_size=Vector2(190,44)
 	back.grab_focus()
 
 func _show_settings() -> void:
-	var body := _open("設定","SETTINGS","settings")
+	var body := _open("設定","聲音、畫面、輔助","settings")
 	var settings := SettingsPanel.new()
 	settings.open(self,body)
 	_back(body)
@@ -3597,7 +3627,7 @@ func _on_locale_changed(_locale_id: String) -> void:
 			dialogue_label.visible_characters = shown_characters
 
 func _show_wardrobe() -> void:
-	var body := _open("換衣服","WARDROBE","wardrobe")
+	var body := _open("衣櫃","換外觀與裁縫店","wardrobe")
 	wardrobe_panel=WardrobePanel.new()
 	wardrobe_panel.open(self,body)
 
@@ -3607,10 +3637,8 @@ func _notice(message: String) -> void:
 	# Shrink the ticket to the wrapped message instead of a fixed slab.
 	toast.size.y=0.0
 	if not message.is_empty():
-		PaperMotion.pop(toast,1.08)
-		PaperMotion.flash(toast,PaperMotion.GAIN_TINT,0.5)
-		var note: Node = toast.get_node_or_null("CollageBacking")
-		if note != null: note.fly_in(0.0)
+		PaperMotion.page_turn(toast)
+		PaperMotion.flash(toast,PaperMotion.GAIN_TINT,0.3)
 	var timer := get_tree().create_timer(3.5)
 	timer.timeout.connect(func(): if is_instance_valid(toast) and toast.text==message: toast.text=""; toast.visible=false)
 
@@ -3879,24 +3907,20 @@ func _adapt_hud() -> void:
 	var scale_factor := Paper.physical_scale(hud)
 	Paper.adapt_menu(hud,scale_factor)
 	var banner := hud.get_node("ParkKeepsakeBanner") as Control
-	banner.position=Vector2(24,20)/scale_factor
-	banner.custom_minimum_size=Vector2(320,48)/scale_factor
-	banner.size=banner.get_combined_minimum_size().max(banner.custom_minimum_size)
-	ticket_button.offset_left=-222.0/scale_factor
+	banner.position=(Vector2(24,20)/scale_factor).round()
+	banner.size=Vector2.ZERO
+	var ticket_extent := ticket_button.get_combined_minimum_size().max(Vector2(120,44)/scale_factor)
 	ticket_button.offset_right=-24.0/scale_factor
-	ticket_button.offset_top=24.0/scale_factor
-	ticket_button.offset_bottom=72.0/scale_factor
-	ticket_button.custom_minimum_size=Vector2(198,48)/scale_factor
-	var ticket_extent := ticket_button.get_combined_minimum_size().max(Vector2(198,48)/scale_factor)
 	ticket_button.offset_left=ticket_button.offset_right-ticket_extent.x
+	ticket_button.offset_top=20.0/scale_factor
 	ticket_button.offset_bottom=ticket_button.offset_top+ticket_extent.y
 	var stub_extent := premiere_stub.get_combined_minimum_size().max(Vector2(198,46)/scale_factor)
 	premiere_stub.offset_right=ticket_button.offset_right
 	premiere_stub.offset_left=premiere_stub.offset_right-stub_extent.x
 	premiere_stub.offset_top=ticket_button.offset_bottom+10.0/scale_factor
 	premiere_stub.offset_bottom=premiere_stub.offset_top+stub_extent.y
-	quest_label.position=Vector2(28,80)/scale_factor
-	quest_label.size=Vector2(376,48)/scale_factor
+	quest_label.position=Vector2(banner.position.x,banner.position.y+banner.get_combined_minimum_size().y+6.0/scale_factor).round()
+	quest_label.size=quest_label.get_combined_minimum_size()
 	context_bar.offset_left=-200.0/scale_factor
 	context_bar.offset_right=200.0/scale_factor
 	context_bar.offset_top=-70.0/scale_factor
@@ -3912,15 +3936,23 @@ func _adapt_hud() -> void:
 	toast.offset_top=190.0/scale_factor
 	toast.offset_bottom=toast.offset_top
 
+## An exposure that never happened: the ruled cell the print would have filled.
+func _draw_blank_frame(cell: Control) -> void:
+	var area := Rect2(Vector2.ONE,cell.size-Vector2.ONE*2.0)
+	Paper.Board.outline(cell.get_canvas_item(),area,Paper.WOOD)
+	cell.draw_line(area.position,area.end,Paper.OUTLINE)
+	cell.draw_line(Vector2(area.position.x,area.end.y),Vector2(area.end.x,area.position.y),Paper.OUTLINE)
+
 func _menu_preferred_size(kind: String) -> Vector2:
-	if kind=="pause": return Vector2(1040,620)
+	if kind=="pause": return Vector2(1120,640)
 	if kind=="ticket": return Vector2(1060,560)
-	# Shorter than the window so the album's stamped title has room above it.
 	if kind=="album": return Vector2(1200,660)
 	if kind=="rift": return Vector2(908, 554)
-	if kind=="time": return Vector2(1000,650)
+	if kind=="time": return Vector2(1000,500)
 	if kind=="wardrobe": return Vector2(1080,650)
 	if kind=="tasks": return Vector2(1040,650)
+	if kind=="map": return Vector2(1200,650)
+	if kind in ["quest","controls","marathon","gate","party_invitation"]: return Vector2(960,400)
 	var tall_kinds := ["settings","achievements","map","wardrobe"]
 	return Vector2(1040,600 if tall_kinds.has(kind) else 520)
 
@@ -3944,60 +3976,59 @@ func _adapt_open_menu() -> void:
 	var eyebrow := overlay.find_child("AdaptiveMenuEyebrow",true,false) as Label
 	if eyebrow!=null: eyebrow.visible=not compact
 	var title_label := overlay.find_child("AdaptiveMenuTitle",true,false) as Label
-	if title_label!=null and compact and modal_kind=="pause":
-		title_label.add_theme_font_size_override("font_size",ceili(18.0*Paper.text_scale()/scale_factor))
+	if title_label!=null and compact:
+		title_label.add_theme_font_size_override("font_size",ceili(22.0*Paper.text_scale()/scale_factor))
 	var panel := overlay.find_child("AdaptiveMenuPanel",true,false) as Control
 	if panel!=null: _layout_open_panel(panel)
 	call_deferred("_fit_modal_viewport")
-	var pause_actions := overlay.find_child("PauseActions",true,false) as GridContainer
-	if pause_actions!=null:
-		pause_actions.columns=2
-		var stack := pause_actions.find_child("PauseActionGrid",true,false) as GridContainer
-		if stack!=null:
-			# Tags overlap a little on paper; their hit areas keep a hairline gap so a
-			# fitted (scaled) menu cannot round them into each other.
-			stack.add_theme_constant_override("v_separation",1 if compact else 2)
-			for button in stack.get_children():
-				if button is Button: button.custom_minimum_size.y=(44.0 if compact else 64.0)/scale_factor
-	var title_clearance := overlay.find_child("PauseTitleClearance",true,false) as Control
-	if title_clearance!=null: title_clearance.custom_minimum_size.y=(34.0 if compact else 60.0)/scale_factor
-	var pause_status := overlay.find_child("PauseIslandStatus",true,false) as Control
-	if pause_status!=null: pause_status.visible=not (compact and tall_text)
-	var portrait := overlay.find_child("PausePlayerPortrait",true,false) as TextureRect
-	if portrait!=null:
-		var portrait_height := 82.0 if compact or tall_text else 150.0
-		portrait.custom_minimum_size=Vector2(portrait_height*0.82,portrait_height)
-	var pause_area := overlay.find_child("PauseCurrentArea",true,false) as Label
-	if pause_area!=null and compact:
-		pause_area.add_theme_font_size_override("font_size",ceili(14.0*Paper.text_scale()/scale_factor))
-	var pause_phase := overlay.find_child("PauseCurrentPhase",true,false) as Label
-	if pause_phase!=null and compact:
-		pause_phase.add_theme_font_size_override("font_size",ceili(14.0*Paper.text_scale()/scale_factor))
-	var pause_collection := overlay.find_child("PauseCollectionStatus",true,false) as Control
-	if pause_collection!=null: pause_collection.visible=not compact and not tall_text
-	var pause_saved := overlay.find_child("PauseSavedStatus",true,false) as Control
-	if pause_saved!=null: pause_saved.visible=not (compact and tall_text)
+	if modal_kind=="pause": _adapt_pause(scale_factor,compact,tall_text)
 	var chart := overlay.find_child("IslandChartCanvas",true,false)
 	if chart!=null and chart.get_parent().get_parent().has_method("_layout_map_buttons"):
 		chart.get_parent().get_parent().call_deferred("_layout_map_buttons")
+
+## Small windows put the big lines side by side and keep only the face and the
+## place on the staff card; large text in one drops the card.
+func _adapt_pause(scale_factor: float, compact: bool, tall_text: bool) -> void:
+	var board := overlay.find_child("PauseCardBoard",true,false) as GridContainer
+	var stack := overlay.find_child("PauseActionGrid",true,false) as GridContainer
+	if board==null or stack==null: return
+	board.columns=2 if compact else 1
+	# Large text already fills the plate; the air between the rows goes first.
+	var tight := compact or Paper.text_scale()>1.1
+	(board.get_parent() as VBoxContainer).add_theme_constant_override("separation",8 if tight else 18)
+	stack.columns=2 if compact or tall_text else 3
+	stack.add_theme_constant_override("v_separation",2 if compact else 4 if tight else 8)
+	for button in board.get_children():
+		button.custom_minimum_size.y=(50.0 if tight else 56.0)/scale_factor
+		button.add_theme_font_size_override("font_size",ceili((24.0 if compact else 36.0)/scale_factor))
+	var key_height := 0.0
+	for button in stack.get_children():
+		button.custom_minimum_size.y=(44.0 if compact else 46.0)/scale_factor
+		key_height=maxf(key_height,button.get_combined_minimum_size().y)
+	# Large text grows the small keys; the big lines stay at least as tall.
+	for button in board.get_children(): button.custom_minimum_size.y=maxf(button.custom_minimum_size.y,key_height)
+	(overlay.find_child("PauseIslandStatus",true,false) as Control).visible=not (compact and tall_text)
+	(overlay.find_child("PauseCollectionStatus",true,false) as Control).visible=not compact
+	(overlay.find_child("PauseSavedStatus",true,false) as Control).visible=not (compact and tall_text)
+	var portrait_height := 120.0 if compact else (170.0 if tall_text else 220.0)
+	(overlay.find_child("PausePlayerPortrait",true,false) as Control).custom_minimum_size=Vector2(portrait_height*0.8,portrait_height)/scale_factor
 
 func _layout_open_panel(panel: Control) -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var scale_factor := Paper.physical_scale(overlay)
 	var preferred := _menu_preferred_size(modal_kind)
 	var width := minf(preferred.x/scale_factor,viewport_size.x-36.0/scale_factor)
-	var height := minf(preferred.y/scale_factor,viewport_size.y-36.0/scale_factor)
+	# The hint line keeps the bottom of the screen.
+	var room := viewport_size.y-(HintLine.reserve()+16.0)/scale_factor
+	var height := minf(preferred.y/scale_factor,room)
 	# Stamp pages need the available logical height, including fixed navigation.
-	if modal_kind=="achievements": height=viewport_size.y-36.0/scale_factor
+	if modal_kind=="achievements": height=room
 	# CenterContainer owns the panel geometry; its minimum is the desired shell
 	# extent, while real content minima remain visible to Godot's layout system.
 	panel.custom_minimum_size=Vector2(width,height)
 
-const TICKET_SLOTS := [Rect2(0.0,0.0,0.38,0.34),Rect2(0.4,0.04,0.27,0.28),Rect2(0.69,0.0,0.31,0.31),Rect2(0.02,0.37,0.27,0.28),Rect2(0.31,0.35,0.38,0.31),Rect2(0.71,0.38,0.27,0.28),Rect2(0.03,0.7,0.44,0.3),Rect2(0.5,0.69,0.48,0.31)]
-const TICKET_TILTS := [-4.0,3.0,-2.0,2.5,-3.5,4.0,-2.5,3.0]
-
 func _show_ticket() -> void:
-	var body := _open("員工證",world_region.to_upper()+"  /  "+_region_name()+"指南","ticket")
+	var body := _open("員工證",_region_name(),"ticket")
 	if world_region=="candy":
 		body.add_child(Paper.label("共開放 %d / 12 款。溫度台能看糖漿冷熱，不算進度。" % Catalog.definitions("candy").size(),18,Paper.TEAL))
 	elif world_region=="nightmarket":
@@ -4023,33 +4054,34 @@ func _show_ticket() -> void:
 	var picks_line := _daily_picks_line()
 	picks_line.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	variety.add_child(picks_line)
-	picks_line.add_theme_color_override("font_color",Collage.INK)
-	Collage.backing(picks_line,"note",2,Color("#ecd5a4"),6.0)
 	var best := int(Progress.field_records.get(ParkVariety.MARATHON_RECORD,{}).get("best",0))
 	var marathon_button := Paper.button("連玩挑戰"+(" · 最佳 %d"%best if best>0 else ""),_start_marathon,variety)
 	marathon_button.name="MarathonStartButton"
-	marathon_button.tooltip_text="隨機五款，回合減半，比總分。"
-	Collage.dress(marathon_button,"stamp",1,"star",Paper.BRASS)
-	# Destination stubs of different sizes in three loose rows, in reading order.
-	var groups := Collage.Board.new()
+	marathon_button.tooltip_text="五款連玩，比總分"
+	Collage.dress(marathon_button,"stamp",1).primary=true
+	var groups := GridContainer.new()
+	groups.columns=2
+	groups.add_theme_constant_override("h_separation",16)
+	groups.add_theme_constant_override("v_separation",10)
 	groups.name="TicketNavigation"
 	groups.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	groups.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(groups)
 	var lesson_label: String = {"candy":"工廠教學","nightmarket":"夜市教學","circus":"馬戲團教學","toy":"玩具城教學","garden":"溫室教學","hotel":"旅館教學","sky":"雲端教學","cinema":"影城教學","theatre":"劇場教學"}.get(world_region,"本區教學")
 	var entries := [
-		["島嶼地圖",_show_map,"走走","map"], ["差事",_show_tasks,"走走","task"],
-		["拍貼收藏本",_show_album,"收藏","album"], ["成就",_show_achievements,"收藏","star"],
-		["衣櫃與服飾店",_show_wardrobe,"外觀","hat"], ["切換時段",_open_time_panel_from_ticket,"安排","clock"],
-		["設定與輔助",_show_settings,"安排","gear"], [lesson_label,_show_region_tutorial,"操作速查","book"],
+		["島嶼地圖",_show_map,"看位置與各區門檻","map"], ["差事",_show_tasks,"目前的工作與進度","task"],
+		["相簿",_show_album,"名冊裡已拍的相片","album"], ["成就",_show_achievements,"看拿到的成就","star"],
+		["衣櫃與服飾店",_show_wardrobe,"換外觀，花代幣","hat"], ["切換時段",_open_time_panel_from_ticket,"切換清晨到深夜","clock"],
+		["設定與輔助",_show_settings,"聲音、畫面、輔助","gear"], [lesson_label,_show_region_tutorial,"看各款遊戲怎麼玩","book"],
 	]
 	for index in range(entries.size()):
 		var entry: Array=entries[index]
 		var button := Paper.button(str(entry[0]),entry[1],groups)
 		button.name="TicketAction%d"%index
 		button.tooltip_text=str(entry[2])
-		Collage.pin(groups,button,TICKET_SLOTS[index])
-		Collage.dress(button,"stub",index+2,str(entry[3]),Color(0,0,0,0),TICKET_TILTS[index])
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		Collage.dress(button,"stub",index,str(entry[3]))
 	var help := Paper.label("WASD 移動　E 互動　P 拍照　Esc 暫停",16,Paper.TEAL)
 	help.name="TicketQuickHelp"
 	body.add_child(help)
@@ -4061,7 +4093,7 @@ func _show_region_tutorial() -> void:
 		_open_tutorial("park","ticket")
 		return
 	var prefix: String = lessons[world_region][1]
-	var body := _open(str(lessons[world_region][0]),world_region.to_upper()+" / 已開放遊戲","region_tutorials")
+	var body := _open(str(lessons[world_region][0]),"已開放的遊戲","region_tutorials")
 	var choices := GridContainer.new()
 	choices.name=prefix+"Choices"
 	choices.columns=2
@@ -4084,7 +4116,7 @@ func _interact_nearest() -> void:
 		world.interact()
 
 func _show_controls() -> void:
-	var body := _open("操作速查","PARK CONTROLS","controls")
+	var body := _open("操作速查","鍵盤與手把","controls")
 	body.add_child(Paper.section_title("移動與互動"))
 	body.add_child(Paper.label("移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F　·　拍照：P",20))
 	body.add_child(Paper.label("衣櫃：C　·　時段：T　·　員工證：M　·　暫停：Esc",20))
@@ -4136,6 +4168,7 @@ func _fit_modal_viewport() -> void:
 		# Control grows when a category briefly has a larger minimum. Refresh its
 		# parent-sized extent after text/content adaptation so it can shrink again.
 		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		center.offset_bottom=-HintLine.reserve()/Paper.physical_scale(overlay)
 		# Tall scripts at large text sizes can still outgrow a small window after
 		# every compact rule; shrink the whole sheet around the screen centre as a
 		# last resort. The centre is scaled, not the panel: containers reset their

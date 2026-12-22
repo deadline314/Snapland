@@ -116,7 +116,7 @@ func _refresh_postcard_cards() -> void:
 	var card := PanelContainer.new()
 	card.name = "TimePostcardDetail"
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", Paper.plaque(Color("#fff9e9") if earned else Color("#e9e3d4")))
+	card.add_theme_stylebox_override("panel", Paper.plaque(Paper.FRAME if earned else Paper.DEEP))
 	var card_body := HBoxContainer.new()
 	card_body.add_theme_constant_override("separation", 12)
 	card.add_child(card_body)
@@ -129,7 +129,7 @@ func _refresh_postcard_cards() -> void:
 		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_body.add_child(thumbnail)
 	else:
-		card_body.add_child(Paper.icon("album" if earned else "ticket", 48, Paper.TEAL if earned else Color("#978e7a")))
+		card_body.add_child(Paper.icon("album" if earned else "ticket", 48, Paper.TEAL if earned else Paper.DEAD_INK))
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER

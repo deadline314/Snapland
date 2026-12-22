@@ -9,7 +9,7 @@ func _ready() -> void:
 	name = "IslandGameInvite"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0.04,0.12,0.15,0.14)
+	dim.color = Color(Paper.DEEP,0.35)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var dock := MarginContainer.new()
@@ -36,8 +36,9 @@ func _ready() -> void:
 	margin.add_child(body)
 	var category := Paper.label(str(definition.get("attraction_tag","迎賓大道")),16,Paper.TEAL)
 	body.add_child(category)
-	var title := Paper.label(str(definition.get("name","設施")),28)
+	var title := Paper.label(str(definition.get("name","設施")),36)
 	title.name = "InviteTitle"
+	title.theme_type_variation = &"TitleLabel"
 	body.add_child(title)
 	var invitation := Paper.label(str(definition.get("island_invitation",definition.get("goal","玩一局。"))),20)
 	invitation.name = "InviteLine"
@@ -48,12 +49,15 @@ func _ready() -> void:
 	body.add_child(controls)
 	var start := Paper.button("開始遊玩",func(): start_requested.call(),controls)
 	start.name = "InviteStart"
+	start.tooltip_text = "進入這款遊戲"
 	start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Paper.set_button_role(start,"primary")
 	var rules := Paper.button("玩法與選項",func(): rules_requested.call(),controls)
 	rules.name = "InviteRules"
+	rules.tooltip_text = "看規則、練習或輔助"
 	var back := Paper.button("不玩",func(): close_requested.call(),controls)
 	back.name = "InviteBack"
+	back.tooltip_text = "回到園區"
 	start.grab_focus()
 	resized.connect(_fit)
 	_fit()

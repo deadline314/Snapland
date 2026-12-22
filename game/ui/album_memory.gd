@@ -1,7 +1,7 @@
 extends Control
 ## Borrow the already decoded photo while the book is hidden. No frame
 ## readback, second decode, viewport or archive write during a replay.
-const DARKROOM := Color("#132631")
+const DARKROOM := Color("#080b0e")
 const EXPAND := 0.29
 const DISSOLVE := 0.16
 
@@ -98,5 +98,5 @@ func _draw() -> void:
 	var target := full if _still else Rect2(start.position.lerp(full.position, _zoom), start.size.lerp(full.size, _zoom))
 	draw_rect(canvas, Color(DARKROOM, _opacity))
 	if not _still and _zoom < 1.0:
-		draw_rect(target.grow(4.0 * (1.0 - _zoom)), Color(Color("#fdf0d6"), _opacity))
+		draw_rect(target.grow(4.0 * (1.0 - _zoom)), Color(Color("#ddd2b6"), _opacity))
 	draw_texture_rect(_photo, target, false, Color(Color.WHITE, _opacity))

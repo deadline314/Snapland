@@ -1,5 +1,5 @@
 extends Node
-## Font profile and type-role checks (ART-27 locales, ART-64 rounded type system).
+## Font profile and type-role checks (ART-27 locales, ART-117 terminal type system).
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
@@ -16,34 +16,34 @@ func _ready() -> void:
 	Paper.set_font_style("rounded")
 	_set_locale("zh_TW")
 	var zh_font := Paper.font() as FontFile
-	_expect(zh_font != null and _is_huninn(zh_font), "default Traditional Chinese profile uses Snapland Rounded (jf open huninn)")
+	_expect(zh_font != null and _is_terminal(zh_font), "default Traditional Chinese profile uses the terminal body face")
 	for font_size in [18, 24]:
-		_expect(absf(zh_font.get_height(font_size) - font_size * FontProfiles.LINE_EM) <= 1.0, "rounded body keeps the 4:3 line box with every fallback at %d px" % font_size)
-	var rounded_source := load(FontProfiles.ROUNDED_PATH) as FontFile
-	_expect(absf(rounded_source.get_height(24) - 32.0) <= 1.0 and rounded_source.get_ascent(24) > rounded_source.get_descent(24) * 2.0, "the 4:3 line box is baked into the rounded face itself")
+		_expect(absf(zh_font.get_height(font_size) - font_size * FontProfiles.LINE_EM) <= 1.0, "terminal body keeps the 4:3 line box with every fallback at %d px" % font_size)
+	var body_source := load(FontProfiles.CJK_PATH) as FontFile
+	_expect(absf(body_source.get_height(24) - 32.0) <= 1.0 and body_source.get_ascent(24) > body_source.get_descent(24) * 2.0, "the 4:3 line box is baked into the body face itself")
 	var source_arabic := load(FontProfiles.ARABIC_PATH) as FontFile
 	var arabic_profile := FontProfiles.font_for_locale("qa_rtl")
 	_expect(is_equal_approx(arabic_profile.get_height(24), source_arabic.get_height(24)), "Arabic primary keeps native ascent and descent")
 	var gallery_ja := FontProfiles.font_for_locale("ja", "pixel")
 	var gallery_arabic := FontProfiles.font_for_locale("ar_SA", "readable")
 	var gallery_readable_zh := FontProfiles.font_for_locale("zh_TW", "readable")
-	_expect(gallery_ja.get_font_name().contains("Fusion") and gallery_arabic.get_font_name().contains("Noto Sans Arabic") and gallery_readable_zh.get_font_name().contains("Noto Sans CJK"), "pure locale lookup returns regional pixel and readable fonts")
+	_expect(gallery_ja.get_font_name().contains("Fusion") and gallery_arabic.get_font_name().contains("Noto Sans Arabic") and _is_terminal(gallery_readable_zh), "pure locale lookup returns regional pixel and readable fonts")
 	_expect(FontProfiles.current_font() == zh_font and FontProfiles.current_locale_key() == "zh_TW" and FontProfiles.style() == "rounded", "gallery font lookups leave the active UI profile untouched")
 	var pixel_zh := FontProfiles.font_for_locale("zh_TW", "pixel") as FontFile
 	_expect(pixel_zh.font_name.contains("Fusion") and pixel_zh.antialiasing == TextServer.FONT_ANTIALIASING_NONE and not pixel_zh.multichannel_signed_distance_field and is_equal_approx(pixel_zh.oversampling, 1.0), "pixel role uses Fusion with unfiltered native outlines")
-	_expect(zh_font.antialiasing != TextServer.FONT_ANTIALIASING_NONE, "rounded body is smoothly antialiased")
+	_expect(zh_font.antialiasing != TextServer.FONT_ANTIALIASING_NONE, "terminal body is smoothly antialiased")
 	_expect(zh_font.has_char("中".unicode_at(0)) and zh_font.has_char("𠮷".unicode_at(0)), "CJK profile and bundled fallback cover common and rare characters")
-	_expect(zh_font.has_char("A".unicode_at(0)) and zh_font.has_char("é".unicode_at(0)), "rounded profile covers Latin text")
+	_expect(zh_font.has_char("A".unicode_at(0)) and zh_font.has_char("é".unicode_at(0)), "terminal profile covers Latin text")
 	_expect(zh_font.has_char("‹".unicode_at(0)) and zh_font.has_char("›".unicode_at(0)) and zh_font.has_char("−".unicode_at(0)) and zh_font.has_char("✦".unicode_at(0)), "bundled CJK and symbol fallbacks cover punctuation and decorative glyphs")
-	var display := Paper.display_font()
-	_expect(display is FontVariation and (display as FontVariation).base_font == zh_font and (display as FontVariation).variation_embolden > 0.0, "display role is the body face emboldened")
+	var display := Paper.display_font() as FontFile
+	_expect(display != null and display.font_name.contains("Fusion") and display.antialiasing != TextServer.FONT_ANTIALIASING_NONE, "display role is the dot-matrix screen face with smooth edges")
 	var digits := Paper.numeral_font() as FontFile
-	_expect(digits != null and digits.font_name.contains("Snapland Digits") and digits.has_char("0".unicode_at(0)) and digits.has_char("分".unicode_at(0)), "numeral role uses Fredoka digits with CJK falling back to the body")
+	_expect(digits != null and digits.font_name.contains("Fusion") and digits.has_char("0".unicode_at(0)) and digits.has_char("分".unicode_at(0)), "numeral role prints digits and units in the screen face")
 	_expect(absf(digits.get_height(24) - 32.0) <= 1.0, "numeral role keeps the interface line box")
 	TranslationServer.set_locale("ja")
 	_expect(FontProfiles.current_font() == zh_font, "custom draw font getter returns the prepared font without rechecking locale")
 	Paper.theme()
-	_expect(_is_huninn(Paper.font()), "Japanese locale keeps the rounded body face")
+	_expect(_is_terminal(Paper.font()), "Japanese locale keeps the terminal body face")
 	_expect(Paper.font().has_char("語".unicode_at(0)) and Paper.font().has_char("あ".unicode_at(0)), "Japanese profile covers Japanese sample text")
 	_set_locale("ko")
 	_expect(Paper.font().has_char("한".unicode_at(0)), "Korean profile covers Hangul through the bundled fallback")
@@ -52,17 +52,17 @@ func _ready() -> void:
 	_expect(arabic_font.get_font_name().contains("Noto Sans Arabic"), "RTL QA selects the bundled Arabic font")
 	_expect(arabic_font.has_char("م".unicode_at(0)) and arabic_font.has_char("A".unicode_at(0)) and arabic_font.has_char("中".unicode_at(0)) and arabic_font.has_char("✦".unicode_at(0)), "Arabic profile covers Arabic, Latin, CJK, and symbols through bundled fonts")
 	_set_locale("zh_TW")
-	var rounded_font := Paper.font()
+	var terminal_font := Paper.font()
 	Paper.set_font_style("readable")
 	var readable_font := Paper.font() as FontFile
-	_expect(readable_font != rounded_font and readable_font.font_name.contains("Noto Sans CJK") and readable_font.antialiasing != TextServer.FONT_ANTIALIASING_NONE, "readable profile uses bundled Noto CJK with normal antialiasing")
+	_expect(_is_terminal(readable_font) and Paper.display_font() is FontVariation and (Paper.display_font() as FontVariation).base_font == readable_font and readable_font.antialiasing != TextServer.FONT_ANTIALIASING_NONE, "readable profile sets titles in the emboldened body face too")
 	_set_locale("qa_rtl")
 	_expect(Paper.font().get_font_name().contains("Noto Sans Arabic"), "readable RTL profile uses the bundled Arabic font")
 	_set_locale("ar_SA")
 	_expect(Paper.font().get_font_name().contains("Noto Sans Arabic"), "real Arabic locale selects the Arabic font profile")
 	_set_locale("zh_TW")
 	Paper.set_font_style("pixel")
-	_expect(Paper.font_style() == "rounded" and Paper.font() == rounded_font, "the pixel-era setting maps to the cached rounded face")
+	_expect(Paper.font_style() == "rounded" and Paper.font() == terminal_font, "the pixel-era setting maps to the default terminal face")
 	Paper.set_font_style("readable")
 	_expect(Paper.font() == readable_font and FontProfiles.cached_font_count() <= FontProfiles.CACHE_LIMIT, "repeated profile switches stay within the bounded cache")
 	var ui_theme := Paper.theme()
@@ -110,9 +110,9 @@ func _ready() -> void:
 	print("%s: %d pixel font checks, %d failures" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)
 
-func _is_huninn(font: Font) -> bool:
+func _is_terminal(font: Font) -> bool:
 	var font_name := font.get_font_name().to_lower()
-	return font_name.contains("snapland rounded")
+	return font_name.contains("snapland text") or font_name.contains("snaplandtext")
 
 func _expect(condition: bool, message: String) -> void:
 	checks += 1

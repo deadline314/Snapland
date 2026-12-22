@@ -27,7 +27,7 @@ const Collage = preload("res://game/ui/collage_kit.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 ## Each album category is a postage stamp of its own colour.
-const TAB_TONES := {"normal": Color("#6fc7b7"), "devil": Color("#f08f73"), "time": Color("#dfa458"), "fail": Color("#c9a6d8")}
+const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "time": Paper.PAPER, "fail": Paper.TEAL}
 const PAGE_SIZE := 4
 const MAX_PHOTO_FRAME_CANDIDATES := 12
 const MAX_LEGACY_UI_PHOTO_BYTES := 16 * 1024 * 1024
@@ -88,7 +88,7 @@ func add_rift_door(footer: Control) -> Button:
 	_door = Paper.button("", _visit_rift, footer)
 	_door.name = "AlbumRiftDoor"
 	_door.hide()
-	Collage.dress(_door, "stub", 7, "star", Color("#8b3541"))
+	Collage.dress(_door, "stub", 7, "star")
 	return _door
 
 
@@ -407,13 +407,15 @@ func _fit_album_cards_to_available_height() -> void:
 		return
 	# Let the real caption and image minima win; trim only surplus card padding
 	# when the modal's fixed header and pager leave less than the roomy height.
+	var rows := float(maxi(1,ceili(float(_page_capacity())/maxi(1,_spread.columns))))
+	var gap := float(_spread.get_theme_constant("v_separation"))
 	for child in _spread.get_children():
 		var tile := child as Control
 		if not tile.visible or tile.get_child_count()==0:
 			continue
-		var available := _nav.get_global_rect().position.y-tile.get_global_rect().position.y-2.0
+		var available := (_nav.get_global_rect().position.y-_spread.get_global_rect().position.y-2.0-gap*(rows-1.0))/rows
 		var natural := (tile.get_child(0) as Control).get_combined_minimum_size().y
-		var roomy := (76.0 if _compact_cards() else 200.0)/Paper.physical_scale(self)
+		var roomy := (98.0 if _compact_cards() else 340.0)/Paper.physical_scale(self)
 		var fitted := maxf(natural,minf(roomy,available)) if available>0.0 else maxf(natural,roomy)
 		if not is_equal_approx(fitted,tile.custom_minimum_size.y):
 			tile.custom_minimum_size.y=fitted
@@ -429,7 +431,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _page_capacity() -> int:
 	var physical_width := get_viewport_rect().size.x * Paper.physical_scale(self)
-	if physical_width >= 1200.0: return PAGE_SIZE
+	var wide := physical_width >= 1200.0
+	if wide and (not is_instance_valid(_spread) or not is_instance_valid(_nav) or _spread.get_child_count()==0): return PAGE_SIZE
 	if _compact_cards() or not is_instance_valid(_spread) or not is_instance_valid(_nav): return 2
 	# Use every current entry's natural minimum so changing pages cannot change capacity.
 	var row_height := 0.0
@@ -437,7 +440,9 @@ func _page_capacity() -> int:
 		if tile.get_child_count()>0:
 			row_height=maxf(row_height,(tile.get_child(0) as Control).get_combined_minimum_size().y)
 	var available := _nav.get_global_rect().position.y-_spread.get_global_rect().position.y-2.0
-	return PAGE_SIZE if row_height>0.0 and available>=2.0*row_height+_spread.get_theme_constant("v_separation") else 2
+	var two_rows := row_height>0.0 and available>=2.0*row_height+_spread.get_theme_constant("v_separation")
+	if wide: return PAGE_SIZE*2 if two_rows else PAGE_SIZE
+	return PAGE_SIZE if two_rows else 2
 
 func _entries() -> Array[Dictionary]:
 	var entries: Array[Dictionary]=[]
@@ -595,7 +600,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	tile.name="AlbumPhoto_"+str(entry.id)
 	var menu_scale := Paper.physical_scale(self)
 	var compact_layout := _compact_cards()
-	tile.custom_minimum_size=Vector2(232.0/menu_scale,(76.0 if compact_layout else 200.0)/menu_scale)
+	tile.custom_minimum_size=Vector2(232.0/menu_scale,(98.0 if compact_layout else 200.0)/menu_scale)
 	tile.set_meta("menu_base_minimum",tile.custom_minimum_size)
 	tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile.focus_mode=Control.FOCUS_ALL
@@ -620,8 +625,9 @@ func _photo_tile(entry: Dictionary) -> Control:
 	var photo_frame := PanelContainer.new()
 	photo_frame.name="SavedPhotoFrame"
 	photo_frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	photo_frame.custom_minimum_size=Vector2(108.0/menu_scale,60.75/menu_scale) if compact_layout else Vector2(220.0/menu_scale,124.0/menu_scale)
+	photo_frame.custom_minimum_size=Vector2(144.0/menu_scale,81.0/menu_scale) if compact_layout else Vector2(220.0/menu_scale,124.0/menu_scale)
 	photo_frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	photo_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	if compact_layout:
 		photo_frame.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		photo_frame.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -639,7 +645,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		var thumbnail := TextureRect.new()
 		thumbnail.texture=texture
 		thumbnail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		thumbnail.custom_minimum_size=Vector2.ZERO if compact_layout else Vector2(220.0/menu_scale,124.0/menu_scale)
 		thumbnail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		thumbnail.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -655,7 +661,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		blank.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		photo_frame.add_child(blank)
 	var title := Paper.label(str(entry.title),17)
-	if collected: title.add_theme_color_override("font_color",Collage.INK)
+	if collected: title.add_theme_color_override("font_color",Paper.TICKET_INK)
 	title.name="AlbumPhotoTitle"
 	title.custom_minimum_size.x=0
 	title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -683,7 +689,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		status.text="已收藏 · "+("補拍" if _progress.photos[entry.id].get("acquisition_method","")=="retake" else "遊戲")
 	if not collected and entry.has("game_id"):
 		status.text="可以補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練再補拍"
-	if collected: status.add_theme_color_override("font_color",Collage.INK_TEAL)
+	if collected: status.add_theme_color_override("font_color",Color("#4a4636"))
 	if not stop.is_empty() and not collected:
 		status.text = PostcardStops.TYPES[stop.kind] + " · " + str(stop.spot)
 	status.name="AlbumPhotoStatus"
@@ -696,9 +702,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	tile.focus_entered.connect(show_details)
 	tile.pressed.connect(func(): _open_collected_photo(entry,tile))
 	_set_children_mouse_ignored(tile)
-	# Pinned at a small tilt that belongs to the photo, so it never jumps.
-	var seed := hash(str(entry.id))
-	var card := Collage.dress(tile,"polaroid",_spread.get_child_count() % _page_capacity(),"",TAB_TONES.get(_category,Collage.CREAM),float(posmod(seed,9)-4)*0.5)
+	var card := Collage.dress(tile,"polaroid",_spread.get_child_count())
 	card.set_chosen(collected)
 	return tile
 

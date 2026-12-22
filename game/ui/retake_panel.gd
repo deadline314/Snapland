@@ -36,14 +36,14 @@ class SetPicture extends Control:
 	var framing := 1
 	var distance := 1
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO,Vector2(1280,720)),Color("#0c2938"))
-		draw_rect(Rect2(32,100,1216,576),Color("#163d4d"))
-		draw_rect(Rect2(44,112,1192,480),Color("#31596a"))
+		draw_rect(Rect2(Vector2.ZERO,Vector2(1280,720)),Color("#0b0e11"))
+		draw_rect(Rect2(32,100,1216,576),Color("#141c21"))
+		draw_rect(Rect2(44,112,1192,480),Color("#26323a"))
 		if backdrop != null:
 			var extent := backdrop.get_size()*minf(1156.0/backdrop.get_width(),420.0/backdrop.get_height())
 			draw_texture_rect(backdrop,Rect2(Vector2(640,340)-extent*0.5,extent),false,Color(0.65,0.72,0.72))
-		draw_rect(Rect2(44,550,1192,126),Color("#102f41"))
-		draw_line(Vector2(44,550),Vector2(1236,550),Color("#80e6c2"),4)
+		draw_rect(Rect2(44,550,1192,126),Color("#10161a"))
+		draw_line(Vector2(44,550),Vector2(1236,550),Color("#a9bda6"),4)
 		var zoom: float = [1.18,1.0,0.8][distance]
 		var center: float = [470.0,640.0,810.0][framing]
 		if hero != null:
@@ -54,9 +54,9 @@ class SetPicture extends Control:
 			var height := 270.0*zoom
 			var width := height*prop.get_width()/prop.get_height()
 			draw_texture_rect(prop,Rect2(center+170*zoom-width/2,620-height,width,height),false)
-		draw_string(Paper.font(),Vector2(50,64),title+"｜補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#f0f0d8"))
-		draw_string(Paper.font(),Vector2(80,168),"示範背景",HORIZONTAL_ALIGNMENT_LEFT,400,22,Color("#f0f0d8"))
-		draw_rect(Rect2(24,24,1232,672),Color("#ffc66d"),false,4)
+		draw_string(Paper.font(),Vector2(50,64),title+"｜補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#e8dcc0"))
+		draw_string(Paper.font(),Vector2(80,168),"示範背景",HORIZONTAL_ALIGNMENT_LEFT,400,22,Color("#e8dcc0"))
+		draw_rect(Rect2(24,24,1232,672),Color("#f3b453"),false,4)
 
 var current_step := 0
 var _configured := false
@@ -110,7 +110,6 @@ func _ready() -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus != null: _previous_focus = weakref(focus)
 	_build_ui()
-	Collage.paperize(self)
 	_valid = _load_set()
 	_refresh()
 	get_viewport().size_changed.connect(_layout)
@@ -185,9 +184,7 @@ func _build_ui() -> void:
 	_title = Paper.label("免費補拍",24)
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_title.add_theme_color_override("font_color", Collage.INK)
 	_column.add_child(_title)
-	Collage.backing(_title, "chip", 1, Collage.RIM, 4.0)
 	_step = Paper.label("",20)
 	_column.add_child(_step)
 	_hint = Paper.label("",18)

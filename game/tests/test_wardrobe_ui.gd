@@ -34,12 +34,12 @@ func _run() -> void:
 	if appearance_tab!=null and closet_tab!=null:
 		var active_tab_style := appearance_tab.get_theme_stylebox("pressed") as Paper.Board
 		var inactive_tab_style := closet_tab.get_theme_stylebox("normal") as Paper.Board
-		_check(active_tab_style!=null and inactive_tab_style!=null and active_tab_style.bg_color==Paper.DEEP_TEAL and active_tab_style.bg_color!=inactive_tab_style.bg_color,"selected tab face reads as the active fitting-room page, not another idle control")
+		_check(active_tab_style!=null and inactive_tab_style!=null and active_tab_style.bg_color==Paper.PAPER and active_tab_style.bg_color!=inactive_tab_style.bg_color,"selected tab face reads as the active fitting-room page, not another idle control")
 		var active_ink := appearance_tab.get_theme_color("font_pressed_color")
-		_check(_contrast(active_ink,active_tab_style.bg_color)>=4.5,"selected tab pressed text keeps readable contrast against its actual dark face")
-		_check(appearance_tab.get_theme_color("font_color")==Paper.PAPER and appearance_tab.get_theme_color("font_hover_color")==active_ink and appearance_tab.get_theme_color("font_focus_color")==active_ink,"selected tab text stays light and readable in normal, hovered, pressed and focused states")
+		_check(_contrast(active_ink,active_tab_style.bg_color)>=4.5,"selected tab pressed text keeps readable contrast against its actual face")
+		_check(appearance_tab.get_theme_color("font_color")==active_ink and appearance_tab.get_theme_color("font_hover_color")==active_ink and appearance_tab.get_theme_color("font_focus_color")==active_ink,"selected tab text keeps one readable ink in normal, hovered, pressed and focused states")
 		var tab_focus_style := closet_tab.get_theme_stylebox("focus") as Paper.Board
-		_check(tab_focus_style!=null and tab_focus_style.border_color==Color("#dfa458") and tab_focus_style.get_border_width(SIDE_LEFT)>=3,"keyboard focus remains a separate gold outline on page tabs")
+		_check(tab_focus_style!=null and tab_focus_style.border_color==Paper.GOLD and tab_focus_style.get_border_width(SIDE_LEFT)>=2,"keyboard focus remains a separate gold outline on page tabs")
 	var fitting_frame := main.wardrobe_panel.preview.get_parent() as PanelContainer
 	var expected_preview_height := 220.0 if Paper.physical_scale(main.wardrobe_panel.body)<0.9 else 265.0
 	_check(is_equal_approx(main.wardrobe_panel.preview.custom_minimum_size.y,expected_preview_height),"current profile keeps the fitting mirror at its expected height")
@@ -48,10 +48,10 @@ func _run() -> void:
 	main.wardrobe_panel._apply_responsive_profile(1.0)
 	_check(main.wardrobe_panel.preview.custom_minimum_size.y==265 and main.wardrobe_panel.controls.get_theme_constant("separation")==6,"resizing back restores the standard fitting-room profile")
 	var fitting_frame_style := fitting_frame.get_theme_stylebox("panel") as Paper.Board
-	_check(fitting_frame_style!=null and fitting_frame_style.get_border_width(SIDE_BOTTOM)>=7 and fitting_frame_style.shadow_size>=6,"preview frame has a visible thick lower paper edge and bounded cast shadow")
+	_check(fitting_frame_style!=null and fitting_frame_style.shadow_size==0 and fitting_frame_style.bg_color.get_luminance()<0.2,"preview frame is a flat dark plate")
 	var frame_rect_before_motion_toggle := fitting_frame.get_global_rect()
 	Paper.set_reduced_motion(true)
-	_check(Paper.reduced_motion() and fitting_frame_style.shadow_size>=6 and fitting_frame.get_global_rect()==frame_rect_before_motion_toggle,"static frame depth and preview bounds remain stable when reduced motion is enabled")
+	_check(Paper.reduced_motion() and fitting_frame_style.shadow_size==0 and fitting_frame.get_global_rect()==frame_rect_before_motion_toggle,"the plate and preview bounds stay put when reduced motion is enabled")
 	Paper.set_reduced_motion(false)
 	var apply_action := main.overlay.find_child("ApplyAppearance",true,false) as Button
 	var cancel_action := main.overlay.find_child("CancelFitting",true,false) as Button
@@ -137,9 +137,9 @@ func _run() -> void:
 	_check(purchase_action!=null and purchase_action.disabled,"an unaffordable selected item disables purchase")
 	_check(flower_state!=null and flower_state.text=="%d 幣"%int(flower.get("price",-1)),"item list keeps the exact catalog price visible while purchase is disabled")
 	if flower_state!=null:
-		_check(flower_state.get_theme_color("font_color")==Paper.PRICE_INK and _contrast(flower_state.get_theme_color("font_color"),Color("#f7efd9"))>=4.5,"exact price ink contrasts with its actual paper row surface")
+		_check(flower_state.get_theme_color("font_color")==Paper.PRICE_INK and _contrast(flower_state.get_theme_color("font_color"),Paper.DEEP)>=4.5,"exact price ink contrasts with its dark row")
 	_check(main.wardrobe_panel.status_label.text.contains("還差") and main.wardrobe_panel.status_label.text.contains("要 %d，"%int(flower.get("price",-1))),"disabled purchase explains the actual catalog price")
-	_check(_contrast(main.wardrobe_panel.status_label.get_theme_color("font_color"),Color("#f7efd9"))>=4.5,"insufficient-funds readout contrasts with the actual paper surface")
+	_check(_contrast(main.wardrobe_panel.status_label.get_theme_color("font_color"),Paper.DEEP)>=4.5,"insufficient-funds readout contrasts with the dark sheet")
 	if purchase_action!=null:
 		var disabled_style := purchase_action.get_theme_stylebox("disabled") as Paper.Board
 		var disabled_ink := purchase_action.get_theme_color("font_disabled_color")

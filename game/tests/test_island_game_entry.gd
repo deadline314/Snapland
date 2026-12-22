@@ -29,8 +29,8 @@ func _run() -> void:
 		if tag.is_empty() or not _contains_label_text(entry, tag):
 			failures.append("Invite must show its source attraction tag: "+definition.id)
 		var start := entry.find_child("InviteStart",true,false) as Button
-		if start == null or start.get_theme_color("font_focus_color").get_luminance() < 0.7:
-			failures.append("Focused primary action must retain light readable text: "+definition.id)
+		if start == null or _contrast(start.get_theme_color("font_focus_color"), Color(start.get_theme_stylebox("normal").get("bg_color"))) < 4.5:
+			failures.append("Focused primary action must stay readable on its own face: "+definition.id)
 		if not expected_title.is_empty():
 			for prior_definition in main.definitions:
 				if prior_definition == definition: break
@@ -182,3 +182,7 @@ func _check_no_awards(stage: String) -> void:
 		failures.append("%s must not grant photo rewards" % stage)
 	if int(Progress.coins) != 120 or not Progress.achievements.is_empty() or not Progress.quests.is_empty():
 		failures.append("%s must not change currency, achievements, or quests" % stage)
+
+func _contrast(ink: Color, face: Color) -> float:
+	var shades := [ink.srgb_to_linear().get_luminance(), face.srgb_to_linear().get_luminance()]
+	return (maxf(shades[0], shades[1]) + 0.05) / (minf(shades[0], shades[1]) + 0.05)

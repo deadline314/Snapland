@@ -1,6 +1,7 @@
 extends Control
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const HintLine = preload("res://game/ui/hint_line.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 
 var source_label := "原始照片"
@@ -29,7 +30,7 @@ func _ready() -> void:
 	focus_mode=Control.FOCUS_ALL
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color=Color(0.035,0.07,0.085,0.94)
+	dim.color=Color(Paper.DEEP,0.96)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -90,8 +91,9 @@ func _ready() -> void:
 		var replay := Paper.button("重看這段", _replay, controls)
 		replay.name = "PhotoViewerReplayStory"
 		replay.tooltip_text = "原地再演一次"
-	var close_button := Paper.button("返回相簿",_close,controls)
+	var close_button := Paper.button("返回",_close,controls)
 	close_button.name="PhotoViewerClose"
+	close_button.tooltip_text="回到相簿"
 	close_button.custom_minimum_size=Vector2(156,48)
 	close_button.grab_focus()
 	get_viewport().size_changed.connect(_fit)
@@ -116,12 +118,12 @@ func _make_back() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation",10)
 	margin.add_child(column)
-	var stamp := Paper.label("值班日誌　第 %d 頁" % int(_back.get("page",0)),16,Collage.INK_CORAL)
+	var stamp := Paper.label("值班日誌　第 %d 頁" % int(_back.get("page",0)),16,Color("#8a2f1c"))
 	stamp.name="PhotoViewerBackStamp"
 	column.add_child(stamp)
-	var text := Paper.label(str(_back.get("text","")),22,Collage.INK)
+	var text := Paper.label(str(_back.get("text","")),22,Paper.TICKET_INK)
 	text.name="PhotoViewerBackText"
-	text.add_theme_color_override("font_color",Color("#3a3f4a"))
+	text.add_theme_color_override("font_color",Color("#3a382c"))
 	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size=Vector2(440,0)
 	column.add_child(text)
@@ -139,10 +141,12 @@ func _fit() -> void:
 	var scale_factor := Paper.physical_scale(self)
 	Paper.adapt_menu(self,scale_factor)
 	var view_size := get_viewport_rect().size
-	var inset := 20.0/scale_factor
+	var inset := 14.0/scale_factor
+	var line := HintLine.reserve()/scale_factor
+	(find_child("PhotoViewerPanel",true,false).get_parent() as Control).offset_bottom=-line
 	var panel := find_child("PhotoViewerPanel",true,false) as Control
 	if panel != null:
-		panel.custom_minimum_size=Vector2(maxf(280,view_size.x-inset*2),maxf(220,view_size.y-inset*2))
+		panel.custom_minimum_size=Vector2(maxf(280,view_size.x-inset*2),maxf(220,view_size.y-line-inset*2))
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or is_queued_for_deletion(): return

@@ -62,7 +62,7 @@ func _run() -> void:
 	if not main._capture(".review/native-shadow-theatre-formal-result.png"):
 		await _fail("Could not capture the actual formal score summary")
 		return
-	if not await _activate_main_button("返回園區", "return from the formal game-009 result"):
+	if not await _activate_main_button("返回", "return from the formal game-009 result"):
 		return
 	if not await _wait_until(func() -> bool: return is_instance_valid(main) and not is_instance_valid(main.session) and main.modal_kind == "", "formal game-009 result returns to the park"):
 		return

@@ -17,7 +17,7 @@ func open(main: Node, modal_body: VBoxContainer) -> void:
 	heading.name="SettingsCategories"
 	heading.add_theme_constant_override("separation",6)
 	body.add_child(heading)
-	for entry in [["audio","settings.audio"],["play","settings.play"],["controls","settings.controls"],["text","settings.text"]]:
+	for entry in [["audio","settings.audio"],["play","settings.play"],["display","settings.display"],["controls","settings.controls"],["text","settings.text"]]:
 		var key: String=entry[0]
 		var button := Paper.button(_t(str(entry[1])),func(): _show_category(key),heading)
 		button.name="SettingsTab_"+key
@@ -46,6 +46,7 @@ func _show_category(category: String) -> void:
 	match category:
 		"audio": _fill_audio()
 		"play": _fill_play()
+		"display": _fill_display()
 		"controls": _fill_controls()
 		"text": _fill_text()
 	# After the refill: clearing the page would also clear the leaf.
@@ -53,7 +54,7 @@ func _show_category(category: String) -> void:
 	host.call_deferred("_adapt_open_menu")
 
 func _fill_text() -> void:
-	content.add_child(Paper.section_title(_t("settings.text"),Paper.TEAL))
+	_heading("settings.text")
 	_add_choice("locale", _t("settings.locale"), Localization.available_locales(), _locale_labels())
 	_add_choice("font_style", _t("settings.font_style"), ["rounded", "readable"], {"rounded": _t("font.rounded"), "readable": _t("font.readable")})
 
@@ -88,18 +89,21 @@ func _t(key: String) -> String:
 	return Localization.text(key)
 
 func _fill_audio() -> void:
-	content.add_child(Paper.section_title(_t("settings.audio.title"),Paper.TEAL))
+	_heading("settings.audio.title")
 	for entry in [["master_volume",0.0,1.0],["music_volume",0.0,1.0],["sfx_volume",0.0,1.0],["ambience_volume",0.0,1.0],["text_speed",0.5,2.0]]:
 		_add_slider(str(entry[0]),_t("settings." + str(entry[0])),float(entry[1]),float(entry[2]))
 
 func _fill_play() -> void:
-	content.add_child(Paper.section_title(_t("settings.play.title"),Paper.TEAL))
+	_heading("settings.play.title")
 	_add_toggle("assist",_t("settings.assist"))
 	_add_toggle("reduced_motion",_t("settings.reduced_motion"))
 	_add_toggle("roaming_thief",_t("settings.roaming_thief"))
 	(content.get_node("Value_roaming_thief") as Control).tooltip_text = _t("settings.roaming_thief.hint")
 	_add_toggle("island_events",_t("settings.island_events"))
 	(content.get_node("Value_island_events") as Control).tooltip_text = _t("settings.island_events.hint")
+
+func _fill_display() -> void:
+	_heading("settings.display.title")
 	_add_toggle("fullscreen",_t("settings.fullscreen"))
 	_add_slider("ui_scale",_t("settings.ui_scale"),1.0,1.25)
 	content.add_child(Paper.label(_t("settings.ui_scale.hint"),16,Paper.TEAL))
@@ -107,7 +111,7 @@ func _fill_play() -> void:
 	(content.get_node("Setting_graphics_quality/Value_graphics_quality") as Control).tooltip_text = _t("settings.graphics_quality.hint")
 
 func _fill_controls() -> void:
-	content.add_child(Paper.section_title(_t("settings.controls.title"),Paper.TEAL))
+	_heading("settings.controls.title")
 	var rows := [["move"],["walk"],["interact"],["greet"],["photo"],["wardrobe"],["time"],["ticket"],["pause"]]
 	var grid := GridContainer.new()
 	# Two action/key pairs share each row; every cell keeps one complete line.
@@ -151,6 +155,13 @@ func _fit_control_rows(grid: GridContainer) -> void:
 	for child in grid.get_children(): (child as Label).custom_minimum_size.y=row_extent
 	var row_count := ceili(float(grid.get_child_count())/float(grid.columns))
 	grid.custom_minimum_size.y=float(row_count)*row_extent+float(row_count-1)*grid.get_theme_constant("v_separation")
+
+## The tab already names the page: a small window drops the line that repeats it.
+func _heading(key: String) -> void:
+	var title := Paper.section_title(_t(key),Paper.TEAL)
+	title.name="SettingsHeading"
+	title.visible=content.get_viewport_rect().size.y*Paper.physical_scale(content)>=620.0
+	content.add_child(title)
 
 func _add_slider(key: String, title: String, low: float, high: float) -> void:
 	var row := HBoxContainer.new()

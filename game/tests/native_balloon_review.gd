@@ -173,7 +173,7 @@ func _enter_balloon_station() -> bool:
 	return true
 
 func _return_to_station() -> bool:
-	_button("返回園區")
+	_button("返回")
 	await get_tree().process_frame
 	if main.session != null or main.modal_kind != "":
 		await _fail("Could not return to the park before the assisted retry")

@@ -123,7 +123,7 @@ func _run() -> void:
 	if not await _open_category("devil", PHOTO_IDS[1], "MAIN-13-native-reopened-devil.png"):
 		await _fail(_failure)
 		return
-	var back := _find_button_with_text(_main.overlay, "返回園區  ·  Esc")
+	var back := _find_button_with_text(_main.overlay, "返回  ·  Esc")
 	if back == null or not await _click_control(back):
 		await _fail("Could not use the actual album back button")
 		return

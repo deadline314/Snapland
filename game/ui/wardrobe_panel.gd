@@ -104,7 +104,7 @@ func _build() -> void:
 	var preview_card := PanelContainer.new()
 	preview_card.custom_minimum_size=Vector2(260,0)
 	preview_card.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	preview_card.add_theme_stylebox_override("panel",Paper.plaque(Color("#f3e6c9")))
+	preview_card.add_theme_stylebox_override("panel",Paper.plaque())
 	main_row.add_child(preview_card)
 	preview_stack=VBoxContainer.new()
 	preview_stack.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -122,7 +122,7 @@ func _build() -> void:
 	mirror = FittingMirror.new()
 	mirror.name = "TailorStage"
 	mirror.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mirror.add_theme_stylebox_override("panel",Paper.fitting_frame(Color("#d9cfb6")))
+	mirror.add_theme_stylebox_override("panel",Paper.fitting_frame())
 	preview_stack.add_child(mirror)
 	walk_button = Paper.button("試走", mirror.toggle, header)
 	walk_button.name = "PreviewWalk"
@@ -173,7 +173,7 @@ func _build() -> void:
 	controls.add_theme_constant_override("separation",4 if compact_spacing else 6)
 	main_row.add_child(controls)
 	var ledger := PanelContainer.new()
-	ledger.add_theme_stylebox_override("panel",Paper.plaque(Color("#fff8e8")))
+	ledger.add_theme_stylebox_override("panel",Paper.plaque())
 	controls.add_child(ledger)
 	var ledger_row := HBoxContainer.new()
 	ledger_row.add_theme_constant_override("separation",5)
@@ -301,7 +301,7 @@ func _show_tab(tab_id: String) -> void:
 		var shop_wear_button := Paper.button("穿戴所選",_wear_selected,action_row)
 		shop_wear_button.name="WearSelected"
 		Paper.set_button_role(shop_wear_button,"secondary")
-		var shop_cancel_button := Paper.button("返回園區",_cancel,action_row)
+		var shop_cancel_button := Paper.button("返回",_cancel,action_row)
 		shop_cancel_button.name="CancelWardrobe"
 		Paper.set_button_role(shop_cancel_button,"secondary")
 	_refresh_preview()
@@ -645,8 +645,8 @@ func _add_price_contrast_plate(label: Label, visible: bool) -> PanelContainer:
 	plate.show_behind_parent=true
 	plate.visible=visible
 	var raw_surface := StyleBoxFlat.new()
-	raw_surface.bg_color=Color("#f7efd9")
-	raw_surface.border_color=Color("#bda878")
+	raw_surface.bg_color=Paper.DEEP
+	raw_surface.border_color=Paper.WOOD
 	raw_surface.set_border_width_all(1)
 	raw_surface.set_corner_radius_all(0)
 	raw_surface.set_content_margin_all(3)

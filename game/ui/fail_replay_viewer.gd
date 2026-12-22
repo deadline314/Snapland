@@ -36,7 +36,7 @@ func _ready() -> void:
 	z_index = 1000
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(0.035, 0.07, 0.085, 0.94)
+	dim.color = Color(Paper.DEEP, 0.96)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -87,8 +87,9 @@ func _ready() -> void:
 		var again := Paper.button("重播", restart, controls)
 		again.name = "FailReplayAgain"
 		again.tooltip_text = "再摔一次"
-	var close := Paper.button("返回相簿", _close, controls)
+	var close := Paper.button("返回", _close, controls)
 	close.name = "FailReplayClose"
+	close.tooltip_text = "回到相簿"
 	close.custom_minimum_size = Vector2(156, 48)
 	close.grab_focus()
 	restart()

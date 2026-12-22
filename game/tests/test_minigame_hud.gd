@@ -119,9 +119,10 @@ func _test_signals_and_overlays(hud: Control) -> void:
 	var resume := hud.find_child("ResumeButton", true, false) as Button
 	_check((hud.get("_pause_layer") as Control).visible and resume != null and resume.has_focus(), "pause overlay exposes a focused 44px resume action")
 	if resume != null:
-		var focused_text := resume.get_theme_color("font_focus_color", "Button")
-		_check(focused_text.is_equal_approx(Color.WHITE), "keyboard-focused primary action uses the explicit light-ink color")
-		_check(_contrast_ratio(focused_text, Color("#31566a")) >= 4.5 and _contrast_ratio(resume.get_theme_color("font_hover_color", "Button"), Color("#416d7b")) >= 4.5, "focused and hovered action labels retain readable contrast against their button fills")
+		# The focus ring is drawn over the resting face, so the resting face is what the ink sits on.
+		for pair: Array in [["font_focus_color", "normal"], ["font_hover_color", "hover"]]:
+			var face := resume.get_theme_stylebox(pair[1])
+			_check(face != null and _contrast_ratio(resume.get_theme_color(pair[0]), Color(face.get("bg_color"))) >= 4.5, "the primary action's %s reads on its %s face" % pair)
 	_check((hud.get("_pause_title") as Label).text == "暫停", "pause dialog does not duplicate a long game title into the overlay layout")
 	hud.set_paused(false)
 	hud.set_state({"title":"撿帽領賞", "objective":"完整目標文字", "progress_text":"6/6 接住", "score":816, "time_text":"00:00", "ended":true, "won":true, "devil":true})

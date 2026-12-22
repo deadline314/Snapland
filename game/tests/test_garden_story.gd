@@ -170,6 +170,9 @@ func _choose_bed(world: Node, expected: int) -> bool:
 		return false
 	world.interact()
 	await _frames(30)
+	# The blades turn on the clock, not on the frame count.
+	var give_up := Time.get_ticks_msec() + 3000
+	while place.louver_is_moving() and Time.get_ticks_msec() < give_up: await _frames(1)
 	return _check(place.illuminated_bed() == expected and not place.louver_is_moving(), "the actual louver selects bed %d" % expected)
 
 func _reach_host(world: Node) -> bool:

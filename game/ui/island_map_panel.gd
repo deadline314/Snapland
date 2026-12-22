@@ -10,77 +10,27 @@ const DistrictSites = preload("res://game/world/district_sites.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 
+## What each welcome station is, as one of the shared pixel glyphs.
 class StationIcon extends Control:
+	const GLYPHS := ["target", "arrow", "wave", "people", "hat", "path", "star", "map", "moon", "circle", "seat", "music"]
 	var station := 0
 	func _draw() -> void:
-		var center := size * 0.5
-		var teal := Color("#337b7b")
-		var coral := Color("#d97966")
-		var gold := Color("#dfa458")
-		var ink := Color("#24585d") if station % 3 != 0 else coral
-		match station:
-			0: # balloon
-				draw_circle(center+Vector2(0,-2),4,coral)
-				draw_line(center+Vector2(0,2),center+Vector2(2,8),ink,1.5)
-			1: # kite
-				draw_colored_polygon(PackedVector2Array([center+Vector2(0,-7),center+Vector2(5,-2),center+Vector2(0,3),center+Vector2(-5,-2)]),gold)
-				draw_line(center+Vector2(0,3),center+Vector2(2,8),ink,1.5)
-			2: # fountain
-				draw_arc(center+Vector2(0,4),6,PI,TAU,12,ink,1.5)
-				draw_line(center+Vector2(-3,-1),center+Vector2(-4,-5),teal,1.5)
-				draw_line(center,center+Vector2(0,-7),teal,1.5)
-				draw_line(center+Vector2(3,-1),center+Vector2(4,-5),teal,1.5)
-			3: # crowd
-				draw_circle(center+Vector2(-4,-3),2,gold)
-				draw_circle(center+Vector2(0,-5),2,coral)
-				draw_circle(center+Vector2(4,-3),2,teal)
-				draw_line(center+Vector2(-6,3),center+Vector2(6,3),ink,1.5)
-			4: # cap
-				draw_arc(center+Vector2(0,2),5,PI,TAU,12,ink,1.5)
-				draw_line(center+Vector2(-6,2),center+Vector2(6,2),gold,2)
-			5: # ribbon
-				draw_polyline(PackedVector2Array([center+Vector2(-6,-3),center+Vector2(-2,-3),center+Vector2(-2,3),center+Vector2(2,3),center+Vector2(2,-3),center+Vector2(6,-3)]),coral,1.8)
-			6: # flower
-				for petal in range(5): draw_circle(center+Vector2.UP.rotated(TAU*petal/5.0)*4,2,coral)
-				draw_circle(center,1.6,gold)
-			7: # signpost
-				draw_line(center+Vector2(0,-6),center+Vector2(0,7),ink,1.5)
-				draw_line(center+Vector2(-6,-4),center+Vector2(5,-4),coral,2)
-				draw_line(center+Vector2(-5,-4),center+Vector2(-5,0),gold,1)
-			8: # shadow
-				draw_arc(center,6,0.3,PI*1.75,16,teal,2)
-				draw_circle(center+Vector2(2,-1),2,gold)
-			9: # bubbles
-				draw_arc(center+Vector2(-3,1),3,0,TAU,12,teal,1.5)
-				draw_arc(center+Vector2(3,-3),2,0,TAU,12,coral,1.5)
-				draw_circle(center+Vector2(4,4),1.5,gold)
-			10: # bench
-				draw_line(center+Vector2(-6,-2),center+Vector2(6,-2),gold,2)
-				draw_line(center+Vector2(-6,1),center+Vector2(6,1),ink,1.5)
-				draw_line(center+Vector2(-4,1),center+Vector2(-4,6),ink,1.5)
-				draw_line(center+Vector2(4,1),center+Vector2(4,6),ink,1.5)
-			_: # harmony
-				draw_circle(center+Vector2(-4,-3),2,coral)
-				draw_circle(center+Vector2(2,-5),2,teal)
-				draw_line(center+Vector2(-2,-3),center+Vector2(-2,5),ink,1.5)
-				draw_line(center+Vector2(4,-5),center+Vector2(4,3),ink,1.5)
+		var glyph: String = GLYPHS[station % GLYPHS.size()]
+		if not Props.has_icon(glyph): glyph = "star"
+		Collage.glyph(self, glyph, size * 0.5, Paper.GOLD, size.x / 16.0)
+
+## District names short enough for a map square.
+const SHORT_NAMES := {"harbor":"潮汐","forest":"森林","desert":"沙丘","mountain":"山脈","snow":"雪原","volcano":"火山","sky":"天空","ruins":"遺跡","moon":"月灣","candy":"糖廠","nightmarket":"夜市","circus":"馬戲","toy":"玩具","garden":"花園","hotel":"旅店","cinema":"影城","theatre":"劇場"}
 
 class MapSurface extends Control:
-	const WATER := Color("#347078")
-	const SHORE := Color("#e7d6ae")
-	const LAWN := Color("#cfdcab")
-	const LANE := Color("#b79a6b")
-	const COAST := Color("#438878")
-	const AVENUE := Color("#cf7965")
-	const PLAZA := Color("#946745")
-	const YOU := Color("#63dbed")
-	const TARGET := Color("#ffcb65")
-	const CHART_PAPER := Color("#f1e4c3")
-	const SEA_WASH := Color("#a5d5cc")
-	const STATION_PAPER := Color("#2f7470")
-	const OVERVIEW_PAPER := Color("#6a5068")
-	const STICKER := Color("#fffaf0")
-	const INK := Color("#3a2f24")
+	const WATER := Color("#0d1a20")
+	const SHORE := Color("#26323a")
+	const LAWN := Color("#1d2a2c")
+	const LANE := Color("#4d5a60")
+	const COAST := Color("#6d7f82")
+	const AVENUE := Color("#aea48c")
+	const PLAZA := Color("#5c6a70")
+	const INK := Color("#8c8a7a")
 
 	var player := Vector3.INF
 	var dock := Vector3.INF
@@ -102,8 +52,8 @@ class MapSurface extends Control:
 		var inset := 8.0 * _unit
 		var gap := 8.0 * _unit
 		var area := Rect2(Vector2.ONE * inset, size - Vector2.ONE * inset * 2.0)
-		var station_width := maxf(minimum_station_width, area.size.x * 0.30)
-		var overview_width := maxf(minimum_overview_width, area.size.x * 0.25)
+		var station_width := maxf(minimum_station_width, area.size.x * 0.24)
+		var overview_width := maxf(minimum_overview_width, area.size.x * 0.18)
 		var chart_width := maxf(0.0, area.size.x - station_width - overview_width - gap * 2.0)
 		walk_chart = Rect2(area.position, Vector2(chart_width, area.size.y))
 		station_index = Rect2(Vector2(walk_chart.end.x + gap, area.position.y), Vector2(station_width, area.size.y))
@@ -132,40 +82,22 @@ class MapSurface extends Control:
 	func _draw() -> void:
 		if _scale <= 0.0:
 			return
-		# A folded guide map and two index cards, cut from different stock and
-		# taped onto the journal page; nothing below them is painted.
-		_paper(walk_chart, CHART_PAPER, 3)
-		var sea := walk_chart.grow(-7.0 * _unit)
-		draw_rect(sea, SEA_WASH)
-		Collage.fill(self, _corners(sea), Collage.halftone(1), Color(WATER, 0.35))
-		for fold in [0.34, 0.67]:
-			var x := roundf(sea.position.x + sea.size.x * fold)
-			draw_rect(Rect2(x, sea.position.y, 2.0, sea.size.y), Color(1, 1, 1, 0.16))
-			draw_rect(Rect2(x + 2.0, sea.position.y, 2.0, sea.size.y), Color(0, 0, 0, 0.08))
-		_paper(station_index, STATION_PAPER, 5)
-		_paper(region_overview, OVERVIEW_PAPER, 7)
+		# One survey chart and two indexes, ruled apart.
+		draw_rect(walk_chart, WATER)
+		var step := 40.0 * _unit
+		for column in range(1, ceili(walk_chart.size.x / step)):
+			draw_rect(Rect2(roundf(walk_chart.position.x + column * step), walk_chart.position.y, Paper.Board.hair, walk_chart.size.y), Color(1, 1, 1, 0.035))
+		for row in range(1, ceili(walk_chart.size.y / step)):
+			draw_rect(Rect2(walk_chart.position.x, roundf(walk_chart.position.y + row * step), walk_chart.size.x, Paper.Board.hair), Color(1, 1, 1, 0.035))
+		for sheet: Rect2 in [walk_chart, station_index, region_overview]:
+			Paper.Board.outline(get_canvas_item(), sheet, Paper.WOOD)
 		_draw_terrain()
 		_draw_markers()
 		_draw_headings()
 
-	## One taped piece of paper with a hard shadow and a torn edge.
-	func _paper(rect: Rect2, tone: Color, salt: int) -> void:
-		var points: PackedVector2Array = Collage.torn(rect, salt, 2.0, 9.0)
-		draw_set_transform(Vector2(5, 6) * _unit)
-		draw_colored_polygon(points, Color(0.02, 0.07, 0.1, 0.5))
-		draw_set_transform(Vector2.ZERO)
-		Collage.fill(self, points, Props.material_tile("paper", tone), Color.WHITE)
-		Collage.outline(self, points, Props.deepen(tone, 0.55), 2.0)
-		Collage.tape(self, Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 2.0), minf(72.0, rect.size.x * 0.35), deg_to_rad(-4.0 + salt))
-
-	static func _corners(rect: Rect2) -> PackedVector2Array:
-		return PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
-
-	## A sticker backing: cream die-cut disc with a hard shadow.
+	## A dark plate under a marker, so it stays legible over any ground.
 	func _sticker(point: Vector2, radius: float) -> void:
-		draw_circle(point + Vector2(2, 3) * _unit, radius, Color(0.02, 0.07, 0.1, 0.45), true, -1.0, true)
-		draw_circle(point, radius, STICKER, true, -1.0, true)
-		draw_arc(point, radius, 0.0, TAU, 24, INK, 1.2 * _unit, true)
+		draw_rect(Rect2(point - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), Paper.DEEP)
 
 	## The island's coastline in chart pixels: the shape the chart fills.
 	func terrain_outline() -> PackedVector2Array:
@@ -179,29 +111,20 @@ class MapSurface extends Control:
 
 	func _draw_terrain() -> void:
 		var coast := terrain_outline()
-		draw_set_transform(Vector2(0.0, 3.0 * _unit))
-		draw_colored_polygon(coast, Color("#254e52"))
-		draw_set_transform(Vector2.ZERO)
 		draw_colored_polygon(coast, SHORE)
 		for lawn in IslandShape.lawns():
 			draw_colored_polygon(_projected(lawn), LAWN)
 		coast.append(coast[0])
-		# Hand-inked coast with an off-register second pass, like a cheap print.
-		draw_set_transform(Vector2(2.0, 1.0) * _unit)
-		draw_polyline(coast, Color(WATER, 0.6), _unit, true)
-		draw_set_transform(Vector2.ZERO)
 		draw_polyline(coast, INK, 1.6 * _unit, true)
 		for region: String in DistrictSites.regions():
 			var plot := district_plot(region)
-			draw_rect(plot, (DistrictSites.SITES[region].ground as Color).lerp(SHORE, 0.25))
-			Collage.fill(self, _corners(plot), Collage.halftone(0), Color(INK, 0.12))
+			draw_rect(plot, (DistrictSites.SITES[region].ground as Color).lerp(SHORE, 0.82))
 			draw_rect(plot, INK, false, 1.4 * _unit)
 		for pond: Vector3 in IslandLayout.PONDS:
 			draw_circle(_project_xz(Vector2(pond.x, pond.y)), pond.z * _scale, WATER, true, -1.0, true)
 		# Lanes first, then the coastal loop, then the promenade on top.
 		for path in IslandLayout.paths():
 			if path.id in ["spine", IslandLayout.COAST_ROUTE_ID]: continue
-			# Footpaths are pencilled dashes; the routes are inked over.
 			var lane := _projected(path.line)
 			for index in range(1, lane.size()):
 				draw_dashed_line(lane[index - 1], lane[index], LANE, 1.6 * _unit, 5.0 * _unit)
@@ -218,10 +141,10 @@ class MapSurface extends Control:
 			var pier_top := _project_xz(Vector2(dock.x - 2.5, dock.z - 9.5))
 			draw_rect(Rect2(pier_top, Vector2(5, 13) * _scale), PLAZA)
 		var font := Paper.font()
-		draw_string(font, plaza + Vector2(8, 4) * _unit, "廣場", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(12.0 * _unit), INK)
+		draw_string(font, plaza + Vector2(8, 4) * _unit, "廣場", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(12.0 * _unit), Paper.PAPER)
 		for region: String in DistrictSites.regions():
 			var plot := district_plot(region)
-			draw_string(font, plot.position + Vector2(3, 13) * _unit, RegionRoutes.title(region), HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(11.0 * _unit), Color("#2b2620"))
+			draw_string(font, plot.position + Vector2(3, 13) * _unit, str(SHORT_NAMES.get(region, "")), HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(11.0 * _unit), Paper.TEAL)
 
 	## A district's own ground in chart pixels.
 	func district_plot(region: String) -> Rect2:
@@ -237,83 +160,52 @@ class MapSurface extends Control:
 			_draw_errand(project(mark))
 		if destination.is_finite():
 			var point := project(destination)
-			var radius := 9.0 * _unit
-			_sticker(point, radius + 3.0 * _unit)
-			var diamond := PackedVector2Array([point - Vector2(0, radius), point + Vector2(radius, 0), point + Vector2(0, radius), point - Vector2(radius, 0)])
-			draw_colored_polygon(diamond, TARGET)
-			diamond.append(diamond[0])
-			draw_polyline(diamond, Color("#453c30"), 1.8 * _unit, true)
+			var reach := 9.0 * _unit
+			Paper.Board.ticks(get_canvas_item(), Rect2(point - Vector2.ONE * reach, Vector2.ONE * reach * 2.0), Paper.GOLD)
+			draw_rect(Rect2(point - Vector2.ONE * 3.0 * _unit, Vector2.ONE * 6.0 * _unit), Paper.GOLD)
 		if player.is_finite():
 			var point := project(player)
-			_sticker(point, 8.0 * _unit)
-			draw_circle(point, 5.5 * _unit, Color("#18475b"), true, -1.0, true)
-			draw_circle(point, 3.7 * _unit, YOU, true, -1.0, true)
+			_sticker(point, 7.0 * _unit)
+			draw_rect(Rect2(point - Vector2.ONE * 5.0 * _unit, Vector2.ONE * 10.0 * _unit), Paper.PAPER)
+			draw_rect(Rect2(point - Vector2.ONE * 2.0 * _unit, Vector2.ONE * 4.0 * _unit), Paper.DEEP)
 
-	## A resident errand's next stop: a soft ring (it is only roughly there) and a coral flag.
+	## A resident errand's next stop: a faint square (it is only roughly there) and a flag.
 	func _draw_errand(point: Vector2) -> void:
-		draw_circle(point, 11.0 * _unit, Color(0.91, 0.45, 0.38, 0.22), true, -1.0, true)
-		_sticker(point + Vector2(1, -2) * _unit, 7.5 * _unit)
-		draw_line(point + Vector2(-2, 6) * _unit, point + Vector2(-2, -8) * _unit, Color("#453c30"), 1.6 * _unit, true)
-		draw_colored_polygon(PackedVector2Array([point + Vector2(-2, -8) * _unit, point + Vector2(7, -5) * _unit, point + Vector2(-2, -2) * _unit]), Paper.CORAL)
-	## A warm ring and a small eight-point star where an island event happens.
+		_sticker(point, 8.0 * _unit)
+		draw_rect(Rect2(point + Vector2(-4, -7) * _unit, Vector2(2, 14) * _unit), Paper.PAPER)
+		draw_rect(Rect2(point + Vector2(-2, -7) * _unit, Vector2(8, 6) * _unit), Paper.GOLD)
+
+	## The area of an island event: an amber ring with a cross in it.
 	func _draw_event(point: Vector2, radius: float) -> void:
 		radius = maxf(radius, 10.0 * _unit)
-		draw_circle(point, radius, Color(1.0, 0.80, 0.40, 0.16), true, -1.0, true)
-		draw_arc(point, radius, 0.0, TAU, 32, Color(1.0, 0.80, 0.40, 0.7), 1.4 * _unit, true)
-		_sticker(point, 9.0 * _unit)
-		var star := PackedVector2Array()
-		for index in range(16):
-			var reach := (8.0 if index % 2 == 0 else 3.4) * _unit
-			var angle := TAU * index / 16.0 - PI * 0.5
-			star.append(point + Vector2(cos(angle), sin(angle)) * reach)
-		draw_colored_polygon(star, TARGET)
-		star.append(star[0])
-		draw_polyline(star, Color("#453c30"), 1.2 * _unit, true)
+		draw_arc(point, radius, 0.0, TAU, 32, Color(Paper.GOLD, 0.7), 1.4 * _unit)
+		_sticker(point, 7.0 * _unit)
+		draw_rect(Rect2(point - Vector2(5, 1) * _unit, Vector2(10, 2) * _unit), Paper.GOLD)
+		draw_rect(Rect2(point - Vector2(1, 5) * _unit, Vector2(2, 10) * _unit), Paper.GOLD)
 
-	## A soft ring where the thief is roughly, and a small domino mask in it.
+	## A hatched alarm ring where the thief is roughly, and a question mark in it.
 	func _draw_thief(point: Vector2, radius: float) -> void:
 		radius = maxf(radius, 10.0 * _unit)
-		for ring in range(3):
-			draw_circle(point, radius * (1.0 - ring * 0.22), Color(0.62, 0.23, 0.35, 0.13), true, -1.0, true)
-		draw_arc(point, radius, 0.0, TAU, 32, Color(0.62, 0.23, 0.35, 0.55), 1.2 * _unit, true)
-		var u := _unit
-		draw_set_transform(point + Vector2(2, 3) * u, 0.0, Vector2(1.25, 0.75))
-		draw_circle(Vector2.ZERO, 9.0 * u, Color(0.02, 0.07, 0.1, 0.45), true, -1.0, true)
-		draw_set_transform(point, 0.0, Vector2(1.25, 0.75))
-		draw_circle(Vector2.ZERO, 9.0 * u, STICKER, true, -1.0, true)
-		draw_set_transform(Vector2.ZERO)
-		var mask := PackedVector2Array([point + Vector2(-9, -2) * u, point + Vector2(-4, -4.5) * u, point + Vector2(0, -2.5) * u,
-			point + Vector2(4, -4.5) * u, point + Vector2(9, -2) * u, point + Vector2(7, 3.5) * u, point + Vector2(2, 3) * u,
-			point + Vector2(0, 1) * u, point + Vector2(-2, 3) * u, point + Vector2(-7, 3.5) * u])
-		draw_colored_polygon(mask, Color("#2c2a45"))
-		mask.append(mask[0])
-		draw_polyline(mask, Color("#fff0d5"), 1.2 * u, true)
-		draw_circle(point + Vector2(-4, -0.5) * u, 1.6 * u, Color("#fff7e8"), true, -1.0, true)
-		draw_circle(point + Vector2(4, -0.5) * u, 1.6 * u, Color("#fff7e8"), true, -1.0, true)
+		draw_circle(point, radius, Color(Paper.CORAL, 0.12))
+		draw_arc(point, radius, 0.0, TAU, 32, Paper.CORAL, 1.4 * _unit)
+		_sticker(point, 8.0 * _unit)
+		var type := ceili(14.0 * _unit)
+		draw_string(Paper.font(), point + Vector2(-8.0 * _unit, type * 0.36), "?", HORIZONTAL_ALIGNMENT_CENTER, 16.0 * _unit, type, Paper.CORAL)
 
-	## Each card's name on a stuck-on label strip; a compass inked on the chart.
+	## Each sheet's name in its corner, and north.
 	func _draw_headings() -> void:
-		var at := Vector2(12.0, 8.0) * _unit
-		_label_strip(walk_chart.position + at, "迎賓步行圖", Collage.SWATCHES[1], -2.0)
-		_label_strip(station_index.position + at, "迎賓站點", Collage.CREAM, 1.5)
-		_label_strip(region_overview.position + at, "園區總覽", Collage.CREAM, -1.5)
-		var north := Vector2(walk_chart.end.x - 23.0 * _unit, walk_chart.position.y + 16.0 * _unit)
-		draw_arc(north + Vector2(0, 6) * _unit, 9.0 * _unit, 0.0, TAU, 20, INK, 1.2 * _unit, true)
-		draw_colored_polygon(PackedVector2Array([north, north + Vector2(-4, 8) * _unit, north + Vector2(4, 8) * _unit]), Paper.CORAL)
-		draw_colored_polygon(PackedVector2Array([north + Vector2(0, 12) * _unit, north + Vector2(-4, 8) * _unit, north + Vector2(4, 8) * _unit]), INK)
-		draw_string(Paper.font(), north + Vector2(-6, 30) * _unit, "北", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(13.0 * _unit), INK)
+		var at := Vector2(10.0, 8.0) * _unit
+		_label_strip(walk_chart.position + at, "步行圖")
+		_label_strip(station_index.position + at, "站點")
+		_label_strip(region_overview.position + at, "各區")
+		var north := Vector2(walk_chart.end.x - 20.0 * _unit, walk_chart.position.y + 10.0 * _unit)
+		draw_colored_polygon(PackedVector2Array([north, north + Vector2(-5, 10) * _unit, north + Vector2(5, 10) * _unit]), Paper.PAPER)
+		draw_string(Paper.font(), north + Vector2(-7, 26) * _unit, "北", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(14.0 * _unit), Paper.TEAL)
 
-	func _label_strip(at: Vector2, words: String, tone: Color, angle: float) -> void:
+	func _label_strip(at: Vector2, words: String) -> void:
 		var font := Paper.font()
 		var font_size := ceili(16.0 * Paper.text_scale() * _unit)
-		var extent := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var strip := Rect2(Vector2.ZERO, Vector2(extent.x + 16.0 * _unit, font.get_height(font_size) + 8.0 * _unit))
-		draw_set_transform(at, deg_to_rad(angle))
-		draw_rect(Rect2(strip.position + Vector2(3, 3) * _unit, strip.size), Color(0.02, 0.07, 0.1, 0.45))
-		draw_rect(strip, tone)
-		draw_rect(strip, INK, false, 1.4 * _unit)
-		draw_string(font, Vector2(8.0 * _unit, 4.0 * _unit + font.get_ascent(font_size)), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Collage.INK)
-		draw_set_transform(Vector2.ZERO)
+		draw_string(font, at + Vector2(0, font.get_ascent(font_size)), words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Paper.GOLD)
 
 
 ## Today's recommended booths; their station buttons wear a star.
@@ -427,14 +319,12 @@ func _ready() -> void:
 	title_stack.add_child(_detail_title)
 	_detail_body.add_child(_detail_text)
 
-	var legend := Paper.label("藍點：你的位置　金菱：目的地　珊瑚線：迎賓大道　青綠線：海岸環線" + ("　面具：怪盜在這" if not thief_area.is_empty() else "") + ("　小旗：差事" if not errand_marks.is_empty() else "") + ("　星星：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
+	var legend := Paper.label("白方塊：你　金框：目的地　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這" if not thief_area.is_empty() else "") + ("　小旗：差事" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
 	legend.name = "IslandMapLegend"
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	legend.add_theme_color_override("font_color", Collage.INK)
 	# Drawn above the focused back stub's rim, which reaches up past the footer.
 	legend.z_index = 2
 	add_child(legend)
-	Collage.backing(legend, "chip", 2, Collage.CREAM, 4.0)
 	_select_hub()
 	_layout_map_buttons()
 
@@ -491,8 +381,7 @@ func _connect_selection(button: Button, select: Callable) -> void:
 	button.focus_entered.connect(select)
 
 func _gate_short_name(zone_id: String, ordinal: int) -> String:
-	var names := {"harbor":"潮汐","forest":"森林","desert":"沙丘","mountain":"山脈","snow":"雪原","volcano":"火山","sky":"天空","ruins":"遺跡","moon":"月灣","candy":"糖廠","nightmarket":"夜市","circus":"馬戲","toy":"玩具","garden":"花園","hotel":"旅店","cinema":"影城","theatre":"劇場"}
-	return str(names.get(zone_id, "島%02d" % ordinal))
+	return str(SHORT_NAMES.get(zone_id, "島%02d" % ordinal))
 
 func _make_button(text: String, node_name: String, station := false) -> Button:
 	var button := Paper.button(text, func(): pass, _canvas)
@@ -504,10 +393,8 @@ func _make_button(text: String, node_name: String, station := false) -> Button:
 	return button
 
 func _map_button_style(selected: bool, station: bool) -> StyleBox:
-	# Map pins are small enamel tiles: cream until chosen, then teal with a gold rim.
-	var style := Paper.button_box(Color("#276c70") if selected else Color("#f0dfb7"), Color("#f2bd68") if selected else Color("#8e7954"), 0)
-	style.set_border_width(SIDE_BOTTOM, 4)
-	style.corner = 1
+	# Station keys: a dark cell until chosen, then solid amber.
+	var style := Paper.button_box(Paper.GOLD if selected else Paper.DEEP_TEAL, Paper.GOLD if selected else Paper.WOOD, 0)
 	style.content_margin_left = 2
 	style.content_margin_right = 2
 	style.content_margin_top = 14 if station else 2
@@ -521,7 +408,7 @@ func _style_button(button: Button, selected: bool) -> void:
 		normal = _selected_station_style if selected else _station_style
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, normal)
-	var ink := Color("#fff4d7") if selected else Color("#24474c")
+	var ink := Paper.TICKET_INK if selected else Paper.PAPER
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, ink)
 
@@ -532,6 +419,8 @@ func _layout_map_buttons() -> void:
 	var compact := get_viewport().get_visible_rect().size.x * menu_scale < 1100.0
 	_workspace.columns = 1 if compact else 2
 	_detail_body.vertical = not compact
+	# Large text in a small window needs the row; the chart marks speak for themselves.
+	(get_node("IslandMapLegend") as Control).visible = not compact or Paper.text_scale() < 1.1
 	var unit := 1.0 / menu_scale
 	var hub_size := Vector2(99.0, 44.0) * unit
 	var minimum_hit := ceili(44.0 * unit) * Vector2.ONE
@@ -543,8 +432,10 @@ func _layout_map_buttons() -> void:
 	var station_header := hub_size.y + 11.0 * unit
 	var overview_header := 34.0 * unit
 	var station_width := maxf(218.0 * unit, maxf(hub_size.x + 107.0 * unit, 4.0 * station_hit.x + 30.0 * unit))
-	var overview_width := maxf(164.0 * unit, 3.0 * overview_hit.x + 26.0 * unit)
-	var content_height := maxf(station_header + 3.0 * station_hit.y, overview_header + ceilf(float(_gates.size()) / 3.0) * overview_hit.y)
+	# A short window trades one row of gates for one more column.
+	var gate_columns := 4 if compact else 3
+	var overview_width := maxf(164.0 * unit, gate_columns * overview_hit.x + (gate_columns * 6.0 + 8.0) * unit)
+	var content_height := maxf(station_header + 3.0 * station_hit.y, overview_header + ceilf(float(_gates.size()) / gate_columns) * overview_hit.y)
 	_canvas.custom_minimum_size = Vector2(maxf(600.0 * unit, station_width + overview_width + 165.0 * unit),
 		maxf(220.0 * unit if compact else 0.0, content_height + 24.0 * unit))
 	_canvas.arrange(menu_scale, station_width, overview_width)
@@ -553,7 +444,7 @@ func _layout_map_buttons() -> void:
 	_hub.custom_minimum_size = hub_size
 	_hub.size = hub_size
 	_place_buttons(_stations, stations, 4, station_hit, station_header, 8.0 * unit)
-	_place_buttons(_gates, _canvas.region_overview, 3, overview_hit, overview_header, 8.0 * unit)
+	_place_buttons(_gates, _canvas.region_overview, gate_columns, overview_hit, overview_header, 8.0 * unit)
 	for button in _stations:
 		var icon := button.get_node("StationIcon") as StationIcon
 		icon.scale = Vector2.ONE * unit

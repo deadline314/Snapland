@@ -110,16 +110,17 @@ func _run() -> void:
 	await _frames(2)
 	_check(settings_changes.is_empty(),"opening settings reads existing values without saving or emitting Progress.changed")
 	Progress.changed.disconnect(count_setting_changes)
-	_check(settings.tabs.size()==4 and settings.tabs.has_all(["audio", "play", "controls", "text"]),"settings expose exactly Audio, Play and Display, Controls, and Language and Text categories")
+	_check(settings.tabs.size()==5 and settings.tabs.has_all(["audio", "play", "display", "controls", "text"]),"settings expose exactly Audio, Play, Display, Controls, and Language and Text categories")
 	_check(settings.content.find_child("Value_master_volume",true,false)!=null and settings.content.find_child("Value_reduced_motion",true,false)==null,"audio category keeps volume and text speed together")
 	settings._show_category("text")
 	_check(settings.tabs["text"].button_pressed and settings.content.find_child("Value_locale",true,false)!=null and settings.content.find_child("Value_font_style",true,false)!=null,"text category exposes locale and font style choices with its fixed tab selected")
-	settings._show_category("play")
+	settings._show_category("display")
 	var scale_slider := settings.content.find_child("Value_ui_scale",true,false) as HSlider
 	_check(scale_slider!=null and scale_slider.min_value==1.0 and scale_slider.max_value==1.25,"text size uses the supported readable range")
 	if scale_slider!=null:
 		scale_slider.value=1.25
 		_check(is_equal_approx(float(Progress.settings.ui_scale),1.25),"text size control saves the changed value")
+	settings._show_category("play")
 	var motion_toggle := settings.content.find_child("Value_reduced_motion",true,false) as CheckButton
 	if motion_toggle!=null:
 		motion_toggle.button_pressed=true
@@ -240,11 +241,11 @@ func _run() -> void:
 	var price_label := price_button.get_parent().get_child(price_button.get_index()+1) as Label if price_button!=null else null
 	var price_plate := price_label.find_child("PriceContrastPlate",false,false) as PanelContainer if price_label!=null else null
 	var price_style := price_plate.get_theme_stylebox("panel") as StyleBoxFlat if price_plate!=null else null
-	_check(price_label!=null and price_label.text=="100 幣" and price_label.get_theme_color("font_color")==Paper.PRICE_INK,"price keeps the existing label selector and deep PRICE_INK")
-	_check(price_plate!=null and price_plate.visible and price_style!=null and price_style.bg_color==Color("#f7efd9") and _contrast(price_label.get_theme_color("font_color"),price_style.bg_color)>=4.5,"unaffordable item price is legible on its actual square tag surface")
+	_check(price_label!=null and price_label.text=="100 幣" and price_label.get_theme_color("font_color")==Paper.PRICE_INK,"price keeps the existing label selector and alarm PRICE_INK")
+	_check(price_plate!=null and price_plate.visible and price_style!=null and _contrast(price_label.get_theme_color("font_color"),price_style.bg_color)>=4.5,"unaffordable item price is legible on its actual square tag surface")
 	var status_plate := panel.status_label.find_child("PriceContrastPlate",false,false) as PanelContainer
 	var status_style := status_plate.get_theme_stylebox("panel") as StyleBoxFlat if status_plate!=null else null
-	_check(panel.status_label.text.contains("還差") and status_plate!=null and status_plate.visible and status_style!=null and status_style.bg_color==Color("#f7efd9") and _contrast(panel.status_label.get_theme_color("font_color"),status_style.bg_color)>=4.5,"insufficient-funds explanation gets a contrasting square tag")
+	_check(panel.status_label.text.contains("還差") and status_plate!=null and status_plate.visible and status_style!=null and _contrast(panel.status_label.get_theme_color("font_color"),status_style.bg_color)>=4.5,"insufficient-funds explanation gets a contrasting square tag")
 	main._close()
 	_check(Progress.appearance==before_appearance,"cancel fitting discards an unsaved appearance draft")
 	main.world.nearest={"id":"pixel-ui-time-test"}

@@ -615,6 +615,8 @@ func _snapshot() -> Dictionary:
 	for field in ["coins","photos","achievements","quests","visited","appearance","equipped","owned_clothes","_extra_fields"]:
 		var value = Progress.get(field)
 		result[field]=value.duplicate(true) if value is Dictionary or value is Array else value
+	# Teaching prompts already shown are bookkeeping, not a reward.
+	(result["_extra_fields"] as Dictionary).erase("lessons_seen")
 	return result
 
 func _frames(count: int) -> void:

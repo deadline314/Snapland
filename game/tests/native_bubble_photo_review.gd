@@ -76,7 +76,7 @@ func _run() -> void:
 	if not main._capture(".review/native-bubble-photo-earned-result.png"):
 		await _fail("Could not capture the naturally earned bubble photo result")
 		return
-	if not await _activate_main_button("返回園區", "return from the earned game-010 result"):
+	if not await _activate_main_button("返回", "return from the earned game-010 result"):
 		return
 	if not await _wait_until(func() -> bool: return is_instance_valid(main) and not is_instance_valid(main.session) and main.modal_kind == "", "earned game-010 result returns to the park"):
 		return
@@ -216,7 +216,7 @@ func _run() -> void:
 	if not _find_label_text(main.overlay, "練習結束") or not _find_label_text(main.overlay, "練習 %d 分（不記）" % _practice_expected_score):
 		await _fail("Practice result did not show the actual ledger-derived no-award score")
 		return
-	if not await _activate_main_button("返回園區", "leave private bubble practice result"): return
+	if not await _activate_main_button("返回", "leave private bubble practice result"): return
 	if not await _wait_until(func() -> bool: return is_instance_valid(main) and main.session == null and main.modal_kind == "", "private practice returns to the park"): return
 	if _capture_progress_state() != _earned_progress:
 		await _fail("Leaving private practice changed earned collection or reward state"); return

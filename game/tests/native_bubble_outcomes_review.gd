@@ -61,7 +61,7 @@ func _run() -> void:
 	if not main._capture("bubble-real-ordinary-result.png"):await _fail("Capture ordinary result");return
 	var file:=FileAccess.open(path.get_base_dir().path_join("outcomes.json"),FileAccess.WRITE)
 	file.store_string(JSON.stringify({"failed":failed,"retry_at_input":reset,"ordinary":{"result":_earned_result,"photos":_earned_photos}},"  "));file.close()
-	if not await _activate_main_button("返回園區","leave ordinary bubble result"):return
+	if not await _activate_main_button("返回","leave ordinary bubble result"):return
 	if not await _wait_until(func():return main.session==null and main.modal_kind=="","ordinary result returns to park"):return
 	print("PASS: native bubble three natural timeout failure with complete-save safety, focus-loss charge cancellation, actual result retry reset, two keyboard full-body photos plus one timeout ordinary-only and return to park")
 	await main._quit_game()

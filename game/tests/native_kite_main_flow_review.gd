@@ -397,7 +397,7 @@ func _verify_earned_progress() -> bool:
 	return true
 
 func _capture_live_achievement() -> bool:
-	if not await _activate_main_button("返回園區", "return from the ordinary/devil result"):
+	if not await _activate_main_button("返回", "return from the ordinary/devil result"):
 		return false
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "return to park before opening achievements"):
 		return false

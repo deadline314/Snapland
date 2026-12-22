@@ -48,7 +48,7 @@ func _run() -> void:
 	await _review_all_result_pages("ordinary")
 	var coins_after_first: int = progress.coins
 	var achievements_after_first: Dictionary = progress.achievements.duplicate(true)
-	if not await _activate_main_button("返回園區", "return from ordinary result"): return
+	if not await _activate_main_button("返回", "return from ordinary result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "return to park"): return
 
 	# Assisted formal round (not practice) with pointer input at dusk and reduced motion.
@@ -76,7 +76,7 @@ func _run() -> void:
 		await _fail("Repeating an earned ordinary result duplicated coins or achievements")
 		return
 	await _review_all_result_pages("assisted-dusk")
-	if not await _activate_main_button("返回園區", "return from assisted result"): return
+	if not await _activate_main_button("返回", "return from assisted result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "return to park"): return
 
 	# Zero input: every hat falls; the complete earned save must stay byte-identical.

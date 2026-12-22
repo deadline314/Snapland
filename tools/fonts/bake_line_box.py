@@ -30,6 +30,10 @@ def bake(source: str, target: str, family: str, postscript: str) -> dict:
     hhea = font["hhea"]
     os2 = font["OS/2"]
     ascent, descent = hhea.ascent, -hhea.descent
+    if ascent + descent > upm * LINE_EM:
+        # Noto CJK's own box is taller than the interface's; trim it round the
+        # ideographic em box, so Chinese still sits in the middle of a line.
+        ascent, descent = os2.sTypoAscender, -os2.sTypoDescender
     spare = max(0.0, upm * LINE_EM - ascent - descent) / 2.0
     new_ascent = round(ascent + spare)
     new_descent = round(upm * LINE_EM) - new_ascent
@@ -52,7 +56,7 @@ def bake(source: str, target: str, family: str, postscript: str) -> dict:
         elif record.nameID == 6:
             record.string = postscript
         elif record.nameID == 3:
-            record.string = f"{postscript};ART-64 line box"
+            record.string = f"{postscript};line box"
     if "CFF " in font:
         font["CFF "].cff.fontNames = [postscript]
     font.save(target)

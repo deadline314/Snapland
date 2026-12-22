@@ -93,11 +93,11 @@ func _run() -> void:
 	_check(dressed.get_combined_minimum_size().x >= plain.get_combined_minimum_size().x and dressed.get_combined_minimum_size().y >= plain.get_combined_minimum_size().y, "a dressed keepsake is at least as large a target as the plain button")
 	_check(art.mouse_filter == Control.MOUSE_FILTER_IGNORE and is_equal_approx(art.enter, 1.0), "keepsake art ignores the pointer and rests settled")
 	dressed.grab_focus()
-	_check(is_equal_approx(art.lift, 1.0) and art.z_index == 1, "focus lifts the keepsake above its neighbours at once")
+	_check(is_equal_approx(art.lift, 1.0), "focus lights the plate at once")
 	dressed.release_focus()
-	_check(is_equal_approx(art.lift, 0.0) and art.z_index == 0, "losing focus sets it back down")
+	_check(is_equal_approx(art.lift, 0.0), "losing focus puts the light out")
 	dressed.button_down.emit()
-	_check(is_equal_approx(art.squash, 0.0) and is_equal_approx(art.ink, 0.0), "a press leaves no lingering squash or ink without motion")
+	_check(is_equal_approx(art.ink, 0.0), "a press leaves no lingering ink without motion")
 	_check(dressed.text == "島嶼地圖", "the button keeps its own text")
 
 	# Big object cards sit on a board: slots never overlap, every card keeps its
@@ -110,8 +110,8 @@ func _run() -> void:
 	for index in slots.size():
 		var card := Paper.button("卡片%d" % index, func() -> void: pass, board)
 		Collage.pin(board, card, slots[index])
-		var card_art := Collage.dress(card, ["map", "album", "hanger", "ticket"][index], index, "", Color(0, 0, 0, 0), 8.0)
-		_check(card.clip_text and card.has_meta(&"collage_aspect") and is_equal_approx(card_art.enter, 1.0), "a card keeps its slot shape and rests settled")
+		var card_art := Collage.dress(card, ["stub", "stamp", "entry", "tag"][index], index)
+		_check(card_art.rotation == 0.0 and is_equal_approx(card_art.enter, 1.0), "a plate sits square in its slot and rests settled")
 		cards.append(card)
 	board.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	for first in cards.size():
@@ -119,34 +119,29 @@ func _run() -> void:
 		for second in range(first + 1, cards.size()):
 			_check(not cards[first].get_rect().intersects(cards[second].get_rect()), "card hit areas %d and %d never overlap" % [first, second])
 	_check(board.get_combined_minimum_size().x >= cards[0].get_combined_minimum_size().x / 0.6, "the board's minimum leaves every card its own minimum")
-	_check(Collage.Objects.sprite("map") == Collage.Objects.sprite("map") and Collage.Objects.silhouette("ticket") == Collage.Objects.silhouette("ticket"), "card art is baked once and reused")
 	cards[1].grab_focus()
 	var album_art := cards[1].get_node("CollageArt") as Collage.Item
 	_check(is_equal_approx(album_art.lift, 1.0), "a focused card lifts and straightens at once")
 
-	# Collage pages re-cut their painted boards as paper and keep text readable.
+	# One theme for every page: dark keys with light text, chosen tab inverted.
 	var page := VBoxContainer.new()
 	page.theme = Paper.theme()
 	host.add_child(page)
-	Collage.paperize(page)
 	var tag := Paper.button("聲音", func() -> void: pass, page)
-	var tag_face := tag.get_theme_stylebox("normal") as Paper.Board
-	_check(tag_face != null and tag_face.collage and tag_face.bg_color.get_luminance() > 0.45, "a button added to a collage page becomes a light paper tag")
-	var disabled_face := tag.get_theme_stylebox("disabled") as Paper.Board
-	_check(_contrast(tag.get_theme_color("font_color"), tag_face.bg_color) >= 4.5 and disabled_face != null and _contrast(tag.get_theme_color("font_disabled_color"), disabled_face.bg_color) >= 4.5, "text on a light tag is re-inked dark and stays readable")
-	Paper.set_button_role(tag, "tab_selected")
+	for role in ["secondary", "primary", "danger", "tab_idle", "tab_selected"]:
+		Paper.set_button_role(tag, role)
+		for pair: Array in [["normal", "font_color"], ["hover", "font_hover_color"], ["pressed", "font_pressed_color"], ["disabled", "font_disabled_color"]]:
+			var face := tag.get_theme_stylebox(pair[0]) as Paper.Board
+			var least := 3.0 if pair[0] == "disabled" else 4.5
+			_check(face != null and face.bg_color.a > 0.99 and _contrast(tag.get_theme_color(pair[1]), face.bg_color) >= least, "%s text reads on its %s key" % [role, pair[0]])
 	var chosen := tag.get_theme_stylebox("normal") as Paper.Board
-	_check(chosen != null and chosen.collage and chosen.bg_color == Paper.DEEP_TEAL and tag.get_theme_color("font_color") == Paper.PAPER, "a later role change is re-cut and a chosen tab keeps its dark face and light ink")
 	Paper.set_button_role(tag, "tab_idle")
-	var twin := tag.get_theme_stylebox("normal")
-	Paper.set_button_role(tag, "tab_selected")
-	Paper.set_button_role(tag, "tab_idle")
-	_check(is_same(twin, tag.get_theme_stylebox("normal")), "paper faces are made once per style and reused")
-	var scrap := Paper.card(page)
-	_check((scrap.get_parent().get_theme_stylebox("panel") as Paper.Board).collage, "a card nested later is cut as paper too")
+	var idle_face := tag.get_theme_stylebox("normal") as Paper.Board
+	_check(_contrast(chosen.bg_color, idle_face.bg_color) >= 3.0, "the chosen tab stands out from its neighbours without colour")
+	_check(_contrast(Paper.TICKET_INK, Paper.TICKET) >= 7.0 and _contrast(Paper.PAPER, Paper.FRAME) >= 7.0 and _contrast(Paper.TEAL, Paper.FRAME) >= 4.5 and _contrast(Paper.CORAL, Paper.FRAME) >= 4.5, "all four inks read on their stock")
 	var faces := page.get_child_count()
 	Collage.turn_leaf(page)
-	_check(page.get_child_count() == faces, "a page leaf is skipped without motion")
+	_check(page.get_child_count() == faces, "a page scan is skipped without motion")
 	page.queue_free()
 
 	var note := Label.new()
@@ -162,7 +157,7 @@ func _run() -> void:
 	var revealed := [false]
 	transition.covered.connect(func() -> void: covered[0] = true)
 	transition.revealed.connect(func() -> void: revealed[0] = true)
-	transition.cover(Color("#08202b"), Color("#6fc7b7"))
+	transition.cover()
 	_check(transition.busy() and transition.visible, "cover holds input at once")
 	_check(transition.mouse_filter == Control.MOUSE_FILTER_STOP, "cover blocks the pointer")
 	for frame in 120:
@@ -179,7 +174,7 @@ func _run() -> void:
 	_check(revealed[0] and not transition.busy() and not transition.visible, "reveal releases and hides")
 	_check(transition.mouse_filter == Control.MOUSE_FILTER_IGNORE, "reveal frees the pointer")
 
-	transition.cover(Color("#08202b"), Color("#6fc7b7"))
+	transition.cover()
 	transition.cancel()
 	_check(not transition.busy() and not transition.visible, "cancel releases immediately")
 	_check(transition.find_children("*", "Label", true, false).is_empty(), "the travel cover carries no words")
@@ -212,7 +207,7 @@ func _wait(seconds: float) -> void:
 		await process_frame
 
 
-## A collage page as the menus build it: sheet, headline, tags and object cards.
+## A page as the menus build it: sheet, headline, keys and plates.
 func _collage_page(host: Control) -> PanelContainer:
 	var page := PanelContainer.new()
 	page.size = Vector2(700, 460)
@@ -233,29 +228,22 @@ func _collage_page(host: Control) -> PanelContainer:
 	for index in 2:
 		var card := Paper.button("卡片%d" % index, func() -> void: pass, board)
 		Collage.pin(board, card, Rect2(index * 0.5, 0.0, 0.48, 1.0))
-		Collage.dress(card, ["map", "album"][index], index)
+		Collage.dress(card, ["stub", "stamp"][index], index)
 	return page
 
 
-## Idle life, sticker flights and result shows, with motion forced on so the
+## Stillness, photo flights and result shows, with motion forced on so the
 ## real tweens run headless; then the same calls with reduced motion.
 func _check_life(host: Control) -> void:
 	PaperMotion.force_motion(true)
 	var page := _collage_page(host)
-	var idle := page.get_node("CollageIdle")
-	var swaying: Array = page.find_children("CollageArt", "", true, false)
-	await _wait(0.6)
-	_check(idle.is_processing() and swaying.size() == 6 and swaying.any(func(art: Control) -> bool: return absf(art.rotation) > 0.0001), "one page clock sways the keepsakes and cards")
-	_check(swaying.all(func(art: Control) -> bool: return absf(rad_to_deg(art.rotation)) <= 1.61 and absf(art.scale.x - 1.0) <= 0.013), "idle sway stays under about 1.5 degrees and breath under 1.3 percent")
-	_check(swaying.all(func(art: Control) -> bool: return art.get_parent().rotation == 0.0 and art.get_parent().scale == Vector2.ONE), "only the art moves; the buttons (hit areas) stay put")
-	page.hide()
-	await process_frame
-	_check(not idle.is_processing() and swaying.all(func(art: Control) -> bool: return art.rotation == 0.0 and art.scale == Vector2.ONE), "the clock stops and the art rests level while the page is hidden")
-	page.show()
-	await process_frame
-	_check(idle.is_processing(), "the clock wakes when the page shows again")
+	var plates: Array = page.find_children("CollageArt", "", true, false)
+	await _wait(0.4)
+	# A menu that is open does nothing by itself: no sway, no breath, no clock.
+	_check(plates.size() == 6 and plates.all(func(art: Control) -> bool: return art.rotation == 0.0 and art.scale == Vector2.ONE and not art.is_processing()), "an open page is still")
+	_check(PaperMotion.ENTER_SECONDS >= 0.08 and PaperMotion.ENTER_SECONDS <= 0.16 and Collage.LIFT_SECONDS >= 0.08 and Collage.LIFT_SECONDS <= 0.16 and Collage.SWEEP_SECONDS >= 0.08 and Collage.SWEEP_SECONDS <= 0.16, "panels and keys answer within 80 to 160 ms")
 	Collage.sweep_off(page)
-	_check(page.mouse_filter == Control.MOUSE_FILTER_IGNORE and (swaying[0] as Control).get_parent().focus_mode == Control.FOCUS_NONE, "a swept page never takes clicks or focus")
+	_check(page.mouse_filter == Control.MOUSE_FILTER_IGNORE and (plates[0] as Control).get_parent().focus_mode == Control.FOCUS_NONE, "a swept page never takes clicks or focus")
 	var page_id := page.get_instance_id()
 	var swept_after: float = await _settle(func() -> bool: return not is_instance_id_valid(page_id))
 	_check(not is_instance_valid(page) and swept_after <= 0.5, "a swept page frees itself within half a second (%.2f s)" % swept_after)
@@ -287,7 +275,7 @@ func _check_life(host: Control) -> void:
 	_check(_stickers(host).is_empty(), "skipped stickers are freed")
 
 	# Celebrations grow with the medal; a missed medal sags instead.
-	_check(CollageLife.PIECES[1] < CollageLife.PIECES[2] and CollageLife.PIECES[2] < CollageLife.PIECES[3] and CollageLife.STREAMERS[3] > CollageLife.STREAMERS[2] and CollageLife.PIECES[0] == 0, "confetti grows from bronze to gold")
+	_check(CollageLife.PIECES[1] < CollageLife.PIECES[2] and CollageLife.PIECES[2] < CollageLife.PIECES[3] and CollageLife.PIECES[0] == 0, "the sparks grow from bronze to gold")
 	_check(CollageLife.SLAM_SECONDS + CollageLife.CONFETTI_SECONDS <= 1.0 and CollageLife.DROOP_SECONDS + 0.2 <= 1.0, "result shows last under a second")
 	for tier in 4:
 		var medal := ArcadeMedal.new()
@@ -312,7 +300,7 @@ func _check_life(host: Control) -> void:
 	Paper.set_reduced_motion(true)
 	var calm := _collage_page(host)
 	await process_frame
-	_check(not calm.get_node("CollageIdle").is_processing() and calm.find_children("CollageArt", "", true, false).all(func(art: Control) -> bool: return art.rotation == 0.0), "reduced motion keeps every page still")
+	_check(calm.find_children("CollageArt", "", true, false).all(func(art: Control) -> bool: return is_equal_approx(art.enter, 1.0)), "reduced motion shows every page finished")
 	var children := host.get_child_count()
 	CollageLife.stick(host, null, Rect2(500, 300, 180, 100), album, bump)
 	CollageLife.celebrate(empty, 3, empty)

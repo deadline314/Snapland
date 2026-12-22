@@ -58,7 +58,8 @@ func _run() -> void:
 	var bobbed := false
 	for frame in 12:
 		_panel.text_label.visible_characters = mini(frame + 1, 4)
-		await get_tree().process_frame
+		# Stepped by hand: a fast headless run finishes twelve frames within one beat.
+		_panel._process(0.03)
 		bobbed = bobbed or _panel._bust.bob != 0.0
 	assert(bobbed, "the bust bobs while its line is spoken")
 	_panel.reduced_motion = true

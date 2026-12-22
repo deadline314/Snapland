@@ -11,16 +11,16 @@ var clock := 0.0
 var reduced_motion := false
 var background: StyleBoxFlat
 
-const INK = Color("#f0f0d8")
-const GOLD = Color("#ffc66d")
-const CORAL = Color("#f08f73")
-const IVORY = Color("#f0f0d8")
-const NAVY = Color("#0c2938")
-const DEEP = Color("#071b2b")
-const FRAME = Color("#31596a")
-const MINT = Color("#80e6c2")
-const FIELD = Color("#163d4d")
-const FLOWER_COLORS := [Color("#f08f73"), Color("#ffc66d"), Color("#80e6c2")]
+const INK = Color("#e8dcc0")
+const GOLD = Color("#f3b453")
+const CORAL = Color("#ff6a4d")
+const IVORY = Color("#e8dcc0")
+const NAVY = Color("#0b0e11")
+const DEEP = Color("#080b0e")
+const FRAME = Color("#26323a")
+const MINT = Color("#a9bda6")
+const FIELD = Color("#141c21")
+const FLOWER_COLORS := [Color("#ff6a4d"), Color("#f3b453"), Color("#a9bda6")]
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
 const CharacterAnimationLibrary = preload("res://game/world/character_animation_library.gd")
@@ -152,13 +152,13 @@ func _draw_frame(width: float,height: float,pixel: float) -> void:
 func _draw_sky(width: float,height: float,pixel: float) -> void:
 	var top := pixel*3.0
 	var bottom := floorf(height*0.78)
-	draw_rect(Rect2(top,top,width-top*2.0,bottom-top),Color("#102f41"))
+	draw_rect(Rect2(top,top,width-top*2.0,bottom-top),Color("#10161a"))
 	_block(width*0.16,height*0.24,pixel,pixel,GOLD,pixel)
 	_block(width*0.42,height*0.17,pixel,pixel,GOLD,pixel)
 	_block(width*0.82,height*0.27,pixel,pixel,GOLD,pixel)
 	_block(width*0.67,height*0.39,pixel,pixel,GOLD,pixel)
 	_block(width*0.77,height*0.13,pixel*3,pixel*2,MINT,pixel)
-	_block(width*0.79,height*0.16,pixel*2,pixel,Color("#102f41"),pixel)
+	_block(width*0.79,height*0.16,pixel*2,pixel,Color("#10161a"),pixel)
 	_block(width*0.13,height*0.35,pixel*4,pixel,FRAME,pixel)
 	_block(width*0.16,height*0.32,pixel*2,pixel,MINT,pixel)
 
@@ -175,7 +175,7 @@ func _draw_flower_scene(width: float,height: float,floor_y: float,pixel: float) 
 	var planter_width := width*0.37
 	var planter_top := floor_y-height*0.18
 	_block(planter_x,planter_top,planter_width,pixel*2,GOLD,pixel)
-	_block(planter_x+pixel,planter_top+pixel*2,planter_width-pixel*2,height*0.14,Color("#31596a"),pixel)
+	_block(planter_x+pixel,planter_top+pixel*2,planter_width-pixel*2,height*0.14,Color("#26323a"),pixel)
 	_block(planter_x+pixel*2,planter_top+height*0.14+pixel*2,planter_width-pixel*4,pixel*2,FRAME,pixel)
 	for index in range(3):
 		var center_x := width*(0.62+float(index)*0.13)
@@ -233,7 +233,7 @@ func _draw_shadow_scene(width: float,height: float,floor_y: float,pixel: float) 
 	var board := Rect2(width*0.58,height*0.20,width*0.31,height*0.43)
 	_block(board.position.x-pixel*2,board.position.y-pixel*2,board.size.x+pixel*4,board.size.y+pixel*4,GOLD,pixel)
 	_block(board.position.x,board.position.y,board.size.x,board.size.y,FRAME,pixel)
-	_block(board.position.x+pixel*2,board.position.y+pixel*2,board.size.x-pixel*4,board.size.y-pixel*4,Color("#31596a"),pixel)
+	_block(board.position.x+pixel*2,board.position.y+pixel*2,board.size.x-pixel*4,board.size.y-pixel*4,Color("#26323a"),pixel)
 	var beam_x := clampf(board.position.x+board.size.x*0.5+clampf(offset,-width*0.15,width*0.15),board.position.x+pixel*3,board.end.x-pixel*3)
 	draw_line(Vector2(width*0.49,floor_y-pixel*2),Vector2(beam_x,board.position.y+pixel*3),GOLD,pixel,false)
 	_block(width*0.45,floor_y-pixel*8,pixel*3,pixel*5,GOLD,pixel)

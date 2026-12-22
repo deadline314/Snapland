@@ -60,7 +60,7 @@ func _run() -> void:
 		await _fail("Could not capture the natural formal Melody result")
 		return
 	_formal_collection = _progress_subset()
-	if not await _activate_main_button("返回園區", "return from formal melody result"): return
+	if not await _activate_main_button("返回", "return from formal melody result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "return to park after formal melody"): return
 	progress.settings["assist"] = true
 	progress.settings["reduced_motion"] = true

@@ -77,7 +77,7 @@ func _run_story_review() -> void:
 		await _fail("Actual Xiao Jiao interaction did not advance quest-001 to step 1")
 		return
 	if not await _capture_story("quest001-step1"): return
-	if not await _activate_main_button("返回園區", "close quest-001 step 1"): return
+	if not await _activate_main_button("返回", "close quest-001 step 1"): return
 	if not await _interact_at_station("explore-003", "explore"): return
 	if not await _activate_main_button("借一個小角立牌", "borrow bench standee"): return
 	if not await _activate_main_button("按下快門", "take actual bench photo"): return
@@ -100,10 +100,10 @@ func _run_story_review() -> void:
 		await _fail("Real game-010 result did not complete quest-001 and persist its ordinary photo/reward")
 		return
 	if not await _capture_story("game010-result-and-reward"): return
-	if not await _activate_main_button("返回園區", "return from game-010 result"): return
+	if not await _activate_main_button("返回", "return from game-010 result"): return
 	if not await _check_finished_request("quest-001", "imp-done", "ribbon_visible"): return
 	if not await _capture_story("quest001-completed-reopened"): return
-	if not await _activate_main_button("返回園區", "close completed quest-001"): return
+	if not await _activate_main_button("返回", "close completed quest-001"): return
 	if not await _save_reload_story_state(): return
 
 	print("ST-4 PHASE: quest-002 inspection and game-004 natural win")
@@ -112,7 +112,7 @@ func _run_story_review() -> void:
 		await _fail("Actual Ah Lang interaction did not advance quest-002 to step 1")
 		return
 	if not await _capture_story("quest002-step1"): return
-	if not await _activate_main_button("返回園區", "close quest-002 step 1"): return
+	if not await _activate_main_button("返回", "close quest-002 step 1"): return
 	if not await _interact_at_station("explore-002", "explore"): return
 	var slider := _find_story_slider(main.modal_body)
 	if slider == null:
@@ -143,7 +143,7 @@ func _run_story_review() -> void:
 		await _fail("Real game-004 result did not complete quest-002 and persist its ordinary photo/reward")
 		return
 	if not await _capture_story("game004-result-and-reward"): return
-	if not await _activate_main_button("返回園區", "return from game-004 result"): return
+	if not await _activate_main_button("返回", "return from game-004 result"): return
 	if not await _save_reload_story_state(): return
 	if not await _check_finished_request("quest-002", "announcer-done", "entry_sign_corrected"): return
 	if not await _capture_story("quest002-completed-reopened"): return

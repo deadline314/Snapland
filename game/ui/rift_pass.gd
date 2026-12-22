@@ -6,9 +6,9 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const Routes = preload("res://game/core/region_routes.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
-const INK := Color("#192644")
-const CREAM := Color("#ffedbe")
-const JAM := Color("#913842")
+const INK := Color("#0b0e11")
+const CREAM := Color("#ddd2b6")
+const JAM := Color("#8a2f1c")
 const STAMPS := 12
 
 var district := 0
@@ -50,12 +50,12 @@ static func mount(body: VBoxContainer, show: Dictionary, progress: Node, play: C
 	margin.add_child(doors)
 	var enter := Paper.button("進入" + str(show.name), play.bind(zone, false), doors)
 	enter.name = "RiftEnter"
-	enter.tooltip_text = str(show.instructions)
+	enter.tooltip_text = "異空間街機，另存劇照"
 	var assist := Paper.button(str(show.assist), play.bind(zone, true), doors)
 	assist.name = "RiftEnterAssisted"
 	assist.tooltip_text = "劇照和代幣照給"
-	Collage.dress(enter, "stamp", 5, "star", Color("#f8c969"), -0.25)
-	Collage.dress(assist, "stamp", 6, "", Color("#acddc9"), 0.18)
+	Collage.dress(enter, "stamp", 5).primary = true
+	Collage.dress(assist, "stamp", 6)
 	_copy(body, "劇照另外存，不算拍貼數。隨時能走。", 17)
 	return enter
 
@@ -105,8 +105,8 @@ func _draw() -> void:
 		draw_set_transform(Vector2(start + (i + 0.5) * step, h * 0.73), 0, Vector2.ONE * radius)
 		if i < punches: draw_colored_polygon(_star, JAM)
 		else:
-			draw_polyline(_star, Color("#866549"), 1.8 / radius, true)
-			draw_line(_star[-1], _star[0], Color("#866549"), 1.8 / radius, true)
+			draw_polyline(_star, Color("#7c745c"), 1.8 / radius, true)
+			draw_line(_star[-1], _star[0], Color("#7c745c"), 1.8 / radius, true)
 	draw_set_transform(Vector2.ZERO)
 	point = maxi(12, floori(minf(h * 0.32, (w - stub) / 4.5)))
 	draw_string(Paper.numeral_font(), Vector2(stub, h * 0.47), "%02d / 12" % punches, HORIZONTAL_ALIGNMENT_CENTER, w - stub, point, CREAM)

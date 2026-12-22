@@ -1,19 +1,18 @@
 extends RefCounted
 ## Locale-aware, bounded font resources shared by Paper UI and custom drawing.
 ##
-## Type roles (design/runtime/type-system.md):
-## * body    - Snapland Rounded (jf open huninn 2.1 with the 4:3 line box baked in by
-##             tools/fonts/bake_line_box.py), the face every Control inherits (current_font()).
-## * display - the same face emboldened, for titles, captions and big feedback words.
-## * numeral - Snapland Digits (Fredoka Bold, same line box); CJK units use the body face.
+## Type roles of the staff terminal (design/runtime/type-system.md):
+## * body    - Noto Sans CJK, the face every Control inherits (current_font()).
+## * display - Fusion Pixel 12px with smooth edges, so its square dots stay crisp at
+##             any title size; for titles, tags, captions and big feedback words.
+## * numeral - the same screen face, for scores, clocks and serial numbers.
 ## * pixel   - Fusion Pixel 12px (whose Traditional Chinese comes from Cubic 11), for
 ##             pixel-art signage drawn at whole-texel sizes.
-## The "readable" style swaps body and display to Noto Sans CJK for players who
-## find the rounded face harder to read; numerals and pixel stay the same.
+## The "readable" style sets display and numerals in Noto Sans CJK too, for players
+## who find the dot face harder to read. Saves keep the older id "rounded" for the
+## default style.
 
-const ROUNDED_PATH := "res://assets/fonts/rounded/SnaplandRounded-Regular.ttf"
-const NUMERAL_PATH := "res://assets/fonts/rounded/SnaplandDigits-Bold.ttf"
-const CJK_PATH := "res://assets/fonts/NotoSansCJKtc-Regular.otf"
+const CJK_PATH := "res://assets/fonts/terminal/SnaplandText-Regular.otf"
 const PIXEL_PATHS := {
 	"zh_TW": "res://assets/fonts/pixel/fusion-pixel-12px-proportional-zh_tw.otf",
 	"en": "res://assets/fonts/pixel/fusion-pixel-12px-proportional-latin.otf",
@@ -27,10 +26,10 @@ const ROLES := ["body", "display", "numeral", "pixel"]
 const CACHE_LIMIT := 12
 # Covers Paper UI sizes including its maximum accessibility text scale.
 const METRIC_CACHE_MAX_SIZE := 128
-## Every primary face has the 4:3 line box the interface was laid out for
-## (Fusion Pixel's native 1.333 em); the rounded faces carry it in their own metrics.
+## Every primary face has the 4:3 line box the interface was laid out for: it is
+## Fusion Pixel's own, and tools/fonts/bake_line_box.py bakes it into the body face.
 const LINE_EM := 4.0 / 3.0
-## Extra weight of the display role, in em fractions (FontVariation.variation_embolden).
+## Extra weight of the readable style's titles, in em fractions (FontVariation.variation_embolden).
 const DISPLAY_EMBOLDEN := 0.55
 
 static var _style := "rounded"
@@ -72,7 +71,7 @@ static func role_font(role: String) -> Font:
 		"display":
 			return _display_for(_active_locale, _style)
 		"numeral":
-			return _numeral_for(_active_locale)
+			return _display_for(_active_locale, _style)
 		"pixel":
 			return _font_for_key(_active_locale, "pixel")
 	return _active_font
@@ -82,31 +81,19 @@ static func _display_for(locale_key: String, style: String) -> Font:
 	if _cache.has(key):
 		_touch(key)
 		return _cache[key]
+	# Arabic keeps its own face and weight; dots and emboldening both break its joins.
+	if style != "readable" and locale_key != "qa_rtl":
+		var screen := _font_for_key(locale_key, "pixel").duplicate() as FontFile
+		if screen != null:
+			screen.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+			screen.oversampling = 0.0
+			return _remember(key, screen)
 	var base := _font_for_key(locale_key, style)
 	var display := FontVariation.new()
 	display.base_font = base
-	# Arabic keeps its own weight; emboldening joins its letters badly.
 	display.variation_embolden = 0.0 if locale_key == "qa_rtl" else DISPLAY_EMBOLDEN
 	display.fallbacks = base.fallbacks
 	return _remember(key, display)
-
-static func _numeral_for(locale_key: String) -> Font:
-	var key := "%s:numeral" % locale_key
-	if _cache.has(key):
-		_touch(key)
-		return _cache[key]
-	var digits := _duplicate_profile_font(NUMERAL_PATH, false)
-	if not digits is FontFile:
-		return _font_for_key(locale_key, "rounded")
-	# Units and labels beside the digits fall back to the rounded body; every
-	# fallback is bounded to the digits' line box so RTL keeps the same height.
-	var chain: Array[Font] = []
-	for path in [ROUNDED_PATH, CJK_PATH, ARABIC_PATH, SYMBOLS_PATH]:
-		var fallback := _fallback_font(path, NUMERAL_PATH, digits)
-		if fallback != null:
-			chain.append(fallback)
-	digits.fallbacks = chain
-	return _remember(key, digits)
 
 static func _font_for_key(normalized_locale: String, style: String) -> Font:
 	var key := "%s:%s" % [normalized_locale, style]
@@ -114,19 +101,16 @@ static func _font_for_key(normalized_locale: String, style: String) -> Font:
 		_touch(key)
 		return _cache[key]
 	var regional_path := str(PIXEL_PATHS.get(normalized_locale, PIXEL_PATHS["en"]))
-	var primary_path := ARABIC_PATH if normalized_locale == "qa_rtl" else (regional_path if style == "pixel" else (CJK_PATH if style == "readable" else ROUNDED_PATH))
+	var primary_path := ARABIC_PATH if normalized_locale == "qa_rtl" else (regional_path if style == "pixel" else CJK_PATH)
 	var primary := _duplicate_profile_font(primary_path, style == "pixel")
 	var fallback_paths: Array[String] = []
 	if style == "pixel":
 		fallback_paths.assign([CJK_PATH, ARABIC_PATH, SYMBOLS_PATH])
 		if normalized_locale == "qa_rtl":
 			fallback_paths.append(str(PIXEL_PATHS["en"]))
-	elif style == "readable":
-		fallback_paths.assign([str(PIXEL_PATHS["en"]) if normalized_locale == "qa_rtl" else regional_path, CJK_PATH if normalized_locale == "qa_rtl" else ARABIC_PATH, SYMBOLS_PATH])
 	else:
-		# Rounded: huninn has no Hangul and only common kanji; Noto CJK fills those in.
 		# Fusion last: it alone carries a few pictographs the park signs use (⚓ ⚙).
-		fallback_paths.assign([ROUNDED_PATH, CJK_PATH, SYMBOLS_PATH, regional_path] if normalized_locale == "qa_rtl" else [CJK_PATH, ARABIC_PATH, SYMBOLS_PATH, regional_path])
+		fallback_paths.assign([CJK_PATH, SYMBOLS_PATH, regional_path] if normalized_locale == "qa_rtl" else [ARABIC_PATH, SYMBOLS_PATH, regional_path])
 	var profile_fallbacks: Array[Font] = []
 	for fallback_path in fallback_paths:
 		var fallback := _fallback_font(fallback_path, primary_path, primary)
