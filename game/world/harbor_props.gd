@@ -562,6 +562,51 @@ static func ferry_mesh() -> ArrayMesh:
 	return sculpt.mesh()
 
 
+## The company's patrol boat, bow toward +Z: tall flared hull, slit-windowed cabin,
+## a searchlight, two loudspeakers and a rack of hooks for whatever floats past.
+static func patrol_mesh() -> ArrayMesh:
+	var sculpt := Kit.Sculpt.new()
+	var plate := Color("#59666c")
+	var glass := Color("#0b1012")
+	# Hull in five sections, narrowing and rising toward the bow.
+	for part: Array in [[-2.9, 1.3, 2.30, 0.95], [-1.6, 1.4, 2.50, 0.98], [-0.2, 1.5, 2.50, 1.04], [1.2, 1.4, 2.10, 1.16], [2.4, 1.1, 1.35, 1.32], [3.15, 0.5, 0.55, 1.46]]:
+		var tall: float = part[3]
+		sculpt.box(Vector3(0, tall * 0.5 - 0.35, part[0]), Vector3(part[2], tall, part[1] + 0.04), plate)
+		sculpt.box(Vector3(0, -0.12, part[0]), Vector3(part[2] + 0.05, 0.34, part[1] + 0.06), RUST.darkened(0.2))
+		sculpt.box(Vector3(0, tall - 0.33, part[0]), Vector3(part[2] + 0.10, 0.09, part[1] + 0.06), BONE.darkened(0.25))
+		sculpt.box(Vector3(0, tall - 0.27, part[0]), Vector3(part[2] - 0.16, 0.05, part[1]), STEEL.darkened(0.25))
+	for side: float in [-1.0, 1.0]:
+		# Rust runs from the scuppers; one stripe says who owns the water.
+		for run in 5: sculpt.box(Vector3(side * 1.27, 0.24 - 0.05 * (run % 2), -2.8 + run * 0.72), Vector3(0.02, 0.42 + 0.1 * (run % 3), 0.07), RUST)
+		sculpt.box(Vector3(side * 1.275, 0.42, -0.9), Vector3(0.025, 0.14, 2.6), SODIUM.darkened(0.3))
+		for tyre_at: float in [-2.6, -1.1, 0.3]: sculpt.tube(Vector3(side * 1.34, 0.12, tyre_at), 0.30, 0.30, 0.15, DARK, 10, Basis(Vector3.BACK, PI * 0.5))
+		for post in 6: sculpt.box(Vector3(side * 1.12, 0.98, -3.2 + post * 0.55), Vector3(0.04, 0.62, 0.04), BONE.darkened(0.3))
+		sculpt.box(Vector3(side * 1.12, 1.28, -1.8), Vector3(0.04, 0.04, 2.9), BONE.darkened(0.3))
+	# Cabin: armour below, a band of slits, a roof full of equipment.
+	sculpt.box(Vector3(0, 1.20, 0.25), Vector3(1.75, 1.15, 2.0), BONE.darkened(0.22))
+	sculpt.box(Vector3(0, 1.42, 1.27), Vector3(1.45, 0.17, 0.05), glass)
+	sculpt.box(Vector3(0, 1.10, 1.27), Vector3(1.60, 0.30, 0.04), STEEL)
+	for side: float in [-1.0, 1.0]:
+		for slit in 3: sculpt.box(Vector3(side * 0.885, 1.44, -0.35 + slit * 0.6), Vector3(0.03, 0.17, 0.42), glass)
+		sculpt.box(Vector3(side * 0.89, 1.0, -0.4), Vector3(0.03, 0.30, 0.5), RUST.lightened(0.05))
+	sculpt.box(Vector3(0, 1.82, 0.22), Vector3(1.95, 0.10, 2.25), STEEL.darkened(0.15))
+	sculpt.box(Vector3(0, 1.25, -0.76), Vector3(0.62, 0.95, 0.04), glass)
+	sculpt.tube(Vector3(0, 2.02, 0.9), 0.07, 0.09, 0.3, STEEL, 6)
+	sculpt.tube(Vector3(0, 2.26, 0.96), 0.24, 0.24, 0.34, STEEL.darkened(0.2), 10, Basis(Vector3.RIGHT, PI * 0.5 + 0.25))
+	sculpt.tube(Vector3(0, 2.22, 1.14), 0.20, 0.20, 0.03, SODIUM.lightened(0.35), 10, Basis(Vector3.RIGHT, PI * 0.5 + 0.25))
+	for side: float in [-1.0, 1.0]: sculpt.tube(Vector3(side * 0.62, 2.04, 0.95), 0.10, 0.24, 0.42, BONE.darkened(0.1), 8, Basis(Vector3.RIGHT, PI * 0.5))
+	sculpt.box(Vector3(0, 2.75, -0.35), Vector3(0.06, 1.8, 0.06), STEEL)
+	for arm in 3: sculpt.box(Vector3(0, 2.7 + arm * 0.32, -0.35), Vector3(0.9 - arm * 0.2, 0.04, 0.04), STEEL)
+	sculpt.box(Vector3(0, 3.70, -0.35), Vector3(0.13, 0.13, 0.13), Color("#ff5a30"))
+	# Aft deck: a winch, boathooks, and a bundle under a sheet.
+	sculpt.tube(Vector3(0, 0.95, -2.9), 0.24, 0.24, 0.8, RUST, 10, Basis(Vector3.BACK, PI * 0.5))
+	for hook in 3: sculpt.box(Vector3(-0.75 + hook * 0.12, 1.15, -1.9), Vector3(0.04, 0.04, 2.2), WOOD.lightened(0.2), Basis(Vector3.RIGHT, 0.16))
+	sculpt.box(Vector3(0.45, 0.80, -1.75), Vector3(0.62, 0.26, 1.7), Color("#8c9490"))
+	sculpt.box(Vector3(0.45, 0.94, -1.35), Vector3(0.40, 0.10, 0.5), Color("#9aa29d"))
+	for strap: float in [-2.2, -1.5]: sculpt.box(Vector3(0.45, 0.88, strap), Vector3(0.68, 0.24, 0.07), DARK)
+	return sculpt.mesh()
+
+
 ## Channel marker: rusted float, cage, sodium lamp that no longer blinks in time.
 static func buoy_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()

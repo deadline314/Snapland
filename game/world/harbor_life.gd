@@ -8,12 +8,12 @@ extends RefCounted
 const Props := preload("res://game/world/harbor_props.gd")
 const Scenery := preload("res://game/world/harbor_scenery.gd")
 const SPOT_POOL := preload("res://game/world/spot_pool.gdshader")
-const PATROL_ART := "res://assets/world/harbor/patrol-boat.png"
 const AFLOAT := -9.0
 ## Ferry berths as x, z, yaw; index 0 is the shore side.
 const FERRY_BERTHS := [[-7.5, 5.4, 0.0], [-2.0, 5.8, PI * 0.5]]
 ## The company launch keeps station west of the quay, bow toward the causeway.
 const PATROL_AT := Vector2(-19.6, -1.4)
+const PATROL_YAW := -0.45
 ## Skiffs: x, z, yaw, tint.
 const SKIFFS := [
 	[17.6, 4.75, 1.45, "#a9b0ae"], [-16.7, 8.9, 0.25, "#8a7a66"], [4.8, 12.95, 1.62, "#9aa6a4"], [2.4, -6.2, 0.9, "#7f8886"], [-3.2, -6.9, 2.5, "#8f8370"],
@@ -76,8 +76,9 @@ func build() -> void:
 	var paint: Material = world._vertex_color_material("scenery-detail")
 	ferry = world._mesh(Props.ferry_mesh(), Vector3.ZERO, paint)
 	ferry.name = "HarborFerry"
-	if ResourceLoader.exists(PATROL_ART):
-		_patrol = scenery.cold.card(PATROL_ART, Vector3(PATROL_AT.x, 0, PATROL_AT.y), 4.6, 0.0, {"fill": 0.14, "tint": Color("#b6bfbd")})
+	_patrol = world._mesh(Props.patrol_mesh(), Vector3(PATROL_AT.x, 0, PATROL_AT.y), paint)
+	_patrol.name = "HarborPatrol"
+	_patrol.rotation.y = PATROL_YAW
 	_skiffs = _fleet(Props.skiff_mesh(), SKIFFS, 3, paint).multimesh
 	_buoys = _fleet(Props.buoy_mesh(), BUOYS, -1, paint).multimesh
 	_rats = _fleet(Props.rat_mesh(), RATS, -1, paint).multimesh
@@ -206,7 +207,8 @@ func _pose(still: bool) -> void:
 	var time: float = world.time
 	var berth: Array = FERRY_BERTHS[_ferry_berth]
 	ferry.transform = _float_pose(berth[0], AFLOAT, berth[1], berth[2], 0.4, still)
-	if _patrol != null: _patrol.position.y = _water_y - 0.75 + (0.0 if still else sin(time * 0.8) * 0.06)
+	_patrol.position.y = _water_y + (0.0 if still else sin(time * 0.8) * 0.06)
+	_patrol.rotation.z = 0.0 if still else sin(time * 0.62) * 0.025
 	for index in range(SKIFFS.size()):
 		var boat: Array = SKIFFS[index]
 		_skiffs.set_instance_transform(index, _float_pose(boat[0], AFLOAT, boat[1], boat[2], 1.7 * float(index), still))

@@ -130,7 +130,7 @@ func _run() -> void:
 ## Landmarks, lamp budget, tide visuals, reduced motion and the rats that react to the
 ## player. Leaves the world blocked, still and at low tide, as the caller had it.
 func _check_scenery(world) -> void:
-	for landmark in ["HarborSea", "HarborShore0", "HarborShore5", "LowTideSandbar", "LowTideSandbarBank", "HarborLighthouse", "HarborLighthouseBeam", "HarborFerry", "HarborCrane", "HarborCraneLoad", "HarborTideHand", "HarborTideBell"]:
+	for landmark in ["HarborSea", "HarborShore0", "HarborShore5", "LowTideSandbar", "LowTideSandbarBank", "HarborLighthouse", "HarborLighthouseBeam", "HarborFerry", "HarborPatrol", "HarborCrane", "HarborCraneLoad", "HarborTideHand", "HarborTideBell"]:
 		_check(world.find_child(landmark, true, false) != null, "harbor landmark %s exists" % landmark)
 	_check(world.lamps.size() >= 6 and world.lamps.size() <= world.ACTIVE_LAMP_LIMIT, "every harbor lamp fits the lit budget, so none switches off as the player walks")
 	var sea: Node3D = world.find_child("HarborSea", true, false)

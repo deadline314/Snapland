@@ -245,6 +245,9 @@ func _edge_size(length: float, height: float, width: float, along_x: bool) -> Ve
 func _build_piers_and_docks() -> void:
 	# The causeway is the way back to the welcome avenue.
 	_causeway(Rect2(-47, 3.8, 32, 2.4) if world.embedded_in == null else world._site.approach)
+	# The patrol boat hangs off the causeway rail by two chains.
+	cold.chain(Vector3(-20.7, 0.62, 1.2), Vector3(-20.2, 0.62, 3.9), 0.35)
+	cold.chain(Vector3(-19.4, 0.55, 0.9), Vector3(-17.9, 0.62, 3.9), 0.4)
 	_broken_jetty(Vector3(-7.6, 0, 12), Vector3.BACK, 5.6)
 	_broken_jetty(Vector3(15, 0, 2.75), Vector3.RIGHT, 5.2)
 	for dock: Vector3 in [world.SHORE_DOCK, world.LIGHTHOUSE_DOCK]:
