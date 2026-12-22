@@ -353,12 +353,12 @@ const REGIONS := {
 	"theatre": {
 		"clouds": 0.0,
 		"particles": [
-			# Dust that hangs in the spotlight, and glitter over the stage after dark above.
-			{"kind": "dust", "phases": ALWAYS, "amount": 26, "box": Vector3(14.0, 2.4, 11.0)},
-			{"kind": "sparkle", "phases": ["dusk", "night"], "amount": 20, "box": Vector3(12.0, 2.6, 10.0)},
+			# Dust that hangs in the spotlight below; ash off the bay above.
+			{"kind": "dust", "phases": ALWAYS, "amount": 30, "box": Vector3(14.0, 2.4, 11.0)},
+			{"kind": "ash", "phases": ALWAYS, "amount": 16, "box": Vector3(14.0, 2.4, 10.0)},
 		],
 		"critters": [
-			{"kind": "moth", "count": 3, "at": Vector3(0.0, 0, -8.0), "spread": 1.0, "height": 3.6, "phases": ALWAYS},
+			{"kind": "moth", "count": 3, "at": Vector3(-7.5, 0, -8.0), "spread": 1.0, "height": 3.6, "phases": ALWAYS},
 			{"kind": "gull", "count": 2, "at": Vector3(0, 0, 0), "spread": 10.0, "height": 4.6},
 		],
 	},

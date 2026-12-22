@@ -99,12 +99,12 @@ const BANDS := {
 		"beach": true,
 	},
 	"theatre": {
-		# Touring trunks and playbills wait on the lawn above the bay; little
-		# floor spotlights point the way to the bridge.
+		# What was carried out and never collected: lengths of trunk line, film cans,
+		# somebody's case, and hooded lamps leading down to the bridge.
 		# The bay leaves little lawn in the band, so the props stand closer together.
-		"density": 2.4, "cell": 1.6, "props": [["luggage", 3.0, 0.0], ["ticket_sign", 1.6, 0.2], ["spot_lamp", 2.0, 0.0], ["pennant_stake", 1.6, 0.0]],
-		"colors": [Color("#9e1f35"), Color("#e3b450"), Color("#3a2245"), Color("#fff0d6"), Color("#c79a45")],
-		"tiles": [Color("#cdb8a0"), Color("#bfa88e"), Color("#d8c6ae"), Color("#9e1f35")],
+		"density": 2.4, "cell": 1.6, "props": [["pipe", 3.0, 0.0], ["film_can", 2.4, 0.0], ["spot_lamp", 1.8, 0.0], ["luggage", 1.0, 0.0]],
+		"colors": [Color("#6a1519"), Color("#4d4445"), Color("#2b2526"), Color("#8f827c"), Color("#5f5455")],
+		"tiles": [Color("#6f6566"), Color("#5e5455"), Color("#7d7270"), Color("#5a2a2c")],
 		"beach": true,
 	},
 	"harbor": {

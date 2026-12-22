@@ -2,10 +2,12 @@ extends SceneTree
 ## The underground theatre standing alone: the islet and the theatre far below
 ## it, the passages between them (a short fade each way), both levels' floors
 ## joined by slopes with no jump anywhere, a step off an edge held back, the
-## eight kept stand sites, every interaction point reached on foot, the show
-## (curtains that open as the walker comes near, a spotlight that follows,
-## costumes, band, petals), the house lights dimming in the seats, lamps within
-## budget, the scene standards on both levels and a truthful plan of each.
+## eight kept stand sites, every interaction point reached on foot, the roster
+## vault (a mainframe whose eyes follow, curtains that open as the walker comes
+## near, a spotlight, 104 numbered seats that light in passing, prints that
+## develop, costumes, a chair, falling cards, curios), the house lights dimming
+## in the seats, lamps within budget, the scene standards on both levels and a
+## truthful plan of each.
 
 const World = preload("res://game/world/theatre_world.gd")
 const Scenery = preload("res://game/world/theatre_scenery.gd")
@@ -18,7 +20,8 @@ const DistrictSites = preload("res://game/world/district_sites.gd")
 const IslandShape = preload("res://game/world/island_shape.gd")
 const LANDMARKS := ["TheatreSurface", "TheatreUnderground", "TheatreBay", "TheatreIslet0", "TheatreIsletStructure", "TheatreFloor", "TheatreMarquee",
 	"TheatreMarqueeLamp", "TheatreCavern", "TheatreStructure", "TheatreCurtain0", "TheatreCurtain1", "TheatreSpotlight", "TheatreSpotPool",
-	"TheatreBand", "TheatrePetals", "TheatreCostume0", "TheatrePhotoSpot", "TheatreFade"]
+	"TheatreBand", "TheatreChair", "TheatreCards", "TheatreCostume0", "TheatreCostume10", "TheatreReel0", "TheatreReel1", "TheatrePupil0",
+	"TheatreRosterWall", "TheatreSeatNumbers", "TheatreNegatives", "TheatreTray2", "TheatreKey", "TheatreSeat312", "TheatrePhotoSpot", "TheatreFade"]
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
 const CELL := 0.25
 ## The lowest thing on the island (the beach's foot under the sea); the
@@ -46,8 +49,8 @@ func _run() -> void:
 	_check(_world.current_area == "劇場入口" and _world.player.is_on_floor() and not _world.is_underground(), "spawn lands on the islet plaza at the bridge's foot")
 	_check(_node("TheatreSurface").visible and not _node("TheatreUnderground").visible, "on the islet only the islet is shown")
 	_check_landmarks()
-	_check(_world.exploration_height() < _world.ISLAND_VIEW_HEIGHT, "the surface camera frames the stair and marquee")
-	_check(_node("TheatreSurface").find_child("PaintedSet", true, false) != null and _node("TheatreUnderground").find_child("PaintedSet", true, false) != null, "each level has independent scenery")
+	_check(_world.exploration_height() >= _world.ISLAND_VIEW_HEIGHT and _world.exploration_height() < 18.0, "the surface camera frames the stair and marquee")
+	_check(_rack_batches(_node("TheatreSurface")) == 1 and _rack_batches(_node("TheatreUnderground")) == 1, "racks stand on the rock and fill the vault, one batch to a level")
 	var pool: ShaderMaterial = _node("TheatreCavern").material_override
 	var frozen: float = pool.get_shader_parameter("clock")
 	_world._life.hold_still()
@@ -77,6 +80,7 @@ func _run() -> void:
 	await _frames(120)
 	_check(_world.house_darkness() > 0.95 and _world.environment.ambient_light_energy < corridor_light - 0.2, "the house goes dark around the walker in the seats (%.2f to %.2f)" % [corridor_light, _world.environment.ambient_light_energy])
 	_check(_world._life.curtain_open() > 0.95, "walking toward the stage draws the curtain open")
+	_check(_world._life.gaze().x > 0.02, "the machine's eyes have turned toward the walker (%s)" % _world._life.gaze())
 	# Up the stage stair to the spotlight, across to the dais.
 	await _reach(_route("pit", "stalls") + [Vector2(-2.8, 5.0)] + _route("stalls", "stage", Vector2(-2.8, 0.0)) + [Vector2(World.SPOTLIGHT_POINT.x, World.SPOTLIGHT_POINT.z)],
 		"theatre:spotlight", "舞台", World.FLOOR + 1.2)
@@ -85,6 +89,7 @@ func _run() -> void:
 	_check(Vector2(spot.x, spot.z).distance_to(Vector2(World.SPOTLIGHT_POINT.x, World.SPOTLIGHT_POINT.z)) < 0.5, "the stage spot picks the walker up")
 	await _reach([Vector2(-2.6, -6.0)] + _route("stage", "bow") + [Vector2(World.BOW_POINT.x, World.BOW_POINT.z)], "theatre:bow", "謝幕台", World.FLOOR + 1.7)
 	await _check_life()
+	await _check_vault()
 	await _check_edges()
 	# Back through the house and out of the stage door.
 	await _reach(_route("bow", "stage") + [Vector2(-16.8, -2.6)] + _route("stage", "stalls", Vector2(-16.8, 0.0)) + [Vector2(-20.2, 5.2), Vector2(-20.2, 6.1)] + _route("stalls", "corridor") + [Vector2(-24.8, 14.6)],
@@ -131,15 +136,14 @@ func _check_landmarks() -> void:
 	_check(cavern != null and (cavern.mesh as PlaneMesh).size.x >= World.BOUNDS.size.x + 62.0 and cavern.position.y < World.FLOOR - 0.5, "the cavern floor runs past everything the camera can show below")
 	_check((_node("TheatreMarquee") as Label3D).text == "地底惡魔劇場", "the marquee carries the theatre's name")
 	_check(Scenery.playbill_text(179, 180).contains("還差 1 張") and Scenery.playbill_text(180, 180).contains("請進") and (_node("TheatrePlaybill") as Label3D).text.contains("180 張"),
-		"the playbill at the bridge counts down the cards still missing")
+		"the playbill at the bridge counts down the cards still missing (%s)" % (_node("TheatrePlaybill") as Label3D).text)
 	for area: Dictionary in World.AREAS:
 		if area.id == "entrance": continue
 		var sign := _node("TheatreSign_" + String(area.id)) as Label3D
 		_check(sign != null and sign.text == area.label, "%s has its sign" % area.label)
-	# Every region lends the set something: four painted flats and the island's own props.
-	var lent := {}
-	for spec: Array in Scenery.SET_PROPS: lent[spec[1]] = true
-	_check(lent.size() >= 8 and Scenery.FLATS.size() == 4, "the set is built from the regions' signature objects (%d regions lend props)" % lent.size())
+	# Four rows of 26 make the last 104 of the 312, and the last seat is 312.
+	_check(_world._scenery.seat_backs.size() == 104 and Scenery.SEAT_FIRST + _world._scenery.seat_backs.size() - 1 == 312, "the seats are numbered 209 to 312")
+	_check((_node("TheatreCostume10") as Node3D).position.z > (_node("TheatreCostume9") as Node3D).position.z, "an empty hanger ends the costume rail")
 
 
 ## Floors never overlap at different heights, every slope is gentle and meets
@@ -224,7 +228,8 @@ func _check_sites() -> void:
 	_check(open.size() == 8 - World.ArcadeStands.rows("theatre").size(), "a site shows its tag until a game stands on it")
 	_check(_world._scenery.site_tags.size() == open.size() and _world._scenery.site_tags.all(func(tag: Label3D) -> bool: return tag.text == "準備中"),
 		"every empty site wears a 準備中 tag")
-	_check(_world.points.size() == 6 + World.ArcadeStands.rows("theatre").size(), "empty sites are not interactive")
+	var curios := _world.points.filter(func(point: Dictionary) -> bool: return String(point.id).contains(":curio:"))
+	_check(curios.size() >= 6 and _world.points.size() == 6 + curios.size() + World.ArcadeStands.rows("theatre").size(), "empty sites are not interactive")
 
 
 func _check_lamps() -> void:
@@ -304,14 +309,14 @@ func _check_life() -> void:
 	_check(_world.take_spotlight().contains("聚光燈"), "the spotlight flares")
 	_check(_world.practise_bow().contains("謝幕"), "the dais answers a bow")
 	var swing := 0.0
-	var lift := 0.0
+	var shift := 0.0
 	var showered := false
 	for frame in 50:
 		await physics_frame
 		swing = maxf(swing, absf(life.costume_swing()))
-		lift = maxf(lift, life.band_lift())
-		showered = showered or life.petals_falling()
-	_check(swing > 0.2 and lift > 0.05 and showered, "costumes swing out (%.2f), the band hops (%.2f) and petals fall" % [swing, lift])
+		shift = maxf(shift, life.chair_shift())
+		showered = showered or life.cards_falling()
+	_check(swing > 0.2 and shift > 0.3 and showered, "costumes swing out (%.2f), the chair moves back (%.2f) and blank cards fall" % [swing, shift])
 	# Reduced motion: one still frame.
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(4)
@@ -319,14 +324,50 @@ func _check_life() -> void:
 	_world.strike_up()
 	_world.practise_bow()
 	await _frames(20)
-	_check(life.costume_swing() == 0.0 and absf(life.band_lift()) < 0.001 and not life.petals_falling()
-		and float(life.beam_material.get_shader_parameter("motion")) == 0.0, "nothing moves under reduced motion (%.2f, %.2f, %s)" % [life.costume_swing(), life.band_lift(), life.petals_falling()])
+	var reel := life.reels[0].rotation.z
+	await _frames(4)
+	_check(life.reels[0].rotation.z == reel and life.costume_swing() == 0.0 and absf(life.chair_shift()) < 0.001 and not life.cards_falling()
+		and float(life.beam_material.get_shader_parameter("motion")) == 0.0, "nothing moves under reduced motion (%.2f, %.2f, %s)" % [life.costume_swing(), life.chair_shift(), life.cards_falling()])
 	_world.apply_settings({"reduced_motion": false})
 	for phase: String in ["dusk", "night", "dawn", "noon"]:
 		_world.set_time_of_day(phase)
 	await _frames(60)
 	_check(_world.find_children("*", "Node", true, false).size() == nodes and _world.material_cache.size() == materials,
 		"the living theatre reuses its nodes and materials through motion settings and time of day")
+
+
+## Things that answer: every curio says something and says something else the
+## next time; seats light beside the walker and nowhere else, except 312, which
+## never goes out; prints come up in the tray while somebody leans over it.
+func _check_vault() -> void:
+	var life: Life = _world._life
+	for point: Dictionary in _world.points:
+		if not String(point.id).contains(":curio:"): continue
+		var first := String((point.act as Callable).call())
+		var second := String((point.act as Callable).call())
+		_check(not first.is_empty() and first != second and String(point.label).length() <= 16, "%s answers, and not twice the same" % point.id)
+		_check(_world._safe_footing(point.position) and is_equal_approx((point.position as Vector3).y, World.floor_height(Vector2(point.position.x, point.position.z), World.is_below(point.position.y))),
+			"%s stands on its floor" % point.id)
+	_check(life._rouse > 0.0, "the key wakes every rack in the hall")
+	# In the front row's aisle, beside seat 222; the light the key sent round has to pass first.
+	_place(Vector3(-10.5, World.FLOOR, 6.4))
+	await _frames(300)
+	var near := life.seat_glow(12)
+	_check(near > 0.4 and life.seat_glow(0) < 0.05 and life.seat_glow(103) > 0.95, "seats light beside the walker (%.2f), stay dark elsewhere (%.2f), and 312 is always lit" % [near, life.seat_glow(0)])
+	_check(life.developed(1) < 0.05, "prints in the trays are blank while nobody is there")
+	_place(Vector3(-23.55, World.FLOOR, 0.35))
+	await _frames(120)
+	_check(life.developed(1) > 0.9 and life.seat_glow(12) < 0.3, "leaning over the trays brings the faces up, and the seats behind go out")
+	_place(World.BOW_POINT)
+	await _frames(20)
+	_check(float(_world._scenery.roster.get_shader_parameter("near")) > 0.1, "the wall of photographs brightens round whoever stands at it")
+
+
+func _rack_batches(level: Node) -> int:
+	var found := 0
+	for part: MultiMeshInstance3D in level.find_children("*", "MultiMeshInstance3D", true, false):
+		found += int(part.material_override == Scenery.Props.rack_material(_world))
+	return found
 
 
 ## A step off a floor's edge is held back: the walker stays on the floor it

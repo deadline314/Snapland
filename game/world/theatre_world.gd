@@ -1,8 +1,9 @@
 extends "res://game/world/park_world.gd"
-## The underground demon theatre (地底惡魔劇場), the optional final zone. A
-## small islet in the west bay carries the entrance: a bridge from the island's
-## gate lands on its plaza, a ticket booth stands beside it, and a grand stair
-## sinks into a marquee arch in the islet's rock. At the foot of the stair a
+## The underground demon theatre (地底惡魔劇場), the optional final zone: the
+## theatre the roster mainframe was built inside, and the film store under it. A
+## black islet in the west bay carries the entrance: a bridge from the island's
+## gate lands on its plaza, a guard box stands beside it, and a concrete stair
+## sinks to a service door in the islet's rock. At the foot of the stair a
 ## short fade takes the walker down to the theatre, a separate level of the same
 ## world far below the sea (the follow camera rides 16.5 m above the walker, so
 ## nothing less deep would keep the island out of view). Down there the stage
@@ -12,12 +13,14 @@ extends "res://game/world/park_world.gd"
 ## tiers of seats rise behind the stalls. Every rise is a slope, so no jump is
 ## ever needed. This script owns what the walker can do (both levels' floors,
 ## the passages between them, the interaction points, the eight kept stand
-## sites, the theatre's light); theatre_scenery builds the place and
-## theatre_life runs the curtains, the spotlight and the rest of the show.
+## sites, the theatre's light); theatre_scenery builds the place, theatre_life
+## runs the machine, the curtains, the spotlight and the rest of what moves, and
+## theatre_curios holds the small things that answer when touched.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/theatre_scenery.gd")
 const Life := preload("res://game/world/theatre_life.gd")
+const Curios := preload("res://game/world/theatre_curios.gd")
 const ArcadeStands := preload("res://game/world/arcade_stands.gd")
 const StandSites := preload("res://game/world/stand_sites.gd")
 ## The islet's plaza on its rock, the bridge's landing below it and the foot
@@ -169,8 +172,11 @@ func _build_region_geometry() -> void:
 	_kit_up = Kit.new(self)
 	_kit_down = Kit.new(self)
 	_scenery = Scenery.new(self, _kit_up, _kit_down)
+	_life = Life.new(self, _scenery)
+	var curios := Curios.new(self, _scenery, _life)
 	var first := get_child_count()
 	await _scenery.build_surface()
+	curios.build_surface()
 	_kit_up.finish()
 	_kit_up.set_water_level(WATER_Y)
 	_adopt(_surface, first)
@@ -178,8 +184,8 @@ func _build_region_geometry() -> void:
 	first = get_child_count()
 	await _scenery.build_underground()
 	ArcadeStands.build(self, "theatre", _kit_down)
-	_life = Life.new(self, _scenery)
 	_life.build()
+	curios.build_underground()
 	_kit_down.finish()
 	_adopt(_underground, first)
 	_life.build_fade()
@@ -190,7 +196,8 @@ func _build_region_geometry() -> void:
 	_point("theatre:costumes", "後台 · 翻十區的戲服", COSTUME_POINT)
 	_point("theatre:pit", "樂池 · 按一個音", PIT_POINT)
 	_point("theatre:spotlight", "舞台 · 站進燈下", SPOTLIGHT_POINT)
-	_point("theatre:bow", "謝幕台 · 站上金星", BOW_POINT)
+	_point("theatre:bow", "謝幕台 · 站到叉叉上", BOW_POINT)
+	_update_playbill()
 	_show_level(false)
 	current_area = _area_at_position(ENTRY)
 
@@ -473,7 +480,7 @@ func take_spotlight() -> String:
 
 
 func practise_bow() -> String:
-	_life.shower_petals()
+	_life.shower_cards()
 	_host().play_action("celebrate")
 	return "你練習謝幕。台下有人拍了一下手，又停了。"
 
@@ -534,19 +541,20 @@ func lamp_level(lamp: Light3D) -> float:
 
 
 ## The islet keeps the region's own ColdAir. Below, the
-## theatre has its own dark: no sun, a deep plum air, and the fill light
+## theatre has its own dark: no sun, air the red of a darkroom, and the fill light
 ## sinking as the house goes dark, so the stage is the brightest thing there.
 func _air(_phase: String, island: Dictionary) -> Dictionary:
 	if not _below:
 		return {}
 	return {
-		"sky": Color("#0b0712"),
-		"fog": Color("#3a2848").lerp(Color("#1c1426"), _house),
-		"ambient": Color("#eddbff").lerp(Color("#bfb2ed"), _house),
-		"ambient_energy": lerpf(1.03, 0.57, _house),
+		"sky": Color("#070304"),
+		"fog": Color("#2a0f11").lerp(Color("#150607"), _house),
+		"ambient": Color("#e6cdc8").lerp(Color("#c4a6a6"), _house),
+		"ambient_energy": lerpf(1.42, 1.16, _house),
 		"sun_energy": 0.0,
-		"glow": 0.16,
-		"saturation": 1.08,
+		"shadow_tint": Color("#3a0d10"),
+		"glow": 0.34,
+		"saturation": 1.0,
 	}
 
 
@@ -567,6 +575,7 @@ func map_snapshot() -> Dictionary:
 		if is_below(link.ya) == below: paths.append({"a": link.a, "b": link.b, "width": link.width, "kind": link.kind})
 	var stops: Array[Dictionary] = []
 	for point in points:
+		if String(point.id).contains(":curio:"): continue
 		if is_below((point.position as Vector3).y) == below: stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var sites: Array = STAND_SITES.map(func(site: Dictionary) -> Vector3: return site.stand) if below else []
 	if not below:
@@ -575,3 +584,8 @@ func map_snapshot() -> Dictionary:
 		paths.append({"a": Vector2(strip.position.x, strip.get_center().y), "b": Vector2(strip.end.x, strip.get_center().y), "width": strip.size.y, "kind": "bridge"})
 	return {"bounds": BOUNDS if below else ISLET_PLAN, "land": land, "areas": areas, "links": paths, "points": stops, "sites": sites,
 		"player": at, "area": _area_at_position(at), "below": below, "region": "theatre"}
+
+
+## Every sign in the vault is painted on the set; none fades with distance.
+func _update_district_label_visibility() -> void:
+	pass
