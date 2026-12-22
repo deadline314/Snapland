@@ -19,13 +19,13 @@ from PIL import Image
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_sheet import ROOT, Sheet, compact  # noqa: E402
+from build_sheet import ROOT, Sheet, compact, inside  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CREATURES, PEOPLE = ROOT / "assets/combat/portraits", ROOT / "assets/characters/portraits"
 
 
-def crop(picture: np.ndarray, box: list, side: int, hair: bool = False) -> Image.Image:
+def crop(picture: np.ndarray, box: list, side: int, hair: bool = False, keep: list = ()) -> Image.Image:
     x, y, size = box
     part = Image.fromarray(picture).crop((x, y, x + size, y + size)).resize((side, side), Image.Resampling.NEAREST)
     data = np.array(part)
@@ -34,6 +34,9 @@ def crop(picture: np.ndarray, box: list, side: int, hair: bool = False) -> Image
         paper = np.median(picture[:12, :, :3].reshape(-1, 3), axis=0)
         crumb = np.abs(data[..., :3].astype(int) - paper).max(axis=2) < 34
         crumb &= np.ptp(data[..., :3].astype(int), axis=2) < 22
+        if keep:  # eyes and glasses are never paper
+            solid = Image.fromarray(inside(keep, picture.shape[:2]))
+            crumb &= ~np.array(solid.crop((x, y, x + size, y + size)).resize((side, side), Image.Resampling.NEAREST))
         for _ in range(4):
             open_air = ndimage.binary_dilation(data[..., 3] == 0, np.ones((3, 3)))
             data[crumb & open_air, 3] = 0
@@ -71,7 +74,7 @@ def main() -> int:
             for mood, art in info["moods"].items():
                 if wanted and person not in wanted:
                     continue
-                save(crop(Sheet._picture(f"people/{person}_{mood}", {**info.get("cut", {}), **art}), art.get("box", info["box"]), 384, hair=True), PEOPLE / f"{person}_{mood}.webp")
+                save(crop(Sheet._picture(f"people/{person}_{mood}", {**info.get("cut", {}), **art}), art.get("box", info["box"]), 384, hair=True, keep=art.get("keep", [])), PEOPLE / f"{person}_{mood}.webp")
             listing[person] = {"name": info["name"], "moods": {mood: f"{person}_{mood}.webp" for mood in info["moods"]}}
         (PEOPLE / "portraits.json").write_text(compact({"size": 384, "faces": "right", "people": listing}), encoding="utf-8", newline="\n")
     return 0
