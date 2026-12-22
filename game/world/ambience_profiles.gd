@@ -309,15 +309,19 @@ const REGIONS := {
 	"sky": {
 		"clouds": 0.7,
 		"particles": [
-			# Wind-blown petals ride the gusts across the decks.
-			{"kind": "petal", "phases": DAY, "amount": 24, "box": Vector3(16.0, 2.2, 12.0)},
-			{"kind": "pollen", "phases": ["dawn", "noon"], "amount": 20, "box": Vector3(16.0, 2.0, 12.0)},
-			# High up the night sky is full of twinkling stars.
-			{"kind": "sparkle", "phases": ["dusk", "night"], "amount": 30, "box": Vector3(18.0, 2.4, 14.0)},
+			# The only sunlight on the island shows what is in the air.
+			{"kind": "dust", "phases": DAY, "amount": 34, "box": Vector3(16.0, 2.2, 12.0)},
+			{"kind": "ash", "phases": ALWAYS, "amount": 24, "box": Vector3(18.0, 2.4, 14.0)},
+			# Vents on the billboard roof, the washing roof and the one in the south.
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-15.7, 1.9, -11.7), "box": Vector3(0.8, 0.04, 0.2)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-6.1, 1.3, -4.9), "box": Vector3(0.25, 0.04, 0.2)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(2.0, 1.8, 15.2), "box": Vector3(0.25, 0.04, 0.2)},
+			# Something on the wheel's hub still sheds sparks after dark.
+			{"kind": "ember", "phases": ["dusk", "night"], "amount": 12, "at": Vector3(9.0, 5.4, -13.4), "box": Vector3(1.2, 0.3, 0.2)},
 		],
 		"critters": [
 			{"kind": "gull", "count": 3, "at": Vector3(0, 0, 2.0), "spread": 12.0, "height": 5.2},
-			{"kind": "butterfly", "count": 2, "at": Vector3(-7.4, 0, 3.4), "spread": 1.2},
+			{"kind": "moth", "count": 3, "at": Vector3(8.0, 0, -9.0), "spread": 0.9, "height": 1.6, "phases": ["dusk", "night"]},
 		],
 	},
 	"cinema": {

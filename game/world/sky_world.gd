@@ -1,25 +1,28 @@
 extends "res://game/world/park_world.gd"
-## Cloud Park (雲端遊樂場): floating walkways over a sea of cloud at the south
-## end of the east breakwater. A cloud bridge from the coastal loop lands on the
-## gate plaza; the ferris wheel turns behind it; grassy floating islands climb
-## west and south to the kite terrace and on to the cloud-top photo point, whose
-## long cloud stair runs back down to the wheel. Every rise is a ramp, so no
-## jump is ever needed; a step off an edge is caught and set back on the deck.
+## Cloud Park (雲端遊樂場): maintenance platforms over a drop full of smog at the
+## south end of the east breakwater, in the only real sunlight on the island. A
+## causeway from the coastal loop lands on the gate plaza; behind it a ferris
+## wheel with a third of its rim gone rocks on its jam; platforms climb west and
+## south to the kite terrace and on to the viewing deck, whose long stair runs
+## back down to the wheel. Every rise is a ramp, so no jump is ever needed; a
+## step off an edge is caught and set back on the deck.
 ## This script owns what the walker can do (the floor plan and its heights,
 ## every interaction point, the twelve kept stand sites); sky_scenery builds
-## the place and sky_life turns, flies and drifts everything that moves.
+## the place, sky_life rocks, flies and drifts everything that moves, and
+## sky_curios holds the small things that answer when touched.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/sky_scenery.gd")
 const Life := preload("res://game/world/sky_life.gd")
+const Curios := preload("res://game/world/sky_curios.gd")
 const Marquee = preload("res://game/world/rift_marquee.gd")
 const ArcadeStands := preload("res://game/world/arcade_stands.gd")
 const StandSites := preload("res://game/world/stand_sites.gd")
 const GROUND_Y := 0.20
 ## Island lawn height, beyond the claim.
 const LAWN_Y := 0.055
-## The cloud sea the walkways float over.
-const CLOUD_Y := 0.11
+## The sheet that paints the drop under the platforms.
+const SMOG_Y := 0.11
 ## Inside the gate plaza, where fast travel and the free return stand.
 const ENTRY := Vector3(-4.0, GROUND_Y, -13.6)
 const BOUNDS := Rect2(-22, -18, 44, 36)
@@ -32,18 +35,18 @@ const AREAS: Array[Dictionary] = [
 ## Walkable decks: ellipses of `radius` around `centre`, level at `y`. `top`
 ## picks the deck surface in sky_scenery. Decks at different heights never overlap.
 const PADS: Array[Dictionary] = [
-	{"id": "plaza", "area": "wheel", "centre": Vector2(-4.0, -12.6), "radius": Vector2(5.6, 4.2), "y": GROUND_Y, "top": "plaza"},
-	{"id": "wheel", "area": "wheel", "centre": Vector2(8.4, -11.0), "radius": Vector2(8.6, 5.8), "y": GROUND_Y, "top": "plaza"},
-	{"id": "isle1", "area": "isles", "centre": Vector2(-12.2, -5.4), "radius": Vector2(3.8, 3.0), "y": 0.75, "top": "isle"},
-	{"id": "isle2", "area": "isles", "centre": Vector2(-16.6, 2.2), "radius": Vector2(3.6, 3.0), "y": 1.30, "top": "isle"},
-	{"id": "isle3", "area": "isles", "centre": Vector2(-7.4, 3.4), "radius": Vector2(3.8, 3.0), "y": 1.30, "top": "isle"},
-	{"id": "isle4", "area": "isles", "centre": Vector2(0.8, 6.6), "radius": Vector2(3.2, 2.6), "y": 1.80, "top": "isle"},
-	{"id": "kite", "area": "kites", "centre": Vector2(-12.0, 12.6), "radius": Vector2(7.4, 4.6), "y": 1.85, "top": "deck"},
-	{"id": "photo", "area": "photo", "centre": Vector2(11.2, 11.4), "radius": Vector2(6.0, 4.4), "y": 2.35, "top": "cloud"},
+	{"id": "plaza", "area": "wheel", "centre": Vector2(-4.0, -12.6), "radius": Vector2(5.6, 4.2), "y": GROUND_Y, "top": "yard"},
+	{"id": "wheel", "area": "wheel", "centre": Vector2(8.4, -11.0), "radius": Vector2(8.6, 5.8), "y": GROUND_Y, "top": "pad"},
+	{"id": "isle1", "area": "isles", "centre": Vector2(-12.2, -5.4), "radius": Vector2(3.8, 3.0), "y": 0.75, "top": "grid"},
+	{"id": "isle2", "area": "isles", "centre": Vector2(-16.6, 2.2), "radius": Vector2(3.6, 3.0), "y": 1.30, "top": "boards"},
+	{"id": "isle3", "area": "isles", "centre": Vector2(-7.4, 3.4), "radius": Vector2(3.8, 3.0), "y": 1.30, "top": "grid"},
+	{"id": "isle4", "area": "isles", "centre": Vector2(0.8, 6.6), "radius": Vector2(3.2, 2.6), "y": 1.80, "top": "pad"},
+	{"id": "kite", "area": "kites", "centre": Vector2(-12.0, 12.6), "radius": Vector2(7.4, 4.6), "y": 1.85, "top": "boards"},
+	{"id": "photo", "area": "photo", "centre": Vector2(11.2, 11.4), "radius": Vector2(6.0, 4.4), "y": 2.35, "top": "view"},
 ]
 ## Ramps, bridges and stairs between two decks: straight from `from` to `to`
 ## (pad centres unless `a`/`b` aim the line), trimmed to the decks' edges.
-## `kind`: "ramp" (stepped treads), "bridge" (rope bridge) or "stair" (the long cloud stair).
+## `kind`: "ramp" (a gangway), "bridge" (cables and boards) or "stair" (the long one).
 const LINKS: Array[Dictionary] = [
 	{"from": "plaza", "to": "isle1", "width": 2.2, "kind": "ramp"},
 	{"from": "isle1", "to": "isle2", "width": 2.0, "kind": "ramp"},
@@ -62,6 +65,13 @@ const MAST := Vector3(-12.6, 1.85, 9.0)
 const KITE_POINT := Vector3(-11.4, 1.85, 10.6)
 const FRAME := Vector3(10.8, 2.35, 7.9)
 const PHOTO_POINT := Vector3(10.8, 2.35, 9.6)
+## Things with a curio of their own: the cabin that fell on the plaza, the air
+## plant, the davit, the hand siren and the coin telescope.
+const WRECK := Vector3(-3.0, GROUND_Y + 0.02, -9.05)
+const FILTER := Vector3(-14.0, 0.75, -7.8)
+const WINCH := Vector3(3.3, 1.80, 4.85)
+const SIREN := Vector3(-7.5, 1.85, 9.0)
+const SCOPE := Vector3(12.95, 2.35, 7.75)
 ## Twelve stand sites kept for the park's arcade games, three in each area.
 ## `stand` is the centre of the booth (ArcadeStands.FOOTPRINT, on its deck's
 ## height) and `point` where the visitor stands to play. A site shows a covered
@@ -102,15 +112,16 @@ func _build_region_geometry() -> void:
 	ArcadeStands.build(self, "sky")
 	_life = Life.new(self, _scenery)
 	_life.build()
+	Curios.new(self, _scenery, _life).build()
 	await build_pause()
-	Marquee.place(_kit, "sky", Vector3(3.25, GROUND_Y, -12.40), Color("#257cb7"), Color("#493c8a"))
+	Marquee.place(_kit, "sky", Vector3(3.25, GROUND_Y, -12.40), Color("#4b5d68"), Color("#a9552b"))
 	_kit.finish()
 	_life.hold_still()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("sky:wheel", "摩天輪 · 推它轉快一點", WHEEL_POINT)
-	_point("sky:balloon", "浮島步道 · 拉拉熱氣球的繩", BALLOON_POINT)
-	_point("sky:kites", "風箏台 · 把風箏放高", KITE_POINT)
-	_point("sky:photo", "雲霄攝影點 · 喀嚓一張", PHOTO_POINT)
+	_point("sky:wheel", "摩天輪 · 推推看", WHEEL_POINT)
+	_point("sky:balloon", "浮島步道 · 拉採樣氣球", BALLOON_POINT)
+	_point("sky:kites", "風箏台 · 把濾網放高", KITE_POINT)
+	_point("sky:photo", "雲霄攝影點 · 拍一張", PHOTO_POINT)
 	current_area = _area_at_position(ENTRY)
 
 
@@ -237,11 +248,11 @@ func ground_surface_y(position: Vector3) -> float:
 	var at := Vector2(position.x, position.z)
 	var height := floor_height(at)
 	if not is_nan(height): return height
-	return CLOUD_Y if BOUNDS.has_point(at) else LAWN_Y
+	return SMOG_Y if BOUNDS.has_point(at) else LAWN_Y
 
 
 ## At a deck's edge the walker slides along it, and a step over it is caught
-## and set back on the deck with a puff of cloud; a walker that somehow ends up
+## and set back on the deck in a burst of smog; a walker that somehow ends up
 ## off every deck (or below them) goes back to the last spot it stood safely.
 func _constrain_player(previous_position: Vector3) -> bool:
 	var current := player_spot()
@@ -278,10 +289,10 @@ func safe_reset_count() -> int:
 
 # --- What the areas do ---------------------------------------------------------
 
-## A push on the wheel: it speeds up for a turn and the cabins swing.
+## A push on the wheel: it swings on its axle until the jam bites again.
 func push_wheel() -> String:
 	_life.push_wheel()
-	return "轉了一圈。最高那節的燈沒跟著晃。"
+	return "晃了兩下又卡住。最高那節的燈沒跟著晃。"
 
 
 func tug_balloon() -> String:
@@ -328,8 +339,20 @@ func map_snapshot() -> Dictionary:
 		paths.append({"a": link.a, "b": link.b, "width": link.width, "kind": link.kind})
 	var stops: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var at: Vector3 = player_spot() if is_instance_valid(player) else ENTRY
 	return {"bounds": BOUNDS, "land": land, "areas": areas, "links": paths, "points": stops,
 		"sites": STAND_SITES.map(func(site: Dictionary) -> Vector3: return site.stand),
 		"player": at, "area": _area_at_position(at), "region": "sky"}
+
+
+## Six lamps carry the whole park after dark, so each burns harder than on the island.
+func lamp_level(_lamp: Light3D) -> float:
+	return lamp_energy_for_phase * 1.4
+
+
+## The signs here are painted on things; they stay readable from any deck.
+func _update_district_label_visibility() -> void:
+	pass

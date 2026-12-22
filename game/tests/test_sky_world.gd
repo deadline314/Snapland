@@ -1,9 +1,10 @@
 extends SceneTree
-## The Cloud Park standing alone: its four areas and their landmarks, decks at
+## The broken wheel park standing alone: its four areas and their landmarks, decks at
 ## several heights joined by ramps with no jump anywhere, a step off a deck
 ## caught and set back, the twelve kept stand sites, every interaction point
-## reached on foot, the wind (flags, kites, drifting clouds), the turning
-## wheel, lamps within budget and a truthful plan.
+## reached on foot, the wind (flags, kites, rags of smog), the jammed wheel
+## that rocks but never goes round, the curios, what answers when the walker
+## comes near, lamps within budget and a truthful plan.
 
 const World = preload("res://game/world/sky_world.gd")
 const Scenery = preload("res://game/world/sky_scenery.gd")
@@ -11,9 +12,10 @@ const Life = preload("res://game/world/sky_life.gd")
 const MapPanel = preload("res://game/ui/harbor_map_panel.gd")
 const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const SceneStandards = preload("res://game/world/scene_standards.gd")
-const LANDMARKS := ["SkyCloudSea", "SkyCloudBank", "SkyStructure", "SkyDeck_plaza", "SkyDeck_isle", "SkyDeck_deck", "SkyDeck_cloud",
-	"SkyWheel", "SkyWheelCabins", "SkyKites", "SkyKiteStrings", "SkyBalloon", "SkyBalloonRopes", "SkyDriftClouds",
-	"SkyCloudBridge", "SkyParkSign", "SkyPhotoSign", "SkyFloor"]
+const Curios = preload("res://game/world/sky_curios.gd")
+const LANDMARKS := ["SkySmogSea", "SkyApproach", "SkyStructure", "SkyDeck_plaza", "SkyDeck_wheel", "SkyDeck_isle1", "SkyDeck_isle4", "SkyDeck_kite", "SkyDeck_photo",
+	"SkyWheel", "SkyWheel/SkyRimLamps", "SkyWheelCabins", "SkyTopCabinLight", "SkyWindowLight", "SkyKites", "SkyKiteStrings", "SkyBalloon", "SkyBalloonRopes", "SkySmogRags",
+	"SkyBridgeBoards", "SkyFilterFan", "SkyBasket", "SkyParkSign", "SkyPhotoSign", "SkyFloor"]
 ## The follow camera shows this much ground around the player; scenery must reach 12 m further.
 const VIEW_REACH := 19.2 + 12.0
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
@@ -49,7 +51,7 @@ func _run() -> void:
 	await _reach([Vector2(-1.0, -12.4)] + _route("plaza", "isle1") + _route("isle1", "isle2") + [Vector2(World.BALLOON_POINT.x, World.BALLOON_POINT.z)], "sky:balloon", "浮島步道", 1.30)
 	await _reach(_route("isle2", "isle3") + _route("isle3", "kite") + [Vector2(World.KITE_POINT.x, World.KITE_POINT.z)], "sky:kites", "風箏台", 1.85)
 	await _reach(_route("kite", "isle3") + _route("isle3", "isle4") + _route("isle4", "photo") + [Vector2(World.PHOTO_POINT.x, World.PHOTO_POINT.z)], "sky:photo", "雲霄攝影點", 2.35)
-	# Down the long cloud stair to the wheel and back to the gate.
+	# Down the long stair to the wheel and back to the gate.
 	await _reach(_route("photo", "wheel") + [Vector2(4.0, -11.0), plaza], "region:welcome", "摩天輪", World.GROUND_Y)
 	await _check_edges()
 	_check_map()
@@ -67,13 +69,13 @@ func _run() -> void:
 func _check_landmarks() -> void:
 	for landmark: String in LANDMARKS:
 		_check(_world.get_node_or_null(landmark) != null, "the park has its %s" % landmark)
-	var sea := _world.get_node_or_null("SkyCloudSea") as MeshInstance3D
+	var sea := _world.get_node_or_null("SkySmogSea") as MeshInstance3D
 	_check(sea != null and (sea.mesh as PlaneMesh).size.x >= World.BOUNDS.size.x + 2.0 * VIEW_REACH
 		and (sea.mesh as PlaneMesh).size.y >= World.BOUNDS.size.y + 2.0 * VIEW_REACH and sea.position.y < World.GROUND_Y - 0.05,
-		"a sea of cloud runs past everything the camera can show, below every deck")
+		"the smog runs past everything the camera can show, below every deck")
 	var material := sea.material_override as ShaderMaterial if sea != null else null
-	_check(material != null and material.shader.resource_path.ends_with("sky_cloud_sea.gdshader") and not bool(material.get_shader_parameter("bounded")),
-		"standing alone the cloud sea is unbounded")
+	_check(material != null and material.shader.resource_path.ends_with("sky_smog_sea.gdshader") and not bool(material.get_shader_parameter("bounded")),
+		"standing alone the smog is unbounded")
 	for area: Dictionary in World.AREAS:
 		var post := _world.get_node_or_null("SkySignpost_" + String(area.id)) as Label3D
 		_check(post != null and post.text == area.label, "%s has its signpost" % area.label)
@@ -102,7 +104,7 @@ func _check_plan() -> void:
 		_check(is_equal_approx(World.floor_height(a.lerp(b, 0.5)), lerpf(link.ya, link.yb, 0.5)), "%s to %s carries the walker between the decks' heights" % [link.from, link.to])
 		_check(World.in_pad(World.pad(link.from), a + (a - b).normalized() * 0.2) and World.in_pad(World.pad(link.to), b + (b - a).normalized() * 0.2),
 			"%s to %s lands on both decks" % [link.from, link.to])
-	_check(World.links().any(func(link: Dictionary) -> bool: return link.kind == "stair" and a_long(link)), "a long cloud stair runs down from the photo deck")
+	_check(World.links().any(func(link: Dictionary) -> bool: return link.kind == "stair" and a_long(link)), "a long stair runs down from the photo deck")
 	var bodies := (_world.get_node("SkyFloor") as StaticBody3D).get_child_count()
 	_check(bodies == World.PADS.size() + World.LINKS.size(), "every deck and link stands on a physical floor (%d)" % bodies)
 
@@ -170,7 +172,7 @@ func _check_sites() -> void:
 	_check(open.size() == 12 - World.ArcadeStands.rows("sky").size(), "a site shows its tag until a game stands on it")
 	_check(_world._scenery.site_tags.size() == open.size() and _world._scenery.site_tags.all(func(tag: Label3D) -> bool: return tag.text == "準備中"),
 		"every empty site wears a 準備中 tag")
-	_check(_world.points.size() == 6 + World.ArcadeStands.rows("sky").size(), "empty sites are not interactive")
+	_check(_world.points.size() == 6 + Curios.LINES.size() + World.ArcadeStands.rows("sky").size(), "empty sites are not interactive")
 
 
 func _check_lamps() -> void:
@@ -182,12 +184,17 @@ func _check_lamps() -> void:
 	var lit := _world.lamps.filter(func(lamp: Light3D) -> bool: return lamp.light_energy > 0.0).size()
 	var shadowed := _world.lamps.filter(func(lamp: Light3D) -> bool: return lamp.shadow_enabled).size()
 	_check(lit > 0 and lit <= 8 and shadowed <= 2, "at night at most eight lamps are lit and two cast shadows")
-	_check(float(_world._life.glow_paint.get_shader_parameter("glow")) > 1.0, "the wheel's bulbs and cabin windows light up at night")
+	_check(float(_world._life.glow_paint.get_shader_parameter("glow")) > 1.0, "the bulbs still alive on the rim light up at night")
 	_world.set_time_of_day("noon")
 	_check(_world.lamps.all(func(lamp: Light3D) -> bool: return lamp.light_energy == 0.0) and float(_world._life.glow_paint.get_shader_parameter("glow")) < 0.1,
 		"by day every lamp and bulb is off")
-	var island := {"sky": Color.WHITE, "fog": Color.WHITE, "ambient": Color.WHITE, "ambient_energy": 1.0, "glow": 0.0}
-	_check(_world._air("night", island).sky != _world._air("noon", island).sky, "the park's sky turns deep blue after dark")
+	# air_target is the whole merged air of the hour; _air() only holds a region's own exceptions.
+	var day_air: Dictionary = _world.air_target.duplicate()
+	_world.set_time_of_day("night")
+	var night_air: Dictionary = _world.air_target.duplicate()
+	_world.set_time_of_day("noon")
+	_check(night_air.has("sky") and day_air.has("sky") and (night_air.sky as Color).get_luminance() < (day_air.sky as Color).get_luminance() * 0.5,
+		"the park's sky turns dark after nightfall")
 
 
 func _check_life() -> void:
@@ -196,31 +203,33 @@ func _check_life() -> void:
 	var materials: int = _world.material_cache.size()
 	var angle := life.wheel_angle()
 	var kite := life.kite_position(0)
-	var cloud := life.cloud_position(1)
+	var rag := life.rag_position(1)
 	await _frames(60)
-	_check(life.wheel_angle() != angle and absf(angle_difference(angle, life.wheel_angle())) < 0.2, "the wheel turns slowly")
-	_check(life.cloud_position(1).distance_to(cloud) > 0.05, "clouds drift past")
-	var moved := (life.cloud_position(1) - cloud)
-	_check(Vector2(moved.x, moved.z).normalized().dot(Vector2(WIND.x, WIND.z)) > 0.95, "clouds drift downwind")
+	_check(life.wheel_angle() != angle and absf(life.wheel_angle()) <= Life.ROCK + 0.001, "the jammed wheel rocks in the wind and never goes round")
+	_check(life.rag_position(1).distance_to(rag) > 0.05, "rags of smog drift past")
+	var moved := (life.rag_position(1) - rag)
+	_check(Vector2(moved.x, moved.z).normalized().dot(Vector2(WIND.x, WIND.z)) > 0.95, "the smog drifts downwind")
 	var high := 0
 	var low := 0
-	for index in Life.DRIFT_CLOUDS:
-		var at := life.cloud_position(index)
+	for index in Life.DRIFT_RAGS:
+		var at := life.rag_position(index)
 		if at.y > 1.6: high += 1
 		if at.y < 1.1: low += 1
-	_check(high >= 3 and low >= 6, "clouds pass at walkway height and below the decks (%d high, %d low)" % [high, low])
+	_check(high >= 3 and low >= 6, "smog passes at walkway height and below the decks (%d high, %d low)" % [high, low])
 	_check(life.kite_position(0).distance_to(kite) > 0.01, "the kites ride the wind")
 	for index in Life.KITES.size():
 		var reel: Vector3 = _world._scenery.kite_reels[index]
 		var flown := life.kite_position(index) - reel
 		_check(flown.y > 3.5 and Vector3(flown.x, 0, flown.z).dot(WIND) > 3.0, "kite %d flies high and downwind of its reel" % index)
-	for index in Life.CABINS:
+	for index in Life.CABIN_ANGLES.size():
 		var cabin := life.cabin_position(index)
 		var hub := World.WHEEL + Vector3(0, Scenery.HUB_HEIGHT, 0)
-		_check(absf(cabin.distance_to(hub) - Scenery.WHEEL_RADIUS) < 0.01, "cabin %d rides the rim" % index)
+		_check(absf(cabin.distance_to(hub) - Scenery.WHEEL_RADIUS) < 0.01, "cabin %d hangs from the rim" % index)
+		_check(life.cabin_position(index).y <= life.cabin_position(0).y, "the lit cabin is the highest")
+	_check((_world.get_node("SkyTopCabinLight") as Node3D).position.is_equal_approx(life.cabin_position(0)), "the top cabin's light is on")
 	var flags := _world.get_node_or_null("Scenery_sky-flags") as MultiMeshInstance3D
 	var placed: Array[Transform3D] = _world._kit.batch("sky-flags", null, null).transforms
-	_check(flags != null and flags.multimesh.instance_count == placed.size() and placed.size() >= 8, "wind flags line the bridge and the kite mast")
+	_check(flags != null and flags.multimesh.instance_count == placed.size() and placed.size() >= 8, "wind flags line the causeway and the kite mast")
 	if flags != null:
 		var downwind := true
 		for place: Transform3D in placed:
@@ -228,14 +237,13 @@ func _check_life() -> void:
 		_check(downwind, "every wind flag points the way the wind blows")
 		var shader := (flags.material_override as ShaderMaterial).shader
 		_check(shader.code.contains("wind_gust"), "the flags flutter harder in the island's gusts")
-	# A push spins the wheel faster; a tug and the kites answer too.
-	angle = life.wheel_angle()
-	await _frames(30)
-	var calm := absf(angle_difference(angle, life.wheel_angle()))
+	# A push makes the wheel swing until it jams again; a tug and the kites answer too.
 	_check(_world.push_wheel().contains("最高那節"), "the wheel answers a push")
-	angle = life.wheel_angle()
-	await _frames(30)
-	_check(absf(angle_difference(angle, life.wheel_angle())) > calm * 2.0, "a push turns the wheel faster")
+	var swung := 0.0
+	for tick in 60:
+		await _frames(1)
+		swung = maxf(swung, absf(life.wheel_angle()))
+	_check(swung > Life.ROCK * 2.0 and swung < 0.3, "a push swings the wheel far past its usual rocking (%.2f)" % swung)
 	var before := life.kite_position(1)
 	_check(_world.fly_kites().contains("風箏"), "the kite terrace answers")
 	await _frames(90)
@@ -243,18 +251,19 @@ func _check_life() -> void:
 	_check(_world.tug_balloon().contains("繩子") and _world.take_photo().contains("雲霄攝影點"), "the balloon and the photo point answer")
 	await _frames(2)
 	_check((_world.get_node("SkyCameraFlash") as MeshInstance3D).visible, "the camera flashes")
+	await _check_answers(life)
 	# Reduced motion: one still frame.
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(4)
 	angle = life.wheel_angle()
 	var held := life.kite_position(2)
 	var balloon := life.balloon_position()
-	var drift := life.cloud_position(3)
+	var drift := life.rag_position(3)
 	await _frames(30)
-	_check(life.wheel_angle() == angle and life.kite_position(2) == held and life.balloon_position() == balloon and life.cloud_position(3) == drift,
+	_check(life.wheel_angle() == angle and life.kite_position(2) == held and life.balloon_position() == balloon and life.rag_position(3) == drift,
 		"nothing moves under reduced motion")
-	_check(float(_world._scenery.flag_material.get_shader_parameter("motion")) == 0.0 and float(_world._scenery.cloud_sea.get_shader_parameter("motion")) == 0.0,
-		"reduced motion steadies the flags and the cloud sea")
+	_check(float(_world._scenery.flag_material.get_shader_parameter("motion")) == 0.0 and float(_world._scenery.smog_sea.get_shader_parameter("motion")) == 0.0,
+		"reduced motion steadies the flags and the smog")
 	_world.apply_settings({"reduced_motion": false})
 	for phase: String in ["dusk", "night", "dawn", "noon"]:
 		_world.set_time_of_day(phase)
@@ -263,8 +272,32 @@ func _check_life() -> void:
 		"the living park reuses its nodes and materials through motion settings and time of day")
 
 
+## What notices the walker: whoever is in the top cabin, the boards of the
+## cable bridge, and every curio, which says something new each time.
+func _check_answers(life: Life) -> void:
+	_place(Vector3(Life.WINDOW_AT.x, World.GROUND_Y, Life.WINDOW_AT.z))
+	await _frames(70)
+	_check(life.noticed() > 0.9, "someone in the top cabin sees the walker standing in its light")
+	for link: Dictionary in World.links():
+		if link.kind != "bridge": continue
+		var middle: Vector2 = (link.a as Vector2).lerp(link.b, 0.5)
+		_place(Vector3(middle.x, lerpf(link.ya, link.yb, 0.5), middle.y))
+	await _frames(40)
+	_check(life.plank_dip() > Life.PLANK_GIVE * 0.4, "the bridge's boards give under the walker (%.3f m)" % life.plank_dip())
+	_check(life.noticed() < 0.1, "the figure in the light stops waving once the walker has left")
+	_place(World.ENTRY)
+	await _frames(40)
+	_check(life.plank_dip() < 0.005, "the boards spring back")
+	var curios := _world.points.filter(func(entry: Dictionary) -> bool: return str(entry.id).contains(":curio:"))
+	_check(curios.size() >= 6, "the park keeps at least six curios (%d)" % curios.size())
+	for entry: Dictionary in curios:
+		_check(entry.has("act") and str(entry.label).length() <= 16, "%s is a short prompt with something behind it" % entry.id)
+		var first: String = entry.act.call()
+		_check(not first.is_empty() and first != entry.act.call(), "%s answers differently the second time" % entry.id)
+
+
 ## A step off any deck is caught: the walker stays on the deck it stood on,
-## at that deck's height, with a puff of cloud; a walker found off every deck
+## at that deck's height, in a burst of smog; a walker found off every deck
 ## goes back to the last safe spot.
 func _check_edges() -> void:
 	var puffed := 0
@@ -280,7 +313,7 @@ func _check_edges() -> void:
 		_check(World.in_pad(entry, Vector2(at.x, at.z)) and absf(at.y - float(entry.y)) < 0.12 and _world.player.is_on_floor(),
 			"walking off the %s edge leaves the walker safely on it" % spec[0])
 		puffed += int(_world._life.catching())
-	_check(puffed >= 3, "a caught step shows a puff of cloud (%d of 4)" % puffed)
+	_check(puffed >= 3, "a caught step shows a burst of smog (%d of 4)" % puffed)
 	var safe := _world.last_safe_position()
 	_world.player.position = Vector3(0.0, -3.0, 0.0)
 	_world._constrain_player(Vector3(0.0, 1.0, 0.0))
@@ -341,14 +374,14 @@ func _check_reach() -> void:
 func _check_map() -> void:
 	var snapshot := _world.map_snapshot()
 	_check(snapshot.region == "sky" and snapshot.areas.size() == World.PADS.size() and snapshot.links.size() == World.LINKS.size() and snapshot.sites.size() == 12
-		and snapshot.points.size() == _world.points.size(), "the plan lists the decks, links, stand sites and points")
+		and snapshot.points.size() == _world.points.size() - Curios.LINES.size(), "the plan lists the decks, links, stand sites and points")
 	for area: Dictionary in snapshot.areas:
 		_check(World.BOUNDS.encloses(area.rect), "the plan keeps %s inside the park" % area.id)
 	var map := MapPanel.new()
 	map.setup(snapshot)
 	root.add_child(map)
 	var locations := map.find_child("SkyMapLocations", true, false)
-	_check(map.find_child("SkyMapTerrain", true, false) != null and locations != null and locations.get_child_count() == _world.points.size()
+	_check(map.find_child("SkyMapTerrain", true, false) != null and locations != null and locations.get_child_count() == _world.points.size() - Curios.LINES.size()
 		and map.snapshot.player == _world.player.position, "map shows all locations and the real player")
 	snapshot.areas[0].label = "missing"
 	_check(_world.map_snapshot().areas[0].label == "摩天輪", "map snapshot is detached from world data")

@@ -65,7 +65,10 @@ const REGIONS := {
 	# Above the smog: the second bright place, and the only real sunlight.
 	"sky": {
 		"day": {"sky": Color("#b9c6cb"), "fog": Color("#c9cfcd"), "fog_density": 0.0024, "ambient": Color("#b7c4cc"), "ambient_energy": 0.95, "sun": Color("#ffe2b0"), "sun_energy": 2.20, "shadow_tint": Color("#33526a"), "tint_strength": 0.3, "saturation": 1.10, "contrast": 1.1, "vignette": 0.3},
-		"dusk": {"sky": Color("#c47a4e"), "fog": Color("#cf8a5c"), "sun": Color("#ff8a3c"), "sun_energy": 2.18, "ambient": Color("#96899c")},
+		"dawn": {"sky": Color("#8d9aa8"), "fog": Color("#a3a7aa"), "fog_density": 0.0024, "ambient": Color("#a9b6c4"), "ambient_energy": 0.84, "sun": Color("#ffc48c"), "sun_energy": 1.95, "saturation": 1.08},
+		"dusk": {"sky": Color("#d08450"), "fog": Color("#d8935f"), "sun": Color("#ff9a48"), "sun_energy": 2.75, "ambient": Color("#9c98ae"), "ambient_energy": 0.86},
+		# Clear above the smog, so the moon gets through as well.
+		"night": {"sky": Color("#131d2a"), "fog": Color("#223142"), "ambient": Color("#7b93ae"), "ambient_energy": 0.92, "sun": Color("#a8c6ea"), "sun_energy": 1.05, "glow": 0.34, "contrast": 1.14, "vignette": 0.4},
 	},
 	"cinema": {
 		"day": {"sky": Color("#45505f"), "fog": Color("#525b66"), "ambient": Color("#94a0b4"), "ambient_energy": 0.98, "sun": Color("#ffe3b8"), "sun_energy": 2.0, "shadow_tint": Color("#1a2a4a"), "saturation": 0.97, "contrast": 1.2},

@@ -83,11 +83,11 @@ const BANDS := {
 		"lamps": 1,
 	},
 	"sky": {
-		# Little clouds have drifted down onto the lawn; windsocks and pinwheels
-		# point downwind and small kites fly from stakes toward the park.
-		"density": 0.5, "props": [["cloud_puff", 3.0, 0.0], ["pinwheel", 2.5, 0.0], ["windsock", 2.0, 0.15], ["kite_stake", 1.4, 0.3]],
-		"colors": [Color("#ff8a6b"), Color("#7cc4ec"), Color("#ffd35c"), Color("#8fe0c4"), Color("#fbfdff")],
-		"tiles": [Color("#c9bfa8"), Color("#b8ae98"), Color("#d4cbb5"), Color("#a9bccb")],
+		# What blew off the park: windsocks still pointing downwind, a kite or two
+		# on its stake, lengths of duct. The lawn turns to poured slabs near the gate.
+		"density": 0.5, "props": [["pipe", 3.0, 0.0], ["windsock", 2.4, 0.15], ["kite_stake", 1.4, 0.3]],
+		"colors": [Color("#b0602f"), Color("#8f9ba0"), Color("#5f6d75"), Color("#7b8a91"), Color("#b4b6b1")],
+		"tiles": [Color("#a2a39d"), Color("#8c9294"), Color("#b0b1aa"), Color("#7d878b")],
 	},
 	"cinema": {
 		# Struck props wash up on the banks: film cans, cardboard visitors and lamps
