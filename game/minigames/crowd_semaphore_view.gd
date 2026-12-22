@@ -459,7 +459,7 @@ func _build_signal_surface() -> void:
 	_card_label(crossing, "CrossingTitle", 19, TEXT_LIGHT, 194.0).text = "路口"
 	_crossing_label = _card_label(crossing, "CrossingState", 16, TEXT_GOLD, 194.0)
 	var forecast := _make_card("ArrivalForecastCard", Vector2(FORECAST_CARD_X, CARD_TOP))
-	_card_label(forecast, "ForecastTitle", 19, TEXT_LIGHT, 194.0).text = "到站預告"
+	_card_label(forecast, "ForecastTitle", 19, TEXT_LIGHT, 194.0).text = "等一下會來"
 	for row in 2:
 		_forecast_labels.append(_card_label(forecast, "ForecastRow%d" % row, 15, TEXT_GOLD, 194.0))
 
@@ -610,8 +610,8 @@ func _update_signal_surface(snapshot: Dictionary) -> void:
 		_queue_labels[lane].text = "空" if queue.is_empty() else "%d 隊 %d 人%s" % [queue.size(), int(risk.get("people", 0)), "・救援" if bool(risk.get("rescue", false)) else ""]
 		_queue_strips[lane].color = Color("#d17662") if not queue.is_empty() and (least_ratio < 0.28 or must_go) else Color("#78a890")
 		var lamp := "黃燈" if phase_value == "clearance" else ("綠燈" if lane == _walk_lane else "紅燈")
-		var detail := "暢通" if queue.is_empty() else "最急 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
-		if must_go: detail = "先放這側！剩 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
+		var detail := "沒有人" if queue.is_empty() else "最急 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
+		if must_go: detail = "先放這邊！剩 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
 		elif bool(risk.get("lost", false)): detail = "來不及了"
 		elif advised: detail = "建議先放 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
 		_lane_status_labels[lane].text = "%s・%s" % [lamp, detail]
@@ -621,17 +621,17 @@ func _update_signal_surface(snapshot: Dictionary) -> void:
 	if _crossing_label != null:
 		var free_in := float(snapshot.get("time_to_free", 0.0))
 		match phase_value:
-			"walk": _crossing_label.text = "%s通行中・%.1f 秒後可換" % ["橫向" if _walk_lane == 0 else "縱向", free_in]
-			"clearance", "all_red": _crossing_label.text = "清場中・%.1f 秒後放行" % free_in
-			"finished": _crossing_label.text = "六隊已處理完"
-			_: _crossing_label.text = "空出・可立即放行"
+			"walk": _crossing_label.text = "%s在過・%.1f 秒後可換" % ["橫向" if _walk_lane == 0 else "縱向", free_in]
+			"clearance", "all_red": _crossing_label.text = "清空中・%.1f 秒後放行" % free_in
+			"finished": _crossing_label.text = "六隊都處理完了"
+			_: _crossing_label.text = "路口空了・可以馬上放行"
 	var upcoming: Array = snapshot.get("upcoming", [])
 	for row in _forecast_labels.size():
 		if row < upcoming.size() and upcoming[row] is Dictionary:
 			var next: Dictionary = upcoming[row]
 			_forecast_labels[row].text = "%.1f 秒後 %s %d 人%s" % [float(next.get("eta", 0.0)), "橫向" if int(next.get("lane", 0)) == 0 else "縱向", int(next.get("people", 0)), "・救援" if bool(next.get("rescue", false)) else ""]
 		else:
-			_forecast_labels[row].text = "—" if row > 0 or not upcoming.is_empty() else "已無新隊伍"
+			_forecast_labels[row].text = "—" if row > 0 or not upcoming.is_empty() else "沒有新的隊伍了"
 
 func _update_lighting() -> void:
 	for card in _cards:

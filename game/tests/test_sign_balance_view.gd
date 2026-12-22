@@ -249,7 +249,7 @@ func _test_actual_session_feedback(view: Control, fixture_viewport: SubViewport)
 	session.presentation = view
 	session.move_child(view, 0)
 	session._layout_presentation()
-	session._feedback("中心精準！", session.MINT)
+	session._feedback("停在正中間！", session.MINT)
 	await process_frame
 	await process_frame
 	var feedback := session.minigame_hud.find_child("ContextFeedback", true, false) as Control

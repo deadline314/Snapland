@@ -175,7 +175,7 @@ func _test_live_feedback_and_lighting() -> void:
 	model.set_frame_center(start.target_box.get_center() + Vector2(82.0, 0.0))
 	view.present_state(model.snapshot(), "aim", false, "dusk")
 	var feedback: Dictionary = view.semantic_feedback()
-	_expect(feedback.coverage_text in ["完整", "入框", "裁切"] and feedback.coverage_shape in ["closed_frame", "partial_frame", "cropped_frame"] and feedback.center_text in ["置中", "偏移"] and feedback.timing_text in ["合焦", "等待姿勢"], "coverage, framing, and pose status use distinct shapes plus explicit words")
+	_expect(feedback.coverage_text in ["完整", "入框", "裁切"] and feedback.coverage_shape in ["closed_frame", "partial_frame", "cropped_frame"] and feedback.center_text in ["置中", "偏移"] and feedback.timing_text in ["合焦", "等姿勢擺好"], "coverage, framing, and pose status use distinct shapes plus explicit words")
 	var feedback_ref: Dictionary = feedback
 	view.present_state(model.snapshot(), "aim", false, "night")
 	_expect(is_same(view.semantic_feedback(), feedback_ref), "live status labels refresh in one cached dictionary")
@@ -241,7 +241,7 @@ func _test_reduced_motion_and_model_bounds() -> void:
 		model.step(0.1)
 	view.present_state(model.snapshot(), "aim", true, "dawn")
 	_expect(view.pose_frame_for(model.snapshot()) == reduced_idle_frame, "reduced motion holds one decorative idle frame while time advances")
-	_expect(waiting_cue == "等待姿勢" and view.semantic_feedback().timing_text == "合焦", "reduced motion preserves the real readiness cue and timing information")
+	_expect(waiting_cue == "等姿勢擺好" and view.semantic_feedback().timing_text == "合焦", "reduced motion preserves the real readiness cue and timing information")
 	view.present_state(model.snapshot(), "aim", false, "dawn")
 	_expect(view.pose_frame_for(model.snapshot()) != reduced_idle_frame, "normal motion retains the authored time-based pose change")
 	var cropped := BubblePhotoModel.new()

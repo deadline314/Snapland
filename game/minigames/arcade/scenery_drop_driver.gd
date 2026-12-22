@@ -56,15 +56,15 @@ func _init() -> void:
 	round_seconds = 50.0
 	thresholds = [200, 550, 900]
 	verdicts = [
-		"演員扁了，合約有寫不賠。",
-		"布景下來了，人閃得快。",
-		"快到演員還沒換好臉。",
-		"旁白才張嘴，景就到了。",
+		"演員被壓扁了，合約寫說不賠。",
+		"布景有下來，還好人閃得快。",
+		"太快了，演員都還沒換好臉。",
+		"旁白嘴巴才打開，景就到了。",
 	]
 	variants = [
-		{"id": "standard", "label": "首演之夜", "doubles": 0.25, "double_from": 0.4, "slips": 0.2, "slip_from": 0.3},
-		{"id": "doubles", "label": "雙景連演", "doubles": 0.5, "double_from": 0.12, "slips": 0.1, "slip_from": 0.4},
-		{"id": "slips", "label": "口誤旁白", "doubles": 0.12, "double_from": 0.45, "slips": 0.45, "slip_from": 0.12},
+		{"id": "standard", "label": "第一天演出", "doubles": 0.25, "double_from": 0.4, "slips": 0.2, "slip_from": 0.3},
+		{"id": "doubles", "label": "一次喊兩景", "doubles": 0.5, "double_from": 0.12, "slips": 0.1, "slip_from": 0.4},
+		{"id": "slips", "label": "旁白會講錯", "doubles": 0.12, "double_from": 0.45, "slips": 0.45, "slip_from": 0.12},
 	]
 	score_label = "換景得分"
 	view_script = View

@@ -94,7 +94,7 @@ func _draw_order() -> void:
 	for point: Vector2 in state.path: small.append(card.get_center() + Vector2(0, -8) + (point - Driver.CENTRE) * 0.36)
 	draw_polyline(small, Color("#5a2a4a", 1.0 - gone), 5.0) # flat: mark
 	_draw_eyes(str(state.beast), card.get_center() + Vector2(0, -8), 0.36, 1.0 - gone)
-	label(card.position + Vector2(98, 156), "要一隻%s" % str(state.beast_name), 22, Color("#35203a"), 1.0, 1.0 - gone, false)
+	label(card.position + Vector2(98, 156), "我要一隻%s" % str(state.beast_name), 22, Color("#35203a"), 1.0, 1.0 - gone, false)
 
 
 func _draw_eyes(beast: String, middle: Vector2, grow: float, alpha := 1.0) -> void:
@@ -139,4 +139,4 @@ func _draw_snapped(gone: float) -> void:
 	for strand in 5:
 		var x := 540.0 + strand * 50
 		Stage.strip(self, "syrup", feet + Vector2((strand - 2) * 34, -70 - strand % 2 * 60), Vector2(x, 640), 15.0, strand * 40.0)
-	label(Vector2(640, 262), "糖斷了，人也黏住了。", 34, CREAM, pop_in(gone))
+	label(Vector2(640, 262), "糖斷掉了，人也黏住了。", 34, CREAM, pop_in(gone))

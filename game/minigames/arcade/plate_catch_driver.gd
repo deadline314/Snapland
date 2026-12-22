@@ -57,21 +57,21 @@ var _last_was_pie := false
 
 
 func _init() -> void:
-	verb = "飛碟到圈裡就按，派要放過"
+	verb = "盤子飛到圈裡就按，派不要接"
 	hint = [["空白鍵", "疊高盤"]]
 	round_seconds = 45.0
 	thresholds = [250, 600, 950]
 	verdicts = [
-		"小丑臉上只剩奶油。",
-		"接到幾個，碎的算你的。",
-		"疊到看不見小丑的臉。",
-		"盤子碰到燈架，還沒倒。",
+		"小丑臉上只剩下奶油。",
+		"有接到幾個，破掉的都算你的。",
+		"疊到都看不見小丑的臉了。",
+		"盤子碰到燈架了，還是沒有倒。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準飛碟", "pies": 0.18, "pairs": 1.0, "arc": 1.0},
-		{"id": "pies", "label": "奶油派大放送", "pies": 0.34, "pairs": 1.0, "arc": 1.0},
-		{"id": "pairs", "label": "成雙飛碟", "pies": 0.14, "pairs": 2.0, "arc": 1.0},
-		{"id": "high", "label": "高拋飛碟", "pies": 0.18, "pairs": 1.0, "arc": 1.7},
+		{"id": "standard", "label": "一般的飛盤", "pies": 0.18, "pairs": 1.0, "arc": 1.0},
+		{"id": "pies", "label": "今天奶油派很多", "pies": 0.34, "pairs": 1.0, "arc": 1.0},
+		{"id": "pairs", "label": "飛盤一次來兩個", "pies": 0.14, "pairs": 2.0, "arc": 1.0},
+		{"id": "high", "label": "飛盤丟得很高", "pies": 0.18, "pairs": 1.0, "arc": 1.7},
 	]
 	score_label = "接盤得分"
 	view_script = View
@@ -125,7 +125,7 @@ func _tick(_delta: float) -> void:
 			pies_dodged += 1
 			# Letting a pie by only pays while there is a tower to protect.
 			if tower > 0:
-				add_score(PIE_DODGE_POINTS, "放過了！+%d" % PIE_DODGE_POINTS)
+				add_score(PIE_DODGE_POINTS, "沒接派！+%d" % PIE_DODGE_POINTS)
 			sound(64)
 		else:
 			_topple("miss", int(thing.side))
@@ -144,7 +144,7 @@ func _press(button: StringName) -> void:
 		fumble_at = clock
 		if tower > 0:
 			tower -= 1
-			say("手滑！", false)
+			say("手滑了！", false)
 		sound(50)
 		return
 	flying.erase(target)
@@ -233,7 +233,7 @@ func _topple(reason: String, side: int) -> void:
 	tower = 0
 	flying.clear()
 	sound(45)
-	var line := "滿臉奶油！" if reason == "pie" else "盤塔倒了！"
+	var line := "滿臉奶油！" if reason == "pie" else "盤子全倒了！"
 	# A pie in the face is always a mistake; the first dropped plate is a free lesson.
 	funny_fail(line, reason == "pie" or topples > 1)
 	_set_mood("topple")

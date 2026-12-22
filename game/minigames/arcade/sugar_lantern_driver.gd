@@ -49,14 +49,14 @@ var _bag: Array[String] = []
 
 
 func _init() -> void:
-	verb = "一筆畫完牠"
-	hint = [["方向鍵", "轉糖勺"], ["糖不會停", "別離線"]]
+	verb = "照著線，一筆畫完牠"
+	hint = [["方向鍵", "轉糖勺"], ["糖不會停", "不要離開線"]]
 	round_seconds = 55.0
 	thresholds = [220, 560, 860]
-	verdicts = ["客人拿到一根棍子。", "提得起來，腿有點細。", "整隻離板，客人捨不得咬。", "客人問牠吃什麼。"]
+	verdicts = ["客人只拿到一根棍子。", "有提得起來，腿有一點細。", "整隻都有拿起來，客人捨不得咬。", "客人問你牠要吃什麼。"]
 	variants = [
-		{"id": "fade", "label": "客人急，樣張很快收走", "keep": 230.0, "flow": 1.0},
-		{"id": "thin", "label": "糖太稀，流得快", "keep": 480.0, "flow": 1.22},
+		{"id": "fade", "label": "客人在趕，樣張很快就收走", "keep": 230.0, "flow": 1.0},
+		{"id": "thin", "label": "糖比較稀，會流很快", "keep": 480.0, "flow": 1.22},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "糖錢"
@@ -172,14 +172,14 @@ func _finish() -> void:
 	drawn += 1
 	var same := likeness > 0.9
 	if same: feel(&"big")
-	var word := "很像" if same else ("有點像%s" % NAMES[beast] if likeness > 0.68 else "這是什麼")
+	var word := "很像" if same else ("有點像%s" % NAMES[beast] if likeness > 0.68 else "這是什麼東西")
 	pay(roundi(LIKENESS * likeness * likeness) + (SAME if same else 0), word, 72 + roundi(likeness * 12.0))
 	_enter_phase("lift")
 
 
 func _snap() -> void:
 	snap_at = clock
-	if stage == "play" and touched: blunder("糖斷了", 1.5)
+	if stage == "play" and touched: blunder("糖斷掉了", 1.5)
 	else: _order()
 
 

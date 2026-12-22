@@ -74,7 +74,7 @@ var _mid_skiff_right_points := PackedVector2Array()
 var _near_tideline_points := PackedVector2Array()
 var _feedback_cache: Dictionary = {
 	"coverage_text":"裁切", "coverage_shape":"open_frame", "center_text":"偏移",
-	"center_shape":"offset_crosshair", "timing_text":"等待姿勢",
+	"center_shape":"offset_crosshair", "timing_text":"等姿勢擺好",
 	"timing_shape":"aperture_closed", "timing_quality":0.0
 }
 
@@ -183,8 +183,8 @@ func bubble_status_text() -> String:
 	if bubble_phase == "launched":
 		if bool(_bubble_state.get("enveloped", false)): return "全身入泡"
 		return "泡泡漂浮 · %0.1fs" % float(_bubble_state.get("remaining", 0.0))
-	if bubble_phase == "popped": return "泡泡已破"
-	return "按住 E / 右鍵吹泡"
+	if bubble_phase == "popped": return "泡泡破了"
+	return "按住 E / 右鍵吹泡泡"
 
 func camera_body_rect() -> Rect2:
 	return CAMERA_BODY
@@ -300,7 +300,7 @@ func photo_label_text(index: int) -> Array[String]:
 	if index < 0 or index >= 3:
 		return []
 	var photos: Array = _model_snapshot.get("photos", [])
-	var lines: Array[String] = ["第 %d 張" % (index + 1), _photo_status_from(photos, index) if index < photos.size() else "尚未拍攝"]
+	var lines: Array[String] = ["第 %d 張" % (index + 1), _photo_status_from(photos, index) if index < photos.size() else "還沒拍"]
 	if index < photos.size() and photos[index] is Dictionary:
 		var shot: Dictionary = photos[index]
 		lines.append("%d 分  ·  %s" % [int(shot.get("score", 0)), photo_light_label(index)])
@@ -317,7 +317,7 @@ func readout_label_text(index: int) -> String:
 	return values[index] if index >= 0 and index < values.size() else ""
 
 func focus_label_text() -> String:
-	return "合焦可拍" if bool(_model_snapshot.get("focus_available", false)) else "等待清晰姿勢"
+	return "合焦了，可以拍" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
 
 func preview_label_text() -> String:
 	return "預估分數  %03d" % int(_model_snapshot.get("score_preview", 0))
@@ -343,13 +343,13 @@ func photo_body_rect(index: int) -> Rect2:
 func photo_status_text(index: int) -> String:
 	var shot := _photo_at(index)
 	if shot.is_empty():
-		return "等待拍攝" if index >= _photo_count() else "未取得照片"
+		return "等著拍" if index >= _photo_count() else "沒有照片"
 	if not bool(shot.get("captured", false)):
-		return "錯過快門"
+		return "沒有拍到"
 	if bool(shot.get("perfect", false)):
 		return "完整・置中・合焦"
 	if not bool(shot.get("qualified", false)):
-		return "構圖未達標"
+		return "構圖不合格"
 	return "合照合格"
 
 func photo_light_label(index: int) -> String:
@@ -371,7 +371,7 @@ func _refresh_feedback() -> void:
 	_feedback_cache["coverage_shape"] = ("closed_frame" if coverage >= 0.999 else ("partial_frame" if coverage >= 0.80 else "cropped_frame")) if frame_enclosed else "cropped_frame"
 	_feedback_cache["center_text"] = "置中" if centering >= 0.92 else "偏移"
 	_feedback_cache["center_shape"] = "balanced_crosshair" if centering >= 0.92 else "offset_crosshair"
-	_feedback_cache["timing_text"] = "合焦" if bool(_model_snapshot.get("focus_available", false)) else "等待姿勢"
+	_feedback_cache["timing_text"] = "合焦" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
 	_feedback_cache["timing_shape"] = "aperture_open" if bool(_model_snapshot.get("focus_available", false)) else "aperture_closed"
 	_feedback_cache["timing_quality"] = timing
 
@@ -615,7 +615,7 @@ func _draw_camera_controls() -> void:
 	draw_rect(Rect2(slot.position, Vector2(slot.size.x * coverage, 2.0)), Props.lighten(lit, 0.45))
 	if _phase == "exposure":
 		draw_rect(BubblePhotoModelScript.PLAY_RECT, Color("#fff4db", 0.78), false, 3.0)
-		draw_string(ThemeDB.fallback_font, EXPOSURE_TEXT_RECT.position + Vector2(0.0, 18.0), "曝光中・相片顯影", HORIZONTAL_ALIGNMENT_RIGHT, EXPOSURE_TEXT_RECT.size.x, 15, READOUT_INK)
+		draw_string(ThemeDB.fallback_font, EXPOSURE_TEXT_RECT.position + Vector2(0.0, 18.0), "曝光中・照片慢慢出來", HORIZONTAL_ALIGNMENT_RIGHT, EXPOSURE_TEXT_RECT.size.x, 15, READOUT_INK)
 
 func _draw_photo_rail() -> void:
 	var photos: Array = _model_snapshot.get("photos", [])
@@ -717,11 +717,11 @@ func _photo_at(index: int) -> Dictionary:
 func _photo_status_from(photos: Array, index: int) -> String:
 	var shot: Dictionary = photos[index]
 	if not bool(shot.get("captured", false)):
-		return "錯過快門"
+		return "沒有拍到"
 	if bool(shot.get("perfect", false)):
 		return "完整・置中・合焦"
 	if not bool(shot.get("qualified", false)):
-		return "構圖未達標"
+		return "構圖不合格"
 	return "合照合格"
 
 func _photo_count() -> int:

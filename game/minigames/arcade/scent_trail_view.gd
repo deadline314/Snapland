@@ -136,7 +136,7 @@ func _draw_gag() -> void:
 			stand("folk_1", feet + Vector2(74, 0), 430.0)
 			stand("folk_4", feet + Vector2(-92, 0), 410.0)
 			traveller(&"idle", Vector2(330, 650), 320.0, "sorry")
-			label(Vector2(760, 206), "來借多少？", 36, GOLD, pop_in(gone))
+			label(Vector2(760, 206), "你要借多少？", 36, GOLD, pop_in(gone))
 	# The shutter goes up in one bang.
 	if open < 1.0: Stage.fill(self, "shutter", Rect2(door.position, Vector2(door.size.x, door.size.y * (1.0 - open))))
 

@@ -91,7 +91,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	cue_index = -1
 	note_start_serial = 0
 	current_cue = -1
-	last_event = "聽第一句海邊樂譜"
+	last_event = "先聽第一句"
 	ended = false
 	success = false
 	devil_success = false
@@ -162,26 +162,26 @@ func play_note(index: int) -> Dictionary:
 	last_scored_phrase = phrase_index
 	last_note_grade = "wrong" if not correct else ("off_time" if late or early else ("precise" if timing_error <= PRECISE_WINDOW else "close"))
 	if not correct:
-		_register_error("音符錯了，樂句從頭再聽一次")
+		_register_error("音敲錯了，這句從頭再聽一次")
 		_begin_listen(WRONG_PAUSE, false)
 	elif late or early:
-		_register_error("節奏偏早／偏晚，音符正確，繼續演奏")
+		_register_error("音是對的，只是太早或太晚，繼續敲")
 		_advance_input(false)
 	elif timing_error <= PRECISE_WINDOW:
 		precise_notes += 1
 		score += roundi(PRECISE_SCORE * (1.0 + bold))
-		last_event = "音高與節奏都準確"
+		last_event = "音和節奏都很準"
 		_advance_input(true)
 	else:
 		_phrase_precise = false
 		score += roundi(CLOSE_SCORE * (1.0 + bold))
-		last_event = "音高正確，節奏接近"
+		last_event = "音是對的，節奏差一點點"
 		_advance_input(false)
 	_refresh_snapshot()
 	return snapshot()
 
 static func score_rule_text() -> String:
-	return "音高與節奏準確 +%d，節奏接近 +%d；錯音或節奏超出容許範圍不加分。" % [PRECISE_SCORE, CLOSE_SCORE]
+	return "音和節奏都準 +%d，節奏差一點點 +%d；敲錯音或節奏差太多不會加分。" % [PRECISE_SCORE, CLOSE_SCORE]
 
 ## Ordinary/devil eligibility of a finished formal round with its real counts.
 static func qualification_text(state: Dictionary) -> String:
@@ -189,12 +189,12 @@ static func qualification_text(state: Dictionary) -> String:
 	var precise := int(state.get("precise_notes", 0))
 	var errors := int(state.get("error_count", 0))
 	if not bool(state.get("success", false)):
-		return "本局成功需完成三句（本次 %d / 3）。" % int(state.get("completed_phrases", 0))
+		return "三句都完成才算過關（這次 %d / 3）。" % int(state.get("completed_phrases", 0))
 	if bool(state.get("assisted", false)):
-		return "三句合奏完成，達成本局目標；輔助回合不取得小惡魔拍貼。"
+		return "三句都有完成，這次過關了。因為有開輔助，所以沒有小惡魔拍貼。"
 	if bool(state.get("devil_success", false)):
-		return "三句全對、零失誤且每音都踩準拍點，已達成小惡魔條件。"
-	return "三句合奏完成，達成本局目標。小惡魔需零失誤且每音踩準（本次精準 %d / %d、失誤 %d）。" % [precise, total, errors]
+		return "三句都對，沒有敲錯，每個音都在拍子上，可以拿小惡魔拍貼。"
+	return "三句都有完成，這次過關了。要拿小惡魔拍貼，不能敲錯，每個音都要在拍子上（這次精準 %d / %d、失誤 %d）。" % [precise, total, errors]
 
 func replay_phrase() -> Dictionary:
 	if ended or phase != "active" or replay_count >= REPLAY_LIMIT:
@@ -204,7 +204,7 @@ func replay_phrase() -> Dictionary:
 	input_index = 0
 	_has_input_anchor = false
 	_phrase_precise = true
-	last_event = "重聽第 %d 句（%d/%d）" % [phrase_index + 1, replay_count, REPLAY_LIMIT]
+	last_event = "再聽一次第 %d 句（%d/%d）" % [phrase_index + 1, replay_count, REPLAY_LIMIT]
 	_begin_listen(0.25, true)
 	_refresh_snapshot()
 	return snapshot()
@@ -234,7 +234,7 @@ func _step_slice(dt: float) -> void:
 			current_cue = -1
 			cue_index = -1
 			_heard_notes.clear()
-			last_event = "換你照著節奏演奏"
+			last_event = "換你照著節奏敲"
 	elif phase == "ready" and phase_elapsed >= READY_PAUSE:
 		phase = "active"
 		phase_elapsed = 0.0
@@ -242,7 +242,7 @@ func _step_slice(dt: float) -> void:
 		_expected_input_time = 0.0
 		input_index = 0
 		_has_input_anchor = false
-		last_event = "第 %d 句：開始" % (phrase_index + 1)
+		last_event = "第 %d 句開始" % (phrase_index + 1)
 	elif phase == "wrong_pause" and phase_elapsed >= WRONG_PAUSE:
 		phase = "listen"
 		phase_elapsed = 0.0
@@ -275,18 +275,18 @@ func _advance_input(precise: bool) -> void:
 		_expected_input_time = _last_input_time + float(RHYTHMS[phrase_index][input_index])
 	if input_index >= PHRASES[phrase_index].size():
 		completed_phrases += 1
-		last_event = "第 %d 句完成" % (phrase_index + 1)
+		last_event = "第 %d 句完成了" % (phrase_index + 1)
 		if _phrase_precise:
-			last_event += "：精準演奏"
+			last_event += "，每個音都很準"
 		phrase_index += 1
 		if phrase_index >= PHRASE_COUNT:
 			ended = true
 			success = completed_phrases == PHRASE_COUNT
 			devil_success = success and error_count == 0 and not assisted and precise_notes == _total_notes()
 			phase = "complete"
-			last_event = "三句合奏完成" if success else "合奏未完成"
+			last_event = "三句都完成了" if success else "三句還沒完成"
 			if devil_success:
-				last_event += "：零失誤精準演奏"
+				last_event += "，而且沒有敲錯"
 		else:
 			# Ensemble encore of the phrase just completed, then the next demonstration.
 			phase = "encore"

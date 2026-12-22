@@ -44,14 +44,14 @@ var _queue: Array[String] = []
 
 
 func _init() -> void:
-	verb = "看誰先讓"
+	verb = "往前推，看誰先讓路"
 	hint = [["按住空白鍵", "往前頂"], ["放開", "閃進門口"]]
 	round_seconds = 50.0
 	thresholds = [300, 700, 1100]
-	verdicts = ["卡住了，後面塞了八台。", "過去了，後照鏡沒過。", "巷子裡的人開始叫你大哥。", "清場機也繞路走。"]
+	verdicts = ["卡在巷子裡，後面塞了八台車。", "你有過去，後照鏡沒有過去。", "巷子裡的人開始叫你大哥。", "連清場機都會繞路走。"]
 	variants = [
-		{"id": "drunks", "label": "剛散攤，醉的多", "bag": ["clerk", "drunk", "gangster", "drunk", "granny", "granny"]},
-		{"id": "gang", "label": "收保護費的日子", "bag": ["clerk", "gangster", "granny", "gangster", "gangster", "drunk"]},
+		{"id": "drunks", "label": "剛收攤，喝醉的人很多", "bag": ["clerk", "drunk", "gangster", "drunk", "granny", "granny"]},
+		{"id": "gang", "label": "今天有人來收保護費", "bag": ["clerk", "gangster", "granny", "gangster", "gangster", "drunk"]},
 	]
 	participation_buttons = [&"action", &"right"]
 	score_label = "面子"
@@ -139,7 +139,7 @@ func _won() -> void:
 	row += 1
 	var close := nearness()
 	if close > 0.6: feel(&"near", 1.0, Vector2(640, 380))
-	pay(WIN + roundi(BRAVE * close) + mini(row, 6) * 6, "他讓了", 74 + mini(row, 10))
+	pay(WIN + roundi(BRAVE * close) + mini(row, 6) * 6, "他讓你了", 74 + mini(row, 10))
 	_enter_phase("won")
 
 
@@ -150,12 +150,12 @@ func _dodge() -> void:
 	if stubborn:
 		row += 1
 		if close > 0.7: feel(&"near", 1.0, Vector2(560, 380))
-		if not _tried: say("你根本沒推", false)
-		else: pay(DODGE + roundi(CLOSE * close * close), "差一點" if close > 0.7 else "閃開", 68 + roundi(close * 10.0))
+		if not _tried: say("你根本沒有推", false)
+		else: pay(DODGE + roundi(CLOSE * close * close), "差一點撞到" if close > 0.7 else "閃過去了", 68 + roundi(close * 10.0))
 	else:
 		# He was about to give way. He will tell everyone.
 		row = 0
-		say("你先讓了", false)
+		say("你先讓他了", false)
 		sound(57)
 	_enter_phase("tuck")
 
@@ -166,7 +166,7 @@ func _crash() -> void:
 	row = 0
 	if touched:
 		fine(REPAIR)
-		blunder("撞爛了", 1.9)
+		blunder("撞壞了", 1.9)
 	_enter_phase("wreck")
 
 

@@ -14,7 +14,7 @@ func _draw_scene() -> void:
 		return
 	var total := int(state.cast.size())
 	var needed := int(state.capacity) - total
-	var cue := "全員就位！" if needed == 0 else "還差 %d 位" % needed
+	var cue := "大家都站好了！" if needed == 0 else "還差 %d 個人" % needed
 	marquee(Vector2(640, 204), cue, 282, MINT if state.waiting else GOLD, 32)
 	if age(float(state.notice)) < 0.75:
 		var text := "插隊 +1" if state.event > 0 else "離場 −1"

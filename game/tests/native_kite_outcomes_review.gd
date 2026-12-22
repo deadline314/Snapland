@@ -64,7 +64,7 @@ func _run() -> void:
 	if not await _wait_outcome(5000):return
 	if not bool(_outcome.success) or bool(_outcome.devil) or not bool(_outcome.assisted) or int(_outcome.score)!=500 or int(_outcome_state.center_hits)!=5 or progress.devil_count("welcome")!=0 or progress.normal_count()!=1:_fail("Assisted five centers did not retain ordinary-only qualification");return
 	qualification=main.overlay.find_child("ResultQualification",true,false) as Label
-	if qualification==null or not qualification.text.contains("輔助回合不取得"):_fail("Assisted result hides its individual devil eligibility");return
+	if qualification==null or not qualification.text.contains("有開輔助，所以沒有"):_fail("Assisted result hides its individual devil eligibility");return
 	if not await _review_kite_result_pages("kite-assisted-night"):return
 	var protected_after:=_progress_state()
 	for key in ["coins","achievements","owned_clothes","wardrobe_rewarded_games","pending_achievements"]:

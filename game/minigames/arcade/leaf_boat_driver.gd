@@ -73,20 +73,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "← → 交替划槳，載螞蟻順著溪流走"
+	verb = "← → 輪流划，載螞蟻順著溪水走"
 	hint = [["← →", "划槳"]]
 	round_seconds = 45.0
 	thresholds = [250, 550, 800]
 	verdicts = [
-		"螞蟻自己游，錢退一半。",
-		"載到幾隻，船費收了。",
-		"滿船，沒撞到石頭。",
-		"螞蟻包了你下個月。",
+		"螞蟻自己游過去，船錢只收一半。",
+		"有載到幾隻，船錢也有收到。",
+		"整船都載滿，沒有撞到石頭。",
+		"螞蟻把你下個月都包下來了。",
 	]
 	variants = [
-		{"id": "standard", "label": "晴天溪流"},
-		{"id": "rapids", "label": "雨後急流", "current": 1.2, "ants": 1.3},
-		{"id": "whirl", "label": "漩渦日", "whirl": true},
+		{"id": "standard", "label": "溪水很平穩"},
+		{"id": "rapids", "label": "下過雨，水很急", "current": 1.2, "ants": 1.3},
+		{"id": "whirl", "label": "今天漩渦很多", "whirl": true},
 	]
 	score_label = "載螞蟻得分"
 	view_script = View

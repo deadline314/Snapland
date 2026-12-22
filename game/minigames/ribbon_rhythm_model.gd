@@ -7,10 +7,10 @@ const GESTURES: Array[Dictionary] = [
 	{"action": "left", "pose": "walk_left", "hold": 0.0, "strong": true, "ribbon": "low_left", "label": "左步"},
 	{"action": "right", "pose": "walk_right", "hold": 0.0, "strong": false, "ribbon": "low_right", "label": "右步"},
 	{"action": "jump", "pose": "jump_front", "hold": 0.0, "strong": false, "ribbon": "jump_loop", "label": "跳起"},
-	{"action": "left", "pose": "wave_front", "hold": 0.34, "strong": true, "ribbon": "high_left_sweep", "label": "左側留拍"},
+	{"action": "left", "pose": "wave_front", "hold": 0.34, "strong": true, "ribbon": "high_left_sweep", "label": "按住往左"},
 	{"action": "right", "pose": "walk_right", "hold": 0.0, "strong": false, "ribbon": "low_right", "label": "右步"},
-	{"action": "jump", "pose": "jump_front", "hold": 0.0, "strong": true, "ribbon": "jump_loop", "label": "重拍躍起"},
-	{"action": "right", "pose": "wave_front", "hold": 0.40, "strong": false, "ribbon": "high_right_sweep", "label": "右側留拍"},
+	{"action": "jump", "pose": "jump_front", "hold": 0.0, "strong": true, "ribbon": "jump_loop", "label": "重拍跳起"},
+	{"action": "right", "pose": "wave_front", "hold": 0.40, "strong": false, "ribbon": "high_right_sweep", "label": "按住往右"},
 	{"action": "left", "pose": "walk_left", "hold": 0.0, "strong": true, "ribbon": "low_left", "label": "收步"},
 ]
 
@@ -46,7 +46,7 @@ var last_grade := ""
 ## Signed timing of the latest judged press (seconds, + is late) and when it was judged.
 var last_offset := 0.0
 var last_judged_at := -1.0
-var last_event := "看向前方兩拍預告，依節奏踩步、躍起或按住揮帶"
+var last_event := "先看後面兩拍是什麼，再跟著節奏踩步、跳起來或按住揮彩帶"
 
 var _cue_times: Array[float] = []
 var _played_cues: Dictionary = {}
@@ -77,7 +77,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	last_grade = ""
 	last_offset = 0.0
 	last_judged_at = -1.0
-	last_event = "看向前方兩拍預告，依節奏踩步、躍起或按住揮帶"
+	last_event = "先看後面兩拍是什麼，再跟著節奏踩步、跳起來或按住揮彩帶"
 	_cue_times.clear()
 	for index in range(GESTURES.size()):
 		_cue_times.append(FIRST_BEAT_TIME + float(index) * BEAT_INTERVAL)
@@ -116,28 +116,28 @@ func press_action(action: String) -> Dictionary:
 	if gesture_index >= GESTURES.size():
 		return snapshot()
 	if not _held_action.is_empty():
-		_register_error("先放開上一個動作")
+		_register_error("要先放開上一個按鍵")
 		_refresh_snapshot()
 		return snapshot()
 	var cue: Dictionary = GESTURES[gesture_index]
 	if action != str(cue.action):
-		_register_error("方向不符，下一拍再試")
+		_register_error("按錯方向了，下一拍再試")
 		_refresh_snapshot()
 		return snapshot()
 	var offset := elapsed - _cue_times[gesture_index]
 	if offset < -_timing_window():
-		_register_error("太早起步，留意前方領拍")
+		_register_error("太早按了，看前面的圓圈")
 		_refresh_snapshot()
 		return snapshot()
 	if offset > _timing_window():
-		_register_miss("慢拍，彩帶落在地板上")
+		_register_miss("太慢了，彩帶掉在地板上")
 		_refresh_snapshot()
 		return snapshot()
 	if float(cue.hold) > 0.0:
 		_held_action = action
 		_held_started_at = elapsed
 		_held_index = gesture_index
-		last_event = "按住，讓彩帶走過整個弧線"
+		last_event = "按住，讓彩帶走完整條弧線"
 		_refresh_snapshot()
 		return snapshot()
 	last_offset = offset
@@ -154,9 +154,9 @@ func release_action(action: String) -> Dictionary:
 	_held_action = ""
 	_held_index = -1
 	if held_for < required - 0.04:
-		_register_miss("彩帶還沒走完就放開")
+		_register_miss("彩帶還沒走完你就放開了")
 	elif absf(held_for - required) > _hold_tolerance():
-		_register_miss("彩帶留拍長度不準")
+		_register_miss("按住的時間不對")
 	else:
 		last_offset = _held_started_at - _cue_times[gesture_index]
 		_complete_gesture(absf(_held_started_at - _cue_times[gesture_index]), absf(held_for - required))
@@ -171,12 +171,12 @@ func cancel_held_action() -> void:
 	_held_started_at = 0.0
 	_held_index = -1
 	_last_pressed_action = ""
-	last_event = "跟著舞台領拍"
+	last_event = "跟著舞台上的圓圈踩"
 	_refresh_snapshot()
 
 ## Player-facing rule text built from the scoring constants above.
 static func score_rule_text() -> String:
-	return "精準（拍心 ±%d 毫秒）+%d、合拍（±%d 毫秒）+%d；四個重拍另 +%d。漏拍與錯按不扣分但會記錄。八拍中命中 %d 拍才算本局成功；未開輔助、八拍全精準且零漏拍、零錯按才得小惡魔拍貼。輔助放寬為 ±%d 毫秒。" % [roundi(PRECISE_WINDOW * 1000.0), PERFECT_POINTS, roundi(ACCEPT_WINDOW * 1000.0), GOOD_POINTS, STRONG_BONUS, ORDINARY_SUCCESS_HITS, roundi(ASSISTED_WINDOW * 1000.0)]
+	return "精準（離拍心 ±%d 毫秒）+%d、合拍（±%d 毫秒）+%d，四個重拍再 +%d。漏拍和按錯不會扣分，不過會記下來。八拍裡面踩中 %d 拍才算過關；沒有開輔助，八拍全部精準，也沒有漏拍和按錯，才會送小惡魔拍貼。開輔助會放寬成 ±%d 毫秒。" % [roundi(PRECISE_WINDOW * 1000.0), PERFECT_POINTS, roundi(ACCEPT_WINDOW * 1000.0), GOOD_POINTS, STRONG_BONUS, ORDINARY_SUCCESS_HITS, roundi(ASSISTED_WINDOW * 1000.0)]
 
 ## Explains a finished formal round's ordinary/devil eligibility with its real counts.
 static func qualification_text(state: Dictionary) -> String:
@@ -185,12 +185,12 @@ static func qualification_text(state: Dictionary) -> String:
 	var missed := int(state.get("missed_count", 0))
 	var wrong := int(state.get("error_count", 0)) - missed
 	if not bool(state.get("success", false)):
-		return "本局成功需命中 %d / 8 拍（本次 %d 拍）；小惡魔需未輔助、八拍全精準且零失誤。" % [ORDINARY_SUCCESS_HITS, hits]
+		return "要踩中 %d / 8 拍才算過關（這次 %d 拍）。沒有開輔助，八拍全部精準，也沒有失誤，會再送你小惡魔拍貼。" % [ORDINARY_SUCCESS_HITS, hits]
 	if bool(state.get("assisted", false)):
-		return "命中 %d 拍，達成本局目標；輔助回合不取得小惡魔拍貼。" % hits
+		return "踩中 %d 拍，這次過關了。因為有開輔助，所以沒有小惡魔拍貼。" % hits
 	if bool(state.get("devil_success", false)):
-		return "八拍全精準、零漏拍與錯按，已達成小惡魔條件。"
-	return "命中 %d 拍，達成本局目標。小惡魔需八拍全精準且零失誤（本次精準 %d / 8、漏拍 %d、錯按 %d）。" % [hits, precise, missed, wrong]
+		return "八拍全部精準，沒有漏拍也沒有按錯，可以拿小惡魔拍貼。"
+	return "踩中 %d 拍，這次過關了。要拿小惡魔拍貼，八拍全部都要精準，也不能有失誤（這次精準 %d / 8、漏拍 %d、按錯 %d）。" % [hits, precise, missed, wrong]
 
 func snapshot() -> Dictionary:
 	return _snapshot_cache
@@ -215,7 +215,7 @@ func _resolve_expired_gesture() -> void:
 	if elapsed > expires_at:
 		_held_action = ""
 		_held_index = -1
-		_register_miss("這一拍錯過了")
+		_register_miss("這一拍沒有按到")
 
 func _complete_gesture(timing_error: float, hold_error: float) -> void:
 	if gesture_index >= GESTURES.size():
@@ -228,14 +228,14 @@ func _complete_gesture(timing_error: float, hold_error: float) -> void:
 		precise_count += 1
 		last_grade = "精準"
 		score += PERFECT_POINTS
-		last_event = "踩中拍心，彩帶織出俐落弧線"
+		last_event = "正好踩在拍子上，彩帶轉得很漂亮"
 	else:
 		last_grade = "合拍"
 		score += GOOD_POINTS
-		last_event = "動作合拍，彩帶接上下一道弧線"
+		last_event = "有踩到拍子，彩帶接到下一段"
 	if bool(cue.strong):
 		score += STRONG_BONUS
-		last_event += "｜重拍落點"
+		last_event += "｜這拍是重拍"
 	_trail.append({"index": gesture_index, "ribbon": str(cue.ribbon), "grade": last_grade, "strong": bool(cue.strong)})
 	if _errors_for_gesture.has(gesture_index):
 		# Earlier mistakes remain in the ledger and prevent devil qualification.
@@ -268,9 +268,9 @@ func _finish_if_complete() -> void:
 	phase = "complete"
 	success = correct_count >= ORDINARY_SUCCESS_HITS
 	devil_success = success and precise_count == GESTURES.size() and error_count == 0 and not assisted
-	last_event = "八拍完成，舞台謝幕" if success else "八拍演出完成，再試一次把節奏接起來"
+	last_event = "八拍都跳完了，謝幕" if success else "八拍跳完了，再試一次，把節奏跟好"
 	if devil_success:
-		last_event += "｜八拍全精準"
+		last_event += "｜八拍全部精準"
 
 func _refresh_snapshot() -> void:
 	var current: Dictionary = GESTURES[gesture_index].duplicate(true) if gesture_index < GESTURES.size() else {}

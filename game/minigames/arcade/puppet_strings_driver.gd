@@ -55,15 +55,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "珠子滑到手腳時拉線，讓木偶跟著音樂跳"
+	verb = "珠子滑到手腳就拉線，讓木偶跟著音樂跳"
 	hint = [["← → ↑ ↓", "拉那條線"]]
 	round_seconds = 45.0
 	thresholds = [350, 900, 1400]
 	verdicts = [
-		"木偶倒掛著對你揮手。",
-		"動是動了，像在打蚊子。",
-		"驗貨的坐直了。",
-		"驗貨的問木偶住哪裡。",
+		"木偶倒吊著跟你揮手。",
+		"是有在動，看起來像在打蚊子。",
+		"驗貨的人突然坐直了。",
+		"驗貨的人問你這木偶住在哪裡。",
 	]
 	variants = [
 		{"id": "standard", "label": "八音盒小步舞"},
@@ -257,7 +257,7 @@ func _knot(amount: float) -> void:
 			bead.state = "lost"
 			bead.at = clock
 	# The first tangle of a round is a free look at the upside-down wave.
-	funny_fail("纏住了！", tangles > 1)
+	funny_fail("線纏住了！", tangles > 1)
 
 
 func _tidy() -> void:

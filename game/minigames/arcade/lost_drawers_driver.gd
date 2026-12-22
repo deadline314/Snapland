@@ -17,17 +17,17 @@ var _new_rack := 0.0
 
 func _init() -> void:
 	verb = "找出兩件一樣的失物"
-	hint = [["方向鍵", "選抽屜"], ["空白鍵", "翻開"]]
+	hint = [["方向鍵", "選抽屜"], ["空白鍵", "打開"]]
 	round_seconds = 45.0
 	thresholds = [30, 80, 130]
 	verdicts = [
-		"抽屜把你登記成失物。",
-		"領走幾件，沒人來認。",
-		"找得比抽屜換得快。",
-		"整櫃清空，連那隻左腳都有主。",
+		"抽屜把你登記成失物了。",
+		"有領走幾件，沒有人來認。",
+		"你找得比抽屜換位置還快。",
+		"整櫃都清空，那隻左腳也有人領。",
 	]
-	variants = [{"id":"creak", "label":"吱呀老櫃", "interval":7.0},
-		{"id":"haunted", "label":"鬧鬼抽屜", "interval":4.0}]
+	variants = [{"id":"creak", "label":"很舊的櫃子", "interval":7.0},
+		{"id":"haunted", "label":"抽屜會鬧鬼", "interval":4.0}]
 	view_script = View
 
 
@@ -122,7 +122,7 @@ func _push(button: StringName) -> void:
 				second = cursor
 				show_for = 0.56
 				if cards[first] == cards[second]:
-					reward(10, "一對！", 81)
+					reward(10, "湊成一對！", 81)
 					_wrong = 0
 				else:
 					sound(48)
@@ -136,7 +136,7 @@ func _close() -> void:
 		cards[second] = -1
 	elif _wrong >= 2:
 		_wrong = 0
-		stumble("失物：一卷旅客！", 1.62)
+		stumble("失物：一捲旅客！", 1.62)
 	first = -1
 	second = -1
 	if cards.max() < 0:

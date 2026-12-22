@@ -66,20 +66,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右拉線，讓風箏一直待在風裡，穿過雲圈"
+	verb = "左右拉線，讓風箏待在風裡，穿過雲圈"
 	hint = [["← →", "拉風箏線"]]
 	round_seconds = 45.0
 	thresholds = [180, 380, 500]
 	verdicts = [
-		"線纏住你，訊號很清楚。",
-		"收到幾段，有雜音。",
-		"整晚都有訊號。",
-		"外面有人回話了。",
+		"線把你纏住了，訊號倒是很清楚。",
+		"有收到幾段，中間有雜音。",
+		"整個晚上都有訊號。",
+		"外面有人回你話了。",
 	]
 	variants = [
-		{"id": "breeze", "label": "午後風"},
-		{"id": "gusty", "label": "亂流天", "fake": 0.0},
-		{"id": "rings", "label": "雲圈大會", "rings": 0.7},
+		{"id": "breeze", "label": "下午的風"},
+		{"id": "gusty", "label": "今天有亂流", "fake": 0.0},
+		{"id": "rings", "label": "雲圈很多", "rings": 0.7},
 	]
 	score_label = "風箏得分"
 	view_script = View
@@ -229,7 +229,7 @@ func _stall() -> void:
 		return
 	stalls += 1
 	# The first stall of a round is a free look at the traveller being carried off.
-	funny_fail("飛走啦！", stalls > 1)
+	funny_fail("被風拉走了！", stalls > 1)
 
 
 func _spawn_ring() -> void:
@@ -271,4 +271,4 @@ func _catch(ring: Dictionary) -> void:
 	caught += 1
 	combo += 1
 	best_combo = maxi(best_combo, combo)
-	add_score(RING_POINTS + mini(combo / COMBO_STEP, COMBO_CAP) * 2, "穿過！" if combo % 5 != 0 else "連穿 %d 圈！" % combo)
+	add_score(RING_POINTS + mini(combo / COMBO_STEP, COMBO_CAP) * 2, "穿過去了！" if combo % 5 != 0 else "連續穿過 %d 圈！" % combo)

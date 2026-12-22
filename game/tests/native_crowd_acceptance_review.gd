@@ -93,7 +93,7 @@ func _assisted_reduced_route() -> bool:
 	if not progress.photos.has("photo-welcome-game-4") or progress.photos.has("photo-welcome-devil-4"):
 		await _fail("Assisted crowd round must collect only the ordinary photo")
 		return false
-	if not _result_shows(["輔助遊玩", "輔助回合不取得小惡魔拍貼", "普通拍貼收進名冊了"]) or _result_shows(["小惡魔拍貼收進名冊了"]):
+	if not _result_shows(["輔助遊玩", "有開輔助，所以沒有小惡魔拍貼", "普通拍貼收進名冊了"]) or _result_shows(["小惡魔拍貼收進名冊了"]):
 		await _fail("Assisted crowd result did not explain ordinary-only eligibility: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg19-assist-result.png"): return false
@@ -120,7 +120,7 @@ func _standard_keyboard_route() -> bool:
 	if not progress.photos.has("photo-welcome-devil-4") or not progress.achievements.has("ACH_GAME_004"):
 		await _fail("Standard crowd devil clear did not persist the devil photo and achievement")
 		return false
-	if not _result_shows(["本次成績 %d" % int(result.score), "標準遊玩", "已達成小惡魔條件", "小惡魔拍貼收進名冊了"]):
+	if not _result_shows(["本次成績 %d" % int(result.score), "標準遊玩", "可以拿小惡魔拍貼", "小惡魔拍貼收進名冊了"]):
 		await _fail("Crowd devil result did not explain its qualification: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg19-standard-devil-result.png"): return false
@@ -139,7 +139,7 @@ func _mouse_oldest_first_route() -> bool:
 	# Main frees the session with the result, so counts come from the per-group ledger.
 	var state := {"safe_count": 0, "missed_count": 0}
 	for row in result.score_summary.rows:
-		if str(row.label).contains("改道"): state.missed_count += 1
+		if str(row.label).contains("改走別條路"): state.missed_count += 1
 		elif str(row.label).contains("通行 50"): state.safe_count += 1
 	if result.success or int(state.get("missed_count", 0)) < 1:
 		await _fail("Oldest-first mouse round should lose at least one group: %s" % str(result))
@@ -147,7 +147,7 @@ func _mouse_oldest_first_route() -> bool:
 	if _persistent_snapshot() != before:
 		await _fail("A failed crowd round changed persistent progress")
 		return false
-	if not _result_shows(["本次 %d / 6，改道 %d" % [int(state.safe_count), int(state.missed_count)], "等太久改道"]):
+	if not _result_shows(["這次 %d / 6，改道 %d" % [int(state.safe_count), int(state.missed_count)], "等太久，改走別條路"]):
 		await _fail("Failed crowd result did not explain the lost group: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg19-mouse-oldest-first-result.png"): return false
@@ -162,7 +162,7 @@ func _mouse_practice_route() -> bool:
 	if not await _play_round(session, _deadline_lane, true): return false
 	var result: Dictionary = await _wait_result(latched)
 	if result.is_empty(): return false
-	if not result.practice or _persistent_snapshot() != before or not _result_shows(["練習結束", "不保存"]):
+	if not result.practice or _persistent_snapshot() != before or not _result_shows(["練習結束", "不會記錄"]):
 		await _fail("Crowd practice changed progress or claimed collection: %s" % str(result))
 		return false
 	if not await _capture("sg19-practice-result.png"): return false

@@ -14,17 +14,17 @@ var _last := -1
 
 
 func _init() -> void:
-	verb = "移動最下面的字幕，接到說話的人"
+	verb = "移動最下面那句，送到說話的人那邊"
 	hint = [["← →", "移動字幕"]]
 	round_seconds = 41.0
 	thresholds = [35, 115, 205]
 	verdicts = [
-		"今天女主角是一條狗。",
-		"話都有人認。",
-		"沒有一句掉在地上。",
-		"連沒講出口的那句都有了。",
+		"今天的女主角是一隻狗。",
+		"每句話都有找到是誰講的。",
+		"沒有一句掉到地上。",
+		"連沒有講出口的那句都接到了。",
 	]
-	variants = [{"id":"royal", "label":"王冠失蹤", "start":0}, {"id":"pet", "label":"小狗尋寶", "start":1}]
+	variants = [{"id":"royal", "label":"王冠不見了", "start":0}, {"id":"pet", "label":"小狗在找東西", "start":1}]
 	view_script = View
 
 
@@ -85,7 +85,7 @@ func _advance(delta: float) -> void:
 	if strip.y < MIC:
 		return
 	if absf(strip.x - speaker_x(strip.speaker)) > tolerance():
-		stumble("誰在說話？", 1.53)
+		stumble("是誰在說話？", 1.53)
 		return
 	strips.pop_front()
 	last_speaker = strip.speaker

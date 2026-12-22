@@ -55,22 +55,22 @@ var _demo_at := 0.0
 
 
 func _init() -> void:
-	verb = "葉子會沉，快跳過池塘"
-	hint = [["→", "往前跳"], ["↑ ↓", "跳到上下的葉子"]]
+	verb = "葉子會沉下去，快點跳過池塘"
+	hint = [["→", "往前跳"], ["↑ ↓", "跳到旁邊那排"]]
 	round_seconds = 45.0
 	thresholds = [250, 500, 750]
 	verdicts = [
-		"那東西餵過了。",
-		"人過了，鞋沒過。",
-		"葉子沉下去時你已經走了。",
-		"連水面都沒破。",
+		"池子裡那隻，今天算是餵飽了。",
+		"人有過去，鞋子沒有過去。",
+		"葉子沉下去的時候，你早就走了。",
+		"水面從頭到尾都沒有動過。",
 	]
 	variants = [
-		{"id": "calm", "label": "平靜池塘"},
-		{"id": "drift", "label": "漂流荷葉", "drift": true},
-		{"id": "bouncy", "label": "彈跳大葉", "bouncy": true},
+		{"id": "calm", "label": "池塘很平靜"},
+		{"id": "drift", "label": "荷葉會漂", "drift": true},
+		{"id": "bouncy", "label": "有會彈的大葉子", "bouncy": true},
 	]
-	score_label = "踏浪得分"
+	score_label = "過池得分"
 	view_script = View
 
 

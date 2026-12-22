@@ -52,14 +52,14 @@ var _cat_next := 0.0
 
 
 func _init() -> void:
-	verb = "塞滿就開走"
+	verb = "塞滿就開走，不要被稽查抓到"
 	hint = [["← →", "挪"], ["↑", "轉"], ["↓", "放"], ["空白鍵", "開車"]]
 	round_seconds = 58.0
 	thresholds = [300, 800, 1400]
-	verdicts = ["鍋子還在路上，稽查也是。", "收完了，繩子綁得很醜。", "稽查到的時候只剩一灘水。", "稽查問你們收不收搬家。"]
+	verdicts = ["鍋子掉在路上，稽查也還在路上。", "有收完，只是繩子綁得很醜。", "稽查到的時候，地上只剩一灘水。", "稽查問你們有沒有在幫人搬家。"]
 	variants = [
-		{"id": "long", "label": "長的東西多", "bag": [0, 0, 1, 2, 3, 4, 5, 6, 7]},
-		{"id": "odd", "label": "形狀都很怪", "bag": [0, 1, 2, 3, 4, 5, 5, 6, 6]},
+		{"id": "long", "label": "長長的東西很多", "bag": [0, 0, 1, 2, 3, 4, 5, 6, 7]},
+		{"id": "odd", "label": "每個形狀都很怪", "bag": [0, 1, 2, 3, 4, 5, 5, 6, 6]},
 	]
 	participation_buttons = [&"left", &"right", &"up", &"down", &"action", &"second"]
 	score_label = "搬運費"
@@ -226,7 +226,7 @@ func _tip() -> void:
 	tipped = cargo.duplicate(true)
 	tip_at = clock
 	cargo.clear()
-	blunder("整車翻了", 1.7)
+	blunder("整車翻掉了", 1.7)
 
 
 func _drive() -> void:
@@ -240,14 +240,14 @@ func _drive() -> void:
 	away = true
 	if truck_full >= 3: feel(&"big")
 	if wave_left() < 1.6: feel(&"near", 1.0, Vector2(980, 480))
-	pay(paid, "滿 %d 排" % truck_full if truck_full > 0 else "就這樣", 70 + truck_full * 4)
+	pay(paid, "滿了 %d 排" % truck_full if truck_full > 0 else "就先這樣吧", 70 + truck_full * 4)
 
 
 func _raid() -> void:
 	raid_at = clock
 	tipped = cargo.duplicate(true)
 	cargo.clear()
-	if touched: blunder("全部沒收", 1.7)
+	if touched: blunder("全部被沒收", 1.7)
 	else:
 		wave_at = clock
 	held_since = clock

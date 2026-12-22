@@ -73,15 +73,15 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [130, 360, 600]
 	verdicts = [
-		"只燒到你的眼皮。",
-		"破了幾顆，剩的在錄你。",
-		"畫面少了一大半。",
-		"監視牆全黑，你的臉很白。",
+		"只有燒到你自己的眼皮。",
+		"有破幾顆，剩下的還在錄你。",
+		"他們的畫面少了一大半。",
+		"監視牆全部黑掉，你的臉很白。",
 	]
 	variants = [
-		{"id": "standard", "label": "氣球大會", "pillars": "few", "gold": 1.0, "drift": 1.0},
-		{"id": "pillars", "label": "柱子迷宮", "pillars": "many", "gold": 1.0, "drift": 0.9},
-		{"id": "golden", "label": "金色之夜", "pillars": "few", "gold": 2.5, "drift": 0.8},
+		{"id": "standard", "label": "今天氣球很多", "pillars": "few", "gold": 1.0, "drift": 1.0},
+		{"id": "pillars", "label": "今天柱子很多", "pillars": "many", "gold": 1.0, "drift": 0.9},
+		{"id": "golden", "label": "金色氣球很多", "pillars": "few", "gold": 2.5, "drift": 0.8},
 	]
 	score_label = "打氣球得分"
 	view_script = View
@@ -307,7 +307,7 @@ func _tan() -> void:
 	tans += 1
 	sound(40)
 	# The first scorch of a round is a free look at the tan lines.
-	funny_fail("好燙！", tans > 1)
+	funny_fail("好燙喔！", tans > 1)
 	_phase("tanned")
 
 

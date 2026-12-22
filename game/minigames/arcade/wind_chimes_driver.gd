@@ -18,18 +18,18 @@ var _limit := 0.0
 
 
 func _init() -> void:
-	verb = "照順序敲風鈴，跳過打叉的鈴"
+	verb = "照順序敲風鈴，有打叉的不要敲"
 	hint = [["←", "左鈴"], ["空白鍵", "中鈴"], ["→", "右鈴"]]
 	round_seconds = 44.0
 	thresholds = [40, 110, 195]
 	verdicts = [
-		"機器到了，你還頂著一顆鈴。",
-		"第一段對了，機器在路上。",
-		"警鈴沒叫過半聲。",
-		"三段全開，系統說歡迎回來。",
+		"機器都到了，你頭上還頂著一顆鈴。",
+		"第一段有對，機器已經在路上了。",
+		"警鈴從頭到尾都沒有響。",
+		"三段都解開了，系統說歡迎回來。",
 	]
-	variants = [{"id":"breeze", "label":"南風小調", "time":0.61, "odd":0.46},
-		{"id":"gust", "label":"東風搗蛋", "time":0.51, "odd":0.78}]
+	variants = [{"id":"breeze", "label":"南風的旋律", "time":0.61, "odd":0.46},
+		{"id":"gust", "label":"東風會來亂", "time":0.51, "odd":0.78}]
 	view_script = View
 
 
@@ -114,7 +114,7 @@ func _push(button: StringName) -> void:
 	# Only a complete phrase scores, so repeating the first bell cannot farm points.
 	if answer == phrase.size():
 		hit_at = clock
-		add_score(10 * answer, "合拍！")
+		add_score(10 * answer, "敲對了！")
 		_after = 0.71
 	else:
 		_limit = maxf(_limit, window(1.45))

@@ -32,13 +32,13 @@ var _next_free := 0.0
 
 
 func _init() -> void:
-	verb = "顧好三支串"
-	hint = [["← ↑ →", "翻面，再按就上桌"], ["越焦越貴", "黑了就完"]]
+	verb = "顧好三支串，按一次翻面，再按上桌"
+	hint = [["← ↑ →", "翻面，再按就上桌"], ["越焦越貴", "整支黑掉就沒了"]]
 	round_seconds = 50.0
 	thresholds = [400, 1000, 1800]
-	verdicts = ["焦了。客人也走了。", "熟的有三支，生的不算你的。", "客人排到巷口，貓也在排。", "稽查想辭職來跟你學。"]
+	verdicts = ["串焦掉了，客人也走掉了。", "熟的有三支，生的不算你的。", "客人排到巷口，貓也在排隊。", "稽查想辭職，來跟你學烤串。"]
 	variants = [
-		{"id": "windy", "label": "風大，火會竄", "paw": 11.0, "flare": 3.6, "speed": 1.0},
+		{"id": "windy", "label": "風很大，火會突然變大", "paw": 11.0, "flare": 3.6, "speed": 1.0},
 		{"id": "cats", "label": "附近有貓", "paw": 5.5, "flare": 7.5, "speed": 1.06},
 	]
 	participation_buttons = [&"left", &"up", &"right"]
@@ -115,14 +115,14 @@ func _trouble(delta: float) -> void:
 		var stick := sticks[lane]
 		if float(stick.paw) > 0.0 and clock - float(stick.paw) > window(PAW_WAIT):
 			cat_at = clock
-			say("被叼走了", false)
+			say("被貓叼走了", false)
 			sound(51)
 			sticks[lane] = _fresh_stick(lane)
 			streak = 0
 	if stage == "play" and play_time > _next_free:
 		_next_free = 999.0
 		free_at = clock
-		say("稽查來白吃", false)
+		say("稽查來白吃了", false)
 
 
 func _burn(lane: int) -> void:
@@ -143,7 +143,7 @@ func _push(button: StringName) -> void:
 		# The same key slaps the paw away; the skewer stays where it is.
 		stick.paw = -99.0
 		slap_at = clock
-		pay(20, "走開", 60)
+		pay(20, "走開啦", 60)
 		return
 	if int(stick.side) == 0:
 		stick.side = 1
@@ -165,18 +165,18 @@ func _serve(lane: int) -> void:
 			free_at = -99.0
 			spat_at = clock
 			feel(&"big")
-			pay(FEE, "吃焦的吧", 84)
-		else: say("他沒付錢", false)
+			pay(FEE, "你吃焦的吧", 84)
+		else: say("他沒有付錢", false)
 		return
 	if burnt or marks.has(0):
 		streak = 0
-		add_mistake("焦的" if burnt else "還在叫")
+		add_mistake("焦掉了" if burnt else "還是生的")
 		sound(50)
 		return
 	streak += 1
 	served += 1
 	var golden := marks.count(2)
-	pay(SIDE_PAY[marks[0]] + SIDE_PAY[marks[1]] + (PERFECT if golden == 2 else 0) + mini(streak, 6) * 3, "兩面金黃" if golden == 2 else "", 72 + golden * 3 + mini(streak, 6))
+	pay(SIDE_PAY[marks[0]] + SIDE_PAY[marks[1]] + (PERFECT if golden == 2 else 0) + mini(streak, 6) * 3, "兩面都金黃" if golden == 2 else "", 72 + golden * 3 + mini(streak, 6))
 
 
 func _demo(_delta: float) -> void:

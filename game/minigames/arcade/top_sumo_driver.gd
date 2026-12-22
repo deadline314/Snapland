@@ -66,16 +66,16 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [120, 300, 500]
 	verdicts = [
-		"你先滾下桌。",
-		"轉了一陣，下桌兩次。",
-		"桌上剩你跟桌子。",
-		"沒有陀螺肯跟你同桌。",
+		"你自己先滾下桌了。",
+		"有轉了一陣子，中間掉下桌兩次。",
+		"桌上只剩下你跟桌子。",
+		"沒有陀螺想跟你同一桌了。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準土俵", "worth": 1.0, "friction": FRICTION},
-		{"id": "slippery", "label": "滑溜鐵盤", "worth": 1.0, "friction": SLIPPERY_FRICTION},
-		{"id": "crowd", "label": "大亂鬥", "worth": 0.8, "friction": FRICTION, "extra": 1},
-		{"id": "heavy", "label": "重量級", "worth": 1.1, "friction": FRICTION, "heavy": true},
+		{"id": "standard", "label": "一般的圓盤", "worth": 1.0, "friction": FRICTION},
+		{"id": "slippery", "label": "鐵盤很滑", "worth": 1.0, "friction": SLIPPERY_FRICTION},
+		{"id": "crowd", "label": "對手很多", "worth": 0.8, "friction": FRICTION, "extra": 1},
+		{"id": "heavy", "label": "對手很重", "worth": 1.1, "friction": FRICTION, "heavy": true},
 	]
 	score_label = "相撲得分"
 	view_script = View
@@ -320,7 +320,7 @@ func _fall(top: Dictionary, how: String) -> void:
 	if top.kind == "hero":
 		falls += 1
 		sound(43)
-		var word := "滾下桌了！" if how == "out" else "轉不動了！"
+		var word := "你滾下桌了！" if how == "out" else "沒力了，轉不動！"
 		# The first fall of a round is a free look at what happens.
 		funny_fail(word, falls > 1)
 		return
@@ -330,9 +330,9 @@ func _fall(top: Dictionary, how: String) -> void:
 	knockouts += 1
 	var worth := float(variant.get("worth", 1.0))
 	var points := roundi((BIG_POINTS if top.kind == "big" else KO_POINTS) * worth)
-	var word := ("大個子出場！+%d" if top.kind == "big" else "出場！+%d")
+	var word := ("大個子出場了！+%d" if top.kind == "big" else "出場！+%d")
 	if clock - last_ko_at <= COMBO_SECONDS:
 		points += roundi(COMBO_POINTS * worth)
-		word = "連撞！+%d"
+		word = "連續撞出去！+%d"
 	last_ko_at = clock
 	add_score(points, word % points)

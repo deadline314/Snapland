@@ -98,7 +98,7 @@ func _draw_roof(roof: Dictionary) -> void:
 			draw_line(Vector2(x, low - belly * 0.42 * full), Vector2(x, low - 2), Color(0.7, 0.86, 0.95, 0.2 + 0.4 * full), span / 12.0) # flat: glow
 		var drip := fposmod(now * (0.8 + 2.5 * full) + float(roof.seat) * 0.3, 1.0)
 		if not reduced_motion: draw_rect(Rect2(left + wide * 0.5 - 2, EAVES + belly + (GROUND - EAVES - belly) * drip * drip, 4, 12), Color(0.8, 0.92, 1.0, 0.8)) # flat: particle
-	if full > 0.68: label(Vector2(left + wide * 0.5, EAVES - 52), "要破了", 22, RED, 1.0 + 0.1 * pulse(3.0))
+	if full > 0.68: label(Vector2(left + wide * 0.5, EAVES - 52), "快破了", 22, RED, 1.0 + 0.1 * pulse(3.0))
 	Stage.strip(self, "pole", Vector2(left - 14, EAVES - 38), Vector2(left + span + 14, EAVES - 38), 9.0)
 
 
@@ -110,7 +110,7 @@ func _draw_door(roof: Dictionary) -> void:
 	var who: String = FOLK[int(roof.seat) / Driver.LEG % FOLK.size()]
 	var hop := absf(sin(now * 6.0)) * 6.0 if not bool(roof.served) and not reduced_motion else 0.0
 	stand(who, Vector2(x + 6, GROUND + 2 - hop), 150.0, false, Color(0.92, 0.9, 1.0))
-	if not bool(roof.served): neon_text(Vector2(x, EAVES - 66), "叫餐的", 26, WARM)
+	if not bool(roof.served): neon_text(Vector2(x, EAVES - 66), "叫餐的人", 26, WARM)
 
 
 func _draw_runner() -> void:
@@ -178,4 +178,4 @@ func _draw_soaked(gone: float) -> void:
 		Stage.trail(self, "noodles", PackedVector2Array([crown + Vector2(x * 0.6, -4), crown + Vector2(x * 1.2, long * 0.5), crown + Vector2(x * 1.3 + sway, long)]), 14.0, strand * 31.0)
 	lay("bowl_broken", crown + Vector2(0, -46), 190.0, PI + 0.12)
 	splash(feet, gone * 1.2, 1.3)
-	label(Vector2(262, 330), "客人說這碗算你的。", 32, CREAM, pop_in(gone))
+	label(Vector2(262, 330), "客人說這碗算你的錢。", 32, CREAM, pop_in(gone))

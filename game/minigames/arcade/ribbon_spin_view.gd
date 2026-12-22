@@ -286,19 +286,19 @@ func _draw_cues(phase: String, since: float) -> void:
 	if phase == "dance" and not tempo.is_empty():
 		var ahead := float(tempo.at) - now
 		if ahead > 0.0 and ahead < beat * 1.6:
-			label(DRUMMER + Vector2(0, -190), "變快！" if bool(tempo.faster) else "變慢！", 26, GOLD, 0.9 + 0.1 * pulse(5.0))
+			label(DRUMMER + Vector2(0, -190), "變快了！" if bool(tempo.faster) else "變慢了！", 26, GOLD, 0.9 + 0.1 * pulse(5.0))
 	if phase == "dance" and int(state.get("beats_left", 0)) <= 2:
-		label(DRUMMER + Vector2(0, -230), "快收尾了…", 20, CREAM)
+		label(DRUMMER + Vector2(0, -230), "快要收尾了…", 20, CREAM)
 	if phase == "roll":
 		var crash := float(state.get("crash_at", -99.0))
 		var fake := float(state.get("fake_crash_at", -99.0))
 		if now < crash:
 			label(DRUMMER + Vector2(-20, -200), "咚咚咚咚…", 24, CREAM, 0.9 + 0.1 * pulse(8.0))
 		if fake > 0.0 and now >= fake and now - fake < 0.5:
-			label(DRUMMER + Vector2(140, -230), "鏘…還沒！", 22, ROSE)
+			label(DRUMMER + Vector2(140, -230), "鏘…還沒啦！", 22, ROSE)
 		if now >= crash:
 			label(DRUMMER + Vector2(140, -230), "鏘！", 34, GOLD, pop_in(now - crash, 0.15))
-		label(FEET + Vector2(0, 60), "鏘！的那一下按空白鍵", 20, CREAM)
+		label(FEET + Vector2(0, 60), "聽到「鏘！」就按空白鍵", 20, CREAM)
 
 
 ## The bass drum seen head-on: brass hoops round a red shell laced with a zigzag

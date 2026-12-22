@@ -58,20 +58,20 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "忍住別按，真快門燈亮才按"
-	hint = [["任何鍵", "只在真快門燈亮時按一下"]]
+	verb = "先忍住不要按，等真的快門燈亮了再按"
+	hint = [["任何鍵", "真的燈亮了，按一下就好"]]
 	round_seconds = 50.0
 	thresholds = [60, 140, 220]
 	verdicts = [
-		"整捲都是鬼影，八十塊一格。",
-		"幾張能用，手在癢。",
-		"蚊子叮你三包，沒動。",
-		"假燈閃了十次，你一次沒按。",
+		"整捲都是鬼影，一格要賠八十塊。",
+		"有幾張可以用，你的手一直在癢。",
+		"蚊子叮了你三包，你都沒有動。",
+		"假的燈閃了十次，你一次都沒按。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準長曝光"},
-		{"id": "flash", "label": "閃光與怪聲", "flash": true},
-		{"id": "moving", "label": "會換位置的快門燈", "moving": true},
+		{"id": "standard", "label": "一般的長曝光"},
+		{"id": "flash", "label": "會有閃光和怪聲", "flash": true},
+		{"id": "moving", "label": "快門燈會換位置", "moving": true},
 		{"id": "double", "label": "雙重曝光", "double": true},
 	]
 	score_label = "長曝光得分"
@@ -233,7 +233,7 @@ func _finish(outcome: String) -> void:
 	if outcome == "crisp":
 		crisp_count += 1
 		var points := roundi(exposure * POINTS_PER_SECOND)
-		add_score(points, "清晰！+%d" % points)
+		add_score(points, "很清楚！+%d" % points)
 		sound(86)
 	else:
 		ruined += 1

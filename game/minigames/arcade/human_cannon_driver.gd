@@ -65,15 +65,15 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [250, 550, 850]
 	verdicts = [
-		"小丑在水槽裡，今天算工傷。",
-		"碰到網子，他說再一次要加價。",
-		"幾乎都進網，小丑開始收簽名。",
-		"全中網心，保險公司打來了。",
+		"小丑掉進水槽，今天算工傷。",
+		"有碰到網子，他說再一次要加錢。",
+		"幾乎都進網了，小丑開始幫人簽名。",
+		"每次都在正中間，保險公司打來了。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準砲", "speed": 1.0, "width": 1.0, "fan": 0.0, "blind": false},
-		{"id": "tiny", "label": "迷你網", "speed": 0.85, "width": 0.7, "fan": 0.0, "blind": false},
-		{"id": "windy", "label": "大風扇", "speed": 0.9, "width": 1.0, "fan": 1.0, "blind": false},
+		{"id": "tiny", "label": "網子很小", "speed": 0.85, "width": 0.7, "fan": 0.0, "blind": false},
+		{"id": "windy", "label": "有大風扇", "speed": 0.9, "width": 1.0, "fan": 1.0, "blind": false},
 		{"id": "blind", "label": "看不到落點", "speed": 1.0, "width": 1.0, "fan": 0.0, "blind": true},
 	]
 	score_label = "砲彈得分"
@@ -233,7 +233,7 @@ func _land() -> void:
 	land_offset = land_x - net_x
 	var half := net_width * 0.5
 	if land_x >= WALL_X:
-		_miss("canvas", "卡進帳篷了！")
+		_miss("canvas", "飛出帳篷了！")
 	elif absf(land_offset) > half:
 		_miss("splash", "噗通！")
 	else:
@@ -244,7 +244,7 @@ func _land() -> void:
 		if absf(land_offset) <= window(BULLSEYE):
 			bullseyes += 1
 			last_points += BULLSEYE_BONUS
-			add_score(last_points, "正中網心！+%d" % last_points)
+			add_score(last_points, "正中間！+%d" % last_points)
 			sound(84)
 		else:
 			add_score(last_points, "+%d" % last_points)

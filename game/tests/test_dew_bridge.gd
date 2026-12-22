@@ -98,7 +98,7 @@ func _drinking_and_pouring() -> void:
 	full.drop_x = 0.95
 	full.drop_v = 0.4
 	_advance(full, 0.4)
-	_check(full.pours == 1 and full.score == Game.POUR_POINTS * 2 + Game.FULL_BONUS and full.busy() and full.snapshot().word.begins_with("滿開"),
+	_check(full.pours == 1 and full.score == Game.POUR_POINTS * 2 + Game.FULL_BONUS and full.busy() and full.snapshot().word.begins_with("整朵開了"),
 		"a full drop rolled off the tip pours into the bud for a big bonus")
 	_advance(full, Game.POUR_SECONDS + 0.05)
 	_check(not full.busy() and full.sips == 0 and is_equal_approx(full.size, Game.SEED_SIZE) and full.splash.is_empty(), "then a new seed drop starts")

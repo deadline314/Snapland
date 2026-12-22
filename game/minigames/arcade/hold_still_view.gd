@@ -137,12 +137,12 @@ func _draw_viewfinder(phase: String, exposed: float, since: float) -> void:
 	var note := Vector2(196, 176)
 	match phase:
 		"frame":
-			label(note, "拿穩…要開快門了", 22, PAPER, pop_in(since, 0.2))
+			label(note, "拿穩…快門要打開了", 22, PAPER, pop_in(since, 0.2))
 		"expose":
 			draw_rect(Rect2(note.x - 112.0, note.y - 9.0, 18, 18), ROSE if pulse(1.0) > 0.4 else ROSE.darkened(0.4))
-			label(note + Vector2(14, 0), "曝光中 %.1f 秒" % exposed, 22, PAPER)
+			label(note + Vector2(14, 0), "還要曝光 %.1f 秒" % exposed, 22, PAPER)
 			if not bool(state.get("lit", false)):
-				label(Vector2(640, 176), "別按！", 30, ROSE, 1.0, 0.85)
+				label(Vector2(640, 176), "不要按！", 30, ROSE, 1.0, 0.85)
 		"print":
 			label(note, "可以動了", 22, MINT)
 
@@ -153,8 +153,8 @@ func _draw_camera(phase: String) -> void:
 	stamp(_cameras[slots], Vector2(0, CAMERA_TOP))
 	# The rule, always on the camera: what the real lamp looks and sounds like.
 	stamp(_lamp, Vector2(40, LAMP_Y - 26.0), 3.0)
-	label(Vector2(232, LAMP_Y - 12.0), "真快門燈：圓形", 17, BODY, 1.0, 1.0, false)
-	label(Vector2(232, LAMP_Y + 12.0), "相機圖示＋叮咚", 17, BODY, 1.0, 1.0, false)
+	label(Vector2(232, LAMP_Y - 12.0), "真的快門燈：圓形", 17, BODY, 1.0, 1.0, false)
+	label(Vector2(232, LAMP_Y + 12.0), "有相機圖示，會叮咚", 17, BODY, 1.0, 1.0, false)
 	if bool(state.get("lit", false)) and phase == "expose":
 		var at := Vector2(LAMP_XS[int(state.get("lamp_slot", 1)) % LAMP_XS.size()], LAMP_Y)
 		var glow := age(float(state.get("lamp_at", -99.0)))
@@ -192,7 +192,7 @@ func _draw_decoys() -> void:
 				for cell in int(11.0 * clampf(shown / (lifetime * 0.8), 0.0, 1.0)):
 					draw_rect(Rect2(bar.position.x + cell * 20.0 + 2.0, bar.position.y + 2.0, 16, 28), Color(ROSE.darkened(0.25), fade))
 					draw_rect(Rect2(bar.position.x + cell * 20.0 + 2.0, bar.position.y + 2.0, 16, 8), Color(ROSE, fade))
-				label(spot + Vector2(0, -36), "鼻子好癢…", 24, PAPER, 1.0, fade)
+				label(spot + Vector2(0, -36), "鼻子好癢喔…", 24, PAPER, 1.0, fade)
 				if shown > lifetime * 0.7:
 					label(spot + Vector2(0, 42), "哈…哈…", 26, ROSE, pop_in(shown - lifetime * 0.7, 0.14), fade)
 			"lamp":
@@ -230,12 +230,12 @@ func _draw_print(result: String, exposed: float, since: float) -> void:
 	# The whole view squeezed onto the film.
 	var squeeze := Vector2(film.size.x / 1160.0, film.size.y / 330.0)
 	var onto := frame * Transform2D(0.0, squeeze, 0.0, film.position - Vector2(60, 130) * squeeze)
-	var verdict := "清晰！"
+	var verdict := "很清楚！"
 	match result:
 		"crisp":
 			_draw_trails(exposed, onto, 1.0)
 		"smear":
-			verdict = "糊成鬼影了！"
+			verdict = "糊掉了，都是鬼影！"
 			_draw_trails(exposed, onto, 0.25)
 			var sway := 0.0 if reduced_motion else sin(since * 6.0) * 8.0
 			draw_set_transform_matrix(frame)
@@ -243,7 +243,7 @@ func _draw_print(result: String, exposed: float, since: float) -> void:
 				stamp(_ghost, film.get_center() + Vector2(-68.0 + sway - (echo + 1) * 30.0, -84.0), TEXEL, Color(1, 1, 1, 0.14))
 			stamp(_ghost, film.get_center() + Vector2(-68.0 + sway, -84.0), TEXEL, Color(1, 1, 1, 0.92))
 		_:
-			verdict = "過曝了，一片白…"
+			verdict = "過曝了，整張白的…"
 			draw_set_transform_matrix(frame)
 			for dot: Vector2 in [Vector2(-36, -56), Vector2(22, -56)]:
 				draw_rect(Rect2(dot, Vector2(14, 14)), Color("#d9d2c0"))

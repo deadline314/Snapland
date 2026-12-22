@@ -53,20 +53,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"up"]
-	verb = "鎖圈的缺口轉到鑰匙下面時按，一圈一圈打開房門"
+	verb = "缺口轉到鑰匙下面就按，一圈一圈把門打開"
 	hint = [["空白鍵", "轉鑰匙"]]
 	round_seconds = 45.0
 	thresholds = [180, 500, 680]
 	verdicts = [
-		"你被關在掃把間，計時中。",
-		"開了幾扇，也開了掃把間。",
-		"整層的鎖你都摸過了。",
-		"鎖還沒停好，門就開了。",
+		"你被關在掃把間，現在開始計時。",
+		"有開了幾扇，也有開到掃把間。",
+		"整層樓的鎖你都摸過了。",
+		"鎖還沒有停好，門就打開了。",
 	]
 	variants = [
 		{"id": "standard", "label": "一般客房"},
-		{"id": "reverse", "label": "倒轉鎖", "reverse": 0.65, "reverse_heat": 0.1},
-		{"id": "wobble", "label": "醉醺醺的鎖", "wobble": 0.5, "wobble_heat": 0.1},
+		{"id": "reverse", "label": "鎖會倒著轉", "reverse": 0.65, "reverse_heat": 0.1},
+		{"id": "wobble", "label": "鎖會忽快忽慢", "wobble": 0.5, "wobble_heat": 0.1},
 	]
 	score_label = "開鎖得分"
 	view_script = View
@@ -201,7 +201,7 @@ func _broom() -> void:
 		return
 	brooms += 1
 	# The first broom cupboard of a round is a free look.
-	funny_fail("被掃把埋了！", brooms > 1)
+	funny_fail("被掃把埋住了！", brooms > 1)
 	# The lock jams shut again: this door starts over once the brooms are swept.
 	_fresh_rings()
 

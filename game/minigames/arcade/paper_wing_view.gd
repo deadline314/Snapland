@@ -255,7 +255,7 @@ func _draw_crash(x: float, since: float) -> void:
 		draw_line(a, b, Color(PAPER_SHADE.darkened(0.2), 0.9), 2.0)
 	draw_line(at + Vector2.from_angle(spin + 2.2) * radius * 0.4, at + Vector2.from_angle(spin + 2.6) * radius * 0.9, Color("#e8807a"), 3.0)
 	if since > 0.2:
-		label(at + Vector2(0, -radius - 64.0), "皺巴巴……", 24, CREAM)
+		label(at + Vector2(0, -radius - 64.0), "都皺掉了……", 24, CREAM)
 
 
 func _draw_ring_burst(at: Vector2, since: float) -> void:

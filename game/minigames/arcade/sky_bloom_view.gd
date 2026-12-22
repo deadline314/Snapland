@@ -24,7 +24,7 @@ func _draw_scene() -> void:
 		if star.wait <= star.duration:
 			_rise(star, i == 0)
 	if state.stars.size() > 1:
-		marquee(Vector2(644, 362), "雙星　分開按", 207, LAMP, 22)
+		marquee(Vector2(644, 362), "一次兩顆　分開按", 207, LAMP, 22)
 
 
 func _at(star: Dictionary, before := 0.0) -> Vector2:
@@ -87,4 +87,4 @@ func _rebound(foot: Vector2) -> void:
 	for i in 6:
 		var puff := Vector2(31 * sin(i * 3.7 + phase * 7), -i * 24 - phase * 38)
 		bead(HEAD + puff, Vector2.ONE * (24 - 2 * i), Color("#848298"))
-	label(Vector2(424, 558), "下次早一點！", 24, LAMP)
+	label(Vector2(424, 558), "下次早一點按！", 24, LAMP)

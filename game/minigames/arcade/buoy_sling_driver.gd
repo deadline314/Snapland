@@ -40,14 +40,14 @@ var _put_back := Vector2.ZERO
 
 
 func _init() -> void:
-	verb = "拋繩甩過彎"
+	verb = "按住拋繩子，盪過彎再放開"
 	hint = [["按住空白鍵", "拋繩甩尾"], ["放開", "直衝"]]
 	round_seconds = 50.0
 	thresholds = [180, 620, 1400]
-	verdicts = ["兩岸的牆都認識你了。", "燈船開得很悠閒。", "它聽到引擎，開始跑了。", "燈船現在是你的燈。"]
+	verdicts = ["兩岸的牆都已經認識你了。", "燈船開得很悠哉。", "它聽到你的引擎，開始跑了。", "那艘燈船現在是你的了。"]
 	variants = [
-		{"id": "wide", "label": "寬的運河", "half": 128.0, "long": [470.0, 640.0]},
-		{"id": "tight", "label": "窄的運河", "half": 112.0, "long": [520.0, 720.0]},
+		{"id": "wide", "label": "運河比較寬", "half": 128.0, "long": [470.0, 640.0]},
+		{"id": "tight", "label": "運河比較窄", "half": 112.0, "long": [520.0, 720.0]},
 	]
 	participation_buttons = [&"action"]
 	score_label = "追燈"
@@ -166,7 +166,7 @@ func _beach() -> void:
 	streak = 0
 	sound(THUNDER)
 	gap = minf(GAP * 1.25, gap + 120.0)
-	if touched: fall("撞岸", CRASH)
+	if touched: fall("撞到岸了", CRASH)
 	# Put back in the middle of the reach it left, bow the right way.
 	var from := points[leg]
 	var to := points[leg + 1]
@@ -190,7 +190,7 @@ func _catch() -> void:
 	caught += 1
 	caught_at = clock
 	gap = GAP * lerpf(0.8, 1.05, minf(1.0, caught / 4.0))
-	if earns(): add_score(PRIZE + 30 * (caught - 1), "截到了")
+	if earns(): add_score(PRIZE + 30 * (caught - 1), "攔到了")
 	feel(&"big", 1.2, Vector2(640, 380))
 	sound(CROWD)
 

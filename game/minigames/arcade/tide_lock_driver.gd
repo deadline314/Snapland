@@ -45,14 +45,14 @@ var _last := ""
 
 
 func _init() -> void:
-	verb = "走私的放行，警察來就砸"
+	verb = "走私船放過去，警察來就砸下去"
 	hint = [["按住空白鍵", "拉起閘門"], ["放開", "砸下去"]]
 	round_seconds = 55.0
 	thresholds = [260, 680, 1200]
-	verdicts = ["閘門砸到自己人，兩次。", "警察過去一半，船過去一半。", "值夜的今天有在值夜。", "警察局來問你缺不缺閘門油。"]
+	verdicts = ["閘門砸到自己人，還砸了兩次。", "警察過去一半，走私船也過去一半。", "今天值夜的真的有在值夜。", "警察局打來問你缺不缺閘門油。"]
 	variants = [
-		{"id": "tail", "label": "警察貼著船尾跟", "gap": 1.9, "tail": 0.6, "sly": 0.0},
-		{"id": "sly", "label": "警察把燈關了", "gap": 1.75, "tail": 0.35, "sly": 0.45},
+		{"id": "tail", "label": "警察會緊跟在船尾", "gap": 1.9, "tail": 0.6, "sly": 0.0},
+		{"id": "sly", "label": "警察會把燈關掉", "gap": 1.75, "tail": 0.35, "sly": 0.45},
 	]
 	participation_buttons = [&"action"]
 	score_label = "過閘費"
@@ -89,7 +89,7 @@ func _launch() -> void:
 	if heat() > 0.52 and not _duck:
 		_duck = true
 		kind = "duck"
-		say("那是什麼", true)
+		say("那個是什麼", true)
 	var from := START - (120.0 if kind == "duck" else 0.0)
 	for boat in boats: from = minf(from, float(boat.x) - _half(boat.kind) - _half(kind) - 34.0)
 	boats.append({"kind": kind, "x": from, "state": "run", "at": clock, "sly": kind == "patrol" and heat() > 0.3 and rng.randf() < float(variant.sly)})
@@ -149,7 +149,7 @@ func _crush() -> void:
 			feel(&"big", 1.2, Vector2(GATE, 470))
 		else:
 			row = 0
-			fall("砸到自己人", SPLIT)
+			fall("砸到自己人了", SPLIT)
 		return
 
 
@@ -183,7 +183,7 @@ func _knock(boat: Dictionary, _index: int) -> void:
 		boat.state = "bumped"
 		boat.at = clock
 		sound(40)
-		if earns(): add_score(BUMP_PAY, "撞門了")
+		if earns(): add_score(BUMP_PAY, "撞到門了")
 		return
 	if boat.state != "wait":
 		boat.state = "wait"
@@ -195,7 +195,7 @@ func _arrest(boat: Dictionary) -> void:
 	boat.at = clock
 	row = 0
 	sound(CROWD)
-	if touched: add_mistake("門口被抓了")
+	if touched: add_mistake("在門口被抓了")
 
 
 func _through(boat: Dictionary) -> void:
@@ -205,13 +205,13 @@ func _through(boat: Dictionary) -> void:
 		sound(CROWD)
 		if touched:
 			add_score(-FINE)
-			funny_fail("放警察進去了")
+			funny_fail("你把警察放進去了")
 		return
 	passed += 1
 	row += 1
 	if not earns(): return
 	if boat.kind == "duck":
-		add_score(DUCK_PAY, "牠付現")
+		add_score(DUCK_PAY, "牠付現金")
 		feel(&"big", 1.2, Vector2(900, 440))
 	else: add_score(PASS_PAY + 3 * mini(6, row))
 	sound(64 + mini(16, row * 2))
@@ -222,7 +222,7 @@ func _burst() -> void:
 	level = 0.95
 	row = 0
 	sound(THUNDER)
-	if touched: fall("閘門被沖走", FLOOD)
+	if touched: fall("閘門被水沖走了", FLOOD)
 
 
 func _wash(delta: float) -> void:

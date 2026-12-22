@@ -52,19 +52,19 @@ var _holding := false
 
 func _init() -> void:
 	verb = "按住一直拉，帽子又抖又冒煙就快放手"
-	hint = [["空白鍵", "按住拉、放手收"]]
+	hint = [["空白鍵", "按住拉，放手收"]]
 	round_seconds = 50.0
 	thresholds = [400, 750, 1200]
 	verdicts = [
-		"那隻咬了你，還噴了你。",
-		"掏到兔子，兔子要抽成。",
-		"掏空了，帽子主人還在點頭。",
-		"最裡面那隻還在睡。",
+		"那隻咬了你，還噴了你一身。",
+		"有掏到兔子，兔子說牠要抽成。",
+		"整頂掏空了，帽子主人一直點頭。",
+		"最裡面那隻還在睡覺。",
 	]
 	variants = [
 		{"id": "standard", "label": "今晚的帽子", "hazard": 1.0, "fakes": 1.0, "rabbits": 1.0},
-		{"id": "bluff", "label": "愛演的帽子", "hazard": 1.0, "fakes": 2.6, "rabbits": 1.0},
-		{"id": "bunnies", "label": "兔子大放送", "hazard": 1.3, "fakes": 1.0, "rabbits": 2.4},
+		{"id": "bluff", "label": "很會演的帽子", "hazard": 1.0, "fakes": 2.6, "rabbits": 1.0},
+		{"id": "bunnies", "label": "今晚兔子很多", "hazard": 1.3, "fakes": 1.0, "rabbits": 2.4},
 	]
 	score_label = "魔術得分"
 	view_script = View

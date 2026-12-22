@@ -20,13 +20,13 @@ func _init() -> void:
 	round_seconds = 38.0
 	thresholds = [60, 180, 320]
 	verdicts = [
-		"機器把你種進盆裡了。",
-		"苗看得到燈了。",
-		"五盆都露出來。",
-		"地上連葉脈都沒有。",
+		"機器把你種進盆子裡了。",
+		"幼苗終於看得到燈了。",
+		"五盆都有露出來。",
+		"地上連一片葉子都沒有。",
 	]
-	variants = [{"id":"maple", "label":"楓葉雨", "interval":8.0, "rain":1.0},
-		{"id":"breeze", "label":"回頭風", "interval":5.6, "rain":1.15}]
+	variants = [{"id":"maple", "label":"楓葉一直掉", "interval":8.0, "rain":1.0},
+		{"id":"breeze", "label":"風會吹回來", "interval":5.6, "rain":1.15}]
 	view_script = View
 
 
@@ -100,7 +100,7 @@ func _advance(delta: float) -> void:
 			break
 	if beds.min() == LIMIT:
 		fan = false
-		stumble("新來的盆栽！", 1.75)
+		stumble("你變成盆栽了！", 1.75)
 
 
 func _drop(offset := 0.0) -> void:

@@ -279,7 +279,7 @@ func _draw_flight(thing: Dictionary) -> void:
 	stamp(_pie if pie else _plate, Vector2(-8, -8), 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	if pie:
-		label(at + Vector2(0, -50), "別接！", 20, ROSE, 0.9 + 0.1 * pulse(4.0))
+		label(at + Vector2(0, -50), "不要接！", 20, ROSE, 0.9 + 0.1 * pulse(4.0))
 
 
 ## The brass hoop the clown catches in, hung behind him so he stays in view.

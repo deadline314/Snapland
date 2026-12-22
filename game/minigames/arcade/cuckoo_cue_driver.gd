@@ -56,21 +56,21 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "數滴答，在指定那一下開門"
-	hint = [["空白鍵", "開門讓咕咕鳥出來"]]
+	verb = "數滴答聲，在指定的那一下開門"
+	hint = [["空白鍵", "開門讓鳥出來"]]
 	round_seconds = 45.0
 	thresholds = [100, 220, 360]
 	verdicts = [
-		"鳥撞壞三塊門板，記你帳上。",
-		"鳥出來了，頭上有包。",
-		"準點，偶爾慢半拍。",
-		"全城的鐘都拿你對時。",
+		"鳥撞壞三塊門板，都記在你帳上。",
+		"鳥有出來，只是頭上腫一包。",
+		"大部分都很準，偶爾慢半拍。",
+		"全城的鐘都照著你的來調。",
 	]
 	variants = [
-		{"id": "standard", "label": "準點報時", "worth": 1.0},
-		{"id": "swing", "label": "搖擺滴答", "worth": 1.0, "swing": true},
-		{"id": "duet", "label": "雙鳥輪唱", "worth": 0.45, "duet": true},
-		{"id": "silent", "label": "靜音小節", "worth": 1.0, "silent": true},
+		{"id": "standard", "label": "一般的報時", "worth": 1.0},
+		{"id": "swing", "label": "滴答會忽快忽慢", "worth": 1.0, "swing": true},
+		{"id": "duet", "label": "兩隻鳥輪流叫", "worth": 0.45, "duet": true},
+		{"id": "silent", "label": "有一小節沒聲音", "worth": 1.0, "silent": true},
 	]
 	score_label = "報時得分"
 	view_script = View
@@ -115,7 +115,7 @@ func _press(button: StringName) -> void:
 		# The door flaps open on nobody and jams until the bird arrives.
 		target.state = "jammed"
 		empty_at = clock
-		say("門後沒鳥！", false)
+		say("門後面沒有鳥！", false)
 		sound(55)
 
 
@@ -245,4 +245,4 @@ func _bonk(target: Dictionary) -> void:
 	bonks += 1
 	sound(46)
 	# The first bump of a round is a free look at what a closed door does.
-	funny_fail("撞門了！", bonks > 1)
+	funny_fail("撞到門了！", bonks > 1)

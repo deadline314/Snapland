@@ -44,11 +44,11 @@ var phase_at := -99.0
 
 
 func _init() -> void:
-	verb = "盯住慢半拍的果凍，換位後把真身舀起來！"
-	hint = [["← →", "選果凍"], ["空白鍵", "舀起"]]
+	verb = "盯著慢半拍的那顆果凍，等換完位置再舀起來！"
+	hint = [["← →", "選果凍"], ["空白鍵", "舀起來"]]
 	round_seconds = 120.0
 	thresholds = [1200, 1550, 1800]
-	verdicts = ["你被做成果凍了。", "果凍蛋糕完成！", "眼睛真利，啵啵都嚇到了。", "啵啵說你可以來當主廚。"]
+	verdicts = ["你被做成果凍了。", "果凍蛋糕做好了！", "你眼睛很利，啵啵都嚇到了。", "啵啵說，你可以來這裡當主廚。"]
 	variants = [{"id": "strawberry", "label": "草莓"}, {"id": "lime", "label": "萊姆"}]
 	score_label = "果凍"
 	view_script = VIEW
@@ -62,8 +62,8 @@ func reset(assisted_mode: bool, clock_text: String) -> void:
 
 func score_summary(practice: bool) -> Dictionary:
 	var summary := super.score_summary(practice)
-	summary.rule = "六個模子都滿才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不發拍貼。" % thresholds
-	summary.qualification_text = "練習回合不保存。" if practice else ""
+	summary.rule = "六個模子都裝滿才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不會送拍貼。" % thresholds
+	summary.qualification_text = "練習的分數不會存起來。" if practice else ""
 	return summary
 
 
@@ -225,7 +225,7 @@ func _tick(_delta: float) -> void:
 				phase_at = clock
 		"jellied":
 			if clock - phase_at >= 1.4 and fail_at < 0.0:
-				funny_fail("噗啾！被包成果凍了", false)
+				funny_fail("噗啾！你被包成果凍了", false)
 				sound(45)
 		"finale":
 			if clock - phase_at >= FINALE_END:

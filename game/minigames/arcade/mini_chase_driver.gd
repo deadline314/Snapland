@@ -15,17 +15,17 @@ var _inside := 0.0
 
 func _init() -> void:
 	participation_buttons = [&"action"]
-	verb = "調車速，把模型車都留在框裡"
+	verb = "調整車速，把模型車都留在框裡"
 	hint = [["按住空白鍵", "加速"], ["放開", "減速"]]
 	round_seconds = 38.0
 	thresholds = [40, 115, 185]
 	verdicts = [
-		"車開出鞋盒，進了你褲管。",
-		"追到了，畫面有點晃。",
-		"急彎沒跟丟。",
-		"觀眾報了警。",
+		"車子開出鞋盒，跑進你的褲管。",
+		"有追到，畫面有點晃。",
+		"急轉彎也沒有跟丟。",
+		"觀眾看到嚇得去報警。",
 	]
-	variants = [{"id":"bends", "label":"連續巷口", "side":1.0}, {"id":"rise", "label":"上坡飆速", "side":-1.0}]
+	variants = [{"id":"bends", "label":"小巷很多", "side":1.0}, {"id":"rise", "label":"上坡會加速", "side":-1.0}]
 	view_script = View
 
 
@@ -88,7 +88,7 @@ func _advance(delta: float) -> void:
 	if absf(gap) > tolerance():
 		out += delta
 		if out > window(0.86):
-			stumble("鑽進去了！", 1.73)
+			stumble("鑽進你褲管了！", 1.73)
 		return
 	out = maxf(0, out - delta * 1.5)
 	if touched:

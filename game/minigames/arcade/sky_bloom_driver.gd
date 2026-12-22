@@ -9,17 +9,17 @@ var _left := false
 
 
 func _init() -> void:
-	verb = "星星停在最高點，按一下開花"
-	hint = [["空白鍵", "綻放"]]
+	verb = "煙火升到最高，就按一下讓它開花"
+	hint = [["空白鍵", "開花"]]
 	round_seconds = 36.0
 	thresholds = [42, 124, 218]
 	verdicts = [
-		"往下掉了，你頭上冒煙。",
-		"亮了，聲音有點啞。",
-		"兩顆接著開。",
+		"都往下掉了，你頭上在冒煙。",
+		"有亮，聲音有點啞。",
+		"兩顆接著開花。",
 		"對岸打電話來問那是什麼。",
 	]
-	variants = [{"id":"spiral", "label":"搖擺金星", "curl":2}, {"id":"twins", "label":"雙子花火", "curl":3}]
+	variants = [{"id":"spiral", "label":"煙火會晃", "curl":2}, {"id":"twins", "label":"一次兩顆", "curl":3}]
 	view_script = View
 
 
@@ -84,7 +84,7 @@ func _push(button: StringName) -> void:
 	if error > opening():
 		# An early tap makes a tiny spark, without a head impact.
 		_flower(0)
-		say("還早！", false)
+		say("還太早！", false)
 		sound(52)
 		return
 	var quality := 1.0 - error / opening()

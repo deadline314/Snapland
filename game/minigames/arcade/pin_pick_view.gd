@@ -131,11 +131,11 @@ func _draw_guard(until: float, torch: float) -> void:
 		var near := 1.0 - until / float(state.guard_warning)
 		glow(Vector2(lerpf(250, 520, near), 640), Vector2(260, 60), Color("#ffe7b0"), 0.65 * near)
 		var beat := fposmod(near * 4.0, 1.0)
-		label(Vector2(250, 420), "腳步聲", 34, Color(WARM, 1.0), 1.0 + 0.12 * (1.0 - beat))
+		label(Vector2(250, 420), "有腳步聲", 34, Color(WARM, 1.0), 1.0 + 0.12 * (1.0 - beat))
 	elif torch > 0.0:
 		draw_colored_polygon(PackedVector2Array([Vector2(110, 330), Vector2(1280, 150), Vector2(1280, 690), Vector2(110, 390)]), Color(1.0, 0.94, 0.76, 0.2 * torch))
 		glow(Vector2(110, 360), Vector2(130, 130), Color("#fff6dc"), torch)
-		label(Vector2(250, 420), "別動", 44, RED)
+		label(Vector2(250, 420), "不要動", 44, RED)
 
 
 func _draw_tally() -> void:
@@ -153,4 +153,4 @@ func _draw_resident() -> void:
 	draw_rect(Rect2(Vector2(390, 150), Vector2(500, 560)), Color(0.02, 0.02, 0.03, 0.85 * rise))
 	glow(Vector2(640, 420), Vector2(420, 400), Color("#ffdf9c"), 0.8 * rise)
 	figure("resident", Vector2(640, 716 + (1.0 - rise) * 200), Vector2(1.9, 1.9))
-	label(Vector2(930, 300), "門沒鎖啊", 40, CREAM, rise)
+	label(Vector2(930, 300), "門沒有鎖啊", 40, CREAM, rise)

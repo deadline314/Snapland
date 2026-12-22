@@ -43,10 +43,10 @@ func _init() -> void:
 	hint = [["← →", "換車道"]]
 	round_seconds = 45.0
 	thresholds = [450, 1200, 2200]
-	verdicts = ["包裹送到路中間。", "撿了幾罐，車燈剩一顆。", "卡車司機不敢看後照鏡。", "整車底片換你載。"]
+	verdicts = ["你把包裹送到馬路正中間了。", "有撿到幾罐，車燈剩下一顆。", "卡車司機都不敢看後照鏡。", "整車的底片現在換你載。"]
 	variants = [
-		{"id": "roadworks", "label": "前方施工", "mix": ["barrier", "barrier", "car_back"]},
-		{"id": "rush", "label": "收班車潮", "mix": ["car_back", "car_back", "barrier"]},
+		{"id": "roadworks", "label": "前面在施工", "mix": ["barrier", "barrier", "car_back"]},
+		{"id": "rush", "label": "很多車要收班", "mix": ["car_back", "car_back", "barrier"]},
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "追車"
@@ -103,7 +103,7 @@ func _press(button: StringName) -> void:
 		if thing.kind == "can" or thing.gone or thing.lane != lane or thing.z < 0.0: continue
 		if thing.z / closing(thing.kind) < window(GRAZE):
 			graze_at = clock
-			add_score(GRAZE_POINTS, "擦邊")
+			add_score(GRAZE_POINTS, "閃得很近")
 			feel(&"near", 1.0, Vector2(640, 520))
 			sound(3)
 			break
@@ -121,7 +121,7 @@ func _tick(delta: float) -> void:
 	truck_lane = move_toward(truck_lane, truck_goal, delta * 1.6)
 	if tunnel() and not _tunnel_said:
 		_tunnel_said = true
-		say("隧道沒燈", false)
+		say("隧道裡面沒有燈", false)
 		sound(0)
 	_next_row -= speed() * delta
 	_next_can -= speed() * delta

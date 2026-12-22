@@ -158,4 +158,4 @@ func _draw_scorched(gone: float) -> void:
 		var part := fposmod(gone * 1.6 + puff / 6.0, 1.0)
 		draw_circle(feet + Vector2((puff - 2.5) * 34, -400 - 90 * part), 16.0 + 18.0 * part, Color(0.1, 0.09, 0.1, 0.8 * (1.0 - part))) # flat: particle
 	_draw_meat(int(state.sticks[state.face_lane].kind), feet + Vector2(150, -170), 1.5, Vector2.ONE, 220.0, 0.35)
-	label(Vector2(640, 178), "眉毛沒了。", 34, CREAM, pop_in(gone))
+	label(Vector2(640, 178), "眉毛燒掉了。", 34, CREAM, pop_in(gone))

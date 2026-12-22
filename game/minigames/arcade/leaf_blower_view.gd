@@ -18,7 +18,7 @@ func _draw_scene() -> void:
 	var nozzle := float(state.nozzle)
 	var center := Vector2(nozzle, 512)
 	if state.gust < 1.1 or age(state.breeze) < 0.8:
-		label(Vector2(192, 195), "回頭風！", 29, GOLD)
+		label(Vector2(192, 195), "風吹回來了！", 29, GOLD)
 		for i in 4:
 			direction_mark(Vector2(60 + 56 * i + 20 * pulse(2), 248), Vector2.RIGHT, CREAM, 2.3)
 	panel(Rect2(54, 439, 1172, 39), "planks", Color("#644235"))

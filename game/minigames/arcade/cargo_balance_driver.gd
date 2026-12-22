@@ -51,14 +51,14 @@ var _walked_before := 0.0
 
 
 func _init() -> void:
-	verb = "你就是壓艙石，跑去高的那邊"
+	verb = "船要靠你壓住，跑去比較高的那邊"
 	hint = [["← →", "跑"], ["空白鍵", "踢下海"]]
 	round_seconds = 55.0
 	thresholds = [200, 450, 700]
-	verdicts = ["船翻得很慢，大家都看到了。", "到港了，有點斜。", "水線沒動過。", "船長想把你焊在甲板上。"]
+	verdicts = ["船翻得很慢，大家都有看到。", "有開到港口，只是有點斜。", "水線從頭到尾都沒有動過。", "船長想把你焊在甲板上。"]
 	variants = [
-		{"id": "heavy", "label": "今天多保險箱", "mix": ["crate", "safe", "crate", "drum", "safe"], "swell": 0.0},
-		{"id": "swell", "label": "有湧浪", "mix": ["crate", "drum", "crate", "drum", "safe"], "swell": 1.5},
+		{"id": "heavy", "label": "今天保險箱很多", "mix": ["crate", "safe", "crate", "drum", "safe"], "swell": 0.0},
+		{"id": "swell", "label": "海上有湧浪", "mix": ["crate", "drum", "crate", "drum", "safe"], "swell": 1.5},
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "貨款"
@@ -155,7 +155,7 @@ func _crane(delta: float) -> void:
 		if heat() > 0.5 and not _guest:
 			kind = "sealion"
 			_guest = true
-			say("這箱會動", false)
+			say("這箱會自己動", false)
 		hanging = {"kind": kind, "x": rng.randf_range(-DECK + 70.0, DECK - 70.0), "from_at": clock}
 		return
 	if clock - float(hanging.from_at) < AIR: return
@@ -166,7 +166,7 @@ func _crane(delta: float) -> void:
 	if absf(sailor - float(hanging.x)) < 42.0 and touched:
 		flat_at = clock
 		feel(&"big", 1.0)
-		funny_fail("被貨壓扁")
+		funny_fail("被貨壓扁了")
 	hanging = {}
 	_next = lerpf(1.55, 0.7, heat())
 
@@ -181,7 +181,7 @@ func _count() -> void:
 	_walked_before = walked
 	if touched and counted > 0 and not worked:
 		counted = 0
-		say("沒跑就沒錢", false)
+		say("沒有跑就沒有錢", false)
 	elif touched and counted > 0:
 		add_score(paid, "點貨 %d 件" % counted)
 		sound(80)
@@ -206,7 +206,7 @@ func _push(button: StringName) -> void:
 func _capsize() -> void:
 	sound(THUNDER)
 	hanging = {}
-	fall("翻了", FLIPPED)
+	fall("船翻了", FLIPPED)
 
 
 ## She goes over slowly; everybody has time to watch.

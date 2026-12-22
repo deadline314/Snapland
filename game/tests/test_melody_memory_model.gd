@@ -146,7 +146,7 @@ func _test_encore_voices_and_qualification() -> void:
 		for at in range(0, samples.size(), 2): peak = maxi(peak, absi(samples.decode_s16(at)))
 		_expect(peak > 7200 and peak < 9000, "cue remains audible with space for an encore chord")
 	_expect(Model.qualification_text({"success": true, "total_notes": 15, "precise_notes": 12, "error_count": 1}).contains("精準 12 / 15、失誤 1"), "an ordinary result states real precision and error counts")
-	_expect(Model.qualification_text({"success": true, "assisted": true}).contains("輔助回合不取得"), "an assisted result explains no devil print")
+	_expect(Model.qualification_text({"success": true, "assisted": true}).contains("有開輔助，所以沒有"), "an assisted result explains no devil print")
 
 func _wait_active(model, limit: float = 18.0) -> bool:
 	var elapsed := 0.0

@@ -116,12 +116,12 @@ func _acts_add_the_squat_shadow_and_mirror() -> void:
 	_check(not first.has(&"down") and game.shadow == -1 and not game.mirrored, "act one has no squat, no silhouette, no mirror")
 	game.shards = 2
 	_until(game, game.bar_at + 8.0 * game.beat_len + STEP)
-	_check(game.bar_kind == "count" and game.banner == "加入蹲下！", "act two is announced by a count-in")
+	_check(game.bar_kind == "count" and game.banner == "會有蹲下的動作！", "act two is announced by a count-in")
 	_until(game, game.bar_at + 4.0 * game.beat_len + STEP)
 	_check(game.calls.has(&"down") and game.shadow >= 0 and game.beat_len < 0.65, "act two adds the squat, a silhouette beat and a faster drum")
 	game.shards = 4
 	_until(game, game.bar_at + 8.0 * game.beat_len + STEP)
-	_check(game.bar_kind == "count" and game.banner == "鏡像！反著擺", "act three is announced before it starts")
+	_check(game.bar_kind == "count" and game.banner == "鏡像！要反過來擺", "act three is announced before it starts")
 	_until(game, game.bar_at + 4.0 * game.beat_len + STEP)
 	var reversed := game.mirrored
 	for k in 3:

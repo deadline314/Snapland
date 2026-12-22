@@ -147,7 +147,7 @@ func _draw_gauge(phase: String) -> void:
 		var pin := Vector2(GAUGE.position.x + GAUGE.size.x * rival_turns / total, GAUGE.position.y - 14.0)
 		var bob := 3.0 * pulse(1.4)
 		_draw_flag(pin + Vector2(0, bob), 32.0, Color("#6fa888"))
-		label(pin + Vector2(66, -22.0 + bob), "贏過對手", 15, Color("#bfe6cf"))
+		label(pin + Vector2(66, -22.0 + bob), "贏過對手了", 15, Color("#bfe6cf"))
 	var readable := not winding or turns <= total * cover_from
 	var count := "發條 %d 圈" % int(turns) if readable and cover_from > 0.0 else "發條 ？？圈"
 	label(Vector2(GAUGE.position.x - 104.0, GAUGE.get_center().y - 16.0), count, 19, PAPER)
@@ -160,7 +160,7 @@ func _draw_gauge(phase: String) -> void:
 	var width := key_cap(cap, "空白鍵", pressed and tight < 0.7, 17)
 	draw_rect(Rect2(cap.x - width * 0.5, cap.y - 17.5, width, 35), Color(ROSE, 0.55 * tight))
 	if winding and strain >= 0.88:
-		label(Vector2(GAUGE.end.x + 76.0, GAUGE.get_center().y), "好緊！", 26, ROSE, 0.85 + 0.15 * pulse(5.0))
+		label(Vector2(GAUGE.end.x + 76.0, GAUGE.get_center().y), "好緊喔！", 26, ROSE, 0.85 + 0.15 * pulse(5.0))
 
 
 ## A small pennant on a pin: pole with a dark edge, cloth with a lit fold.

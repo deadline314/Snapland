@@ -32,14 +32,14 @@ var _next := Vector2.ZERO
 
 
 func _init() -> void:
-	verb = "盪過屋頂"
+	verb = "按住抓鉤子，放開飛過屋頂"
 	hint = [["按住", "抓鉤子"], ["放開", "飛出去"]]
 	round_seconds = 50.0
 	thresholds = [250, 800, 1500]
-	verdicts = ["燈掉下去，樓下有人罵。", "亮了一排，繩子快斷了。", "整條屋頂都是你點的。", "樓下以為有人在飛。沒人抬頭收錢。"]
+	verdicts = ["燈掉下去了，樓下有人在罵。", "亮了一整排，繩子也快斷了。", "整條屋頂的燈都是你點的。", "樓下以為有人在飛，沒有人想到要收錢。"]
 	variants = [
-		{"id": "uneven", "label": "鉤子高高低低", "gap": [235.0, 330.0], "drop": 105.0, "hold": 3.2},
-		{"id": "rusty", "label": "鉤子生鏽，抓不久", "gap": [225.0, 300.0], "drop": 60.0, "hold": 1.75},
+		{"id": "uneven", "label": "鉤子有高有低", "gap": [235.0, 330.0], "drop": 105.0, "hold": 3.2},
+		{"id": "rusty", "label": "鉤子生鏽了，抓不久", "gap": [225.0, 300.0], "drop": 60.0, "hold": 1.75},
 	]
 	participation_buttons = [&"action"]
 	score_label = "點燈費"
@@ -113,7 +113,7 @@ func _play(delta: float) -> void:
 		if float(hooks[grabbed].held) > window(float(variant.hold)):
 			hooks[grabbed].gone = clock
 			sound(51)
-			say("鉤子斷了", false)
+			say("鉤子斷掉了", false)
 			_let_go()
 	if not perched and grabbed < 0 and holding(&"action"): _grab()
 	if spot.y > FLOOR: _fall()
@@ -183,7 +183,7 @@ func _fall() -> void:
 		_sit(perch)
 		last = -1
 		return
-	blunder("掛在晾衣繩上", 1.5)
+	blunder("掛在晾衣繩上了", 1.5)
 	# Someone fishes him out onto the roof behind the hook he left.
 	var from := maxi(0, last)
 	perch = Vector2(float(hooks[from].x) - 40.0, 420.0)

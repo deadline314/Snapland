@@ -46,13 +46,13 @@ var fish_from := 0.0
 
 
 func _init() -> void:
-	verb = "拔羽毛，牠睜眼就裝海鷗"
+	verb = "拔羽毛，牠睜開眼睛就裝成海鷗"
 	hint = [["← →", "走"], ["按住 ↓", "拔毛"], ["按住 ↑", "裝海鷗"]]
 	round_seconds = 60.0
 	thresholds = [150, 420, 760]
-	verdicts = ["你被叼到燈塔上面去了。", "牠們覺得你像親戚。", "回來時口袋很滿，牠們有點冷。", "海鷗開會，主席是你。"]
+	verdicts = ["你被牠們叼到燈塔上面去了。", "牠們覺得你長得很像親戚。", "你口袋塞得很滿，牠們有點冷。", "海鷗在開會，選你當主席。"]
 	variants = [
-		{"id": "light", "label": "睡得淺", "nerve": 1.0, "count": 5},
+		{"id": "light", "label": "海鷗睡得很淺", "nerve": 1.0, "count": 5},
 		{"id": "crowded", "label": "今晚位子很擠", "nerve": 0.82, "count": 6},
 	]
 	participation_buttons = STEER_INPUT
@@ -135,7 +135,7 @@ func _work(delta: float) -> void:
 	plucked_spot = bird.x
 	plucked_gold = bird.king
 	sound(60 + bagged * 4)
-	if bagged % TRIO == 0: say("三根了", true)
+	if bagged % TRIO == 0: say("有三根了", true)
 
 
 ## Sleep has a level. Steps and tugging near a bird raise it, and so does the
@@ -193,7 +193,7 @@ func _mob(bird: Dictionary) -> void:
 		if absf(other.x - bird.x) < 420.0:
 			other.state = "mad"
 			other.at = clock
-	if touched: fall("被整排追", MOBBED)
+	if touched: fall("被一整排追著跑", MOBBED)
 
 
 func worth() -> int:

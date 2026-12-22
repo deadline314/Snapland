@@ -39,7 +39,7 @@ func _run() -> void:
 	if str(_ledger_snapshot[3].status) != "miss" or str(_ledger_snapshot[5].status) != "miss" or _ledger_points(_ledger_snapshot) != int(_result_snapshot.get("score", -1)):
 		await _fail("Skipped pair members or score rows disagree with the model ledger")
 		return
-	if not _overlay_text_contains("小惡魔需六頂全中心") or not _overlay_text_contains("漏接 2"):
+	if not _overlay_text_contains("六頂都要用正中間接到") or not _overlay_text_contains("漏接 2"):
 		await _fail("Ordinary result does not explain the unmet devil condition with real counts")
 		return
 	if not progress.photos.has("photo-welcome-game-5") or progress.photos.has("photo-welcome-devil-5"):
@@ -69,7 +69,7 @@ func _run() -> void:
 	if not bool(_result_snapshot.get("success", false)) or bool(_result_snapshot.get("devil", true)) or int(model.get("caught", -1)) != 6 or not bool(model.get("assisted", false)):
 		await _fail("Assisted pointer formal round did not reach a six-catch ordinary-only result: " + str(model))
 		return
-	if not _overlay_text_contains("輔助回合不取得小惡魔") or progress.photos.has("photo-welcome-devil-5"):
+	if not _overlay_text_contains("有開輔助，所以沒有小惡魔") or progress.photos.has("photo-welcome-devil-5"):
 		await _fail("Assisted formal result claimed or saved a devil print")
 		return
 	if progress.coins != coins_after_first or progress.achievements != achievements_after_first:
@@ -100,7 +100,7 @@ func _run() -> void:
 	if main.modal_kind != "result" or bool(_result_snapshot.get("success", true)) or int(_result_snapshot.get("score", -1)) != 0:
 		await _fail("Zero-input round did not end in a real zero-score failure")
 		return
-	if not _overlay_text_contains("救回 0 / 6"):
+	if not _overlay_text_contains("接到 0 / 6"):
 		await _fail("Failure result does not state the unmet ordinary count")
 		return
 	await _shot("night-zero-input-failure")

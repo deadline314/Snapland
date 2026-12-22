@@ -46,13 +46,13 @@ var _paid := 0
 
 func _init() -> void:
 	verb = "照順序轉方向鍵，把船絞上來"
-	hint = [["↑ → ↓ ←", "順著轉圈"]]
+	hint = [["↑ → ↓ ←", "照順序轉"]]
 	round_seconds = 55.0
 	thresholds = [130, 330, 540]
-	verdicts = ["鐵鍊現在綁著你。", "船動了，你的手也不行了。", "船上岸，泥巴還在抓它。", "海底那隻放棄了，還跟你揮手。"]
+	verdicts = ["現在被鐵鍊綁住的是你。", "船有動，你的手也快動不了了。", "船上岸了，泥巴還黏著它不放。", "海底那隻放棄了，還跟你揮揮手。"]
 	variants = [
-		{"id": "long", "label": "浪來得慢", "calm": 1.15, "lift": 1.2, "mud": 1.0},
-		{"id": "short", "label": "浪來得急", "calm": 0.8, "lift": 0.82, "mud": 0.86},
+		{"id": "long", "label": "浪來得比較慢", "calm": 1.15, "lift": 1.2, "mud": 1.0},
+		{"id": "short", "label": "浪來得比較急", "calm": 0.8, "lift": 0.82, "mud": 0.86},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "拖上來"
@@ -118,12 +118,12 @@ func _advance(delta: float) -> void:
 	if gripped():
 		ship = maxf(0.0, ship - TUG_BACK * delta)
 		strain += 10.0 * delta
-		if arm_until - clock < 0.05: say("牠鬆手了", true)
+		if arm_until - clock < 0.05: say("牠放手了", true)
 	if heat() > 0.45 and ship > 25.0 and clock - arm_until > 9.0 and phase == "calm" and clock - phase_at < 0.1:
 		arm_at = clock
 		arm_until = clock + 2.6
 		sound(CROWD)
-		say("下面有東西也要這艘船", false)
+		say("下面有東西也想要這艘船", false)
 	if strain >= LIMIT: _snap()
 
 
@@ -170,7 +170,7 @@ func _free() -> void:
 	_paid = 0
 	strain = 0.0
 	hand = -1
-	add_score(PRIZE * ships, "船上來了")
+	add_score(PRIZE * ships, "船拉上來了")
 	feel(&"big", 1.3, Vector2(820, 420))
 	sound(CROWD)
 
@@ -181,7 +181,7 @@ func _snap() -> void:
 	strain = 0.0
 	hand = -1
 	ship = maxf(0.0, ship - 14.0)
-	fall("鐵鍊反咬一口", WRAPPED)
+	fall("鐵鍊反彈回來了", WRAPPED)
 
 
 func _picture(into: Dictionary) -> void:

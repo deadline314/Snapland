@@ -363,7 +363,7 @@ func _draw_gust() -> void:
 		var x := lerpf(1240.0, 40.0, run)
 		var y := 260.0 + streak * 46.0
 		draw_rect(Rect2(x, y, 70, 3), Color(CREAM, 0.35 * sin(run * PI)))
-	label(Vector2(1080, 220), "穿堂風 ←", 20, CREAM)
+	label(Vector2(1080, 220), "有風吹進來 ←", 20, CREAM)
 
 
 # --- Texel painters ---------------------------------------------------------------

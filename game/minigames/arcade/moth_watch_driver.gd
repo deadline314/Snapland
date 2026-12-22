@@ -20,13 +20,13 @@ var _paused := false
 
 
 func _init() -> void:
-	verb = "按一下開花，等蛾蛾收翅再按住"
-	hint = [["← →", "移燈"], ["空白 / A", "短按開花，停好按住"]]
+	verb = "按一下開花，等蛾蛾收好翅膀再按住"
+	hint = [["← →", "移動燈"], ["空白 / A", "按一下開花，停好按住"]]
 	participation_buttons = [&"action", &"left", &"right"]
 	thresholds = [960, 1200, 1430]
 	score_label = "月光"
-	verdicts = ["一身的金粉。", "月光沖洗好了。", "六張翅影都發光！", "女王贈你一輪滿月！"]
-	variants = [{"id":"west", "label":"月出西窗"}, {"id":"east", "label":"月出東窗"}]
+	verdicts = ["你全身都是金粉。", "月光的照片洗好了。", "六張翅膀的照片都在發光！", "女王送你一輪滿月！"]
+	variants = [{"id":"west", "label":"月亮在西邊窗戶"}, {"id":"east", "label":"月亮在東邊窗戶"}]
 	view_script = VIEW
 
 
@@ -63,12 +63,12 @@ func _play(button: StringName) -> void:
 		var aim := clampi(cursor + (1 if button == &"right" else -1), 0, 2)
 		if aim == cursor: return
 		cursor = aim
-		if section == "hold": _sneeze("留在月牙下")
+		if section == "hold": _sneeze("要留在月牙下面")
 		else: sound(55 + 4 * cursor)
 		return
 	if section == "hold": return
 	if cursor != target:
-		_sneeze("先移到月牙下")
+		_sneeze("先移到月牙下面")
 	elif section == "invite":
 		sound(67)
 		_change("approach", 1.36 if taken < 2 or assisted else 0.99)
@@ -77,7 +77,7 @@ func _play(button: StringName) -> void:
 		_change("hold", HOLD)
 		sound(72)
 	else:
-		_sneeze("還沒停好！")
+		_sneeze("牠還沒有停好！")
 
 
 func clear_input() -> void:
@@ -91,7 +91,7 @@ func _release(button: StringName) -> void:
 	if _paused:
 		_rest()
 	else:
-		_sneeze("按到月環接滿")
+		_sneeze("要按到月環接滿")
 
 
 func _sneeze(words: String) -> void:
@@ -134,7 +134,7 @@ func _next() -> void:
 				_change("switch", 1.64)
 				sound(55 + 4 * target)
 		"skim", "switch": _rest()
-		"rest": _sneeze("月光溜走了")
+		"rest": _sneeze("月光跑掉了")
 		"hold":
 			taken += 1
 			add_score(160 + _focus + (35 if flawless else 0))

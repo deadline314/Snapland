@@ -46,7 +46,7 @@ func _direct() -> void:
 
 func _draw_ready_banner() -> void:
 	var count := clampi(3 - floori(now / 0.8), 1, 3)
-	cue(Vector2(640, 126), "%d　先到風柱裡" % count, CREAM, 0, 326)
+	cue(Vector2(640, 126), "%d　先到風裡面" % count, CREAM, 0, 326)
 
 
 func _x(lane: float) -> float:
@@ -158,7 +158,7 @@ func _burst(at: Vector2, t: float) -> void:
 
 
 func _callout() -> void:
-	var text := "等風托高"
+	var text := "等風把你抬高"
 	var tone := FOAM
 	var fill := 0.0
 	if state.section == "print":
@@ -168,7 +168,7 @@ func _callout() -> void:
 		text = "拍！"
 		tone = BRASS
 	elif state.clear and state.target != state.helm:
-		text = "往星星滑　→" if state.target > state.helm else "←　往星星滑"
+		text = "往星星滑過去　→" if state.target > state.helm else "←　往星星滑過去"
 		tone = BRASS
 	elif not state.clear and state.wind != state.helm:
 		text = "搭風　→" if state.wind > state.helm else "←　搭風"

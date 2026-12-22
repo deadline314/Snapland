@@ -494,8 +494,8 @@ func _draw_banner() -> void:
 	if words.is_empty() or age < 0.0 or str(state.get("bar_kind", "")) != "count" or str(state.get("phase", "")) != "duel":
 		return
 	var grow := pop_in(age, 0.3)
-	paper_scrap(Rect2(440, 300, 400, 70), -0.03, 7, Collage.CREAM if words != "鏡像！反著擺" else SILVER)
-	label(Vector2(640, 336), words, 36, ROSE if words == "鏡像！反著擺" else INK, grow, 1.0, words == "鏡像！反著擺")
+	paper_scrap(Rect2(440, 300, 400, 70), -0.03, 7, Collage.CREAM if words != "鏡像！要反過來擺" else SILVER)
+	label(Vector2(640, 336), words, 36, ROSE if words == "鏡像！要反過來擺" else INK, grow, 1.0, words == "鏡像！要反過來擺")
 
 
 ## A duo photo: the flash, and a polaroid of the two in the same pose.
@@ -516,7 +516,7 @@ func _draw_flash() -> void:
 		pose = &"idle"
 	Props.stamp(self, player_art.pose(pose, true, "tongue"), Vector2(-2, 36) - Visitor.STAMP * 1.6, 1.6)
 	draw_set_transform(Vector2.ZERO)
-	label(at + Vector2(-4, 56) * drop, "合拍！", 20, INK, drop, 1.0, false)
+	label(at + Vector2(-4, 56) * drop, "拍子都對！", 20, INK, drop, 1.0, false)
 
 
 ## Footlights along the apron and the front row's heads in the dark below.
@@ -552,7 +552,7 @@ func _draw_finale() -> void:
 		draw_rect(Rect2(-4, -2, 8, 4), tone)
 		draw_set_transform(Vector2.ZERO)
 	if age > 0.6:
-		label(Vector2(640, 300), "鏡子碎了！", 40, GOLD, pop_in(age - 0.6, 0.3))
+		label(Vector2(640, 300), "鏡子破了！", 40, GOLD, pop_in(age - 0.6, 0.3))
 
 
 ## Out of time: 雙雙 steps out of the mirror and the traveller is shut inside,
@@ -581,7 +581,7 @@ func _draw_trapped() -> void:
 	# 雙雙 waving outside the frame.
 	var size := Vector2(Shuang.STAGE) * 1.4
 	draw_texture_rect(keeper_stage.get_texture(), Rect2(centre + Vector2(52, 62) - (Shuang.ROOT + Vector2(0, Shuang.FEET)) * 1.4, size), false)
-	_card_text(centre, -0.04, Vector2(-10, 140), "鏡中主角（擺錯姿勢）", 24, INK, 1.0, false)
+	_card_text(centre, -0.04, Vector2(-10, 140), "鏡子裡的主角（擺錯姿勢）", 24, INK, 1.0, false)
 
 
 ## The traveller squashed against the inside of the glass: wide, in a wrong

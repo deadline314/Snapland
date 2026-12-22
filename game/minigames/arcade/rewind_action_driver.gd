@@ -18,13 +18,13 @@ var _first := 0
 
 
 func _init() -> void:
-	verb = "先看倒帶，從第一格拍回來！"
-	hint = [["← →", "選窗"], ["空白 / A", "拍一格"]]
+	verb = "先看倒帶，再從第一格開始拍回來！"
+	hint = [["← →", "選窗戶"], ["空白 / A", "拍一格"]]
 	participation_buttons = [&"action", &"left", &"right"]
 	thresholds = [960, 1230, 1400]
 	score_label = "底片"
-	verdicts = ["底片捲起來了。", "開拍成功！", "卡卡找到了好搭檔。", "一鏡到底，大功告成！"]
-	variants = [{"id":"left", "label":"從左開場"}, {"id":"right", "label":"從右開場"}]
+	verdicts = ["底片捲起來了。", "開拍成功！", "卡卡找到很好的搭檔了。", "一次就拍完，大功告成！"]
+	variants = [{"id":"left", "label":"從左邊開始"}, {"id":"right", "label":"從右邊開始"}]
 	view_script = VIEW
 
 
@@ -79,7 +79,7 @@ func _play(button: StringName) -> void:
 			sound(51 + 3 * cursor)
 		return
 	if section != "shoot":
-		_miss("等場記板闔上！")
+		_miss("等場記板合起來！")
 	elif cursor != _shots[developed]:
 		_miss("再看一次！")
 	else:
@@ -117,7 +117,7 @@ func _next() -> void:
 				_change("slate", window(0.83))
 				sound(56)
 		"slate": _expose()
-		"shoot": _miss("快門慢了！")
+		"shoot": _miss("按太慢了！")
 		"pie": _rewind()
 		"print":
 			if developed < act: _expose()

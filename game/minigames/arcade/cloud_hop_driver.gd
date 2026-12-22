@@ -44,22 +44,22 @@ var falls := 0
 
 
 func _init() -> void:
-	verb = "腳下的雲和下一朵一樣高時，按鍵跳過去"
+	verb = "腳下的雲跟下一朵一樣高，就跳過去"
 	hint = [["空白鍵", "跳"]]
 	round_seconds = 45.0
 	thresholds = [180, 700, 1400]
 	verdicts = [
-		"你卡在霾裡，頭髮變成灰的。",
-		"過了幾層，鞋底薄了。",
-		"一層一層，沒有踩空。",
-		"台子還沒對齊，你人在對面。",
+		"你卡在霾裡面，頭髮都變成灰色的。",
+		"有過幾層，鞋底都磨薄了。",
+		"一層一層跳過去，都沒有踩空。",
+		"台子都還沒對齊，你人已經在對面。",
 	]
 	variants = [
-		{"id": "standard", "label": "斷層跳台", "shrink": 0.25, "windy": 0.2, "from": 0.4},
-		{"id": "shrink", "label": "消失雲台", "shrink": 0.6, "windy": 0.1, "from": 0.15},
-		{"id": "windy", "label": "大風天", "shrink": 0.1, "windy": 0.6, "from": 0.15},
+		{"id": "standard", "label": "一般的雲台", "shrink": 0.25, "windy": 0.2, "from": 0.4},
+		{"id": "shrink", "label": "雲台會消失", "shrink": 0.6, "windy": 0.1, "from": 0.15},
+		{"id": "windy", "label": "今天風很大", "shrink": 0.1, "windy": 0.6, "from": 0.15},
 	]
-	score_label = "雲梯得分"
+	score_label = "跳台得分"
 	view_script = View
 
 
@@ -113,7 +113,7 @@ func _press(button: StringName) -> void:
 		var points := HOP_POINTS + roundi(LEVEL_BONUS * (1.0 - gap / window(level()))) + STREAK_BONUS * mini(streak, STREAK_CAP)
 		streak += 1
 		hops += 1
-		add_score(points, "好高度！+%d" % points if gap < level() * 0.35 else "+%d" % points)
+		add_score(points, "高度剛好！+%d" % points if gap < level() * 0.35 else "+%d" % points)
 		sound(64 + mini(streak, 8) * 2)
 		_phase("hop")
 	else:
@@ -212,7 +212,7 @@ func _fall() -> void:
 	streak = 0
 	sound(40)
 	# The first fall of a round is a free look at the cotton-candy head.
-	funny_fail("掉進雲裡了！", falls > 1)
+	funny_fail("掉到雲裡了！", falls > 1)
 	_phase("fall")
 
 

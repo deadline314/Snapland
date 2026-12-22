@@ -38,14 +38,14 @@ var _felt := false
 
 
 func _init() -> void:
-	verb = "撬開它"
-	hint = [["按住", "頂彈子"], ["抖就放", "卡住"]]
+	verb = "把鎖撬開"
+	hint = [["按住", "把彈子頂上去"], ["開始抖就放開", "會卡住"]]
 	round_seconds = 45.0
 	thresholds = [600, 1300, 2100]
-	verdicts = ["門本來就沒鎖。", "開了一扇，手還在抖。", "鎖匠說你該繳學費。", "鎖換新的也沒用了。"]
+	verdicts = ["門本來就沒有鎖。", "有開了一扇，手還在抖。", "鎖匠說，你應該要繳學費。", "他們就算換新的鎖也沒有用。"]
 	variants = [
-		{"id": "rusted", "label": "生鏽老鎖，彈子重", "pins": 4, "lift": 0.86, "decoy": false},
-		{"id": "guarded", "label": "保全鎖，會先假抖一次", "pins": 4, "lift": 1.0, "decoy": true},
+		{"id": "rusted", "label": "生鏽的舊鎖，彈子很重", "pins": 4, "lift": 0.86, "decoy": false},
+		{"id": "guarded", "label": "保全的鎖，會先假裝抖一次", "pins": 4, "lift": 1.0, "decoy": true},
 	]
 	participation_buttons = [&"action"]
 	score_label = "開鎖"
@@ -129,14 +129,14 @@ func _let_go() -> void:
 		if lift > 0.12: say("還沒到", false)
 		return
 	sharp = miss <= SHARP * (ASSIST_WINDOW if assisted else 1.0)
-	add_score(PIN_POINTS + (SHARP_POINTS if sharp else 0), "正中" if sharp else "卡住了")
+	add_score(PIN_POINTS + (SHARP_POINTS if sharp else 0), "正中間" if sharp else "卡住了")
 	set_at = clock
 	seated += 1
 	lift = 0.0
 	sound(3 if sharp else 2)
 	if seated < pins.size(): return
 	locks += 1
-	add_score(LOCK_POINTS, "開了")
+	add_score(LOCK_POINTS, "打開了")
 	feel(&"big")
 	swap_at = clock
 	_new_lock()
@@ -148,7 +148,7 @@ func _slip() -> void:
 	lift = 0.0
 	seated = maxi(0, seated - 1)
 	sound(0)
-	funny_fail("頂過頭")
+	funny_fail("頂過頭了")
 
 
 func _spotted() -> void:
@@ -158,7 +158,7 @@ func _spotted() -> void:
 	lift = 0.0
 	seated = 0
 	sound(0)
-	funny_fail("門從裡面開了")
+	funny_fail("門從裡面打開了")
 
 
 func _snapshot(into: Dictionary) -> void:

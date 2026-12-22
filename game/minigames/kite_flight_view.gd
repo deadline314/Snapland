@@ -25,7 +25,7 @@ const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
 const SHELF_RECT := Rect2(80.0, 637.0, 1120.0, 71.0)
-const SHELF_HELP := "↑↓迎風　短按衝刺　收線降張力　↑氣流升高\n五枚風環，中心最穩"
+const SHELF_HELP := "↑↓調角度　短按衝刺　線太緊就收線　遇到↑氣流會升高\n一共五個風環，走正中間最穩"
 ## Cliff texture scale: one rock-grain tile per this many design pixels.
 
 const INK := Color("#263f50")
@@ -424,21 +424,21 @@ func _draw_tether_and_kite() -> void:
 	Props.token(self, anchor, 9.0, OCHRE)
 
 func _draw_flight_caption() -> void:
-	var label := "海崖風環航道"
+	var label := "懸崖邊的五個風環"
 	var day_tint := Color(INK, 0.8)
 	if _phase == "results" or _phase == "ended":
-		label = "航程完成"
+		label = "飛完了"
 	if _event == "miss":
-		label = "環口未通過　回到航線再試"
+		label = "沒有穿過去　回到航線再試一次"
 		day_tint = CORAL
 	elif _event == "edge":
-		label = "擦過環緣　收穩風箏"
+		label = "擦到風環的邊　把風箏拉穩"
 		day_tint = OCHRE
 	elif _event == "center":
-		label = "穿越環心"
+		label = "從正中間穿過去"
 		day_tint = SEA_GLASS
 	elif _event == "line_snap":
-		label = "線張力過高　風箏已復位"
+		label = "線拉太緊了　風箏先回來"
 		day_tint = CORAL
 	var backplate := _flight_caption_backplate_color(_time_phase)
 	if backplate.a > 0.0:
@@ -467,14 +467,14 @@ func _flight_caption_color(time_phase: String, flight_phase: String, event: Stri
 
 func _draw_bottom_instruments() -> void:
 	Props.wood_panel(self, SHELF_RECT, _instrument_bg().lightened(0.06), true)
-	draw_string(FontProfiles.current_font(), Vector2(98.0, 660.0), "現風", HORIZONTAL_ALIGNMENT_LEFT, 70.0, 14, _instrument_text())
+	draw_string(FontProfiles.current_font(), Vector2(98.0, 660.0), "現在的風", HORIZONTAL_ALIGNMENT_LEFT, 70.0, 14, _instrument_text())
 	_draw_actual_wind(Vector2(177.0, 668.0), _actual_wind)
 	draw_string(FontProfiles.current_font(), Vector2(358.0, 660.0), "1.25 秒後", HORIZONTAL_ALIGNMENT_LEFT, 115.0, 14, _instrument_text())
 	_draw_forecast_wind(Vector2(468.0, 668.0), _forecast_wind)
 	draw_string(FontProfiles.current_font(), Vector2(642.0, 660.0), "線張力", HORIZONTAL_ALIGNMENT_LEFT, 80.0, 14, _instrument_text())
 	_draw_tension_gauge()
-	draw_string(FontProfiles.current_font(), Vector2(883.0, 660.0), "收線減壓" if _tension_warning else "衝刺看線", HORIZONTAL_ALIGNMENT_LEFT, 118.0, 14, _warning_text())
-	draw_string(FontProfiles.current_font(), Vector2(1024.0, 660.0), "備線", HORIZONTAL_ALIGNMENT_LEFT, 56.0, 14, _instrument_text())
+	draw_string(FontProfiles.current_font(), Vector2(883.0, 660.0), "線太緊，收線" if _tension_warning else "衝刺要看線", HORIZONTAL_ALIGNMENT_LEFT, 118.0, 14, _warning_text())
+	draw_string(FontProfiles.current_font(), Vector2(1024.0, 660.0), "備用線", HORIZONTAL_ALIGNMENT_LEFT, 56.0, 14, _instrument_text())
 	for rescue_index in 2:
 		var dot := Vector2(1092.0 + float(rescue_index) * 34.0, 657.0)
 		var used := rescue_index < _rescues_used

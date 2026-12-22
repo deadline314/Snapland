@@ -67,13 +67,13 @@ var _dirs := {}
 
 
 func _init() -> void:
-	verb = "躲開燈光，繞到燈燈背後拍牠的肩！"
-	hint = [["方向鍵", "移動"], ["空白鍵", "拍肩"]]
+	verb = "躲開燈光，繞到燈燈背後拍牠的肩膀！"
+	hint = [["方向鍵", "移動"], ["空白鍵", "拍肩膀"]]
 	round_seconds = 110.0
 	thresholds = [600, 800, 950]
-	verdicts = ["你被掛成燈籠了。", "整條街都亮了！", "腳步真輕，燈燈都沒發現。", "燈燈說你可以去當夜市的貓。"]
-	variants = [{"id": "drizzle", "label": "毛毛雨"}, {"id": "clear", "label": "晴夜"}]
-	score_label = "拍肩"
+	verdicts = ["你被掛起來當燈籠了。", "整條街都亮了！", "你走路很輕，燈燈都沒有發現。", "燈燈說，你可以來夜市當貓。"]
+	variants = [{"id": "drizzle", "label": "下毛毛雨"}, {"id": "clear", "label": "晚上天氣很好"}]
+	score_label = "拍肩膀"
 	view_script = VIEW
 
 
@@ -85,8 +85,8 @@ func reset(assisted_mode: bool, clock_text: String) -> void:
 
 func score_summary(practice: bool) -> Dictionary:
 	var summary := super.score_summary(practice)
-	summary.rule = "拍到三次肩才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不發拍貼。" % thresholds
-	summary.qualification_text = "練習回合不保存。" if practice else ""
+	summary.rule = "拍到三次肩膀才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不會送拍貼。" % thresholds
+	summary.qualification_text = "練習的分數不會存起來。" if practice else ""
 	return summary
 
 
@@ -219,7 +219,7 @@ func _sneak(delta: float) -> void:
 		if lit(player) and clock - tapped_at >= STARTLE_SECONDS:
 			caught += 1
 			caught_at = clock
-			say("喀嚓！被燈燈拍到了", false)
+			say("喀嚓！你被燈燈拍到了", false)
 			sound(40)
 			var home := START if not assisted else player.lerp(START, 0.4)
 			player = home
@@ -278,7 +278,7 @@ func _tap() -> void:
 	if not can_tap():
 		return
 	if player.distance_to(spot) > window(REACH) or not behind(player) or lit(player):
-		say("拍空了", false)
+		say("沒有拍到", false)
 		return
 	taps += 1
 	tapped_at = clock
@@ -326,4 +326,4 @@ func _snapshot(into: Dictionary) -> void:
 	into.phase_at = phase_at
 	into.photo_ready = (phase == "finale" and clock - phase_at >= FINALE_PHOTO) or (phase == "lanterned" and clock - phase_at >= LANTERNED_PHOTO)
 	into.cleared = taps >= TAPS
-	into.progress_text = "拍肩 %d / %d" % [taps, TAPS]
+	into.progress_text = "拍肩膀 %d / %d" % [taps, TAPS]

@@ -229,7 +229,7 @@ func _draw_hanging(feet: Vector2, lean: float, since: float) -> void:
 	draw_rect(Rect2(-POLE_HALF, -2, POLE_HALF * 2.0, 5), Color("#c9a46a"))
 	draw_set_transform(Vector2.ZERO)
 	dust_puffs(Vector2(feet.x + 40.0, FLOOR_TOP + 34.0), since - 0.6, 70.0)
-	label(feet + Vector2(0, 190), "救命～", 24, CREAM, 0.9 + 0.1 * pulse(3.0))
+	label(feet + Vector2(0, 190), "救命啊～", 24, CREAM, 0.9 + 0.1 * pulse(3.0))
 
 
 # --- Pushes -------------------------------------------------------------------

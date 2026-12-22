@@ -68,19 +68,19 @@ var _serial := 0
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
 	verb = "按住 ← → 傾斜機翼，從峽口的風環穿過去"
-	hint = [["← →", "傾斜機翼"]]
+	hint = [["← →", "機翼往那邊斜"]]
 	round_seconds = 45.0
 	thresholds = [180, 500, 800]
 	verdicts = [
-		"你跟飛機揉成一團。",
-		"出來了，翼尖皺掉。",
-		"每個環都過，保全追不上。",
-		"大樓的玻璃沒留下你的影子。",
+		"你跟飛機一起揉成一團了。",
+		"有穿出來，只是翼尖皺掉了。",
+		"每個環都有過，保全追不上你。",
+		"大樓的玻璃都沒有照到你。",
 	]
 	variants = [
-		{"id": "standard", "label": "紙翼穿縫", "gusts": 1.0, "sway_from": SWAY_HEAT},
-		{"id": "gusty", "label": "側風峽谷", "gusts": 1.9, "sway_from": 0.6},
-		{"id": "slalom", "label": "搖擺峽口", "gusts": 0.6, "sway_from": 0.1},
+		{"id": "standard", "label": "一般的峽谷", "gusts": 1.0, "sway_from": SWAY_HEAT},
+		{"id": "gusty", "label": "峽谷裡有側風", "gusts": 1.9, "sway_from": 0.6},
+		{"id": "slalom", "label": "峽口會左右晃", "gusts": 0.6, "sway_from": 0.1},
 	]
 	score_label = "穿峽得分"
 	view_script = View
@@ -247,7 +247,7 @@ func _meet(gate: Dictionary, scoring: bool) -> void:
 	if ring:
 		rings += 1
 		points += RING_POINTS
-		add_score(points, "穿環！+%d" % points)
+		add_score(points, "穿過風環！+%d" % points)
 		sound(76 + mini(streak, 6) * 2)
 	else:
 		add_score(points, "+%d" % points)
@@ -259,7 +259,7 @@ func _crash() -> void:
 	streak = 0
 	sound(38)
 	# The first crumple of a round is a free look at the paper ball.
-	funny_fail("撞上岩壁，揉成紙團了！", crashes > 1)
+	funny_fail("撞到岩壁，揉成一團紙了！", crashes > 1)
 	phase = "crash"
 	phase_at = clock
 	gates.clear()

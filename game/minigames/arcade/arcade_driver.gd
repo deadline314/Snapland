@@ -210,12 +210,12 @@ func score_summary(practice: bool) -> Dictionary:
 	var earned := medal()
 	var note := ""
 	if practice:
-		note = "練習回合不取得拍貼。"
+		note = "練習的時候不會送拍貼。"
 	elif assisted and earned == 3:
-		note = "輔助回合的金牌不發小惡魔拍貼。"
+		note = "有開輔助的話，拿到金牌也不會送小惡魔拍貼。"
 	return {
 		"total": score, "label": score_label,
-		"rule": "銅牌 %d 分、銀牌 %d 分、金牌 %d 分。銅牌可收藏普通拍貼，未開輔助的金牌再得小惡魔拍貼。" % thresholds,
+		"rule": "銅牌 %d 分、銀牌 %d 分、金牌 %d 分。拿到銅牌就會送你普通拍貼，沒開輔助又拿到金牌，再送小惡魔拍貼。" % thresholds,
 		"rows": [{"key": "score", "label": score_label, "amount": score, "count": 0}],
 		"qualification_text": note,
 		"arcade": true, "medal": earned, "verdict": verdicts[earned], "thresholds": thresholds.duplicate(),

@@ -17,17 +17,17 @@ var _rain_take := false
 
 
 func _init() -> void:
-	verb = "撐傘就下雨，收傘就停"
+	verb = "他撐傘就下雨，收傘就停雨"
 	hint = [["按住空白鍵", "開雨"], ["放開", "停雨"]]
 	round_seconds = 40.0
 	thresholds = [40, 105, 195]
 	verdicts = [
-		"她濕了，在找你。",
-		"第一場能用，水多了一點。",
-		"傘開雨到，一滴沒浪費。",
-		"水費單比劇本還薄。",
+		"她整個人都濕了，正在找你。",
+		"第一場可以用，水有點太多。",
+		"傘一打開就有雨，一滴都沒浪費。",
+		"水費單比劇本還要薄。",
 	]
-	variants = [{"id":"false", "label":"假收傘", "interval":3}, {"id":"shower", "label":"午後陣雨", "interval":5}]
+	variants = [{"id":"false", "label":"會假裝收傘", "interval":3}, {"id":"shower", "label":"下午的陣雨", "interval":5}]
 	view_script = View
 
 
@@ -82,7 +82,7 @@ func _advance(delta: float) -> void:
 		wrong = maxf(0, wrong - 1.6 * delta)
 		_good += delta
 	if wrong > grace():
-		stumble("水管反了！" if wet else "這是晴天？", 1.42)
+		stumble("水管噴到你了！" if wet else "這樣是晴天吧？", 1.42)
 		sound(Foley.WATER)
 	elif cue_left <= 0:
 		var matched := _good > cue_span * 0.54

@@ -223,7 +223,7 @@ func _test_assisted_eligibility_and_qualification() -> void:
 	assisted._process(assisted.fountain_finish_at - assisted.phase)
 	var summary: Dictionary = assisted.score_summary()
 	_expect(assisted.won and not assisted.devil_won and assisted.score == 1200, "assisted three-perfect round earns ordinary only")
-	_expect(str(summary.get("qualification_text", "")).contains("輔助回合不取得小惡魔"), "assisted result explains why the devil photo was withheld")
+	_expect(str(summary.get("qualification_text", "")).contains("有開輔助，所以沒有小惡魔"), "assisted result explains why the devil photo was withheld")
 	_expect(str(summary.rows[0].label).contains("慢拍") and str(summary.rows[2].label).contains("休止拍"), "score rows name each phrase")
 	assisted.queue_free()
 	var standard := _new(false)

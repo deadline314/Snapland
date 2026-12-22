@@ -58,21 +58,21 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "玩具兵冒出來就按那個方向敲回去，貓咪別敲"
-	hint = [["方向鍵", "敲那一扇門"]]
+	verb = "哪裡有玩具兵冒出來就敲那邊，不要敲貓"
+	hint = [["方向鍵", "敲那一座哨亭"]]
 	round_seconds = 45.0
 	thresholds = [350, 750, 1100]
 	verdicts = [
-		"哨兵佔領了操作台。",
-		"敲到幾個，貓在記仇。",
-		"哨兵改用輪流探頭。",
-		"四座全空，貓還給你坐。",
+		"哨兵把操作台占走了。",
+		"有敲到幾個，貓還在記仇。",
+		"哨兵現在輪流探頭出來看。",
+		"四座都沒人了，貓把位子讓給你。",
 	]
 	variants = [
-		{"id": "standard", "label": "整隊出操", "worth": 1.0, "pace": 1.0},
-		{"id": "double", "label": "雙門齊開", "worth": 0.8, "pace": 1.0, "pairs": true},
-		{"id": "catnap", "label": "貓咪巡邏", "worth": 1.25, "pace": 1.0, "cats": 2.0},
-		{"id": "drill", "label": "快步操練", "worth": 1.0, "pace": 0.82},
+		{"id": "standard", "label": "一般的操練", "worth": 1.0, "pace": 1.0},
+		{"id": "double", "label": "會一次開兩扇門", "worth": 0.8, "pace": 1.0, "pairs": true},
+		{"id": "catnap", "label": "今天貓咪很多", "worth": 1.25, "pace": 1.0, "cats": 2.0},
+		{"id": "drill", "label": "操練會變快", "worth": 1.0, "pace": 0.82},
 	]
 	score_label = "敲敲得分"
 	view_script = View
@@ -137,7 +137,7 @@ func _press(button: StringName) -> void:
 			streak = 0
 			recoil_until = clock + RECOIL_SECONDS
 			add_score(-WHIFF_POINTS)
-			say("敲空 −%d" % WHIFF_POINTS, false)
+			say("沒敲到 −%d" % WHIFF_POINTS, false)
 			sound(48)
 
 
@@ -180,7 +180,7 @@ func _expire() -> void:
 			escapes += 1
 			streak = 0
 			if not _demo:
-				say("溜走了！", false)
+				say("被他溜走了！", false)
 			sound(52)
 		else:
 			doors[index] = {"kind": "shut", "at": clock, "until": -99.0}
@@ -233,5 +233,5 @@ func _snatch(index: int) -> void:
 	streak = 0
 	sound(40)
 	# The first cat of a round is a free lesson.
-	funny_fail("喵！槌子被搶走了！", cat_hits > 1)
+	funny_fail("喵！槌子被貓搶走了！", cat_hits > 1)
 

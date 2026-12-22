@@ -521,7 +521,7 @@ func _draw_act_banner() -> void:
 	if str(body.get("kind", "")) != "interlude":
 		return
 	var t := float(body.get("t", 0.0))
-	var title := "第二幕・彩紙登場" if int(state.get("act", 2)) <= 2 else "第三幕・倒影顛倒"
+	var title := "第二幕・會有彩紙" if int(state.get("act", 2)) <= 2 else "第三幕・倒影會左右相反"
 	var settle := pop_in(t, 0.3)
 	paper_scrap(Rect2(400, 300, 480, 90), -0.03, 7)
 	label(Vector2(640, 345), title, 40, INK, settle, 1.0, false)
@@ -568,7 +568,7 @@ func _draw_selfie(age: float) -> void:
 	if flash_age >= 0.0 and flash_age < 0.25:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, 0.8 * (1.0 - flash_age / 0.25)))
 	if age < 2.2:
-		label(Vector2(640, 250), "倒倒拿走了相機……", 34, CREAM)
+		label(Vector2(640, 250), "倒倒把相機拿走了……", 34, CREAM)
 		return
 	# The selfie itself: a tilted polaroid of the traveller, dizzy under confetti.
 	var drop := pop_in(age - 2.2, 0.3)
@@ -584,4 +584,4 @@ func _draw_selfie(age: float) -> void:
 		var at := Vector2(Pixels.noise(piece, 4, 9) * 200.0 - 110.0, Pixels.noise(piece, 5, 9) * 120.0 - 150.0)
 		draw_rect(Rect2(at.round(), Vector2(10, 6)), CONFETTI[piece % CONFETTI.size()])
 	draw_set_transform(Vector2.ZERO)
-	_card_text(centre, -0.08, Vector2(-10, 140), "倒倒的自拍（你入鏡了）", 24, INK, 1.0, false)
+	_card_text(centre, -0.08, Vector2(-10, 140), "倒倒的自拍（你也有入鏡）", 24, INK, 1.0, false)

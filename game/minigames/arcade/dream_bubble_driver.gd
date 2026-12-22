@@ -80,20 +80,20 @@ var _restart_pending := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "頂著夢泡泡走到對面，別走太快、別被碰破"
+	verb = "頂著夢泡泡走到對面，走慢一點不要碰破"
 	hint = [["← →", "走路"]]
 	round_seconds = 45.0
 	thresholds = [200, 520, 600]
 	verdicts = [
-		"夢破了，一隻羊坐在你頭上。",
-		"送到了，路上破兩顆。",
-		"客人沒醒，夢沒少。",
-		"全數送達，羊還在裡面。",
+		"夢破掉了，有一隻羊坐在你頭上。",
+		"有送到，路上破了兩顆。",
+		"客人沒有醒，夢也沒有少。",
+		"全部都送到了，羊還在泡泡裡面。",
 	]
 	variants = [
-		{"id": "standard", "label": "夜班送夢"},
-		{"id": "drafty", "label": "漏風走廊", "vent_heat": 0.08, "vents": 0.45},
-		{"id": "drippy", "label": "雨夜滴水", "drips": 0.75, "drip_fast": 0.8},
+		{"id": "standard", "label": "晚班送夢"},
+		{"id": "drafty", "label": "走廊會漏風", "vent_heat": 0.08, "vents": 0.45},
+		{"id": "drippy", "label": "下雨會滴水", "drips": 0.75, "drip_fast": 0.8},
 	]
 	score_label = "送夢得分"
 	view_script = View
@@ -302,9 +302,9 @@ func _deliver() -> void:
 	var points := DELIVER_POINTS + SIZE_POINTS * level
 	if worst < 0.5:
 		points += STEADY_POINTS
-		add_score(points, "穩穩送達！+%d" % points)
+		add_score(points, "穩穩送到！+%d" % points)
 	else:
-		add_score(points, "送達！+%d" % points)
+		add_score(points, "送到了！+%d" % points)
 	level += 1
 	_restart_trip()
 

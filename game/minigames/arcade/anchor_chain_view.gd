@@ -158,4 +158,4 @@ func _dial() -> void:
 	draw_rect(bar, Color("#1c262b")) # flat: meter
 	var strain := clampf(float(state.strain), 0.0, 1.0)
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * strain, bar.size.y)), RED if strain > 0.8 else (WARM if go else STEEL)) # flat: meter
-	if go and age(float(state.freed_at)) > 1.4: label(Vector2(685, 256), "浪來了，絞", 34, WARM, 1.0 + 0.07 * pulse(4.0))
+	if go and age(float(state.freed_at)) > 1.4: label(Vector2(685, 256), "浪來了，快絞", 34, WARM, 1.0 + 0.07 * pulse(4.0))

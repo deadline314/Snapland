@@ -139,7 +139,7 @@ func _draw_tray(at: Vector2, lean: float, bowls: Array) -> void:
 		var soup := PackedVector2Array([foot + Vector2(-wide, -clampf(level - tilt, 3, 42)), foot + Vector2(wide, -clampf(level + tilt, 3, 42)), foot + Vector2(11, -3), foot + Vector2(-11, -3)])
 		draw_colored_polygon(soup, Color("#8f4a1a")) # flat: meter
 		draw_line(soup[0], soup[1], Color("#e8a85a"), 4.0) # flat: meter
-	if absf(lean) > float(state.brim) * 0.72: label(at + Vector2(0, -66), "要灑了", 24, RED, 1.0 + 0.1 * pulse(5.0))
+	if absf(lean) > float(state.brim) * 0.72: label(at + Vector2(0, -66), "快灑出來了", 24, RED, 1.0 + 0.1 * pulse(5.0))
 
 
 ## The bowl fits.
@@ -155,4 +155,4 @@ func _draw_hat(gone: float) -> void:
 		var sway := 6.0 * sin(now * 4.0 + noodle) if not reduced_motion else 0.0
 		if land < 1.0: continue
 		Stage.trail(self, "noodles", PackedVector2Array([feet + Vector2(x, -372), feet + Vector2(x * 1.1, -372 + long * 0.6), feet + Vector2(x * 1.1 + sway, -372 + long)]), 14.0, noodle * 31.0)
-	label(Vector2(640, 178), "客人說湯頭不錯。", 34, CREAM, pop_in(gone))
+	label(Vector2(640, 178), "客人說湯頭很不錯。", 34, CREAM, pop_in(gone))

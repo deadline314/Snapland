@@ -41,17 +41,17 @@ var wet_said := false
 
 
 func _init() -> void:
-	verb = "放繩下去"
-	hint = [["按住", "放繩"], ["放開", "煞住"]]
+	verb = "沿著繩子下去"
+	hint = [["按住", "放繩"], ["放開", "停住"]]
 	round_seconds = 45.0
 	thresholds = [500, 1200, 1900]
-	verdicts = ["住戶把你照片貼電梯口。", "踩到地了，鞋少一隻。", "外牆工人想挖你。", "整棟樓沒人醒。"]
+	verdicts = ["住戶把你的照片貼在電梯口。", "有踩到地上，鞋子少了一隻。", "洗外牆的工人想找你去上班。", "整棟樓沒有一個人醒來。"]
 	variants = [
-		{"id": "sleepers", "label": "住戶睡得淺", "period": 3.4, "share": 0.34, "cans": 0.45},
-		{"id": "party", "label": "有人在辦趴", "period": 2.4, "share": 0.42, "cans": 0.6},
+		{"id": "sleepers", "label": "住戶都睡得很淺", "period": 3.4, "share": 0.34, "cans": 0.45},
+		{"id": "party", "label": "有人在開派對", "period": 2.4, "share": 0.42, "cans": 0.6},
 	]
 	participation_buttons = [&"action"]
-	score_label = "垂降"
+	score_label = "下樓"
 	view_script = View
 
 
@@ -121,7 +121,7 @@ func _release(_button: StringName) -> void:
 func _tick(delta: float) -> void:
 	if wet() and not wet_said:
 		wet_said = true
-		say("繩子濕了", false)
+		say("繩子濕掉了", false)
 		sound(0)
 	if busy(): return
 	if depth >= ground():
@@ -162,7 +162,7 @@ func _yelled_at(index: int) -> void:
 	speed = 0.0
 	windows[index].lit = 0.0
 	sound(0)
-	add_mistake("拖鞋飛來")
+	add_mistake("有拖鞋飛過來")
 
 
 func _touch_down() -> void:
@@ -175,7 +175,7 @@ func _touch_down() -> void:
 	else:
 		crash_at = clock
 		sound(0)
-		funny_fail("繩子纏住腳")
+		funny_fail("腳被繩子纏住了")
 	speed = 0.0
 
 

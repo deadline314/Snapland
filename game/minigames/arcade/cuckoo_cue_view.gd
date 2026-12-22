@@ -307,9 +307,9 @@ func _draw_card(targets: Array) -> void:
 			row.x += 22.0
 		label(row, words, 52 if targets.size() == 1 else 38, DARK, 1.0, 1.0, false)
 		if targets.size() == 1:
-			label(row + Vector2(0, 60), "滴答之間！" if tick > floorf(tick) else "開門！", 24, ROOF.darkened(0.1), 1.0, 1.0, false)
+			label(row + Vector2(0, 60), "在滴答中間！" if tick > floorf(tick) else "開門！", 24, ROOF.darkened(0.1), 1.0, 1.0, false)
 	if bool(state.get("silent", false)):
-		label(CARD_AT + Vector2(124, 218), "靜音：看鐘擺", 20, Color("#4f5f8c"), 1.0, 1.0, false)
+		label(CARD_AT + Vector2(124, 218), "沒聲音：看鐘擺", 20, Color("#4f5f8c"), 1.0, 1.0, false)
 
 
 ## The decoy bird's crooked little house: it pops on the wrong tick to bait a press.
@@ -323,7 +323,7 @@ func _draw_decoy() -> void:
 	draw_set_transform(hook, sway)
 	stamp(_decoy, DECOY_AT - hook, TEXEL, DUSK)
 	draw_set_transform(Vector2.ZERO)
-	label(DECOY_AT + Vector2(72, 204), "騙人鳥", 17, PAPER)
+	label(DECOY_AT + Vector2(72, 204), "騙人的鳥", 17, PAPER)
 	if out >= 0.0 and out < 0.6:
 		var hole := DECOY_AT + Vector2(72, 100)
 		_stamp_bird(hole + Vector2(0, 6.0 * pop_in(out, 0.14)), TEXEL * (0.8 + 0.3 * pop_in(out, 0.14)), OWL, "owl", squash(out - 0.14, 0.2), 0.0)

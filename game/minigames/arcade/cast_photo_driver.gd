@@ -14,17 +14,17 @@ var _face := 1
 
 
 func _init() -> void:
-	verb = "所有人睜眼看鏡頭就拍"
+	verb = "等大家都睜眼看鏡頭，就拍下去"
 	hint = [["空白鍵", "拍一張"]]
 	round_seconds = 38.0
 	thresholds = [36, 94, 148]
 	verdicts = [
-		"只有你睜著眼。",
-		"這張能交差。",
-		"沒人躲過鏡頭。",
-		"全部睜著眼。公司沒料到。",
+		"只有你一個人有睜眼。",
+		"這張可以交差了。",
+		"沒有一個人躲過鏡頭。",
+		"全部都有睜眼，公司沒有想到。",
 	]
-	variants = [{"id":"stage", "label":"從前排開始", "first":0,"step":1}, {"id":"wings", "label":"從後台溜進來", "first":9,"step":-1}]
+	variants = [{"id":"stage", "label":"從前排開始站", "first":0,"step":1}, {"id":"wings", "label":"有人從後台溜進來", "first":9,"step":-1}]
 	view_script = View
 
 
@@ -85,14 +85,14 @@ func _advance(delta: float) -> void:
 	elapsed += pace(delta)
 	_expressions()
 	if elapsed >= time_limit:
-		stumble("眨眼了！", 1.72)
+		stumble("有人眨眼了！", 1.72)
 
 
 func _push(button: StringName) -> void:
 	if button != &"action" or freeze > 0:
 		return
 	if ready_count() != cast.size():
-		stumble("再一張！", 1.72)
+		stumble("拍到了，再一張！", 1.72)
 		return
 	shot += 1
 	freeze = 0.52

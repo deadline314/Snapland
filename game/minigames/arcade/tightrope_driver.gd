@@ -62,21 +62,21 @@ var _held_right := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "按左右撐住平衡桿，讓小丑走過鋼索"
-	hint = [["← →", "往那邊撐住平衡"]]
+	verb = "小丑往哪邊倒，你就往另一邊撐"
+	hint = [["← →", "平衡桿往那邊撐"]]
 	round_seconds = 50.0
 	thresholds = [350, 650, 950]
 	verdicts = [
-		"小丑倒掛著，仍在上班。",
-		"走了一段，腳在抖。",
-		"鴿子站上去都沒倒。",
-		"走完還去排隊打了卡。",
+		"小丑倒吊著，還算在上班。",
+		"有走一段，腳一直在抖。",
+		"鴿子停在上面都沒有倒。",
+		"他走完還去排隊打卡。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準鋼索", "gusts": 1.0, "pigeons": 1.0, "hats": 1.0, "bounce": false},
-		{"id": "windy", "label": "穿堂風", "gusts": 2.2, "pigeons": 0.5, "hats": 0.6, "bounce": false},
-		{"id": "pigeons", "label": "鴿子大會", "gusts": 0.5, "pigeons": 2.5, "hats": 0.6, "bounce": false},
-		{"id": "bouncy", "label": "彈簧鋼索", "gusts": 1.0, "pigeons": 1.0, "hats": 1.0, "bounce": true},
+		{"id": "standard", "label": "一般的鋼索", "gusts": 1.0, "pigeons": 1.0, "hats": 1.0, "bounce": false},
+		{"id": "windy", "label": "風會吹進來", "gusts": 2.2, "pigeons": 0.5, "hats": 0.6, "bounce": false},
+		{"id": "pigeons", "label": "鴿子很多", "gusts": 0.5, "pigeons": 2.5, "hats": 0.6, "bounce": false},
+		{"id": "bouncy", "label": "鋼索會彈", "gusts": 1.0, "pigeons": 1.0, "hats": 1.0, "bounce": true},
 	]
 	score_label = "鋼索得分"
 	view_script = View

@@ -63,20 +63,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "撐著蘑菇傘，替口渴的幼苗接雨"
+	verb = "移動蘑菇傘，幫口渴的幼苗接雨水"
 	hint = [["← →", "移動蘑菇傘"]]
 	round_seconds = 45.0
 	thresholds = [150, 340, 520]
 	verdicts = [
-		"苗死了，傘也是。",
-		"苗活著，傘破三個洞。",
-		"該喝的都喝到了。",
-		"一株沒少，還多長一片葉。",
+		"苗死掉了，傘也壞掉了。",
+		"苗還活著，傘破了三個洞。",
+		"該喝到水的都有喝到。",
+		"一株都沒有少，還多長一片葉子。",
 	]
 	variants = [
-		{"id": "drizzle", "label": "溫室小雨"},
-		{"id": "wind", "label": "斜風細雨", "wind": true},
-		{"id": "hail", "label": "冰雹陣", "hail": true},
+		{"id": "drizzle", "label": "溫室下小雨"},
+		{"id": "wind", "label": "雨會斜斜地下", "wind": true},
+		{"id": "hail", "label": "會下冰雹", "hail": true},
 	]
 	score_label = "撐傘得分"
 	view_script = View

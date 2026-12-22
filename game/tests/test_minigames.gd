@@ -88,7 +88,7 @@ func _test_definition_catalog() -> void:
 	var lessons: Array = tutorial_data.get("lessons", [])
 	var bench_tutorial: Dictionary = lessons.filter(func(item: Dictionary) -> bool: return str(item.get("id", "")) == "game-011")[0]
 	_expect(str(bench_definition.instructions).contains("1–6") and str(bench_definition.ordinary).contains("三桌"), "game-011 catalog teaches six numbered seats and all three rule-based orders")
-	_expect(str(bench_tutorial.ordinary).contains("玩完") and str(bench_tutorial.ordinary).contains("輸了也給") and str(bench_tutorial.bonus).contains("最少") and str(bench_tutorial.steps[0].input).contains("1 到 6"), "game-011 tutorial separates participation from its six-seat interaction and exact-minimum devil target")
+	_expect(str(bench_tutorial.ordinary).contains("玩完") and str(bench_tutorial.ordinary).contains("輸了也會送") and str(bench_tutorial.bonus).contains("最少") and str(bench_tutorial.steps[0].input).contains("1 到 6"), "game-011 tutorial separates participation from its six-seat interaction and exact-minimum devil target")
 	var missing := _new_session("unknown-game-id")
 	assert(missing.ended and missing.game_id.is_empty())
 	missing.queue_free()
@@ -126,7 +126,7 @@ func _test_kite_boundaries() -> void:
 	for event in missed.score_events:
 		if str(event.key).begins_with("kite_miss_"):
 			missed_rows += int(event.count)
-			_expect(int(event.amount)==0 and str(event.label).contains("環・漏環（不計分）"),"actual missed ring has a numbered zero-point ledger row")
+			_expect(int(event.amount)==0 and str(event.label).contains("環・沒穿到（不扣分）"),"actual missed ring has a numbered zero-point ledger row")
 	_expect(missed_rows==missed.kite_model.misses and missed_rows>0,"ledger includes each actual miss, including the final unsaved attempt")
 	_expect(missed.score_events.filter(func(event):return str(event.key).begins_with("kite_miss_")).size()==missed_rows,"repeated missed rings remain separate visible attempts")
 	missed.queue_free()
@@ -140,7 +140,7 @@ func _test_kite_boundaries() -> void:
 	for event in snapped.score_events:
 		if str(event.key).begins_with("kite_line_snap_"):
 			snap_rows+=int(event.count)
-			_expect(int(event.amount)==0 and str(event.label).contains("斷線（不計分）"),"real sustained tension yields a zero-point line-snap row")
+			_expect(int(event.amount)==0 and str(event.label).contains("斷線（不扣分）"),"real sustained tension yields a zero-point line-snap row")
 	_expect(snap_budget>0 and snapped.ended and snap_rows==3 and snapped.kite_model.line_snaps==3,"three actual line snaps exhaust the original two-rescue budget")
 	snapped.queue_free()
 
@@ -154,8 +154,8 @@ func _test_kite_boundaries() -> void:
 	assert(budget > 0 and flown_results.size() == 1 and flown_results[0].success and flown_results[0].devil, "actual input-driven flight must center all five rings: %s" % str(flown.kite_model.snapshot()))
 	assert(flown.kite_model.center_hits == 5 and flown.kite_model.edge_hits == 0 and flown.kite_model.rescues_used == 0)
 	assert(flown.score == 500 and flown.mistakes == 0 and flown.score_summary().total == flown.score)
-	_expect(str(flown.score_events[0].label)=="第 1 環・中心穿環" and flown._score_rule_text().contains("五環全過") and flown._score_rule_text().contains("零救援"),"numbered score ledger and ordinary/devil rules match actual five-ring qualification")
-	_expect(str(flown.score_summary().get("qualification_text","")).contains("已達成小惡魔"),"actual five-center result supplies its earned qualification text")
+	_expect(str(flown.score_events[0].label)=="第 1 環・穿過正中間" and flown._score_rule_text().contains("五個環都穿過才算過關") and flown._score_rule_text().contains("沒有用到救援"),"numbered score ledger and ordinary/devil rules match actual five-ring qualification")
+	_expect(str(flown.score_summary().get("qualification_text","")).contains("可以拿小惡魔拍貼"),"actual five-center result supplies its earned qualification text")
 	flown.queue_free()
 
 	var keyed := _new_session("game-002", true)
@@ -167,7 +167,7 @@ func _test_kite_boundaries() -> void:
 		budget -= 1
 	assert(budget > 0 and keyed_results.size() == 1 and keyed_results[0].success and not keyed_results[0].devil, "assisted keyboard controls must fly the complete route: %s" % str(keyed.kite_model.snapshot()))
 	assert(keyed.kite_model.ring_index == 5 and keyed.kite_model.assisted)
-	_expect(str(keyed.score_summary().get("qualification_text","")).contains("輔助回合不取得"),"assisted completion explains its ordinary-only qualification")
+	_expect(str(keyed.score_summary().get("qualification_text","")).contains("有開輔助，所以沒有"),"assisted completion explains its ordinary-only qualification")
 	_key_release(keyed, KEY_UP); _key_release(keyed, KEY_DOWN)
 	keyed.queue_free()
 	checks += 1
@@ -223,7 +223,7 @@ func _test_crowd_boundaries() -> void:
 		assert(results[0].success and results[0].devil == (not use_assist) and results[0].assisted == use_assist)
 		var crowd_rows: Array = results[0].score_summary.rows
 		assert(crowd_rows.size() == 6 and crowd_rows.any(func(row: Dictionary) -> bool: return str(row.label).contains("第 4 隊（救援）") and str(row.label).contains("救援 50")))
-		assert(str(results[0].score_summary.get("qualification_text", "")).contains("輔助回合不取得小惡魔" if use_assist else "已達成小惡魔條件"))
+		assert(str(results[0].score_summary.get("qualification_text", "")).contains("有開輔助，所以沒有小惡魔" if use_assist else "可以拿小惡魔拍貼"))
 		assert(played.crowd_model.safe_count == 6 and played.score == played.crowd_model.score)
 		assert(played.score_summary().total == played.score and played.mistakes == 0)
 		checks += 8
@@ -261,7 +261,7 @@ func _test_hat_boundaries() -> void:
 	missed.finished.connect(func(value: Dictionary): missed_results.append(value))
 	while not missed.ended: missed._process(0.05)
 	assert(missed_results.size() == 1 and not missed_results[0].success and missed.mistakes == 6, "no timed reaches means six real misses and no completion")
-	_expect(str(missed.score_summary().get("qualification_text", "")).contains("救回 0 / 6") and missed.score_summary().rows.size() == 6, "a zero-catch result lists each real miss and explains the unmet ordinary count")
+	_expect(str(missed.score_summary().get("qualification_text", "")).contains("接到 0 / 6") and missed.score_summary().rows.size() == 6, "a zero-catch result lists each real miss and explains the unmet ordinary count")
 	checks += 1
 	missed.queue_free()
 
@@ -327,7 +327,7 @@ func _test_hat_boundaries() -> void:
 	var hat_summary: Dictionary = keyboard.score_summary()
 	var hat_row_total := 0
 	for row in hat_summary.rows: hat_row_total += int(row.amount)
-	_expect(hat_row_total == keyboard.score and hat_summary.rows.size() == 6 and str(hat_summary.rule).contains("+120") and str(hat_summary.rule).contains("擦帽接住 +70") and str(hat_summary.get("qualification_text", "")).contains("已達成小惡魔"), "hat result rows add up to the real score and the shown rule/qualification match the model constants")
+	_expect(hat_row_total == keyboard.score and hat_summary.rows.size() == 6 and str(hat_summary.rule).contains("+120") and str(hat_summary.rule).contains("擦到邊接到 +70") and str(hat_summary.get("qualification_text", "")).contains("可以拿小惡魔拍貼"), "hat result rows add up to the real score and the shown rule/qualification match the model constants")
 	checks += 1
 	keyboard.queue_free()
 
@@ -581,8 +581,8 @@ func _test_sign_boundaries() -> void:
 		for index in stage_rows.size():
 			var state: Dictionary = wrong.sign_model.snapshot().stage_results[index]
 			if not bool(state.passed):
-				_expect(int(stage_rows[index].amount) == 0 and str(stage_rows[index].label) == "第 %d 段・未完成穩定" % (index + 1), "unsuccessful actual Sign stage remains visible with zero points")
-		_expect(str(failure_summary.rows.back().label) == "撞線（不計分）", "Sign result identifies the physical line impacts instead of an unspecified error")
+				_expect(int(stage_rows[index].amount) == 0 and str(stage_rows[index].label) == "第 %d 段・沒有穩住" % (index + 1), "unsuccessful actual Sign stage remains visible with zero points")
+		_expect(str(failure_summary.rows.back().label) == "撞到線（不扣分）", "Sign result identifies the physical line impacts instead of an unspecified error")
 	wrong.queue_free()
 
 func _test_sign_seven_stage_score_ledger() -> void:
@@ -627,7 +627,7 @@ func _test_sign_seven_stage_score_ledger() -> void:
 	var rows: Array = summary.get("rows", [])
 	_expect(rows.size() == 8 and int(summary.get("total", -1)) == 850, "seven distinct Sign stage awards create seven readable summary rows, with the snapped-chain pay under them")
 	for index in mini(7, rows.size()):
-		var expected_label := "第 %d 段・中心精準" % (index + 1)
+		var expected_label := "第 %d 段・正中間" % (index + 1)
 		_expect(str(rows[index].get("label", "")) == expected_label and int(rows[index].get("amount", -1)) == 100, "score summary exposes the actual precise label and 100-point award for stage %d" % (index + 1))
 	var event_count: int = session.score_events.size()
 	session._process(0.01)
@@ -682,7 +682,7 @@ func _test_shadow_boundaries() -> void:
 	_expect(ordinary_rows[0].perfect and ordinary_rows[1].status == "miss" and ordinary_rows[2].perfect and ordinary.mistakes == 1, "misaligned shutter remains in the real three-round ledger as a miss")
 	_expect(ordinary.score > 0 and _base(ordinary) == ordinary.shadow_model.score and ordinary.score_summary().total == ordinary.score, "captured model points flow into the shared score total and result summary")
 	var ordinary_summary: Dictionary = ordinary_results[0].score_summary
-	_expect(str(ordinary_summary.rows[0].label).contains("精準定影") and str(ordinary_summary.rows[1].label).contains("未達投影門檻"), "shadow result distinguishes precise captures from a missed projection")
+	_expect(str(ordinary_summary.rows[0].label).contains("精準定影") and str(ordinary_summary.rows[1].label).contains("影子不合格"), "shadow result distinguishes precise captures from a missed projection")
 	_expect(_base(ordinary) == 1000 and ordinary.score == 1300 and str(ordinary_summary.rule).contains("最高 500 分"), "two exactly aligned ordinary plates earn 500 each, plus the unburnt bulb, and the public rule explains the maximum")
 	var ordinary_row_total := 0
 	for row in ordinary_summary.rows:
@@ -766,7 +766,7 @@ func _test_bubble_boundaries() -> void:
 	_key_release(input_session, KEY_E)
 	assert(str(input_session.bubble_model.snapshot().bubble.phase) == "launched" and float(input_session.bubble_model.snapshot().bubble.radius) > BubblePhotoModelScript.BUBBLE_RADIUS_MIN, "keyboard release launches a visibly charged model-backed bubble")
 	_key(input_session, KEY_SPACE)
-	assert(input_session.bubble_model.snapshot().photos.is_empty() and input_session.mistakes == 0 and str(input_session.prompt).contains("不消耗本輪"), "an early keyboard shutter shows the ready cue without consuming a photo or miss")
+	assert(input_session.bubble_model.snapshot().photos.is_empty() and input_session.mistakes == 0 and str(input_session.prompt).contains("這次不算"), "an early keyboard shutter shows the ready cue without consuming a photo or miss")
 	while not bool(input_session.bubble_model.snapshot().focus_available): input_session._process(0.1)
 	_key(input_session, KEY_SPACE)
 	assert(input_session.bubble_model.snapshot().photos.size() == 1 and input_session.mistakes == 0, "the same real keyboard shutter captures once the ready cue appears")
@@ -827,7 +827,7 @@ func _test_bubble_boundaries() -> void:
 	var miss_results: Array[Dictionary] = []
 	miss.finished.connect(func(value: Dictionary): miss_results.append(value))
 	for _round in 3: _key(miss, KEY_SPACE)
-	assert(miss_results.is_empty() and miss.bubble_model.snapshot().photos.is_empty() and miss.mistakes == 0 and str(miss.prompt).contains("不消耗本輪"), "early shutter is ignored with a clear cue and does not spend an opportunity or create a miss")
+	assert(miss_results.is_empty() and miss.bubble_model.snapshot().photos.is_empty() and miss.mistakes == 0 and str(miss.prompt).contains("這次不算"), "early shutter is ignored with a clear cue and does not spend an opportunity or create a miss")
 	miss.queue_free()
 
 	for light_phase in ["dawn", "noon", "dusk", "night"]:
@@ -994,7 +994,7 @@ func _test_bench_swaps_and_devil_boundary() -> void:
 		_expect(spent <= level_index + 2, "a change of mind costs one more swap at most (%d)" % spent)
 		total_swaps += spent
 		expected_points += 300 - spent * 25
-	_expect(str(exact_model.last_event).contains("最少步數"), "a table whose rule changed midway can still be solved perfectly")
+	_expect(str(exact_model.last_event).contains("最少的次數"), "a table whose rule changed midway can still be solved perfectly")
 	var tips := 0
 	for event in exact.score_events:
 		if str(event.key).begins_with("twist_"): tips += int(event.amount)
@@ -1005,7 +1005,7 @@ func _test_bench_swaps_and_devil_boundary() -> void:
 	_expect(final_state.finished and final_state.ledger.filter(func(row: Dictionary) -> bool: return bool(row.solved)).size() == 3, "model ledger carries all three naturally solved orders")
 	_expect(exact.score == expected_points and exact.score_summary().total == exact.score and exact.score_events.size() == 4, "three per-table score events reconcile exactly to summary total")
 	var exact_rows: Array = exact.score_summary().rows
-	var swap_rows := exact_rows.filter(func(row: Dictionary) -> bool: return str(row.label) == "總交換（含重排）")
+	var swap_rows := exact_rows.filter(func(row: Dictionary) -> bool: return str(row.label) == "總共換了幾次（含重排）")
 	_expect(str(exact_rows[0].label).contains("最少 1 次 · 實際 1 次") and swap_rows.size() == 1 and int(swap_rows[0].count) == total_swaps, "bench result exposes actual per-table costs and total swaps with truthful units")
 	exact.queue_free()
 
@@ -1624,7 +1624,7 @@ func _test_photo_and_rhythm_grades() -> void:
 	var score_once: int = repeated_photo.score
 	_key(repeated_photo, KEY_SPACE)
 	assert(captured_once == 1 and repeated_photo.bubble_model.snapshot().photos.size() == captured_once and repeated_photo.score == score_once, "a repeated shutter during one exposure cannot create another photo or score")
-	assert(str(repeated_photo.score_summary().rows[0].label) == "第 1 張 · 泡泡未包全身", "a scored exposure without a real bubble explains its failed qualification")
+	assert(str(repeated_photo.score_summary().rows[0].label) == "第 1 張 · 泡泡沒包到全身", "a scored exposure without a real bubble explains its failed qualification")
 	while str(repeated_photo.bubble_model.phase) == "exposure":
 		repeated_photo._process(0.05)
 	assert(repeated_photo.bubble_model.snapshot().photos.size() == 1, "exposure completion advances without replaying the previous shutter")
@@ -1657,7 +1657,7 @@ func _test_photo_and_rhythm_grades() -> void:
 			recorded_photo_score += int(photo_entry.score)
 		var final_photo: Dictionary = photo.bubble_model.snapshot().photos[2]
 		assert(photo.score == recorded_photo_score and int(final_photo.score) < 100 and photo.mistakes == 0, "off-center image keeps its exact lower ledger score without a fabricated miss")
-		assert(str(photo.score_summary().rows[2].label) == "第 3 張 · 合格全身", "offset qualifying photograph is distinguished from the two perfect full-body photographs")
+		assert(str(photo.score_summary().rows[2].label) == "第 3 張 · 全身合格", "offset qualifying photograph is distinguished from the two perfect full-body photographs")
 		photo.queue_free()
 		var rhythm := _new_session("game-006", assisted)
 		var gestures: Array = rhythm.ribbon_model.GESTURES
@@ -1706,7 +1706,7 @@ func _test_native_input_routing() -> void:
 	root.push_input(click, true)
 	Input.flush_buffered_events()
 	await process_frame
-	assert(bubble.bubble_model.snapshot().photos.is_empty() and bubble.mistakes == 0 and str(bubble.prompt).contains("不消耗本輪"), "native shutter click before readiness is ignored with a clear cue")
+	assert(bubble.bubble_model.snapshot().photos.is_empty() and bubble.mistakes == 0 and str(bubble.prompt).contains("這次不算"), "native shutter click before readiness is ignored with a clear cue")
 	while not bool(bubble.bubble_model.snapshot().focus_available):
 		bubble._process(0.1)
 	var ready_click := InputEventMouseButton.new()

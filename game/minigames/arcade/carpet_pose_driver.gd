@@ -14,17 +14,17 @@ var _advance_after := 0.0
 
 
 func _init() -> void:
-	verb = "燈亮就按記者喊的方向"
+	verb = "燈亮的時候，按記者喊的方向"
 	hint = [["←", "揮手"], ["↑", "比讚"], ["→", "轉圈"]]
 	round_seconds = 40.0
 	thresholds = [36, 108, 186]
 	verdicts = [
-		"頭條照是你的鼻子。",
-		"第一張能登。",
-		"連拍都跟得上。",
-		"本人看了也以為是自己。",
+		"頭條的照片是你的鼻子。",
+		"只有第一張可以登。",
+		"連續拍都跟得上。",
+		"本人看了，也以為那是自己。",
 	]
-	variants = [{"id":"double", "label":"連拍快訊", "even":0}, {"id":"change", "label":"臨時改口", "even":1}]
+	variants = [{"id":"double", "label":"會連續拍", "even":0}, {"id":"change", "label":"會臨時改口", "even":1}]
 	view_script = View
 
 
@@ -66,7 +66,7 @@ func _push(button: StringName) -> void:
 	if not POSE_KEYS.has(button) or pose >= 0:
 		return
 	if until > 0 or POSE_KEYS[request] != button:
-		stumble("上頭條了！", 1.63)
+		stumble("你上頭條了！", 1.63)
 		return
 	pose = request
 	_advance_after = 0.42
@@ -95,7 +95,7 @@ func _advance(delta: float) -> void:
 	if before > 0 and until <= 0:
 		sound(88)
 	if until <= -window(0.47 - 0.094 * heat()):
-		stumble("眨眼了！", 1.63)
+		stumble("你眨眼了！", 1.63)
 
 
 func _picture(into: Dictionary) -> void:

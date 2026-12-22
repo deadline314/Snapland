@@ -115,15 +115,15 @@ func _draw_carried() -> void:
 	var bar := Rect2(1106, 196, 120, 10)
 	draw_rect(bar.grow(3), INK) # flat: meter
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 - float(state.held)), bar.size.y)), GOLD if float(state.held) < 0.7 else RED) # flat: meter
-	label(Vector2(1166, 176), "手會痠", 18, CREAM)
+	label(Vector2(1166, 176), "手會很痠喔", 18, CREAM)
 
 
 ## Full rows and what the truck would fetch if it left now.
 func _draw_worth() -> void:
 	var at := Vector2(1168, 330)
-	label(at, "現在開走", 20, CREAM)
+	label(at, "現在就開走", 20, CREAM)
 	label(at + Vector2(0, 42), "%d" % int(state.worth), 50, GOLD if int(state.full) > 0 else CREAM)
-	label(at + Vector2(0, 84), "滿 %d 排" % int(state.full), 22, GOLD if int(state.full) > 0 else STEEL)
+	label(at + Vector2(0, 84), "滿了 %d 排" % int(state.full), 22, GOLD if int(state.full) > 0 else STEEL)
 
 
 ## He walks from the far left to the tailgate; the pavement in front of him is the clock.
@@ -139,7 +139,7 @@ func _draw_inspector() -> void:
 	var hand := Vector2(at.x + 46, 546)
 	draw_polygon(PackedVector2Array([hand, hand + Vector2(200, -60), hand + Vector2(200, 80)]), PackedColorArray([Color(1.0, 0.93, 0.66, 0.5), Color(1.0, 0.93, 0.66, 0.02), Color(1.0, 0.93, 0.66, 0.02)])) # flat: glow
 	stand("inspector_1" if close else "inspector_0", at - Vector2(0, bob), 214.0, true)
-	if close: label(at + Vector2(0, -240), "快開走", 30, RED, 1.0 + 0.14 * pulse(6.0))
+	if close: label(at + Vector2(0, -240), "快點開走", 30, RED, 1.0 + 0.14 * pulse(6.0))
 
 
 func _draw_lost(gone: float) -> void:
@@ -155,8 +155,8 @@ func _draw_lost(gone: float) -> void:
 	if raided:
 		stand("inspector_2", Vector2(860, 656), 350.0)
 		traveller(&"idle", Vector2(430, 656), 320.0, "sorry")
-		label(Vector2(640, 180), "謝謝你幫他們打包。", 34, CREAM, pop_in(gone))
+		label(Vector2(640, 180), "謝謝你幫他們把東西打包好。", 34, CREAM, pop_in(gone))
 	else:
 		traveller(&"up", Vector2(640, 520), 250.0, "shocked")
 		lay("pack_1", Vector2(640, 286), 120.0, PI)
-		label(Vector2(640, 180), "重心這種東西，你聽過。", 34, CREAM, pop_in(gone))
+		label(Vector2(640, 180), "東西不能都疊在上面啦。", 34, CREAM, pop_in(gone))

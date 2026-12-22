@@ -60,20 +60,20 @@ var _steered := false
 
 
 func _init() -> void:
-	verb = "按住往上飄、放開往下，碰到揮旗的信箱就投信"
-	hint = [["空白鍵", "按住往上"]]
+	verb = "按住往上飄、放開往下，信箱有揮旗就投信"
+	hint = [["空白鍵", "按住會往上"]]
 	round_seconds = 45.0
 	thresholds = [200, 500, 650]
 	verdicts = [
-		"藥掉在灑水器上，全區都吃到了。",
-		"幾份送到，信封皺的。",
-		"整排旗子都放下了。",
-		"零失誤，藥房說下次加量。",
+		"藥掉在灑水器上，全區都喝到了。",
+		"有送到幾份，信封都皺掉了。",
+		"整排信箱的旗子都放下來了。",
+		"都沒有失誤，藥房說下次要加量。",
 	]
 	variants = [
-		{"id": "standard", "label": "晴天郵路"},
-		{"id": "vents", "label": "暖氣日", "vents": 2.0},
-		{"id": "sprinklers", "label": "灑水日", "sprinklers": 2.0},
+		{"id": "standard", "label": "今天天氣很好"},
+		{"id": "vents", "label": "今天暖氣很強", "vents": 2.0},
+		{"id": "sprinklers", "label": "今天會灑水", "sprinklers": 2.0},
 	]
 	score_label = "投信得分"
 	view_script = View
@@ -210,7 +210,7 @@ func _post(mailbox: Dictionary) -> void:
 	posted += 1
 	var centred := absf(float(mailbox.y) - y) < CENTRE
 	var points := POST_POINTS + (CENTRE_POINTS if centred else 0) + mini(streak - 1, STREAK_CAP) * STREAK_POINTS
-	add_score(points, ("正中信箱！+%d" % points) if centred else "")
+	add_score(points, ("投到正中間！+%d" % points) if centred else "")
 
 
 func _sneeze(why: String) -> void:

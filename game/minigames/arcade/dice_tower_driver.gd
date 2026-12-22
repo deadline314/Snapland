@@ -69,20 +69,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "傾斜骰塔，把骰子送進同點數的杯子"
-	hint = [["← →", "傾斜骰塔"]]
+	verb = "按左右讓骰塔傾斜，骰子幾點就進幾號杯"
+	hint = [["← →", "骰塔往那邊歪"]]
 	round_seconds = 45.0
 	thresholds = [400, 850, 1000]
 	verdicts = [
-		"骰子敲你額頭，莊家也看到了。",
-		"進了幾顆，莊家在數。",
-		"塔歪得很自然。",
-		"莊家請你換一桌。",
+		"骰子敲到你額頭，莊家也有看到。",
+		"有進幾顆，莊家都有在數。",
+		"塔歪得很自然，沒有人發現。",
+		"莊家請你去別桌玩。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準骰塔"},
-		{"id": "springy", "label": "彈簧骰塔", "springs": true},
-		{"id": "twins", "label": "雙骰日", "pairs": true},
+		{"id": "standard", "label": "一般的骰塔"},
+		{"id": "springy", "label": "骰塔裡有彈簧", "springs": true},
+		{"id": "twins", "label": "一次兩顆骰子", "pairs": true},
 	]
 	score_label = "進杯得分"
 	view_script = View
@@ -282,7 +282,7 @@ func _land(die: Dictionary) -> void:
 		streak += 1
 		best_streak = maxi(best_streak, streak)
 		var points := CUP_POINTS + (CENTRE_POINTS if bool(die.centre) else 0) + STREAK_POINTS * mini(streak, STREAK_CAP)
-		add_score(points, ("正中！+%d" if bool(die.centre) else "進杯！+%d") % points)
+		add_score(points, ("正中間！+%d" if bool(die.centre) else "進杯！+%d") % points)
 		return
 	# Wrong cup or the rim: it bounces out and bonks the traveller.
 	die.state = "bonk"

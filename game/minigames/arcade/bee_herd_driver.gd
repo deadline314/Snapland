@@ -81,19 +81,19 @@ var _contrary_made := false
 
 func _init() -> void:
 	verb = "繞到蜜蜂後面，把牠們趕回蜂巢"
-	hint = [["方向鍵", "走過去趕蜂"]]
+	hint = [["方向鍵", "走過去趕蜜蜂"]]
 	round_seconds = 45.0
 	thresholds = [45, 100, 140]
 	verdicts = [
-		"蜂在花上，你在腫。",
-		"回去幾隻，剩的在盯你。",
-		"蜂巢的嗡聲整齊了。",
-		"全數歸隊，最兇那隻也是。",
+		"蜜蜂都在花上，你的臉腫起來了。",
+		"有回去幾隻，剩下的都在盯著你。",
+		"蜂巢的嗡嗡聲變整齊了。",
+		"全部都歸隊了，最兇那隻也有。",
 	]
 	variants = [
-		{"id": "standard", "label": "晴天花圃"},
-		{"id": "breeze", "label": "微風花圃", "breeze": true},
-		{"id": "swarm", "label": "蜂群日", "bees": 6, "spawn": 0.7},
+		{"id": "standard", "label": "花圃天氣很好"},
+		{"id": "breeze", "label": "花圃有一點風", "breeze": true},
+		{"id": "swarm", "label": "今天蜜蜂很多", "bees": 6, "spawn": 0.7},
 	]
 	score_label = "趕蜂得分"
 	view_script = View
@@ -279,7 +279,7 @@ func _home(bee: Dictionary) -> void:
 	streak = streak + 1 if clock - _last_home < STREAK_SECONDS else 1
 	_last_home = clock
 	var points := HOME_POINTS + mini(streak - 1, STREAK_CAP) * STREAK_POINTS
-	add_score(points, ("連續回巢！+%d" % points) if streak >= 3 else "")
+	add_score(points, ("又回去一隻！+%d" % points) if streak >= 3 else "")
 
 
 func _sting(at: Vector2, by: String) -> void:

@@ -117,13 +117,13 @@ func _step_slice(dt: float) -> void:
 	if absf(angle) >= IMPACT_ANGLE and not _impact_latched:
 		_impact_latched = true
 		impacts += 1
-		last_event = "撞線：陣風推過外側安全線"
+		last_event = "撞線：風把招牌吹過安全線了"
 		angle = signf(angle) * IMPACT_RESET_ANGLE
 		angular_velocity *= -0.30
 		stable_seconds = 0.0
 		if impacts >= 3:
 			ended = true
-			last_event = "支架撞線三次，挑戰結束"
+			last_event = "撞到線三次，結束了"
 	elif _impact_latched and absf(angle) < IMPACT_RESET_ANGLE * 0.74:
 		_impact_latched = false
 
@@ -146,9 +146,9 @@ func _step_slice(dt: float) -> void:
 			score += 70 if not precise else 100
 			if precise:
 				precise_stages += 1
-			last_event = "精準穩住第 %d 段" % (stage + 1) if precise else "穩住第 %d 段" % (stage + 1)
+			last_event = "第 %d 段停在正中間" % (stage + 1) if precise else "第 %d 段穩住了" % (stage + 1)
 		else:
-			last_event = "第 %d 段未停在安全區" % (stage + 1)
+			last_event = "第 %d 段沒有停在安全帶裡" % (stage + 1)
 		stage += 1
 		stage_elapsed = 0.0
 		stable_seconds = 0.0
@@ -157,13 +157,13 @@ func _step_slice(dt: float) -> void:
 			ended = true
 			success = safe_stages >= 5
 			devil_success = success and precise_stages == STAGE_COUNT and impacts == 0
-			last_event = "七段平衡完成" if success else "穩定段不足五段"
+			last_event = "七段都完成了" if success else "穩住的不到五段"
 	if elapsed >= ROUND_SECONDS and not ended:
 		ended = true
 		timed_out = true
 		success = safe_stages >= 5
 		devil_success = success and precise_stages == STAGE_COUNT and impacts == 0
-		last_event = "時間到：完成安全段統計"
+		last_event = "時間到，正在算你穩住幾段"
 	_refresh_snapshot()
 	if old_stage != stage:
 		_refresh_snapshot()

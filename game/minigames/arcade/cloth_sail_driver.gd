@@ -12,17 +12,17 @@ var _checked := false
 
 
 func _init() -> void:
-	verb = "浪最高就跳，海鷗來時伏低"
-	hint = [["空白鍵", "跳"], ["按住 ↓", "伏低"]]
+	verb = "浪最高就跳，海鷗來了就壓低"
+	hint = [["空白鍵", "跳"], ["按住 ↓", "壓低"]]
 	round_seconds = 38.0
 	thresholds = [36, 110, 193]
 	verdicts = [
-		"船翻了，搖布的在笑。",
-		"過了第一片，他們手很痠。",
-		"海鷗沒碰到你。",
-		"進港了，搖布的可以下班。",
+		"船翻掉了，搖布的人在笑。",
+		"有過第一片礁石，他們手很痠。",
+		"海鷗沒有碰到你。",
+		"船進港了，搖布的人可以下班了。",
 	]
-	variants = [{"id":"tide", "label":"午後潮", "offset":1}, {"id":"breeze", "label":"東風起", "offset":3}]
+	variants = [{"id":"tide", "label":"下午的浪", "offset":1}, {"id":"breeze", "label":"開始吹東風", "offset":3}]
 	view_script = View
 
 
@@ -61,7 +61,7 @@ func _advance(delta: float) -> void:
 		var ducking := held(&"down")
 		var sailed := ducking and not jumped if gull else jumped and absf(_launched) <= opening()
 		if not sailed:
-			stumble("紙船帽！", 1.78)
+			stumble("紙船戴頭上了！", 1.78)
 			return
 		reward(12 if gull or absf(_launched) < 0.105 else 9, "", 74 if gull else 81)
 	if timer >= period * 0.35:

@@ -131,4 +131,4 @@ func _draw_hung(gone: float) -> void:
 	Stage.trail(self, "rope", PackedVector2Array([Vector2(-10, 220), Vector2(640, line), Vector2(1290, 220)]), 11.0)
 	traveller(&"up", Vector2(640, line + 362), 390.0, "shocked")
 	stand("rooftop_2", Vector2(640, line + 190), 250.0, false, Color.WHITE, 0.06 * sin(now * 3.0) if not reduced_motion else 0.0)
-	label(Vector2(640, 186), "這件是三樓阿嬤的。", 34, CREAM, pop_in(gone))
+	label(Vector2(640, 186), "這件是三樓阿嬤的衣服。", 34, CREAM, pop_in(gone))

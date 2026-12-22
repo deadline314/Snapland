@@ -46,7 +46,7 @@ func _run() -> void:
 		await _fail("Ordinary route photo eligibility differs"); return
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if not _has_text(main.overlay,"最少 1 次 · 實際 3 次") or not _has_text(main.overlay,"11 次") or not _has_text(main.overlay,"額度用完重排") or not _has_text(main.overlay,"1 次"):
+	if not _has_text(main.overlay,"最少 1 次 · 你用了 3 次") or not _has_text(main.overlay,"11 次") or not _has_text(main.overlay,"次數用完重排") or not _has_text(main.overlay,"1 次"):
 		await _fail("Real result hides table costs, total swaps or retry count"); return
 	await RenderingServer.frame_post_draw
 	if not main._capture("bench-real-ordinary-700.png"): await _fail("Capture ordinary result"); return

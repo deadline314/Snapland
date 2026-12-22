@@ -91,20 +91,20 @@ var _still_for := 0.0
 
 
 func _init() -> void:
-	verb = "傾斜葉子，讓露珠吃水長大，送進花苞"
-	hint = [["← →", "傾斜葉子"]]
+	verb = "葉子弄斜，讓露珠喝水變大再滾進花苞"
+	hint = [["← →", "葉子往那邊斜"]]
 	round_seconds = 45.0
 	thresholds = [200, 420, 540]
 	verdicts = [
-		"花苞沒喝到，你的頭喝到了。",
-		"喝了幾口，花打了個嗝。",
-		"送得很準，花苞開始轉頭看你。",
-		"整排都開了，別靠太近。",
+		"花苞沒有喝到，都滴在你頭上。",
+		"有喝到幾口，花打了一個嗝。",
+		"送得很準，花苞開始轉過來看你。",
+		"整排花都開了，你不要靠太近。",
 	]
 	variants = [
-		{"id": "standard", "label": "清晨露水"},
-		{"id": "breeze", "label": "穿堂風", "gust": true},
-		{"id": "heavy", "label": "大顆水滴", "sip": 2.0, "drip": 1.8},
+		{"id": "standard", "label": "早上的露水"},
+		{"id": "breeze", "label": "有風會吹進來", "gust": true},
+		{"id": "heavy", "label": "水滴比較大", "sip": 2.0, "drip": 1.8},
 	]
 	score_label = "澆花得分"
 	view_script = View
@@ -322,7 +322,7 @@ func _pour() -> void:
 	if not _demo:
 		pours += 1
 		var points := roundi(POUR_POINTS * (size - SEED_SIZE)) + (FULL_BONUS if full else 0)
-		add_score(points, ("滿開！+%d" if full else "澆花！+%d") % points)
+		add_score(points, ("整朵開了！+%d" if full else "喝到了！+%d") % points)
 	drop_x = -1.0
 
 

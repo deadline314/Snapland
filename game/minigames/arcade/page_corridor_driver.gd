@@ -67,20 +67,20 @@ var _jump_counted := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"up"]
-	verb = "書頁闔起來的瞬間跳起來，別被夾成書籤"
+	verb = "書頁闔起來的那一下就跳，不要被夾到"
 	hint = [["空白鍵", "跳"]]
 	round_seconds = 45.0
 	thresholds = [300, 750, 1150]
 	verdicts = [
 		"你被夾在第八十三頁。",
-		"跑到底，少一隻鞋。",
+		"有跑到底，少了一隻鞋子。",
 		"啪啪啪，沒有一頁夾到你。",
-		"走廊摺完了，你在外面等它。",
+		"走廊都摺完了，你已經在外面等。",
 	]
 	variants = [
-		{"id": "standard", "label": "午夜走廊"},
-		{"id": "pairs", "label": "連摺之夜", "pair": 0.4, "pair_heat": 0.08},
-		{"id": "pranks", "label": "頑皮鬼翻頁", "hold": 0.24, "feint": 0.3, "trick_heat": 0.12},
+		{"id": "standard", "label": "半夜的走廊"},
+		{"id": "pairs", "label": "書頁會連著摺", "pair": 0.4, "pair_heat": 0.08},
+		{"id": "pranks", "label": "有鬼在亂翻書", "hold": 0.24, "feint": 0.3, "trick_heat": 0.12},
 	]
 	score_label = "跳頁得分"
 	view_script = View
@@ -178,7 +178,7 @@ func _run(delta: float) -> void:
 			streak = 0
 			if not _demo:
 				stumbles += 1
-				say("跳空了！", false)
+				say("白跳了！", false)
 			sound(52)
 	if squashed():
 		return
@@ -228,7 +228,7 @@ func _snap(crease: Dictionary) -> void:
 		return
 	squashes += 1
 	# The first bookmark of a round is a free look.
-	funny_fail("夾成書籤了！", squashes > 1)
+	funny_fail("你被夾成書籤了！", squashes > 1)
 
 
 func _reset_corridor(lead: float) -> void:

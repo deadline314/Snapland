@@ -13,17 +13,17 @@ var _previous := -1
 
 
 func _init() -> void:
-	verb = "推回布景，讓貓自己走"
+	verb = "把布景推回去擋住，貓讓牠自己走"
 	hint = [["← ↑ →", "推布景"]]
 	round_seconds = 39.0
 	thresholds = [40, 120, 210]
 	verdicts = [
-		"觀眾在留言問那是誰。",
-		"剪一剪能播。",
-		"鏡頭裡只有貓。",
-		"七年來第一次沒重播舊片。",
+		"觀眾在留言問那個人是誰。",
+		"剪一剪還可以播。",
+		"鏡頭裡面只有貓。",
+		"七年來，今天是第一次不用重播。",
 	]
-	variants = [{"id":"cat", "label":"貓咪客串", "every":4}, {"id":"crew", "label":"加班劇組", "every":6}]
+	variants = [{"id":"cat", "label":"貓咪很多", "every":4}, {"id":"crew", "label":"工作人員很多", "every":6}]
 	view_script = View
 
 
@@ -81,7 +81,7 @@ func _advance(delta: float) -> void:
 		panel.age += delta
 		if panel.age >= panel.time:
 			if panel.kind != CAT:
-				_exposed("穿幫了！")
+				_exposed("有人入鏡了！")
 			panel.kind = -1
 			panel.shut = 0.18
 			if recovering > 0:

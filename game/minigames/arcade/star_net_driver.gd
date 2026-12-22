@@ -53,20 +53,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右跑，用網子接住落下的星星，躲開雷雲球"
+	verb = "左右跑，用網子接星星，躲開雷雲球"
 	hint = [["← →", "移動網子"]]
 	round_seconds = 45.0
 	thresholds = [250, 520, 720]
 	verdicts = [
-		"你接到帶電的，頭髮站著。",
-		"籃底有幾顆，還熱的。",
-		"兩籃滿的，買家到了。",
-		"沒掉一顆，買家問還有沒有。",
+		"你接到有帶電的，頭髮都站起來了。",
+		"籃子底下有幾顆，還是熱的。",
+		"兩個籃子都滿了，買家也到了。",
+		"一顆都沒掉，買家問你還有沒有。",
 	]
 	variants = [
 		{"id": "shower", "label": "流星雨", "gaps": 0.8},
-		{"id": "storm", "label": "雷雨夜", "thunder": 1.6},
-		{"id": "bouncy", "label": "彈跳大星", "big": 0.28},
+		{"id": "storm", "label": "有打雷的晚上", "thunder": 1.6},
+		{"id": "bouncy", "label": "大星星會彈", "big": 0.28},
 	]
 	score_label = "接星得分"
 	view_script = View
@@ -225,7 +225,7 @@ func _catch(drop: Dictionary) -> void:
 				bigs += 1
 				combo += 1
 				best_combo = maxi(best_combo, combo)
-				add_score(BIG_POINTS, "大星入籃！")
+				add_score(BIG_POINTS, "大星星進籃了！")
 		_:
 			drop.state = "caught"
 			drop.at = clock
@@ -236,7 +236,7 @@ func _catch(drop: Dictionary) -> void:
 			caught += 1
 			combo += 1
 			best_combo = maxi(best_combo, combo)
-			add_score(STAR_POINTS + mini(combo / COMBO_STEP, COMBO_CAP) * 2, "" if combo % 10 != 0 else "連接 %d 顆！" % combo)
+			add_score(STAR_POINTS + mini(combo / COMBO_STEP, COMBO_CAP) * 2, "" if combo % 10 != 0 else "連續接到 %d 顆！" % combo)
 
 
 func _miss(drop: Dictionary) -> void:

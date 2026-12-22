@@ -394,7 +394,7 @@ func _draw_keeper() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if bool(state.get("near", false)) and bool(state.get("behind", false)) and not bool(state.get("player_lit", false)) and str(state.get("phase", "")) == "sneak":
 		draw_arc(spot + Vector2(0, -60), 40.0 + 4.0 * pulse(3.0), 0.0, TAU, 24, MINT, TEXEL)
-		label(spot + Vector2(0, -126), "拍肩！", 24, MINT)
+		label(spot + Vector2(0, -126), "拍肩膀！", 24, MINT)
 	elif bool(state.get("alert", false)):
 		label(spot + Vector2(0, -126), "嗯？", 28, GOLD, 0.9 + 0.2 * pulse(4.0))
 

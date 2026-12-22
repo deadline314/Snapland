@@ -269,7 +269,7 @@ func _draw_aim(phase: String) -> void:
 	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-20, -32), tip + Vector2(20, -32)]), INK)
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(0, -6), tip + Vector2(-13, -28), tip + Vector2(13, -28)]), tone)
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(-13, -28), tip + Vector2(-6, -28), tip + Vector2(-2, -12)]), tone.lightened(0.4))
-	label(tip + Vector2(0, -50), "落點", 18, tone)
+	label(tip + Vector2(0, -50), "會掉這裡", 18, tone)
 
 
 # --- Clown --------------------------------------------------------------------

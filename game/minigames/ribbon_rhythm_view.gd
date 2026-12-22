@@ -422,7 +422,7 @@ func _draw_timeline(palette: Dictionary) -> void:
 		var ratio := clampf(float(_snapshot.get("hold_elapsed", 0.0)) / required, 0.0, 1.0)
 		draw_rect(Rect2(458, 210, 364, 7), Color(palette.gold, 0.22))
 		draw_rect(Rect2(458, 210, 364 * ratio, 7), palette.gold)
-		_draw_label(Vector2(458, 201), "按住揮過整段弧線", palette.text, HORIZONTAL_ALIGNMENT_CENTER, 364, 13)
+		_draw_label(Vector2(458, 201), "按住，走完整條弧線", palette.text, HORIZONTAL_ALIGNMENT_CENTER, 364, 13)
 
 func _draw_cue_card(rect: Rect2, cue: Dictionary, is_current: bool, palette: Dictionary) -> void:
 	if cue.is_empty():
@@ -438,7 +438,7 @@ func _draw_cue_card(rect: Rect2, cue: Dictionary, is_current: bool, palette: Dic
 	var title := str(cue.get("label", "下一拍"))
 	_draw_label(rect.position + Vector2(63, 30), title, palette.text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 69, 14)
 	var held := float(cue.get("hold", 0.0))
-	var subline := "按住 %.2f 秒" % held if held > 0.0 else ("重拍" if bool(cue.get("strong", false)) else "落在拍心")
+	var subline := "按住 %.2f 秒" % held if held > 0.0 else ("重拍" if bool(cue.get("strong", false)) else "剛好踩在拍子上")
 	_draw_label(rect.position + Vector2(63, rect.size.y - 15), subline, palette.gold if held > 0.0 or bool(cue.get("strong", false)) else palette.text.darkened(0.05), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 69, 11)
 
 func _draw_action_glyph(center: Vector2, action: String, color: Color, strong: bool) -> void:
@@ -510,7 +510,7 @@ func _draw_performers(palette: Dictionary) -> void:
 	_draw_ground_shadow(main_rect, palette, pose == "jump_front" and not _reduced_motion)
 	_draw_avatar(pose, elapsed, false, main_rect, Color.WHITE, false)
 	if bool(_snapshot.get("ended", false)):
-		_draw_label(Vector2(436, 250), "掌聲留在天鵝絨後台", palette.gold, HORIZONTAL_ALIGNMENT_CENTER, 410, 15)
+		_draw_label(Vector2(436, 250), "後台還聽得到掌聲", palette.gold, HORIZONTAL_ALIGNMENT_CENTER, 410, 15)
 
 func _draw_companion(palette: Dictionary, elapsed: float) -> void:
 	var texture := _companion_texture(elapsed)

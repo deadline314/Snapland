@@ -60,20 +60,20 @@ var _settled := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"down"]
-	verb = "按住鍵剎車，讓電梯剛好停在有客人的樓層"
-	hint = [["空白鍵", "按住剎車"]]
+	verb = "按住煞車，讓電梯剛好停在有客人的樓層"
+	hint = [["空白鍵", "按住煞車"]]
 	round_seconds = 45.0
 	thresholds = [200, 520, 780]
 	verdicts = [
-		"客人改走樓梯，有一位用跳的。",
-		"歪歪的，人都到了。",
-		"今晚沒夾到誰的帽子。",
-		"每層都平，電梯沒叫過一聲。",
+		"客人改走樓梯，有一位是用跳的。",
+		"停得有點歪，不過人都有到。",
+		"今天晚上沒有夾到誰的帽子。",
+		"每一層都停得很平，電梯沒有亂叫。",
 	]
 	variants = [
-		{"id": "standard", "label": "夜班電梯"},
-		{"id": "rush", "label": "退房潮", "calls": 0.7, "rush": 0.45},
-		{"id": "heavy", "label": "胖胖幽靈團", "weight": 1.8},
+		{"id": "standard", "label": "晚班的電梯"},
+		{"id": "rush", "label": "大家都要退房", "calls": 0.7, "rush": 0.45},
+		{"id": "heavy", "label": "有很重的幽靈團", "weight": 1.8},
 	]
 	score_label = "電梯得分"
 	view_script = View
@@ -223,7 +223,7 @@ func _serve(storey: int, offset: float) -> void:
 	stop = {"floor": storey, "at": clock, "offset": offset, "level": true, "boarded": boarded, "left": left}
 	sound(84)
 	if left + boarded == 0:
-		say("沒有人…", false)
+		say("這層沒有人…", false)
 		return
 	streak += 1
 	if _demo:
@@ -254,7 +254,7 @@ func _call_guests() -> void:
 			waiting.erase(guest)
 			gave_up += 1
 			streak = 0
-			say("等不及走樓梯了…", false)
+			say("他等不及，去走樓梯了…", false)
 	if clock < _next_call:
 		return
 	_next_call = clock + lerpf(CALL_FIRST, CALL_LAST, heat()) * rng.randf_range(0.8, 1.2) * (1.0 - float(variant.get("calls", 0.0)) * 0.4)

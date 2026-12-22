@@ -44,14 +44,14 @@ var _brother := false
 
 
 func _init() -> void:
-	verb = "拖走浮台，拖越長越值錢"
+	verb = "把浮台拖走，拖得越長越值錢"
 	hint = [["← →", "轉舵"]]
 	round_seconds = 55.0
 	thresholds = [180, 460, 780]
-	verdicts = ["貨主游得比你快。", "拖到了，少一塊木板。", "貨主還在水裡找。", "碼頭今天多了一條街。"]
+	verdicts = ["浮台的主人游得比你快。", "有拖回來，只是少了一塊木板。", "主人還在水裡找他的浮台。", "今天碼頭多了一條街出來。"]
 	variants = [
-		{"id": "buoys", "label": "水面有刺球", "buoys": 5, "owner": 1.0},
-		{"id": "fit", "label": "貨主有在練", "buoys": 3, "owner": 1.18},
+		{"id": "buoys", "label": "水面上有刺球", "buoys": 5, "owner": 1.0},
+		{"id": "fit", "label": "主人很會游泳", "buoys": 3, "owner": 1.18},
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "贓物"
@@ -133,7 +133,7 @@ func _advance(delta: float) -> void:
 		_bank()
 		return
 	if not BASIN.has_point(tug):
-		_crash("撞牆")
+		_crash("撞到牆")
 		return
 	for buoy in buoys:
 		if buoy.distance_to(tug) < HULL + 20.0:
@@ -163,7 +163,7 @@ func _bank() -> void:
 	banked = string.size()
 	if banked > 0:
 		best = maxi(best, banked)
-		add_score(worth(), "%d 座全收" % banked)
+		add_score(worth(), "%d 座全部收下" % banked)
 		sound(79)
 		if banked >= 4: feel(&"big", 1.0, Vector2(150, 400))
 	banked_at = clock
@@ -198,13 +198,13 @@ func _cut(index: int) -> void:
 	string.resize(index)
 	while loose.size() > LOOSE + 4: loose.pop_front()
 	sound(LATCH)
-	add_mistake("壓斷自己的繩")
+	add_mistake("壓斷自己的繩子")
 
 
 func _swim_out() -> void:
 	var from := Vector2(BASIN.end.x + 40.0, rng.randf_range(240, 570))
 	owners.append({"at": from, "aim": Vector2.LEFT, "busy_at": -99.0})
-	say("貨主下水了", false)
+	say("主人下水了", false)
 	sound(CROWD)
 
 
@@ -212,7 +212,7 @@ func _owners(delta: float) -> void:
 	if heat() > 0.5 and not _brother and not owners.is_empty():
 		_brother = true
 		_swim_out()
-		say("他弟也來了", false)
+		say("他弟弟也來了", false)
 	for man in owners:
 		if clock - man.busy_at < 2.2:
 			man.at += man.aim * 26.0 * delta
@@ -225,7 +225,7 @@ func _owners(delta: float) -> void:
 			stolen += 1
 			man.busy_at = clock
 			sound(LATCH)
-			add_mistake("被他搶回去")
+			add_mistake("被他搶回去了")
 
 
 func _picture(into: Dictionary) -> void:

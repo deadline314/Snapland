@@ -15,17 +15,17 @@ var _requests := 0
 
 
 func _init() -> void:
-	verb = "道具送到手邊，拋給演員"
+	verb = "對的道具到手邊了，就丟給演員"
 	hint = [["空白鍵", "丟道具"]]
 	round_seconds = 40.0
 	thresholds = [40, 120, 205]
 	verdicts = [
-		"她手上是一條魚，還在演。",
+		"她手上拿著一條魚，還是繼續演。",
 		"有遞到，她等了兩次。",
-		"每次伸手都有東西。",
-		"她開始看你，不看鏡頭。",
+		"她每次伸手，都有拿到東西。",
+		"她開始看著你，沒有在看鏡頭。",
 	]
-	variants = [{"id":"encore", "label":"加戲", "period":3}, {"id":"reverse", "label":"倒轉輸送帶", "period":4}]
+	variants = [{"id":"encore", "label":"臨時加戲", "period":3}, {"id":"reverse", "label":"輸送帶會倒轉", "period":4}]
 	view_script = View
 
 
@@ -94,7 +94,7 @@ func _push(button: StringName) -> void:
 		flying = 0.001
 		reward(12, "接住！", 73 + wanted * 4)
 	else:
-		stumble("哪來的魚！", 1.45)
+		stumble("怎麼會有魚！", 1.45)
 
 
 func _picture(into: Dictionary) -> void:

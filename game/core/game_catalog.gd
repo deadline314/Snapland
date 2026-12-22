@@ -55,7 +55,7 @@ static func title_of(id: String, label: String) -> String:
 ## keep their four lines in their driver.
 static func verdict_of(id: String, medal: int) -> String:
 	var lines: Array = find(id).get("verdicts", [])
-	if lines.size() != 3: return "結算完成。"
+	if lines.size() != 3: return "結算完成了。"
 	return str(lines[0 if medal <= 0 else (2 if medal >= 3 else 1)])
 
 static func _load_catalog() -> void:

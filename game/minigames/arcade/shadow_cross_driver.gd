@@ -11,17 +11,17 @@ var _switched := -5.0
 
 
 func _init() -> void:
-	verb = "變影子穿欄杆，變實體踩踏板"
-	hint = [["空白鍵", "切換形態"]]
+	verb = "變成影子穿欄杆，變成實體踩踏板"
+	hint = [["空白鍵", "切換"]]
 	round_seconds = 38.0
 	thresholds = [44, 132, 242]
 	verdicts = [
-		"影子被當成地毯捲走了。",
-		"第一道過了，警衛翻了個身。",
-		"踏板都踩到，沒響。",
-		"影子先到，你後到，沒人發現。",
+		"你的影子被當成地毯捲走了。",
+		"第一道有過，警衛翻了個身。",
+		"踏板都有踩到，沒有發出聲音。",
+		"影子先到你才到，沒有人發現。",
 	]
-	variants = [{"id":"fence", "label":"連排欄杆", "bars":true}, {"id":"step", "label":"相連踏板", "bars":false}]
+	variants = [{"id":"fence", "label":"欄杆會連著來", "bars":true}, {"id":"step", "label":"踏板會連著來", "bars":false}]
 	view_script = View
 
 
@@ -78,7 +78,7 @@ func _advance(delta: float) -> void:
 		gate.gap -= travel
 	if gates[0].gap <= 0.0:
 		if gates[0].bars != shade:
-			stumble("收工！", 1.92)
+			stumble("被壓扁了！", 1.92)
 			return
 		gates.pop_front()
 		reward(11, "", 75 if shade else 71)

@@ -164,4 +164,4 @@ func _pressure() -> void:
 	var tall := bar.size.y * level
 	draw_rect(Rect2(bar.position + Vector2(0, bar.size.y - tall), Vector2(bar.size.x, tall)), RED if level > 0.72 else Color("#3d8f9c")) # flat: meter
 	draw_rect(Rect2(bar.position.x - 10, bar.position.y - 2, 46, 5), RED) # flat: meter
-	if level > 0.72: label(Vector2(150, 262), "快滿了", 28, RED, 1.0 + 0.1 * pulse(4.0))
+	if level > 0.72: label(Vector2(150, 262), "水快滿了", 28, RED, 1.0 + 0.1 * pulse(4.0))

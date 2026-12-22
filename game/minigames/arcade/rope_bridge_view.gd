@@ -110,7 +110,7 @@ func _draw_scene() -> void:
 	_draw_hero()
 	if str(state.get("next_button", "")) == "up" and str(state.get("stage", "")) == "play" and _hanging() < 0.0:
 		# The broken plank is right behind the traveller, so the call goes over their head.
-		label(_at(0.0, 0.0, 1.0) + Vector2(0, -170), "↑ 跨！", 34, SUN, 1.0 + 0.08 * pulse(4.0))
+		label(_at(0.0, 0.0, 1.0) + Vector2(0, -170), "按 ↑ 跨！", 34, SUN, 1.0 + 0.08 * pulse(4.0))
 	_draw_grade(walk)
 	_draw_streak()
 	if wild > 0.6 and _hanging() < 0.0:

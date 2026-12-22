@@ -56,7 +56,7 @@ func _draw_scene() -> void:
 			draw_circle(pupil, 6, INK)
 		label(STAND, "還好我有睜眼……", 27, LACQUER, 1, 1, false)
 	elif framed:
-		label(STAND, "謝幕留影　%02d 人" % total, 26, LACQUER, 1, 1, false)
+		label(STAND, "謝幕合照　%02d 人" % total, 26, LACQUER, 1, 1, false)
 	else:
 		var cue := "拍！" if ready else "準備"
 		marquee(Vector2(640, 183), "%s　%d / %d" % [cue, state.ready_total, total], 257, edge, 26)

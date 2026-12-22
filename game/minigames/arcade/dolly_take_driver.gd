@@ -15,17 +15,17 @@ var _takes := 0
 
 
 func _init() -> void:
-	verb = "移動推車，框住演員"
+	verb = "推攝影車，讓演員一直在框框裡"
 	hint = [["← →", "推攝影車"]]
 	round_seconds = 38.0
 	thresholds = [45, 115, 185]
 	verdicts = [
-		"燈撞壞了，從你薪水扣。",
-		"能用，剪掉中間。",
-		"鞋跟聲都對上了。",
-		"一鏡收工，沒人敢喊再來。",
+		"燈撞壞了，錢從你薪水裡扣。",
+		"可以用，中間那段要剪掉。",
+		"連鞋跟的聲音都有對上。",
+		"一次就拍完，沒人敢說要重來。",
 	]
-	variants = [{"id":"run", "label":"追風跑", "dash":1.35}, {"id":"stop", "label":"急停折返", "dash":1.13}]
+	variants = [{"id":"run", "label":"演員會用跑的", "dash":1.35}, {"id":"stop", "label":"他會突然停、往回走", "dash":1.13}]
 	view_script = View
 
 
@@ -102,7 +102,7 @@ func _advance(delta: float) -> void:
 	else:
 		lost += delta
 		if lost >= window(0.87):
-			stumble("燈，亮了！", 1.62)
+			stumble("撞到燈，燈亮了！", 1.62)
 
 
 func _picture(into: Dictionary) -> void:

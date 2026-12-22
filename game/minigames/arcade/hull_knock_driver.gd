@@ -45,14 +45,14 @@ var _recent := ""
 
 
 func _init() -> void:
-	verb = "朋友敲幾下，就敲幾下回去"
-	hint = [["空白鍵", "敲"], ["不按", "裝沒人"]]
+	verb = "朋友敲幾下，你就敲幾下回去"
+	hint = [["空白鍵", "敲"], ["不按", "裝沒人在"]]
 	round_seconds = 55.0
 	thresholds = [170, 380, 600]
-	verdicts = ["警察現在知道你在家了。", "貨收了一半，鼻子很紅。", "暗號對，門開得很快。", "章魚問你缺不缺合夥人。"]
+	verdicts = ["現在警察知道你在家了。", "貨只收到一半，鼻子很紅。", "暗號都有對上，他門開得很快。", "章魚問你要不要跟牠合夥。"]
 	variants = [
-		{"id": "stick", "label": "警察帶警棍", "police": 0.34, "copy": 0.55},
-		{"id": "sly", "label": "警察也背了暗號", "police": 0.4, "copy": 0.12},
+		{"id": "stick", "label": "警察有帶警棍", "police": 0.34, "copy": 0.55},
+		{"id": "sly", "label": "警察也把暗號背起來了", "police": 0.4, "copy": 0.12},
 	]
 	participation_buttons = [&"action"]
 	score_label = "收貨"
@@ -136,7 +136,7 @@ func _push(button: StringName) -> void:
 		fooled += 1
 		_turn("after")
 		sound(CROWD)
-		fall("鼻子被抓到了", GRABBED)
+		fall("鼻子被抓住了", GRABBED)
 		return
 	if phase != "reply":
 		# Knocking into somebody's rhythm is rude, but costs nothing.
@@ -148,7 +148,7 @@ func _push(button: StringName) -> void:
 	var index := answered.size() - 1
 	if absf(answered[index] - answered[0] - beat_of(index)) > step_time * OFF * (ASSIST_WINDOW if assisted else 1.0):
 		_wrong("節奏不對")
-	elif answered.size() == rhythm.size(): _open(PAY + PER_KNOCK * rhythm.size(), "開門")
+	elif answered.size() == rhythm.size(): _open(PAY + PER_KNOCK * rhythm.size(), "開門了")
 
 
 func _too_late() -> void:
@@ -157,9 +157,9 @@ func _too_late() -> void:
 		sound(70)
 		_turn("after")
 	elif who == "arms":
-		say("手不夠多", false)
+		say("你的手不夠多", false)
 		_turn("after")
-	else: _wrong("他等太久了" if answered.is_empty() else "少敲了")
+	else: _wrong("讓他等太久了" if answered.is_empty() else "你少敲了")
 
 
 func _open(pay: int, word: String) -> void:

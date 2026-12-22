@@ -31,14 +31,14 @@ var party_at := -99.0
 
 
 func _init() -> void:
-	verb = "剪對那條"
-	hint = [["← →", "換線"], ["空白鍵", "剪"]]
+	verb = "剪對的那一條"
+	hint = [["← →", "換線"], ["空白鍵", "剪掉"]]
 	round_seconds = 45.0
 	thresholds = [450, 1150, 1900]
-	verdicts = ["裡面是生日蛋糕。", "拆了幾個，手汗很多。", "剪刀比你的嘴穩。", "寄件人想請你上班。"]
+	verdicts = ["裡面是生日蛋糕。", "有拆掉幾個，手都是汗。", "剪刀比你的嘴巴還穩。", "寄件人想請你去上班。"]
 	variants = [
-		{"id": "same", "label": "全部同一色", "colours": 1},
-		{"id": "party", "label": "線色會騙人", "colours": 4},
+		{"id": "same", "label": "線全部都同一個顏色", "colours": 1},
+		{"id": "party", "label": "線的顏色會騙人", "colours": 4},
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "拆除"

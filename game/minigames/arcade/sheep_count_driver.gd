@@ -47,20 +47,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"up"]
-	verb = "真的羊跳過柵欄時按一下數羊，小鬼羊別數"
+	verb = "真的羊跳過柵欄就按，小鬼羊不要數"
 	hint = [["空白鍵", "數一隻"]]
 	round_seconds = 45.0
 	thresholds = [300, 800, 1400]
 	verdicts = [
-		"你比羊先倒，藥歸羊。",
-		"數到了，眼皮很重。",
-		"劑量對了，護士點頭。",
-		"假羊一隻都沒算到。",
+		"你比羊還早睡著，藥都給羊了。",
+		"有數到，只是眼皮很重。",
+		"劑量對了，護士有點頭。",
+		"假的羊你一隻都沒有算到。",
 	]
 	variants = [
-		{"id": "standard", "label": "數羊之夜"},
-		{"id": "herd", "label": "羊群大遷徙", "pairs": 0.45, "pair_heat": 0.12},
-		{"id": "ghostly", "label": "鬼羊派對", "ghosts": 0.45, "ghost_heat": 0.05, "disguise": 0.35},
+		{"id": "standard", "label": "一般的晚上"},
+		{"id": "herd", "label": "今天羊很多", "pairs": 0.45, "pair_heat": 0.12},
+		{"id": "ghostly", "label": "今天小鬼羊很多", "ghosts": 0.45, "ghost_heat": 0.05, "disguise": 0.35},
 	]
 	score_label = "數羊得分"
 	view_script = View
@@ -182,7 +182,7 @@ func _doze() -> void:
 		return
 	miscounts += 1
 	# The first miscount of a round is a free look.
-	funny_fail("數錯，先睡著了！", miscounts > 1)
+	funny_fail("數錯了，你先睡著了！", miscounts > 1)
 	# The sheep in flight carry on; new ones wait until the traveller is back.
 	_next_sheep = clock + DOZE_SECONDS
 

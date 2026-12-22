@@ -252,10 +252,10 @@ func _draw_blueprint_margins(paper: Color) -> void:
 	# Separate the order slip and turn tally from the board and all garden beds.
 	_draw_slip(UI_LABEL_RECT)
 	draw_line(Vector2(108, 191), Vector2(108, 232), TEAL, 4.0)
-	draw_string(FontProfiles.current_font(), Vector2(122, 200), "配水工單　%d / %d" % [order_index + 1, order_count], HORIZONTAL_ALIGNMENT_LEFT, 178, 16, INK)
+	draw_string(FontProfiles.current_font(), Vector2(122, 200), "供水工單　%d / %d" % [order_index + 1, order_count], HORIZONTAL_ALIGNMENT_LEFT, 178, 16, INK)
 	draw_string(FontProfiles.current_font(), Vector2(122, 227), _compact_brief(), HORIZONTAL_ALIGNMENT_LEFT, 180, 14, TEAL)
 	_draw_slip(UI_TURN_RECT)
-	draw_string(FontProfiles.current_font(), Vector2(1096, 199), "轉動管節", HORIZONTAL_ALIGNMENT_LEFT, 90, 14, INK)
+	draw_string(FontProfiles.current_font(), Vector2(1096, 199), "轉水管", HORIZONTAL_ALIGNMENT_LEFT, 90, 14, INK)
 	draw_string(FontProfiles.current_font(), Vector2(1096, 230), "%02d" % move_count, HORIZONTAL_ALIGNMENT_LEFT, 90, 23, OCHRE)
 
 ## A pinned paper slip with a shadow under it and a brass pin.
@@ -570,7 +570,7 @@ func _draw_bloom() -> void:
 		draw_string(FontProfiles.current_font(), Vector2(420, 694), completed_order_text(), HORIZONTAL_ALIGNMENT_LEFT, 180, 14, Color("#f1dfbb"))
 
 func completed_order_text() -> String:
-	return "已完成 %d 單" % completed_beds
+	return "完成 %d 張" % completed_beds
 
 func flower_bed_is_blooming(target: Array) -> bool:
 	return _bloom_visible and order_targets.has(target)

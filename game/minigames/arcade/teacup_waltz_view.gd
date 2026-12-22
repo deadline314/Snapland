@@ -79,9 +79,9 @@ func _meter() -> void:
 	panel(Rect2(spoon - Vector2(5, 19), Vector2(10, 52)), "pole", CHINA)
 	bead(spoon - Vector2(0, 11), Vector2(13, 20), MINT if state.inside else GOLD)
 	if state.warning:
-		label(Vector2(1108, 223), "要停囉", 24, ROSE)
+		label(Vector2(1108, 223), "要停拍囉", 24, ROSE)
 	elif state.stop > 0:
-		label(Vector2(1108, 223), "別按！", 26, GOLD)
+		label(Vector2(1108, 223), "不要按！", 26, GOLD)
 
 
 func _handle(at: Vector2, turn: float) -> void:

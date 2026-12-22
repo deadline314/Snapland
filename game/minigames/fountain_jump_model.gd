@@ -72,4 +72,4 @@ static func last_deadline(hit_window: float) -> float:
 	return beat_time(PHRASES.size() - 1) + hit_window
 
 static func rule_text() -> String:
-	return "三段預告後起跳：慢拍、快拍、休止拍（最後一拍不響，靠心中節拍）。"
+	return "先聽三段預告再跳：慢拍、快拍、休止拍（最後一拍沒有聲音，要自己在心裡數）。"

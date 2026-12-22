@@ -71,7 +71,7 @@ func _hull(hull: Dictionary, lamp: Vector2, dark: bool) -> void:
 			for index in 3:
 				var aim := Vector2.from_angle(index * 2.1 + turn) * (30.0 + 50.0 * part)
 				lay("swimmer", at + aim + (Vector2.ZERO if reduced_motion else Vector2(0, sin(now * 12.0 + index) * 4.0)), 34.0, 0.0, index % 2 == 0, Color(1, 1, 1, 1.0 - smoothstep(0.8, 1.0, part)))
-			label(at - Vector2(0, 66), "燈塔騙人", 24, CREAM, 1.0, 1.0 - smoothstep(0.7, 1.0, part))
+			label(at - Vector2(0, 66), "燈塔騙人啦", 24, CREAM, 1.0, 1.0 - smoothstep(0.7, 1.0, part))
 		return
 	var sees := not dark and at.distance_to(lamp) < 330.0 * (1.5 if cutter else 1.0)
 	ground_shadow(at + Vector2(6, 10), Vector2(40, 26), 0.45)

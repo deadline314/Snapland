@@ -100,7 +100,7 @@ func _test_three_deliveries_finish_cleanly() -> void:
 	for index in 3:
 		assert(results[0].score_summary.rows[index].key == "mailbag_%d" % (index + 1))
 		assert(results[0].score_summary.rows[index].amount == 150)
-	assert(results[0].score_summary.qualification_text.contains("已達成小惡魔"))
+	assert(results[0].score_summary.qualification_text.contains("可以拿小惡魔拍貼"))
 	session.queue_free()
 	checks += 1
 
@@ -191,7 +191,7 @@ func _test_assisted_docks_are_wider() -> void:
 			if assisted.ended: break
 	assert(results.size() == 1 and results[0].success and not results[0].devil)
 	assert(assisted.mistakes == 0 and assisted.score == 450 + assisted.twist.paid)
-	assert(results[0].score_summary.qualification_text.contains("輔助回合不取得"))
+	assert(results[0].score_summary.qualification_text.contains("有開輔助，所以沒有"))
 	standard.queue_free()
 	assisted.queue_free()
 	checks += 1
@@ -214,7 +214,7 @@ func _test_hazard_ledger_and_assisted_qualification() -> void:
 			session._process(0.05)
 			if session.ended: break
 	assert(session.won and session.score == 450 + session.twist.paid)
-	assert(session.score_summary().qualification_text.contains("輔助回合不取得"))
+	assert(session.score_summary().qualification_text.contains("有開輔助，所以沒有"))
 	assert(session.score_summary().rows.size() == 5)
 	session.set_practice_mode(true)
 	assert(not session.score_summary().has("qualification_text"))

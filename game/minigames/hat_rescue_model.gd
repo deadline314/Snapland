@@ -66,7 +66,7 @@ var finished := false
 var success := false
 var devil := false
 var timed_out := false
-var last_event := "看旗向與帽影，先走到預測落點"
+var last_event := "看旗子和帽子的影子，先跑到落點等"
 var _snapshot: Dictionary = {}
 var _hat_states: Array[Dictionary] = []
 var _ledger: Array[Dictionary] = []
@@ -98,7 +98,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon", p_lead_in: f
 	success = false
 	devil = false
 	timed_out = false
-	last_event = "看旗向與帽影，先走到預測落點"
+	last_event = "看旗子和帽子的影子，先跑到落點等"
 	_hat_states.clear()
 	_ledger.clear()
 	for index in HAT_COUNT:
@@ -127,7 +127,7 @@ func set_catch(pressed: bool) -> void:
 		return
 	catch_window = ASSIST_CATCH_WINDOW if assisted else CATCH_WINDOW
 	catch_pose = catch_window
-	last_event = "伸手救帽"
+	last_event = "伸手接帽子"
 	_snapshot_revision += 1
 	_refresh_snapshot()
 
@@ -218,11 +218,11 @@ func _resolve_contact(index: int, contact_x: float, contact_player_x: float, con
 			combo = 0
 			points = EDGE_POINTS
 		score += points
-		last_event = "中心接住 +%d" % points if status == "center" else "擦帽接住 +%d" % EDGE_POINTS
+		last_event = "正中間接到 +%d" % points if status == "center" else "擦到邊接到 +%d" % EDGE_POINTS
 	else:
 		misses += 1
 		combo = 0
-		last_event = "伸手太早或太晚，帽子漏接"
+		last_event = "伸手太早或太晚，帽子沒接到"
 	catch_window = 0.0
 	catch_pose = maxf(catch_pose, 0.18 if status != "miss" else 0.0)
 	_set_ledger(index, status, grade, signed_offset, points, contact_time)
@@ -232,7 +232,7 @@ func _resolve_contact(index: int, contact_x: float, contact_player_x: float, con
 func _resolve_miss(index: int, contact_x: float, contact_time: float) -> void:
 	misses += 1
 	combo = 0
-	last_event = "帽子落過接帽線，漏接"
+	last_event = "帽子已經掉過去了，沒接到"
 	_set_ledger(index, "miss", "漏接", contact_x - player_x, 0, contact_time)
 	_hat_states[index]["resolved"] = true
 	_snapshot_revision += 1
@@ -249,12 +249,12 @@ func _finish() -> void:
 	finished = true
 	success = caught >= ORDINARY_CATCHES
 	devil = success and not assisted and caught == HAT_COUNT and misses == 0 and center_catches == HAT_COUNT
-	last_event = "六頂全救回，完美救援" if devil else ("救回 %d 頂，完成救援" % caught if success else "只救回 %d 頂，再試一次" % caught)
+	last_event = "六頂全部接到，都在正中間" if devil else ("接到 %d 頂，完成了" % caught if success else "只有接到 %d 頂，再試一次" % caught)
 	_refresh_snapshot()
 
 ## Player-facing rule text, built from the same constants the round scores with.
 static func score_rule_text() -> String:
-	return "中心接住 +%d，從第二頂連續中心起每頂再加 %d（最多 +%d）；擦帽接住 +%d、漏接 0 分並中斷連續。接住至少 %d 頂才算本局成功；未開輔助、六頂全部中心且零漏接才得小惡魔拍貼。" % [CENTER_POINTS, STREAK_STEP, STREAK_CAP, EDGE_POINTS, ORDINARY_CATCHES]
+	return "正中間接到 +%d，從第二頂開始連續正中間，每頂再加 %d（最多 +%d）；擦到邊接到 +%d，漏接 0 分，連續也會斷掉。至少接到 %d 頂才算過關；沒有開輔助，六頂都用正中間接到，一頂都沒有漏掉，才會送小惡魔拍貼。" % [CENTER_POINTS, STREAK_STEP, STREAK_CAP, EDGE_POINTS, ORDINARY_CATCHES]
 
 ## Explains this finished formal round's ordinary/devil eligibility with its real counts.
 static func qualification_text(state: Dictionary) -> String:
@@ -262,13 +262,13 @@ static func qualification_text(state: Dictionary) -> String:
 	var centers := int(state.get("center_catches", 0))
 	var missed := int(state.get("misses", 0))
 	if not bool(state.get("success", false)):
-		var reason := "時間到" if bool(state.get("timed_out", false)) else "救回 %d / 6" % caught_count
-		return "本局成功需接住至少 %d 頂（本次%s）；小惡魔需未輔助、六頂全中心且零漏接。" % [ORDINARY_CATCHES, reason]
+		var reason := "時間到" if bool(state.get("timed_out", false)) else "接到 %d / 6" % caught_count
+		return "至少接到 %d 頂才算過關（這次%s）。沒有開輔助，六頂都用正中間接到，一頂都沒有漏掉，會再送你小惡魔拍貼。" % [ORDINARY_CATCHES, reason]
 	if bool(state.get("assisted", false)):
-		return "救回 %d 頂，達成本局目標；輔助回合不取得小惡魔拍貼。" % caught_count
+		return "接到 %d 頂，這次過關了。因為有開輔助，所以沒有小惡魔拍貼。" % caught_count
 	if bool(state.get("devil", false)):
-		return "六頂全部中心接住、零漏接，已達成小惡魔條件。"
-	return "救回 %d 頂，達成本局目標。小惡魔需六頂全中心、零漏接（本次中心 %d / 6、漏接 %d）。" % [caught_count, centers, missed]
+		return "六頂都用正中間接到，一頂都沒有漏掉，可以拿小惡魔拍貼。"
+	return "接到 %d 頂，這次過關了。要拿小惡魔拍貼，六頂都要用正中間接到，不能漏掉（這次正中間 %d / 6、漏接 %d）。" % [caught_count, centers, missed]
 
 func _resolved_count() -> int:
 	var count := 0

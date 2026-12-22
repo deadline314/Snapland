@@ -247,7 +247,7 @@ func _test_native_shift_precision(view: Control) -> void:
 func _test_feedback_strip(view: Control) -> void:
 	var hud := HUD.new()
 	root.add_child(hud)
-	hud.set_feedback_at("影形吻合並完成定影", Vector2(640, 230))
+	hud.set_feedback_at("影子完全對上，定影成功", Vector2(640, 230))
 	await process_frame
 	var feedback := hud.find_child("ContextFeedback", true, false) as Control
 	var model := Model.new()

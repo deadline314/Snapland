@@ -43,14 +43,14 @@ var _fake := false
 
 
 func _init() -> void:
-	verb = "跑出去，再跑回來"
+	verb = "跑出去插標，海水回來前跑回來"
 	hint = [["← →", "跑"], ["空白鍵", "插標"]]
 	round_seconds = 55.0
 	thresholds = [140, 390, 570]
-	verdicts = ["標還在，人被拖回來。", "褲管濕到膝蓋。", "回來時潮才剛轉。", "走私的照你的標走，一步都沒濕。"]
+	verdicts = ["標還在，人被海水拖回來。", "褲管一直濕到膝蓋。", "你回來的時候才剛漲潮。", "走私的照著你的標走，都沒有踩濕。"]
 	variants = [
-		{"id": "honest", "label": "號角不騙人", "calm": 4.6, "fake": 0.0, "rush": 11.5},
-		{"id": "wolf", "label": "號角會亂叫", "calm": 3.8, "fake": 0.55, "rush": 11.0},
+		{"id": "honest", "label": "號角都是真的", "calm": 4.6, "fake": 0.0, "rush": 11.5},
+		{"id": "wolf", "label": "號角會亂響", "calm": 3.8, "fake": 0.55, "rush": 11.0},
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "標距"
@@ -129,7 +129,7 @@ func _bank() -> void:
 	var total := CHEST_PAY if loaded else 0
 	for spot in flags: total += worth(spot)
 	brought = flags.size()
-	add_score(total, "帶回 %d 支" % brought if not loaded else "箱子也回來了")
+	add_score(total, "帶回 %d 支" % brought if not loaded else "箱子也帶回來了")
 	if tide == "rush" and sea < CLOSE * 2.0:
 		add_score(CLOSE_PAY)
 		feel(&"near", 1.0, Vector2(330, 420))
@@ -184,7 +184,7 @@ func _swept() -> void:
 	flags.clear()
 	loaded = false
 	sound(SPLASH)
-	if touched: fall("被沖回來", BATHED)
+	if touched: fall("被海水沖回來", BATHED)
 
 
 func _picture(into: Dictionary) -> void:

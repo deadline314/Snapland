@@ -52,21 +52,21 @@ var last_points := 0
 
 
 func _init() -> void:
-	verb = "連打上發條，放手就衝"
-	hint = [["空白鍵", "連打上發條"], ["X", "放手（停手也會放）"]]
+	verb = "連續按上發條，放手就會衝出去"
+	hint = [["空白鍵", "連續按上發條"], ["X", "放手（停下來也會放）"]]
 	round_seconds = 45.0
 	thresholds = [220, 500, 850]
 	verdicts = [
-		"兩步就停，押你的人在看你。",
-		"有前進，賠率難看。",
-		"彈簧還撐著，賭客也是。",
-		"跑出賭桌，全部算你贏。",
+		"跑兩步就停了，押你的人在看你。",
+		"有往前跑，只是賠率很難看。",
+		"彈簧還撐得住，賭客也還撐得住。",
+		"跑到賭桌外面，全部都算你贏。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準發條", "gain": 1.0, "worth": 1.0, "coast": 1.0, "blind": false},
-		{"id": "heavy", "label": "鐵皮重玩具", "gain": 0.6, "worth": 1.4, "coast": 1.0, "blind": false},
-		{"id": "slippery", "label": "打蠟地板", "gain": 1.0, "worth": 1.0, "coast": 1.25, "blind": false},
-		{"id": "blind", "label": "蓋住的發條表", "gain": 1.0, "worth": 1.1, "coast": 1.0, "blind": true},
+		{"id": "standard", "label": "一般的發條", "gain": 1.0, "worth": 1.0, "coast": 1.0, "blind": false},
+		{"id": "heavy", "label": "鐵皮玩具比較重", "gain": 0.6, "worth": 1.4, "coast": 1.0, "blind": false},
+		{"id": "slippery", "label": "地板有打蠟", "gain": 1.0, "worth": 1.0, "coast": 1.25, "blind": false},
+		{"id": "blind", "label": "看不到發條表", "gain": 1.0, "worth": 1.1, "coast": 1.0, "blind": true},
 	]
 	score_label = "衝刺得分"
 	view_script = View
@@ -200,7 +200,7 @@ func _land() -> void:
 	if beat_rival:
 		rivals_beaten += 1
 		last_points += RIVAL_BONUS
-		add_score(last_points, "贏過對手！+%d" % last_points)
+		add_score(last_points, "贏過對手了！+%d" % last_points)
 		sound(88)
 	else:
 		add_score(last_points, "%.1f 公尺 +%d" % [distance, last_points])
@@ -214,7 +214,7 @@ func _burst() -> void:
 	last_points = 0
 	sound(48)
 	# The first pop of a round is a free look at where greed leads.
-	funny_fail("彈簧爆了！", bursts > 1)
+	funny_fail("彈簧爆掉了！", bursts > 1)
 	_phase("burst")
 
 

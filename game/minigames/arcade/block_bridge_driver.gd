@@ -70,20 +70,20 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "看準了放下積木，替火車疊橋墩"
+	verb = "看準了放下積木，幫火車疊橋墩"
 	hint = [["空白鍵", "放下積木"]]
 	round_seconds = 45.0
 	thresholds = [300, 700, 1050]
 	verdicts = [
-		"火車改走河裡。",
-		"橋有點歪，司機閉著眼過。",
-		"八塊都站得住，班車復駛。",
-		"鐵路局問你這橋誰批准的。",
+		"火車只好改走河裡。",
+		"橋有一點歪，司機閉著眼睛開過去。",
+		"八塊都有站穩，火車又可以開了。",
+		"鐵路局問你，這座橋是誰准你蓋的。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準橋墩"},
-		{"id": "wide", "label": "大塊積木", "width": 1.25, "omega": 1.15},
-		{"id": "breeze", "label": "午後微風", "breeze": true},
+		{"id": "standard", "label": "一般的橋墩"},
+		{"id": "wide", "label": "積木比較大", "width": 1.25, "omega": 1.15},
+		{"id": "breeze", "label": "下午有一點風", "breeze": true},
 	]
 	score_label = "造橋得分"
 	view_script = View
@@ -299,7 +299,7 @@ func _topple(block: Dictionary) -> void:
 		return
 	topples += 1
 	# The first topple of a round is a free look at the domino.
-	funny_fail("嘩啦啦！", topples > 1)
+	funny_fail("全倒了！", topples > 1)
 
 
 func _hook_next() -> void:

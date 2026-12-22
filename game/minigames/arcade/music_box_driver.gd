@@ -60,20 +60,20 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "空的針孔轉到音梳時按下，把曲子補完整"
+	verb = "空的針孔轉到音梳就按，把缺的音補上"
 	hint = [["空白鍵", "補上音針"]]
 	round_seconds = 45.0
 	thresholds = [200, 380, 540]
 	verdicts = [
 		"盒子裡的小丑打了你一拳。",
-		"買家聽得出曲名。",
-		"買家只皺了一次眉。",
-		"買家付全額，沒驗第二次。",
+		"買家聽得出來是哪一首歌。",
+		"買家只有皺一次眉頭。",
+		"買家付了全額，沒有再驗第二次。",
 	]
 	variants = [
-		{"id": "lullaby", "label": "八音盒小品"},
-		{"id": "wobble", "label": "發條快鬆了", "wobble": true},
-		{"id": "holes", "label": "掉針大放送", "gaps": 1.35},
+		{"id": "lullaby", "label": "八音盒的曲子"},
+		{"id": "wobble", "label": "發條快要鬆了", "wobble": true},
+		{"id": "holes", "label": "掉了很多針", "gaps": 1.35},
 	]
 	score_label = "補拍得分"
 	view_script = View

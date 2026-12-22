@@ -40,7 +40,7 @@ func _direct() -> void:
 
 func _draw_ready_banner() -> void:
 	var count := clampi(3 - floori(now / 0.8), 1, 3)
-	cue(Vector2(640, 153), "%d　到月牙下按一下" % count, CREAM, 0, 396)
+	cue(Vector2(640, 153), "%d　到月牙下面按一下" % count, CREAM, 0, 396)
 
 
 func _pad(index: int) -> Vector2:
@@ -99,21 +99,21 @@ func _flight(pad: Vector2, t: float, motion: String) -> Vector2:
 
 
 func _cue(aligned: bool, holding: bool, t: float) -> void:
-	var words := "先等一等"
+	var words := "先等一下"
 	var ink := CREAM
 	var meter := 0.0
 	if state.section == "print":
-		words = "收進月光！"
+		words = "月光收好了！"
 		ink = GOLD
 	elif holding:
-		words = "按住，別鬆手"
+		words = "按住，不要放開"
 		ink = DEW
 		meter = t
 	elif state.pressed:
-		words = "鬆開快門"
+		words = "放開快門"
 		ink = PINK
 	elif not aligned:
-		words = "移燈到月牙　→" if state.target > state.cursor else "←　移燈到月牙"
+		words = "把燈移到月牙　→" if state.target > state.cursor else "←　把燈移到月牙"
 		ink = GOLD
 	elif state.section == "invite":
 		words = "按一下開花"
@@ -122,7 +122,7 @@ func _cue(aligned: bool, holding: bool, t: float) -> void:
 		words = "按住快門！"
 		ink = DEW
 		meter = 1.0 - t
-	elif state.section == "skim": words = "還在飛！"
+	elif state.section == "skim": words = "牠還在飛！"
 	cue(Vector2(640, 153), words, ink, meter, 312)
 
 

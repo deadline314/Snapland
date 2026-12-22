@@ -97,7 +97,7 @@ func _draw_pad(x: float, top: float, size: float, kind: String, index: int) -> v
 			var at := Vector2(x - 120.0 + drift * 240.0, top - 10.0 + streak * 18.0)
 			draw_rect(Rect2(at, Vector2(36, 4)), Color(1, 1, 1, 0.5 * (1.0 - absf(drift - 0.5) * 1.6)))
 	elif kind == "shrink":
-		label(Vector2(x, top + 66.0), "會消失", 16, Color("#a8487a"), 1.0, 0.9, false)
+		label(Vector2(x, top + 66.0), "會消失喔", 16, Color("#a8487a"), 1.0, 0.9, false)
 
 
 ## The exit: a cloud arch with a flag-hung banner.

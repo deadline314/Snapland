@@ -47,20 +47,20 @@ var _next_id := 0
 
 
 func _init() -> void:
-	verb = "方向鍵擺手影，對上飄過來的剪影"
-	hint = [["↑ ← → ↓", "換手影，再按一次轉向"]]
+	verb = "方向鍵擺手影，跟飄過來的影子一樣"
+	hint = [["↑ ← → ↓", "換手影，再按一次會轉向"]]
 	round_seconds = 45.0
 	thresholds = [120, 320, 420]
 	verdicts = [
-		"你的手對你叫了一聲。",
-		"過了幾隻，手指抽筋。",
-		"守門的沒看出是手。",
-		"整團放行，還問你缺不缺工作。",
+		"你的手對著你叫了一聲。",
+		"有過幾隻，手指抽筋了。",
+		"守門的沒有看出來那是手。",
+		"整團都放過去，還問你要不要來上班。",
 	]
 	variants = [
-		{"id": "standard", "label": "影子劇場", "pairs": 0.25, "mirrors": 0.2},
-		{"id": "mirror", "label": "鏡像之夜", "pairs": 0.15, "mirrors": 0.85},
-		{"id": "rush", "label": "連環剪影", "pairs": 0.6, "mirrors": 0.15},
+		{"id": "standard", "label": "今晚是影子劇場", "pairs": 0.25, "mirrors": 0.2},
+		{"id": "mirror", "label": "影子會左右相反", "pairs": 0.15, "mirrors": 0.85},
+		{"id": "rush", "label": "影子會連著來", "pairs": 0.6, "mirrors": 0.15},
 	]
 	score_label = "手影得分"
 	view_script = View
@@ -196,7 +196,7 @@ func _arrivals(scoring: bool) -> void:
 		elif scoring and assisted and not bool(puppet.get("graced", false)):
 			puppet.graced = true
 			puppet.arrive = clock + GRACE_SECONDS
-			say("快換！", false)
+			say("快換手影！", false)
 		elif scoring:
 			_bark()
 			return

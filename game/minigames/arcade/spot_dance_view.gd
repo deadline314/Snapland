@@ -182,7 +182,7 @@ func _draw_hero(phase: String) -> void:
 		# The dark ring fills under the feet: when it closes, the lights die.
 		draw_arc(feet + Vector2(0, 4), 52.0, -PI * 0.5, -PI * 0.5 + TAU * dark, 32, INK, 9.0)
 		draw_arc(feet + Vector2(0, 4), 52.0, -PI * 0.5, -PI * 0.5 + TAU * dark, 32, ROSE, 5.0)
-		label(feet + Vector2(0, -210), "回光裡！", 22, ROSE, 0.9 + 0.1 * pulse(4.0))
+		label(feet + Vector2(0, -210), "快回光裡！", 22, ROSE, 0.9 + 0.1 * pulse(4.0))
 
 
 # --- Audience and blackout ----------------------------------------------------------
@@ -224,7 +224,7 @@ func _draw_blackout(since: float) -> void:
 	if since > 0.6:
 		label(head + Vector2(70, -170), "……", 26, CREAM, 1.0, 0.8)
 		label(Vector2(200, 650), "咦？", 24, CREAM, 1.0, 0.6)
-		label(Vector2(1080, 640), "停電？", 24, CREAM, 1.0, 0.6)
+		label(Vector2(1080, 640), "停電了？", 24, CREAM, 1.0, 0.6)
 
 
 ## A brass can-lamp pointing down: barrel, yoke and a glowing lens.

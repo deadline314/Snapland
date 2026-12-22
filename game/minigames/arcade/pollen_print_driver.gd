@@ -61,20 +61,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"down", &"up", &"second"]
-	verb = "印章擺到框框正上方時按下，把花印在框裡"
+	verb = "印章晃到框框上面就按，把花印在框裡"
 	hint = [["空白鍵", "蓋印章"]]
 	round_seconds = 45.0
 	thresholds = [70, 200, 320]
 	verdicts = [
 		"你的額頭通過審核了。",
-		"歪歪的，海關說勉強。",
-		"一整排都在框裡。",
-		"海關拿你的章去當樣本。",
+		"印得有點歪，海關說勉強可以。",
+		"一整排都有印在框框裡。",
+		"海關把你蓋的章拿去當樣本。",
 	]
 	variants = [
-		{"id": "standard", "label": "晴天印花"},
-		{"id": "quick", "label": "急性子印章", "speed": 1.25},
-		{"id": "drift", "label": "紙飄日", "drift": true},
+		{"id": "standard", "label": "今天沒有風"},
+		{"id": "quick", "label": "印章晃得很快", "speed": 1.25},
+		{"id": "drift", "label": "紙會飄走", "drift": true},
 	]
 	score_label = "印花得分"
 	view_script = View
@@ -200,12 +200,12 @@ func _print() -> void:
 			return
 		streak += 1
 		var points := CENTRE_POINTS + mini(streak - 1, STREAK_CAP) * STREAK_POINTS
-		add_score(points, ("正中！×%d" % streak) if streak >= 3 else "正中！")
+		add_score(points, ("正中間！×%d" % streak) if streak >= 3 else "正中間！")
 	elif off <= half:
 		press.result = "inside"
 		streak = 0
 		sound(72)
-		add_score(int(round(lerpf(INSIDE_HIGH, INSIDE_LOW, (off - half * centre_band()) / maxf(1.0, half * (1.0 - centre_band()))))), "印到了")
+		add_score(int(round(lerpf(INSIDE_HIGH, INSIDE_LOW, (off - half * centre_band()) / maxf(1.0, half * (1.0 - centre_band()))))), "有印到")
 	else:
 		press.result = "miss"
 		streak = 0

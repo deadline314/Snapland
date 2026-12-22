@@ -14,18 +14,18 @@ var _sway := 0.0
 
 
 func _init() -> void:
-	verb = "雲毯捲到島上，就放手"
-	hint = [["按住空白鍵", "鋪雲毯"], ["放開", "落地"]]
+	verb = "等雲毯夠長，搭得到島上，就放手"
+	hint = [["按住空白鍵", "捲出雲毯"], ["放開", "讓它落下"]]
 	round_seconds = 42.0
 	thresholds = [40, 105, 170]
 	verdicts = [
-		"橋沒搭好，人先過去了，用掉的。",
-		"接上幾段，走起來會響。",
-		"段段到位，後面的人敢走。",
-		"對岸驗收，沒扣你一塊。",
+		"橋沒有搭好，人倒是先過去了。",
+		"有接上幾段，走起來會響。",
+		"每一段都有搭好，後面的人敢走了。",
+		"對岸有來驗收，沒有扣你的錢。",
 	]
-	variants = [{"id":"high", "label":"高空浮島", "rise":91.0, "speed":1.0},
-		{"id":"far", "label":"遠方來信", "rise":65.0, "speed":1.15}]
+	variants = [{"id":"high", "label":"島很高", "rise":91.0, "speed":1.0},
+		{"id":"far", "label":"島離得很遠", "rise":65.0, "speed":1.15}]
 	view_script = View
 
 
@@ -83,10 +83,10 @@ func _lift(button: StringName) -> void:
 	if absf(error) <= tolerance():
 		crossed = 0.001
 		var center := absf(error) <= 25.0
-		reward(15 if center else 10, "正中！" if center else "接上了！", 84 if center else 75)
+		reward(15 if center else 10, "正中間！" if center else "接上了！", 84 if center else 75)
 	else:
 		short = error < 0
-		stumble("掛在雲上！" if short else "起飛囉！", 1.38)
+		stumble("掛在雲上了！" if short else "飛出去囉！", 1.38)
 
 
 func tolerance() -> float:

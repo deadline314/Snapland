@@ -11,17 +11,17 @@ var travel := 0.0
 
 
 func _init() -> void:
-	verb = "家鄉轉進金框就停"
+	verb = "他的家鄉轉進金框，就按下去停住"
 	hint = [["空白鍵", "停住"]]
 	round_seconds = 39.0
 	thresholds = [32, 90, 158]
 	verdicts = [
-		"他站在鬼屋前面，說不是這裡。",
-		"第一個回到對的地方。",
-		"換景沒有空檔。",
-		"十區都停對，沒人站錯門。",
+		"他站在鬼屋前面說，不是這裡。",
+		"第一個有回到對的地方。",
+		"換景中間都沒有空檔。",
+		"十區都有停對，沒有人站錯門。",
 	]
-	variants = [{"id":"dawn", "label":"順轉開場", "direction":1}, {"id":"dusk", "label":"倒轉開場", "direction":-1}]
+	variants = [{"id":"dawn", "label":"一開始往前轉", "direction":1}, {"id":"dusk", "label":"一開始往回轉", "direction":-1}]
 	view_script = View
 
 
@@ -73,7 +73,7 @@ func _push(button: StringName) -> void:
 	if button != &"action" or frozen > 0:
 		return
 	if not aligned():
-		stumble("怎麼是鬼屋！", 1.73)
+		stumble("怎麼會是鬼屋！", 1.73)
 		return
 	wheel = target
 	frozen = 0.46

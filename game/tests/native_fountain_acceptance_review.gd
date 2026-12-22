@@ -84,7 +84,7 @@ func _assisted_reduced_keyboard_route() -> bool:
 	if not progress.photos.has("photo-welcome-game-3") or progress.photos.has("photo-welcome-devil-3"):
 		await _fail("Assisted round must collect only the ordinary photo")
 		return false
-	if not _result_shows(["本次成績 900", "輔助遊玩", "輔助回合不取得小惡魔拍貼", "普通拍貼收進名冊了"]) or _result_shows(["小惡魔拍貼收進名冊了"]):
+	if not _result_shows(["本次成績 900", "輔助遊玩", "有開輔助，所以沒有小惡魔拍貼", "普通拍貼收進名冊了"]) or _result_shows(["小惡魔拍貼收進名冊了"]):
 		await _fail("Assisted result did not explain ordinary-only eligibility: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg18-assist-result.png"): return false
@@ -101,7 +101,7 @@ func _standard_keyboard_route() -> bool:
 	# An early press during the count-in only gives feedback and keeps all three chances.
 	_key(KEY_SPACE)
 	await _frames(3)
-	if int(session.fountain_attempts) != 0 or int(session.mistakes) != 0 or not str(session.prompt).contains("還沒到起跳拍"):
+	if int(session.fountain_attempts) != 0 or int(session.mistakes) != 0 or not str(session.prompt).contains("還不是起跳的時候"):
 		await _fail("Early count-in press consumed a jump or gave no guidance: attempts=%d prompt=%s" % [session.fountain_attempts, session.prompt])
 		return false
 	if not await _capture("sg18-early-press-feedback.png"): return false
@@ -116,7 +116,7 @@ func _standard_keyboard_route() -> bool:
 	if not progress.photos.has("photo-welcome-devil-3") or not progress.achievements.has("ACH_GAME_003"):
 		await _fail("Standard devil clear did not persist the devil photo and achievement")
 		return false
-	if not _result_shows(["本次成績 900", "標準遊玩", "已達成小惡魔條件", "小惡魔拍貼收進名冊了"]):
+	if not _result_shows(["本次成績 900", "標準遊玩", "可以拿小惡魔拍貼", "小惡魔拍貼收進名冊了"]):
 		await _fail("Devil result did not explain its qualification: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg18-standard-devil-result.png"): return false
@@ -139,7 +139,7 @@ func _mouse_miss_route() -> bool:
 	if _persistent_snapshot() != before:
 		await _fail("A failed round changed persistent progress")
 		return false
-	if not _result_shows(["本次成績 300", "本次 2 / 3，錯過 1", "第2跳・快拍・錯過拍點"]):
+	if not _result_shows(["本次成績 300", "這次 2 / 3，錯過 1", "第2跳・快拍・沒跳到"]):
 		await _fail("Failed result did not explain hits, misses and the missed phrase: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg18-mouse-miss-result.png"): return false
@@ -154,7 +154,7 @@ func _mouse_practice_route() -> bool:
 	if not await _play_offsets(session, [0.0, -0.05, 0.05], true): return false
 	var result: Dictionary = await _wait_result(result_wait)
 	if result.is_empty(): return false
-	if not result.practice or _persistent_snapshot() != before or not _result_shows(["練習結束", "不保存"]):
+	if not result.practice or _persistent_snapshot() != before or not _result_shows(["練習結束", "不會記錄"]):
 		await _fail("Practice round changed progress or claimed collection: %s" % str(result))
 		return false
 	if not await _capture("sg18-practice-result.png"): return false

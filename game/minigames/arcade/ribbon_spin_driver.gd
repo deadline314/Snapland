@@ -57,22 +57,22 @@ var _rest_until := 0.0
 
 
 func _init() -> void:
-	verb = "跟著鼓聲左右交替轉圈，收尾那一下按空白鍵鞠躬"
-	hint = [["← →", "跟拍子轉"], ["空白鍵", "收尾鞠躬"]]
+	verb = "跟著鼓聲左右輪流按，最後按空白鍵鞠躬"
+	hint = [["← →", "跟著拍子轉"], ["空白鍵", "收尾鞠躬"]]
 	round_seconds = 50.0
 	thresholds = [300, 1100, 1600]
 	verdicts = [
-		"絲帶贏了，你滾下台。",
-		"轉完了，臉是紫的。",
-		"圓畫到最後一排都看得到。",
-		"鼓手跟不上，改你打拍子。",
+		"絲帶贏了，你滾到台下去了。",
+		"有轉完，不過你的臉是紫的。",
+		"圓畫得很大，最後一排都看得到。",
+		"鼓手跟不上你，現在換你打拍子。",
 	]
 	variants = [
-		{"id": "standard", "label": "絲帶轉圈", "tempo": 0.35, "fake": 0.0},
-		{"id": "swing", "label": "搖擺鼓手", "tempo": 0.8, "fake": 0.0},
-		{"id": "fake", "label": "假收尾", "tempo": 0.3, "fake": 0.7},
+		{"id": "standard", "label": "一般的節奏", "tempo": 0.35, "fake": 0.0},
+		{"id": "swing", "label": "鼓手會忽快忽慢", "tempo": 0.8, "fake": 0.0},
+		{"id": "fake", "label": "會有假的收尾", "tempo": 0.3, "fake": 0.7},
 	]
-	score_label = "回旋得分"
+	score_label = "轉圈得分"
 	view_script = View
 
 
@@ -115,7 +115,7 @@ func _tick(_delta: float) -> void:
 				beat = float(tempo_change.length)
 			if clock > next_beat + window(WINDOW):
 				if not answered:
-					_bad("漏拍了！", true)
+					_bad("漏掉一拍了！", true)
 					if phase != "dance":
 						return
 				_advance_beat()
@@ -186,7 +186,7 @@ func _advance_beat() -> void:
 func _spin(side: StringName) -> void:
 	var off := clock - next_beat
 	if answered or absf(off) > window(WINDOW) or (expect != &"" and side != expect):
-		var why := "反了！" if expect != &"" and side != expect and absf(off) <= window(WINDOW) else "亂了拍！"
+		var why := "方向反了！" if expect != &"" and side != expect and absf(off) <= window(WINDOW) else "拍子亂了！"
 		last_press = {"at": clock, "good": false, "side": side, "perfect": false}
 		_bad(why, false)
 		return
@@ -225,9 +225,9 @@ func _bow() -> void:
 	if off < -BOW_WINDOW:
 		add_score(-BOW_PENALTY, "停太早了！")
 	elif absf(off) <= BOW_PERFECT:
-		add_score(BOW_PERFECT_POINTS + size * 2, "完美謝幕！")
+		add_score(BOW_PERFECT_POINTS + size * 2, "鞠躬完美！")
 	elif off <= BOW_WINDOW:
-		add_score(BOW_POINTS + size * 2, "謝幕！")
+		add_score(BOW_POINTS + size * 2, "有鞠躬！")
 	else:
 		add_score(-BOW_PENALTY, "停太晚了！")
 	_bow_now()
@@ -246,7 +246,7 @@ func _tangle() -> void:
 	tempo_change = {}
 	sound(38)
 	# The first tangle of a round is a free look at the ribbon mummy.
-	funny_fail("纏住了！", tangles > 1)
+	funny_fail("被纏住了！", tangles > 1)
 	_phase("tangle")
 
 

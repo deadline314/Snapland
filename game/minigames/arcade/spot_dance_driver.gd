@@ -61,15 +61,15 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [250, 560, 740]
 	verdicts = [
-		"系統說這個人已離職。",
-		"出勤一半，薪水三成。",
-		"燈跑哪你站哪。",
-		"燈放棄了，換它跟你。",
+		"系統說這個人已經離職了。",
+		"出勤一半，薪水只有三成。",
+		"燈跑到哪裡，你就站在哪裡。",
+		"燈放棄了，現在換它跟著你。",
 	]
 	variants = [
-		{"id": "solo", "label": "獨舞之夜", "split_from": 0.5, "darts": 1.0},
-		{"id": "twins", "label": "雙燈交錯", "split_from": 0.2, "darts": 1.0},
-		{"id": "jumpy", "label": "抽風燈", "split_from": 0.65, "darts": 2.0},
+		{"id": "solo", "label": "一個人跳", "split_from": 0.5, "darts": 1.0},
+		{"id": "twins", "label": "兩盞燈會交叉", "split_from": 0.2, "darts": 1.0},
+		{"id": "jumpy", "label": "燈會亂跑", "split_from": 0.65, "darts": 2.0},
 	]
 	score_label = "跳舞得分"
 	view_script = View
@@ -243,7 +243,7 @@ func _split_if_due() -> void:
 		var one: Dictionary = lights[0]
 		# The light splits in two that head off opposite ways and cross later.
 		lights = [_light(one.pos, Vector2(1, 0.3)), _light(one.pos, Vector2(-1, -0.3))]
-		say("分身了！", false)
+		say("變成兩盞了！", false)
 		sound(76)
 
 
@@ -266,7 +266,7 @@ func _blackout() -> void:
 	_held_dir = &""
 	sound(36)
 	# The first blackout of a round is a free look at the blinking eyes.
-	funny_fail("燈暗了…", blackouts > 1)
+	funny_fail("燈暗掉了…", blackouts > 1)
 	_phase("blackout")
 
 

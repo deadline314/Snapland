@@ -13,17 +13,17 @@ var _up := true
 
 
 func _init() -> void:
-	verb = "轉動小怪的手，對準剪影就放開"
+	verb = "按住轉小怪的手，跟影子一樣就放開"
 	hint = [["按住空白鍵", "轉手臂"], ["放開", "拍一格"]]
 	round_seconds = 42.0
 	thresholds = [40, 125, 205]
 	verdicts = [
-		"替身的手掉了，繼續拍。",
-		"像，別拍特寫。",
-		"一格一格都對上。",
+		"替身的手掉了，他們繼續拍。",
+		"有像，不要拍特寫就好。",
+		"每一格都有對上。",
 		"本人的經紀人打電話來了。",
 	]
-	variants = [{"id":"mint", "label":"薄荷角", "first":0}, {"id":"berry", "label":"莓果耳", "first":1}]
+	variants = [{"id":"mint", "label":"薄荷色的角", "first":0}, {"id":"berry", "label":"莓果色的耳朵", "first":1}]
 	view_script = View
 
 
@@ -86,13 +86,13 @@ func _lift(button: StringName) -> void:
 	rolling = false
 	var error := absf(angles[arm] - targets[arm])
 	if error > tolerance():
-		stumble("黏住了！", 1.58)
+		stumble("黏在一起了！", 1.58)
 		return
 	angles[arm] = targets[arm]
 	if double_arm and is_equal_approx(angles[1 - arm], REST):
 		arm = 1 - arm
 		_up = true
-		say("換手！", true)
+		say("換另一隻手！", true)
 		sound(69)
 	else:
 		frame += 1

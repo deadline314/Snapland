@@ -47,7 +47,7 @@ func _window(index: int) -> Vector2:
 
 func _draw_ready_banner() -> void:
 	var count := clampi(3 - floori(now / 0.8), 1, 3)
-	cue(TEXT, "%d　按住快門找星枕" % count, CREAM, 0.0, 418)
+	cue(TEXT, "%d　按住快門找星星枕頭" % count, CREAM, 0.0, 418)
 
 
 func _draw_scene() -> void:
@@ -102,7 +102,7 @@ func _fill_windows(t: float, frozen: bool) -> void:
 			else: _prop(sheep, home + Vector2(0, bob), 0.70)
 	if keeper != null:
 		actor(current, 0.95, Color("#e4f6ff") if not frozen else Color.WHITE)
-	else: label(current, "星枕", 47, GOLD)
+	else: label(current, "星星枕頭", 47, GOLD)
 
 
 func _prop(tex: Texture2D, at: Vector2, zoom: float) -> void:
@@ -119,18 +119,18 @@ func _brackets(at: Vector2, color: Color, weight: float) -> void:
 
 
 func _caption(t: float) -> void:
-	var prompt := "按住快門找星枕"
+	var prompt := "按住快門找星星枕頭"
 	var tone := CREAM
 	var meter := 0.0
 	match state.section:
 		"dark":
-			if state.pressed: prompt = "鬆開再舉起相機"
+			if state.pressed: prompt = "放開，再把相機舉起來"
 		"peek":
-			prompt = "她要換窗了！" if state.trick else "按住，左右選窗"
+			prompt = "她要換窗戶了！" if state.trick else "按住，左右選窗戶"
 			tone = BLUE
-		"drift": prompt = "按住，跟著星枕"
+		"drift": prompt = "按住，跟著星星枕頭"
 		"focus":
-			prompt = "對準星枕就鬆手"
+			prompt = "對準枕頭就放開"
 			meter = 1.0 - t
 			tone = GOLD
 		"still":
@@ -138,7 +138,7 @@ func _caption(t: float) -> void:
 			tone = MINT
 			meter = 1.0 - t
 		"print":
-			prompt = "好夢一張！"
+			prompt = "拍到一個好夢！"
 			tone = GOLD
 	cue(TEXT, prompt, tone, meter, 348)
 

@@ -121,4 +121,4 @@ func _draw_walking_pancake(gone: float) -> void:
 	Stage.fill(self, "pancake", Rect2(at + Vector2(-122, -66), Vector2(244, 130)))
 	for side: float in [-1.0, 1.0]: Stage.trail(self, "cable", PackedVector2Array([at + Vector2(98, -24 + 8 * side), at + Vector2(140, -58 + 18 * side), at + Vector2(182 + 6 * sin(gone * 40.0), -70 + 34 * side)]), 7.0, 0.0, Color(1.3, 0.8, 0.6))
 	traveller(&"nose", Vector2(200, 660), 250.0, "shocked")
-	label(Vector2(640, 190), "這張不賣，牠有自己的行程。", 30, CREAM, pop_in(gone))
+	label(Vector2(640, 190), "這張不能賣，牠自己要去別的地方。", 30, CREAM, pop_in(gone))

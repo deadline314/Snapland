@@ -9,7 +9,7 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 ## Words lie on the dark hall and the dark table at every hour.
 const LEGEND := Color("#f1eadc")
 const LEGEND_EDGE := Color("#0b1013")
-const CONTROLS_HELP := "選兩席交換　方向鍵移動 · Enter 選取"
+const CONTROLS_HELP := "選兩個座位交換　方向鍵移動 · Enter 選取"
 const SAFE_PLAYFIELD := Rect2(70.0, 130.0, 1140.0, 510.0)
 const FOOTER_LEFT := 70.0
 const FOOTER_WIDTH := 1140.0
@@ -148,8 +148,8 @@ func text_layout_bounds() -> Array[Rect2]:
 	return [Rect2(70, 132, 420, 31), Rect2(730, 132, 480, 31), Rect2(172, 174, 936, 68), Rect2(FOOTER_LEFT, 592, FOOTER_WIDTH, 27), Rect2(FOOTER_LEFT, 619, FOOTER_WIDTH, 20)]
 
 func footer_text_contracts() -> Array[Dictionary]:
-	var status := "%s　交換 %d / %d　最少 %d" % [str(_snapshot.get("last_event", "")), int(_snapshot.get("moves", 0)), int(_snapshot.get("move_budget", 0)), int(_snapshot.get("optimal_moves", 0))]
-	var help := "提示圈出一組有用的交換席位；仍需親自選取" if bool(_snapshot.get("assisted", false)) and not _snapshot.get("hint_pair", []).is_empty() else "在交換額度內排好三桌；每桌達最少步數可拿全章標記"
+	var status := "%s　換了 %d / %d　最少 %d" % [str(_snapshot.get("last_event", "")), int(_snapshot.get("moves", 0)), int(_snapshot.get("move_budget", 0)), int(_snapshot.get("optimal_moves", 0))]
+	var help := "圈起來的兩個座位，交換會有幫助，還是要你自己選" if bool(_snapshot.get("assisted", false)) and not _snapshot.get("hint_pair", []).is_empty() else "在次數內把三桌排好，每一桌都用最少的次數，就有全章標記"
 	return [{"text":status,"origin":Vector2(FOOTER_LEFT, FOOTER_STATUS_BASELINE),"width":FOOTER_WIDTH,"font_size":18}, {"text":help,"origin":Vector2(FOOTER_LEFT, FOOTER_HELP_BASELINE),"width":FOOTER_WIDTH,"font_size":14}]
 
 func rule_text_widths() -> Array[float]:
@@ -336,7 +336,7 @@ func _draw_rules(palette: Dictionary) -> void:
 	var rect := Rect2(172, 174, 936, 68)
 	Props.block_shadow(self, rect, Vector2(4, 6), 0.3)
 	Props.wood_panel(self, rect, Props.SIGN_TEAL, true)
-	var labels := str(_snapshot.get("rule_text", "先看看提示標記")).split("　", false)
+	var labels := str(_snapshot.get("rule_text", "先看一下提示的標記")).split("　", false)
 	for index in labels.size():
 		var column := index % 2
 		var row := int(index / 2)

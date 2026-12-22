@@ -18,17 +18,17 @@ var _rang := false
 
 
 func _init() -> void:
-	verb = "伸進床底，夾回兔子拖鞋"
-	hint = [["按住空白鍵", "伸夾子"], ["放開", "夾回"]]
+	verb = "把夾子伸進床底，夾回兔子拖鞋"
+	hint = [["按住空白鍵", "伸夾子"], ["放開", "夾回來"]]
 	round_seconds = 40.0
 	thresholds = [50, 140, 230]
 	verdicts = [
-		"拖鞋夾住你，換你在床底。",
-		"湊到一雙，押金少一張。",
-		"錢都在，拖鞋在掙扎。",
-		"整層的押金都在你手上。",
+		"拖鞋夾住你，現在換你在床底。",
+		"有湊到一雙，押金少了一張。",
+		"錢都還在，拖鞋一直掙扎。",
+		"整層樓的押金都在你手上。",
 	]
-	variants = [{"id":"sleep", "label":"夢遊拖鞋", "sway":42.0}, {"id":"hop", "label":"兔子快跑", "sway":68.0}]
+	variants = [{"id":"sleep", "label":"拖鞋會慢慢走", "sway":42.0}, {"id":"hop", "label":"拖鞋會逃跑", "sway":68.0}]
 	view_script = View
 
 
@@ -97,12 +97,12 @@ func _lift(button: StringName) -> void:
 		return
 	extending = false
 	if absf(reach - trap) < 60.0:
-		stumble("喀嚓！夾到貓！")
+		stumble("喀嚓！夾到貓了！")
 	elif absf(reach - slipper) <= window(52.0):
 		caught = true
 		sound(72)
 	else:
-		stumble("這雙有鬍鬚！")
+		stumble("這雙有長鬍鬚！")
 
 
 func _resume_play() -> void:

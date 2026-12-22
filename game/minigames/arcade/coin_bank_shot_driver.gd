@@ -39,14 +39,14 @@ var _slipped := false
 
 
 func _init() -> void:
-	verb = "推到桌邊，別掉下去"
-	hint = [["← →", "換位置"], ["按住空白鍵", "越久越用力"]]
+	verb = "把銅板推到桌邊，不要掉下去"
+	hint = [["← →", "換位置"], ["按住空白鍵", "按越久推越大力"]]
 	round_seconds = 55.0
 	thresholds = [200, 340, 460]
-	verdicts = ["錢進了排水溝。門沒開。", "剛好夠開門，不夠關。", "看門的把椅子讓出來。", "他把桌子送你，叫你別再來。"]
+	verdicts = ["錢掉進排水溝了，門也沒有開。", "剛好夠他開門，不夠他關門。", "看門的把椅子讓給你坐。", "他把桌子送你，叫你不要再來了。"]
 	variants = [
-		{"id": "wet", "label": "桌面有水，會滑", "drag": 1020.0, "lean": 0.0},
-		{"id": "tilt", "label": "桌腳短一截，往右歪", "drag": 1150.0, "lean": 74.0},
+		{"id": "wet", "label": "桌上有水，會很滑", "drag": 1020.0, "lean": 0.0},
+		{"id": "tilt", "label": "桌腳短一截，會往右歪", "drag": 1150.0, "lean": 74.0},
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "買路錢"
@@ -194,21 +194,21 @@ func _drop(coin: Dictionary) -> void:
 	last_drop_mine = coin.mine
 	if bool(coin.mine):
 		sound(48)
-		if _hit_by_me: funny_fail("掉進水溝")
-		else: say("被他撞掉", false)
+		if _hit_by_me: funny_fail("掉進水溝了")
+		else: say("被他撞掉了", false)
 	elif _hit_by_me:
 		_pushed_off += 1
-	else: say("他自己掉了", true)
+	else: say("他自己掉下去了", true)
 
 
 func _after_shot() -> void:
 	# Knocking his coin off only counts when the one that did it stays on the table.
 	if _hit_by_me and _pushed_off > 0 and not _slipped:
-		if coins[-1].gone: say("一起掉下去", false)
+		if coins[-1].gone: say("兩個都掉下去了", false)
 		else:
 			knocked += _pushed_off
 			angry += _pushed_off
-			pay(KNOCK * _pushed_off, "撞掉他的", 86)
+			pay(KNOCK * _pushed_off, "把他的撞掉了", 86)
 		_pushed_off = 0
 	turn += 1
 	if angry > 0 and turn % 2 == 0 and turn < TURNS and clock - slam_at > 6.0 and heat() > 0.2:
@@ -228,7 +228,7 @@ func _slam() -> void:
 	_hit_by_me = false
 	sound(130)
 	feel(&"big", 1.4)
-	say("他拍桌", false)
+	say("他拍桌子了", false)
 	for coin in coins:
 		if bool(coin.gone): continue
 		coin.hop = clock

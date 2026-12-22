@@ -52,14 +52,14 @@ var _turn_in := 0.0
 
 
 func _init() -> void:
-	verb = "逆著香味走"
+	verb = "跟著香味走，找到攤子就敲門"
 	hint = [["方向鍵", "走"], ["空白鍵", "敲門"]]
 	round_seconds = 55.0
 	thresholds = [260, 700, 1200]
-	verdicts = ["你站在一間化工行門口。", "找到幾攤，鞋沾到油。", "老闆換三個地方，你換三雙筷子。", "攤子搬到哪，你就吃到哪。"]
+	verdicts = ["你站在一間化工行的門口。", "有找到幾攤，鞋子沾到油了。", "老闆換了三個地方，你吃了三攤。", "攤子搬到哪裡，你就吃到哪裡。"]
 	variants = [
-		{"id": "gusty", "label": "風一直轉向", "turn": 4.6, "stink": 1},
-		{"id": "smelly", "label": "旁邊有香水和水溝", "turn": 8.5, "stink": 3},
+		{"id": "gusty", "label": "風會一直變方向", "turn": 4.6, "stink": 1},
+		{"id": "smelly", "label": "旁邊還有香水和水溝的味道", "turn": 8.5, "stink": 3},
 	]
 	participation_buttons = [&"left", &"right", &"up", &"down", &"action"]
 	score_label = "嚮導費"
@@ -188,7 +188,7 @@ func _run_off() -> void:
 	if best < 0: return
 	target = best
 	run_at = clock
-	say("攤子跑了", false)
+	say("攤子跑掉了", false)
 	sound(131)
 
 
@@ -200,7 +200,7 @@ func _push(button: StringName) -> void:
 		found_at = clock
 		found_spot = PLACES[target]
 		if paid > 130: feel(&"big")
-		pay(paid, "還在煮", 76 + mini(found, 8))
+		pay(paid, "這家還在煮", 76 + mini(found, 8))
 		for puff in puffs:
 			if puff.kind == "food": puff.born = float(puff.born) - 2.6
 		_hide_stall()
@@ -208,7 +208,7 @@ func _push(button: StringName) -> void:
 	gag = GAGS[(mistakes + near_door) % GAGS.size()]
 	gag_at = clock
 	gag_spot = PLACES[near_door]
-	blunder({"towel": "他在洗澡", "bucket": "潑出來了", "loan": "地下錢莊"}[gag], 1.35, 128)
+	blunder({"towel": "他正在洗澡", "bucket": "被潑水了", "loan": "是地下錢莊"}[gag], 1.35, 128)
 	if stage != "play": gag_at = -99.0
 
 

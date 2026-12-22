@@ -10,17 +10,17 @@ var _cool := 0.0
 
 
 func _init() -> void:
-	verb = "紅色斷口進框，按下接合器"
-	hint = [["空白鍵", "接膠卷"]]
+	verb = "紅色斷口進到框裡，就按下去接好"
+	hint = [["空白鍵", "接膠捲"]]
 	round_seconds = 39.0
 	thresholds = [40, 115, 200]
 	verdicts = [
-		"主角倒著走回家。",
-		"播得完，會跳一下。",
-		"看不出哪裡接過。",
-		"剪掉的三格，臉也接回來了。",
+		"主角現在倒著走回家。",
+		"有播完，中間會跳一下。",
+		"完全看不出來哪裡有接過。",
+		"剪掉的三格接回來，臉也接回來了。",
 	]
-	variants = [{"id":"rush", "label":"連續斷口", "period":3}, {"id":"dust", "label":"舊片刮痕", "period":4}]
+	variants = [{"id":"rush", "label":"斷口會連著來", "period":3}, {"id":"dust", "label":"舊片子有刮痕", "period":4}]
 	view_script = View
 
 
@@ -90,12 +90,12 @@ func _push(button: StringName) -> void:
 			continue
 		if cut.kind == "tear":
 			cut.kind = "taped"
-			reward(10, "接好！", 78)
+			reward(10, "接好了！", 78)
 		elif cut.kind == "scratch":
 			cut.kind = "miss"
-			_skip("只是刮痕！")
+			_skip("那只是刮痕！")
 		return
-	_skip("慢一拍！")
+	_skip("慢了一拍！")
 
 
 func _picture(into: Dictionary) -> void:

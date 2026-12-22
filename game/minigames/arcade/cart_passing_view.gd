@@ -98,7 +98,7 @@ func _draw_other(x: float, size: float, squeezed: bool) -> void:
 			stand("folk_side_2", feet + Vector2(236, 4), 176.0 * size, false, tone)
 		"empty":
 			stand("mycart", feet + Vector2(96, -8 * absf(sin(now * 9.0))), 236.0 * size, true, tone, 0.08 * sin(now * 7.0))
-			label(feet + Vector2(100, -286), "煞車呢", 30, RED, 1.0 + 0.1 * pulse(5.0))
+			label(feet + Vector2(100, -286), "你怎麼不煞車", 30, RED, 1.0 + 0.1 * pulse(5.0))
 		_: _draw_sweeper(feet)
 
 
@@ -141,7 +141,7 @@ func _draw_face() -> void:
 			draw_circle(at, 6, CYAN) # flat: particle
 	draw_rect(rect, edge, false, 4.0) # flat: mark
 	label(rect.position + Vector2(107, 236), NAMES[kind], 24, CREAM)
-	if tell != 0: label(rect.position + Vector2(-66, 106), "會讓" if tell > 0 else "不讓", 32, edge, 1.0 + 0.1 * pulse(4.0))
+	if tell != 0: label(rect.position + Vector2(-66, 106), "他會讓" if tell > 0 else "他不讓", 32, edge, 1.0 + 0.1 * pulse(4.0))
 
 
 ## Distance left, as a strip that turns to money.
@@ -172,5 +172,5 @@ func _draw_wreck(gone: float) -> void:
 	stand("mycart", heap + Vector2(-120, 6), 290.0, false, Color.WHITE, -0.46 * drop)
 	traveller(&"up", heap + Vector2(-10, -190 + 14 * sin(now * 6.0)), 176.0, "shocked")
 	stand("bowl", heap + Vector2(-10, -348), 58.0, false, Color.WHITE, PI)
-	label(Vector2(640, 176), "維修費 %d，巷子封到明天。" % Driver.REPAIR, 30, CREAM, pop_in(gone))
+	label(Vector2(640, 176), "維修費 %d，巷子明天才會通。" % Driver.REPAIR, 30, CREAM, pop_in(gone))
 	if boom > 0.0: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 0.9, 0.7, boom * (0.2 if reduced_motion else 0.7))) # flat: shadow

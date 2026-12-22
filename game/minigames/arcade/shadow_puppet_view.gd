@@ -170,7 +170,7 @@ func _draw_hand_shadow(phase: String, since: float) -> void:
 		return
 	_shadow(shape, at, turn, 0.86, grow)
 	if shape == "fist":
-		label(at + Vector2(0, -116), "擺個手影！", 18, Color("#5a3a3a"), 1.0, 0.75, false)
+		label(at + Vector2(0, -116), "比個手影！", 18, Color("#5a3a3a"), 1.0, 0.75, false)
 
 
 # --- Hero ------------------------------------------------------------------------

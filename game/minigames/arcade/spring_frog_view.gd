@@ -241,7 +241,7 @@ func _draw_gauge(foot: Vector2, charge: float) -> void:
 	draw_rect(Rect2(pivot - Vector2(3, 3), Vector2(4, 4)), BRASS)
 	if charge >= 1.0:
 		glint(pivot - Vector2(0, 12), 34.0, 0.9)
-		label(at + Vector2(42, -18), "滿了！", 18, GOLD, 1.0 + 0.1 * pulse(3.0))
+		label(at + Vector2(42, -18), "上滿了！", 18, GOLD, 1.0 + 0.1 * pulse(3.0))
 
 
 # --- Crane ------------------------------------------------------------------

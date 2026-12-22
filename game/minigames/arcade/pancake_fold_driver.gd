@@ -31,14 +31,14 @@ var empty_at := -99.0
 
 
 func _init() -> void:
-	verb = "畫一圈包住"
-	hint = [["方向鍵", "倒麵糊"], ["圈起來", "包越多越貴"]]
+	verb = "用麵糊畫一圈，把貨包起來"
+	hint = [["方向鍵", "倒麵糊"], ["圍成一圈", "包越多越貴"]]
 	round_seconds = 50.0
 	thresholds = [250, 650, 1100]
-	verdicts = ["餅破了，全街都看到。", "包住了，形狀可疑。", "沒有一個洞，客人外帶。", "海關買了兩份，說很好吃。"]
+	verdicts = ["餅破掉了，整條街都有看到。", "有包起來，只是形狀很可疑。", "一個洞都沒有，客人還外帶。", "海關買了兩份，還說很好吃。"]
 	variants = [
-		{"id": "oily", "label": "鍋子很油，貨會滑", "slip": 1.35, "roach": 1, "count": 6},
-		{"id": "roach", "label": "蟑螂多一隻", "slip": 1.0, "roach": 2, "count": 7},
+		{"id": "oily", "label": "鐵板很油，貨會滑", "slip": 1.35, "roach": 1, "count": 6},
+		{"id": "roach", "label": "多了一隻蟑螂", "slip": 1.0, "roach": 2, "count": 7},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "貨款"
@@ -122,7 +122,7 @@ func _close(from: int) -> void:
 			roach.at = CENTRE + Vector2.from_angle(rng.randf() * TAU) * (PLATE - 40.0)
 			if stage != "play": return
 			walk_at = clock
-			blunder("餅自己走了", 1.5)
+			blunder("餅自己走掉了", 1.5)
 			return
 	var caught: Array = []
 	for index in range(goods.size() - 1, -1, -1):
@@ -131,7 +131,7 @@ func _close(from: int) -> void:
 			goods.remove_at(index)
 	if caught.is_empty():
 		empty_at = clock
-		say("空的", false)
+		say("裡面是空的", false)
 		return
 	wrap_at = clock
 	wrap_shape = ring

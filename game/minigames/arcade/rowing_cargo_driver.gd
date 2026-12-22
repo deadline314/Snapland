@@ -50,14 +50,14 @@ var _seeded := -99
 
 
 func _init() -> void:
-	verb = "躲在浪縫裡"
+	verb = "躲在兩道浪的中間，不要被燈照到"
 	hint = [["← →", "划船"], ["浪峰上", "會被照到"]]
 	round_seconds = 50.0
 	thresholds = [150, 360, 570]
-	verdicts = ["箱子沉了，浮上來的是鴨子。", "貨到了，濕了一箱。", "碼頭多塞了你一根菸。", "探照燈說今晚沒有船。"]
+	verdicts = ["箱子沉下去了，浮上來的是鴨子。", "貨有送到，濕了一箱。", "碼頭的人多塞了一根菸給你。", "顧探照燈的說今晚沒有船。"]
 	variants = [
-		{"id": "long", "label": "長浪，燈慢", "speed": 58.0, "gap": 3.3, "crates": 0.95},
-		{"id": "chop", "label": "浪急，燈勤", "speed": 78.0, "gap": 2.7, "crates": 1.0},
+		{"id": "long", "label": "浪很長，燈比較慢", "speed": 58.0, "gap": 3.3, "crates": 0.95},
+		{"id": "chop", "label": "浪很急，燈比較勤", "speed": 78.0, "gap": 2.7, "crates": 1.0},
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "運費"
@@ -168,7 +168,7 @@ func _land() -> void:
 	boat = START
 	push = 0.0
 	if not touched: return
-	add_score(PAY[landed], "收 %d 箱" % landed if landed > 0 else "空船也算")
+	add_score(PAY[landed], "收 %d 箱" % landed if landed > 0 else "空船也有算")
 	sound(76)
 	if landed >= 3: feel(&"big", 1.0, Vector2(1080, 420))
 
@@ -219,7 +219,7 @@ func _caught() -> void:
 	exposed = 0.0
 	push = 0.0
 	sound(CROWD)
-	fall("船上別動" if lost > 0 else "空船也抓", BUSTED)
+	fall("待在船上不要動" if lost > 0 else "空船他也抓", BUSTED)
 
 
 func _picture(into: Dictionary) -> void:

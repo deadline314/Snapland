@@ -14,17 +14,17 @@ var _last := -1
 
 
 func _init() -> void:
-	verb = "光圈合起來，敲出電影的聲音"
+	verb = "圈圈縮起來的時候，敲出對的聲音"
 	hint = [["←", "開門"], ["↑", "踩水"], ["→", "打雷"]]
 	round_seconds = 42.0
 	thresholds = [35, 95, 165]
 	verdicts = [
-		"門打開，發出鴨子叫。",
-		"有腳步聲了，有點慢。",
-		"有人被關門聲嚇到。",
-		"導演問你那個雷哪裡偷的。",
+		"門打開，結果是鴨子在叫。",
+		"有腳步聲了，只是有點慢。",
+		"有人被你的關門聲嚇到。",
+		"導演問你，那個雷聲去哪裡偷來的。",
 	]
-	variants = [{"id":"noir", "label":"午夜敲門", "lead":0}, {"id":"storm", "label":"暴雨將至", "lead":2}]
+	variants = [{"id":"noir", "label":"半夜有人敲門", "lead":0}, {"id":"storm", "label":"快要下大雨了", "lead":2}]
 	view_script = View
 
 
@@ -82,7 +82,7 @@ func _push(button: StringName) -> void:
 	struck.append(prop)
 	if struck.size() == cues.size():
 		after = 0.43
-		reward(10 * struck.size(), "同步！", SOUNDS[prop])
+		reward(10 * struck.size(), "對上了！", SOUNDS[prop])
 	else:
 		sound(SOUNDS[prop])
 

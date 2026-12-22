@@ -72,20 +72,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = STEER_INPUT
-	verb = "移動抹布擦掉霧氣，在小鬼淡掉前把他擦出來"
+	verb = "移動抹布擦掉霧，趁小鬼還在把他擦出來"
 	hint = [["← → ↑ ↓", "移動抹布"]]
 	round_seconds = 45.0
 	thresholds = [200, 540, 720]
 	verdicts = [
-		"沒人了，只剩你的倒影和後面那個。",
-		"找到幾個，也嚇到自己。",
-		"他們開始排隊等你擦。",
-		"整面玻璃都是手印，都在揮。",
+		"沒有人了，只剩你的倒影和後面那個。",
+		"有找到幾個，也嚇到你自己。",
+		"他們開始排隊，等你幫他們擦。",
+		"整面玻璃都是手印，都在跟你揮手。",
 	]
 	variants = [
-		{"id": "standard", "label": "月夜窗"},
-		{"id": "twins", "label": "雙胞胎小鬼", "twins": 0.35},
-		{"id": "mist", "label": "濃霧夜", "fog": 1.35, "hop_heat": 0.1},
+		{"id": "standard", "label": "有月亮的晚上"},
+		{"id": "twins", "label": "會有兩隻小鬼", "twins": 0.35},
+		{"id": "mist", "label": "今晚霧很濃", "fog": 1.35, "hop_heat": 0.1},
 	]
 	score_label = "擦窗得分"
 	view_script = View
@@ -256,7 +256,7 @@ func _run_ghosts() -> void:
 			ghosts.erase(ghost)
 			missed += 1
 			streak = 0
-			say("小鬼淡掉了…", false)
+			say("小鬼不見了…", false)
 			sound(52)
 			_next_ghost = clock + GAP
 	if ghosts.is_empty() and clock >= _next_ghost and not scared():

@@ -153,7 +153,7 @@ func _collect(game: Game, state: Dictionary) -> void:
 				var frame := get_viewport().get_texture().get_image()
 				frame.convert(Image.FORMAT_RGB8)
 				strip.append(frame)
-	if game.bar_kind == "count" and game.banner == "鏡像！反著擺" and not shots.has("mirror-banner") and game.clock - game.flash_at > 1.5:
+	if game.bar_kind == "count" and game.banner == "鏡像！要反過來擺" and not shots.has("mirror-banner") and game.clock - game.flash_at > 1.5:
 		_save("mirror-banner")
 	if game.react == "wrong" and game.clock - game.react_at > 0.25 and game.clock - game.react_at < 0.4 and not shots.has("snicker"):
 		_save("snicker")

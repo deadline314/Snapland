@@ -84,15 +84,15 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [150, 330, 500]
 	verdicts = [
-		"你的頭盔進了回收爐。",
-		"撿到幾台，頭盔也去過一趟。",
-		"輸送帶空了一半。",
-		"整線搬光，廠長以為停工。",
+		"你的頭盔掉進回收爐了。",
+		"有撿到幾台，頭盔也差點被收走。",
+		"輸送帶上的東西少了一半。",
+		"整條線都搬光，廠長以為停工了。",
 	]
 	variants = [
-		{"id": "moving", "label": "搬家日"},
-		{"id": "rush", "label": "趕時間", "belt": 1.3, "gap": 0.85},
-		{"id": "decoy", "label": "木頭假貨", "decoy": true},
+		{"id": "moving", "label": "今天搬家"},
+		{"id": "rush", "label": "今天比較趕", "belt": 1.3, "gap": 0.85},
+		{"id": "decoy", "label": "有木頭做的假貨", "decoy": true},
 	]
 	score_label = "搬家得分"
 	view_script = View
@@ -248,7 +248,7 @@ func _drop() -> void:
 	if not into_box and held.size() >= CAPACITY:
 		full_at = clock
 		sound(50)
-		say("滿了！", false)
+		say("裝滿了！", false)
 		return
 	drop_at = clock
 	drop_box = into_box
@@ -307,7 +307,7 @@ func _grab() -> void:
 
 func _deliver() -> void:
 	if held.is_empty():
-		say("空的～", false)
+		say("沒吸到～", false)
 		sound(50)
 		return
 	var count := held.size()
@@ -327,7 +327,7 @@ func _deliver() -> void:
 	trips += 1
 	if count >= CAPACITY:
 		full_loads += 1
-		add_score(points, "滿載！+%d" % points)
+		add_score(points, "裝滿三個！+%d" % points)
 	else:
 		add_score(points, "+%d" % points)
 

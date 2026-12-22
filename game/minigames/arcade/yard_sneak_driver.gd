@@ -45,14 +45,14 @@ var _push: Dictionary[StringName, bool] = {}
 
 
 func _init() -> void:
-	verb = "搬出去"
-	hint = [["方向鍵", "走"], ["鐵櫃後面", "照不到"]]
+	verb = "把箱子搬出去"
+	hint = [["方向鍵", "走"], ["躲在鐵櫃後面", "就照不到"]]
 	round_seconds = 55.0
 	thresholds = [240, 600, 1000]
-	verdicts = ["廣播祝你參觀愉快。", "搬了一點，鞋底很響。", "保全室在查誰值班。", "整個場子被你搬空。"]
+	verdicts = ["廣播說，祝你參觀愉快。", "有搬了一點，鞋底很響。", "保全室正在查今天是誰值班。", "整個場子都被你搬空了。"]
 	variants = [
-		{"id": "cross", "label": "燈從兩邊掃", "layout": 0},
-		{"id": "chase", "label": "兩盞燈追著跑", "layout": 1},
+		{"id": "cross", "label": "燈會從兩邊掃過來", "layout": 0},
+		{"id": "chase", "label": "兩盞燈會追著你跑", "layout": 1},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "贓物"
@@ -133,7 +133,7 @@ func _tick(delta: float) -> void:
 	_walk(delta)
 	if not drone_on and heat() >= 0.5:
 		drone_on = true
-		say("無人機升空", false)
+		say("無人機飛起來了", false)
 		sound(0)
 	if drone_on:
 		# It hunts for a few seconds, loses interest, and drifts back to its round.
@@ -151,7 +151,7 @@ func _tick(delta: float) -> void:
 			say("%d 箱" % carried, true)
 	if carried > 0 and player.distance_to(HOLE) < SAFE:
 		paid = PAY[carried]
-		add_score(paid, "運走 %d 箱" % carried)
+		add_score(paid, "運走了 %d 箱" % carried)
 		if carried == 3: feel(&"big")
 		haul += carried
 		pay_at = clock
@@ -218,7 +218,7 @@ func _catch() -> void:
 		if crates.size() == before: break
 	player = HOLE
 	sound(0)
-	funny_fail("看鏡頭")
+	funny_fail("看鏡頭喔")
 
 
 func _snapshot(into: Dictionary) -> void:

@@ -91,7 +91,7 @@ func _stops_in_order_and_scores() -> void:
 	for reel in Booth.REELS:
 		_wait_for(game, reel, false)
 		_tap(game)
-	_check(game.score == score and game.mistakes == 1 and game.prints.back().matched == 0 and game.snapshot().word == "怪臉出爐！"
+	_check(game.score == score and game.mistakes == 1 and game.prints.back().matched == 0 and game.snapshot().word == "拼成怪臉了！"
 		and not game.snapshot().word_good and is_equal_approx(game.printing, Booth.WONKY_PRINT_SECONDS) and Booth.WONKY_PRINT_SECONDS > Booth.PRINT_SECONDS,
 		"a wrong face is printed as a slow wonky sticker")
 	_check(game.prints.size() == 3 and game.prints[0].at < game.prints[2].at, "prints are kept in order for the sticker pile")

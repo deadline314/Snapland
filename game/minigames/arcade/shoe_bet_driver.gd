@@ -37,13 +37,13 @@ func _init() -> void:
 	hint = [["空白鍵", "再翻一張"], ["X／↓", "收錢"]]
 	round_seconds = 50.0
 	thresholds = [300, 800, 1500]
-	verdicts = ["赤腳走回去吧。", "贏回一雙襪子。", "莊家開始流汗了。", "莊家把椅子讓給你。"]
+	verdicts = ["你光著腳走回去吧。", "贏回來一雙襪子。", "莊家開始流汗了。", "莊家把自己的椅子讓給你。"]
 	variants = [
-		{"id": "honest", "label": "莊家藏不住臉色", "smirk": 0.86, "sweat": 0.6, "bluff": 0.08},
-		{"id": "tired", "label": "莊家熬夜，偶爾騙你", "smirk": 0.78, "sweat": 0.5, "bluff": 0.15},
+		{"id": "honest", "label": "莊家的臉藏不住", "smirk": 0.86, "sweat": 0.6, "bluff": 0.08},
+		{"id": "tired", "label": "莊家熬夜，有時候會騙你", "smirk": 0.78, "sweat": 0.5, "bluff": 0.15},
 	]
 	participation_buttons = [&"action", &"second", &"down"]
-	score_label = "贏來的"
+	score_label = "贏到的"
 	view_script = View
 
 
@@ -103,7 +103,7 @@ func busy() -> bool:
 func _tick(_delta: float) -> void:
 	if not doubled and heat() >= 0.5 and shown.is_empty() and not busy():
 		doubled = true
-		say("賭注加倍", true)
+		say("賭注變兩倍", true)
 		sound(3)
 		_deal()
 

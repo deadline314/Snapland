@@ -48,7 +48,7 @@ func _run() -> void:
 	if not await _require_live_session(ordinary_session, "checking an early real shutter"):
 		return
 	var not_ready_state: Dictionary = ordinary_session.bubble_model.snapshot()
-	if not not_ready_state.photos.is_empty() or int(not_ready_state.misses) != 0 or not str(ordinary_session.prompt).contains("不消耗本輪"):
+	if not not_ready_state.photos.is_empty() or int(not_ready_state.misses) != 0 or not str(ordinary_session.prompt).contains("這次不算"):
 		await _fail("A real Space shutter before the ready cue must show the brief cue without spending a photo or miss")
 		return
 	ordinary_session.finished.connect(_capture_earned_result.bind(ordinary_session.get_instance_id()), CONNECT_ONE_SHOT)

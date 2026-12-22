@@ -14,15 +14,15 @@ var _bank := 0.0
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右輪流轉，讓茶匙留在星星之間"
-	hint = [["← →", "輪流轉杯"], ["停拍", "先別按"]]
+	verb = "左右輪流按，讓茶匙留在星星中間"
+	hint = [["← →", "輪流按"], ["停拍", "先不要按"]]
 	round_seconds = 35.0
 	thresholds = [40, 115, 210]
 	verdicts = [
-		"客人說喝起來像洗髮精。",
-		"還剩半杯，他喝了。",
-		"一圈都沒灑。",
-		"客人續杯，用的是你的薪水。",
+		"客人說喝起來很像洗髮精。",
+		"還剩半杯，他有喝完。",
+		"從頭到尾都沒有灑出來。",
+		"客人又續一杯，錢從你薪水扣。",
 	]
 	variants = [{"id":"lemon", "label":"檸檬圓舞曲", "period":8.2, "swing":0.16},
 		{"id":"berry", "label":"莓果小步舞", "period":6.8, "swing":0.22}]
@@ -60,7 +60,7 @@ func _push(button: StringName) -> void:
 	next = &"right" if button == &"left" else &"left"
 	speed += 0.119
 	if stop > 0.0 or speed >= 0.99:
-		stumble("茶跑到頭上了！", 1.52)
+		stumble("茶灑到頭上了！", 1.52)
 	else:
 		sound(65 if button == &"left" else 72)
 
@@ -91,7 +91,7 @@ func _advance(delta: float) -> void:
 		_bank += delta
 		if _bank >= 0.5:
 			_bank -= 0.5
-			reward(5, "香！" if score % 50 == 45 else "", 79)
+			reward(5, "好香！" if score % 50 == 45 else "", 79)
 
 
 func _picture(into: Dictionary) -> void:

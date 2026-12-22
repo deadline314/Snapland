@@ -197,7 +197,7 @@ func _draw_hero(phase: String, since: float) -> void:
 			for puff in 3:
 				var rise := fmod(since * 1.2 + puff * 0.33, 1.0)
 				draw_circle(feet + Vector2(-30.0 + puff * 30.0, -190.0 - rise * 50.0), 8.0 + rise * 8.0, Color(1, 1, 1, 0.5 * (1.0 - rise)))
-		label(feet + Vector2(190, -120), "曬出墨鏡了…", 26, CREAM)
+		label(feet + Vector2(190, -120), "曬出墨鏡印了…", 26, CREAM)
 
 
 ## A tan in the shape of sunglasses: two dark lenses and a bridge around the eyes.

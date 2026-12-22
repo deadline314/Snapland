@@ -263,7 +263,7 @@ func _draw_paper_actor(out: float) -> void:
 		draw_line(Vector2(-reach, -30.0 * TEXEL), Vector2(reach, -24.0 * TEXEL), Color(PAPER.darkened(0.35), 0.8), 3.0)
 		draw_line(Vector2(-reach, -30.0 * TEXEL - 3.0), Vector2(reach, -24.0 * TEXEL - 3.0), Color(1, 1, 1, 0.6), 2.0)
 		draw_set_transform(Vector2.ZERO)
-	label(feet + Vector2(0, -44.0 * TEXEL - 26.0), "扁了…", 22, CREAM)
+	label(feet + Vector2(0, -44.0 * TEXEL - 26.0), "被壓扁了…", 22, CREAM)
 
 
 # --- Ringmaster and his call --------------------------------------------------

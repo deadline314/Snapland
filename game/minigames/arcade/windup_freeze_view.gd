@@ -49,7 +49,7 @@ func _direct() -> void:
 
 func _draw_ready_banner() -> void:
 	var index := clampi(3 - floori(now / 0.8), 1, 3)
-	cue(Vector2(402, 366), "%d　抬腳拍，定住走" % index, CREAM, 0.0, 406.0)
+	cue(Vector2(402, 366), "%d　抬腳就拍，定住就走" % index, CREAM, 0.0, 406.0)
 
 
 func _draw_scene() -> void:
@@ -70,7 +70,7 @@ func _draw_scene() -> void:
 	if keeper != null:
 		actor(hip, SCALE, Color("#c4f7ff") if frozen and not closing else Color.WHITE)
 	else:
-		cue(hip, "抬腳" if up else "噠噠", GOLD)
+		cue(hip, "抬腳了" if up else "噠噠", GOLD)
 	if up and not closing:
 		var at := Vector2(BEAR + (-126 if state.leg == 0 else 126), FLOOR - 12)
 		_star(at, 27 + 6 * pulse(2.6), GOLD)
@@ -122,7 +122,7 @@ func _dial(up: bool, frozen: bool) -> void:
 	if state.stage == "play" and age(state.word_at) > 0.95:
 		if up: cue(Vector2(400, 368), "按快門！", GOLD)
 		elif frozen and not state.warning and not state.needs_release: cue(Vector2(400, 368), "往右走　→", MINT)
-		elif state.needs_release: cue(Vector2(400, 368), "鬆開方向鍵", ROSE)
+		elif state.needs_release: cue(Vector2(400, 368), "放開方向鍵", ROSE)
 
 
 func _track() -> void:

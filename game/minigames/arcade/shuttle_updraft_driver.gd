@@ -74,20 +74,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右跑，用球拍接住羽球，別讓它落地"
+	verb = "左右跑，用球拍接羽球，不要讓它落地"
 	hint = [["← →", "移動球拍"]]
 	round_seconds = 45.0
 	thresholds = [180, 420, 540]
 	verdicts = [
-		"你現在看起來像一隻雞。",
-		"大多接到，頭上兩根。",
-		"落地的不到三顆。",
+		"你現在看起來很像一隻雞。",
+		"大部分都有接到，頭上插了兩根。",
+		"掉到地上的不到三顆。",
 		"沒有一顆碰到地板。",
 	]
 	variants = [
-		{"id": "breeze", "label": "午後微風"},
-		{"id": "gusty", "label": "陣風亂吹", "gusts": 1.35},
-		{"id": "twin", "label": "雙羽球練習", "twin": 0.15},
+		{"id": "breeze", "label": "下午有一點風"},
+		{"id": "gusty", "label": "風會亂吹", "gusts": 1.35},
+		{"id": "twin", "label": "一次兩顆羽球", "twin": 0.15},
 	]
 	score_label = "接球得分"
 	view_script = View

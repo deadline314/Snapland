@@ -184,12 +184,12 @@ func bottom_control_hint() -> String:
 	if float(_snapshot.get("catch_window", 0.0)) > 0.0:
 		return "現在伸手！"
 	if float(_snapshot.get("lead_in_left", 0.0)) > 0.0:
-		return "準備：亮圈旅客的帽子先飛"
+		return "準備：有亮圈的人，帽子先飛"
 	if _airborne_hat_indices().size() > 1:
 		return "兩頂一起來：先接 1 號"
 	if _active_hat_index() >= 0:
-		return "跟著帽影移動"
-	return "← → 走位　Space 接帽　｜　拖曳／點擊"
+		return "跟著帽子的影子跑"
+	return "← → 跑　Space 伸手　｜　滑鼠移動／點一下"
 
 func visible_rack_hat_count(snapshot: Dictionary = {}) -> int:
 	var state := snapshot if not snapshot.is_empty() else _snapshot
@@ -409,9 +409,9 @@ func _draw_forecast_flag(ink: Color, brass: Color, coral: Color, paper: Color) -
 	var pair := int(_snapshot.get("gust_hat_count", 0)) >= 2 and (forecast or gust_active)
 	var label := ""
 	if forecast:
-		label = ("雙帽陣風　%.1f 秒" if pair else "陣風　%.1f 秒") % float(_snapshot.get("forecast_seconds", 0.0))
+		label = ("兩頂一起飛　%.1f 秒" if pair else "起風　%.1f 秒") % float(_snapshot.get("forecast_seconds", 0.0))
 	elif gust_active:
-		label = "雙帽陣風！" if pair else "陣風吹帽"
+		label = "兩頂一起飛！" if pair else "帽子被吹走了"
 	if not label.is_empty():
 		var plaque := Rect2(MAST_X + 20.0, top + 36.0, 132.0, 24.0)
 		Props.block_shadow(self, plaque, Vector2(3.0, 4.0), 0.35)

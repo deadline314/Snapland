@@ -42,14 +42,14 @@ var _shark_in := false
 
 
 func _init() -> void:
-	verb = "放鉤，不值錢就剪掉"
+	verb = "放下鉤子撈郵筒，不值錢就剪掉"
 	hint = [["空白鍵", "放鉤，再按剪線"]]
 	round_seconds = 55.0
 	thresholds = [200, 520, 900]
-	verdicts = ["撈到水雷，它也很驚訝。", "郵差明年再來收信。", "信都濕了，還是有人看完。", "海底現在寄不出信了。"]
+	verdicts = ["你撈到水雷，它也嚇了一跳。", "郵差說他明年再來收信。", "信都濕掉了，還是有人把它看完。", "現在海底沒有郵筒可以寄信了。"]
 	variants = [
 		{"id": "still", "label": "海底很安靜", "drift": 0.0, "mines": 3},
-		{"id": "current", "label": "底流會搬東西", "drift": 26.0, "mines": 2},
+		{"id": "current", "label": "底下的水流會搬動東西", "drift": 26.0, "mines": 2},
 	]
 	participation_buttons = [&"action"]
 	score_label = "撈到"
@@ -137,7 +137,7 @@ func _take(index: int) -> void:
 	goods.remove_at(index)
 	state = "haul"
 	sound(40 if catches.kind in ["safe_side", "boot"] else 58)
-	if catches.kind == "sea_mine": say("這不是郵筒", false)
+	if catches.kind == "sea_mine": say("這個不是郵筒", false)
 
 
 func _push(button: StringName) -> void:
@@ -165,7 +165,7 @@ func _land() -> void:
 	if kind == "sea_mine":
 		sound(THUNDER)
 		_sink(kind)
-		fall("炸在臉上", BLAST)
+		fall("在臉上爆炸了", BLAST)
 		return
 	landed = kind
 	landed_at = clock
@@ -194,7 +194,7 @@ func _prowl(delta: float) -> void:
 			catches = {}
 			state = "back"
 			sound(LATCH)
-			add_mistake("被鯊魚叼走")
+			add_mistake("被鯊魚咬走了")
 			return
 	elif absf(shark.x - goal.x) < 30.0: shark_way = -shark_way
 	var step := shark.direction_to(goal) * speed * delta

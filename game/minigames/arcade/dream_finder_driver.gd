@@ -16,13 +16,13 @@ var _clearing := false
 
 
 func _init() -> void:
-	verb = "按住找星枕，鬆開定格，再按一下拍！"
-	hint = [["空白 / A", "按住看，鬆開定格，再按拍"], ["← →", "選窗"]]
+	verb = "按住找星星枕頭，放開定住，再按一下拍！"
+	hint = [["空白 / A", "按住看，放開再按一下拍"], ["← →", "選窗戶"]]
 	participation_buttons = [&"action", &"left", &"right"]
 	thresholds = [960, 1230, 1430]
 	score_label = "好夢"
-	verdicts = ["睡到明天了。", "枕頭物歸原主。", "你找到六個好夢！", "誰也沒吵醒！"]
-	variants = [{"id":"west", "label":"西房先熄燈"}, {"id":"east", "label":"東房先熄燈"}]
+	verdicts = ["一覺睡到明天了。", "枕頭有還給原來的人。", "你找到六個好夢！", "沒有吵醒任何人！"]
+	variants = [{"id":"west", "label":"西邊房間先關燈"}, {"id":"east", "label":"東邊房間先關燈"}]
 	view_script = VIEW
 
 
@@ -81,7 +81,7 @@ func _release(button: StringName) -> void:
 	elif section != "focus":
 		_miss("等她停好！")
 	elif target != cursor:
-		_miss("找抱星枕的！")
+		_miss("要找抱著星星枕頭的！")
 	else:
 		_change("still", window(1.53 - 0.10 * taken))
 		sound(77)
@@ -116,7 +116,7 @@ func _next() -> void:
 			else: _settle()
 		"drift": _settle()
 		"focus": _miss("夢飄走了")
-		"still": _miss("定格時再按一次")
+		"still": _miss("定住的時候再按一次")
 		"print", "oops":
 			if taken == ROOMS.size(): finish_show(true)
 			else: _dark()

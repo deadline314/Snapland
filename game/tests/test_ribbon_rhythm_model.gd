@@ -222,5 +222,5 @@ func _test_published_rules_and_qualification_text() -> void:
 	var rule := RibbonModel.score_rule_text()
 	_expect(rule.contains("+%d" % RibbonModel.PERFECT_POINTS) and rule.contains("±%d" % roundi(RibbonModel.PRECISE_WINDOW * 1000.0)) and rule.contains("+%d" % RibbonModel.STRONG_BONUS), "the shown rule text comes from the scoring constants")
 	_expect(RibbonModel.qualification_text({"success": false, "correct_count": 4}).contains("本次 4 拍"), "a failed result states its real hit count")
-	_expect(RibbonModel.qualification_text({"success": true, "assisted": true, "correct_count": 8}).contains("輔助回合不取得"), "an assisted success explains why no devil print")
+	_expect(RibbonModel.qualification_text({"success": true, "assisted": true, "correct_count": 8}).contains("有開輔助，所以沒有"), "an assisted success explains why no devil print")
 	_expect(RibbonModel.qualification_text({"success": true, "correct_count": 7, "precise_count": 6, "missed_count": 1, "error_count": 2}).contains("漏拍 1、錯按 1"), "an ordinary result separates misses from wrong presses")

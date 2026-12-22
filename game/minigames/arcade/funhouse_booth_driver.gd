@@ -44,15 +44,15 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [120, 240, 360]
 	verdicts = [
-		"證件科叫了保全。",
-		"像你表哥。",
-		"過了，照片別放大。",
-		"本人來也未必會過。",
+		"證件科的人叫保全來了。",
+		"長得比較像你表哥。",
+		"有過，不過照片不要放大看。",
+		"換你本人來都不一定會過。",
 	]
 	variants = [
-		{"id": "classic", "label": "三輪同向", "reverse": false, "peek": 0.0},
-		{"id": "reverse", "label": "中輪逆轉", "reverse": true, "peek": 0.0},
-		{"id": "peek", "label": "只看一眼", "reverse": false, "peek": 1.6},
+		{"id": "classic", "label": "三個同方向轉", "reverse": false, "peek": 0.0},
+		{"id": "reverse", "label": "中間的反著轉", "reverse": true, "peek": 0.0},
+		{"id": "peek", "label": "只能看一眼", "reverse": false, "peek": 1.6},
 	]
 	score_label = "大頭貼得分"
 	view_script = View
@@ -191,8 +191,8 @@ func _print_face() -> void:
 		add_score(PERFECT_BONUS, "完美！")
 		sound(84)
 	elif matched == REELS - 1:
-		say("差一格！", true)
+		say("差一個！", true)
 	else:
 		printing = WONKY_PRINT_SECONDS
 		# The very first face is a free look at how the booth works.
-		funny_fail("怪臉出爐！", faces_done > 1)
+		funny_fail("拼成怪臉了！", faces_done > 1)

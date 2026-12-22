@@ -13,18 +13,18 @@ var _lock := 0.0
 
 
 func _init() -> void:
-	verb = "車廂圖案跟乘客一樣，就開門"
+	verb = "車廂的圖案跟乘客一樣，就開門"
 	hint = [["空白鍵", "開門"]]
 	round_seconds = 44.0
 	thresholds = [40, 105, 175]
 	verdicts = [
-		"你掛在門外，跟著轉了一圈。",
-		"都坐上去了，有人臉色不對。",
-		"八節滿載，準時關門。",
-		"沒有一個上錯，調度室不信。",
+		"你掛在門外面，跟著轉了一圈。",
+		"都有坐上去，有人的臉色不太對。",
+		"八節都坐滿了，準時關門。",
+		"沒有一個人上錯，調度室不相信。",
 	]
-	variants = [{"id":"sun", "label":"夕陽散客", "speed":1.0, "pair":0.31},
-		{"id":"duo", "label":"雙人聯票", "speed":1.13, "pair":0.72}]
+	variants = [{"id":"sun", "label":"傍晚的散客", "speed":1.0, "pair":0.31},
+		{"id":"duo", "label":"有人兩個一起坐", "speed":1.13, "pair":0.72}]
 	view_script = View
 
 
@@ -80,7 +80,7 @@ func _push(button: StringName) -> void:
 		party = 2 if heat() > 0.35 and rng.randf() < float(variant.pair) else 1
 	else:
 		rider = seat
-		stumble("掛錯車！", 1.87)
+		stumble("開錯車廂了！", 1.87)
 
 
 func _resume_play() -> void:

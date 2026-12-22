@@ -71,22 +71,22 @@ var _last_mark := 0.0
 
 
 func _init() -> void:
-	verb = "左右引導藤蔓，穿過棚架的空隙爬上天窗"
-	hint = [["← →", "引導藤蔓"]]
+	verb = "按左右帶藤蔓穿過空隙，一路爬到天窗"
+	hint = [["← →", "藤蔓往那邊長"]]
 	round_seconds = 45.0
 	thresholds = [240, 600, 950]
 	verdicts = [
-		"藤蔓選了你當棚架。",
-		"長歪了，還是到了。",
-		"一路鑽過，沒碰到鐵架。",
+		"藤蔓決定把你當棚架。",
+		"長得有點歪，還是有到。",
+		"一路都有鑽過去，沒碰到鐵架。",
 		"天窗破了，外面的空氣是臭的。",
 	]
 	variants = [
-		{"id": "standard", "label": "晨間棚架"},
-		{"id": "sway", "label": "搖擺棚架", "sway": 0.08},
-		{"id": "butterflies", "label": "蝴蝶季", "butterflies": 2},
+		{"id": "standard", "label": "早上的棚架"},
+		{"id": "sway", "label": "棚架會晃", "sway": 0.08},
+		{"id": "butterflies", "label": "蝴蝶很多", "butterflies": 2},
 	]
-	score_label = "編路得分"
+	score_label = "藤蔓得分"
 	view_script = View
 
 

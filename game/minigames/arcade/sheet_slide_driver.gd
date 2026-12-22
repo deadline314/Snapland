@@ -63,20 +63,20 @@ var _side := 1.0
 
 
 func _init() -> void:
-	verb = "左右傾身撿枕頭，閃過睡著的貓"
-	hint = [["← →", "左右傾身"]]
+	verb = "左右傾斜撿枕頭，閃過睡著的貓"
+	hint = [["← →", "往左右傾斜"]]
 	round_seconds = 45.0
 	thresholds = [600, 1500, 2400]
 	verdicts = [
-		"你被捲成一條，滾到一樓。",
-		"到了，抱著兩個枕頭。",
-		"枕頭全拿，貓沒醒。",
-		"貓連耳朵都沒動。",
+		"你被捲成一條，一路滾到一樓。",
+		"有溜到底，手上抱著兩個枕頭。",
+		"枕頭全部拿到，貓都沒有醒。",
+		"貓連耳朵都沒有動一下。",
 	]
 	variants = [
-		{"id": "standard", "label": "長長被單"},
-		{"id": "cats", "label": "貓咪午睡會", "cats": 0.62, "roll_heat": 0.1},
-		{"id": "forts", "label": "棉被堡迷宮", "forts": 0.3, "fort_heat": 0.12},
+		{"id": "standard", "label": "被單很長"},
+		{"id": "cats", "label": "路上貓很多", "cats": 0.62, "roll_heat": 0.1},
+		{"id": "forts", "label": "有很多棉被堡", "forts": 0.3, "fort_heat": 0.12},
 	]
 	score_label = "枕頭得分"
 	view_script = View
@@ -245,7 +245,7 @@ func _crash(thing: Dictionary) -> void:
 		return
 	crashes += 1
 	# The first spring roll of a round is a free look.
-	funny_fail("捲成春捲了！", crashes > 1)
+	funny_fail("被捲成春捲了！", crashes > 1)
 
 
 func _reset_slide() -> void:

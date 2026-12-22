@@ -105,7 +105,7 @@ func _draw_card() -> void:
 		panel(photo.grow(4.0), "velvet", DRAPE, BRASS, 4.0, DUSK)
 		draw_set_transform(Vector2.ZERO)
 		label(CARD_CENTER + Vector2(0, -26), "？", 110, GOLD)
-		label(CARD_CENTER + Vector2(0, 112), "靠記憶！", 24, ROSE)
+		label(CARD_CENTER + Vector2(0, 112), "要靠記憶！", 24, ROSE)
 	else:
 		panel(photo.grow(4.0), "photo", PHOTO, Pixels.CLEAR, 4.0, DUSK)
 		Faces.draw_face(self, photo.position, 6.0, state.get("target", []))
@@ -369,7 +369,7 @@ func _draw_sticker(center: Vector2, unit: float, tilt: float, print_data: Dictio
 		_sparkle(Vector2(13, -17) * unit, unit * 1.4)
 	draw_set_transform(Vector2.ZERO)
 	if stamped and age(float(print_data.get("at", 0.0))) > 0.3:
-		var stamp_word := "完美" if matched == 3 else ("差一格" if matched == 2 else "怪臉")
+		var stamp_word := "完美" if matched == 3 else ("差一個" if matched == 2 else "怪臉")
 		var ink: Color = Color("#b8791c") if matched == 3 else (Color("#1f8a72") if matched == 2 else Color("#c7334a"))
 		label(center + Vector2(0, 19.0 * unit).rotated(tilt), stamp_word, 20, ink, 1.0, 1.0, false)
 

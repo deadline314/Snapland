@@ -317,7 +317,7 @@ func start(id: String, assisted_mode: bool = false) -> void:
 				active_driver.round_scale = round_scale
 	if game_id.is_empty():
 		ended = true
-		prompt = "這款小遊戲暫時無法開啟"
+		prompt = "這款小遊戲現在打不開"
 		queue_redraw()
 		cancelled.emit()
 		return
@@ -689,7 +689,7 @@ func _refresh_hud(force: bool = false) -> void:
 		time_text = "預備 %d" % ceili(ribbon_preroll_left / RibbonRhythmModelScript.BEAT_INTERVAL) if ribbon_preroll_left > 0.0 else "第 %d / 8 拍" % mini(8, int(_ribbon_snapshot.get("gesture_index", 0)) + 1)
 	if mode == "bubble_photo":
 		var photo_state: Dictionary = bubble_model.snapshot()
-		time_text = "已拍滿" if bool(photo_state.finished) else ("顯影中" if str(photo_state.phase) == "exposure" else "本張 %.1fs" % maxf(0.0, BubblePhotoModelScript.ROUND_SECONDS - float(photo_state.round_elapsed)))
+		time_text = "都拍完了" if bool(photo_state.finished) else ("顯影中" if str(photo_state.phase) == "exposure" else "本張 %.1fs" % maxf(0.0, BubblePhotoModelScript.ROUND_SECONDS - float(photo_state.round_elapsed)))
 	if mode == "fountain_timing":
 		if ended:
 			time_text = "3 / 3 拍"
@@ -712,7 +712,7 @@ func _refresh_hud(force: bool = false) -> void:
 	if launch_notice: feedback_text=_launch_notice
 	minigame_hud.set_state({
 		"title": str(info.get("name", "小遊戲")),
-		"objective": str(info.get("goal", "完成挑戰")),
+		"objective": str(info.get("goal", "完成這個遊戲")),
 		"progress_text": _progress_text(),
 		"score": score,
 		"time_text": time_text,
@@ -761,7 +761,7 @@ func _progress_text() -> String:
 			if phase_name == "encore":
 				return "樂句 %d / 3 完成　合奏中" % int(melody_snapshot.get("completed_phrases", 0))
 			if phase_name == "ready":
-				return "樂句 %d / 3　記住 %d 個音" % [phrase, int(melody_snapshot.get("phrase_length", 0))]
+				return "樂句 %d / 3　要記 %d 個音" % [phrase, int(melody_snapshot.get("phrase_length", 0))]
 			if phase_name != "active":
 				var heard: Array = melody_snapshot.get("heard_notes", [])
 				return "樂句 %d / 3　聽看 %d / %d" % [phrase, heard.size(), int(melody_snapshot.get("phrase_length", 0))]
@@ -790,40 +790,40 @@ func score_summary() -> Dictionary:
 		if mode == "balloon_delivery" and key in ["balloon_hazard", "balloon_fast_dock"]:
 			rows[-1]["progress_only"] = true
 	if sum != score:
-		rows.append({"key": "score_adjustment", "label": "目前計分調整", "amount": score - sum, "count": 1})
+		rows.append({"key": "score_adjustment", "label": "目前分數調整", "amount": score - sum, "count": 1})
 	if mode == "flower_pipes" or mode == "bench_swap":
-		var move_label := "總轉動（已計入得分）" if mode == "flower_pipes" else "總交換（含重排）"
+		var move_label := "總共轉了幾次（已經算進分數）" if mode == "flower_pipes" else "總共換了幾次（含重排）"
 		rows.append({"key": "move_progress", "label": move_label, "amount": 0, "count": move_count, "progress_only": true})
 	if mode == "bench_swap":
 		var restarts := 0
 		for entry in bench_model.snapshot().ledger:
 			if not bool(entry.solved) and int(entry.moves) >= int(BenchSwapModelScript.LEVELS[int(entry.level)].budget) + int(int(entry.level) == 2 and bench_model.fickle): restarts += 1
 		if restarts > 0:
-			rows.append({"key":"bench_restarts", "label":"額度用完重排", "amount":0, "count":restarts, "progress_only":true})
+			rows.append({"key":"bench_restarts", "label":"次數用完重排", "amount":0, "count":restarts, "progress_only":true})
 	if mode == "flower_pipes":
 		for index in pipe_model.orders.size():
-			var state := "已供水" if index < pipe_model.completed_beds else ("供水中" if index == pipe_model.order_index and pipe_model.connected else "未完成")
+			var state := "水有通了" if index < pipe_model.completed_beds else ("正在供水" if index == pipe_model.order_index and pipe_model.connected else "未完成")
 			rows.append({"key": "pipe_order_%d" % index, "label": "工單 %d · 目標 %d 次 · %s" % [index + 1, int(pipe_model.orders[index].turn_par), state], "amount": 0, "count": int(pipe_model.order_turns[index]), "progress_only": true})
 	if mode == "ribbon_rhythm":
 		var ribbon_state: Dictionary = ribbon_model.snapshot()
 		if int(ribbon_state.get("missed_count", 0)) > 0:
-			rows.append({"key": "ribbon_missed", "label": "漏拍（不計分）", "amount": 0, "count": int(ribbon_state.missed_count), "progress_only": true})
+			rows.append({"key": "ribbon_missed", "label": "漏拍（不扣分）", "amount": 0, "count": int(ribbon_state.missed_count), "progress_only": true})
 		if int(ribbon_state.get("wrong_press_count", 0)) > 0:
-			rows.append({"key": "ribbon_wrong", "label": "錯按（不計分）", "amount": 0, "count": int(ribbon_state.wrong_press_count), "progress_only": true})
+			rows.append({"key": "ribbon_wrong", "label": "按錯（不扣分）", "amount": 0, "count": int(ribbon_state.wrong_press_count), "progress_only": true})
 	if mistakes > 0 and mode not in ["balloon_delivery", "hat_catching", "ribbon_rhythm"]:
-		rows.append({"key": "mistakes", "label": "撞線（不計分）" if mode == "sign_balance" else "失誤（不計分）", "amount": 0, "count": mistakes, "progress_only": true})
+		rows.append({"key": "mistakes", "label": "撞到線（不扣分）" if mode == "sign_balance" else "失誤（不扣分）", "amount": 0, "count": mistakes, "progress_only": true})
 	if rows.is_empty():
 		rows.append({"key": "no_score", "label": _score_label(), "amount": 0, "count": 0})
 	var summary := {"total": score, "label": _score_label(), "rule": _score_rule_text(), "rows": rows}
 	if mode=="kite_rings" and ended and not practice_mode:
 		if not kite_model.won:
-			summary["qualification_text"]="本局成功需五環全過（本次 %d / 5）；小惡魔需未輔助、五次中心且零救援。"%kite_model.ring_index
+			summary["qualification_text"]="五個環都要穿過才算過關（這次 %d / 5）。沒有開輔助，五個環都穿過正中間，也沒有用到救援，會再送你小惡魔拍貼。"%kite_model.ring_index
 		elif assisted:
-			summary["qualification_text"]="五環全過，達成本局目標；輔助回合不取得小惡魔拍貼。"
+			summary["qualification_text"]="五個環都有穿過，這次過關了。因為有開輔助，所以沒有小惡魔拍貼。"
 		elif kite_model.devil_won:
-			summary["qualification_text"]="五環全中心、零救援，已達成小惡魔條件。"
+			summary["qualification_text"]="五個環都穿過正中間，也沒有用到救援，這次可以拿小惡魔拍貼。"
 		else:
-			summary["qualification_text"]="本局成功：五環全過。小惡魔需五次中心、零救援（本次中心 %d / 5、救援 %d）。"%[kite_model.center_hits,kite_model.rescues_used]
+			summary["qualification_text"]="五個環都有穿過，這次過關了。要拿小惡魔拍貼，五個環都要穿過正中間，也不能用到救援（這次正中間 %d / 5、救援 %d）。"%[kite_model.center_hits,kite_model.rescues_used]
 	if mode == "melody_memory" and ended and not practice_mode:
 		summary["qualification_text"] = MelodyMemoryModelScript.qualification_text(melody_model.snapshot())
 	if mode == "ribbon_rhythm" and ended and not practice_mode:
@@ -835,48 +835,48 @@ func score_summary() -> Dictionary:
 		var safe_groups := int(crowd_state.safe_count)
 		var missed_groups := int(crowd_state.missed_count)
 		if not won:
-			summary["qualification_text"] = "本局成功需六隊全部安全通過（本次 %d / 6，改道 %d）；小惡魔另需未輔助、總分至少 %d。" % [safe_groups, missed_groups, CrowdTrafficScript.DEVIL_SCORE]
+			summary["qualification_text"] = "六隊都要安全通過才算過關（這次 %d / 6，改道 %d）。沒有開輔助，總分又有 %d 分以上，會再送你小惡魔拍貼。" % [safe_groups, missed_groups, CrowdTrafficScript.DEVIL_SCORE]
 		elif assisted:
-			summary["qualification_text"] = "六隊全部安全通過，達成本局目標；輔助回合不取得小惡魔拍貼（本次 %d 分）。" % score
+			summary["qualification_text"] = "六隊都安全通過，這次過關了。因為有開輔助，所以沒有小惡魔拍貼（這次 %d 分）。" % score
 		elif devil_won:
-			summary["qualification_text"] = "六隊全部安全、沒有隊伍改道，通行分 %d 達 %d，已達成小惡魔條件。" % [int(crowd_state.score), CrowdTrafficScript.DEVIL_SCORE]
+			summary["qualification_text"] = "六隊都安全通過，沒有隊伍改道，分數 %d 也有超過 %d，可以拿小惡魔拍貼。" % [int(crowd_state.score), CrowdTrafficScript.DEVIL_SCORE]
 		else:
-			summary["qualification_text"] = "本局成功：六隊全部安全。小惡魔需通行分至少 %d，本次 %d（差 %d，縮短等候可多拿效率分）。" % [CrowdTrafficScript.DEVIL_SCORE, int(crowd_state.score), CrowdTrafficScript.DEVIL_SCORE - int(crowd_state.score)]
+			summary["qualification_text"] = "六隊都安全通過，這次過關了。要拿小惡魔拍貼，至少要 %d 分，你這次 %d 分（差 %d 分，讓他們等短一點分數會比較多）。" % [CrowdTrafficScript.DEVIL_SCORE, int(crowd_state.score), CrowdTrafficScript.DEVIL_SCORE - int(crowd_state.score)]
 	if mode == "fountain_timing" and ended and not practice_mode:
 		var perfect_count := fountain_grades.count("完美")
 		if not won:
-			summary["qualification_text"] = "本局成功需三跳全部踩中（本次 %d / 3，錯過 %d）；小惡魔需未輔助且三跳完美。" % [count, mistakes]
+			summary["qualification_text"] = "三次都要跳中才算過關（這次 %d / 3，錯過 %d）。沒有開輔助，三次又都是完美，會再送你小惡魔拍貼。" % [count, mistakes]
 		elif assisted:
-			summary["qualification_text"] = "三跳全中，達成本局目標；輔助回合不取得小惡魔拍貼（本次完美 %d / 3）。" % perfect_count
+			summary["qualification_text"] = "三次都有跳中，這次過關了。因為有開輔助，所以沒有小惡魔拍貼（這次完美 %d / 3）。" % perfect_count
 		elif devil_won:
-			summary["qualification_text"] = "三跳都在 ±70ms 內完美起跳，已達成小惡魔條件。"
+			summary["qualification_text"] = "三次都在 ±70ms 內完美起跳，可以拿小惡魔拍貼。"
 		else:
-			summary["qualification_text"] = "本局成功：三跳全中。小惡魔需未輔助且三跳完美（±70ms），本次完美 %d / 3。" % perfect_count
+			summary["qualification_text"] = "三次都有跳中，這次過關了。要拿小惡魔拍貼，不能開輔助，三次都要完美（±70ms），這次完美 %d / 3。" % perfect_count
 	if mode == "balloon_delivery" and ended and not practice_mode:
 		if not won:
-			summary["qualification_text"] = "本局成功需限時送達三站（本次 %d / 3）；小惡魔需未輔助且零失誤。" % balloon_delivery_index
+			summary["qualification_text"] = "三站都要在時間內送到才算過關（這次 %d / 3）。沒有開輔助，也沒有失誤，會再送你小惡魔拍貼。" % balloon_delivery_index
 		elif assisted:
-			summary["qualification_text"] = "三站全送達，達成本局目標；輔助回合不取得小惡魔拍貼。"
+			summary["qualification_text"] = "三站都有送到，這次過關了。因為有開輔助，所以沒有小惡魔拍貼。"
 		elif devil_won:
-			summary["qualification_text"] = "三站全送達、零失誤，已達成小惡魔條件。"
+			summary["qualification_text"] = "三站都有送到，也沒有失誤，可以拿小惡魔拍貼。"
 		else:
-			summary["qualification_text"] = "本局成功：三站全送達。小惡魔需未輔助且零失誤（本次失誤 %d）。" % mistakes
+			summary["qualification_text"] = "三站都有送到，這次過關了。要拿小惡魔拍貼，不能開輔助，也不能有失誤（這次失誤 %d）。" % mistakes
 	return summary
 
 func _score_label() -> String:
 	match mode:
-		"balloon_delivery": return "郵袋交付分"
-		"kite_rings": return "穿環分"
-		"fountain_timing": return "跳拍分"
-		"crowd_traffic": return "安全通行分"
-		"hat_catching": return "接帽分"
-		"ribbon_rhythm": return "節拍分"
-		"flower_pipes": return "路線轉動分"
-		"sign_balance": return "平衡段落分"
-		"shadow_alignment": return "影子對準分"
-		"bubble_photo": return "合照分"
-		"bench_swap": return "換位分"
-		"melody_memory": return "演奏分"
+		"balloon_delivery": return "送郵袋的分數"
+		"kite_rings": return "穿環的分數"
+		"fountain_timing": return "跳拍的分數"
+		"crowd_traffic": return "安全通過的分數"
+		"hat_catching": return "接帽子的分數"
+		"ribbon_rhythm": return "踩拍的分數"
+		"flower_pipes": return "接水管的分數"
+		"sign_balance": return "穩住招牌的分數"
+		"shadow_alignment": return "影子對準的分數"
+		"bubble_photo": return "合照的分數"
+		"bench_swap": return "排座位的分數"
+		"melody_memory": return "演奏的分數"
 	return "得分"
 
 func _score_rule_text() -> String:
@@ -884,19 +884,19 @@ func _score_rule_text() -> String:
 
 func _base_rule_text() -> String:
 	match mode:
-		"balloon_delivery": return "每站送達 +150；撞海膽或過快進站不扣分、記一次失誤。限時送達三站才算本局成功；未輔助且零失誤才得小惡魔拍貼。"
-		"kite_rings": return "中心穿環 +100、擦邊 +60，漏環或斷線不加分。五環全過才算本局成功；未輔助、五環全中心且零救援才得小惡魔拍貼。"
-		"fountain_timing": return "三跳基本分 0–900；每跳完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超出或沒跳為錯過 0 分。輔助放寬為 ±110／240／340ms。三跳全中才算本局成功；未輔助且三跳完美才得小惡魔拍貼。"
-		"crowd_traffic": return "每隊安全通過 +50；開始過路前等不到 2.2 秒 +20、不到 4.4 秒 +10；救援隊及時通行另 +50。六隊全部安全才算本局成功；未輔助、無隊伍改道且總分至少 430 才得小惡魔拍貼。"
+		"balloon_delivery": return "每送到一站 +150。撞到海膽或衝過頭不會扣分，但是會算一次失誤。三站都在時間內送到才算過關；沒有開輔助，也沒有失誤，才會送小惡魔拍貼。"
+		"kite_rings": return "穿過正中間 +100、擦到邊 +60，沒穿到或斷線不會加分。五個環都穿過才算過關；沒有開輔助，五個環都穿過正中間，也沒有用到救援，才會送小惡魔拍貼。"
+		"fountain_timing": return "跳三次，總共 0–900 分。每一次完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超過這個範圍或沒有跳，就是錯過，0 分。開輔助會放寬成 ±110／240／340ms。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
+		"crowd_traffic": return "每一隊安全通過 +50。等不到 2.2 秒就開始過路 +20、不到 4.4 秒 +10，救援隊來得及通過再 +50。六隊都安全通過才算過關；沒有開輔助，沒有隊伍改道，而且總分至少 430，才會送小惡魔拍貼。"
 		"hat_catching": return HatRescueModelScript.score_rule_text()
 		"ribbon_rhythm": return RibbonRhythmModelScript.score_rule_text()
-		"flower_pipes": return "每張完成工單 +1000，每次旋轉 −20，最低 0 分；三張全部供水才完成。"
-		"sign_balance": return "每段調整配重並連續穩定至少 0.52 秒得 70 分；中心精準落點得 100 分。五段安全可普通通關，七段全精準且零撞線可得小惡魔拍貼。"
-		"shadow_alignment": return "每輪合格最高 500 分，輪廓越吻合分數越高；三輪至少兩輪合格才算本局成功，三輪精準且零失誤、未輔助才得小惡魔拍貼。"
-		"bubble_photo": return "三張各 0–100 分：全身涵蓋 60、置中 30、合焦時機 10；合格還需泡泡完整包住全身。至少兩張合格成功，三張完美可得小惡魔拍貼。"
-		"bench_swap": return "每桌 300 分 − 交換次數 × 25；三桌完成才算本局成功。三桌皆最少交換、未輔助且未重排才得小惡魔拍貼。"
+		"flower_pipes": return "每完成一張工單 +1000，每轉一次水管 −20，最低 0 分。三張工單的花床都有水才算完成。"
+		"sign_balance": return "每一段都要動過配重，再連續穩住至少 0.52 秒，就有 70 分；停在正中間有 100 分。五段穩住就過關，七段都停在正中間，而且一次都沒有撞到線，會再送小惡魔拍貼。"
+		"shadow_alignment": return "每一輪合格最高 500 分，影子的輪廓越吻合分數越高。三輪裡面至少兩輪合格才算過關；沒有開輔助，三輪都很精準，也沒有失誤，才會送小惡魔拍貼。"
+		"bubble_photo": return "三張照片各 0–100 分：全身有入鏡 60、站在中間 30、合焦的時機 10。泡泡也要把全身包起來才算合格。至少兩張合格就過關，三張都完美會再送小惡魔拍貼。"
+		"bench_swap": return "每一桌 300 分 − 交換次數 × 25。三桌都排好才算過關；沒有開輔助，也沒有重排，三桌都用最少的次數換好，才會送小惡魔拍貼。"
 		"melody_memory": return MelodyMemoryModelScript.score_rule_text()
-	return "得分由已記錄的遊戲事件累加。"
+	return "分數是照遊戲裡記下來的每一筆加起來的。"
 
 func set_time_of_day(phase_id: Variant) -> void:
 	time_phase = TimeOfDayScript.normalize(phase_id)
@@ -1043,7 +1043,7 @@ func reset_round() -> void:
 			p = Vector2(250, 380)
 			target = BALLOON_MAILBOXES[0]
 			steering_target = p
-			prompt = "吹風練習：方向鍵或 WASD 推動氣球。Enter 隨時開始送件"
+			prompt = "先練習吹風：按方向鍵或 WASD 推氣球。準備好了隨時按 Enter 開始送"
 		"kite_rings":
 			var kite_snapshot: Dictionary = kite_model.snapshot()
 			p = Vector2(float(kite_snapshot.x), float(kite_snapshot.height))
@@ -1075,7 +1075,7 @@ func reset_round() -> void:
 				presentation.clear_held_controls()
 				presentation.set_process(true)
 				presentation.mouse_filter = Control.MOUSE_FILTER_STOP
-			prompt = "移動點光源的左右與深度，讓完整影形貼合牆上印記；按 Space 定影三輪"
+			prompt = "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 Space 定影，總共三輪"
 		"bubble_photo":
 			bubble_model.reset(assisted, time_phase)
 			_sync_presentation()
@@ -1095,7 +1095,7 @@ func reset_round() -> void:
 			_ensure_melody_voices()
 	twist.reset(self, mode)
 	if assisted:
-		prompt = "輔助已開：目標會標亮，判定範圍加寬"
+		prompt = "輔助有開：目標會亮起來，判定也會比較寬"
 	_sync_presentation()
 	_refresh_hud(true)
 	queue_redraw()
@@ -1210,9 +1210,9 @@ func _process(delta: float) -> void:
 
 func _set_balloon_intro_prompt() -> void:
 	match balloon_intro_step:
-		0: prompt = "練習 1/3　方向鍵／WASD 或移動滑鼠推動氣球。Enter 隨時出發"
-		1: prompt = "練習 2/3　按空白鍵／右鍵煞車；↑↓ 調整航線。Enter 隨時出發"
-		2: prompt = "練習 3/3　依序送達三個亮起的郵箱；進圈後煞停。Enter 開始計時"
+		0: prompt = "練習 1/3　用方向鍵／WASD 或移動滑鼠推氣球。隨時可以按 Enter 出發"
+		1: prompt = "練習 2/3　按空白鍵／右鍵煞車，按 ↑↓ 換風道。隨時可以按 Enter 出發"
+		2: prompt = "練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 Enter 開始計時"
 
 func _tick_kite(delta: float) -> void:
 	kite_model.step(delta)
@@ -1227,17 +1227,17 @@ func _tick_kite(delta: float) -> void:
 		var kind := str(marker.get("kind", ""))
 		var ring_label := "第 %d 環・" % (int(marker.get("ring", 0)) + 1)
 		if kind == "center":
-			_award_points("kite_center_" + str(marker.get("ring",0)), ring_label + "中心穿環", 100)
-			_feedback("穿過風環中心！", MINT)
+			_award_points("kite_center_" + str(marker.get("ring",0)), ring_label + "穿過正中間", 100)
+			_feedback("從風環正中間穿過去！", MINT)
 		elif kind == "edge":
-			_award_points("kite_edge_" + str(marker.get("ring",0)), ring_label + "擦邊穿環", 60)
-			_feedback("擦邊穿過風環", YELLOW)
+			_award_points("kite_edge_" + str(marker.get("ring",0)), ring_label + "擦到邊", 60)
+			_feedback("有穿過去，擦到風環的邊", YELLOW)
 		elif kind == "miss":
-			_award_points("kite_miss_" + str(_kite_marker_cursor), ring_label + "漏環（不計分）", 0)
-			_feedback("漏過風環，風箏已退回安全距離", PINK)
+			_award_points("kite_miss_" + str(_kite_marker_cursor), ring_label + "沒穿到（不扣分）", 0)
+			_feedback("風環沒有穿到，風箏先退回安全的地方", PINK)
 		elif kind == "line_snap":
-			_award_points("kite_line_snap_" + str(_kite_marker_cursor), ring_label + "斷線（不計分）", 0)
-			_feedback("風箏線張力過高，已安全復位", PINK)
+			_award_points("kite_line_snap_" + str(_kite_marker_cursor), ring_label + "斷線（不扣分）", 0)
+			_feedback("風箏線拉太緊了，風箏先回到安全的地方", PINK)
 		_kite_marker_cursor += 1
 	if bool(state.get("ended", false)):
 		_finish(bool(state.get("won", false)), bool(state.get("devil", false)))
@@ -1268,16 +1268,16 @@ func _tick_game(delta: float) -> void:
 				var stage_result: Dictionary = stage_results[_sign_stage_cursor]
 				if bool(stage_result.passed):
 					var stage_number := _sign_stage_cursor + 1
-					var stage_label := "第 %d 段・中心精準" % stage_number if bool(stage_result.precise) else "第 %d 段・安全帶" % stage_number
+					var stage_label := "第 %d 段・正中間" % stage_number if bool(stage_result.precise) else "第 %d 段・有穩住" % stage_number
 					_award_points("sign_stage_%d" % stage_number, stage_label, 100 if bool(stage_result.precise) else 70)
-					_feedback("中心精準！" if bool(stage_result.precise) else "穩住安全帶！", MINT if bool(stage_result.precise) else YELLOW)
+					_feedback("停在正中間！" if bool(stage_result.precise) else "有穩住！", MINT if bool(stage_result.precise) else YELLOW)
 				else:
-					_record_score_event("sign_stage_%d" % (_sign_stage_cursor + 1), "第 %d 段・未完成穩定" % (_sign_stage_cursor + 1), 0)
-					_feedback("這段沒有穩在安全帶", PINK)
+					_record_score_event("sign_stage_%d" % (_sign_stage_cursor + 1), "第 %d 段・沒有穩住" % (_sign_stage_cursor + 1), 0)
+					_feedback("這一段沒有穩在安全帶裡", PINK)
 				_sign_stage_cursor += 1
 			while _sign_impact_cursor < int(state.impacts):
 				_sign_impact_cursor += 1
-				_feedback("招牌撞到外側安全線", PINK)
+				_feedback("招牌撞到外面的安全線了", PINK)
 			if bool(state.ended):
 				_finish(bool(state.success), bool(state.devil_success))
 		"shadow_alignment": pass # Advanced by the bounded projection-model clock in _process.
@@ -1328,10 +1328,10 @@ func _on_shadow_shutter_requested() -> void:
 	var round_number := int(result.round) + 1
 	if bool(result.qualified):
 		_award_points("shadow_round_%d" % round_number, "第 %d 輪 · %s" % [round_number, "精準定影" if bool(result.perfect) else "合格定影"], int(result.score))
-		_feedback("影形吻合並完成定影" if bool(result.perfect) else "影形合格，進入下一輪", MINT if bool(result.perfect) else YELLOW)
+		_feedback("影子完全對上，定影成功" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW)
 	else:
-		_record_score_event("shadow_round_%d" % round_number, "第 %d 輪未達投影門檻" % round_number, 0)
-		_feedback("影形未合格；檢查左右與燈距後再定影", PINK)
+		_record_score_event("shadow_round_%d" % round_number, "第 %d 輪影子不合格" % round_number, 0)
+		_feedback("影子不合格，左右和遠近調好再定影一次", PINK)
 	_sync_shadow_progress()
 	_sync_presentation()
 	_refresh_hud(true)
@@ -1390,9 +1390,9 @@ func _tick_balloon(delta: float) -> void:
 		velocity *= 0.48
 		balloon_hazard_cooldown = 1.0
 		mistakes += 1
-		_award_points("balloon_hazard", "撞海膽（不計分）", 0)
+		_award_points("balloon_hazard", "撞到海膽（不扣分）", 0)
 		balloon_dock_hold = 0.0
-		_feedback("海膽擦到氣球！看風向繞過它", PINK)
+		_feedback("海膽擦到氣球了！看風往哪邊吹，繞過去", PINK)
 	var distance_to_mailbox := p.distance_to(target)
 	if distance_to_mailbox <= balloon_dock_radius:
 		if velocity.length() <= balloon_dock_speed:
@@ -1402,22 +1402,22 @@ func _tick_balloon(delta: float) -> void:
 				balloon_delivery_index += 1
 				count = balloon_delivery_index
 				devil_progress += 1
-				_award_points("mailbag_%d" % balloon_delivery_index, "第 %d 站・郵袋送達" % balloon_delivery_index, 150)
+				_award_points("mailbag_%d" % balloon_delivery_index, "第 %d 站・郵袋有送到" % balloon_delivery_index, 150)
 				balloon_dock_hold = 0.0
 				balloon_dock_miss_latched = false
 				if balloon_delivery_index >= BALLOON_MAILBOXES.size():
-					_feedback("三封郵袋都送達！", MINT)
+					_feedback("三封郵袋都送到了！", MINT)
 					_finish(true, not assisted and mistakes == 0 and devil_progress == 3)
 				else:
 					target = BALLOON_MAILBOXES[balloon_delivery_index]
-					_feedback("郵袋送達！下一站亮起了", MINT)
+					_feedback("郵袋送到了！下一站亮起來了", MINT)
 		else:
 			balloon_dock_hold = 0.0
 			if not balloon_dock_miss_latched:
 				balloon_dock_miss_latched = true
 				mistakes += 1
-				_award_points("balloon_fast_dock", "過快進站（不計分）", 0)
-				_feedback("郵箱前按空白鍵或右鍵煞車", YELLOW)
+				_award_points("balloon_fast_dock", "衝過頭（不扣分）", 0)
+				_feedback("到郵箱前面要按空白鍵或右鍵煞車", YELLOW)
 	else:
 		balloon_dock_hold = 0.0
 		balloon_dock_miss_latched = false
@@ -1443,7 +1443,7 @@ func _launch_balloon() -> void:
 	balloon_dock_miss_latched = false
 	balloon_hazard_cooldown = 0.0
 	steering_target = p
-	_feedback("出發！按方向鍵／WASD飛行，空白鍵或右鍵煞車", BLUE)
+	_feedback("出發！按方向鍵／WASD 飛，按空白鍵或右鍵煞車", BLUE)
 
 func _tick_crowd(delta: float) -> void:
 	crowd_model.step(delta)
@@ -1457,14 +1457,14 @@ func _tick_crowd(delta: float) -> void:
 		if event.kind == "safe":
 			var data: Dictionary = event.data
 			var earned := int(data.base) + int(data.efficiency) + int(data.rescue_bonus)
-			var parts := "通行 %d＋效率 %d" % [int(data.base), int(data.efficiency)]
+			var parts := "通過 %d＋沒等很久 %d" % [int(data.base), int(data.efficiency)]
 			if int(data.rescue_bonus) > 0: parts += "＋救援 %d" % int(data.rescue_bonus)
 			_award_points("crowd_group_%d" % int(data.id), "%s・等 %.1f 秒（%s）" % [_crowd_group_name(data), float(data.entry_wait), parts], earned)
 			_feedback("%s安全通過 +%d" % ["救援隊" if bool(data.get("rescue", false)) else "隊伍", earned], MINT)
 		elif event.kind == "expired":
 			var expired: Dictionary = event.data
-			_record_score_event("crowd_group_%d" % int(expired.id), "%s・等太久改道" % _crowd_group_name(expired), 0)
-			_feedback("%s等太久，改走別條路" % ("救援隊" if bool(expired.get("rescue", false)) else "隊伍"), PINK)
+			_record_score_event("crowd_group_%d" % int(expired.id), "%s・等太久，改走別條路" % _crowd_group_name(expired), 0)
+			_feedback("%s等太久，改走別條路了" % ("救援隊" if bool(expired.get("rescue", false)) else "隊伍"), PINK)
 	if bool(state.finished): _finish(bool(state.success), bool(state.devil))
 
 func _crowd_group_name(data: Dictionary) -> String:
@@ -1475,7 +1475,7 @@ func _request_crowd_lane(value: int) -> void:
 	lane = value
 	twist.switched_lane(value)
 	crowd_model.request_lane(value)
-	_feedback("安排橫向通行" if value == 0 else "安排縱向通行", BLUE)
+	_feedback("先讓橫向的人過" if value == 0 else "先讓縱向的人過", BLUE)
 	_sync_presentation()
 
 func _on_crowd_signal_requested(value: int) -> void:
@@ -1489,7 +1489,7 @@ func _tick_pipe(delta: float) -> void:
 	flower_cells = pipe_model.cells
 	move_count = int(state.total_turns)
 	pipe_connected = bool(state.connected)
-	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單與轉動計分", int(state.score) + twist.paid)
+	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單的分數", int(state.score) + twist.paid)
 	if pipe_model.order_index != previous_order:
 		pipe_cursor = 0
 		_feedback("工單 %d：%s" % [pipe_model.order_index + 1, str(state.brief)], MINT)
@@ -1502,7 +1502,7 @@ func _tick_pipe(delta: float) -> void:
 				if pipe_model.order_turns[index] > int(pipe_model.orders[index].turn_par): perfect = false
 			_finish(true, perfect)
 	elif pipe_model.completed_beds > previous_completed:
-		_feedback("花床已供水", MINT)
+		_feedback("花床有水了", MINT)
 
 func _hat_catch() -> void:
 	twist.pressed(&"catch")
@@ -1527,7 +1527,7 @@ func _tick_hats(delta: float) -> void:
 		if points > 0:
 			_award_points("hat_%d" % index, "第 %d 頂 %s・%s接住" % [index + 1, str(entry.get("name", "")), str(entry.get("grade", ""))], points)
 			var bonus := points - (HatRescueModelScript.CENTER_POINTS if status == "center" else HatRescueModelScript.EDGE_POINTS)
-			var bonus_text := "（連續中心 +%d）" % bonus if bonus > 0 else ""
+			var bonus_text := "（連續正中間 +%d）" % bonus if bonus > 0 else ""
 			_feedback("第 %d 頂%s　+%d%s" % [index + 1, str(entry.get("grade", "")), points, bonus_text], MINT if status == "center" else YELLOW)
 		else:
 			_award_points("hat_miss_%d" % index, "第 %d 頂 %s・漏接" % [index + 1, str(entry.get("name", ""))], 0)
@@ -1808,7 +1808,7 @@ func _press_action() -> void:
 			var tolerance := _fountain_hit_tolerance()
 			# An early spammed key before the water's pre-cue cannot burn the next jump.
 			if error < -tolerance - FOUNTAIN_TIMING_EPSILON:
-				_feedback("還沒到起跳拍：跟著側邊水柱數拍，下一拍再跳", BLUE)
+				_feedback("還不是起跳的時候：跟著旁邊的水柱數，下一拍再跳", BLUE)
 				return
 			if error > tolerance + FOUNTAIN_TIMING_EPSILON:
 				_tick_fountain()
@@ -1854,8 +1854,8 @@ func _tick_fountain() -> void:
 		fountain_grades.append("錯過")
 		fountain_errors_ms.append(0)
 		mistakes += 1
-		_record_score_event("fountain_jump_%d" % missed_index, "第%d跳・%s・錯過拍點" % [missed_index, FountainJumpModelScript.phrase_name(missed_index - 1)], 0)
-		_feedback("第 %d 跳錯過拍點・沒有輸入" % missed_index, PINK)
+		_record_score_event("fountain_jump_%d" % missed_index, "第%d跳・%s・沒跳到" % [missed_index, FountainJumpModelScript.phrase_name(missed_index - 1)], 0)
+		_feedback("第 %d 跳錯過了，你沒有按" % missed_index, PINK)
 		if fountain_attempts >= 3:
 			_finish(count == 3, _fountain_devil_earned())
 	beat_window = fountain_attempts < 3 and absf(phase - _fountain_beat_time(fountain_attempts)) <= _fountain_perfect_tolerance() + FOUNTAIN_TIMING_EPSILON
@@ -1967,7 +1967,7 @@ func _sync_ribbon_model(_source: String) -> void:
 	while _ribbon_error_cursor < int(state.get("error_count", 0)):
 		_ribbon_error_cursor += 1
 		twist.pressed(&"ribbon_miss")
-		_feedback(str(state.get("last_event", "這拍失誤")), PINK)
+		_feedback(str(state.get("last_event", "這一拍沒踩到")), PINK)
 	var notes := int(state.get("note_played_serial", 0))
 	while _ribbon_note_cursor < notes:
 		var cue: Dictionary = RibbonRhythmModelScript.GESTURES[_ribbon_note_cursor]
@@ -2029,8 +2029,8 @@ func _rotate_pipe_index(idx: int) -> void:
 	flower_cells = pipe_model.cells
 	move_count = int(state.total_turns)
 	pipe_connected = bool(state.connected)
-	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單與轉動計分", int(state.score) + twist.paid)
-	if pipe_connected: _feedback("泉水接通了，看看花床！", MINT)
+	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單的分數", int(state.score) + twist.paid)
+	if pipe_connected: _feedback("水接通了，你看花床！", MINT)
 	_sync_presentation()
 
 func _pipe_solved() -> bool:
@@ -2042,7 +2042,7 @@ func _bubble_shutter() -> void:
 	var result: Dictionary = bubble_model.shutter()
 	if not bool(result.get("accepted", false)):
 		if str(result.get("reason", "")) == "not_ready":
-			_feedback("姿勢未準備，不消耗本輪", YELLOW)
+			_feedback("姿勢還沒擺好，這次不算", YELLOW)
 			_sync_presentation()
 			_refresh_hud()
 		return
@@ -2084,18 +2084,18 @@ func _sync_bubble_photo_events() -> void:
 		var round_index := int(shot.get("round", _bubble_photo_cursor))
 		if bool(shot.get("captured", false)):
 			var amount := int(shot.get("score", 0))
-			var grade := "完美全身" if bool(shot.get("perfect", false)) else "合格全身" if bool(shot.get("qualified", false)) else "泡泡未包全身" if not bool(shot.get("bubble_enveloped", false)) else "相框裁切" if not bool(shot.get("frame_enclosed", false)) else "構圖未達標"
+			var grade := "完美全身" if bool(shot.get("perfect", false)) else "全身合格" if bool(shot.get("qualified", false)) else "泡泡沒包到全身" if not bool(shot.get("bubble_enveloped", false)) else "相框切到人了" if not bool(shot.get("frame_enclosed", false)) else "構圖不合格"
 			_award_points("photo_%d" % round_index, "第 %d 張 · %s" % [round_index + 1, grade], amount)
 			if bool(shot.get("qualified", false)):
 				_feedback("第 %d 張合格・%d 分" % [round_index + 1, amount], MINT if bool(shot.get("perfect", false)) else YELLOW)
 			elif not bool(shot.get("bubble_enveloped", false)):
-				_feedback("第 %d 張泡泡未包住全身・%d 分" % [round_index + 1, amount], PINK)
+				_feedback("第 %d 張泡泡沒有包住全身・%d 分" % [round_index + 1, amount], PINK)
 			else:
-				_feedback("第 %d 張未達合格構圖・%d 分" % [round_index + 1, amount], PINK)
+				_feedback("第 %d 張構圖不合格・%d 分" % [round_index + 1, amount], PINK)
 		else:
 			mistakes += 1
 			_record_score_event("photo_%d" % round_index, "第 %d 張 · 錯過快門" % (round_index + 1), 0)
-			_feedback("第 %d 次錯過快門" % (round_index + 1), PINK)
+			_feedback("第 %d 張沒有拍到" % (round_index + 1), PINK)
 		_bubble_photo_cursor += 1
 	count = photos.size()
 	beat = int(state.qualified_count)
@@ -2134,7 +2134,7 @@ func _sync_bench_state() -> void:
 	if model_score > _bench_score_published:
 		var table_number := mini(count, BenchSwapModelScript.LEVELS.size())
 		var solved: Dictionary = ledger.back()
-		_award_points("bench_table_%d" % table_number, "第 %d 桌 · 最少 %d 次 · 實際 %d 次" % [table_number, int(solved.optimal_moves), int(solved.moves)], model_score - _bench_score_published)
+		_award_points("bench_table_%d" % table_number, "第 %d 桌 · 最少 %d 次 · 你用了 %d 次" % [table_number, int(solved.optimal_moves), int(solved.moves)], model_score - _bench_score_published)
 	_bench_score_published = model_score
 	var current_event := str(state.get("last_event", ""))
 	if current_event != _bench_last_event:
@@ -2221,7 +2221,7 @@ func _settle_melody() -> void:
 	_melody_finale_snapshot["heard_notes"] = []
 	_melody_finale_snapshot["rhythm"] = MelodyMemoryModelScript.RHYTHMS[MelodyMemoryModelScript.PHRASE_COUNT - 1]
 	_melody_finale_snapshot["current_cue"] = -1
-	prompt = "三句合奏完成：終曲"
+	prompt = "三句都完成了，大家一起合奏"
 	_refresh_hud(true)
 
 func _tick_melody_finale(delta: float) -> void:
@@ -2285,7 +2285,7 @@ func _on_melody_replay_requested() -> void:
 	melody_model.replay_phrase()
 	_sync_melody_state()
 	if int(melody_snapshot.get("replay_count", 0)) > before_replays:
-		_feedback(str(melody_snapshot.get("last_event", "重聽樂句")), BLUE)
+		_feedback(str(melody_snapshot.get("last_event", "再聽一次這句")), BLUE)
 	queue_redraw()
 
 func show_launch_notice(message: String) -> void:
@@ -2342,7 +2342,7 @@ func _design_transform() -> void:
 	draw_set_transform((size - DESIGN_SIZE * scale_factor) * 0.5, 0.0, Vector2.ONE * scale_factor)
 
 func _score(amount: int) -> void:
-	_award_points("mailbag", "郵袋交付", amount)
+	_award_points("mailbag", "送郵袋", amount)
 
 func _award_points(key: String, label: String, amount: int, event_count: int = 1) -> void:
 	score += amount
@@ -2370,7 +2370,7 @@ func _record_score_event(key: String, label: String, amount: int, event_count: i
 		score_events.append({"key": key, "label": label, "amount": amount, "count": event_count})
 		return
 	# Keep the ledger bounded without dropping any earned or deducted points.
-	var aggregate: Dictionary = {"key": "other_events", "label": "其他得分事件", "amount": amount, "count": event_count}
+	var aggregate: Dictionary = {"key": "other_events", "label": "其他分數", "amount": amount, "count": event_count}
 	for index in score_events.size():
 		if str(score_events[index].get("key", "")) == "other_events":
 			aggregate = score_events[index]
@@ -2810,7 +2810,7 @@ func _definition() -> Dictionary:
 	if not encounter.is_empty() and str(encounter.get("id", "")) == game_id: return encounter
 	var item := GameCatalog.find(game_id)
 	if not item.is_empty(): return item
-	return {"name":"小遊戲", "goal":"完成挑戰", "instructions":"依畫面提示操作", "devil_hint":"完成額外條件", "devil":"完成額外條件", "ordinary":"完成挑戰"}
+	return {"name":"小遊戲", "goal":"完成這個遊戲", "instructions":"照畫面上的提示操作", "devil_hint":"做到額外的條件", "devil":"做到額外的條件", "ordinary":"完成這個遊戲"}
 
 func _draw_game() -> void:
 	match mode:
@@ -2916,14 +2916,14 @@ func _draw_balloon() -> void:
 		draw_colored_polygon(PackedVector2Array([ribbon_end,ribbon_end+Vector2(tail_direction*18,-3),ribbon_end+Vector2(tail_direction*8,8)]),PINK)
 	_draw_balloon_wind_gauge()
 	if balloon_started:
-		_draw_scene_label("郵袋 " + str(balloon_delivery_index) + " / 3　　煞停進入第 " + str(balloon_delivery_index+1) + " 號信箱",Vector2(640,585),18)
+		_draw_scene_label("郵袋 " + str(balloon_delivery_index) + " / 3　　煞車停進第 " + str(balloon_delivery_index+1) + " 號信箱",Vector2(640,585),18)
 		if balloon_dock_hold > 0.0:
 			var dock_fraction := clampf(balloon_dock_hold / BALLOON_DOCK_HOLD_SECONDS,0.0,1.0)
 			draw_rect(Rect2(target.x-48,target.y+balloon_dock_radius+6,96,8),Color("#31495b"),true)
 			draw_rect(Rect2(target.x-48,target.y+balloon_dock_radius+6,96*dock_fraction,8),MINT,true)
 	else:
-		var lesson: String = ["1　← →／WASD 推動", "2　↑↓ 換風道　・　空白／右鍵煞車", "3　投遞三站　・　Enter 開始計時"][balloon_intro_step]
-		_draw_scene_label("黑郵投遞練習　" + lesson,Vector2(470,205),17)
+		var lesson: String = ["1　← →／WASD 推氣球", "2　↑↓ 換風道　・　空白／右鍵煞車", "3　送三站　・　Enter 開始計時"][balloon_intro_step]
+		_draw_scene_label("送郵袋練習　" + lesson,Vector2(470,205),17)
 
 func _draw_balloon_wind_gauge() -> void:
 	var plate := Rect2(930,174,285,92)
@@ -2967,7 +2967,7 @@ func _draw_crowd() -> void:
 	# Signal aspect and arrow show the selected direction with a friendly signal keeper.
 	draw_rect(Rect2(586,238,108,92),Color("#76533f"),true); draw_rect(Rect2(594,246,92,76),Color("#bd9263"),false,3)
 	draw_circle(Vector2(640,270),20,MINT if lane==0 else Color("#563f52")); draw_circle(Vector2(640,300),13,PINK if lane==1 else Color("#563f52"))
-	_draw_scene_label("切換行人燈　Q / E 或點擊　　放行　"+str(count)+" / 6",Vector2(640,558),17)
+	_draw_scene_label("換行人燈　Q / E 或點卡片　　通過　"+str(count)+" / 6",Vector2(640,558),17)
 
 func _draw_ribbon() -> void:
 	# Dancer and stage ribbon trace a unique eight-count phrase across the proscenium.
@@ -2985,7 +2985,7 @@ func _draw_ribbon() -> void:
 		draw_circle(Vector2(x,420), 30, c); draw_arc(Vector2(x,420),35,0,TAU,32,Color("#f5d69d"),2)
 	var labels := ["←","→","跳","→","←","跳","←","→"]
 	for i in 8: draw_string(FontProfiles.current_font(), Vector2(310+i*90,429), labels[i], HORIZONTAL_ALIGNMENT_CENTER, 40, 24, PAPER)
-	_draw_scene_label("跟著舞者依序轉向與跳步　　←　→　空白鍵",Vector2(640,290),20)
+	_draw_scene_label("跟著跳舞的人轉方向、跳起來　　←　→　空白鍵",Vector2(640,290),20)
 	draw_circle(Vector2(640,535), 26, YELLOW if beat_window else Color("#617b8f")); draw_circle(Vector2(640,535),8,Color("#fff4d3"))
 	for i in mini(8,beat): draw_circle(Vector2(475+i*34,570),5,MINT)
 
@@ -3021,7 +3021,7 @@ func _draw_flower() -> void:
 		for d in 4:
 			if flower_cells[cell] & bits[d]: draw_line(Vector2(x+56,y+32),Vector2(x+56+dirs[d].x*32,y+32+dirs[d].y*25),Color("#9cf0eb",0.68),4)
 	_draw_topiary(Vector2(1020,508),0.72)
-	_draw_scene_label("轉動方管讓水從左上泉口流進右下花槽　　步數 " + str(move_count),Vector2(640,575),16)
+	_draw_scene_label("轉水管，讓水從左上的泉口流到右下的花槽　　步數 " + str(move_count),Vector2(640,575),16)
 
 func _draw_sign() -> void:
 	# A pier carpenter balances a real two-sided painted sign on its brass pivot.
@@ -3045,7 +3045,7 @@ func _draw_sign() -> void:
 	var needle_x := 640.0 + balance * 300.0
 	draw_colored_polygon(PackedVector2Array([Vector2(needle_x,550),Vector2(needle_x-10,566),Vector2(needle_x+10,566)]),Color("#d86f78"))
 	var wind_direction := -1 if sin(phase*1.7)<0 else 1
-	_draw_scene_label("← → 或點擊兩側壓平招牌　　海風　" + ("←" if wind_direction<0 else "→") + "　穩住 " + str(count) + " / 7 拍",Vector2(640,220),19)
+	_draw_scene_label("按 ← → 或點兩邊，把招牌壓平　　海風　" + ("←" if wind_direction<0 else "→") + "　穩住 " + str(count) + " / 7 拍",Vector2(640,220),19)
 	for i in 4:
 		var wx := 520.0+i*78.0
 		draw_line(Vector2(wx,278),Vector2(wx+wind_direction*22,278),Color("#b27b58",0.62),2)
@@ -3073,7 +3073,7 @@ func _draw_shadow() -> void:
 		var in_band := absf((tick_x-940.0)/300.0-(0.18 if assisted else 0.0)) < (0.13 if assisted else 0.065)
 		draw_line(Vector2(tick_x,584),Vector2(tick_x,604),MINT if in_band else YELLOW,3)
 	draw_circle(Vector2(x,592),8,PINK)
-	_draw_scene_label("拖曳影燈，讓小角角的影子貼合珊瑚紙影" + ("　輔助目標偏右" if assisted else ""),Vector2(640,220),19)
+	_draw_scene_label("拖著燈走，讓小角角的影子跟珊瑚紙影疊在一起" + ("　有開輔助，目標偏右" if assisted else ""),Vector2(640,220),19)
 	draw_rect(Rect2(386,533,150,28),Color("#20364c"),true); draw_rect(Rect2(386,533,clampf(alignment_hold/3.0,0,1)*150,28),MINT,true)
 	_draw_scene_label("穩住 %.1f / 3 秒" % alignment_hold,Vector2(390,554),13,HORIZONTAL_ALIGNMENT_LEFT)
 
@@ -3090,9 +3090,9 @@ func _draw_bench() -> void:
 		draw_circle(Vector2(x+19,326),10,group_color); draw_circle(Vector2(x+16,323),2,PAPER)
 		draw_circle(Vector2(x,462),18,Color("#e7cc98")); draw_string(FontProfiles.current_font(),Vector2(x-12,469),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,24,14,INK)
 		if select_index == i: draw_arc(Vector2(x,339),58,0,TAU,36,YELLOW,5)
-	var pairs := "整理順序，讓四位朋友坐回編號座位　　好友徽章：珊瑚 1＋2　海草 3＋4"
+	var pairs := "排好順序，讓四個人坐回自己號碼的座位　　好友徽章：珊瑚 1＋2　海草 3＋4"
 	_draw_scene_label(pairs,Vector2(640,245),18)
-	_draw_scene_label("點選／按編號交換　　已交換 " + str(move_count) + " 次",Vector2(640,520),18)
+	_draw_scene_label("點選／按號碼交換　　換了 " + str(move_count) + " 次",Vector2(640,520),18)
 	for i in 4:
 		draw_circle(Vector2(480+i*108,565),14,MINT if seats[i]==i else Color("#c8b68d"))
 		draw_string(FontProfiles.current_font(),Vector2(470+i*108,570),"✓" if seats[i]==i else str(i+1),HORIZONTAL_ALIGNMENT_CENTER,20,12,INK)

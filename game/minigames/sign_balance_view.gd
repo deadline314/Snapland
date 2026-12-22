@@ -6,7 +6,7 @@ signal balance_requested(value: float)
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const StageProps = preload("res://game/minigames/stage_props.gd")
-const INPUT_HELP := "按住方向鍵移動配重　·　拖曳滑軌微調"
+const INPUT_HELP := "按住方向鍵移動配重　·　拖滑軌微調"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const HUD_SAFE_RECT := Rect2(34.0, 18.0, 1212.0, 112.0)
 const SCENE_BOUNDS := Rect2(0.0, 0.0, 1280.0, 720.0)
@@ -533,7 +533,7 @@ func _draw_balance_gauges(ink: Color, brass: Color, terracotta: Color, paper: Co
 	var scale_left := ANGLE_GAUGE.position.x
 	var scale_width := ANGLE_GAUGE.size.x
 	var units_per_radian := scale_width / 1.64
-	_label(Vector2(352.0, 532.0), "支點角度", ivory, HORIZONTAL_ALIGNMENT_LEFT, 120, 14)
+	_label(Vector2(352.0, 532.0), "招牌角度", ivory, HORIZONTAL_ALIGNMENT_LEFT, 120, 14)
 	_label(Vector2(822.0, 532.0), "安全帶 ±%.2f" % safe_limit, ivory, HORIZONTAL_ALIGNMENT_RIGHT, 130, 13)
 	draw_rect(ANGLE_GAUGE.grow(4.0), Props.deepen(Props.BRASS))
 	draw_rect(ANGLE_GAUGE.grow(2.0), Props.BRASS)
@@ -558,7 +558,7 @@ func _draw_balance_gauges(ink: Color, brass: Color, terracotta: Color, paper: Co
 	var weight_x := lerpf(WEIGHT_RAIL.position.x + 17.0, WEIGHT_RAIL.end.x - 17.0, (float(_snapshot.get("balance", 0.0)) + 1.0) * 0.5)
 	Props.contact_shadow(self, Vector2(weight_x + 3.0, rail_y + 14.0), 34.0, 0.45)
 	Props.token(self, Vector2(weight_x, rail_y), 16.0, brass.darkened(0.10))
-	_label(Vector2(356.0, 680.0), str(_snapshot.get("last_event", "先看風旗預告，再微調配重")), ivory, HORIZONTAL_ALIGNMENT_CENTER, 564, 14)
+	_label(Vector2(356.0, 680.0), str(_snapshot.get("last_event", "先看風旗預告，再慢慢調配重")), ivory, HORIZONTAL_ALIGNMENT_CENTER, 564, 14)
 
 func _draw_controls_panel(paper: Color, brass: Color, ink: Color) -> void:
 	_board(CONTROLS_PANEL)
@@ -580,9 +580,9 @@ func _draw_round_marks(ink: Color, brass: Color, paper: Color) -> void:
 	var forecast_seconds := float(_snapshot.get("forecast_seconds", 0.0))
 	var message := str(_snapshot.get("last_event", ""))
 	if forecast_visible:
-		message = "%.1f 秒後受風 · 先移配重" % forecast_seconds
+		message = "%.1f 秒後起風 · 先移配重" % forecast_seconds
 	elif message.is_empty():
-		message = "穩住中央亮帶，抵住來風"
+		message = "停在中間的亮帶，把風頂住"
 	_label(Vector2(207.0, 207.0), message, ivory, HORIZONTAL_ALIGNMENT_CENTER, 170, 11)
 
 func draw_round_rect(rect: Rect2, radius: float, color: Color) -> void:

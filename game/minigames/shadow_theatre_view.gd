@@ -341,7 +341,7 @@ func _build_shutter_button() -> void:
 	_shutter_button = Button.new()
 	_shutter_button.name = "ShadowShutterButton"
 	_shutter_button.text = "定影　Space"
-	_shutter_button.tooltip_text = "按下快門，依目前真實投影判定"
+	_shutter_button.tooltip_text = "按下去就會定影，照現在牆上的影子判定"
 	_shutter_button.focus_mode = Control.FOCUS_ALL
 	_shutter_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shutter_button.anchor_left = 1.0

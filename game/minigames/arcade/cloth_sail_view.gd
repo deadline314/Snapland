@@ -43,16 +43,16 @@ func _draw_scene() -> void:
 	else:
 		_reef(at)
 	_cloth(36, Color("#1e477a"), Color("#58bace"))
-	var word := "海鷗！按住 ↓" if state.gull else "浪頭最高時跳"
+	var word := "海鷗！按住 ↓" if state.gull else "浪最高的時候跳"
 	if state.ready and not state.gull:
 		word = "現在跳！"
 		direction_mark(spot - Vector2(0, 204), Vector2.UP, GOLD, 5)
 		for side in [-1, 1]:
 			sparkle(spot + Vector2(114 * side, -39), 24)
 	if state.early:
-		word = "跳早了"
+		word = "太早跳了"
 	elif state.checked:
-		word = "過了！"
+		word = "過去了！"
 	marquee(Vector2(640, 603), word, 290, MINT if state.ready else GOLD)
 
 
@@ -121,4 +121,4 @@ func _capsize() -> void:
 		var dir := Vector2(sin(angle), -cos(angle))
 		bead(Vector2(540, 483) + dir * (59 + 139 * rise), Vector2(5, 12), FOAM, angle)
 	_cloth(29, BLUE, FOAM)
-	marquee(Vector2(640, 606), "等浪抬高再跳", 274)
+	marquee(Vector2(640, 606), "等浪升高再跳", 274)

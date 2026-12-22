@@ -367,7 +367,7 @@ func _draw_instruments(ink: Color, paper: Color, brass: Color, teal: Color, cora
 		var sink := 6.0 if active else 0.0
 		Props.key_cap(self, box, active, true, Color("#1f4c5a"))
 		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 18 + sink), KEY_LABELS[index] + "  " + INSTRUMENT_NAMES[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 16, Color("#f4eedc"))
-		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 35 + sink), "或鍵盤 " + SECONDARY_KEYS[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 12, Color("#c7dbd4"))
+		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 35 + sink), "或按 " + SECONDARY_KEYS[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 12, Color("#c7dbd4"))
 
 ## Offset, tilt and scale for one instrument this frame (identity when motion is reduced).
 func _instrument_motion(index: int, active: bool) -> Dictionary:
@@ -466,25 +466,25 @@ func _draw_controls(ink: Color, paper: Color, coral: Color) -> void:
 		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 48, REPLAY_RECT.position.y + 32), "重聽 %d/%d" % [int(_snapshot.get("replay_count", 0)), int(_snapshot.get("replay_limit", 2))], HORIZONTAL_ALIGNMENT_LEFT, 95, 17, ivory)
 	else:
 		Props.key_cap(self, REPLAY_RECT, false, false)
-		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 10, REPLAY_RECT.position.y + 32), "重聽（演奏時）", HORIZONTAL_ALIGNMENT_CENTER, 130, 14, Color("#a7b8b6"))
+		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 10, REPLAY_RECT.position.y + 32), "重聽（換你敲時）", HORIZONTAL_ALIGNMENT_CENTER, 130, 14, Color("#a7b8b6"))
 	# The "pitch + rhythm" legend plate is gone: the tutorial says it, and the
 	# stage strip above the instruments already names what to listen for.
 	Props.metal_plate(self, Rect2(682, 603, 362, 28), ui_ink, false)
-	draw_string(FontProfiles.current_font(), Vector2(690, 622), "錯誤 %d   精準音 %d" % [int(_snapshot.get("error_count", 0)), int(_snapshot.get("precise_notes", 0))], HORIZONTAL_ALIGNMENT_RIGHT, 346, 14, ivory)
+	draw_string(FontProfiles.current_font(), Vector2(690, 622), "敲錯 %d   精準 %d" % [int(_snapshot.get("error_count", 0)), int(_snapshot.get("precise_notes", 0))], HORIZONTAL_ALIGNMENT_RIGHT, 346, 14, ivory)
 	if _reduced_motion:
 		Props.metal_plate(self, Rect2(974, 146, 220, 25), ui_ink, false)
-		draw_string(FontProfiles.current_font(), Vector2(973, 163), "靜態音符標記", HORIZONTAL_ALIGNMENT_RIGHT, 220, 14, ivory)
+		draw_string(FontProfiles.current_font(), Vector2(973, 163), "音符圖示", HORIZONTAL_ALIGNMENT_RIGHT, 220, 14, ivory)
 
 func _stage_feedback_message() -> String:
 	match str(_snapshot.get("phase", "listen")):
-		"listen": return "先聽完樂句，記住四件樂器的順序"
-		"ready": return "準備重現旋律，留意音高與節奏"
-		"active": return "依照剛才聽到的順序演奏"
-		"wrong_pause": return "再聽一次，留意旋律的高低與間隔"
-		"complete": return "這段合奏完成"
-		"encore": return "全體樂器一起合奏剛完成的樂句"
-		"finale": return "三句完成：終曲合奏"
-		_: return "跟著手搖樂譜聽拍點"
+		"listen": return "先把這句聽完，記住四種樂器的先後"
+		"ready": return "準備換你敲，注意音的高低和節奏"
+		"active": return "照剛才聽到的順序敲"
+		"wrong_pause": return "再聽一次，注意高低和中間隔多久"
+		"complete": return "這句完成了"
+		"encore": return "所有樂器一起再奏一次這一句"
+		"finale": return "三句都完成了：大家一起合奏"
+		_: return "跟著手搖樂譜聽拍子"
 
 func _draw_ellipse(center: Vector2, radius: Vector2, color: Color, filled: bool = true, width: float = -1.0) -> void:
 	draw_ellipse(center, radius.x, radius.y, color, filled, width, true)
@@ -525,11 +525,11 @@ func _draw_phase_steps(ink: Color, brass: Color, teal: Color) -> void:
 
 func _phase_label() -> String:
 	match str(_snapshot.get("phase", "listen")):
-		"listen": return "聽・看樂句"
-		"ready": return "準備演奏"
-		"active": return "照節奏重現"
+		"listen": return "先聽這一句"
+		"ready": return "準備換你敲"
+		"active": return "照節奏敲"
 		"wrong_pause": return "再聽一次"
-		"complete": return "合奏完成"
-		"encore": return "合奏回放"
-		"finale": return "終曲合奏"
+		"complete": return "完成了"
+		"encore": return "一起再奏一次"
+		"finale": return "最後大合奏"
 		_: return "海風樂譜"

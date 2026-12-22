@@ -55,20 +55,20 @@ var _feint_due := false
 
 
 func _init() -> void:
-	verb = "人浪到你這格就按鍵起立"
-	hint = [["空白鍵", "起立"]]
+	verb = "人浪傳到你這一格，就按下去站起來"
+	hint = [["空白鍵", "站起來"]]
 	round_seconds = 45.0
 	thresholds = [90, 250, 400]
 	verdicts = [
-		"只有你站著。大家記住你了。",
-		"點到幾次名，位子保住。",
-		"整個看台跟你同一拍。",
-		"浪繞滿場，點名的放棄了。",
+		"只有你站著，大家都記住你了。",
+		"有點到幾次名，位子有保住。",
+		"整個看台都跟你同一拍。",
+		"人浪繞滿全場，點名的人放棄了。",
 	]
 	variants = [
-		{"id": "standard", "label": "週末人浪", "doubles": 0.0, "reverse": 0.0},
-		{"id": "double", "label": "雙重人浪", "doubles": 0.5, "reverse": 0.0},
-		{"id": "reverse", "label": "反向人浪", "doubles": 0.0, "reverse": 0.5},
+		{"id": "standard", "label": "週末的人浪", "doubles": 0.0, "reverse": 0.0},
+		{"id": "double", "label": "兩道人浪", "doubles": 0.5, "reverse": 0.0},
+		{"id": "reverse", "label": "反方向的人浪", "doubles": 0.0, "reverse": 0.5},
 	]
 	score_label = "人浪得分"
 	view_script = View
@@ -218,7 +218,7 @@ func _miss(crest: Dictionary) -> void:
 	misses += 1
 	streak = 0
 	sound(45)
-	add_mistake("人浪斷了…")
+	add_mistake("人浪斷掉了…")
 
 
 func _alone() -> void:

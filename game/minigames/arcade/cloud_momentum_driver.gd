@@ -28,13 +28,13 @@ var _last_whale := 1
 
 
 func _init() -> void:
-	verb = "搭上風柱，滑到星星下方拍！"
-	hint = [["← →", "換風道"], ["空白 / A", "仰拍"]]
+	verb = "搭風滑到星星下面，抬頭拍下來！"
+	hint = [["← →", "換風道"], ["空白 / A", "往上拍"]]
 	participation_buttons = [&"action", &"left", &"right"]
 	thresholds = [960, 1250, 1400]
 	score_label = "星光"
-	verdicts = ["小雲船學會了噴水。", "仰拍成功！", "雲上攝影師！", "六顆星星都在閃！"]
-	variants = [{"id":"west", "label":"西風上岸"}, {"id":"east", "label":"東風上岸"}]
+	verdicts = ["小雲船學會噴水了。", "往上拍到了！", "雲上攝影師！", "六顆星星都在發亮！"]
+	variants = [{"id":"west", "label":"風從西邊來"}, {"id":"east", "label":"風從東邊來"}]
 	view_script = VIEW
 
 
@@ -81,7 +81,7 @@ func _play(button: StringName) -> void:
 		section = "print"
 	else:
 		_combo = 0
-		funny_fail("再飛高一點！" if height < _focus_height() else "往星星那邊！")
+		funny_fail("再飛高一點！" if height < _focus_height() else "再往星星那邊一點！")
 		sound(47)
 		section = "oops"
 

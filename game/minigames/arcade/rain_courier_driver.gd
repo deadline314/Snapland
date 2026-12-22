@@ -39,14 +39,14 @@ var _count := 0
 
 
 func _init() -> void:
-	verb = "衝到下個雨棚"
-	hint = [["← →", "跑"], ["雨棚", "會破"]]
+	verb = "趁雨還沒來，跑到下一個雨棚"
+	hint = [["← →", "跑"], ["雨棚", "會破掉"]]
 	round_seconds = 50.0
 	thresholds = [240, 480, 720]
-	verdicts = ["湯冷了，客人還沒冷靜。", "送到了，盒子黏在手上。", "湯是熱的，客人找你五塊。", "盒子是乾的，老闆懷疑你沒出門。"]
+	verdicts = ["湯冷掉了，客人還在生氣。", "有送到，盒子黏在你手上。", "湯還是熱的，客人找你五塊。", "盒子是乾的，老闆懷疑你沒有出門。"]
 	variants = [
-		{"id": "dense", "label": "雨一陣接一陣", "gap": [2.5, 1.45], "wide": [190.0, 270.0], "hole": [170.0, 270.0]},
-		{"id": "torn", "label": "雨棚又小又破", "gap": [2.9, 1.7], "wide": [130.0, 190.0], "hole": [150.0, 230.0]},
+		{"id": "dense", "label": "雨下一陣停一陣", "gap": [2.5, 1.45], "wide": [190.0, 270.0], "hole": [170.0, 270.0]},
+		{"id": "torn", "label": "雨棚很小又會破", "gap": [2.9, 1.7], "wide": [130.0, 190.0], "hole": [150.0, 230.0]},
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "跑腿費"
@@ -145,7 +145,7 @@ func _fill(roof: Dictionary, amount: float) -> void:
 	burst_at = clock
 	burst_spot = float(roof.x) + float(roof.wide) * 0.5
 	sound(129)
-	if at > float(roof.x) and at < float(roof.x) + float(roof.wide): _wet(DUMP, "破了")
+	if at > float(roof.x) and at < float(roof.x) + float(roof.wide): _wet(DUMP, "雨棚破了")
 	elif absf(at - burst_spot) < float(roof.wide) * 0.5 + 90.0: feel(&"near", 0.8)
 
 
@@ -188,7 +188,7 @@ func _serve() -> void:
 		serve_at = clock
 		serve_spot = spot
 		if box > 0.85: feel(&"big")
-		pay(paid, "全乾" if box > 0.85 else ("濕了" if box < 0.4 else "送到"), 76 + mini(served, 8))
+		pay(paid, "完全沒濕" if box > 0.85 else ("有點濕" if box < 0.4 else "送到"), 76 + mini(served, 8))
 		box = 1.0
 		return
 

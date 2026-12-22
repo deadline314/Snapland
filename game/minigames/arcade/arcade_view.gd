@@ -449,9 +449,9 @@ func _draw_closing_card() -> void:
 	_card_text(centre, 0.0, Vector2(-430, 0), str(shown), 92, TERM_BONE, 1.0 + tick, true, _digits)
 	# How far the next line was: the reason to go again.
 	if earned < 3:
-		_card_text(centre, 0.0, Vector2(-430, 78), "再 %d 分是%s" % [maxi(1, int(lines[earned]) - total), Medal.NAMES[earned + 1]], 22, TERM_AMBER, 1.0, false)
+		_card_text(centre, 0.0, Vector2(-430, 78), "再 %d 分就有%s" % [maxi(1, int(lines[earned]) - total), Medal.NAMES[earned + 1]], 22, TERM_AMBER, 1.0, false)
 	else:
-		_card_text(centre, 0.0, Vector2(-430, 78), "全部拿走", 22, TERM_AMBER, 1.0, false)
+		_card_text(centre, 0.0, Vector2(-430, 78), "全部拿到了", 22, TERM_AMBER, 1.0, false)
 	# The medal drops in after a beat and squashes as it lands.
 	var drop_age := elapsed - 0.3
 	var fall := 0.0 if reduced_motion else -300.0 * (1.0 - smoothstep(0.0, 0.26, drop_age))

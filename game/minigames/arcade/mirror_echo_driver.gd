@@ -58,11 +58,11 @@ var _last_beat := -1
 
 
 func _init() -> void:
-	verb = "看雙雙擺的三個姿勢，下一小節照拍子擺回去！"
+	verb = "看雙雙擺三個姿勢，下一小節照拍子跟著擺！"
 	hint = [["方向鍵", "擺姿勢（左、右、上、蹲）"]]
 	round_seconds = 120.0
 	thresholds = [900, 1200, 1400]
-	verdicts = ["你被關進鏡子裡了。", "鏡子碎了，雙雙認輸！", "拍子真準，雙雙都看傻了。", "雙雙說你才是牠的倒影。"]
+	verdicts = ["你被關在鏡子裡面了。", "鏡子破了，雙雙認輸！", "拍子很準，雙雙都看傻了。", "雙雙說，你才是牠的倒影。"]
 	variants = [{"id": "spotlight", "label": "聚光燈"}, {"id": "footlights", "label": "腳燈"}]
 	score_label = "鏡片"
 	view_script = VIEW
@@ -76,8 +76,8 @@ func reset(assisted_mode: bool, clock_text: String) -> void:
 
 func score_summary(practice: bool) -> Dictionary:
 	var summary := super.score_summary(practice)
-	summary.rule = "打下六片鏡片才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不發拍貼。" % thresholds
-	summary.qualification_text = "練習回合不保存。" if practice else ""
+	summary.rule = "打下六片鏡片才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不會送拍貼。" % thresholds
+	summary.qualification_text = "練習的分數不會存起來。" if practice else ""
 	return summary
 
 
@@ -207,7 +207,7 @@ func _duel() -> void:
 	if phase == "duel" and into >= 8.0 * beat_len:
 		var next := bar_at + 8.0 * beat_len
 		if act() != bar_act:
-			_count(next, "鏡像！反著擺" if act() >= 3 else "加入蹲下！")
+			_count(next, "鏡像！要反過來擺" if act() >= 3 else "會有蹲下的動作！")
 		else:
 			_phrase(next)
 
@@ -228,15 +228,15 @@ func _judge() -> void:
 	if results.all(func(result: String) -> bool: return result == "hit"):
 		shards += 1
 		flash_at = clock
-		add_score(60, "合拍！")
+		add_score(60, "拍子都對！")
 		sound(84)
 		if shards >= SHARDS:
 			phase = "finale"
 			phase_at = clock
-			say("鏡子碎了！", true)
+			say("鏡子破了！", true)
 	else:
 		_react("fail")
-		say("再一句！", false)
+		say("再來一段！", false)
 
 
 func _react(kind: String) -> void:
@@ -262,7 +262,7 @@ func _press(button: StringName) -> void:
 	if absf(off) > window(HIT):
 		results[k] = "off"
 		_react("off")
-		say("搶拍了" if off < 0.0 else "慢了半拍", false)
+		say("太早了" if off < 0.0 else "慢了半拍", false)
 		sound(50)
 	elif button != expected(k):
 		results[k] = "wrong"

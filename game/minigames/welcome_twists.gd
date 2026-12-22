@@ -16,18 +16,18 @@ const ALARM := Color("#ff6a5c")
 
 ## One sentence per game for the rules page.
 const RULES := {
-	"balloon_delivery": "第三封開始漏氣，越快送到急件加價越多。",
-	"kite_rings": "衝刺撐滿半秒再過環，該環加倍。",
-	"fountain_timing": "前兩跳都完美，第三跳完美再加 300。",
-	"crowd_traffic": "綠燈剩 0.3 秒內換邊，跳過全紅並加 30。",
-	"hat_catching": "帽子碰手前 0.16 秒內才伸手，加 40。",
-	"ribbon_rhythm": "連三拍精準就關燈，之後精準拍加倍。",
-	"flower_pipes": "水錶每秒跳 10，接通當下剩多少拿多少。",
-	"sign_balance": "第五段鏈子斷一邊，之後過段多五成。",
-	"shadow_alignment": "燈泡快燒掉，越早定影加價越多。",
-	"bubble_photo": "合格照片的泡泡吹得越小，加價越多。",
-	"bench_swap": "第三桌有人反悔換條件，先坐好先拿小費。",
-	"melody_memory": "聽到一半按空白鍵搶拍，沒聽完的比例加價。",
+	"balloon_delivery": "第三封會開始漏氣，急件越快送到，加的錢越多。",
+	"kite_rings": "衝刺撐滿半秒再穿過環，那個環算兩倍。",
+	"fountain_timing": "前兩跳都完美的話，第三跳也完美會再加 300。",
+	"crowd_traffic": "綠燈剩 0.3 秒內換邊，就不用等全紅，還會加 30。",
+	"hat_catching": "帽子快碰到手、剩不到 0.16 秒才伸手，會加 40。",
+	"ribbon_rhythm": "連續三拍精準就會關燈，之後精準的都算兩倍。",
+	"flower_pipes": "水錶每秒會跳 10，接通的時候剩多少就拿多少。",
+	"sign_balance": "第五段鏈子會斷一邊，之後每過一段多加五成。",
+	"shadow_alignment": "燈泡快要燒掉了，越早定影加越多。",
+	"bubble_photo": "照片合格的話，泡泡吹得越小加越多。",
+	"bench_swap": "第三桌有人會反悔換條件，早一點坐好有小費。",
+	"melody_memory": "聽到一半按空白鍵就會搶拍，沒聽完的部分會加價。",
 }
 const LEAK_PERIOD := 2.6
 const LEAK_WARNING := 0.45
@@ -87,21 +87,21 @@ func tick(delta: float) -> void:
 		"kite_rings":
 			_clock = _clock if bool(_session.kite_model.boost) else 0.0
 			_armed = _clock >= BOOST_HOLD
-			offer = "衝環加倍" if _armed else ("撐住再過環" if _clock > 0.0 else "")
+			offer = "衝過環算兩倍" if _armed else ("撐住再穿過環" if _clock > 0.0 else "")
 			offer_tone = AMBER if _armed else COLD
 		"fountain_timing":
 			_armed = _session.fountain_attempts == 2 and _session.devil_progress == 2
-			offer = "再一跳完美 +300" if _armed else ""
+			offer = "再一次完美 +300" if _armed else ""
 		"crowd_traffic":
 			var left := _green_left()
-			offer = "" if left < 0.0 else ("現在換燈 +30" if left <= SWITCH_WINDOW else "壓秒換燈 +30")
+			offer = "" if left < 0.0 else ("現在換燈 +30" if left <= SWITCH_WINDOW else "最後一刻再換燈 +30")
 			offer_tone = AMBER if left <= SWITCH_WINDOW else COLD
 		"hat_catching":
-			offer = "晚伸手 +40"
+			offer = "晚一點伸手 +40"
 			offer_tone = COLD
 		"ribbon_rhythm":
 			dim = move_toward(dim, 1.0 if _count >= LIGHTS_OUT_AFTER else 0.0, delta * 3.0)
-			offer = "關燈了 精準加倍" if _count >= LIGHTS_OUT_AFTER else ""
+			offer = "關燈了 精準算兩倍" if _count >= LIGHTS_OUT_AFTER else ""
 		"flower_pipes": _meter()
 		"sign_balance": _chain()
 		"shadow_alignment": _bulb()
@@ -113,7 +113,7 @@ func tick(delta: float) -> void:
 		"melody_memory":
 			var state: Dictionary = _session.melody_model.snapshot()
 			var pay := int(roundf(float(state.get("bold", 0.0)) * 100.0))
-			offer = "搶拍中 +%d%%" % pay if pay > 0 else ("空白鍵搶拍 加價" if str(state.phase) == "listen" else "")
+			offer = "搶拍中 +%d%%" % pay if pay > 0 else ("按空白鍵搶拍 會加價" if str(state.phase) == "listen" else "")
 			offer_tone = AMBER if pay > 0 else COLD
 
 
@@ -128,13 +128,13 @@ func awarded(key: String, amount: int) -> void:
 			elif key == "mailbag_3": _pay("急件加價", _express())
 		"kite_rings":
 			if amount > 0 and _armed:
-				_pay("衝環加倍", amount)
+				_pay("衝刺過環", amount)
 				_session.feel.cue(&"big")
 		"fountain_timing":
-			if key == "fountain_jump_3" and _armed and amount == 300: _pay("三連完美", 300)
+			if key == "fountain_jump_3" and _armed and amount == 300: _pay("三次都完美", 300)
 		"hat_catching":
 			if amount > 0 and _armed and _clock <= CLUTCH_WINDOW + (0.08 if _session.assisted else 0.0):
-				_pay("貼手才接", 40)
+				_pay("快碰到才接", 40)
 				_session.feel.cue(&"near")
 			_armed = false
 		"ribbon_rhythm":
@@ -142,9 +142,9 @@ func awarded(key: String, amount: int) -> void:
 			if precise and _count >= LIGHTS_OUT_AFTER: _pay("關燈精準", amount)
 			_count = _count + 1 if precise else 0
 		"sign_balance":
-			if amount > 0 and _session.sign_model.pull != 0.0: _pay("斷鏈津貼", int(amount * 0.5))
+			if amount > 0 and _session.sign_model.pull != 0.0: _pay("斷鏈子的補貼", int(amount * 0.5))
 		"shadow_alignment":
-			if amount > 0: _pay("燈泡沒燒完", _bulb_pay())
+			if amount > 0: _pay("燈泡還沒燒完", _bulb_pay())
 			_clock = 0.0
 			dim = 0.0
 		"bubble_photo":
@@ -174,7 +174,7 @@ func switched_lane(lane: int) -> void:
 	if left < 0.0 or left > SWITCH_WINDOW + (0.15 if _session.assisted else 0.0) or lane == _session.crowd_model.signal_lane: return
 	if _session.crowd_model.quick_change: return
 	_session.crowd_model.quick_change = true
-	_pay("壓秒換燈", 30)
+	_pay("最後一刻換燈", 30)
 	_session.feel.cue(&"near")
 
 
@@ -221,7 +221,7 @@ func _meter() -> void:
 	var left := maxi(0, roundi((METER_START - METER_RATE * _clock) / 10.0) * 10)
 	if model.connected and not _armed:
 		_armed = true
-		_pay("水錶剩餘", left)
+		_pay("水錶剩下的", left)
 	if not _armed:
 		offer = "水錶 +%d" % left
 		offer_tone = AMBER if left > 100 else ALARM
@@ -235,7 +235,7 @@ func _chain() -> void:
 	if model.pull == 0.0:
 		model.pull = 0.055 if _session.assisted else 0.11
 		_session.feel.cue(&"miss", 0.8)
-		_session._feedback("右邊鏈子斷了，配重往左", ALARM)
+		_session._feedback("右邊鏈子斷了，配重往左推", ALARM)
 	offer = "鏈子斷了 過段 +50%"
 	offer_tone = ALARM
 
@@ -246,7 +246,7 @@ func _bulb_pay() -> int:
 
 func _bulb() -> void:
 	var left := _bulb_pay()
-	offer = "燈泡撐著 +%d" % left if left > 0 else "燈泡快斷了"
+	offer = "燈泡還在撐 +%d" % left if left > 0 else "燈泡快斷了"
 	offer_tone = AMBER if left > 0 else ALARM
 	# On the last wall the filament drops out for a blink at a time.
 	var blink: bool = _session.shadow_model.round == 2 and not _session.reduced_motion and fmod(_clock, 1.9) > 1.62

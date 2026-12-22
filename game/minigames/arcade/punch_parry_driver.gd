@@ -45,16 +45,16 @@ var _glinted := false
 
 func _init() -> void:
 	verb = "擋下來"
-	hint = [["空白鍵", "刀光一閃就擋"]]
+	hint = [["空白鍵", "刀子閃一下就擋"]]
 	round_seconds = 45.0
 	thresholds = [600, 1700, 2900]
-	verdicts = ["外套可以當票根了。", "擋到幾下，算有買票。", "剪票口今天沒開張。", "團長問你缺不缺舞台。"]
+	verdicts = ["你的外套可以拿來當票根了。", "有擋到幾下，算你有買票。", "剪票口今天沒有開張。", "團長問你，要不要來台上表演。"]
 	variants = [
 		{"id": "queue", "label": "剪票員先上", "order": ["usher", "usher", "clown", "usher", "ring", "clown", "ring"]},
 		{"id": "circus", "label": "小丑先上", "order": ["clown", "usher", "ring", "clown", "usher", "ring", "ring"]},
 	]
 	participation_buttons = [&"action"]
-	score_label = "格擋"
+	score_label = "擋刀"
 	view_script = View
 
 
@@ -127,11 +127,11 @@ func _press(_button: StringName) -> void:
 	var error := absf(strike_at - clock) if act == "wind" else 99.0
 	if error > window(GOOD):
 		open_until = clock + OPEN
-		say("太早", false)
+		say("太早了", false)
 		return
 	sharp = error <= window(SHARP)
 	parry_at = clock
-	add_score(SHARP_POINTS if sharp else GOOD_POINTS, "彈開" if sharp else "擋下")
+	add_score(SHARP_POINTS if sharp else GOOD_POINTS, "彈開" if sharp else "擋到了")
 	sound(3 if sharp else 2)
 	if sharp: feel(&"near", 0.6, Vector2(660, 400))
 	guard -= 1
@@ -154,7 +154,7 @@ func _land() -> void:
 	landed_at = clock
 	holes += 1
 	sound(0)
-	funny_fail("剪一格")
+	funny_fail("被剪一格")
 	_next_blow()
 	if act == "wind":
 		# Room to breathe after being hit in the middle of a chain.

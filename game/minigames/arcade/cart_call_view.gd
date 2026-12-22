@@ -32,7 +32,7 @@ func _draw_scene() -> void:
 	marquee(tag, "下一場　" + Art.PARKS[target], 326, MINT if state.live else LAMP, 31)
 	if state.old >= 0:
 		var pos := tag - Vector2(290, 0)
-		label(pos, "改口！", 26, ROSE)
+		label(pos, "改了！", 26, ROSE)
 		label(pos - Vector2(0, 38), Art.PARKS[state.old], 23)
 		draw_line(pos - Vector2(42, 25), pos + Vector2(42, -52), ROSE, 5)
 	if state.up_next >= 0:
@@ -98,4 +98,4 @@ func _spill(foot: Vector2) -> void:
 		var pos := foot + Vector2((col - 2) * 104 + 34 * (row % 2), 14 - row * 71 + 27 * absf(col - 2))
 		pos.y -= (1 - smoothstep(i * 0.018, i * 0.018 + 0.28, phase)) * 605
 		_item(1 + i % 9, pos, 127)
-	marquee(Vector2(640, 608), "先看地名，再選車", 302)
+	marquee(Vector2(640, 608), "先看地名，再選要哪台車", 302)

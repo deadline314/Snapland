@@ -276,7 +276,7 @@ func _draw_stink(since: float) -> void:
 			for step in 6:
 				points.append(base + Vector2(6.0 * sin(step * 1.6 + now * 6.0), -step * 8.0))
 			draw_polyline(points, Color(Color("#6fae5c"), 0.8 * (1.0 - rise)), 4.0)
-	label(centre + Vector2(-150, -40), "臭～～", 34, Color("#a8e08a"), 0.9 + 0.1 * pulse(3.0), fade)
+	label(centre + Vector2(-150, -40), "好臭～～", 34, Color("#a8e08a"), 0.9 + 0.1 * pulse(3.0), fade)
 
 
 # --- Painted props --------------------------------------------------------------

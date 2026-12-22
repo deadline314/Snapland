@@ -293,7 +293,7 @@ func _draw_flip_line() -> void:
 	for row in int((720.0 - SEA_TOP) / TEXEL):
 		var jag := roundf(sin(row * 0.7 + now * 6.0) * 2.0) * TEXEL if not reduced_motion else 0.0
 		draw_rect(Rect2(x + jag, SEA_TOP + row * TEXEL, TEXEL * 4.0, TEXEL), Color(CREAM, 0.85))
-	label(Vector2(clampf(x, 140.0, 1140.0), SEA_TOP + 20.0), "翻潮！", 26, CREAM)
+	label(Vector2(clampf(x, 140.0, 1140.0), SEA_TOP + 20.0), "水流要反了！", 26, CREAM)
 
 
 func _barrel() -> Texture2D:
@@ -343,7 +343,7 @@ func _draw_boss() -> void:
 	draw_texture_rect(boss_stage.get_texture(), Rect2(at + Vector2(0, bob) - Anmao.ROOT * TEXEL, size), false)
 	if bool(state.get("in_reach", false)):
 		draw_arc(at + Vector2(0, -200), 26.0 + 6.0 * pulse(3.0), 0.0, TAU, 20, GOLD, TEXEL)
-		label(at + Vector2(0, -200), "拋繩！", 22, GOLD)
+		label(at + Vector2(0, -200), "拋繩子！", 22, GOLD)
 
 
 func _raft() -> Texture2D:
@@ -428,7 +428,7 @@ func _draw_postcard() -> void:
 	if age >= 1.4 and age < 1.8:
 		draw_rect(Rect2(0, SEA_TOP, 1280, 720 - SEA_TOP), Color(1, 1, 1, 0.6 * (1.0 - (age - 1.4) / 0.4)))
 	if age < 2.4:
-		label(Vector2(640, 260), "錨錨開船跑了……", 32, CREAM)
+		label(Vector2(640, 260), "錨錨開船跑掉了……", 32, CREAM)
 		return
 	var drop := pop_in(age - 2.4, 0.3)
 	var centre := Vector2(640, 420 + 60.0 * (1.0 - drop))

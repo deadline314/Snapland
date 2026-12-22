@@ -119,7 +119,7 @@ func _draw_pot(losing: bool) -> void:
 	terminal_plate(Rect2(96, 356, 200, 74))
 	label(Vector2(196, 380), "桌上", 20, TERM_DIM)
 	label(Vector2(196, 408), str(pot), 36, WARM if pot > 0 else TERM_DIM, 1.0 + 0.25 * fade(state.flip_at, 0.2), 1.0, false, _digits)
-	if pot > 0 and going <= 0.0 and not losing: label(Vector2(196, 450), "再翻 %d" % int(state.next_pot), 20, CREAM)
+	if pot > 0 and going <= 0.0 and not losing: label(Vector2(196, 450), "再翻一張 %d" % int(state.next_pot), 20, CREAM)
 	if bool(state.doubled): label(Vector2(196, 336), "賭注 ×2", 26, RED)
 
 

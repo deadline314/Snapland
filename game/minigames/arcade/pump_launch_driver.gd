@@ -53,20 +53,20 @@ var _demo_aim := -1.0
 
 
 func _init() -> void:
-	verb = "按住打氣，指針在綠區時放開，把雲包彈到對面"
+	verb = "按住打氣，指針在綠色時放開，彈到對面"
 	hint = [["空白鍵", "按住打氣・放開發射"]]
 	round_seconds = 45.0
 	thresholds = [150, 380, 560]
 	verdicts = [
-		"氣筒爆了，你的眉毛也是。",
-		"貨大多到了。",
-		"對面開始伸手等。",
-		"指針沒進過紅區，零退貨。",
+		"氣筒爆掉了，你的眉毛也燒掉了。",
+		"貨大部分都有到。",
+		"對面的人開始伸手等著接。",
+		"指針都沒有進紅區，貨也沒有被退。",
 	]
 	variants = [
-		{"id": "standard", "label": "氣壓拋貨", "rise": 1.0, "shiver_from": SHIVER_HEAT},
-		{"id": "shaky", "label": "指針亂抖", "rise": 1.0, "shiver_from": 0.05},
-		{"id": "quick", "label": "快充氣筒", "rise": 1.45, "shiver_from": 0.7, "zone": 1.2},
+		{"id": "standard", "label": "一般的氣筒", "rise": 1.0, "shiver_from": SHIVER_HEAT},
+		{"id": "shaky", "label": "指針會亂抖", "rise": 1.0, "shiver_from": 0.05},
+		{"id": "quick", "label": "氣筒打得很快", "rise": 1.45, "shiver_from": 0.7, "zone": 1.2},
 	]
 	score_label = "彈射得分"
 	view_script = load("res://game/minigames/arcade/pump_launch_view.gd")
@@ -186,7 +186,7 @@ func _fire(scoring: bool) -> void:
 	streak += 1
 	if bull:
 		bulls += 1
-	add_score(points, ("正中！+%d" if bull else "+%d") % points)
+	add_score(points, ("正中間！+%d" if bull else "+%d") % points)
 	sound(70 + mini(streak, 6) * 2)
 
 

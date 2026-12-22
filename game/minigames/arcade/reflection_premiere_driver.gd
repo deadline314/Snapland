@@ -70,13 +70,13 @@ var _cycle_step := 0
 
 
 func _init() -> void:
-	verb = "倒影先亮的地方，就是倒倒等一下亮相的地方！"
+	verb = "倒影先亮起來的地方，倒倒等一下就會在那裡！"
 	hint = [["← →", "移動取景框"], ["空白鍵", "快門"]]
 	round_seconds = 150.0
 	# Bronze is the curtain call itself; see medal().
 	thresholds = [600, 900, 1080]
-	verdicts = ["倒倒拿走了相機，幫你拍了一張。", "謝幕成功！劇團收下六張劇照。", "構圖漂亮，倒倒想要簽名照。", "首映海報就用你的！"]
-	variants = [{"id": "matinee", "label": "午場"}, {"id": "soiree", "label": "晚場"}]
+	verdicts = ["倒倒把相機拿走，幫你拍了一張。", "謝幕成功！劇團收下六張劇照。", "拍得很漂亮，倒倒想要一張簽名照。", "首映海報就用你拍的！"]
+	variants = [{"id": "matinee", "label": "下午場"}, {"id": "soiree", "label": "晚場"}]
 	score_label = "劇照"
 	view_script = VIEW
 
@@ -91,8 +91,8 @@ func reset(assisted_mode: bool, clock_text: String) -> void:
 ## The arcade rule line talks about stickers; the finale gives none.
 func score_summary(practice: bool) -> Dictionary:
 	var summary := super.score_summary(practice)
-	summary.rule = "拍滿六張謝幕才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不發拍貼。" % thresholds
-	summary.qualification_text = "練習回合不保存。" if practice else ""
+	summary.rule = "拍滿六張謝幕才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不會送拍貼。" % thresholds
+	summary.qualification_text = "練習的分數不會存起來。" if practice else ""
 	return summary
 
 
@@ -235,7 +235,7 @@ func _shutter() -> void:
 	var now := boss_at(clock)
 	var dx := absf(frame_x - float(now.x))
 	if not pose_open() or dx > FRAME_HALF:
-		say("拍到空氣" if not pose_open() else "沒入框", false)
+		say("沒有拍到人" if not pose_open() else "沒有在框裡面", false)
 		return
 	var beat: Dictionary = now.beat
 	beat.captured = true
@@ -373,7 +373,7 @@ func _resolve_attacks() -> void:
 					beat.hit = true
 					bump_at = clock
 					bumps += 1
-					say("被撞歪了！", false)
+					say("你被撞歪了！", false)
 					sound(40)
 		"confetti":
 			if (beat.spots as Array).is_empty():
@@ -389,7 +389,7 @@ func _resolve_attacks() -> void:
 						lens_at = clock
 						wipes = 0
 						bumps += 1
-						say("鏡頭被彩紙糊住了！左右晃一晃", false)
+						say("鏡頭被彩紙黏住了！左右晃一晃", false)
 						sound(45)
 						break
 

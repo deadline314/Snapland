@@ -46,7 +46,7 @@ func _draw_scene() -> void:
 			for side in [-1, 1]:
 				sparkle(at + Vector2(114 * side, -22), 16, ROSE if fake else GOLD)
 			if fake:
-				label(at + Vector2(98, 55), "跳過", 26, ROSE)
+				label(at + Vector2(98, 55), "不要敲", 26, ROSE)
 	if state.missed:
 		bead(Vector2(640, 468), Vector2(24, 23), GILT)
 		for i in 5:

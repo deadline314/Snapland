@@ -62,15 +62,15 @@ func _init() -> void:
 	round_seconds = 45.0
 	thresholds = [100, 230, 330]
 	verdicts = [
-		"你坐在盆子裡，水錶在跑。",
-		"有喝到，深淺不一。",
-		"刻線都對，苗冒頭了。",
-		"整排剛好，水費省了一半。",
+		"你坐在盆子裡，水錶還在跑。",
+		"每株都有喝到，只是有多有少。",
+		"每盆都剛好到線，苗也冒出來了。",
+		"整排都剛剛好，水費省了一半。",
 	]
 	variants = [
-		{"id": "standard", "label": "晨間澆水"},
-		{"id": "big", "label": "大盆日", "big": 0.55},
-		{"id": "leaky", "label": "漏水日", "leaky": 0.35},
+		{"id": "standard", "label": "早上澆水"},
+		{"id": "big", "label": "今天大盆的很多", "big": 0.55},
+		{"id": "leaky", "label": "今天會漏水", "leaky": 0.35},
 	]
 	score_label = "澆水得分"
 	view_script = View
@@ -230,13 +230,13 @@ func _judge(pot: Dictionary) -> void:
 		sound(69)
 		streak = 0
 		watered += 1
-		add_score(GOOD_POINTS, "差一點")
+		add_score(GOOD_POINTS, "差一點點")
 	else:
 		pot.result = "dry" if off < 0.0 else "soggy"
 		streak = 0
 		sound(57)
 		if touched:
-			say("還渴！" if off < 0.0 else "太多了", false)
+			say("還想喝！" if off < 0.0 else "太多了", false)
 
 
 func _grow(pot: Dictionary) -> void:

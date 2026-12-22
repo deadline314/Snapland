@@ -47,14 +47,14 @@ var _hurt := 0.0
 
 
 func _init() -> void:
-	verb = "穿過打架的人"
-	hint = [["← →", "走，急停會灑"], ["↓", "蹲"]]
+	verb = "端著湯，從打架的人中間過去"
+	hint = [["← →", "走，急停湯會灑"], ["↓", "蹲"]]
 	round_seconds = 50.0
 	thresholds = [230, 580, 940]
-	verdicts = ["湯在地上，老闆在看你。", "三碗到桌，少兩口。", "三碗滿的，老闆不信。", "打架的人停下來幫你開門。"]
+	verdicts = ["湯都在地上，老闆正在看你。", "三碗都有上桌，只是少了兩口。", "三碗都是滿的，老闆不敢相信。", "打架的人停下來幫你開門。"]
 	variants = [
-		{"id": "stools", "label": "今天丟椅子", "fall": 1.0, "fly": 6.4},
-		{"id": "people", "label": "今天丟人", "fall": 1.75, "fly": 2.9},
+		{"id": "stools", "label": "今天會丟椅子", "fall": 1.0, "fly": 6.4},
+		{"id": "people", "label": "今天會丟人過來", "fall": 1.75, "fly": 2.9},
 	]
 	participation_buttons = [&"left", &"right", &"down"]
 	score_label = "小費"
@@ -154,7 +154,7 @@ func _strike() -> void:
 		landed.append({"x": thing.x, "at": clock, "kind": thing.kind})
 		sound(52)
 		var off := absf(float(thing.x) - at)
-		if off < BODY + 12.0: _break("砸中了")
+		if off < BODY + 12.0: _break("被砸中了")
 		elif off < BODY + 48.0: feel(&"near", 0.7, Vector2(at, 420))
 	for flier in fliers:
 		if bool(flier.past) or absf(float(flier.x) - at) > 34.0: continue
@@ -162,7 +162,7 @@ func _strike() -> void:
 		if ducking:
 			ducked_at = clock
 			feel(&"near", 0.8, Vector2(at, 420))
-		else: _break("被人撞到")
+		else: _break("被人撞到了")
 
 
 func _break(word: String) -> void:
@@ -177,7 +177,7 @@ func _break(word: String) -> void:
 	speed *= 0.3
 	add_mistake(word)
 	sound(50)
-	if soup() <= 0.02: blunder("三碗都沒了", 1.5)
+	if soup() <= 0.02: blunder("三碗都灑光了", 1.5)
 
 
 func _serve() -> void:
@@ -191,7 +191,7 @@ func _serve() -> void:
 	serve_right = goal_right
 	goal_right = not goal_right
 	if whole and full > 2.75: feel(&"big")
-	if paid > 0: pay(paid, "一滴沒灑" if full > 2.9 else ("三碗到" if whole else "送到"), 74 + mini(trips, 9))
+	if paid > 0: pay(paid, "一滴都沒有灑" if full > 2.9 else ("三碗都到了" if whole else "送到了"), 74 + mini(trips, 9))
 	_refill()
 
 

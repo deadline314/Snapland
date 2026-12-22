@@ -30,14 +30,14 @@ var _count := 0
 
 
 func _init() -> void:
-	verb = "稽查來了就翻面"
+	verb = "稽查來了就把招牌翻面"
 	hint = [["空白鍵", "翻招牌"], ["白雨鞋", "是稽查"]]
 	round_seconds = 50.0
 	thresholds = [220, 400, 580]
-	verdicts = ["招牌被沒收，掛在他辦公室。", "擦了兩雙鞋，賣了一點別的。", "稽查說這條街很乾淨。", "稽查介紹客人來擦鞋。"]
+	verdicts = ["招牌被沒收，掛在他的辦公室。", "擦了兩雙鞋，也賣了一點別的。", "稽查說這條街很乾淨。", "稽查還介紹客人來找你擦鞋。"]
 	variants = [
-		{"id": "plain", "label": "有便衣", "disguise": 0.5, "back": 0.2},
-		{"id": "return", "label": "稽查會突然回頭", "disguise": 0.15, "back": 0.6},
+		{"id": "plain", "label": "今天有便衣", "disguise": 0.5, "back": 0.2},
+		{"id": "return", "label": "稽查會突然回頭看", "disguise": 0.15, "back": 0.6},
 	]
 	participation_buttons = [&"action"]
 	score_label = "生意"
@@ -65,7 +65,7 @@ func _arrive() -> void:
 	if stage == "play" and not parade and heat() > 0.55:
 		parade = true
 		for index in 5: _walk_in("cop", -1.0, 170.0, index * 92.0)
-		say("稽查大隊", false)
+		say("稽查大隊來了", false)
 		_next = 4.2
 		return
 	var direction := 1.0 if rng.randf() < 0.5 else -1.0
@@ -99,7 +99,7 @@ func _play(delta: float) -> void:
 		if notice > 0.35 and not showing():
 			late_at = clock
 			feel(&"near", 1.0, Vector2(DOOR, 300))
-			pay(LATE, "剛好翻面", 88)
+			pay(LATE, "剛好翻過去", 88)
 			notice = 0.0
 		notice = maxf(0.0, notice - delta * 2.0)
 
@@ -178,8 +178,8 @@ func _raid() -> void:
 	real = false
 	if touched:
 		fine(FINE)
-		blunder("招牌沒收", 1.8)
-	else: funny_fail("招牌沒收")
+		blunder("招牌被沒收", 1.8)
+	else: funny_fail("招牌被沒收")
 
 
 func _push(_button: StringName) -> void:

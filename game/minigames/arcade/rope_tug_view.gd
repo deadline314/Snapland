@@ -117,5 +117,5 @@ func _owners() -> void:
 			for index in 5: draw_rect(Rect2(at - way * (16.0 + index * 11.0) + way.orthogonal() * sin(now * 16.0 + index) * 12.0, Vector2(8, 8)), Color(FOAM, 0.7 - index * 0.12)) # flat: particle
 		if busy: lay("raft_top", at + Vector2(0, 14), 60.0)
 		lay("swimmer", at + (Vector2.ZERO if reduced_motion else Vector2(0, sin(now * 11.0) * 4.0)), 66.0, 0.0, way.x < 0.0)
-		if busy: label(at - Vector2(0, 62), "我的", 26, CREAM)
+		if busy: label(at - Vector2(0, 62), "那是我的", 26, CREAM)
 		elif at.distance_to(state.tug) > 60.0 and not (state.towed as Array).is_empty() and at.distance_to((state.towed as Array)[-1]) < 170.0: label(at - Vector2(0, 58), "!", 44, RED, 1.0 + 0.2 * pulse(5.0), 1.0, true, _digits)

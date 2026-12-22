@@ -67,20 +67,20 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "扳道岔，讓火車開進同色的車站"
+	verb = "扳道岔，讓火車開進同顏色的車站"
 	hint = [["↑ → ↓", "扳道岔"]]
 	round_seconds = 45.0
 	thresholds = [150, 440, 600]
 	verdicts = [
-		"全開錯。收貨的已經上車。",
-		"大部分到了，有兩車在繞。",
-		"三邊都收到自己的貨。",
-		"零誤點，調度室以為你是程式。",
+		"全部開錯站，收貨的人已經上車找你。",
+		"大部分都到了，有兩台還在繞路。",
+		"三邊都有收到自己的貨。",
+		"完全沒有誤點，調度室以為你是電腦。",
 	]
 	variants = [
-		{"id": "standard", "label": "三站開班"},
-		{"id": "express", "label": "特快車", "speed": 1.25, "spawn": 1.2, "cars": 1},
-		{"id": "shuffle", "label": "站牌換色", "shuffle": true},
+		{"id": "standard", "label": "一般的班次"},
+		{"id": "express", "label": "火車開得很快", "speed": 1.25, "spawn": 1.2, "cars": 1},
+		{"id": "shuffle", "label": "車站會換顏色", "shuffle": true},
 	]
 	score_label = "準點得分"
 	view_script = View
@@ -310,7 +310,7 @@ func _arrive(train: Dictionary) -> void:
 	crashes += 1
 	streak = 0
 	# The first wrong station of a round is a free look at the tumble.
-	funny_fail("開錯站啦！", crashes > 1)
+	funny_fail("開錯站了啦！", crashes > 1)
 
 
 func _shuffle() -> void:
@@ -318,5 +318,5 @@ func _shuffle() -> void:
 	var turn := 1 + rng.randi() % 2
 	stations = [stations[turn % 3], stations[(turn + 1) % 3], stations[(turn + 2) % 3]]
 	shuffle_at = clock
-	say("換站牌！", false)
+	say("車站換顏色了！", false)
 	sound(72)

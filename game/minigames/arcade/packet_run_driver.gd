@@ -43,14 +43,14 @@ var second_at := -99.0
 
 
 func _init() -> void:
-	verb = "接出去"
-	hint = [["方向鍵", "選下個路口"]]
+	verb = "把資料接出去"
+	hint = [["方向鍵", "選下一個路口"]]
 	round_seconds = 50.0
 	thresholds = [500, 1300, 2300]
-	verdicts = ["你的員工照已上架。", "偷到一份，算練習。", "機房以為是停電。", "整棟樓的燈聽你的。"]
+	verdicts = ["你的員工照已經被貼出來了。", "有偷到一份，當作練習。", "機房的人以為是停電。", "整棟樓的燈現在都聽你的。"]
 	variants = [
-		{"id": "ring", "label": "舊線路，岔路多", "loops": 13},
-		{"id": "maze", "label": "新線路，死路多", "loops": 7},
+		{"id": "ring", "label": "舊的線路，岔路很多", "loops": 13},
+		{"id": "maze", "label": "新的線路，死路很多", "loops": 7},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "資料"
@@ -144,7 +144,7 @@ func _tick(delta: float) -> void:
 	if boards > 0 and heat() > 0.5 and tracers.size() == 1 and board_time >= HEAD_START * 2.0:
 		_wake_tracer()
 		second_at = clock
-		say("第二條追蹤", false)
+		say("又有一條在追你", false)
 	for tracer in tracers: _chase(tracer, delta)
 
 
@@ -154,9 +154,9 @@ func _arrive() -> void:
 	if files.has(at):
 		files.erase(at)
 		file_at = clock
-		add_score(FILE_POINTS, "到手")
+		add_score(FILE_POINTS, "拿到了")
 		sound(1 + (FILES - files.size()) % 4)
-		if files.is_empty(): say("出口開了", true)
+		if files.is_empty(): say("出口打開了", true)
 	if at == port and files.is_empty():
 		boards += 1
 		var spare := maxi(0, 14 - int(board_time))

@@ -36,14 +36,14 @@ var _next_cutter := 0.0
 
 
 func _init() -> void:
-	verb = "拿燈引船進港"
+	verb = "拿著燈，把船帶進港口"
 	hint = [["方向鍵", "移燈"], ["按住空白鍵", "關燈"]]
 	round_seconds = 55.0
 	thresholds = [120, 340, 540]
-	verdicts = ["外面有船撞到東西了。", "亮了，船進來了，有兩艘在罵。", "走私的想買你的燈。", "巡邏艇自己撞沉的，沒人推它。"]
+	verdicts = ["外面有船撞到東西了。", "燈亮船就進來了，有兩艘在罵。", "走私的想跟你買這盞燈。", "巡邏艇是自己撞沉的，沒有人推它。"]
 	variants = [
-		{"id": "reef", "label": "暗礁多", "rocks": 6, "gap": 5.4, "current": 6.0},
-		{"id": "fog", "label": "起霧，燈照不遠", "rocks": 5, "gap": 5.0, "current": 10.0},
+		{"id": "reef", "label": "暗礁很多", "rocks": 6, "gap": 5.4, "current": 6.0},
+		{"id": "fog", "label": "有起霧，燈照不遠", "rocks": 5, "gap": 5.0, "current": 10.0},
 	]
 	participation_buttons = [&"left", &"right", &"up", &"down"]
 	score_label = "帶進港"
@@ -101,7 +101,7 @@ func _advance(delta: float) -> void:
 		_next_cutter -= delta
 		if _next_cutter <= 0.0 and cutters == 0:
 			_launch("cutter")
-			say("巡邏艇也看得到燈", false)
+			say("巡邏艇也看得到你的燈", false)
 			_next_cutter = 8.0
 	for index in range(hulls.size() - 1, -1, -1):
 		_sail(hulls[index], delta)
@@ -167,7 +167,7 @@ func _wreck(hull: Dictionary, cutter: bool) -> void:
 		feel(&"big", 1.4, hull.at)
 		return
 	sunk += 1
-	funny_fail("撞上去了")
+	funny_fail("船撞上去了")
 
 
 func _arrest(boat: Dictionary) -> void:
@@ -175,7 +175,7 @@ func _arrest(boat: Dictionary) -> void:
 	boat.sunk_at = clock
 	sunk += 1
 	sound(CROWD)
-	add_mistake("被臨檢")
+	add_mistake("被巡邏艇攔下來")
 
 
 func _picture(into: Dictionary) -> void:

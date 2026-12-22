@@ -18,17 +18,17 @@ var _index := 0
 
 
 func _init() -> void:
-	verb = "按左或右放行，剛好站滿燈圈"
-	hint = [["←", "放左組"], ["→", "放右組"]]
+	verb = "按左或右放人上台，剛好站滿燈圈"
+	hint = [["←", "放左邊那組"], ["→", "放右邊那組"]]
 	round_seconds = 35.0
 	thresholds = [33, 88, 154]
 	verdicts = [
-		"有人少一隻鞋，還在找。",
-		"都站好了，燈還夠。",
-		"臨時換人也沒空格。",
-		"名單和人數，今晚對得起來。",
+		"有人少了一隻鞋，還在找。",
+		"大家都站好了，燈也還夠。",
+		"臨時換人，也沒有空格。",
+		"名單跟人數，今天晚上對得起來。",
 	]
-	variants = [{"id":"exit", "label":"趕場演員", "even":1}, {"id":"entry", "label":"遲到來賓", "even":0}]
+	variants = [{"id":"exit", "label":"有演員在趕場", "even":1}, {"id":"entry", "label":"有人會遲到", "even":0}]
 	view_script = View
 
 
@@ -96,7 +96,7 @@ func _advance(delta: float) -> void:
 		sound(64 if surprise > 0 else 52)
 		_finish_act()
 	if elapsed >= duration:
-		stumble("還有空位！", 1.28)
+		stumble("還有空位喔！", 1.28)
 
 
 func _push(button: StringName) -> void:

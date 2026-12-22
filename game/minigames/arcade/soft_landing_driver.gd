@@ -16,17 +16,17 @@ var _anchor := 0.0
 
 
 func _init() -> void:
-	verb = "撐開傘，輕輕落在雲上"
+	verb = "把傘打開，輕輕落在雲台上"
 	hint = [["← →", "移動"], ["按住空白鍵", "開傘"]]
 	round_seconds = 42.0
 	thresholds = [40, 110, 180]
 	verdicts = [
-		"蛋破了，早餐有著落。",
-		"蛋沒裂，你扭到腳。",
-		"落地沒有聲音。",
-		"蛋還在睡，下面的人也是。",
+		"蛋破掉了，早餐可以吃蛋了。",
+		"蛋沒有破，不過你扭到腳。",
+		"落地都沒有聲音。",
+		"蛋還在睡，下面的人也還在睡。",
 	]
-	variants = [{"id":"trade", "label":"順風快遞", "blow":112.0}, {"id":"switch", "label":"回頭風", "blow":158.0}]
+	variants = [{"id":"trade", "label":"今天順風", "blow":112.0}, {"id":"switch", "label":"風會吹回來", "blow":158.0}]
 	view_script = View
 
 
@@ -93,10 +93,10 @@ func _advance(delta: float) -> void:
 		canopy = false
 		var error := absf(feet.x - pad_x)
 		if cracked or error > radius():
-			stumble("荷包蛋！" if cracked else "踩空了！")
+			stumble("變荷包蛋了！" if cracked else "踩空了！")
 		else:
 			resting = 0.001
-			reward(15 if error <= 37 else 10, "穩穩的！", 82 if error <= 37 else 73)
+			reward(15 if error <= 37 else 10, "很穩！", 82 if error <= 37 else 73)
 
 
 func _resume_play() -> void:

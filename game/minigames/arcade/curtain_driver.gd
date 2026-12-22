@@ -19,8 +19,8 @@ func reset(assisted_mode: bool, clock_text: String) -> void:
 
 func score_summary(practice: bool) -> Dictionary:
 	var summary := super.score_summary(practice)
-	summary.rule = "完成謝幕才有獎牌。銅 %d、銀 %d、金 %d 分。劇照另存。" % thresholds
-	summary.qualification_text = "練習回合不保存。" if practice else ""
+	summary.rule = "謝完幕才會有獎牌。銅 %d、銀 %d、金 %d 分。劇照會另外存起來。" % thresholds
+	summary.qualification_text = "練習的時候不會存劇照。" if practice else ""
 	return summary
 
 

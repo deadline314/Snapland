@@ -138,4 +138,4 @@ func _draw_caught() -> void:
 	glow(at, Vector2(210, 170), Color.WHITE, 0.95)
 	traveller(&"up", at + Vector2(0, 60), 200.0, "shocked")
 	if elapsed < 0.1 and not reduced_motion: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 1, 1, 0.85))
-	label(Vector2(640, 610), "廣播：那位客人，笑一個。", 32, CREAM, pop_in(elapsed))
+	label(Vector2(640, 610), "廣播：那位客人，笑一個喔。", 32, CREAM, pop_in(elapsed))

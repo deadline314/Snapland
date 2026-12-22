@@ -16,17 +16,17 @@ var _counter := 0
 
 
 func _init() -> void:
-	verb = "看地名，把道具丟到左車或右車"
+	verb = "看地名，把道具丟進左車或右車"
 	hint = [["←", "左車"], ["→", "右車"]]
 	round_seconds = 36.0
 	thresholds = [36, 112, 190]
 	verdicts = [
-		"箱子把你也丟上車。",
-		"第一幕能開場。",
-		"每車都裝對，趕得上換景。",
-		"整箱丟完，一件沒少。",
+		"你跟箱子一起被丟上車了。",
+		"第一幕可以開場了。",
+		"每車都有裝對，趕得上換景。",
+		"整箱都丟完了，一件都沒有少。",
 	]
-	variants = [{"id":"pairs", "label":"雙場連排", "even":0}, {"id":"recall", "label":"臨時加戲", "even":1}]
+	variants = [{"id":"pairs", "label":"一次喊兩區", "even":0}, {"id":"recall", "label":"臨時加戲", "even":1}]
 	view_script = View
 
 
@@ -85,7 +85,7 @@ func _advance(delta: float) -> void:
 	if thrown != 0:
 		if phase >= 1:
 			if errors == 3:
-				stumble("道具雪崩！", 1.91)
+				stumble("道具全倒下來了！", 1.91)
 			else:
 				_call()
 		return
@@ -114,7 +114,7 @@ func _throw(side: int) -> void:
 		errors += 1
 		sound(52)
 		if errors < 3:
-			say("錯車！", false)
+			say("丟錯車了！", false)
 
 
 func _picture(into: Dictionary) -> void:

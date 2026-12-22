@@ -65,13 +65,13 @@ var _planned_act := 1
 
 
 func _init() -> void:
-	verb = "換到順流的水道追上錨錨，追近時拋繩！"
-	hint = [["↑ ↓", "換水道"], ["空白鍵", "拋繩"]]
+	verb = "換到順流的水道去追錨錨，追近了就拋繩子！"
+	hint = [["↑ ↓", "換水道"], ["空白鍵", "拋繩子"]]
 	round_seconds = 120.0
 	thresholds = [400, 650, 820]
-	verdicts = ["錨錨開船跑了，寄來一張明信片。", "燈塔燈拿回來了！", "追得漂亮，港口在鼓掌。", "錨錨說下次換你當船長。"]
+	verdicts = ["錨錨開船跑掉了，還寄來一張明信片。", "燈塔的燈拿回來了！", "追得很漂亮，整個港口都在鼓掌。", "錨錨說，下次換你當船長。"]
 	variants = [{"id": "ebb", "label": "退潮"}, {"id": "flood", "label": "漲潮"}]
-	score_label = "追潮"
+	score_label = "追錨錨"
 	view_script = VIEW
 
 
@@ -83,8 +83,8 @@ func reset(assisted_mode: bool, clock_text: String) -> void:
 
 func score_summary(practice: bool) -> Dictionary:
 	var summary := super.score_summary(practice)
-	summary.rule = "勾住錨錨三次才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不發拍貼。" % thresholds
-	summary.qualification_text = "練習回合不保存。" if practice else ""
+	summary.rule = "勾住錨錨三次才有獎牌：銅 %d、銀 %d、金 %d 分。壓軸不會送拍貼。" % thresholds
+	summary.qualification_text = "練習的分數不會存起來。" if practice else ""
 	return summary
 
 
@@ -173,7 +173,7 @@ func _tick(delta: float) -> void:
 				phase_at = clock
 		"postcard":
 			if clock - phase_at >= 1.4 and fail_at < 0.0:
-				funny_fail("嘩啦！木筏翻了", false)
+				funny_fail("嘩啦！木筏翻掉了", false)
 				sound(45)
 
 
@@ -193,7 +193,7 @@ func _chase(delta: float) -> void:
 		flipped = not flipped
 		flip_at = INF
 		next_flip = clock + FLIP_EVERY
-		say("翻潮了！", false)
+		say("水流反過來了！", false)
 		sound(60)
 	# Barrels: wind up, mark the lane, throw.
 	if clock >= next_throw and clock - throw_at > THROW_WIND + THROW_FLIGHT:
@@ -211,7 +211,7 @@ func _chase(delta: float) -> void:
 				bump_at = clock
 				bumps += 1
 				gap = minf(MAX_GAP, gap + BUMP_PUSH)
-				say("撞上木桶了！", false)
+				say("撞到木桶了！", false)
 				sound(40)
 	var kept: Array[Dictionary] = []
 	for barrel in barrels:
@@ -248,7 +248,7 @@ func _rope() -> void:
 	rope_at = clock
 	sound(70)
 	if not in_reach():
-		say("繩子太短！", false)
+		say("繩子不夠長！", false)
 		return
 	catches += 1
 	caught_at = clock
@@ -257,7 +257,7 @@ func _rope() -> void:
 	if catches >= CATCHES:
 		phase = "finale"
 		phase_at = clock
-		say("燈塔燈拿回來了！", true)
+		say("燈塔的燈拿回來了！", true)
 	else:
 		gap = ESCAPE_GAP
 		sprint_at = clock

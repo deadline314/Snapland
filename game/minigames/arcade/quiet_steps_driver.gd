@@ -56,22 +56,22 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "客人打呼時往前走，打呼一停立刻站住"
+	verb = "客人在打呼才往前走，聲音一停就站住"
 	hint = [["→", "按住前進"]]
 	round_seconds = 45.0
 	thresholds = [200, 520, 620]
 	verdicts = [
 		"枕頭正中你的臉。",
-		"挨了幾顆，還是過去了。",
-		"整條走道沒人翻身。",
+		"被丟了幾顆枕頭，還是有走過去。",
+		"整條走道都沒有人翻身。",
 		"裝睡的那個真的睡著了。",
 	]
 	variants = [
 		{"id": "standard", "label": "客房走廊"},
-		{"id": "light", "label": "淺眠客人", "snore": 0.8},
-		{"id": "peekers", "label": "偷看大會", "fake": 0.55, "fake_heat": 0.08},
+		{"id": "light", "label": "客人睡得很淺", "snore": 0.8},
+		{"id": "peekers", "label": "很多人在偷看", "fake": 0.55, "fake_heat": 0.08},
 	]
-	score_label = "靜步得分"
+	score_label = "走路得分"
 	view_script = View
 
 
@@ -204,7 +204,7 @@ func _creep(delta: float, side: int) -> void:
 	if walker >= 1.0 and not _demo:
 		rows += 1
 		row += 1
-		add_score(ROW_POINTS, "溜過去了！+%d" % ROW_POINTS)
+		add_score(ROW_POINTS, "走過去了！+%d" % ROW_POINTS)
 		sound(84)
 		walker = 0.0
 		speed = 0.0
@@ -221,7 +221,7 @@ func _caught(index: int) -> void:
 	sound(48)
 	sound(41)
 	# The first pillow of a round is a free look.
-	funny_fail("被枕頭砸中了！", caught > 1)
+	funny_fail("被枕頭砸到了！", caught > 1)
 	# The thrower lies back down and snores again a little later.
 	var guest: Dictionary = guests[index]
 	guest.peeks = (guest.peeks as Array).filter(func(peek: float) -> bool: return peek > clock + PILLOW_SECONDS)

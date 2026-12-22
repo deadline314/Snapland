@@ -78,12 +78,12 @@ func select_seat(index: int) -> bool:
 		return false
 	if selected_seat < 0:
 		selected_seat = index
-		last_event = "已選第 %d 席，選另一席交換" % (index + 1)
+		last_event = "選了第 %d 號，再選一個座位交換" % (index + 1)
 		_refresh_snapshot()
 		return false
 	if selected_seat == index:
 		selected_seat = -1
-		last_event = "取消選席"
+		last_event = "取消選擇"
 		_refresh_snapshot()
 		return false
 	_swap_seats(selected_seat, index)
@@ -125,7 +125,7 @@ func _start_level() -> void:
 	_pending_swap_solved = false
 	_pending_swap_retry = false
 	_hint_pair.clear()
-	last_event = "依圖示安排座位；選兩席交換"
+	last_event = "照圖示排座位，選兩個座位交換"
 
 func _swap_seats(a: int, b: int) -> void:
 	_hint_pair.clear()
@@ -143,7 +143,7 @@ func _swap_seats(a: int, b: int) -> void:
 	_ledger.append({"level":level,"from":a,"to":b,"moves":moves,"optimal_moves":optimal_moves,"valid":true,"solved":solved,"order":seats.duplicate()})
 	_pending_swap_solved = solved
 	_pending_swap_retry = not solved and moves >= move_budget
-	last_event = "朋友正在換位…"
+	last_event = "他們正在換位子…"
 	if assisted and not solved:
 		_hint_pair = _next_optimal_swap()
 	_snapshot_revision += 1
@@ -158,18 +158,18 @@ func _resolve_animated_swap() -> void:
 		if level < LEVELS.size() - 1:
 			level += 1
 			_start_level()
-			last_event = "這桌完成，安排下一桌"
+			last_event = "這桌完成了，換下一桌"
 		else:
 			_finish()
 	elif _pending_swap_retry:
 		_pending_swap_retry = false
 		_had_retry = true
 		_start_level()
-		last_event = "次數用完，這桌重新排座"
+		last_event = "次數用完了，這桌要重新排"
 	elif fickle and not _mind_changed and level == LEVELS.size() - 1:
 		_change_mind()
 	else:
-		last_event = "座位已交換"
+		last_event = "座位換好了"
 
 ## The guest who asked for seat 3 now wants seat 2. The best possible count is
 ## worked out again from here, so a perfect table stays possible.
@@ -181,13 +181,13 @@ func _change_mind() -> void:
 	move_budget += 1
 	optimal_moves = moves + _shortest_solution(seats)
 	if assisted: _hint_pair = _next_optimal_swap()
-	last_event = "%s反悔了，改要坐 2 號" % GUESTS[3]
+	last_event = "%s反悔了，改成要坐 2 號" % GUESTS[3]
 
 func _finish() -> void:
 	finished = true
 	success = true
 	devil = not assisted and _all_optimal()
-	last_event = "三桌都以最少步數排好" if devil else "三桌朋友都重逢了"
+	last_event = "三桌都用最少的次數排好了" if devil else "三桌的人都坐好了"
 
 func _all_optimal() -> bool:
 	var solved_levels := 0
@@ -261,7 +261,7 @@ func _refresh_snapshot() -> void:
 	_snapshot["levels"] = LEVELS.size()
 	_snapshot["seats"] = seats
 	_snapshot["rules"] = active_rules if not finished else []
-	_snapshot["rule_text"] = _rule_text(active_rules) if not finished else "三桌完成"
+	_snapshot["rule_text"] = _rule_text(active_rules) if not finished else "三桌都完成了"
 	_snapshot["move_budget"] = move_budget if not finished else 0
 	_snapshot["optimal_moves"] = optimal_moves
 	_snapshot["moves"] = moves
@@ -288,7 +288,7 @@ func _rule_text(rules: Array) -> String:
 	var labels: Array[String] = []
 	for rule in rules:
 		match str(rule.kind):
-			"together": labels.append("● 海星與貝殼並坐")
-			"apart": labels.append("◇ 海星與螃蟹至少隔一席")
-			"seat": labels.append("▣ %s靠窗" % GUESTS[int(rule.guest)] if int(rule.seat) == 5 else "№ %s坐%d號" % [GUESTS[int(rule.guest)], int(rule.seat) + 1])
+			"together": labels.append("● 海星和貝殼要坐隔壁")
+			"apart": labels.append("◇ 海星和螃蟹中間至少隔一個位子")
+			"seat": labels.append("▣ %s要靠窗" % GUESTS[int(rule.guest)] if int(rule.seat) == 5 else "№ %s要坐%d號" % [GUESTS[int(rule.guest)], int(rule.seat) + 1])
 	return "　".join(labels)

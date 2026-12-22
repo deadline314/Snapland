@@ -73,20 +73,20 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "雲變成指定的形狀時按下快門"
+	verb = "雲變成指定的形狀，就按下快門"
 	hint = [["空白鍵", "按快門"]]
 	round_seconds = 45.0
 	thresholds = [140, 290, 380]
 	verdicts = [
-		"一整捲白色。",
-		"幾張看得出是什麼。",
-		"張張清楚，有人想買底片。",
-		"檔案室說這些東西不存在。",
+		"整捲都是白的。",
+		"有幾張看得出來是什麼。",
+		"每張都很清楚，有人想買你的底片。",
+		"檔案室說，沒有這些東西。",
 	]
 	variants = [
-		{"id": "slow", "label": "慢慢變"},
-		{"id": "quick", "label": "雲跑得快", "speed": 0.75},
-		{"id": "tricky", "label": "騙人雲", "decoy": 0.3},
+		{"id": "slow", "label": "雲變得很慢"},
+		{"id": "quick", "label": "雲跑得很快", "speed": 0.75},
+		{"id": "tricky", "label": "有騙人的雲", "decoy": 0.3},
 	]
 	score_label = "拍照得分"
 	view_script = load("res://game/minigames/arcade/cloud_shutter_view.gd")

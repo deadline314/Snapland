@@ -84,21 +84,21 @@ var _demo_goal := 0.0
 
 
 func _init() -> void:
-	verb = "按住上發條，放開跳上下一塊積木"
+	verb = "按住上發條，放開就跳到下一塊積木"
 	hint = [["空白鍵", "按住上發條，放開就跳"]]
 	round_seconds = 45.0
 	thresholds = [200, 450, 660]
 	verdicts = [
-		"青蛙進了壓碎機，剩一根彈簧。",
-		"跳過幾塊，腿掉了一條。",
-		"壓碎機今天沒吃到東西。",
-		"一路正中，青蛙要求加薪。",
+		"青蛙掉進壓碎機，只剩一根彈簧。",
+		"有跳過幾塊，腿掉了一隻。",
+		"壓碎機今天都沒有吃到東西。",
+		"每次都跳正中間，青蛙說要加薪。",
 	]
 	variants = [
-		{"id": "standard", "label": "標準輸送帶", "worth": 1.0, "speed": 1.0},
-		{"id": "tiny", "label": "迷你積木", "worth": 1.15, "speed": 1.0, "tiny": true},
-		{"id": "springs", "label": "彈簧派對", "worth": 1.0, "speed": 1.0, "springs": true},
-		{"id": "rush", "label": "加速輸送帶", "worth": 1.0, "speed": 1.22},
+		{"id": "standard", "label": "一般的輸送帶", "worth": 1.0, "speed": 1.0},
+		{"id": "tiny", "label": "積木很小", "worth": 1.15, "speed": 1.0, "tiny": true},
+		{"id": "springs", "label": "彈簧很多", "worth": 1.0, "speed": 1.0, "springs": true},
+		{"id": "rush", "label": "輸送帶會變快", "worth": 1.0, "speed": 1.22},
 	]
 	score_label = "跳躍得分"
 	view_script = View
@@ -381,7 +381,7 @@ func _land() -> void:
 		return
 	if same:
 		# Hopping in place along one block is safe but scores nothing.
-		say("原地跳", false)
+		say("跳在原地", false)
 		return
 	landings += 1
 	var worth := float(variant.get("worth", 1.0))
@@ -392,7 +392,7 @@ func _land() -> void:
 	if skipped > 0:
 		word = "跳%s格！+%d" % ["兩" if skipped == 1 else "好幾", points]
 	elif aim > 0.75:
-		word = "正中！+%d" % points
+		word = "正中間！+%d" % points
 	add_score(points, word)
 	if str(target.kind) == "spring":
 		# The springboard throws the frog onto the middle of the block after it.
@@ -414,7 +414,7 @@ func _miss(into_bin: bool) -> void:
 	if _demo:
 		return
 	misses += 1
-	var word := "掉進玩具箱！" if into_bin else "發條鬆掉了！"
+	var word := "掉進玩具箱了！" if into_bin else "發條鬆掉了！"
 	# The first miss of a round is a free look at what happens.
 	funny_fail(word, misses > 1)
 

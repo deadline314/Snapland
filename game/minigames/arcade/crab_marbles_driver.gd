@@ -49,14 +49,14 @@ var _spat := true
 
 
 func _init() -> void:
-	verb = "拍住珠子，別讓牠吃掉"
+	verb = "用拍子接住珠子，不要讓牠吃掉"
 	hint = [["←", "左拍"], ["→", "右拍"]]
 	round_seconds = 60.0
 	thresholds = [200, 560, 1000]
-	verdicts = ["珠子進了螃蟹的肚子。", "賠率不好，手很痠。", "螃蟹把帽子押上來了。", "螃蟹收攤，洞也給你。"]
+	verdicts = ["珠子跑進螃蟹的肚子裡了。", "賠得不多，手倒是很痠。", "螃蟹把帽子也拿出來賭了。", "螃蟹收攤了，連洞都給你。"]
 	variants = [
-		{"id": "slow", "label": "螃蟹剛睡醒", "walk": 46.0},
-		{"id": "drunk", "label": "螃蟹喝了酒", "walk": 96.0},
+		{"id": "slow", "label": "螃蟹才剛睡醒", "walk": 46.0},
+		{"id": "drunk", "label": "螃蟹有喝酒", "walk": 96.0},
 	]
 	participation_buttons = [&"left", &"right", &"action"]
 	score_label = "贏來的"
@@ -233,7 +233,7 @@ func _open() -> void:
 	open_at = clock
 	pot = HOLE_PAY
 	sound(84)
-	say("洞開了", true)
+	say("洞打開了", true)
 
 
 func _in_hole() -> bool:
@@ -253,7 +253,7 @@ func _in_hole() -> bool:
 func _eat() -> void:
 	eaten += 1
 	sound(LATCH)
-	if touched: fall("被牠吃了", EATEN)
+	if touched: fall("被牠吃掉了", EATEN)
 	else: _serve()
 
 

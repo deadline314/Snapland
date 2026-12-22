@@ -51,20 +51,20 @@ var _demo_at := 0.0
 
 
 func _init() -> void:
-	verb = "看螢火蟲閃的暗號，照順序按回去"
+	verb = "看螢火蟲閃的暗號，再照順序按回去"
 	hint = [["↑ → ↓ ←", "照螢火蟲閃的順序按"]]
 	round_seconds = 50.0
 	thresholds = [120, 280, 440]
 	verdicts = [
-		"全部熄了，只剩一盞在看你。",
-		"對上幾句，口音很重。",
-		"系統回了你一句晚安。",
+		"燈全部熄掉，只剩一盞在看你。",
+		"有對上幾句，只是口音很重。",
+		"系統回了一句晚安給你。",
 		"它開始問你叫什麼名字。",
 	]
 	variants = [
-		{"id": "starry", "label": "星夜暗號"},
-		{"id": "double", "label": "雙閃之夜", "double": true},
-		{"id": "moth", "label": "飛蛾搗蛋", "moth": true},
+		{"id": "starry", "label": "一般的暗號"},
+		{"id": "double", "label": "有的會閃兩下", "double": true},
+		{"id": "moth", "label": "飛蛾會來亂", "moth": true},
 	]
 	score_label = "暗號得分"
 	view_script = View
@@ -205,7 +205,7 @@ func _wrong() -> void:
 	sound(45)
 	wrongs += 1
 	# The first wrong answer of a round is a free look at the blackout.
-	funny_fail("熄燈！", wrongs > 1 and not _demo)
+	funny_fail("燈熄掉了！", wrongs > 1 and not _demo)
 	_phase("dark")
 
 

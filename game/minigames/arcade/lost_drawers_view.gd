@@ -33,7 +33,7 @@ func _draw_scene() -> void:
 	else:
 		sprite(Hotel.ghost("cheeky" if age(state.shuffle_at) < 1.0 else "happy"), Vector2(1080, 305 + 15 * pulse(0.6)), 5.4)
 	if age(state.shuffle_at) < 0.85 and not state.missed:
-		label(Vector2(1081, 381), "換位！", 25, GOLD)
+		label(Vector2(1081, 381), "換位置！", 25, GOLD)
 
 
 func _draw_slot(at: Vector2, i: int) -> void:

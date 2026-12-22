@@ -147,6 +147,6 @@ func _draw_gauge() -> void:
 	draw_rect(Rect2(rail.position + Vector2(0, rail.size.y * (1.0 - level)), Vector2(rail.size.x, rail.size.y * level)), tone)
 	var mark := rail.end.y - rail.size.y * grab
 	draw_line(Vector2(rail.position.x - 8, mark), Vector2(rail.end.x + 8, mark), CREAM, 3.0)
-	draw_string(_font, Vector2(rail.end.x + 16, mark + 7), "拿得到、站得穩", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CREAM)
-	draw_string(_font, Vector2(rail.end.x + 16, rail.position.y + 18), "會摔", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, RED)
+	draw_string(_font, Vector2(rail.end.x + 16, mark + 7), "拿得到、也站得穩", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CREAM)
+	draw_string(_font, Vector2(rail.end.x + 16, rail.position.y + 18), "會摔下去", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, RED)
 	draw_string(_font, Vector2(960, 650), "離地 %d 公尺" % maxi(0, ceili(float(state.ground) - float(state.depth))), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CREAM)

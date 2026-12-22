@@ -37,14 +37,14 @@ var _next_gust := 0.0
 
 
 func _init() -> void:
-	verb = "躲在別人傘下過街"
-	hint = [["方向鍵", "走"], ["傘下", "照不到，別賴太久"]]
+	verb = "躲在別人的傘下面過馬路"
+	hint = [["方向鍵", "走"], ["躲在傘下", "就拍不到，不要跟太久"]]
 	round_seconds = 55.0
 	thresholds = [230, 600, 1000]
-	verdicts = ["你的臉上了三台螢幕。", "過了幾趟，借傘的人在找你。", "無人機只拍到一排傘。", "整條街的傘都是你的。"]
+	verdicts = ["你的臉出現在三台螢幕上。", "有過幾趟，借你傘的人在找你。", "無人機只有拍到一排傘。", "整條街的人都願意借你傘。"]
 	variants = [
-		{"id": "crowd", "label": "下班人潮，走得快", "pace": [105.0, 175.0], "gap": [165.0, 235.0]},
-		{"id": "sparse", "label": "人少，傘跟傘很遠", "pace": [70.0, 125.0], "gap": [225.0, 300.0]},
+		{"id": "crowd", "label": "下班時間，大家走很快", "pace": [105.0, 175.0], "gap": [165.0, 235.0]},
+		{"id": "sparse", "label": "人很少，傘跟傘離很遠", "pace": [70.0, 125.0], "gap": [225.0, 300.0]},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "跑腿費"
@@ -152,7 +152,7 @@ func _stroll(delta: float) -> void:
 	if stage == "play" and play_time > _next_gust:
 		_next_gust += 13.0
 		gust_at = clock
-		say("強風", false)
+		say("風變大了", false)
 		# The gust turns every fifth umbrella inside out.
 		for index in walkers.size():
 			if index % 5 == 2: walkers[index].shut = clock
@@ -162,7 +162,7 @@ func _shut(host: Dictionary) -> void:
 	host.shut = clock
 	host.borrowed = 0.0
 	shut_at = clock
-	say("去買一把", false)
+	say("你去買一把啦", false)
 	sound(128)
 
 
@@ -173,7 +173,7 @@ func _arrive() -> void:
 	goal_right = not goal_right
 	_started = clock
 	if quick > 40: feel(&"big")
-	pay(CROSS + quick, "過街 %d 次" % crossings, 74 + mini(crossings, 10))
+	pay(CROSS + quick, "過了 %d 趟" % crossings, 74 + mini(crossings, 10))
 	if not reel.is_finite(): _drop_reel()
 
 
@@ -182,7 +182,7 @@ func _catch() -> void:
 	exposure = 0.0
 	player = Vector2(LEFT_KERB - 46.0 if goal_right else RIGHT_KERB + 46.0, 410)
 	_started = clock + 1.6
-	if stage == "play": blunder("臉被拍到", 1.6)
+	if stage == "play": blunder("臉被拍到了", 1.6)
 
 
 func _dazed(delta: float) -> void:

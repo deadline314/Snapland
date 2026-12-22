@@ -14,18 +14,18 @@ var _pop := 0.0
 
 
 func _init() -> void:
-	verb = "對準冒出頭的小鬼，丟枕頭"
+	verb = "看準冒出頭的小鬼，把枕頭丟過去"
 	hint = [["空白鍵", "丟枕頭"]]
 	round_seconds = 40.0
 	thresholds = [40, 110, 180]
 	verdicts = [
-		"枕頭丟完，他們還在笑。",
-		"倒了一床，其他在記你長相。",
-		"整層安靜了，帳也清了。",
-		"前台問你缺不缺正職。",
+		"枕頭都丟完了，他們還在笑。",
+		"有倒了一床，其他人都記得你了。",
+		"整層都安靜了，帳也清掉了。",
+		"櫃台問你想不想來當正職。",
 	]
-	variants = [{"id":"peek", "label":"床柱捉迷藏", "hide":0.73, "tempo":1.0},
-		{"id":"rush", "label":"午夜枕頭仗", "hide":0.29, "tempo":1.17}]
+	variants = [{"id":"peek", "label":"會躲到床柱後面", "hide":0.73, "tempo":1.0},
+		{"id":"rush", "label":"半夜的枕頭仗", "hide":0.29, "tempo":1.17}]
 	view_script = View
 
 
@@ -79,7 +79,7 @@ func _push(button: StringName) -> void:
 		flight = 0.001
 		reward(10, "晚安！", 80)
 	else:
-		stumble("枕頭回家了！", 1.5)
+		stumble("枕頭彈回來了！", 1.5)
 
 
 func _resume_play() -> void:

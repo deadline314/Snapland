@@ -82,7 +82,7 @@ func _run() -> void:
 		_fail("Could not capture the natural Main result screen")
 		return
 	var qualification:=main.overlay.find_child("ResultQualification",true,false) as Label
-	if qualification==null or not qualification.text.contains("已達成小惡魔"):
+	if qualification==null or not qualification.text.contains("可以拿小惡魔拍貼"):
 		_fail("Precise result hides its earned devil qualification");return
 	if not await _review_kite_result_pages("kite-precise"):return
 	if not await _capture_live_achievement():

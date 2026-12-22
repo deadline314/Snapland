@@ -45,7 +45,7 @@ func _direct() -> void:
 
 func _draw_ready_banner() -> void:
 	var number := clampi(3 - floori(now / 0.8), 1, 3)
-	cue(PROMPT, "%d　看倒帶，記位置" % number, LAMP, 0, 388)
+	cue(PROMPT, "%d　看倒帶，把位置記起來" % number, LAMP, 0, 388)
 
 
 func _draw_scene() -> void:
@@ -74,11 +74,11 @@ func _draw_scene() -> void:
 		if rewinding:
 			cue(PROMPT, "倒帶　記住第 %d 格" % state.cue_number, REVERSE, 1.0 - t, 369)
 		elif state.section == "slate":
-			cue(PROMPT, "等合板！", CREAM, t, 269)
+			cue(PROMPT, "等板子合起來！", CREAM, t, 269)
 		elif shooting:
 			cue(PROMPT, "拍！　第 %d 格" % state.cue_number, FORWARD, 1.0 - t, 311)
 		else:
-			cue(PROMPT, "洗好第 %d 張！" % state.taken, FORWARD, 0, 311)
+			cue(PROMPT, "第 %d 張洗好了！" % state.taken, FORWARD, 0, 311)
 	_strip()
 
 

@@ -182,7 +182,7 @@ func _test_actual_hud_clearance(view: Control) -> void:
 		finished_model.step(Model.FLOW_SECONDS + 0.01)
 	view.present_order(finished_model.snapshot(),finished_model.elapsed,true,"noon")
 	_expect(total_targets == 5 and view.completed_beds == 3 and finished_model.success, "real three-order completion waters five targets while counting three completed orders")
-	_expect(view.completed_order_text() == "已完成 3 單", "footer describes three finished orders rather than five planted beds")
+	_expect(view.completed_order_text() == "完成 3 張", "footer describes three finished orders rather than five planted beds")
 
 func _solve_active_order(model, order: Dictionary) -> void:
 	for cell in range(16):

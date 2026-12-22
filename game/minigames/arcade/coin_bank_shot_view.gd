@@ -130,4 +130,4 @@ func _draw_turns() -> void:
 		var at := Vector2(1090 + index % 6 * 28, 196)
 		Stage.lay(self, "coin", at, 25.0, 0.0, false, (Color("#ffc05a") if mine else Color("#aebac6")) if index >= int(state.turn) else Color(0.25, 0.27, 0.32))
 	if str(state.phase) in ["aim", "load"]: label(Vector2(1160, 226), "換你", 22, GOLD)
-	elif str(state.phase) == "his": label(Vector2(1160, 226), "他推", 22, STEEL)
+	elif str(state.phase) == "his": label(Vector2(1160, 226), "換他推", 22, STEEL)

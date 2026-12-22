@@ -29,7 +29,7 @@ func _draw_scene() -> void:
 		label(Vector2(378, 456), "呼……", 31, CREAM)
 		gilt_frame(Rect2(419, 348, 455, 61), 5)
 		panel(Rect2(424, 353, 445, 51), "velvet", INDIGO)
-		label(Vector2(646, 378), "左右轉對焦環，追著白線", 25)
+		label(Vector2(646, 378), "左右轉對焦環，讓指針追著白線走", 25)
 	else:
 		_ring(error <= state.tolerance)
 		if state.moth > 0:
@@ -69,7 +69,7 @@ func _ring(sharp: bool) -> void:
 	if state.moth > 0:
 		label(RING + Vector2(0, -60), "等牠飛走", 24)
 	elif sharp:
-		label(RING + Vector2(0, -56), "清楚", 24, MINT)
+		label(RING + Vector2(0, -56), "很清楚", 24, MINT)
 	else:
 		var turn := "往右 →" if state.focus < state.aim else "← 往左"
 		label(RING + Vector2(0, -56), turn, 24, GOLD)

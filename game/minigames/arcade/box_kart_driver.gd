@@ -61,20 +61,20 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "在空中調整紙箱車，平平地落在坡道上"
-	hint = [["← →", "抬頭／壓頭"]]
+	verb = "在空中把紙箱車調平，再落到坡道上"
+	hint = [["← →", "車頭抬高／壓低"]]
 	round_seconds = 45.0
 	thresholds = [300, 1000, 1900]
 	verdicts = [
-		"只剩一隻手在紙箱外面。",
-		"車頂凹了，人還在。",
-		"落得很平，紙箱要漲價。",
-		"從頭到尾沒掉速，箱子還能裝貨。",
+		"只剩一隻手露在紙箱外面。",
+		"車頂凹下去了，人還在。",
+		"落得很平，紙箱說要漲價。",
+		"一路都沒有慢下來，箱子還能裝貨。",
 	]
 	variants = [
-		{"id": "blocks", "label": "積木坡道"},
-		{"id": "steep", "label": "陡坡大會", "steep": 1.3},
-		{"id": "seesaw", "label": "蹺蹺板日", "seesaw": true},
+		{"id": "blocks", "label": "一般的坡道"},
+		{"id": "steep", "label": "坡道很陡", "steep": 1.3},
+		{"id": "seesaw", "label": "有很多蹺蹺板", "seesaw": true},
 	]
 	score_label = "落地得分"
 	view_script = View
@@ -232,7 +232,7 @@ func _land() -> void:
 		streak = 0
 		speed = CRASH_SPEED
 		# The first fold of a round is a free look at the white flag.
-		funny_fail("摺起來了！", folds > 1)
+		funny_fail("車子摺起來了！", folds > 1)
 		return
 	phase = "roll"
 	pitch = _target()

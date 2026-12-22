@@ -24,7 +24,7 @@ func _draw_scene() -> void:
 		var pose: StringName = &"idle" if index < 0 else [&"left", &"up", &"right"][index]
 		actor(Vector2(640, 632), 2.91, pose, "plain", 0, false)
 		panel(Rect2(927, 543, 217, 60), "lacquer", INDIGO, GILT)
-		label(Vector2(1035, 575), "穿幫  %d / 2" % state.leaks, 25, GOLD if state.leaks == 0 else ROSE)
+		label(Vector2(1035, 575), "入鏡  %d / 2" % state.leaks, 25, GOLD if state.leaks == 0 else ROSE)
 
 
 func _flat(base: Vector2, i: int, entry: Dictionary) -> void:

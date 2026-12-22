@@ -69,20 +69,20 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "跟著吊橋晃動的拍子，左右交替踩步過橋"
-	hint = [["← →", "踩拍子"], ["↑", "跨過斷板"]]
+	verb = "跟著吊橋晃動的拍子，左右踩步過橋"
+	hint = [["← →", "跟著拍子踩"], ["↑", "跨過斷掉的板子"]]
 	round_seconds = 45.0
 	thresholds = [400, 1000, 1800]
 	verdicts = [
-		"你倒掛在橋下，風很大。",
-		"晃歸晃，人在上面。",
-		"橋自己都忘了要晃。",
-		"對岸以為橋是新的。",
+		"你倒吊在橋下面，風很大。",
+		"橋一直晃，人還在上面。",
+		"橋自己都忘記要晃了。",
+		"對岸的人以為這是新的橋。",
 	]
 	variants = [
-		{"id": "fair", "label": "晴天吊橋"},
-		{"id": "breezy", "label": "強風吊橋", "jitter": 0.28, "steady": 0.16},
-		{"id": "worn", "label": "年久失修", "worn": true},
+		{"id": "fair", "label": "今天天氣很好"},
+		{"id": "breezy", "label": "今天風很大", "jitter": 0.28, "steady": 0.16},
+		{"id": "worn", "label": "橋很久沒修了", "worn": true},
 	]
 	score_label = "過橋得分"
 	view_script = View
@@ -155,9 +155,9 @@ func _press(button: StringName) -> void:
 	_used = beat
 	if wanted == &"up":
 		# A foot put down where the plank is missing goes straight through.
-		_wobble(WOBBLE_SLIP, "踩空！")
+		_wobble(WOBBLE_SLIP, "踩空了！")
 	else:
-		_wobble(WOBBLE_WRONG, "腳反了！")
+		_wobble(WOBBLE_WRONG, "踩錯腳了！")
 
 
 func _snapshot(into: Dictionary) -> void:
@@ -283,7 +283,7 @@ func _wobble(amount: float, word: String) -> void:
 	flip_side = 1 if sin(TAU * phase) >= 0.0 else -1
 	sound(36)
 	# The first time is a free look at the washing on the line.
-	funny_fail("晾起來了！", flips > 1)
+	funny_fail("整座翻過來了！", flips > 1)
 
 
 ## Choose each stretch's pace and its broken planks a little ahead of the traveller.

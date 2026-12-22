@@ -456,7 +456,7 @@ func _draw_cake() -> void:
 	var size := Vector2(Bobo.STAGE) * TEXEL
 	draw_texture_rect(cake_stage.get_texture(), Rect2(base + Vector2(0, -192.0 * settle) - Bobo.ROOT * TEXEL, size), false)
 	if age > 0.6:
-		label(Vector2(640, 220), "果凍蛋糕完成！", 36, GOLD)
+		label(Vector2(640, 220), "果凍蛋糕做好了！", 36, GOLD)
 
 
 ## One tier of the turned-out cake: fluted sides from the mould, a cream lip,
@@ -482,7 +482,7 @@ func _draw_jellied() -> void:
 	if age < 2.4:
 		var cover := clampf(age / 1.4, 0.0, 1.0)
 		draw_rect(Rect2(40, 660 - 200 * cover, 160, 200 * cover), Color(Bobo.JELLY, 0.6))
-		label(Vector2(640, 300), "分身們撲過來了……", 32, CREAM)
+		label(Vector2(640, 300), "假的果凍全部撲過來了……", 32, CREAM)
 		return
 	var drop := pop_in(age - 2.4, 0.3)
 	var centre := Vector2(640, 420 + 60.0 * (1.0 - drop))
@@ -494,4 +494,4 @@ func _draw_jellied() -> void:
 	draw_rect(Rect2(-120, -150, 220, 230), Color(Bobo.JELLY, 0.55))
 	draw_rect(Rect2(-108, -138, 40, 14), Color("#ffd0da", 0.8))
 	draw_set_transform(Vector2.ZERO)
-	_card_text(centre, -0.05, Vector2(-10, 140), "果凍主角（請勿食用）", 24, INK, 1.0, false)
+	_card_text(centre, -0.05, Vector2(-10, 140), "果凍主角（請不要吃）", 24, INK, 1.0, false)
