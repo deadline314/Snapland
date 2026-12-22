@@ -1,0 +1,11 @@
+{
+ "model": "qwen-image-2.1",
+ "prompt": "Pixel art sprite sheet of eight different people standing in a single row with wide gaps, full body from head to boots, on a plain flat light grey background. Black market customers in the rain: hooded raincoats, transparent umbrella, gas mask, heavy backpack, old man with cane, woman smoking in a long coat, mechanic with a metal arm, courier with a helmet. Dark almost black clothing with faint magenta rim light on one side, faces hidden in shadow, realistic proportions about four heads tall, crisp dark outline, HD-2D game characters. No text, no shadow on the ground.",
+ "seed": 315,
+ "size": [
+  1536,
+  640
+ ],
+ "steps": 20,
+ "edit": "atlas of 72x96 cells, six people; cells 6 and 7 are empty"
+}

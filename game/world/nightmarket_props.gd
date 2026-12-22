@@ -8,7 +8,6 @@ const Kit := preload("res://game/world/scenery_kit.gd")
 const Cold := preload("res://game/world/cold_kit.gd")
 const NEON_GLOW := preload("res://game/world/neon_glow.gdshader")
 const FACADES := ["res://assets/world/nightmarket/facade-a.png", "res://assets/world/nightmarket/facade-b.png"]
-const NEON_ART := "res://assets/world/nightmarket/neon-signs.png"
 const CROWD_ART := "res://assets/world/nightmarket/crowd.png"
 const INK := Color("#0d0c16")
 const NIGHT := Color("#0a0911")

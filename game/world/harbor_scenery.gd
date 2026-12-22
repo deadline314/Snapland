@@ -362,7 +362,7 @@ func _build_wrecks() -> void:
 		var frame := Transform3D(Basis.from_euler(Vector3(wreck[4], wreck[3], wreck[5])), Vector3(wreck[0], wreck[1], wreck[2]))
 		cold.tumbled_container(frame, wreck[6], Props.PAINTS[wreck[7]], wreck[8])
 	# Far side of the bay: the ship that brought the cargo, and what slid off it.
-	if ResourceLoader.exists(SHIP_ART): cold.card(SHIP_ART, Vector3(-1.5, -1.5, -20.6), 10.5, 0.0, {"fill": 0.16, "tint": Color("#a9b3b2")})
+	if ResourceLoader.exists(SHIP_ART): cold.card(SHIP_ART, Vector3(-3.0, -0.9, -19.4), 6.4, 0.0, {"fill": 0.42, "tint": Color("#c3cbc9")})
 	if ResourceLoader.exists(HEAP_ART):
 		cold.card(HEAP_ART, Vector3(15.5, -1.2, -18.8), 7.0, 0.0, {"fill": 0.16, "tint": Color("#a9b3b2")})
 		cold.card(HEAP_ART, Vector3(-19.2, -1.6, -15.4), 6.2, 0.35, {"fill": 0.16, "tint": Color("#97a5a6")}, Rect2())

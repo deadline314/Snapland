@@ -390,9 +390,9 @@ func _build_dressing() -> void:
 		cold.container(Vector3(side * 18.6, QUARTER_Y, 6.9), 4.6, Color("#4d3a4a") if side < 0.0 else Color("#3a4a54"), side * 0.12, false)
 		cold.tumbled_container(Transform3D(Basis.from_euler(Vector3(0.0, side * 0.5, 0.06)), Vector3(side * 19.0, QUARTER_Y + 2.42, 6.4)), 3.6, Color("#5a3a32"), side > 0.0)
 		cold.fence(Vector3(side * 22.8, QUARTER_Y, 0.0), Vector3(side * 22.8, QUARTER_Y, 9.6), 2.2, Props.IRON, false)
-	# People under the odds board, seen from behind.
+	# Pairs waiting at the alley mouths for a price they can live with.
 	if ResourceLoader.exists(Props.CROWD_ART):
-		for index in 4: cold.card(Props.CROWD_ART, Vector3([-21.0, 20.6, -16.8, 17.2][index], QUARTER_Y, [-3.4, -3.8, 5.0, 4.4][index]), 1.75, 0.0, {"fill": 0.3}, Rect2(index * 2 * 72, 0, 144, 96))
+		for index in 2: cold.card(Props.CROWD_ART, Vector3([14.6, -15.2][index], QUARTER_Y, [5.3, 8.9][index]), 1.75, 0.0, {"fill": 0.75, "tint": Color("#d9c4e6")}, Rect2(index * 2 * 144, 0, 144, 96))
 
 ## Each sheet of rain covers the whole picture, so the cheapest quality keeps one.
 func set_rain_depth(count: int) -> void:

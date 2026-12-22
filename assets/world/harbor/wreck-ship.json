@@ -1,0 +1,11 @@
+{
+ "model": "qwen-image-2.1",
+ "prompt": "Pixel art game scenery sprite, side view of a huge abandoned cargo freighter that has sunk by the stern and lists to one side, rusted dark hull with streaks, broken white bridge tower with black windows and antenna masts, a few loose shipping containers still chained on the sloping deck, hanging chains. Single subject centered on a plain flat light grey background. Cold desaturated palette of rust brown, dark green, bone grey. Overcast flat light, crisp dark outline, high detail HD-2D game asset. No text, no water, no sky.",
+ "seed": 301,
+ "size": [
+  1536,
+  704
+ ],
+ "steps": 20,
+ "edit": "cut out, waterline cropped"
+}

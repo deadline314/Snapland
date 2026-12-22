@@ -1,0 +1,11 @@
+{
+ "model": "qwen-image-2.1",
+ "prompt": "Wide pixel art game background of a slum megacity at night in heavy rain: layered silhouettes of crammed concrete towers built on top of each other, thousands of tiny dim windows, water tanks, antennas, cable webs, chimneys venting steam, far haze glowing faint magenta with a little cyan near the bottom, black clouds. Cold indigo black palette, bleak, oppressive, no people, no readable text, no mountains, no temples.",
+ "seed": 313,
+ "size": [
+  1536,
+  640
+ ],
+ "steps": 20,
+ "edit": "downscaled and brightened"
+}

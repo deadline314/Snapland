@@ -1,0 +1,11 @@
+{
+ "model": "qwen-image-2.1",
+ "prompt": "Sprite sheet of eight different old printed notices arranged in a strict grid of four columns and two rows with wide gaps on a plain flat black background. Each is a torn, water-stained rectangular paper or enamel sign from a rusted port, flat front view. Bold simple Traditional Chinese lettering: 禁止下水 / 救生衣租借 / 欠款公告 / 濾芯停售 / 不受理失蹤 / 船票四萬 / 當心吊臂 / 閉港. Muted bone, rust red, dark teal and faded orange inks, pixel art, flat light.",
+ "seed": 304,
+ "size": [
+  1024,
+  1024
+ ],
+ "steps": 20,
+ "edit": "4x2 atlas of 96x144 cells; cell 3 repeats cell 2"
+}
