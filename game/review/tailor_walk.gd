@@ -41,11 +41,11 @@ func _run() -> void:
 	var panel = main.wardrobe_panel
 	var mirror: Mirror = panel.mirror
 	await _frames(8)
-	_check(mirror._room != null and not mirror.is_processing(), "room ready and still")
+	_check(not mirror.is_processing(), "mirror ready and still")
 	_check(panel.preview.texture == main.world.avatar_renderer.texture(Progress.appearance, Progress.equipped), "original island pose")
 	var fallback := Mirror.new()
-	fallback.mount(TextureRect.new(), "res://missing-preview.webp")
-	_check(fallback._room == null and not fallback.is_processing(), "missing backdrop can use a static board")
+	fallback.mount(TextureRect.new())
+	_check(fallback.get_child_count() == 1 and not fallback.is_processing(), "a mirror outside the page stands still on its drawn height chart")
 	fallback.free()
 	_pick(panel, "skin", 2)
 	_pick(panel, "species", 2)
