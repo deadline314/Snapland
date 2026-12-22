@@ -285,8 +285,8 @@ func _check_welcome_water(world: Node) -> void:
 	for mesh: MeshInstance3D in world.find_children("*", "MeshInstance3D", true, false):
 		if mesh.material_override == world.sea_material and mesh.mesh is CylinderMesh: pools += 1
 		if mesh.material_override == material: sea_draws += 1
-	_check(sea_draws == 1 and pools == 5 + IslandLayout.PONDS.size() and world.sea_material.shader == world.fountain_water.shader,
-		"four pools, the bubbler, the ponds and the fountain keep the original shared water shader")
+	_check(sea_draws == 1 and pools == IslandLayout.PONDS.size() and world.sea_material.shader == world.fountain_water.shader,
+		"the ponds and the fountain keep the original shared water shader")
 	var initial_phase: String = world.active_time_phase
 	var initial_motion: bool = world.reduced_motion
 	world.set_time_of_day("noon")

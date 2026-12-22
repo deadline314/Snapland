@@ -316,25 +316,28 @@ func _run() -> void:
 	var park_world = ParkWorldScript.new()
 	root.add_child(park_world)
 	assert(int(park_world.occlusion_controller.statistics().registered_buildings) >= 13, "the world registers kiosk buildings and all three eligible arches")
-	var wood_surfaces := {}
+	var masked_surfaces := {}
+	# What makes each lit building shader look like itself.
+	var looks := {"wood_material.gdshader": "base_color", "painted_finish.gdshader": "tint", "cold_surface.gdshader": "surface_art"}
 	var basins := 0
 	var bubbles := 0
 	for group in park_world.occlusion_controller._building_groups:
 		for piece in group.geometry:
 			var source: Material = group.originals[piece.get_instance_id()]
 			assert(source != park_world.sea_material and source != park_world.bubble_material, "water and glass never become opaque blockers")
-			if source is ShaderMaterial and source.shader == ParkWorldScript.WOOD:
+			if source is ShaderMaterial and looks.has(source.shader.resource_path.get_file()):
+				var look: String = looks[source.shader.resource_path.get_file()]
 				var paint := piece.material_override as ShaderMaterial
-				assert(paint != source and paint.shader == source.shader, "wood has an independent reveal mask")
-				assert(paint.get_shader_parameter("base_color") == source.get_shader_parameter("base_color"), "grain keeps its stain")
-				wood_surfaces[piece] = source
-	for piece in park_world.get_node("AttractionDistricts/TidepoolCourt").find_children("*", "MeshInstance3D", true, false):
-		if piece.material_override == park_world.sea_material: basins += 1
+				assert(paint != source and paint.shader == source.shader, "a textured building has an independent reveal mask")
+				assert(paint.get_shader_parameter(look) == source.get_shader_parameter(look), "the masked surface keeps its look")
+				masked_surfaces[piece] = source
+	for piece in park_world.find_children("SettlingWater*", "MeshInstance3D", true, false):
+		if (piece.material_override as ShaderMaterial).shader == park_world.sea_material.shader: basins += 1
 	for piece in park_world.get_node("GameFeature010").find_children("*", "MeshInstance3D", true, false):
 		if piece.material_override == park_world.bubble_material:
 			bubbles += 1
 			assert(piece.material_override.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA, "soap stays translucent")
-	assert(wood_surfaces.size() >= 6 and basins == 5 and bubbles == 4, "timber, pool surfaces and bubbles all retained")
+	assert(masked_surfaces.size() >= 6 and basins == 2 and bubbles == 4, "building surfaces, settling water and bubbles all retained")
 	var player_collision_before: int = park_world.player.collision_layer
 	var first_kiosk_body: CollisionObject3D
 	var arch_blocker: CollisionObject3D
@@ -350,10 +353,10 @@ func _run() -> void:
 	assert((int(arch_blocker.collision_layer) & 1) == 1 and (int(arch_blocker.collision_layer) & OCCLUSION_LAYER) != 0, "arch ray registration preserves its original walk-collision layer")
 	var arch_group_id := int(park_world.occlusion_controller._collider_to_group.get(arch_blocker.get_instance_id(), 0))
 	var arch_surface := arch_blocker.get_parent() as GeometryInstance3D
-	var arch_coastal_original: Material = park_world.occlusion_controller._building_groups.filter(func(group: Dictionary) -> bool: return group.geometry.has(arch_surface))[0].originals[arch_surface.get_instance_id()]
-	var arch_coastal_material := arch_surface.material_override as ShaderMaterial
-	assert(arch_coastal_material != null and arch_coastal_material.shader == CoastalMaterialShader, "registered arch surface retains its coastal material shader")
-	assert(arch_coastal_material.get_shader_parameter("atlas_texture") != null, "registered arch surface retains the coastal atlas texture")
+	var arch_original: Material = park_world.occlusion_controller._building_groups.filter(func(group: Dictionary) -> bool: return group.geometry.has(arch_surface))[0].originals[arch_surface.get_instance_id()]
+	var arch_material := arch_surface.material_override as ShaderMaterial
+	assert(arch_material != null and arch_material.shader == (arch_original as ShaderMaterial).shader, "registered arch surface retains its own enamel shader")
+	assert(arch_material.get_shader_parameter("tint") == arch_original.get_shader_parameter("tint"), "registered arch surface retains its paint")
 	var arch_title: Label3D
 	var rear_arch_title: Label3D
 	var unrelated_label: Label3D
@@ -400,7 +403,7 @@ func _run() -> void:
 	park_world.apply_settings({"reduced_motion": false})
 	var kiosk_mesh := first_kiosk_body.get_parent() as GeometryInstance3D
 	var kiosk_material: Material = kiosk_mesh.material_override
-	var kiosk_tint_key := "tint" if kiosk_material.shader == CoastalMaterialShader else "occluder_tint"
+	var kiosk_tint_key := "occluder_tint" if kiosk_material.shader == OcclusionControllerScript.OccluderShader else "tint"
 	var kiosk_tint: Color = kiosk_material.get_shader_parameter(kiosk_tint_key)
 	park_world.set_night(true)
 	assert(kiosk_mesh.material_override == kiosk_material and kiosk_mesh.material_override.get_shader_parameter(kiosk_tint_key) == kiosk_tint, "night lighting preserves architecture material and tint")
@@ -408,7 +411,7 @@ func _run() -> void:
 	var hero_material := park_world.avatar.material_override as ShaderMaterial
 	var cover := park_world.avatar.material_overlay as ShaderMaterial
 	assert(cover != null and cover.shader == OcclusionControllerScript.ForegroundShader)
-	assert(arch_coastal_material.get_shader_parameter("foreground_actor"), "the arch keeps its shape while walking")
+	assert(arch_material.get_shader_parameter("foreground_actor"), "the arch keeps its shape while walking")
 	var appearance: Dictionary = park_world.avatar_appearance.duplicate(true)
 	appearance["face"] = "smiling"
 	park_world.set_avatar_look(appearance, park_world.avatar_equipped.duplicate(true))
@@ -416,10 +419,10 @@ func _run() -> void:
 	assert(cover.get_shader_parameter("current_pose") == park_world.avatar.texture, "outfits change on both passes at once")
 	park_world.blocked = true
 	park_world.sync_activity_pause()
-	assert(park_world.avatar.material_overlay == null and not arch_coastal_material.get_shader_parameter("foreground_actor"), "photo and dialogue staging own their framing")
+	assert(park_world.avatar.material_overlay == null and not arch_material.get_shader_parameter("foreground_actor"), "photo and dialogue staging own their framing")
 	park_world.blocked = false
 	park_world.sync_activity_pause()
-	assert(park_world.avatar.material_overlay == cover and arch_coastal_material.get_shader_parameter("foreground_actor"), "resume reuses the overlay")
+	assert(park_world.avatar.material_overlay == cover and arch_material.get_shader_parameter("foreground_actor"), "resume reuses the overlay")
 	assert(park_world.player.collision_layer == player_collision_before, "night changes and cutaway setup leave the player body collision unchanged")
 	park_world.apply_settings({"reduced_motion": true})
 	assert(park_world.occlusion_controller.reduced_motion, "world reduced-motion settings reach the occlusion controller")
@@ -434,10 +437,10 @@ func _run() -> void:
 	park_world.occlusion_controller.release()
 	assert(park_world.avatar.material_overlay == null and not park_world.avatar.texture_changed.is_connected(park_world.occlusion_controller._sync_pose), "release drops the walking pass and texture observer")
 	assert(arch_title.visible and arch_title.modulate == arch_title_modulate, "controller release restores the title's exact prior visibility and modulation")
-	for piece in wood_surfaces:
-		assert(piece.material_override == wood_surfaces[piece], "release restores original wood")
-	assert(arch_surface.material_override == arch_coastal_original and arch_coastal_original != arch_coastal_material, "controller release restores the registered arch's exact original material")
-	assert(arch_surface.material_override.get_shader_parameter("occlusion_cutaway_weight") == null, "release leaves no active cutaway on the restored coastal surface")
+	for piece in masked_surfaces:
+		assert(piece.material_override == masked_surfaces[piece], "release restores the original surface")
+	assert(arch_surface.material_override == arch_original and arch_original != arch_material, "controller release restores the registered arch's exact original material")
+	assert(arch_surface.material_override.get_shader_parameter("occlusion_cutaway_weight") == null, "release leaves no active cutaway on the restored surface")
 	park_world.queue_free()
 	await process_frame
 	await _test_billboard_reveal()

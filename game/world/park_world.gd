@@ -45,6 +45,7 @@ const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const SIGN_TITLE := &"sign_title"
 const WelcomePrints = preload("res://game/world/welcome_print_booths.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
+const AvenueCourts = preload("res://game/world/avenue_courts.gd")
 const Showroom = preload("res://game/world/showroom.gd")
 const ColdKit = preload("res://game/world/cold_kit.gd")
 const Outskirts = preload("res://game/world/outskirts.gd")
@@ -269,6 +270,7 @@ var coastal_rotors: Array[Node3D] = []
 var coastal_play: Node3D
 var outskirts: Node3D
 var showroom: Node3D
+var courts: Node3D
 var island_attractions: Node
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
@@ -2038,36 +2040,19 @@ func _build_attraction_districts() -> void:
 	var districts := Node3D.new()
 	districts.name = "AttractionDistricts"
 	add_child(districts)
-	# Each court is authored around its old avenue coordinates and then set down,
-	# whole, where the layout table places it.
-	var wind := _district(districts, "WindSailTerrace", "風帆工坊", ["game-001", "game-002", "game-003", "game-004"], "wind")
-	var scenery_start := get_child_count()
-	var wind_blocker := _district_occlusion_blocker(wind, "DistrictOcclusionBlocker")
-	occlusion_controller.begin_building()
-	_build_wind_sail_terrace(wind)
-	_adopt_district_geometry(wind, scenery_start)
-	occlusion_controller.finish_building(wind_blocker)
-	var tide := _district(districts, "TidepoolCourt", "潮池廣場", ["game-005", "game-006", "game-007", "game-008"], "tide")
-	scenery_start = get_child_count()
-	var tide_blocker := _district_occlusion_blocker(tide, "DistrictOcclusionBlocker")
-	occlusion_controller.begin_building()
-	_build_tidepool_court(tide)
-	_adopt_district_geometry(tide, scenery_start)
-	occlusion_controller.finish_building(tide_blocker)
+	# The district nodes name each court and own what a visitor stands on; what
+	# stands there is avenue_courts.gd.
+	_district(districts, "WindSailTerrace", "風帆工坊", ["game-001", "game-002", "game-003", "game-004"], "wind")
+	_district(districts, "TidepoolCourt", "潮池廣場", ["game-005", "game-006", "game-007", "game-008"], "tide")
 	var lens := _district(districts, "LighthouseLookout", "海風觀景台", ["game-009", "game-010"], "lookout")
-	scenery_start = get_child_count()
-	var lens_blocker := _district_occlusion_blocker(lens, "DistrictOcclusionBlocker")
-	occlusion_controller.begin_building()
-	_build_lighthouse_lookout(lens)
-	_adopt_district_geometry(lens, scenery_start)
-	occlusion_controller.finish_building(lens_blocker)
-	var moon := _district(districts, "MoonshadowStage", "月影劇台", ["game-011", "game-012"], "stage")
-	scenery_start = get_child_count()
-	var moon_blocker := _district_occlusion_blocker(moon, "DistrictOcclusionBlocker")
-	occlusion_controller.begin_building()
-	_build_moonshadow_stage(moon)
-	_adopt_district_geometry(moon, scenery_start)
-	occlusion_controller.finish_building(moon_blocker)
+	var first_part := get_child_count()
+	_build_lookout_deck()
+	_adopt_district_geometry(lens, first_part)
+	_district(districts, "MoonshadowStage", "月影劇台", ["game-011", "game-012"], "stage")
+	courts = AvenueCourts.new()
+	courts.name = "AvenueCourts"
+	add_child(courts)
+	courts.build(self)
 
 
 func _district_occlusion_blocker(parent: Node3D, blocker_name: String) -> StaticBody3D:
@@ -2095,89 +2080,8 @@ func _district(parent: Node3D, node_name: String, title: String, game_ids: Array
 	parent.add_child(district)
 	return district
 
-func _build_wind_sail_terrace(district: Node3D) -> void:
-	# A little maker's court gives the four wind games a destination, not four lawn markers.
-	var deck := _box(Vector3(-9.0,0.11,-20.5),Vector3(9.0,0.12,10.0),Color("#775b42"))
-	deck.name = "WindWorkshopBoardwalk"
-	deck.material_override = _coastal_surface(1,1.8,Color("#ead8b4"))
-	var deck_seams: Array[Transform3D] = []
-	var seam_colors: Array[Color] = []
-	for plank_index in range(12):
-		deck_seams.append(Transform3D(Basis().scaled(Vector3(0.035,0.012,9.85)),Vector3(-13.3 + plank_index*0.74,0.178,-20.5)))
-		seam_colors.append(Color("#c3a16c"))
-	var seams := _multi_mesh(BoxMesh.new(),Vector3.ZERO,deck_seams,seam_colors,_vertex_color_material("deck-seams", 0.9, true))
-	seams.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Narrow, separated canvas slats leave the kite and balloon silhouettes visible above the counter.
-	for post_x in [-11.7,-6.7]:
-		for post_z in [-21.65,-19.35]:
-			var post := _box(Vector3(post_x,1.2,post_z),Vector3(0.18,2.4,0.18),Color("#594a3b"))
-			post.material_override = _coastal_surface(1,1.2,Color("#bd9c6b"))
-	for panel_index in range(5):
-		var curve := (float(panel_index) - 2.0) / 2.0
-		var panel := _box(Vector3(-9.2,2.36 + (1.0 - absf(curve)) * 0.16,-20.5 + curve * 0.66),Vector3(4.8,0.10,0.60),[Color("#3b7475"),Color("#b87864"),Color("#dcc99e")][panel_index % 3])
-		panel.material_override = _coastal_surface(2,2.8,[Color("#a7b9a5"),Color("#c98c74"),Color("#e0cda5")][panel_index % 3])
-		panel.rotation.x = -curve * 0.14
-	var counter := _box(Vector3(-9.0,0.67,-20.4),Vector3(3.2,0.9,0.82),Color("#80583e"))
-	counter.name = "WindWorkshopCounter"
-	counter.material_override = _coastal_surface(1,1.2,Color("#bd9568"))
-	var counter_lip := _box(Vector3(-9.0,1.16,-20.4),Vector3(3.38,0.12,0.96),Color("#d7ad6c"))
-	counter_lip.material_override = _coastal_surface(7,0.8,Color("#cfac70"))
-	_box(Vector3(-9.0,0.93,-19.97),Vector3(2.9,0.12,0.035),Color("#326e70"))
-	# Split mast heights and offset sails make a readable windward profile around the first four points.
-	for side: float in [-1.0, 1.0]:
-		var x: float = side * 10.7
-		var z: float = -20.4 if side < 0.0 else -17.6
-		var mast := _box(Vector3(x, 2.15, z), Vector3(0.24, 4.3, 0.24), Color("#6e5b43"))
-		mast.material_override = _coastal_surface(1,1.2,Color("#c4a171"))
-		var sail := _box(Vector3(x + side*0.72, 3.05, z), Vector3(1.4, 1.9, 0.08), Color("#4c8488" if side < 0.0 else "#d88767"))
-		sail.material_override = _coastal_surface(6,1.5,Color("#dcd0b6"))
-		var sail_tip := _cone(Vector3(x + side*0.7, 4.25, z), Color("#f1d9a7"))
-		sail_tip.rotation.z = -side*0.18
-		sail_tip.scale = Vector3(0.88, 0.68, 0.16)
-		var lower_sail := _box(Vector3(x - side*0.55, 1.75, z+0.08), Vector3(0.9, 1.15, 0.06), Color("#edbb65"))
-		lower_sail.material_override = _coastal_surface(6,1.5,Color("#e0cda5"))
-		lower_sail.rotation.z = side*0.14
-		for j in range(3):
-			var streamer := _box(Vector3(x + side*(0.22+j*0.2), 4.45+j*0.12, z+0.08), Vector3(0.04, 0.55, 0.035), Color("#fff0c8" if j%2==0 else "#e1a272"))
-			streamer.rotation.z = -side*(0.08+j*0.06)
-	var ridge := _box(Vector3(0, 0.205, -20.7), Vector3(22, 0.035, 0.1), Color("#c7a975"))
-	ridge.material_override = _wood_material(Color("#c7a975"))
-	_district_label("風向與飛行", Vector3(0, 3.8, -25.0), 24, Color("#e9d4a4"))
-
-func _build_tidepool_court(district: Node3D) -> void:
-	# Four shallow basins sit in the gaps between the east-court game points, leaving clear approaches around a low fountain.
-	var court := _box(Vector3(9.0,0.105,-30.1),Vector3(9.4,0.09,7.35),Color("#526d67"))
-	court.name = "TidepoolStoneCourt"
-	court.material_override = _coastal_surface(0,1.8,Color("#cbb995"))
-	var basin_centers := [Vector3(5.2,0.22,-30.55), Vector3(8.15,0.22,-27.5), Vector3(8.85,0.22,-32.5), Vector3(12.4,0.22,-29.9)]
-	var basin_radii := [0.82, 0.78, 0.74, 0.86]
-	for index in range(basin_centers.size()):
-		var center: Vector3 = basin_centers[index]
-		var radius: float = basin_radii[index]
-		var plinth := _cylinder(center, radius + 0.22, 0.30, Color("#958064"))
-		plinth.material_override = _coastal_surface(4,1.5,Color("#d2bf9a"))
-		plinth.rotation.y = float(index)*0.21
-		_mesh(_round_mesh(radius * 0.78, 0.12), center + Vector3(0, 0.2, 0), sea_material, false)
-		var mosaic := _cylinder(center+Vector3(0,0.29,0), radius * 0.50, 0.07, Color("#418e8a"))
-		mosaic.material_override = _coastal_surface(5,0.65)
-		for shell_index in range(3):
-			var angle := TAU * float(shell_index) / 3.0 + float(index) * 0.37
-			var shell_pos := center + Vector3(cos(angle) * (radius + 0.04),0.43,sin(angle) * (radius + 0.04))
-			var shell := _sphere(shell_pos,0.16,Color("#c5aa77") if (index + shell_index) % 2 == 0 else Color("#ca735b"))
-			shell.scale=Vector3(1.35,0.62,0.82)
-	# A modest shared bubbler gives the four pools one court landmark without filling their walkable gaps.
-	var bubbler_base := _cylinder(Vector3(9.8,0.25,-30.0),0.68,0.20,Color("#87765d"))
-	bubbler_base.material_override = _coastal_surface(4,1.1,Color("#b6a180"))
-	var bubbler_rim := _cylinder(Vector3(9.8,0.39,-30.0),0.49,0.10,Color("#73aaa2"))
-	bubbler_rim.material_override = _coastal_surface(5,0.7,Color("#b9d5c5"))
-	_mesh(_round_mesh(0.34, 0.06), Vector3(9.8, 0.49, -30.0), sea_material, false)
-	var bubbler_spout := _cylinder(Vector3(9.8,0.84,-30.0),0.12,0.64,Color("#c1a877"))
-	bubbler_spout.material_override = _coastal_surface(7,0.7,Color("#c4aa79"))
-	_sphere(Vector3(9.8,1.21,-30.0),0.12,Color("#87c8bf"))
-	_district_label("潮池・拾光",Vector3(9.0, 2.2, -30.8), 22, Color("#d9e2c1"))
-
-func _build_lighthouse_lookout(district: Node3D) -> void:
-	# The narrow lantern tower and low open rail keep the view to the sea unobstructed.
+## The landing under the search tower: deck, return, link and ramp.
+func _build_lookout_deck() -> void:
 	var tower_x := 11.4
 	var tower_z := -36.2
 	var deck := _box(Vector3(tower_x,0.48,tower_z),Vector3(4.8,0.2,4.2),Color("#ad9670"),true)
@@ -2219,65 +2123,6 @@ func _build_lighthouse_lookout(district: Node3D) -> void:
 		treads.append(Transform3D(Basis().rotated(Vector3.BACK,ramp_angle).scaled(Vector3(0.06,0.04,3.08)),Vector3(x,0.41+(x-7.75)*0.16,tower_z)))
 		tread_colors.append(Color.WHITE)
 	_multi_mesh(BoxMesh.new(),Vector3.ZERO,treads,tread_colors,_coastal_surface(7,0.45,Color("#c4a06e")))
-	_cylinder(Vector3(tower_x,0.42,tower_z),1.55,0.32,Color("#685944"))
-	var tower_wall := _cylinder(Vector3(tower_x,1.55,tower_z),0.65,2.0,Color("#b99a6c"),0.78,true)
-	tower_wall.name="LighthouseWall"
-	tower_wall.get_child(0).name="LighthouseWallCollision"
-	tower_wall.material_override = _coastal_surface(4,1.8,Color("#ddcda8"))
-	var tower_band := _cylinder(Vector3(tower_x,0.82,tower_z),0.72,0.18,Color("#3f7776"),0.84)
-	for side: float in [-1.0,1.0]:
-		var rail_post := _box(Vector3(tower_x+side*1.02,0.75,tower_z+0.35),Vector3(0.08,0.92,1.55),Color("#67503b"))
-		rail_post.material_override = _wood_material(Color("#67503b"))
-		_box(Vector3(tower_x+side*1.02,1.3,tower_z+0.35),Vector3(0.08,0.08,1.55),Color("#dfc89c"))
-	for j in range(4):
-		var y: float = 2.55+j*0.38
-		var band := _cylinder(Vector3(tower_x,y,tower_z),1.0-j*0.12,0.16,Color("#5f8b8b") if j%2==0 else Color("#eed39e"))
-		band.material_override = _coastal_surface(2 if j%2==0 else 7,0.75,Color("#acc0a8" if j%2==0 else "#cbb17c"))
-		band.rotation.y=j*0.18
-	var lantern := _sphere(Vector3(tower_x,4.05,tower_z),0.38,Color("#f4d78c"))
-	lantern.material_override = _mat(Color("#f4d78c"),true)
-	for side: float in [-1.0,1.0]:
-		var beam := _box(Vector3(tower_x+side*1.4,4.05,tower_z),Vector3(1.35,0.05,0.05),Color("#e0cf9e"))
-		beam.material_override = _coastal_surface(7,0.5,Color("#c2a16b"))
-		beam.rotation.y=side*0.12
-	_district_label("看見海面",Vector3(tower_x,4.65,tower_z),22,Color("#e5d9bd"))
-
-func _build_moonshadow_stage(district: Node3D) -> void:
-	# A crescent proscenium and stepped open seating give the final pair a stage silhouette.
-	for side in [-1.0,1.0]:
-		var pier := _box(Vector3(side*11.0,1.7,-44.35),Vector3(0.34,3.4,0.42),Color("#725e72"),true)
-		var cap := _cone(Vector3(side*11.0,3.58,-44.35),Color("#c78368" if side<0.0 else "#d6b268"))
-		cap.scale=Vector3(0.45,0.52,0.28)
-	var proscenium := _box(Vector3(0,3.3,-44.35),Vector3(22.10,0.38,0.54),Color("#a45c48"))
-	proscenium.material_override = _coastal_surface(3,1.8,Color("#f0d5bd"))
-	var trim := _box(Vector3(0,3.53,-44.1),Vector3(20.7,0.08,0.11),Color("#ddba78"))
-	trim.material_override = _coastal_surface(7,0.8,Color("#d0b274"))
-	for side in [-1.0, 1.0]:
-		_box(Vector3(side * 1.74, 1.21, -42), Vector3(0.12, 2.32, 0.14), Color("#80513a"))
-	_box(Vector3(0, 2.29, -42), Vector3(4.0, 0.16, 0.25), Color("#916645"))
-	var crescent := _mesh(TorusMesh.new(),Vector3(0.0,3.50,-44.02),_mat(Color("#d9b768")))
-	crescent.scale=Vector3(1.28,1.28,0.16)
-	crescent.rotation_degrees.x=90
-	# A shallow, broken canopy shades the rear seats without covering the crescent or stage face.
-	for panel_index in range(5):
-		var curve := (float(panel_index) - 2.0) / 2.0
-		var shade_panel := _box(Vector3(curve * 1.35,2.34 + (1.0 - absf(curve)) * 0.20,-42.0),Vector3(1.20,0.10,2.15),[Color("#536e73"),Color("#6c5b74"),Color("#8c6d75")][panel_index % 3])
-		shade_panel.material_override = _coastal_surface(6,2.2,[Color("#91aaa1"),Color("#ad95a6"),Color("#c39480")][panel_index % 3])
-		shade_panel.rotation.z = -curve * 0.09
-	for row in range(3):
-		var bench := _box(Vector3(0,0.32+row*0.22,-41.2-row*0.75),Vector3(7.4-row*0.8,0.16,0.36),Color("#8e6c50" if row%2==0 else "#a17d58"))
-		bench.material_override = _wood_material(Color("#8e6c50" if row%2==0 else "#a17d58"))
-	var deck := _box(Vector3(0,0.105,-40.45),Vector3(14.0,0.10,6.6),Color("#73563e"))
-	deck.name = "MoonshadowStageDeck"
-	deck.material_override = _coastal_surface(1,1.7,Color("#d2b893"))
-	var stage_seams: Array[Transform3D] = []
-	var seam_colors: Array[Color] = []
-	for plank_index in range(14):
-		stage_seams.append(Transform3D(Basis().scaled(Vector3(13.7,0.018,0.035)),Vector3(0,0.16,-43.6 + plank_index*0.48)))
-		seam_colors.append(Color.WHITE)
-	var seams := _multi_mesh(BoxMesh.new(),Vector3.ZERO,stage_seams,seam_colors,_coastal_surface(7,0.7,Color("#ba9a64")))
-	seams.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_district_label("月影劇台",Vector3(0,4.05,-40.0),24,Color("#e2d2b0"))
 
 func _game_feature(index: int, pos: Vector3, color: Color) -> void:
 	# Each booth gets a large, readable silhouette of the activity on offer.
@@ -3811,6 +3656,7 @@ func set_time_of_day(phase_id: Variant) -> void:
 		_wayfinding_trim.emission_energy_multiplier = float({"dawn": 0.18, "noon": 0.0, "dusk": 0.52, "night": 0.72}[active_time_phase])
 	if is_instance_valid(island_attractions): island_attractions.set_lamplight(lamp_energy_for_phase)
 	if is_instance_valid(outskirts): outskirts.set_lamplight(lamp_energy_for_phase)
+	if is_instance_valid(courts): courts.set_lamplight(lamp_energy_for_phase)
 	if welcome_sea_material != null:
 		welcome_sea_material.set_shader_parameter("dock_glow", lamp_energy_for_phase)
 	if ferry_window_glow != null:

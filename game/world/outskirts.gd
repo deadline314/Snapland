@@ -192,7 +192,7 @@ func _string_poles(path: Dictionary) -> void:
 		if absf(normal.y) < 0.35: side = 1.0 if normal.x < 0.0 else -1.0
 		var at := _seat_on(path, metres, side, 1.5, 0.45, false)
 		metres += POLE_STEP
-		if at == Vector3.INF or not beyond_upkeep(Vector2(at.x, at.z), -4.0):
+		if at == Vector3.INF or not beyond_upkeep(Vector2(at.x, at.z), -4.0) or _hides_court(Vector2(at.x, at.z)):
 			previous = Vector3.INF
 			continue
 		claim(at, 0.6)
@@ -209,6 +209,15 @@ func _string_poles(path: Dictionary) -> void:
 				else:
 					kit.cable(from, to, 0.75 + chance * 0.5, 0.028)
 		previous = top
+
+
+## Between the lens and a court a pole would stand across the very thing to see.
+static func _hides_court(spot: Vector2) -> bool:
+	for court: Dictionary in IslandLayout.DISTRICTS.values():
+		var view := (court.footprint as Rect2).grow(1.0)
+		view.size.y += 10.0
+		if view.has_point(spot - (court.offset as Vector2)): return true
+	return false
 
 
 # --- What was left beside the road -------------------------------------------------
