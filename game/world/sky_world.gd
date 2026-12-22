@@ -82,7 +82,7 @@ const STAND_SITES: Array[Dictionary] = [
 ]
 const LINK_OVERLAP := 0.6
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, 0.30)]
-const SNAPS := ["雲在腳下，風在耳邊——喀嚓！", "摩天輪剛好轉到最高——喀嚓！", "風箏跑進了畫面——喀嚓！", "一朵雲飄過鏡頭——喀嚓！"]
+const SNAPS := ["腳下三百公尺沒東西。拍了。", "最高那節有人影。拍了。", "拍到風箏線，斷的。", "雲蓋住了。底下好像有燈。"]
 
 static var _links: Array[Dictionary] = []
 
@@ -281,17 +281,17 @@ func safe_reset_count() -> int:
 ## A push on the wheel: it speeds up for a turn and the cabins swing.
 func push_wheel() -> String:
 	_life.push_wheel()
-	return "摩天輪轉快了一圈，車廂盪呀盪。坐在最高的那格，看得到整座島。"
+	return "轉了一圈。最高那節的燈沒跟著晃。"
 
 
 func tug_balloon() -> String:
 	_life.tug_balloon()
-	return "熱氣球往下一沉又彈回去。繩子綁得很牢，它哪裡也不去。"
+	return "沉一下又彈回去。繩子上了鎖。"
 
 
 func fly_kites() -> String:
 	_life.fly_kites()
-	return "風箏順著風往上爬。看風旗，它們永遠朝風吹去的方向飛。"
+	return "風箏到牆那麼高就不上去了。"
 
 
 func take_photo() -> String:

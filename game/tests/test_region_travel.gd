@@ -177,7 +177,7 @@ func _nightmarket_trip(before: Dictionary) -> void:
 	var welcome: Node = main.world
 	welcome.interaction_requested.emit("gate:nightmarket", "霓虹夜市")
 	var travel := main.overlay.find_child("TravelNightmarketButton", true, false) as Button
-	_check(travel != null and travel.tooltip_text.contains("不消耗"), "six-card Nightmarket gate offers free travel")
+	_check(travel != null and travel.tooltip_text.contains("不收費"), "six-card Nightmarket gate offers free travel")
 	if travel == null:
 		main._close()
 		return
@@ -225,7 +225,7 @@ func _same_batch_trip(region: String) -> void:
 	var before := _snapshot()
 	welcome.interaction_requested.emit(gate, title)
 	var travel := main.overlay.find_child(Routes.travel_button(region), true, false) as Button
-	_check(Progress.normal_count() == threshold and travel != null and travel.tooltip_text.contains("%d 張" % threshold) and travel.tooltip_text.contains("不消耗"),
+	_check(Progress.normal_count() == threshold and travel != null and travel.tooltip_text.contains("%d 張" % threshold) and travel.tooltip_text.contains("不收費"),
 		"%d different ordinary cards enable the actual entrance for %s" % [threshold, title])
 	if travel == null:
 		await _dispose()
@@ -263,7 +263,7 @@ func _same_batch_trip(region: String) -> void:
 		main._show_map()
 		await _frames(3)
 	var leave := main.overlay.find_child(prefix + "ReturnButton", true, false) as Button
-	_check(leave != null and _within_viewport(leave) and leave.tooltip_text.contains("免費"), title + " map includes a reachable free return")
+	_check(leave != null and _within_viewport(leave) and leave.tooltip_text.contains("不收費"), title + " map includes a reachable free return")
 	if leave != null:
 		leave.pressed.emit()
 		await _frames(4)
@@ -308,8 +308,8 @@ func _candy_trips(before: Dictionary) -> void:
 		_check(str(offered.get("region",""))=="candy" and main.world.player.global_position.distance_to(_point("guide").position)>60.0
 			and main.world.player.global_position.distance_to(_point("game-001").position)>60.0, "standing in candy offers only candy's own points")
 		for state in range(3):
-			main.world.interaction_requested.emit("candy:temperature","溫度觀察台")
-			_check(main.modal_kind=="" and main.region_world().map_snapshot().temperature==(temperature+state+1)%3 and main.toast.text.contains("不影響進度"), "candy observation cycles in place without a modal")
+			main.world.interaction_requested.emit("candy:temperature","溫度台")
+			_check(main.modal_kind=="" and main.region_world().map_snapshot().temperature==(temperature+state+1)%3 and main.toast.text.contains(main.region_world().temperature_label()), "candy observation cycles in place without a modal")
 		main.world.player.global_position=main.region_world().to_global(Vector3(0,1,0))
 		main.world.player.velocity=Vector3(4,3,2)
 		main._interact("candy:reset","返回入口")
@@ -339,7 +339,7 @@ func _candy_trips(before: Dictionary) -> void:
 		Progress.photos=saved_cards
 		main._interact("gate:candy","糖果工廠")
 		var travel: Button=main.overlay.find_child("TravelCandyButton",true,false)
-		_check(travel!=null and travel.tooltip_text.contains("不消耗"), "qualified candy gate has a truthful explicit travel action")
+		_check(travel!=null and travel.tooltip_text.contains("不收費"), "qualified candy gate has a truthful explicit travel action")
 		main._close()
 		_check(main._travel_to_region("harbor"), "existing harbor remains reachable after candy return")
 		await _frames(4)
@@ -354,7 +354,7 @@ func _candy_ui() -> void:
 	var map: Node=main.overlay.find_child("CandyMapPanel",true,false)
 	_check(map!=null and main.overlay.find_child("MapStop_game-001",true,false)==null and main.overlay.find_child("HarborMapTide",true,false)==null, "candy map has factory terrain without welcome stations or harbor tide")
 	if map!=null:
-		_check(map.snapshot==_with_picks(expected_map) and _labels(map).contains("觀察台") and _labels(map).contains("免費"), "candy map reflects real bounds terrain points position and temperature")
+		_check(map.snapshot==_with_picks(expected_map) and _labels(map).contains("工作台") and _labels(map).contains("免費"), "candy map reflects real bounds terrain points position and temperature")
 		await _regional_map_location_flow(map)
 	main._close()
 	main._show_album()
@@ -412,9 +412,9 @@ func _candy_ui() -> void:
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()
-	_check(_labels(main.overlay).contains("%d / 12" % available) and _labels(main.overlay).contains("其餘 %d 款準備中" % (12 - available)), "candy ticket explains its real current content")
+	_check(_labels(main.overlay).contains("%d / 12" % available), "candy ticket explains its real current content")
 	var guide: Button=main.overlay.find_child("TicketAction7",true,false)
-	_check(guide.text=="工廠圖解教學", "ticket names the available factory lessons")
+	_check(guide.text=="工廠教學", "ticket names the available factory lessons")
 	guide.pressed.emit()
 	await _frames(3)
 	var choices: GridContainer=main.overlay.find_child("CandyTutorialChoices",true,false)

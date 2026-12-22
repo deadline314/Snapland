@@ -112,7 +112,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	size_flags_vertical=Control.SIZE_EXPAND_FILL
-	tooltip_text="收藏不消耗；重拍不重複計數。選取畫格，查看收藏方式。"
+	tooltip_text="拍貼不會扣，重拍不多算。點一格看怎麼拍。"
 	_scroll=ScrollContainer.new()
 	_scroll.name="AdaptiveMenuScroll"
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -129,7 +129,7 @@ func _ready() -> void:
 	_top_spacer=Control.new()
 	_top_spacer.name="AlbumTopControlClearance"
 	_scroll_content.add_child(_top_spacer)
-	_empty_message=Paper.label("這一類還沒有收藏；拍照或完成挑戰後，照片會出現在本頁。",16,Paper.INK)
+	_empty_message=Paper.label("這頁還是空的。",16,Paper.INK)
 	_empty_message.name="AlbumEmptyState"
 	_empty_message.visible=false
 	_scroll_content.add_child(_empty_message)
@@ -165,12 +165,12 @@ func _ready() -> void:
 	_time_button.name="AlbumTab_time"
 	_fail_button=Paper.button("失敗拍貼  0 / 0",func(): _set_category("fail"),_tabs)
 	_fail_button.name="AlbumTab_fail"
-	_fail_button.tooltip_text="好笑的失敗瞬間，可重播"
+	_fail_button.tooltip_text="糗照，能重播"
 	for button in [_normal_button,_devil_button,_time_button,_fail_button]:
 		button.custom_minimum_size=Vector2(0,44)
 		var category := str(button.name).trim_prefix("AlbumTab_")
 		Collage.dress(button,"stamp",TAB_TONES.keys().find(category),"",TAB_TONES[category])
-	_photo_details=Paper.label("選取照片，查看收藏方式。",16,Paper.INK)
+	_photo_details=Paper.label("點一格，看怎麼拿。",16,Paper.INK)
 	_photo_details.name="AlbumPhotoDetails"
 	_photo_details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	_photo_details.custom_minimum_size.y=32.0/Paper.physical_scale(self)
@@ -184,7 +184,7 @@ func _ready() -> void:
 	for region in RegionRoutes.ORDER:
 		regions.add_item(RegionRoutes.title(region))
 	regions.select(RegionRoutes.ORDER.find(_region))
-	regions.tooltip_text="切換園區收藏與已取得的照片。"
+	regions.tooltip_text="換一區看。"
 	regions.item_selected.connect(func(index: int):
 		_region=RegionRoutes.ORDER[index]
 		_definitions=GameCatalog.definitions(_region)
@@ -264,30 +264,30 @@ func _refresh_book() -> void:
 	_photo_details.text = _category_prompt()
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
 	_collection_state.visible = not any_photos and _category != "fail"
-	_collection_state.text = "拿到銅牌就能留下第一幕。" if _region == Programme.REGION else "收藏簿還是空白的。拍照留下第一筆記錄。"
+	_collection_state.text = "拿銅牌就有第一幕。" if _region == Programme.REGION else "一張都沒有。票票在等你。"
 	_time_button.visible=_region=="welcome"
 	for tab in [_normal_button,_devil_button,_time_button,_fail_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
 		if art!=null: art.set_chosen(str(tab.name)=="AlbumTab_"+_category)
 	_fail_button.visible=not _arcade_games().is_empty()
-	_empty_message.text="這一類還沒有收藏；拍照或完成挑戰後，照片會出現在本頁。"
+	_empty_message.text="這頁還是空的。"
 	var entries := _entries()
 	if _region=="nightmarket" and entries.is_empty():
-		_empty_message.text="霓虹夜市目前可自由探索，拍貼活動準備中。"
+		_empty_message.text="夜市的攤子還沒擺。"
 	elif _region=="circus" and entries.is_empty():
-		_empty_message.text="鏡之馬戲團的小惡魔拍貼活動準備中。"
+		_empty_message.text="馬戲團這頁還沒開。"
 	elif _region=="toy" and entries.is_empty():
-		_empty_message.text="發條玩具城的小惡魔拍貼活動準備中。"
+		_empty_message.text="玩具城這頁還沒開。"
 	elif _region=="garden" and entries.is_empty():
-		_empty_message.text="苔光溫室的小惡魔拍貼活動準備中。"
+		_empty_message.text="溫室這頁還沒開。"
 	elif _region=="hotel" and entries.is_empty():
-		_empty_message.text="幽幽旅館可自由探索，小遊戲攤位準備中。"
+		_empty_message.text="旅館的攤子還沒擺。"
 	elif _region=="sky" and entries.is_empty():
-		_empty_message.text="雲端遊樂場可自由探索，小遊戲攤位準備中。"
+		_empty_message.text="雲端的攤子還沒擺。"
 	elif _region=="cinema" and entries.is_empty():
-		_empty_message.text="星光影城可自由探索，小遊戲攤位準備中。"
+		_empty_message.text="影城的攤子還沒擺。"
 	elif _region=="theatre" and entries.is_empty():
-		_empty_message.text="劇場的八幕首演另冊收藏。"
+		_empty_message.text="劇場那八場在另一冊。"
 	var capacity := _page_capacity()
 	var page_count := maxi(1,ceili(float(entries.size())/float(capacity)))
 	_page=clampi(_page,0,page_count-1)
@@ -340,14 +340,14 @@ func _set_tab_labels(scale_factor: float) -> bool:
 	_sync_door(devil)
 	var time_count := _time_count() if _region == "welcome" else 0
 	if special:
-		_normal_button.text = ("首演 " if compact else "首演拍貼  ") + "%d / %d" % [normal, Programme.ACTS]
+		_normal_button.text = ("終場 " if compact else "終場拍貼  ") + "%d / %d" % [normal, Programme.ACTS]
 		_devil_button.text = "小惡魔 %d / %d" % [devil, Programme.ACTS]
 	else:
 		_normal_button.text = ("普通 %d / 18" if compact else "普通拍貼  %d / 18") % normal
 		_devil_button.text = ("小惡魔 %d / 12" if compact else "小惡魔  %d / 12") % devil
 	_normal_button.tooltip_text = Programme.HINT if special else ""
 	_devil_button.tooltip_text = Programme.ENCORE_HINT if special else ""
-	_time_button.text = ("四時 %d / %d" if compact else "四時與事件  %d / %d") % [time_count,_time_total()]
+	_time_button.text = ("四時 %d / %d" if compact else "時段與事件  %d / %d") % [time_count,_time_total()]
 	if is_instance_valid(_fail_button):
 		_fail_button.text = ("失敗 %d / %d" if compact else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
 	return normal + devil + time_count > 0
@@ -475,20 +475,20 @@ func _entries() -> Array[Dictionary]:
 				for index in 2:
 					var id := RiftCatalog.photo_id(_region, index == 1)
 					if _progress.photos.has(id):
-						entries.append(_entry(id,str(keepsakes[index * 2]),str(keepsakes[index * 2 + 1])+"不計入拍貼數。"))
+						entries.append(_entry(id,str(keepsakes[index * 2]),str(keepsakes[index * 2 + 1])+"不算拍貼數。"))
 		"time":
 			if _region!="welcome": return entries
 			if _progress.photos.has(ClosingParty.ID):
 				entries.append(_entry(ClosingParty.ID, "員工大合照 · 多一個人", "月影劇台拍的。直播沒關。回三腳架可重拍。"))
 			for phase in _time_phases:
 				var id := str(phase.get("id",""))
-				entries.append(_entry(TimeOfDay.postcard_id(id),str(phase.get("label","時段"))+" · "+str(phase.get("clock","")),"切換到這個時段，為園區拍攝紀念明信片。"))
+				entries.append(_entry(TimeOfDay.postcard_id(id),str(phase.get("label","時段"))+" · "+str(phase.get("clock","")),"換到這個時段，去導覽亭拍。"))
 			# Island events' souvenir stickers share the page: they too are moments of the day.
 			for row: Dictionary in IslandEventCatalog.EVENTS:
 				entries.append(_entry(str(row.sticker),str(row.title),str(row.how)))
 		"fail":
 			for game in _arcade_games():
-				var entry := _entry("fail-"+str(game.id),str(game.name)+" · 失敗","在這款街機第一次失敗就會留下；不計入拍貼數與開區門檻。")
+				var entry := _entry("fail-"+str(game.id),str(game.name)+" · 失敗","輸一次就有。不算拍貼數。")
 				entry.fail_game=str(game.id)
 				entries.append(entry)
 	var collected: Array[Dictionary] = []
@@ -504,46 +504,46 @@ func _entries() -> Array[Dictionary]:
 
 func _category_prompt() -> String:
 	if _region == Programme.REGION and _category == "normal":
-		return "首演節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
+		return "終場節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
 	match _category:
-		"devil": return "小惡魔拍貼｜實際技巧與免費補拍分開記錄；選取缺卡進入補拍。"
-		"time": return "四時明信片與事件拍貼｜切換時段或遇到島上事件，留下那一刻的實際照片。"
-		"fail": return "失敗拍貼｜每款街機第一次的好笑失敗；選取可以重播，不計入收藏數。"
+		"devil": return "小惡魔拍貼｜空格點進去能補拍。補拍不算過關。"
+		"time": return "明信片與事件｜換時段，或剛好遇到。"
+		"fail": return "失敗拍貼｜每款第一次輸的樣子。點了重播。"
 		_:
 			if _region == "welcome":
-				return "普通拍貼｜遊戲可練習或免費補拍。選取其他缺卡查看取得方式。"
-			return "普通拍貼｜12 款遊戲、3 個探索、1 張合照、2 個委託。選缺卡可看地點或補拍。"
+				return "普通拍貼｜空格點進去看怎麼拿。"
+			return "普通拍貼｜12 款遊戲、3 處探索、1 張報到照、2 件差事。"
 
 func _game_entry(game: Dictionary, identity: Dictionary, devil: bool) -> Dictionary:
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
-	var instructions := ("實際技巧："+str(game.devil_hint)) if devil else "正式遊玩自然結束即可收藏，不限勝負。"
-	if not devil and game.mode in ["sugar_bridge","cookie_mold","syrup_flood","jelly_trampoline","chocolate_etching","cotton_wind"]: instructions="參與操作後正常結算即可收藏，不限勝負。"
-	if not devil and game.mode == "bean_seesaw": instructions="移踏板並開過雙料斗後自然結算即可收藏。"
-	if not devil and game.mode == "ice_slide": instructions="實際推動冰糖後自然結算即可收藏。"
-	if not devil and game.mode == "filling_press": instructions="實際雙側按壓後自然結算即可收藏。"
-	if not devil and game.mode == "paper_glide": instructions="投出紙機並飛離試飛台後，自然結算即可收藏。"
-	if not devil and game.mode == "bubble_lift": instructions="讓泡籃離台運行後，自然結算即可收藏。"
-	if not devil and game.mode == "stall_loadout": instructions="實際裝載過攤具，自然結算可收藏。"
-	if not devil and game.mode == "sugar_lantern": instructions="實際接過糖線，自然結算可收藏。"
-	if not devil and game.mode == "cart_passing": instructions="合法移車後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "soup_tray": instructions="實際運湯後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "umbrella_lights": instructions="轉傘接過光後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "pancake_fold": instructions="實際倒糊後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "banner_cart": instructions="推車前進後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "scent_trail": instructions="取到香樣後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "coin_bank_shot": instructions="實際投幣滑行後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "lantern_crossing": instructions="實際運送燈籠後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "skewer_grill": instructions="實際烘烤後，正式回合自然結算可收藏。"
-	if not devil and game.mode == "rain_courier": instructions="實際走過送餐路線後，自然結算即可收藏。"
-	if not devil and game.mode == "sugar_draw": instructions="實際拉出糖絲後，自然結算即可收藏。"
-	if not devil and bool(game.get("arcade",false)): instructions="拿到銅牌即可收藏。"
-	instructions += "｜%s · 固定遊戲亭：%s · %s" % [RegionRoutes.title(identity.zone),game.name,photo_id]
+	var instructions := ("條件："+str(game.devil_hint)) if devil else "玩到結束就有，輸贏都算。"
+	if not devil and game.mode in ["sugar_bridge","cookie_mold","syrup_flood","jelly_trampoline","chocolate_etching","cotton_wind"]: instructions="動過手、玩到結束就有。"
+	if not devil and game.mode == "bean_seesaw": instructions="移過踏板、開過兩邊料斗，玩到結束就有。"
+	if not devil and game.mode == "ice_slide": instructions="推過冰糖，玩到結束就有。"
+	if not devil and game.mode == "filling_press": instructions="兩側都壓過，玩到結束就有。"
+	if not devil and game.mode == "paper_glide": instructions="紙機飛出去過，玩到結束就有。"
+	if not devil and game.mode == "bubble_lift": instructions="泡籃離過台，玩到結束就有。"
+	if not devil and game.mode == "stall_loadout": instructions="裝過攤具，玩到結束就有。"
+	if not devil and game.mode == "sugar_lantern": instructions="接過糖線，玩到結束就有。"
+	if not devil and game.mode == "cart_passing": instructions="移過一台車，玩到結束就有。"
+	if not devil and game.mode == "soup_tray": instructions="端過湯，玩到結束就有。"
+	if not devil and game.mode == "umbrella_lights": instructions="傘接過光，玩到結束就有。"
+	if not devil and game.mode == "pancake_fold": instructions="倒過麵糊，玩到結束就有。"
+	if not devil and game.mode == "banner_cart": instructions="車推動過，玩到結束就有。"
+	if not devil and game.mode == "scent_trail": instructions="聞到一次，玩到結束就有。"
+	if not devil and game.mode == "coin_bank_shot": instructions="投過一枚，玩到結束就有。"
+	if not devil and game.mode == "lantern_crossing": instructions="運過燈籠，玩到結束就有。"
+	if not devil and game.mode == "skewer_grill": instructions="烤過一串，玩到結束就有。"
+	if not devil and game.mode == "rain_courier": instructions="送過一段路，玩到結束就有。"
+	if not devil and game.mode == "sugar_draw": instructions="拉出過糖絲，玩到結束就有。"
+	if not devil and bool(game.get("arcade",false)): instructions="拿到銅牌就有。"
+	instructions += "｜%s · %s · %s" % [RegionRoutes.title(identity.zone),game.name,photo_id]
 	if _progress.photos.has(photo_id):
 		var record: Dictionary = _progress.photos[photo_id]
-		instructions += "｜取得："+("免費補拍布景" if record.get("acquisition_method","")=="retake" else "遊戲拍攝")
-		if devil: instructions += "｜"+("實際技巧已達成" if record.get("challenge_earned",record.get("acquisition_method","")!="retake") else "實際技巧尚未達成")
+		instructions += "｜"+("補拍的" if record.get("acquisition_method","")=="retake" else "玩到的")
+		if devil: instructions += "｜"+("真的過了" if record.get("challenge_earned",record.get("acquisition_method","")!="retake") else "還沒真的過")
 	else:
-		instructions += "｜"+("免費補拍" if _progress.has_attempted_game(str(game.id)) else "先練習再免費補拍（可隨時退出）")
+		instructions += "｜"+("可以補拍" if _progress.has_attempted_game(str(game.id)) else "先練一次才能補拍")
 	var entry := _entry(photo_id,str(game.name)+(" · 小惡魔" if devil else ""),instructions)
 	entry.game_id=str(game.id)
 	entry.devil=devil
@@ -606,7 +606,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	if not stop.is_empty():
 		tile.tooltip_text = "查看原圖" if collected else "指引到" + str(stop.spot)
 	if entry.has("game_id"):
-		tile.tooltip_text="查看原圖" if collected else ("免費補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練習再免費補拍")
+		tile.tooltip_text="查看原圖" if collected else ("可以補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練一次才能補拍")
 	var inset := MarginContainer.new()
 	inset.name="AlbumCardContent"
 	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -646,7 +646,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		photo_frame.add_child(thumbnail)
 	else:
-		var fallback_text := "暫時看不清楚" if collected else "等待照片"
+		var fallback_text := "糊了" if collected else "沒拍"
 		var blank := Paper.label(fallback_text,16,Paper.TEAL if collected else Paper.INK)
 		blank.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		blank.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -668,21 +668,21 @@ func _photo_tile(entry: Dictionary) -> Control:
 		copy_column.add_child(title)
 	else:
 		content_row.add_child(title)
-	var status := Paper.label("已收藏" if collected else "尚未收藏",16,Paper.TEAL if collected else Paper.INK)
+	var status := Paper.label("已收藏" if collected else "沒拍",16,Paper.TEAL if collected else Paper.INK)
 	if collected and entry.id == Finale.ID:
 		status.text = "已收藏 · 謝幕"
 	elif collected and entry.has("story_region"):
 		status.text="已收藏 · 主線"
-		tile.tooltip_text="翻看照片與故事"
+		tile.tooltip_text="翻看照片"
 	if collected and entry.has("story_errand"):
 		status.text="已收藏 · 差事"
 	if entry.has("fail_game"):
 		status.text="已收藏 · 可重播" if collected else "還沒失敗過"
-		tile.tooltip_text="重播失敗瞬間" if collected else "失敗一次就會留下"
+		tile.tooltip_text="重播" if collected else "輸一次就有"
 	if collected and entry.has("game_id"):
 		status.text="已收藏 · "+("補拍" if _progress.photos[entry.id].get("acquisition_method","")=="retake" else "遊戲")
 	if not collected and entry.has("game_id"):
-		status.text="免費補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練習再補拍"
+		status.text="可以補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練再補拍"
 	if collected: status.add_theme_color_override("font_color",Collage.INK_TEAL)
 	if not stop.is_empty() and not collected:
 		status.text = PostcardStops.TYPES[stop.kind] + " · " + str(stop.spot)
@@ -730,9 +730,9 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	if texture == null:
 		texture = _saved_texture(photo_id)
 		if texture != null and not has_original:
-			_photo_details.text = str(entry.title) + "｜完整尺寸照片沒有留下來，先看看相簿畫格。"
+			_photo_details.text = str(entry.title) + "｜原圖不在了，只剩這格。"
 		elif texture != null:
-			_photo_details.text = str(entry.title) + "｜原尺寸照片暫時無法打開，先看看相簿畫格。"
+			_photo_details.text = str(entry.title) + "｜原圖打不開，先看這格。"
 	var illustration := texture != null and texture.resource_path == WELCOME_PRINT
 	# Welcome has always awarded a story card, without a frame file.
 	# For an unreadable old regional card never invent a saved photograph.
@@ -753,11 +753,11 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		elif entry.has("story_errand"):
 			errand_replay_requested.emit(str(entry.story_errand))
 		else:
-			_photo_details.text="這張照片暫時看不清楚，先留在本子裡。"
+			_photo_details.text="這張照片糊了，先留在本子裡。"
 		return
 	var modal_overlay := _find_modal_overlay()
 	if modal_overlay == null:
-		_photo_details.text="這張照片現在不方便翻開，先留在本子裡。"
+		_photo_details.text="這張打不開。"
 		return
 	var viewer := PhotoViewer.new()
 	var replay := Callable()
@@ -765,7 +765,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		replay = func(): story_replay_requested.emit(str(entry.story_region))
 	elif entry.has("story_errand"):
 		replay = func(): errand_replay_requested.emit(str(entry.story_errand))
-	if illustration: viewer.source_label = "故事插畫"
+	if illustration: viewer.source_label = "存檔照片"
 	elif not original and texture != null: viewer.source_label = "相簿畫格"
 	viewer.focus_resolver = _resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,replay,back)
@@ -790,7 +790,7 @@ func _open_fail_replay(entry: Dictionary, tile: Button) -> void:
 		return
 	var modal_overlay := _find_modal_overlay()
 	if modal_overlay == null:
-		_photo_details.text="這張照片現在不方便翻開，先留在本子裡。"
+		_photo_details.text="這張打不開。"
 		return
 	var path := "res://game/minigames/arcade/%s_driver.gd" % str(GameCatalog.find(game_id).get("mode",""))
 	var view_script: Script = (load(path) as Script).new().view_script if ResourceLoader.exists(path) else null
@@ -839,7 +839,7 @@ func _blank_tile() -> Control:
 	var blank := PanelContainer.new()
 	blank.custom_minimum_size=Vector2(0,98)
 	blank.add_theme_stylebox_override("panel",Paper.plaque())
-	var label := Paper.label("空白頁 · 留給下一張旅途照片",16,Paper.INK)
+	var label := Paper.label("空的",16,Paper.INK)
 	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	blank.add_child(label)
 	return blank

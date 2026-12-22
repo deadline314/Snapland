@@ -2,7 +2,7 @@ extends RefCounted
 
 const ORDER := ["welcome", "harbor", "candy", "nightmarket", "circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]
 const ROUTES := {
-	"welcome": {"title": "迎賓大道", "map": "今天想去哪一邊？", "threshold": 0, "travel_button": ""},
+	"welcome": {"title": "迎賓大道", "map": "迎賓大道", "threshold": 0, "travel_button": ""},
 	"harbor": {"title": "潮汐碼頭", "map": "潮汐碼頭 · 燈塔與環岸步道", "threshold": 6, "travel_button": "TravelHarborButton"},
 	"candy": {"title": "糖果工廠", "map": "糖果工廠 · 材料與輸送廊", "threshold": 6, "travel_button": "TravelCandyButton"},
 	"nightmarket": {"title": "霓虹夜市", "map": "霓虹夜市 · 攤街與雨棚", "threshold": 6, "travel_button": "TravelNightmarketButton"},

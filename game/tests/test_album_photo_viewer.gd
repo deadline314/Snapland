@@ -89,7 +89,7 @@ func _run() -> void:
 	_check(tile_photo_frame != null and tile_photo_frame.size.x * frame_scale >= 219 and tile_photo_frame.size.y * frame_scale >= 123, "the album tile gives the real saved image a full 220×124 physical frame")
 	var missing_tile := _overlay.find_child("AlbumPhoto_photo-welcome-game-2", true, false) as Button
 	var missing_label := missing_tile.find_child("SavedPhotoFrame", true, false).get_child(0) as Label if missing_tile != null else null
-	_check(missing_label != null and missing_label.text.contains("暫時看不清楚") and not missing_label.text.contains("讀取"), "a collected photo without a saved image gets friendly player-facing copy")
+	_check(missing_label != null and missing_label.text.contains("糊了") and not missing_label.text.contains("讀取"), "a collected photo without a saved image gets friendly player-facing copy")
 	if missing_tile != null:
 		missing_tile.emit_signal("pressed")
 		await _frames(1)

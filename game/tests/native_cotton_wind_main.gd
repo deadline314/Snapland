@@ -275,7 +275,7 @@ func read_rules() -> void:
 	check(pager != null and pager.get_meta("page_count", 0) == 7, "seven actual rules pages")
 	if pager == null:
 		return
-	var copy := ["本局目標", "操作方式", "小惡魔", "親自收絲至少 1 單位", "AI 只用另一支棒收自己的絲", "CV 越低表示繞棒越勻", "有接回且通關再加 100 分"]
+	var copy := ["本局目標", "操作方式", "小惡魔", "收過絲、移過棒", "搭檔拿另一支棒", "哪邊薄就轉哪邊", "斷了接回再加 100"]
 	for page in copy.size():
 		check(pager.get_meta("page_index", -1) == page and visible_copy(pager).contains(copy[page]), "ordered rules page " + copy[page])
 		var label := "rules-%d" % (page + 1)

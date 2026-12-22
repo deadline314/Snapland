@@ -45,7 +45,7 @@ func _run() -> void:
 	if progress.photos.has("photo-welcome-game-3") or progress.photos.has("photo-welcome-devil-3"):
 		await _fail("Incomplete native review unexpectedly awarded a collection photo")
 		return
-	if not await _activate_main_button("返回遊園", "return to park from the 500-point result"):
+	if not await _activate_main_button("返回園區", "return to park from the 500-point result"):
 		return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "500-point result returns to park"):
 		return
@@ -57,7 +57,7 @@ func _run() -> void:
 	if progress.normal_count() != 0 or progress.devil_count("welcome") != 0:
 		await _fail("Incomplete assisted review unexpectedly awarded fountain photos")
 		return
-	if not await _activate_main_button("返回遊園", "return to park from the assisted result"):
+	if not await _activate_main_button("返回園區", "return to park from the assisted result"):
 		return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == ""): return
 	progress.settings["assist"] = false
@@ -202,7 +202,7 @@ func _play_clean_devil_round() -> bool:
 	return await _wait_until(func() -> bool: return not _normal_result.is_empty())
 
 func _capture_earned_album_and_achievement() -> bool:
-	if not await _activate_main_button("返回遊園", "return to park from earned result"):
+	if not await _activate_main_button("返回園區", "return to park from earned result"):
 		return false
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "earned-result return-to-park transition"):
 		return false
@@ -234,7 +234,7 @@ func _capture_earned_album_and_achievement() -> bool:
 	if not await _wait_until(func() -> bool: return main.modal_kind == "", "Escape closes the album"): return false
 	_key(KEY_M)
 	if not await _wait_until(func() -> bool: return main.modal_kind == "ticket", "M key reopens the voyage pass from the park"): return false
-	if not await _activate_main_button("遊園成就", "open achievement book from the voyage pass"):
+	if not await _activate_main_button("成就", "open achievement book from the voyage pass"):
 		return false
 	if not await _wait_until(func() -> bool: return main.modal_kind == "achievements", "achievement-book button opens stamp book"): return false
 	var achievement_stamp: Node = main.overlay.find_child("AchievementStamp_ACH_GAME_003", true, false)

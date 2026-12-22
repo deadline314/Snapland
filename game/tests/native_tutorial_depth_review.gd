@@ -153,7 +153,7 @@ func _review_park_lesson() -> bool:
 		await _review_fail("Keyboard M did not open the voyage ticket")
 		return false
 	await _capture_main("park-ticket", "ticket")
-	var park_button := _find_text_button(main.overlay, "園區圖解教學")
+	var park_button := _find_text_button(main.overlay, "本區教學")
 	if park_button == null:
 		await _review_fail("Ticket is missing its park tutorial button")
 		return false
@@ -202,7 +202,7 @@ func _review_park_lesson() -> bool:
 	if not await _assert_focus_returned(ticket_focus_button, "ticket after park tutorial close"):
 		return false
 	# The skip action returns to the same ticket without starting anything.
-	park_button = _find_text_button(main.overlay, "園區圖解教學")
+	park_button = _find_text_button(main.overlay, "本區教學")
 	if not await _click_control(park_button): return false
 	await _frames(3)
 	tutorial = main.tutorial_panel as Control
@@ -410,7 +410,7 @@ func _open_and_capture_park_variant(name: String) -> bool:
 	if main.modal_kind != "ticket":
 		await _review_fail("Could not open ticket for responsive park capture")
 		return false
-	var button := _find_text_button(main.overlay, "園區圖解教學")
+	var button := _find_text_button(main.overlay, "本區教學")
 	var scroll := _find_scroll_container(main.overlay)
 	if button == null:
 		await _review_fail("Responsive park capture has no ticket tutorial button")

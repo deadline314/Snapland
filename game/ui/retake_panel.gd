@@ -22,7 +22,7 @@ const PROPS := [
 	["flower_horn","lantern","camera"], ["bench","sign","camera"], ["lantern","camera","bench"], ["camera","bench","sign"], ["kite","sign","bench"], ["lantern","mailbox","bench"], ["camera","flower_horn","bench"], ["lantern","visitor","flower_horn"],
 	["lantern","bench","sign"], ["lantern","kite","sign"], ["camera","lantern","sign"], ["lantern","bench","camera"], ["sign","bench","lantern"], ["bench","lantern","camera"], ["lantern","kite","bench"], ["bench","lantern","sign"], ["bench","kite","camera"], ["lantern","sign","camera"], ["bench","sign","lantern"],
 ]
-const PROP_LABELS := {"balloon":"氣球", "mailbox":"郵箱", "kite":"風箏", "lantern":"燈籠", "flower_horn":"花喇叭", "camera":"相機", "sign":"指示牌", "visitor":"旅人", "tourist_blue":"藍衣旅人", "tourist_coral":"珊瑚旅人", "hat":"帽子", "mascot":"吉祥物", "bench":"長椅", "tourist_gold":"金衣旅人"}
+const PROP_LABELS := {"balloon":"氣球", "mailbox":"郵箱", "kite":"風箏", "lantern":"燈籠", "flower_horn":"花喇叭", "camera":"相機", "sign":"指示牌", "visitor":"訪客", "tourist_blue":"藍衣訪客", "tourist_coral":"紅衣訪客", "hat":"帽子", "mascot":"吉祥物", "bench":"長椅", "tourist_gold":"金衣訪客"}
 
 class CopyScroll extends ScrollContainer:
 	func _get_minimum_size() -> Vector2:
@@ -54,7 +54,7 @@ class SetPicture extends Control:
 			var height := 270.0*zoom
 			var width := height*prop.get_width()/prop.get_height()
 			draw_texture_rect(prop,Rect2(center+170*zoom-width/2,620-height,width,height),false)
-		draw_string(Paper.font(),Vector2(50,64),title+"｜補拍布景／非挑戰成績",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#f0f0d8"))
+		draw_string(Paper.font(),Vector2(50,64),title+"｜補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#f0f0d8"))
 		draw_string(Paper.font(),Vector2(80,168),"示範背景",HORIZONTAL_ALIGNMENT_LEFT,400,22,Color("#f0f0d8"))
 		draw_rect(Rect2(24,24,1232,672),Color("#ffc66d"),false,4)
 
@@ -132,7 +132,7 @@ static func _prop_keys(definition: Dictionary) -> Array:
 
 func _load_set() -> bool:
 	if _definition.is_empty():
-		_status.text = "補拍資料不符，請關閉後重新選擇。"
+		_status.text = "資料對不上。關掉重選。"
 		return false
 	var path: String = _lesson.steps[0].image
 	if not path.begins_with(Lessons.SCREENSHOT_ROOT) or path.contains("..") or not path.ends_with(".png") or not ResourceLoader.exists(path):
@@ -167,7 +167,7 @@ func _load_set() -> bool:
 
 func _source_error() -> bool:
 	_source = null
-	_status.text = "示範圖片或布景暫時無法載入，請關閉後重試。未拍攝或發放拍貼。"
+	_status.text = "布景沒載好。關掉再試，沒扣東西。"
 	return false
 
 func _build_ui() -> void:
@@ -249,13 +249,13 @@ func _layout() -> void:
 	_scroll.custom_minimum_size.y = 64.0/factor
 
 func _refresh() -> void:
-	_title.text = "免費補拍｜%s · %s卡" % [_definition.get("name","資料待確認"),"小惡魔" if _devil else "普通"]
+	_title.text = "免費補拍｜%s · %s卡" % [_definition.get("name","未命名"),"小惡魔" if _devil else "普通"]
 	_step.text = ["1／3 觀察示範","2／3 調整布景","3／3 拍攝布景"][current_step]
-	_hint.text = ["這是教學示範，並非本次遊玩。下一步可自在佈置，沒有計時。", "補拍布景／非挑戰成績。Tab 選項、Enter 輪選；可隨時返回。", "預覽就是快門影像。補拍只收藏所選卡，不代表完成挑戰。"][current_step]
+	_hint.text = ["這張是示範。下一步自己擺，不計時。", "補拍，不算過關。Tab 選項、Enter 輪選；可隨時返回。", "預覽就是快門影像。補拍只收藏所選卡，不代表完成挑戰。"][current_step]
 	_choices.visible = current_step == 1 and _valid
 	_preview.texture = _source if current_step == 0 else _viewport.get_texture()
 	if _valid:
-		if current_step == 0: _status.text = "示範重點："+str(_lesson.steps[0].goal)
+		if current_step == 0: _status.text = "看這裡："+str(_lesson.steps[0].goal)
 		_choice_buttons[0].text = "取景："+["左側","置中","右側"][_framing]
 		_choice_buttons[1].text = "道具："+str(PROP_LABELS.get(_prop_keys(_definition)[_decoration],"道具"))
 		_choice_buttons[2].text = "景別："+["近景","標準","廣角"][_distance]
@@ -298,7 +298,7 @@ func _previous_step() -> void:
 func _request_capture() -> void:
 	if _shutter.disabled: return
 	if DisplayServer.get_name() == "headless":
-		_status.text = "目前無法讀取攝影畫面，請在遊戲視窗中重試。"
+		_status.text = "相機沒畫面。回遊戲視窗再試。"
 		return
 	_capturing = true
 	_capture_generation += 1
@@ -312,7 +312,7 @@ func _request_capture() -> void:
 	var image := _viewport.get_texture().get_image()
 	_capturing = false
 	if image == null or image.is_empty() or image.get_size() != PHOTO_SIZE:
-		_status.text = "拍攝失敗，請重試。"
+		_status.text = "沒拍到，再按。"
 		_refresh()
 		return
 	_awaiting_result = true
@@ -324,7 +324,7 @@ func set_capture_result(saved: bool, message: String) -> void:
 	if not _awaiting_result or _closed: return
 	_awaiting_result = false
 	_saved = saved
-	_status.text = message if not message.is_empty() else ("補拍已保存。" if saved else "保存失敗，請重試。")
+	_status.text = message if not message.is_empty() else ("入冊。" if saved else "沒存到，再試一次。")
 	_refresh()
 	(_close if saved else _shutter).grab_focus()
 

@@ -244,7 +244,7 @@ func _run() -> void:
 	_check(price_plate!=null and price_plate.visible and price_style!=null and price_style.bg_color==Color("#f7efd9") and _contrast(price_label.get_theme_color("font_color"),price_style.bg_color)>=4.5,"unaffordable item price is legible on its actual square tag surface")
 	var status_plate := panel.status_label.find_child("PriceContrastPlate",false,false) as PanelContainer
 	var status_style := status_plate.get_theme_stylebox("panel") as StyleBoxFlat if status_plate!=null else null
-	_check(panel.status_label.text.contains("餘額不足") and status_plate!=null and status_plate.visible and status_style!=null and status_style.bg_color==Color("#f7efd9") and _contrast(panel.status_label.get_theme_color("font_color"),status_style.bg_color)>=4.5,"insufficient-funds explanation gets a contrasting square tag")
+	_check(panel.status_label.text.contains("還差") and status_plate!=null and status_plate.visible and status_style!=null and status_style.bg_color==Color("#f7efd9") and _contrast(panel.status_label.get_theme_color("font_color"),status_style.bg_color)>=4.5,"insufficient-funds explanation gets a contrasting square tag")
 	main._close()
 	_check(Progress.appearance==before_appearance,"cancel fitting discards an unsaved appearance draft")
 	main.world.nearest={"id":"pixel-ui-time-test"}

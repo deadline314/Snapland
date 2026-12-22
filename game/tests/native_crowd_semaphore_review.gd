@@ -87,7 +87,7 @@ func _run() -> void:
 		await _fail("Formal success did not change the expected persistent award state")
 		return
 	await _shot("formal-result-award")
-	if not await _activate_main_button("返回遊園", "return after formal Crowd award"): return
+	if not await _activate_main_button("返回園區", "return after formal Crowd award"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "formal result returns to the park"): return
 	await get_tree().process_frame
 	if is_instance_id_valid(formal_id):
@@ -133,7 +133,7 @@ func _run() -> void:
 		await _fail("Completed private practice changed persistent photos, quests, achievements, or awards")
 		return
 	await _shot("practice-result-no-award")
-	if not await _activate_main_button("返回遊園", "return after private Crowd result"): return
+	if not await _activate_main_button("返回園區", "return after private Crowd result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "private result returns to the park"): return
 	await get_tree().process_frame
 	if is_instance_id_valid(practice_id):

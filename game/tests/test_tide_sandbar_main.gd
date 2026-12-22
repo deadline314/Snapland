@@ -54,7 +54,7 @@ func _run() -> void:
 			if main.session == null: break
 			s._process(0.1)
 	check(Progress.photos.has("photo-harbor-game-2") and Progress.normal_count_for_zone("harbor") == 1 and Progress.devil_count("harbor") == 0, "natural timeout earns the second harbor ordinary card only")
-	check(_text(main.overlay).contains("普通拍貼已收藏"), "timeout result states the saved ordinary card")
+	check(_text(main.overlay).contains("普通拍貼入冊"), "timeout result states the saved ordinary card")
 	check(Progress.wardrobe_rewarded_games.has("game-014") and Progress.achievements.has("ACH_GAME_014"), "global receipt and achievement014")
 	var coins: int = Progress.coins
 	main._launch_game("game-014", false, true)

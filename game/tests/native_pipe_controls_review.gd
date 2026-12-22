@@ -74,7 +74,7 @@ func _run() -> void:
 	if progress.photos != saved_photos or progress.normal_count() != saved_normal or progress.devil_count() != saved_devil or progress.achievements != saved_achievements:
 		await _fail("Successful pipe practice changed saved photos, counts, or achievements")
 		return
-	if not is_instance_valid(main) or main.modal_kind != "result" or not _result_has_text("分數、拍貼、任務與成就都沒有寫入紀錄") or not _result_has_text("練習分數 2620（不保存）"):
+	if not is_instance_valid(main) or main.modal_kind != "result" or not _result_has_text("分數、拍貼、差事都沒記") or not _result_has_text("練習分數 2620（不保存）"):
 		await _fail("Practice result UI did not explain that its outcome is not recorded")
 		return
 	await _shot("pipe-controls-pointer-practice-result")
@@ -375,7 +375,7 @@ func _assert_result(label: String, expect_assisted: bool, expect_practice: bool)
 
 func _return_to_station() -> bool:
 	if not await _require_live_main("_return_to_station"): return false
-	var button := _find(main.overlay, "返回遊園")
+	var button := _find(main.overlay, "返回園區")
 	if button == null or not await _native_click_button(button, "return to the harbor park"):
 		return false
 	if not await _require_live_main("station action completion"): return false

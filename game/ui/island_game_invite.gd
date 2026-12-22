@@ -36,10 +36,10 @@ func _ready() -> void:
 	margin.add_child(body)
 	var category := Paper.label(str(definition.get("attraction_tag","迎賓大道")),16,Paper.TEAL)
 	body.add_child(category)
-	var title := Paper.label(str(definition.get("name","遊樂設施")),28)
+	var title := Paper.label(str(definition.get("name","設施")),28)
 	title.name = "InviteTitle"
 	body.add_child(title)
-	var invitation := Paper.label(str(definition.get("island_invitation",definition.get("goal","一起來玩吧。"))),20)
+	var invitation := Paper.label(str(definition.get("island_invitation",definition.get("goal","玩一局。"))),20)
 	invitation.name = "InviteLine"
 	invitation.custom_minimum_size.x = 520
 	body.add_child(invitation)
@@ -52,7 +52,7 @@ func _ready() -> void:
 	Paper.set_button_role(start,"primary")
 	var rules := Paper.button("玩法與選項",func(): rules_requested.call(),controls)
 	rules.name = "InviteRules"
-	var back := Paper.button("繼續逛逛",func(): close_requested.call(),controls)
+	var back := Paper.button("不玩",func(): close_requested.call(),controls)
 	back.name = "InviteBack"
 	start.grab_focus()
 	resized.connect(_fit)

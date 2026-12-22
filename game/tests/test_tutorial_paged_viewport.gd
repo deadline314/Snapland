@@ -35,7 +35,7 @@ func _run() -> void:
 					for section in group.get_children(): used+=section.get_combined_minimum_size().y
 					used+=float(group.get_child_count()-1)*6.0
 					var next_section := panel._copy_pages[group_index+1].get_child(0) as Control
-					_check(used+6.0+next_section.get_combined_minimum_size().y>panel._text_scroll.size.y,"pagination only adds a page when the next full field cannot fit available height")
+					_check(used+6.0+next_section.get_combined_minimum_size().y>panel._text_scroll.size.y,"pagination only adds a page when the next full field cannot fit available height: %s/%s/%s used %.1f next %.1f of %.1f" % [dimensions,lesson_id,step,used,next_section.get_combined_minimum_size().y,panel._text_scroll.size.y])
 				page_count += panel._copy_pages.size()
 				if lesson_id == "game-029":
 					print("CHOCOLATE tutorial viewport=%s scale=1.25 step=%d pages=%d" % [dimensions, step + 1, panel._copy_pages.size()])

@@ -48,8 +48,8 @@ func setup(stop: Dictionary, world: Node3D, audio: Node, roles: Dictionary, view
 	_counter = _label("", HONEY, HORIZONTAL_ALIGNMENT_RIGHT)
 	_prompt = _label("", CREAM, HORIZONTAL_ALIGNMENT_CENTER)
 	_hint = _label("", MINT, HORIZONTAL_ALIGNMENT_CENTER)
-	_cancel = _button("返回", "Esc · 收起相機", _leave)
-	_again = _button("重來", "免費重置這一幕", _reset)
+	_cancel = _button("返回", "Esc · 不拍了", _leave)
+	_again = _button("重來", "從頭來", _reset)
 	_left = _button("◀", "向左", _move.bind(Vector2i.LEFT))
 	_right = _button("▶", "向右", _move.bind(Vector2i.RIGHT))
 	_confirm = _button("", "空白鍵或手把 A", confirm)
@@ -60,7 +60,7 @@ func setup(stop: Dictionary, world: Node3D, audio: Node, roles: Dictionary, view
 	_nick.placeholder_text = Take.DEFAULT_CREDIT
 	_nick.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nick.caret_blink = true
-	_nick.tooltip_text = "最多 10 字，留白用預設名"
+	_nick.tooltip_text = "最多 10 字。空白就印臨時工"
 	_nick.text_submitted.connect(_submit_credit)
 	add_child(_nick)
 	resized.connect(_layout)
@@ -144,11 +144,11 @@ func _refresh() -> void:
 	var beat := take.current()
 	var mode := take.mode()
 	_counter.text = "%02d  /  %02d" % [mini(take.step + 1, take.stop.steps.size()), take.stop.steps.size()]
-	_prompt.text = str(beat.get("prompt", "相機準備好了"))
+	_prompt.text = str(beat.get("prompt", "好了，拍。"))
 	if mode == "talk":
 		_prompt.text = str(beat.speaker) + "　" + _prompt.text
 	_again.text = "略過" if mode == "talk" else "重來"
-	_again.tooltip_text = "直接到合照" if mode == "talk" else "免費重置這一幕"
+	_again.tooltip_text = "直接到合照" if mode == "talk" else "從頭來"
 	_again.visible = not replay or mode == "talk"
 	_confirm.text = str(beat.get("action", "重新保存"))
 	_nick.visible = mode == "credit"
@@ -163,13 +163,13 @@ func _refresh() -> void:
 		if mode == "sequence":
 			help = "%s　　%d / %d" % [help, take.count, beat.order.size()]
 	elif take.aiming():
-		help = "已對準，按下確認" if take.aligned() else "拖動圖案或按左右鍵，對準黃框"
+		help = "對到了，按" if take.aligned() else "拖曳或按左右，對準黃框"
 	elif mode == "pump":
 		help = "%s　　%d / %d" % [beat.action, take.count, beat.presses]
 	elif mode == "trail":
-		help = "按住滑鼠拖曳，或用方向鍵移動筆尖"
+		help = "按住拖曳，或用方向鍵畫"
 	elif mode == "credit":
-		help = "最多 10 字　·　留白用預設名"
+		help = "最多 10 字　·　空白就印臨時工"
 	elif mode == "talk":
 		help = "空白鍵 / A　下一句"
 	if not take.tip.is_empty():
@@ -253,7 +253,7 @@ func show_print(message: String) -> void:
 func retry() -> void:
 	busy = false
 	_confirm.disabled = false
-	take.tip = "照片沒有存好，請再試一次。"
+	take.tip = "沒存到，再拍一次。"
 	_refresh()
 
 

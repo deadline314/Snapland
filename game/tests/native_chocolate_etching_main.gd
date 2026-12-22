@@ -203,7 +203,7 @@ func read_rules() -> void:
 	check(pager != null and pager.get_meta("page_count", 0) == 5, "five actual rules pages")
 	if pager == null:
 		return
-	var copy := ["本局目標", "操作方式", "小惡魔", "參與操作", "輔助遊玩"]
+	var copy := ["本局目標", "操作方式", "小惡魔", "動過手", "輔助"]
 	for page in 5:
 		check(pager.get_meta("page_index", -1) == page and visible_copy(pager).contains(copy[page]), "ordered rules page " + copy[page])
 		var label := "rules-%d" % (page + 1)

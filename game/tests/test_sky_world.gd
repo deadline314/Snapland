@@ -232,7 +232,7 @@ func _check_life() -> void:
 	angle = life.wheel_angle()
 	await _frames(30)
 	var calm := absf(angle_difference(angle, life.wheel_angle()))
-	_check(_world.push_wheel().contains("摩天輪"), "the wheel answers a push")
+	_check(_world.push_wheel().contains("最高那節"), "the wheel answers a push")
 	angle = life.wheel_angle()
 	await _frames(30)
 	_check(absf(angle_difference(angle, life.wheel_angle())) > calm * 2.0, "a push turns the wheel faster")
@@ -240,7 +240,7 @@ func _check_life() -> void:
 	_check(_world.fly_kites().contains("風箏"), "the kite terrace answers")
 	await _frames(90)
 	_check(life.kite_position(1).y > before.y + 0.3, "flown higher, the kites climb")
-	_check(_world.tug_balloon().contains("熱氣球") and _world.take_photo().contains("雲霄攝影點"), "the balloon and the photo point answer")
+	_check(_world.tug_balloon().contains("繩子") and _world.take_photo().contains("雲霄攝影點"), "the balloon and the photo point answer")
 	await _frames(2)
 	_check((_world.get_node("SkyCameraFlash") as MeshInstance3D).visible, "the camera flashes")
 	# Reduced motion: one still frame.

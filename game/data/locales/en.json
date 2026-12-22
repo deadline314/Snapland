@@ -54,31 +54,31 @@
     },
     "settings.play.title": {
       "text": "Play and display",
-      "source": "遊玩方式與畫面"
+      "source": "遊玩與畫面"
     },
     "settings.assist": {
-      "text": "Assist play: relaxed timing and judgment; collection stays enabled",
-      "source": "輔助遊玩：放寬時間與判定，仍可收藏"
+      "text": "Assist: looser timing and judging. Stickers still count.",
+      "source": "輔助：時間和判定放寬，拍貼照給"
     },
     "settings.reduced_motion": {
-      "text": "Reduce motion: stop water and decorative movement",
-      "source": "降低動態：停止水波與裝飾擺動"
+      "text": "Reduce motion: water and decorations stay still",
+      "source": "降低動態：水波和裝飾不動"
     },
     "settings.roaming_thief": {
-      "text": "Roaming thief: meet a thief now and then while wandering",
-      "source": "怪盜出沒：逛園區時偶爾遇到怪盜"
+      "text": "Thief: turns up in the park now and then",
+      "source": "怪盜：園區裡偶爾會遇到"
     },
     "settings.roaming_thief.hint": {
-      "text": "Off pauses his appearances; catches so far are kept.",
-      "source": "關閉後怪盜暫停出現，已抓到的次數會保留。"
+      "text": "Off keeps him away. Past catches still count.",
+      "source": "關掉他就不來。抓過幾次照算。"
     },
     "settings.island_events": {
-      "text": "Island events: showers, gusts and evening fireworks",
-      "source": "隨機事件：陣雨、強風與傍晚煙火"
+      "text": "Random events: showers, gusts, evening fireworks",
+      "source": "隨機事件：陣雨、強風、傍晚煙火"
     },
     "settings.island_events.hint": {
-      "text": "Off stops them; souvenir stickers you have are kept.",
-      "source": "關閉後不再發生；已得到的紀念拍貼會保留。"
+      "text": "Off stops them. Stickers you have stay.",
+      "source": "關掉就不發生。拿到的拍貼還在。"
     },
     "settings.fullscreen": {
       "text": "Fullscreen",
@@ -93,8 +93,8 @@
       "source": "畫質"
     },
     "settings.graphics_quality.hint": {
-      "text": "Lower levels save power by dropping lamp shadows, ambient shading, cloud shade and air particles.",
-      "source": "畫質越低越省電：依序關閉燈影、環境陰影、雲影與飄塵。"
+      "text": "Lower saves power: lamp shadows go first, then cloud shade and dust.",
+      "source": "越低越省電，先關燈影，再關雲影和飄塵。"
     },
     "quality.high": {
       "text": "High",
@@ -109,8 +109,8 @@
       "source": "省電"
     },
     "settings.ui_scale.hint": {
-      "text": "Text size enlarges interface text; buttons keep their full control height.",
-      "source": "文字大小會放大介面文字；按鈕仍維持完整操作高度。"
+      "text": "Enlarges text only. Buttons keep their size.",
+      "source": "只放大字，按鈕大小不變。"
     },
     "settings.controls.title": {
       "text": "Keyboard controls",
@@ -145,8 +145,8 @@
       "source": "時段"
     },
     "controls.ticket": {
-      "text": "Guide",
-      "source": "旅券"
+      "text": "Staff pass",
+      "source": "員工證"
     },
     "controls.pause": {
       "text": "Pause / return",
@@ -189,8 +189,8 @@
       "source": "Esc"
     },
     "button.back": {
-      "text": "Return to the park  ·  Esc",
-      "source": "返回遊園  ·  Esc"
+      "text": "Back to the park  ·  Esc",
+      "source": "返回園區  ·  Esc"
     },
     "font.rounded": {
       "text": "Rounded",
@@ -210,11 +210,11 @@
     },
     "pause.resume": {
       "text": "Resume",
-      "source": "繼續遊園"
+      "source": "回園區"
     },
     "pause.album": {
-      "text": "Photo album",
-      "source": "拍貼收藏本"
+      "text": "Album",
+      "source": "相簿"
     },
     "pause.settings": {
       "text": "Settings",
@@ -233,20 +233,20 @@
       "source": "小惡魔 {count} / 12"
     },
     "hud.premiere": {
-      "text": "Acts {count} / {total}",
-      "source": "首演 {count} / {total}"
+      "text": "Final show {count} / {total}",
+      "source": "終場 {count} / {total}"
     },
     "hud.premiere_devil": {
       "text": "Devils {count} / {total}",
       "source": "小惡魔 {count} / {total}"
     },
     "hud.premiere_tip": {
-      "text": "Earn bronze or retake a photo. Open the programme.",
-      "source": "銅牌或補拍點亮一幕。點開節目單。"
+      "text": "Bronze or a retake lights an act. Open the programme.",
+      "source": "銅牌或補拍亮一場。點開節目單。"
     },
     "hud.coins": {
-      "text": "{count} coins",
-      "source": "{count} 幣"
+      "text": "{count} tokens",
+      "source": "{count} 代幣"
     },
     "dialogue.example.one": {
       "text": "Hello, {name}!",

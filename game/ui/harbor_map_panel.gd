@@ -560,7 +560,7 @@ func _ready() -> void:
 	tide.name=prefix+str({"candy":"Temperature","nightmarket":"Status","circus":"Status","toy":"Status","garden":"Status","hotel":"Status","sky":"Status","cinema":"Status","theatre":"Status"}.get(region,"Tide"))
 	add_child(tide)
 	if snapshot.has("errand"):
-		var errand := Paper.label("小旗：委託目標｜" + str(snapshot.errand.goal), 17, Paper.CORAL)
+		var errand := Paper.label("小旗：差事｜" + str(snapshot.errand.goal), 17, Paper.CORAL)
 		errand.name = prefix + "Errand"
 		add_child(errand)
 	var split := region not in ["harbor", "candy", "nightmarket"]
@@ -619,7 +619,7 @@ func _ready() -> void:
 
 func _status_text(region: String) -> String:
 	match region:
-		"candy": return "材料觀察："+str(["冷 · 糖塊挺立","溫 · 糖團柔軟","熱 · 糖漿流動"][int(snapshot.temperature)])
+		"candy": return "糖漿："+str(["冷 · 糖塊挺立","溫 · 糖團柔軟","熱 · 糖漿流動"][int(snapshot.temperature)])
 		"nightmarket":
 			return "%s · %s" % ["營業中" if snapshot.operating else "已收攤","你在雨棚下" if snapshot.covered else "你在露天區"]
 		"circus", "hotel", "sky", "cinema": return "你在" + String(snapshot.area)
@@ -634,19 +634,19 @@ func _status_text(region: String) -> String:
 			elif train.running:
 				state = "行駛"
 			return "你在%s · %s／%s" % [snapshot.area, side, state]
-	return "漲潮 · 沙洲暫停通行" if snapshot.high_tide else "退潮 · 沙洲可以步行"
+	return "漲潮 · 沙洲走不過去" if snapshot.high_tide else "退潮 · 沙洲可以走"
 
 func _legend_text(region: String) -> String:
 	match region:
-		"candy": return "金點：你的位置　珊瑚編號：入口、觀察台與工作台\n主輸送廊連接各工作台；溫度觀察不影響進度。返回迎賓大道永久免費。"
-		"nightmarket": return "金點是你。綠色為雨棚巷，淡紫為屋頂。\n攤街可繞行，北邊斜坡通往屋頂。返回迎賓大道免費。"
-		"circus": return "金環是你。中央通道往安全墊，兩側步道回入口。"
-		"toy": return "金環是你；實線為選中岔道，方點是列車。\n積木街連到維修台，返回迎賓大道免費。"
-		"garden": return "金環是你，植床上的光圈是日照位置。\n西側走木棧道，東側可上葉臺或沿寬路繞行。"
-		"cinema": return "金環是你。淺色地板較高，紅毯坡道通往首映台。"
+		"candy": return "金點是你，紅號是工作台。\n輸送廊通每一台。回迎賓大道免費。"
+		"nightmarket": return "金點是你。綠色雨棚巷，淡紫屋頂。\n北邊斜坡上屋頂。回迎賓大道免費。"
+		"circus": return "金環是你。中間往安全墊，兩側回入口。"
+		"toy": return "金環是你，方點是車。實線是現在的岔道。\n積木街通維修台。回迎賓大道免費。"
+		"garden": return "金環是你，光圈是照得到的地方。\n西邊木棧道，東邊上葉臺。"
+		"cinema": return "金環是你。淺色較高，紅毯通首映台。"
 		"theatre":
-			if snapshot.get("below", false): return "金環是你。後台坡道上舞台，兩側樓梯往觀眾席，南端回地面。"
-			return "金環是你。走過棧橋，沿大階梯下到地底劇場。"
-		"sky": return "金環是你。淺色平台較高，沿斜坡或雲梯走就能上去。"
-		"hotel": return "金環是你，金牌是房號。往南到外廊，北門通往海岸環線。"
-	return "金點：你的位置　珊瑚編號：互動地點\n環岸步道全年可通；兩端免費渡船在漲退潮都可使用。返回迎賓大道永久免費。"
+			if snapshot.get("below", false): return "金環是你。坡道上舞台，兩側下觀眾席，南端回地面。"
+			return "金環是你。過棧橋，大階梯往下。"
+		"sky": return "金環是你。淺色較高，走斜坡或雲梯上去。"
+		"hotel": return "金環是你，金牌是房號。南邊外廊，北門通海岸。"
+	return "金點是你，紅號能互動。\n漲潮走環岸或搭渡船。回迎賓大道免費。"

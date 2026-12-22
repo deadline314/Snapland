@@ -179,7 +179,7 @@ func _build() -> void:
 	ledger_row.add_theme_constant_override("separation",5)
 	ledger.add_child(ledger_row)
 	ledger_row.add_child(Paper.icon("ticket",20,Paper.GOLD))
-	balance_label=Paper.label("島幣  %d"%Progress.coins,20,Paper.INK)
+	balance_label=Paper.label("代幣  %d"%Progress.coins,20,Paper.INK)
 	balance_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	balance_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ledger_row.add_child(balance_label)
@@ -279,7 +279,7 @@ func _show_tab(tab_id: String) -> void:
 	if tab_id=="appearance":
 		var apply_button := Paper.button("套用外觀",_apply_appearance,action_row)
 		apply_button.name="ApplyAppearance"
-		apply_button.tooltip_text="儲存髮型、膚色與表情"
+		apply_button.tooltip_text="存髮型、膚色、表情"
 		Paper.set_button_role(apply_button,"primary")
 		apply_button.grab_focus()
 		var appearance_cancel_button := Paper.button("取消試穿",_cancel,action_row)
@@ -301,7 +301,7 @@ func _show_tab(tab_id: String) -> void:
 		var shop_wear_button := Paper.button("穿戴所選",_wear_selected,action_row)
 		shop_wear_button.name="WearSelected"
 		Paper.set_button_role(shop_wear_button,"secondary")
-		var shop_cancel_button := Paper.button("返回遊園",_cancel,action_row)
+		var shop_cancel_button := Paper.button("返回園區",_cancel,action_row)
 		shop_cancel_button.name="CancelWardrobe"
 		Paper.set_button_role(shop_cancel_button,"secondary")
 	_refresh_preview()
@@ -314,7 +314,7 @@ func _show_tab(tab_id: String) -> void:
 func _fill_appearance(list: VBoxContainer) -> void:
 	appearance_page=0
 	appearance_pages.clear()
-	var intro := Paper.label("選好喜歡的樣子，再按「套用外觀」保存。",18,Paper.DEEP_TEAL)
+	var intro := Paper.label("挑好了按「套用外觀」。",18,Paper.DEEP_TEAL)
 	intro.name="AppearanceIntro"
 	intro.visible=not _is_compact_profile(Paper.physical_scale(body))
 	list.add_child(intro)
@@ -403,7 +403,7 @@ func _show_appearance_page(page_index: int) -> void:
 	if is_instance_valid(host): host.call_deferred("_adapt_open_menu")
 
 func _fill_closet(list: VBoxContainer) -> void:
-	_add_catalog_intro(list,"已收藏穿搭","先試穿，按「穿戴所選」保存。")
+	_add_catalog_intro(list,"衣櫃","試穿不用錢，「穿戴所選」才算數。")
 	visible_items.clear()
 	for item: Dictionary in Progress.wardrobe_items():
 		if item.id!="hat-none" and not Progress.owned_clothes.has(item.id): continue
@@ -411,7 +411,7 @@ func _fill_closet(list: VBoxContainer) -> void:
 	_render_item_page(list)
 
 func _fill_shop(list: VBoxContainer) -> void:
-	_add_catalog_intro(list,"服飾目錄","可免費試穿，購買後收進衣櫃。")
+	_add_catalog_intro(list,"服飾店","試穿不用錢。買了進衣櫃。")
 	visible_items.clear()
 	for item: Dictionary in Progress.wardrobe_items(): visible_items.append(item)
 	_render_item_page(list)
@@ -749,14 +749,14 @@ func _refresh_selected_purchase_state() -> void:
 	if item.is_empty():
 		_set_status_price_plate(false)
 		purchase.disabled=true
-		status_label.text="找不到這件商品。"
+		status_label.text="這件沒貨。"
 		_sync_status_visibility()
 		status_label.add_theme_color_override("font_color",Paper.PRICE_INK)
 		return
 	if selected_item_id=="hat-none" or Progress.owned_clothes.has(selected_item_id):
 		_set_status_price_plate(false)
 		purchase.disabled=true
-		status_label.text="已收藏，請在衣櫃穿戴。"
+		status_label.text="你有了，去衣櫃穿。"
 		_sync_status_visibility()
 		status_label.add_theme_color_override("font_color",Paper.TEAL)
 		return
@@ -764,7 +764,7 @@ func _refresh_selected_purchase_state() -> void:
 	if Progress.coins<price:
 		_set_status_price_plate(true)
 		purchase.disabled=true
-		status_label.text="餘額不足：需要 %d 枚，還差 %d 枚。"%[price,price-Progress.coins]
+		status_label.text="要 %d，還差 %d。"%[price,price-Progress.coins]
 		_sync_status_visibility()
 		status_label.add_theme_color_override("font_color",Paper.PRICE_INK)
 	else:
@@ -776,51 +776,51 @@ func _refresh_selected_purchase_state() -> void:
 
 func _purchase_selected() -> void:
 	if selected_item_id.is_empty():
-		_show_status("先選一件商品預覽。",Paper.CORAL)
+		_show_status("先挑一件。",Paper.CORAL)
 		return
 	var item: Dictionary=Progress.wardrobe_item(selected_item_id)
 	if item.is_empty():
-		_show_status("找不到這件商品。",Paper.CORAL)
+		_show_status("這件沒貨。",Paper.CORAL)
 		return
 	if Progress.owned_clothes.has(selected_item_id) or selected_item_id=="hat-none":
-		_show_status("這件已在衣櫃裡，可以直接穿戴。",Paper.TEAL)
+		_show_status("你有了，去衣櫃穿。",Paper.TEAL)
 		return
 	if Progress.coins<int(item.price):
-		_show_status("海島幣不足，還差 %d 枚。"%[int(item.price)-Progress.coins],Paper.PRICE_INK)
+		_show_status("錢不夠，還差 %d。"%[int(item.price)-Progress.coins],Paper.PRICE_INK)
 		return
 	var bought_id := selected_item_id
 	if not Progress.buy_clothing(bought_id):
-		_show_status("購買沒有完成，海島幣未扣款。",Paper.CORAL)
+		_show_status("沒買成，沒扣錢。",Paper.CORAL)
 		return
 	var bought_name := str(item.name)
 	draft_equipped=Progress.equipped.duplicate(true)
 	_show_tab("shop")
-	_show_status("已收藏「%s」，可到衣櫃穿戴。"%bought_name,Paper.TEAL)
+	_show_status("買了「%s」。去衣櫃穿。"%bought_name,Paper.TEAL)
 
 func _wear_selected() -> void:
 	if selected_item_id == renderer.garment_overlays.OUTFIT:
 		if _needs_cloth(draft_equipped): return
 		if not renderer.garment_overlays.ready(renderer):
-			_show_status("衣料缺圖，保留原穿搭。", Paper.CORAL)
+			_show_status("這件缺貨，先穿原本的。", Paper.CORAL)
 			return
 	if selected_item_id.is_empty():
-		_show_status("先選一件衣物。",Paper.CORAL)
+		_show_status("先挑一件。",Paper.CORAL)
 		return
 	var item: Dictionary=Progress.wardrobe_item(selected_item_id)
 	if item.is_empty() or (selected_item_id!="hat-none" and not Progress.owned_clothes.has(selected_item_id)):
-		_show_status("這件尚未收藏，先購買後才能穿戴。",Paper.CORAL)
+		_show_status("還沒買，不能穿走。",Paper.CORAL)
 		return
 	if str(Progress.equipped.get(item.slot,""))==selected_item_id:
-		_show_status("這件已經穿在身上。",Paper.TEAL)
+		_show_status("你正穿著。",Paper.TEAL)
 		return
 	if not Progress.equip_clothing(selected_item_id):
 		draft_equipped=Progress.equipped.duplicate(true)
 		_refresh_preview()
-		_show_status("穿戴沒有保存，原穿搭仍保留。",Paper.CORAL)
+		_show_status("沒存到，還是原本那套。",Paper.CORAL)
 		return
 	draft_equipped=Progress.equipped.duplicate(true)
 	_show_tab(current_tab)
-	_show_status("已穿戴「%s」。"%str(item.name),Paper.TEAL)
+	_show_status("穿上「%s」。"%str(item.name),Paper.TEAL)
 	if host.world.has_method("play_action"): host.world.play_action("wave")
 
 func _apply_appearance() -> void:
@@ -831,14 +831,14 @@ func _apply_appearance() -> void:
 		for option: Dictionary in available.get(key,[]):
 			if str(option.id)==value: valid=true; break
 		if not valid:
-			_show_status("有一項外觀選擇無效，請重新選擇。",Paper.CORAL)
+			_show_status("有一項不能用，重挑。",Paper.CORAL)
 			return
 	if not Progress.set_appearance_batch(draft_appearance):
 		draft_appearance=Progress.appearance.duplicate(true)
 		_refresh_preview()
-		_show_status("外觀沒有保存，原設定已還原。",Paper.CORAL)
+		_show_status("沒存到，還是原本的樣子。",Paper.CORAL)
 		return
-	_show_status("外觀已套用。",Paper.TEAL)
+	_show_status("換好了。",Paper.TEAL)
 	if host.world.has_method("play_action"): host.world.play_action("wave")
 
 func _cancel() -> void:
@@ -854,7 +854,7 @@ func _show_status(message: String, tint: Color) -> void:
 	# Feedback already lives in this panel; do not repeat it over world wayfinding.
 
 func _refresh_ledger() -> void:
-	if is_instance_valid(balance_label): balance_label.text="海島幣：%d"%Progress.coins
+	if is_instance_valid(balance_label): balance_label.text="代幣：%d"%Progress.coins
 
 func _refresh_preview() -> void:
 	if not is_instance_valid(preview): return
@@ -865,20 +865,20 @@ func _refresh_preview() -> void:
 	step_button.disabled = pending or missing
 	if wear != null:
 		wear.disabled = pending or missing
-		wear.tooltip_text = "衣料缺圖" if missing else ("正在準備衣料" if pending else "穿上選取的單品")
+		wear.tooltip_text = "缺貨" if missing else ("在拿衣服" if pending else "穿上選取的單品")
 	if pending:
 		mirror.stop()
-		preview_caption.text = "正在準備衣料…"
+		preview_caption.text = "在拿衣服…"
 		if _waiting.is_empty(): _waiting.append({"widget": weakref(preview), "clothes":draft_equipped.duplicate()})
 		return
 	if missing:
 		mirror.stop()
-		preview_caption.text = "衣料缺圖，保留原穿搭。"
+		preview_caption.text = "這件缺貨，先穿原本的。"
 		return
 	_display_pose()
 	var caption := "%s\n%s" if Paper.text_scale() > 1.0 or Paper.physical_scale(body)<0.9 else "%s  ·  %s"
 	preview_caption.text=caption%[
-		str(Progress.wardrobe_item(str(draft_equipped.get("outfit",""))).get("name","海港旅人")),
+		str(Progress.wardrobe_item(str(draft_equipped.get("outfit",""))).get("name","訪客背心")),
 		str(Progress.wardrobe_item(str(draft_equipped.get("hat",""))).get("name","不戴帽子")),
 	]
 
@@ -888,7 +888,7 @@ func _display_pose() -> void:
 	var caption := "站好" if step >= 0 else "試走"
 	if walk_button.text != caption or walk_button.tooltip_text.is_empty():
 		walk_button.text = caption
-		walk_button.tooltip_text = "回到站姿" if step >= 0 else ("看看起步姿勢" if Paper.reduced_motion() else "原地試走，不會套用")
+		walk_button.tooltip_text = "回到站姿" if step >= 0 else ("看看起步姿勢" if Paper.reduced_motion() else "原地走兩步")
 	if step < 0:
 		mirror.pose(renderer.texture(draft_appearance, draft_equipped, preview_direction, 0, "idle"))
 		return

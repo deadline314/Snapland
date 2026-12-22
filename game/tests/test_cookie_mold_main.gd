@@ -55,7 +55,7 @@ func _run() -> void:
 		for page in int(rules_pager.get_meta("page_count")):
 			if main.overlay.find_child("RulesNote1",true,false)!=null: break
 			rules_next.pressed.emit()
-	check(_text(main.overlay).contains("參與操作") and _text(main.overlay).contains("未操作"), "rules require actual participation and explain idle exclusion")
+	check(_text(main.overlay).contains("動過手") and _text(main.overlay).contains("放著不動"), "rules require actual participation and explain idle exclusion")
 	main._close()
 	main._show_map()
 	var games_button = main.overlay.find_child("RegionGamesButton", true, false)
@@ -85,7 +85,7 @@ func _run() -> void:
 	Route.key(main.session, KEY_RIGHT, false)
 	Route.advance(main.session, 151.0)
 	check(main.session == null and Progress.normal_count_for_zone("candy") == 1 and Progress.devil_count("candy") == 0, "participated timeout earns only candy ordinary")
-	check(_text(main.overlay).contains("普通拍貼已收藏") and Progress.achievements.has("ACH_GAME_026") and Progress.coins == initial_coins + 40, "result, achievement and single40-coin receipt reflect ordinary")
+	check(_text(main.overlay).contains("普通拍貼入冊") and Progress.achievements.has("ACH_GAME_026") and Progress.coins == initial_coins + 40, "result, achievement and single40-coin receipt reflect ordinary")
 	var coins: int = Progress.coins
 	var ordinary: Dictionary = Progress.photos.get("photo-candy-game-2", {}).duplicate(true)
 	main._launch_game("game-026", false, true)
@@ -149,8 +149,8 @@ func _retake_after_reset() -> void:
 	if book != null:
 		for devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-026"),Catalog.identity("game-026"),devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：脫模計件") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
-			if not devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
+			check(str(entry.instructions).contains("糖果工廠 · 脫模計件") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			if not devil: check(str(entry.instructions).contains("動過手"), "candy ordinary card details require actual participation")
 		check(book._saved_texture("photo-candy-devil-2") != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()
 	main._launch_game("game-026", true)

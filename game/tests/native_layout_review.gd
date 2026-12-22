@@ -245,7 +245,7 @@ func _open_settings_and_capture() -> bool:
 			return false
 	settings_scroll.scroll_vertical=0
 	await _frames(2)
-	var back_button := _find_text_button(main.overlay,"返回遊園")
+	var back_button := _find_text_button(main.overlay,"返回園區")
 	if back_button==null or not _control_fits_viewport(back_button) or not _text_fits(back_button):
 		await _fail("Settings return button is clipped or missing")
 		return false

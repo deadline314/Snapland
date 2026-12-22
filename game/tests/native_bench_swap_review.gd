@@ -54,7 +54,7 @@ func _run() -> void:
 		await _fail("Could not capture naturally earned BenchSwap result"); return
 	print("PASS: native Main BenchSwap station/menu launch, pause/resume, synchronous retry reset, keyboard BFS minimum tables 1/2/3, exact-result latch, and result capture")
 	var formal_before := _private_progress()
-	if not await _activate_main_button("返回遊園", "return after formal BenchSwap"): return
+	if not await _activate_main_button("返回園區", "return after formal BenchSwap"): return
 	progress.settings["assist"] = true
 	progress.settings["reduced_motion"] = true
 	if not await _launch_bench(): return

@@ -60,7 +60,7 @@ func _run() -> void:
 		return
 	main._close()
 	await _settle()
-	main._interact("album", "翻閱拍貼收藏")
+	main._interact("album", "翻相簿")
 	await _settle()
 	var tab := main.overlay.find_child("AlbumTab_devil", true, false) as BaseButton
 	if tab == null:

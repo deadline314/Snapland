@@ -47,7 +47,7 @@ func _run() -> void:
 	if qualification==null or not qualification.text.contains("本次中心 4 / 5") or not get_viewport().get_visible_rect().encloses(qualification.get_global_rect()):_fail("Ordinary result hides/clips actual devil qualification");return
 	if not await _review_kite_result_pages("kite-ordinary"):return
 	var ordinary:Dictionary={"result":_outcome.duplicate(true),"model":_outcome_state.duplicate(true)}
-	if not await _activate_main_button("返回遊園","return from actual ordinary Kite result"):return
+	if not await _activate_main_button("返回園區","return from actual ordinary Kite result"):return
 	if not await _wait_until(func():return main.session==null and main.modal_kind=="","return to park"):return
 	var protected_before:=_progress_state()
 	progress.settings.reduced_motion=true;progress.settings.time_phase="night"
@@ -70,7 +70,7 @@ func _run() -> void:
 	for key in ["coins","achievements","owned_clothes","wardrobe_rewarded_games","pending_achievements"]:
 		if protected_before[key]!=protected_after[key]:_fail("Formal replay duplicated a persistent reward: "+key);return
 	FileAccess.open(path.get_base_dir().path_join("outcomes.json"),FileAccess.WRITE).store_string(JSON.stringify({"failed":failed,"retry_at_input":reset,"ordinary":ordinary,"assisted_night_reduced":{"result":_outcome,"model":_outcome_state,"persistent_rewards_unchanged":true},"result_pages_actual_pointer":true},"  "))
-	if not await _activate_main_button("返回遊園","return from assisted formal replay"):return
+	if not await _activate_main_button("返回園區","return from assisted formal replay"):return
 	if not await _wait_until(func():return main.session==null and main.modal_kind=="","assisted replay returns to park"):return
 	print("PASS: native Kite three real misses fail safely, result retry resets, pointer edge+four centers earn460 ordinary only, assisted night/reduced five centers earn500 ordinary only without duplicate rewards; all result pages clicked")
 	_guard_active=false;await main._quit_game()

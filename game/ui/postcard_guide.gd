@@ -77,7 +77,7 @@ func update_nearby(world: Node3D, region: String, delta: float) -> void:
 		action.visible = not active.is_empty()
 		if action.visible:
 			action.text = "R   %s · %s" % ["重拍" if kept else Stops.TYPES[stop.kind], stop.title]
-			action.tooltip_text = "手把 X · 保留原照" if kept else "手把 X · 免費拍貼"
+			action.tooltip_text = "手把 X · 舊的還在" if kept else "手把 X"
 			_layout()
 	if pinned.is_empty():
 		return

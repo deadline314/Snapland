@@ -21,7 +21,7 @@ func _run() -> void:
 	_check(Localization._validate_manifest(parsed_manifest, parsed_manifest_path), "parsed JSON numeric schema version 1 is accepted")
 	var parsed_pack_path := "user://localization-schema-pack.json"
 	var parsed_pack_file := FileAccess.open(parsed_pack_path, FileAccess.WRITE)
-	parsed_pack_file.store_string(JSON.stringify({"schema_version": 1, "locale": "zh_TW", "direction": "ltr", "messages": {"hud.coins": {"source": "{count} 幣", "text": "{count} 幣"}}}))
+	parsed_pack_file.store_string(JSON.stringify({"schema_version": 1, "locale": "zh_TW", "direction": "ltr", "messages": {"hud.coins": {"source": "{count} 代幣", "text": "{count} 代幣"}}}))
 	parsed_pack_file.close()
 	var parsed_pack := Localization._read_json(parsed_pack_path)
 	_check(Localization._validate_pack(parsed_pack, "zh_TW", parsed_pack_path), "parsed JSON pack numeric schema version 1 is accepted")
@@ -55,10 +55,10 @@ func _run() -> void:
 	Localization.locale_changed.connect(func(_id: String): locale_events[0] += 1)
 	Localization.set_locale("zh_TW")
 	_check(locale_events[0] == 0, "setting the current locale emits no duplicate change signal")
-	_check(Localization.text("hud.coins", {"count": 23}) == "23 幣", "named placeholders format from the base pack")
-	_check(Localization.text("hud.coins", {}) == "{count} 幣", "placeholder mismatch returns the zh_TW/source template")
+	_check(Localization.text("hud.coins", {"count": 23}) == "23 代幣", "named placeholders format from the base pack")
+	_check(Localization.text("hud.coins", {}) == "{count} 代幣", "placeholder mismatch returns the zh_TW/source template")
 	Localization.set_locale("en", true)
-	_check(Localization.locale() == "en" and Localization.text("hud.coins", {"count": 8}) == "8 coins", "QA English pack translates stable message IDs")
+	_check(Localization.locale() == "en" and Localization.text("hud.coins", {"count": 8}) == "8 tokens", "QA English pack translates stable message IDs")
 	Localization.set_locale("en", true)
 	_check(locale_events[0] == 1, "unchanged locale does not emit repeatedly")
 	_check(Localization.text("dialogue.example.many", {"name": "Sam", "count": 3}) == "3 photos belong to Sam.", "named placeholders survive translator order changes")
@@ -69,7 +69,7 @@ func _run() -> void:
 	mismatched_english.messages["hud.coins"].text = "{other} coins"
 	Localization._packs.en = mismatched_english
 	var defensive_translation: Translation = Localization._build_translation("en")
-	_check(defensive_translation.get_message("{count} 幣") == "{count} 幣", "native source alias falls back when injected placeholders mismatch")
+	_check(defensive_translation.get_message("{count} 代幣") == "{count} 代幣", "native source alias falls back when injected placeholders mismatch")
 	Localization._packs.en = good_english
 	Localization.set_locale("qa_rtl", true)
 	_check(Localization.is_rtl() and Localization.text("rtl.mixed_numbers", {"name": "Sam"}) == "مرحبا Sam — 123 / ٤٥٦", "RTL QA metadata and mixed digit sample load")
@@ -151,7 +151,7 @@ func _run() -> void:
 	broken_base_file.close()
 	Localization._packs.erase("zh_TW")
 	_check(Localization._load_pack_from_path("zh_TW", broken_base_path), "corrupt base pack loads embedded fallback")
-	_check(Localization.text("hud.coins", {"count": 7}) == "7 幣", "embedded base source fallback keeps player text readable")
+	_check(Localization.text("hud.coins", {"count": 7}) == "7 代幣", "embedded base source fallback keeps player text readable")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(broken_base_path))
 	if failures.is_empty():
 		print("PASS: locale packs, fallback, preferences and live UI state")

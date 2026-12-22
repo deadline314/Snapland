@@ -33,6 +33,15 @@ func _run() -> void:
 	_check(camera_goal.contains("自己") and not camera_goal.contains("小角"), "game-010 lesson describes the player avatar, not Xiao Jiao appearing in the photo")
 	_check(not str(imp_mission.get("motivation", "")).contains("修好"), "Xiao Jiao's story does not claim the backdrop was repaired")
 
+	var talk := (load("res://game/story/district_talk.gd") as GDScript).new() as RefCounted
+	var opening: Array = talk.scene("circus:auditorium")
+	var reply: Array = talk.scene("circus:auditorium")
+	_check(opening.size() > 0 and reply != opening and talk.scene("circus:auditorium") == opening, "residents take turns and come back round")
+	var report_line := "鈴響了。"
+	var heard: String = talk.with_remark("hotel:bell", report_line)
+	_check(heard.begins_with(report_line) and talk.with_remark("hotel:bell", report_line) != heard, "a remark follows the report and changes every time")
+	_check(talk.with_remark("nobody:here", report_line) == report_line and talk.scene("nobody:here").is_empty(), "a place without residents keeps its plain report")
+
 	var pages_script := load("res://game/story/script_pages.gd")
 	var visits := load("res://game/story/regional_visit.gd")
 	var numbers: Array = []

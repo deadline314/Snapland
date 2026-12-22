@@ -227,7 +227,7 @@ func _check_life() -> void:
 	_check(not is_equal_approx(life.crane_yaw(), crane), "the camera crane drifts over the stage")
 	_check(popped > 0, "paparazzi flashes pop along the carpet")
 	# The carpet sets every flash off and swings the doors open.
-	_check(_world.walk_carpet().contains("紅毯"), "the red carpet answers a walk")
+	_check(_world.walk_carpet().contains("閃光燈"), "the red carpet answers a walk")
 	var opened := 0.0
 	var crowd := 0
 	for frame in 50:
@@ -241,7 +241,7 @@ func _check_life() -> void:
 	await _frames(3)
 	_check(float(life.film.get_shader_parameter("leader")) > 0.0, "a new reel opens with the countdown leader")
 	# The flat falls on its face, then rewinds upright.
-	_check(_world.topple_flat().contains("倒帶"), "the backlot flat answers a push")
+	_check(_world.topple_flat().contains("站回去"), "the backlot flat answers a push")
 	var fallen := 0.0
 	for frame in int(Life.TOPPLE_SECONDS * 60.0) + 20:
 		await physics_frame
@@ -249,7 +249,7 @@ func _check_life() -> void:
 	_check(fallen > 1.3 and absf(life.flat_tilt()) < 0.05, "the flat falls flat (%.2f) and rewinds back upright" % fallen)
 	# Action: the crane swoops.
 	var calm := life.crane_yaw()
-	_check(_world.call_action().contains("開麥拉"), "the stage answers a call of action")
+	_check(_world.call_action().contains("搖臂"), "the stage answers a call of action")
 	var swing := 0.0
 	for frame in 90:
 		await physics_frame

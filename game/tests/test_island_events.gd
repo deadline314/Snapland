@@ -137,7 +137,7 @@ func _shower() -> void:
 	for puddle: MeshInstance3D in shower.puddles.slice(0, 3):
 		walker = _walk_to(walker, puddle.global_position, 1.2)
 	_check(shower.participation >= 3 and notes > before_notes, "walking through puddles splashes them (%d)" % shower.participation)
-	_check(notices.any(func(text: String) -> bool: return text.contains("三朵水花")), "the third splash says the goal is met")
+	_check(notices.any(func(text: String) -> bool: return text.contains("等雨停")), "the third splash says the goal is met")
 	_check(shower.prompt(walker).is_empty(), "nothing to photograph while it rains")
 	_run_until(func() -> bool: return shower.stage == Shower.Stage.RAINBOW and shower.rainbow_strength() >= 1.0, walker, 90.0)
 	_check(shower.rainbow.visible and world.environment.background_color == sky, "after the rain the sky clears and a rainbow rises")
@@ -199,8 +199,8 @@ func _wind() -> void:
 		events.advance(STEP, START)
 		seconds += STEP
 		if is_instance_valid(wind) and wind.stage == Wind.Stage.LOST: lost = true
-	_check(lost and notices.any(func(text: String) -> bool: return text.contains("掰掰")), "a missed balloon sails off with a goodbye")
-	_check(notices.any(func(text: String) -> bool: return text.contains("另一顆")), "a second gust frees another balloon")
+	_check(lost and notices.any(func(text: String) -> bool: return text.contains("沒了")), "a missed balloon sails off with a goodbye")
+	_check(notices.any(func(text: String) -> bool: return text.contains("又跑一顆")), "a second gust frees another balloon")
 	_check(not events.is_active() and seconds <= float(Catalog.find("wind").seconds) + 1.0, "after two misses the wind dies down (%.0f s)" % seconds)
 	await _settle()
 

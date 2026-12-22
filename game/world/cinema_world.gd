@@ -89,7 +89,7 @@ const STAND_SITES: Array[Dictionary] = [
 ]
 const LINK_OVERLAP := 0.6
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, 0.30)]
-const REELS := ["今晚放映：月光下的海鷗大盜", "今晚放映：螃蟹與我的夏天", "今晚放映：迷路的摩天輪", "今晚放映：沙洲上的大冒險"]
+const REELS := ["今晚放映：員工形象片 第 14 版", "今晚放映：本日事故精選", "今晚放映：停電夜（已下架）", "今晚放映：露露第 4021 次微笑"]
 
 static var _links: Array[Dictionary] = []
 
@@ -291,26 +291,26 @@ func safe_reset_count() -> int:
 ## The red carpet: every flash along it pops at once.
 func walk_carpet() -> String:
 	_life.flash_carpet()
-	return "紅毯兩旁的閃光燈一起閃！你對著鏡頭揮揮手，明天大概會上頭條。"
+	return "閃光燈全亮。拍一次算一次工，沒算你的。"
 
 
 ## A fresh reel: the film on the big screen changes.
 func change_reel() -> String:
 	_reel = (_reel + 1) % REELS.size()
 	_life.change_reel(_reel)
-	return "放映機喀啦喀啦換上新的一卷。" + String(REELS[_reel])
+	return "換片。" + String(REELS[_reel])
 
 
 ## A painted flat tips over flat on its face, then the film rewinds it back up.
 func topple_flat() -> String:
 	_life.topple_flat()
-	return "布景啪地倒下去……然後像倒帶一樣，咻地站回原位。片場的東西都會倒帶。"
+	return "牆倒了，三秒後自己站回去。底下的灰沒動。"
 
 
 ## The crane swoops, the clapper snaps and the lights flare.
 func call_action() -> String:
 	_life.call_action()
-	return "「開麥拉！」場記板喀一聲，攝影機搖臂滑過整個攝影台。"
+	return "搖臂自己動，鏡頭找到你才停。"
 
 
 func reel_index() -> int:

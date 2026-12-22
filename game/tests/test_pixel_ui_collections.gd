@@ -298,7 +298,7 @@ func _check_map() -> void:
 		gate.emit_signal("pressed")
 		await _frames(1)
 		var detail := _overlay.find_child("DestinationDetails", true, false)
-		_check(_contains_text(detail, "6 張") and _contains_text(detail, "準備中"), "gate details preserve the original unlock eligibility")
+		_check(_contains_text(detail, "6 張") and _contains_text(detail, "還沒開"), "gate details preserve the original unlock eligibility")
 		_check(gate.text!="01" and gate.tooltip_text.contains("第 01 區"),"gate labels name their destination and tooltip retains full zone name and threshold")
 		_check((gate.get_theme_stylebox("normal") as Paper.Board).border_color==Color("#f2bd68"),"selected gate is visually distinct on the map")
 	var station := _overlay.find_child("MapStop_game-010", true, false) as Button
@@ -510,7 +510,7 @@ func _check_main_album_host() -> void:
 			await _frames(8)
 			var settled_capacity: int = album.call("_page_capacity")
 			await _frames(8)
-			_check(album.call("_page_capacity")==settled_capacity and album._photo_details.text.contains("photo-welcome-game-1") and album._photo_details.text.contains("免費補拍布景"), "selected retake detail survives stable responsive capacity at "+str(physical_size))
+			_check(album.call("_page_capacity")==settled_capacity and album._photo_details.text.contains("photo-welcome-game-1") and album._photo_details.text.contains("補拍的"), "selected retake detail survives stable responsive capacity at "+str(physical_size))
 			_check_album_card_geometry(album,"filled",physical_size)
 	get_window().size=Vector2i(800,600)
 	await _frames(8)

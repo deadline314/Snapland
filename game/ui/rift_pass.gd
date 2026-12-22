@@ -33,8 +33,8 @@ static func mount(body: VBoxContainer, show: Dictionary, progress: Node, play: C
 		for game in Catalog.definitions(zone):
 			var photo := str(Catalog.identity(str(game.id)).get("devil_photo_id", ""))
 			if not progress.photos.has(photo): missing.append(str(game.name))
-		_copy(body, "%s還差 %d 張小惡魔拍貼，就能進入%s。" % [Routes.title(zone), STAMPS - ticket.punches, show.place])
-		var where := _copy(body, "還沒收集到的設施　" + "、".join(missing))
+		_copy(body, "%s還差 %d 張小惡魔，才開得了%s。" % [Routes.title(zone), STAMPS - ticket.punches, show.place])
+		var where := _copy(body, "還沒拍到：" + "、".join(missing))
 		where.name = "RiftMissing"
 		return null
 	_copy(body, str(show.intro))
@@ -53,10 +53,10 @@ static func mount(body: VBoxContainer, show: Dictionary, progress: Node, play: C
 	enter.tooltip_text = str(show.instructions)
 	var assist := Paper.button(str(show.assist), play.bind(zone, true), doors)
 	assist.name = "RiftEnterAssisted"
-	assist.tooltip_text = "同樣能拿到劇照和遊園幣"
+	assist.tooltip_text = "劇照和代幣照給"
 	Collage.dress(enter, "stamp", 5, "star", Color("#f8c969"), -0.25)
 	Collage.dress(assist, "stamp", 6, "", Color("#acddc9"), 0.18)
-	_copy(body, "劇照另存相簿，不計入拍貼數。可隨時離開。", 17)
+	_copy(body, "劇照另外存，不算拍貼數。隨時能走。", 17)
 	return enter
 
 

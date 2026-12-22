@@ -69,7 +69,7 @@ func _run() -> void:
 				next_step.pressed.emit()
 				for i in 2: await get_tree().process_frame
 				if tutorial.current_step != 1: failures.append("Tutorial next button must advance to the next screenshot step")
-				var replay := _find_button_text(tutorial, "重看本課")
+				var replay := _find_button_text(tutorial, "從頭看")
 				if replay == null: failures.append("Tutorial replay action is missing")
 				else:
 					replay.pressed.emit()

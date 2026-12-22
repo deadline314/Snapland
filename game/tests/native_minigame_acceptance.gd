@@ -181,5 +181,5 @@ func _wait_result(latched: Dictionary, max_frames := 600) -> Dictionary:
 	return latched
 
 func _return_to_park() -> bool:
-	if not await _click_overlay("返回遊園", "return to the park"): return false
+	if not await _click_overlay("返回園區", "return to the park"): return false
 	return await _wait_frames_until(func() -> bool: return main.session == null and main.modal_kind == "", "return to the park", 240)

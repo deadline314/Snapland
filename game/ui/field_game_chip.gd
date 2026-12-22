@@ -109,13 +109,13 @@ func _on_finished(result: Dictionary) -> void:
 	_tick_row.visible = false
 	var notes: Array[String] = []
 	if not bool(result.saved):
-		notes.append("成績沒有存到")
+		notes.append("沒存到")
 	elif bool(result.new_best):
 		notes.append("新紀錄！")
 	else:
 		notes.append("最佳 %d 分" % int(result.best))
 	if int(result.coins) > 0:
-		notes.append("+%d 遊園幣" % int(result.coins))
+		notes.append("+%d 代幣" % int(result.coins))
 	note_label.text = "　".join(notes)
 	note_label.visible = true
 	_show()

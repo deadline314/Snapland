@@ -40,10 +40,10 @@ func _run() -> void:
 	await get_tree().process_frame
 	var session: Node = main.get("session")
 	_check(session != null and session.get("game_id") == "game-002", "failed seen save still starts the selected ordinary game")
-	_check(main.get("toast").get("text").contains("嘗試資格尚未保存"), "failed actual-attempt save shows a retry notice")
+	_check(main.get("toast").get("text").contains("紀錄沒存到"), "failed actual-attempt save shows a retry notice")
 	_check(session != null and not session.ended and not session.paused and session.is_processing(), "generic failed-save launch retains a fully initialized playable session")
 	await get_tree().create_timer(0.5).timeout
-	_check(session != null and session.minigame_hud._feedback.visible and session.minigame_hud._feedback_label.text.contains("本局可繼續"), "legacy session HUD retains unsaved retake notice after half a second")
+	_check(session != null and session.minigame_hud._feedback.visible and session.minigame_hud._feedback_label.text.contains("這局照玩"), "legacy session HUD retains unsaved retake notice after half a second")
 	var session_count := 0
 	for child in main.get("ui").get_children():
 		if child.get_script() == SESSION_SCRIPT:

@@ -81,7 +81,7 @@ func _run() -> void:
 	if not is_instance_valid(main) or not main._capture(".review/native-hat-rescue-formal-816.png"):
 		await _fail("Could not capture the natural formal result")
 		return
-	if not await _activate_main_button("返回遊園", "return from formal game-005 result"): return
+	if not await _activate_main_button("返回園區", "return from formal game-005 result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "formal result return to park"): return
 	progress.settings["assist"] = true
 	progress.settings["reduced_motion"] = true

@@ -59,7 +59,7 @@ func _run() -> void:
 	_check(_sources(panel.renderer) == seen, "costume validation does not stock unused walk drawings")
 	_check(Progress.equipped.outfit != "outfit-rainvest", "preparing a preview does not equip the garment")
 	var wear := main.overlay.find_child("WearSelected", true, false) as Button
-	_check(not wear.disabled and panel.preview_caption.text.contains("海風長背心"), "ready to wear without a second selection")
+	_check(not wear.disabled and panel.preview_caption.text.contains("雨天長背心"), "ready to wear without a second selection")
 	var original: Texture2D = panel.preview.texture
 	_check(original == panel.renderer.texture(panel.draft_appearance, panel.draft_equipped), "mirror shows the approved garment")
 	await _capture("check")

@@ -14,7 +14,7 @@ func _run() -> void:
 	host.theme=Paper.theme()
 	root.add_child(host)
 	var clicks := [0]
-	var button := Paper.button("繼續遊園",func(): clicks[0]+=1,host)
+	var button := Paper.button("回園區",func(): clicks[0]+=1,host)
 	button.name="DepthProbeButton"
 	button.position=Vector2(200,180)
 	button.size=Vector2(280,64)

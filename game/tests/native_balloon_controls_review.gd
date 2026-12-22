@@ -93,7 +93,7 @@ func _run() -> void:
 	if progress.photos != formal_photos or progress.normal_count() != formal_normal or progress.devil_count() != formal_devil or progress.achievements != formal_achievements:
 		await _fail("Successful practice changed saved photos, completion counts, or achievements")
 		return
-	if not is_instance_valid(main) or main.modal_kind != "result" or not _result_text_contains("分數、拍貼、任務與成就都沒有寫入紀錄") or not _result_text_contains("練習分數 450（不保存）"):
+	if not is_instance_valid(main) or main.modal_kind != "result" or not _result_text_contains("分數、拍貼、差事都沒記") or not _result_text_contains("練習 450 分（不記）"):
 		await _fail("Practice result UI did not explain that the run is not recorded")
 		return
 	await _shot("balloon-controls-pointer-practice-result")
@@ -456,7 +456,7 @@ func _check_reduced_wind_legend() -> bool:
 
 func _return_to_station_info() -> bool:
 	if not await _require_live_main("_return_to_station_info"): return false
-	var button := _find(main.overlay, "返回遊園")
+	var button := _find(main.overlay, "返回園區")
 	if button == null or not await _native_click_button(button, "return to harbor park"):
 		return false
 	if not await _require_live_main("station action completion"): return false

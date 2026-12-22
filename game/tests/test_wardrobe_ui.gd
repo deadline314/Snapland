@@ -127,7 +127,7 @@ func _run() -> void:
 
 	progress.coins=0
 	main.wardrobe_panel._show_tab("shop")
-	_press_button(main.overlay,"海風花冠")
+	_press_button(main.overlay,"塑膠花冠")
 	await _frames(1)
 	_check(not progress.owned_clothes.has("hat-flower") and progress.coins==0,"insufficient balance leaves ownership and coins unchanged")
 	var flower: Dictionary=progress.wardrobe_item("hat-flower")
@@ -138,7 +138,7 @@ func _run() -> void:
 	_check(flower_state!=null and flower_state.text=="%d 幣"%int(flower.get("price",-1)),"item list keeps the exact catalog price visible while purchase is disabled")
 	if flower_state!=null:
 		_check(flower_state.get_theme_color("font_color")==Paper.PRICE_INK and _contrast(flower_state.get_theme_color("font_color"),Color("#f7efd9"))>=4.5,"exact price ink contrasts with its actual paper row surface")
-	_check(main.wardrobe_panel.status_label.text.contains("不足") and main.wardrobe_panel.status_label.text.contains("需要 %d 枚"%int(flower.get("price",-1))),"disabled purchase explains the actual catalog price")
+	_check(main.wardrobe_panel.status_label.text.contains("還差") and main.wardrobe_panel.status_label.text.contains("要 %d，"%int(flower.get("price",-1))),"disabled purchase explains the actual catalog price")
 	_check(_contrast(main.wardrobe_panel.status_label.get_theme_color("font_color"),Color("#f7efd9"))>=4.5,"insufficient-funds readout contrasts with the actual paper surface")
 	if purchase_action!=null:
 		var disabled_style := purchase_action.get_theme_stylebox("disabled") as Paper.Board

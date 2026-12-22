@@ -678,7 +678,7 @@ func _check_ferry(world: Node) -> void:
 	var footprint: BoxShape3D = (collision.get_child(0) as CollisionShape3D).shape as BoxShape3D if collision != null and collision.get_child_count() == 1 else null
 	_check(footprint != null and collision.position == Vector3(5.5, 0, 25) and footprint.size == Vector3(5, 0.8, 8), "the ferry keeps its dockside collision footprint")
 	var arrival: Dictionary = world._point_by_id("arrival")
-	_check(arrival.get("position") == Vector3(0, 0, 24) and arrival.get("label") == "重播上島導覽", "the arrival replay point beside the ferry is unchanged")
+	_check(arrival.get("position") == Vector3(0, 0, 24) and arrival.get("label") == "重聽報到那段", "the arrival replay point beside the ferry is unchanged")
 	var names := 0
 	for label: Label3D in ferry.find_children("*", "Label3D", true, false):
 		if label.text == "晚風號" and world.local_sign_labels.has(label): names += 1
@@ -907,7 +907,7 @@ func _check_coastal_extension(world: Node) -> void:
 		var query := PhysicsRayQueryParameters3D.create(p+Vector3.UP*6,p-Vector3.UP*2,1)
 		var hit: Dictionary = world.get_world_3d().direct_space_state.intersect_ray(query)
 		_check(not hit.is_empty() and absf((hit.get("position",Vector3.INF) as Vector3).y-0.2)<0.025, "%s has actual walkable ground under the plaque, rather than water or an overhead blocker" % stop_id)
-		_check(str(world.coast_description("coast:"+stop_id).get("text","")).length()>20, "%s has its own readable observation" % stop_id)
+		_check(str(world.coast_description("coast:"+stop_id).get("text","")).length()>=12, "%s has its own readable observation" % stop_id)
 	_check(IslandLayout.COAST_STOPS.size() == CoastalCircuit.STOPS.size(), "every coastal landmark has a place on the loop")
 	for stop_id: String in IslandLayout.COAST_STOPS:
 		var plaque: Vector3 = CoastalCircuit.stop(stop_id).get("position", Vector3.INF)

@@ -105,7 +105,7 @@ func _run() -> void:
 	_check(await panel.open_tutorial("game-001"), "fixture lesson reopens for the missing-image branch")
 	_check(panel._image.texture == null and panel._image_placeholder.visible, "a deliberately missing screenshot uses the visible text fallback")
 	_check(panel._screenshot_zoom_button.disabled and not panel._open_screenshot_zoom() and not panel._screenshot_zoom.visible, "missing screenshot keeps the readable fallback and disables zoom")
-	_check(panel._image_placeholder.text == "教學圖片暫時無法載入，請參考右側操作說明。" and not panel._image_placeholder.text.contains("res://"), "missing screenshot fallback stays player-facing and hides resource paths")
+	_check(panel._image_placeholder.text == "圖沒載到，看右邊的字。" and not panel._image_placeholder.text.contains("res://"), "missing screenshot fallback stays player-facing and hides resource paths")
 	_check(panel._image_alt.text == broken_lesson.steps[0].alt, "missing screenshot retains meaningful player-facing alt text")
 	# Restore the real fixture before checking navigation and signals.
 	panel.catalog._lessons["game-001"] = catalog.get_lesson("game-001")

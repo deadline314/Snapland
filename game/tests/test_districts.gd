@@ -97,7 +97,7 @@ func _check_gates(world: Node3D, host: Node) -> void:
 		"one card short the theatre gate stays shut, says so and keeps its bridge closed")
 	world.set_sticker_count(180)
 	await create_timer(1.2).timeout
-	_check(host.gate_is_open("theatre") and world.gate_leaf_angle("theatre") > 1.0 and countdown.text == "已開放 · 請進" and opened.has("theatre"),
+	_check(host.gate_is_open("theatre") and world.gate_leaf_angle("theatre") > 1.0 and countdown.text == "開著" and opened.has("theatre"),
 		"at 180 stickers the theatre gate swings open with a celebration")
 
 func _gate_is_bars(leaves: Array) -> bool:
@@ -120,7 +120,7 @@ func _check_builds(world: Node3D, host: Node) -> void:
 	# A district that cannot be built keeps its gate shut and the world running.
 	var points_before: int = world.points.size()
 	_check(host._build("toy", "res://game/world/missing_district.gd") == null and host.failed.has("toy") and not host.gate_is_open("toy")
-		and world.find_child("GateStatus_toy", false, false).text.contains("暫停"), "a district that fails to build is skipped, its gate shut with a notice")
+		and world.find_child("GateStatus_toy", false, false).text.contains("封閉"), "a district that fails to build is skipped, its gate shut with a notice")
 	_check(world.points.size() == points_before and host.built("toy") == null, "a failed district leaves no points behind")
 	host.failed.erase("toy")
 	for region: String in DistrictSites.regions():
@@ -300,11 +300,11 @@ func _check_mechanics(world: Node3D, host: Node) -> void:
 	circus.switch_projection()
 	_check(circus.projection_side() != side, "circus projection switches embedded")
 	var hotel: Node3D = host.built("hotel")
-	_check(hotel.ring_bell().contains("歡迎") and hotel._life._ring > 0.0, "the hotel desk bell rings embedded")
+	_check(hotel.ring_bell().contains("鈴") and hotel._life._ring > 0.0, "the hotel desk bell rings embedded")
 	var sky: Node3D = host.built("sky")
-	_check(sky.push_wheel().contains("摩天輪") and sky._life._push > 0.0, "the sky park's wheel answers a push embedded")
+	_check(sky.push_wheel().contains("最高那節") and sky._life._push > 0.0, "the sky park's wheel answers a push embedded")
 	var cinema: Node3D = host.built("cinema")
-	_check(cinema.walk_carpet().contains("紅毯") and cinema._life._carpet > 0.0, "the cinema's red carpet answers a walk embedded")
+	_check(cinema.walk_carpet().contains("閃光燈") and cinema._life._carpet > 0.0, "the cinema's red carpet answers a walk embedded")
 	var theatre: Node3D = host.built("theatre")
 	_check(theatre.strike_up().contains("樂池") and theatre._life._strike > 0.0, "the theatre's pit strikes up embedded")
 	world.place_player(DistrictSites.arrival("candy"))

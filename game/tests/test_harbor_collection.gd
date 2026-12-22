@@ -54,7 +54,7 @@ func _run() -> void:
 	panel.add_child(album)
 	await frames()
 	var missing_tile: Button = album.find_child("AlbumPhoto_photo-welcome-game-1",true,false)
-	expect(album._entries().size() == 18 and missing_tile.tooltip_text == "先練習再免費補拍", "welcome retains twelve games and six other sources with concise missing-card action")
+	expect(album._entries().size() == 18 and missing_tile.tooltip_text == "先練一次才能補拍", "welcome retains twelve games and six other sources with concise missing-card action")
 	var selector := album.find_child("AlbumRegionSelector", true, false) as OptionButton
 	selector.select(1)
 	selector.item_selected.emit(1)

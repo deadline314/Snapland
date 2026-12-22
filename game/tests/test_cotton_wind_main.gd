@@ -108,7 +108,7 @@ func _check_rules() -> void:
 			copy += _visible_text(main.overlay)
 			if page + 1 < int(pager.get_meta("page_count")):
 				main.overlay.find_child("GameRulesExtraDetailsNext", true, false).pressed.emit()
-		check(copy.contains("120 秒") and copy.contains("0.5 弧度") and copy.contains("另一外段") and copy.contains("只用另一支棒"),
+		check(copy.contains("120 秒") and copy.contains("轉過棒") and copy.contains("另一外段") and copy.contains("另一支棒"),
 			"rules distinguish the deadline, actual participation, rejoin and separate helper")
 	main._close()
 	get_window().size = Vector2i(1280, 720)
@@ -165,7 +165,7 @@ func _check_rewards() -> void:
 	Round.advance(session, 121.0)
 	var ordinary: Dictionary = Progress.photos.get(ORDINARY, {}).duplicate(true)
 	check(main.session == null and ordinary.get("game_id") == GAME and not ordinary.get("devil", true) and not Progress.photos.has(DEVIL)
-		and _visible_text(main.overlay).contains("普通拍貼已收藏"), "formal participated timeout collects only the ordinary factory card")
+		and _visible_text(main.overlay).contains("普通拍貼入冊"), "formal participated timeout collects only the ordinary factory card")
 	check(Progress.achievements.has(ACHIEVEMENT) and Progress.coins == initial_coins + 40 and Progress.wardrobe_rewarded_games.count(GAME) == 1,
 		"ordinary collection grants fixed achievement and one 40-point receipt")
 	var practice := Round.play(_launch(true, true), "touch", true)
@@ -207,7 +207,7 @@ func _check_book() -> void:
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()
-	check(_visible_text(main.overlay).contains("%d / 12" % available) and _visible_text(main.overlay).contains("其餘 %d 款準備中" % (12 - available)), "ticket states actual availability")
+	check(_visible_text(main.overlay).contains("%d / 12" % available), "ticket states actual availability")
 	main.overlay.find_child("TicketAction7", true, false).pressed.emit()
 	await _frames()
 	var lessons := main.overlay.find_child("CandyTutorialChoices", true, false) as GridContainer
@@ -223,8 +223,8 @@ func _check_book() -> void:
 	if book != null:
 		var ordinary: Dictionary = book._game_entry(Catalog.find(GAME), Catalog.identity(GAME), false)
 		var devil: Dictionary = book._game_entry(Catalog.find(GAME), Catalog.identity(GAME), true)
-		check(ordinary.id == ORDINARY and ordinary.instructions.contains("參與操作") and ordinary.instructions.contains("糖果工廠 · 固定遊戲亭：捲工業棉糖")
-			and devil.id == DEVIL and devil.instructions.contains("實際技巧已達成"), "both card instructions identify the correct kiosk and earned proof")
+		check(ordinary.id == ORDINARY and ordinary.instructions.contains("動過手") and ordinary.instructions.contains("糖果工廠 · 捲工業棉糖")
+			and devil.id == DEVIL and devil.instructions.contains("真的過了"), "both card instructions identify the correct kiosk and earned proof")
 	main._close()
 
 func _check_retake_io(devil: bool) -> void:

@@ -120,7 +120,7 @@ func set_state(state: Dictionary) -> void:
 		badge_text = "輔助"
 	if bool(state.get("practice", false)):
 		badge_text += "　" if not badge_text.is_empty() else ""
-		badge_text += "練習・不收藏"
+		badge_text += "練習・不記分"
 	_badge.text = badge_text
 	_badge.visible = not badge_text.is_empty()
 	_sync_art(state, title_before, ticket_before)
@@ -142,11 +142,11 @@ func set_state(state: Dictionary) -> void:
 	if ended:
 		var won := bool(state.get("won", false))
 		var devil := bool(state.get("devil", false))
-		_result_title.text = "挑戰完成" if won else "這次尚未完成"
+		_result_title.text = "過了" if won else "沒過"
 		if bool(state.get("practice", false)):
-			_result_status.text = "練習結果・不會收藏拍貼\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
+			_result_status.text = "練習，不記分\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
 		else:
-			_result_status.text = ("普通與小惡魔拍貼資格已達成" if devil else "普通拍貼資格已達成") + "\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
+			_result_status.text = ("普通、小惡魔都拿到了" if devil else "普通拍貼拿到了") + "\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
 		_result_status.add_theme_color_override("font_color", MINT if won else PAPER)
 	if bool(state.get("reduced_motion", false)):
 		_feedback.modulate.a = 1.0
@@ -308,7 +308,7 @@ func _build_header() -> void:
 	var help_button := _button("教學", 15)
 	help_button.name = "HelpButton"
 	help_button.custom_minimum_size = Vector2(92, 44)
-	help_button.tooltip_text = "開啟本遊戲完整教學"
+	help_button.tooltip_text = "看教學"
 	help_button.pressed.connect(func(): help_requested.emit())
 	_status_rail.add_child(help_button)
 	var pause_button := _button("暫停", 15)
@@ -368,7 +368,7 @@ func _build_pause_layer() -> void:
 	body.add_child(_pause_status)
 	_add_action_button(body, "繼續遊玩", func(): resume_requested.emit(), "primary").name = "ResumeButton"
 	_add_action_button(body, "查看教學", func(): help_requested.emit()).name = "HelpFromPauseButton"
-	_add_action_button(body, "重新開始練習（不收藏）", func(): practice_requested.emit()).name = "PracticeButton"
+	_add_action_button(body, "改成練習（不記分）", func(): practice_requested.emit()).name = "PracticeButton"
 	_add_action_button(body, "重新開始本局", _ask_retry).name = "RetryButton"
 	_add_action_button(body, "離開小遊戲", _ask_leave).name = "LeaveButton"
 	_pause_layer.hide()
@@ -380,7 +380,7 @@ func _build_score_layer() -> void:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	_score_panel.add_child(body)
-	body.add_child(_label("本局分數怎麼來", 24, PAPER))
+	body.add_child(_label("分數怎麼來的", 24, PAPER))
 	_score_rows = VBoxContainer.new()
 	_score_rows.add_theme_constant_override("separation", 7)
 	body.add_child(_score_rows)
@@ -409,7 +409,7 @@ func _build_result_layer() -> void:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 12)
 	_result_panel.add_child(body)
-	_result_title = _label("挑戰完成", 29, Color("#ffdb82"))
+	_result_title = _label("過了", 29, Color("#ffdb82"))
 	body.add_child(_result_title)
 	_result_status = _label("", 17, PAPER)
 	body.add_child(_result_status)
@@ -423,7 +423,7 @@ func _render_score_rows() -> void:
 		return
 	for child in _score_rows.get_children():
 		child.queue_free()
-	var rule_label := _label("計分規則：" + str(_details.get("rule", "依實際事件記分")), 15, MINT)
+	var rule_label := _label("計分：" + str(_details.get("rule", "做到就給分")), 15, MINT)
 	rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_score_rows.add_child(rule_label)
 	var rows: Array = _details.get("rows", [])
@@ -436,7 +436,7 @@ func _render_score_rows() -> void:
 		var value := "　" + (("%+d" % amount) if amount < 0 else str(amount)) if not bool(entry.get("progress_only", false)) else "　不計分"
 		_score_rows.add_child(_label(str(entry.get("label", "分數")) + count_text + value, 16, PAPER))
 	if rows.is_empty():
-		_score_rows.add_child(_label("尚無得分事件", 16, PAPER))
+		_score_rows.add_child(_label("還沒得分", 16, PAPER))
 	_score_rows.add_child(_label("目前總分　%d" % int(_details.get("total", 0)), 20, GOLD))
 
 func _overlay(node_name: String) -> ColorRect:
@@ -502,13 +502,13 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 
 func _ask_retry() -> void:
 	_confirm_kind = "retry"
-	_confirm_label.text = "重新開始會清除此局進度。要重新開始嗎？"
+	_confirm_label.text = "這局會不見。重來？"
 	_confirm_layer.show()
 	_confirm_layer.move_to_front()
 
 func _ask_leave() -> void:
 	_confirm_kind = "leave"
-	_confirm_label.text = "離開後會返回園區。確定離開嗎？"
+	_confirm_label.text = "這局不算。要走？"
 	_confirm_layer.show()
 	_confirm_layer.move_to_front()
 

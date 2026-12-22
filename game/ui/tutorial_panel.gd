@@ -241,8 +241,13 @@ func _pack_copy_sections() -> void:
 	if _copy_page<_copy_pages.size():
 		var old_indices: Array=_copy_pages[_copy_page].get_meta("semantic_indices",[])
 		if not old_indices.is_empty(): wanted_section=int(old_indices[0])
+	# Heights are the ones measured for this width. A wrapped label still reports
+	# the lines of its previous width until the next layout pass, which spread
+	# short lessons over more pages than they need the first time one opens.
+	var heights: Array[float]=[]
 	for section in _copy_sections:
 		section.custom_minimum_size.y=0
+		var measured_height := -float(section.get_theme_constant("separation"))
 		for label in section.get_children():
 			if label is Label:
 				var font: Font=label.get_theme_font("font")
@@ -250,6 +255,8 @@ func _pack_copy_sections() -> void:
 				var measured := font.get_multiline_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,width,point_size,-1,TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND|TextServer.BREAK_ADAPTIVE)
 				label.custom_minimum_size.y=ceilf(maxf(font.get_height(point_size),measured.y))
 				label.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+				measured_height+=label.custom_minimum_size.y+float(section.get_theme_constant("separation"))
+		heights.append(maxf(measured_height,0.0))
 		section.get_parent().remove_child(section)
 	for group in _copy_pages:
 		_copy_document.remove_child(group)
@@ -259,7 +266,7 @@ func _pack_copy_sections() -> void:
 	var group: VBoxContainer
 	for index in range(_copy_sections.size()):
 		var section := _copy_sections[index]
-		var height := section.get_combined_minimum_size().y
+		var height := heights[index]
 		if group==null or used+6.0+height>capacity:
 			group=VBoxContainer.new()
 			group.name="TutorialCopyGroup%d"%_copy_pages.size()
@@ -441,7 +448,7 @@ func _build_ui() -> void:
 	_header=header
 	_header.custom_minimum_size = Vector2(0, 44)
 	column.add_child(header)
-	_title_label = Paper.label("教程", 24, Paper.INK)
+	_title_label = Paper.label("教學", 24, Paper.INK)
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	header.add_child(_title_label)
 	_step_counter = Paper.label("", 18, Paper.TEAL)
@@ -475,7 +482,7 @@ func _build_ui() -> void:
 	aspect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	aspect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	image_column.add_child(aspect)
-	_image_placeholder = Paper.label("正式遊戲截圖尚未提供", 18, Paper.INK)
+	_image_placeholder = Paper.label("這張還沒有圖", 18, Paper.INK)
 	_image_placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_image_placeholder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_image_placeholder.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -528,9 +535,9 @@ func _build_ui() -> void:
 	_step_title = Paper.label("", 22, Paper.INK)
 	_text_panel.add_child(_step_title)
 	_text_panel.move_child(_step_title,0)
-	_goal_label = _section_label(text_column, "本步目標", Paper.INK)
+	_goal_label = _section_label(text_column, "這一步", Paper.INK)
 	_input_label = _section_label(text_column, "操作", Paper.TEAL)
-	_success_label = _section_label(text_column, "成功條件", Paper.GOLD.darkened(0.25))
+	_success_label = _section_label(text_column, "怎樣算過", Paper.GOLD.darkened(0.25))
 	_ordinary_section=VBoxContainer.new()
 	_ordinary_section.name="TutorialOrdinarySection"
 	_ordinary_section.add_theme_constant_override("separation",3)
@@ -591,7 +598,7 @@ func _build_ui() -> void:
 	_compact_footer.add_child(_compact_actions)
 	_previous_button = _button("上一步", previous_step, _desktop_footer, 92)
 	_next_button = _button("下一步", next_step, _desktop_footer, 92)
-	_replay_button = _button("重看本課", replay, _desktop_footer, 112)
+	_replay_button = _button("從頭看", replay, _desktop_footer, 112)
 	_practice_button = _button("練習操作", request_practice, _desktop_footer, 112)
 	_skip_button = _button("略過", request_skip, _desktop_footer, 80)
 	_start_button = _button("開始挑戰", request_start, _desktop_footer, 112)
@@ -656,7 +663,7 @@ func _render_step() -> void:
 	var steps: Array = _lesson.get("steps", [])
 	if steps.is_empty() or current_step >= steps.size(): return
 	var step: Dictionary = steps[current_step]
-	_title_label.text = str(_lesson.get("title", "教程"))
+	_title_label.text = str(_lesson.get("title", "教學"))
 	_step_counter.text = "步驟 %d / %d" % [current_step + 1, steps.size()]
 	_step_title.text = str(step.get("title", ""))
 	_goal_label.text = str(step.get("goal", ""))
@@ -678,7 +685,7 @@ func _render_step() -> void:
 			_missing_images[image_path] = true
 			push_warning("TutorialPanel: screenshot missing or unreadable for %s step %d: %s" % [target_id, current_step + 1, image_path])
 		_image_placeholder.visible = true
-		_image_placeholder.text = "教學圖片暫時無法載入，請參考右側操作說明。"
+		_image_placeholder.text = "圖沒載到，看右邊的字。"
 	else:
 		_image_placeholder.visible = false
 	_image.visible = _image.texture != null

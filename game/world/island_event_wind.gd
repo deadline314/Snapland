@@ -75,7 +75,7 @@ func step(delta: float, player: Vector3) -> bool:
 				_lose()
 			elif not _warned and _stage_time >= CHASE_SECONDS - 8.0:
 				_warned = true
-				_director.say("快！氣球要飛走了！")
+				_director.say("要飛了，快。")
 		Stage.CAUGHT:
 			# Held up in the hero's hand, swaying.
 			_float = player + Vector3(0.25, 1.95, 0)
@@ -142,9 +142,9 @@ func _release(player: Vector3) -> void:
 	_next(Stage.GUST)
 	_director.note(5)
 	if tries == 1:
-		_director.say("起風了！氣球被吹走了，25 秒內追上它！")
+		_director.say("起風，氣球跑了。25 秒內追上。")
 	else:
-		_director.say("又一陣風！另一顆氣球也飛走了，追！")
+		_director.say("又跑一顆，追。")
 
 
 ## Drifts downwind over ground the walker can reach, weaving a little.
@@ -171,16 +171,16 @@ func _catch(player: Vector3) -> void:
 	if is_instance_valid(_world.ambience): _world.ambience.gust = 0.0
 	_float = player + Vector3(0.25, 1.95, 0)
 	if _director.earn("wind"):
-		_director.say("抓到氣球了！獲得紀念拍貼「追風氣球」。")
+		_director.say("抓到了。「追風氣球」入冊。")
 	else:
-		_director.say("抓到氣球了！")
+		_director.say("抓到了。")
 
 
 func _lose() -> void:
 	_next(Stage.LOST)
 	_director.sfx("miss")
 	_world.play_action("wave")
-	_director.say("氣球飛走了⋯⋯掰掰～" if tries < TRIES else "氣球越飛越高⋯⋯風停了，下次再追吧！")
+	_director.say("沒了。阿飄會罵。" if tries < TRIES else "飛上去了。等下次起風。")
 
 
 func _gap(player: Vector3) -> float:

@@ -471,7 +471,7 @@ func _generator(cold: ColdKit, at: Vector3) -> Callable:
 		if _turn("generator") % 3 == 2:
 			_glow(needle, 3.0, 2.4)
 			_flash(at + Vector3(0.4, 1.8, 1.0), Color("#a9ecd0"), 2.0, 2.6)
-		return _say("generator", ["咳了一聲。", "再一下就——沒有。", "動了。燒的是你的配額。", "沒油了。這次是真的。"])
+		return _say("generator", ["咳了一聲。", "再拉一下。差一點。", "動了。燒的是你的配額。", "沒油了。這次是真的。"])
 
 
 func _drone(cold: ColdKit, at: Vector3) -> Callable:

@@ -93,7 +93,7 @@ func _assisted_reduced_route() -> bool:
 	if not progress.photos.has("photo-welcome-game-4") or progress.photos.has("photo-welcome-devil-4"):
 		await _fail("Assisted crowd round must collect only the ordinary photo")
 		return false
-	if not _result_shows(["輔助遊玩", "輔助回合不取得小惡魔拍貼", "普通拍貼已收藏"]) or _result_shows(["小惡魔也入鏡了"]):
+	if not _result_shows(["輔助遊玩", "輔助回合不取得小惡魔拍貼", "普通拍貼入冊"]) or _result_shows(["小惡魔拍貼入冊"]):
 		await _fail("Assisted crowd result did not explain ordinary-only eligibility: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg19-assist-result.png"): return false
@@ -120,7 +120,7 @@ func _standard_keyboard_route() -> bool:
 	if not progress.photos.has("photo-welcome-devil-4") or not progress.achievements.has("ACH_GAME_004"):
 		await _fail("Standard crowd devil clear did not persist the devil photo and achievement")
 		return false
-	if not _result_shows(["本次成績 %d" % int(result.score), "標準遊玩", "已達成小惡魔條件", "小惡魔也入鏡了"]):
+	if not _result_shows(["本次成績 %d" % int(result.score), "標準遊玩", "已達成小惡魔條件", "小惡魔拍貼入冊"]):
 		await _fail("Crowd devil result did not explain its qualification: " + _visible_text(main.overlay))
 		return false
 	if not await _capture("sg19-standard-devil-result.png"): return false
@@ -162,7 +162,7 @@ func _mouse_practice_route() -> bool:
 	if not await _play_round(session, _deadline_lane, true): return false
 	var result: Dictionary = await _wait_result(latched)
 	if result.is_empty(): return false
-	if not result.practice or _persistent_snapshot() != before or not _result_shows(["練習完成", "不保存"]):
+	if not result.practice or _persistent_snapshot() != before or not _result_shows(["練習結束", "不保存"]):
 		await _fail("Crowd practice changed progress or claimed collection: %s" % str(result))
 		return false
 	if not await _capture("sg19-practice-result.png"): return false

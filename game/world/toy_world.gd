@@ -83,7 +83,7 @@ func _build_region_geometry() -> void:
 	add_child(_train)
 	_tracks = _train.map_tracks()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("toy:blocks", "積木街 · 看壓床", BLOCKS)
+	_point("toy:blocks", "積木街 · 找人聊", BLOCKS)
 	_point("toy:switch", "岔道開關 · 換線", SWITCH)
 	_point("toy:train", "列車控制 · 走停／逐站", TRAIN)
 	_point("toy:repair", "維修台 · 重置列車", REPAIR)
@@ -288,9 +288,9 @@ func _reset_to_entry() -> bool:
 
 func switch_tracks() -> String:
 	if not _train.select_next_branch():
-		return "列車回站後再切換岔道"
+		return "車還沒回站，不能換"
 	_sync_station_controls()
-	return "已切換" + _train.branch_label()
+	return "換到" + _train.branch_label()
 
 
 func operate_train() -> String:
@@ -302,7 +302,7 @@ func operate_train() -> String:
 func reset_train() -> String:
 	_train.reset()
 	_sync_station_controls()
-	return "列車已回站，恢復左線"
+	return "車回站，左線"
 
 
 func train_state() -> Dictionary:

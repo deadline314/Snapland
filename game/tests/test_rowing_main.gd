@@ -71,7 +71,7 @@ func _run() -> void:
 			if main.session == null: break
 			s._process(0.1)
 	check(Progress.normal_count_for_zone("harbor") == 1 and Progress.devil_count("harbor") == 0, "natural failure earns only ordinary")
-	check(_text(main.overlay).contains("差一點") and _text(main.overlay).contains("普通拍貼已收藏"), "failure remains truthful alongside ordinary award")
+	check(_text(main.overlay).contains("沒過") and _text(main.overlay).contains("普通拍貼入冊"), "failure remains truthful alongside ordinary award")
 	check(Progress.wardrobe_rewarded_games.has("game-013") and Progress.achievements.has("ACH_GAME_013"), "global receipt and achievement")
 	var coins: int = Progress.coins
 	main._launch_game("game-013", false, true)
@@ -155,7 +155,7 @@ func _failure_child() -> void:
 		s._process(0.1)
 	check(actual.size() == 1 and not actual[0].success and actual[0].ordinary_eligible, "failure child uses actual natural timeout")
 	check(Progress.coins == before_coins and Progress.normal_count_for_zone("harbor") == 0 and not Progress.achievements.has("ACH_GAME_013"), "failed completion rolls back all rewards")
-	check(_text(main.overlay).contains("收藏尚未保存") and not _text(main.overlay).contains("普通拍貼已收藏"), "failed writer does not claim saved reward")
+	check(_text(main.overlay).contains("按重試再存一次") and not _text(main.overlay).contains("普通拍貼入冊"), "failed writer does not claim saved reward")
 	var retry := main.overlay.find_child("RetryGameSave", true, false) as Button
 	check(retry != null, "failed completion offers retry")
 	DirAccess.remove_absolute(blocker)
@@ -169,7 +169,7 @@ func _failure_child() -> void:
 	DirAccess.make_dir_recursive_absolute(blocker)
 	var paths: Array[String] = [path]
 	main._game_finished(actual[0], paths, paths)
-	check(_text(main.overlay).contains("照片尚未保存") and not Progress.photos["photo-harbor-game-1"].has("frames"), "failed attachment is truthful and rolls back")
+	check(_text(main.overlay).contains("照片沒存到") and not Progress.photos["photo-harbor-game-1"].has("frames"), "failed attachment is truthful and rolls back")
 	retry = main.overlay.find_child("RetryGameSave", true, false) as Button
 	DirAccess.remove_absolute(blocker)
 	if retry != null: retry.pressed.emit()
@@ -194,14 +194,14 @@ func _failure_child() -> void:
 	Progress.changed.connect(func(): DirAccess.make_dir_recursive_absolute(blocker), CONNECT_ONE_SHOT)
 	retry = main.overlay.find_child("RetryGameSave", true, false) as Button
 	if retry != null: retry.pressed.emit()
-	check(main.dispatched_results.size() == 1 and _text(main.overlay).contains("照片尚未保存"), "successful reward dispatches once despite photo failure")
+	check(main.dispatched_results.size() == 1 and _text(main.overlay).contains("照片沒存到"), "successful reward dispatches once despite photo failure")
 	retry = main.overlay.find_child("RetryGameSave", true, false) as Button
 	if retry != null: retry.pressed.emit()
 	check(main.dispatched_results.size() == 1, "repeated failed photo repair cannot replay story success")
 	DirAccess.remove_absolute(blocker)
 	retry = main.overlay.find_child("RetryGameSave", true, false) as Button
 	if retry != null: retry.pressed.emit()
-	check(main.dispatched_results.size() == 1 and not _text(main.overlay).contains("照片尚未保存"), "successful photo repair cannot replay story success")
+	check(main.dispatched_results.size() == 1 and not _text(main.overlay).contains("照片沒存到"), "successful photo repair cannot replay story success")
 	check(completed[0] == unchanged, "retry keeps caller-owned actual result immutable")
 	main._launch_game("game-013", true)
 	var replay: Control = main.session

@@ -60,7 +60,7 @@ const STAND_SITES: Array[Dictionary] = [
 	{"area": "dream", "stand": Vector3(14.8, GROUND_Y, 3.6), "point": Vector3(15.75, GROUND_Y, 4.95)},
 	{"area": "dream", "stand": Vector3(12.8, GROUND_Y, 7.0), "point": Vector3(13.75, GROUND_Y, 8.35)},
 ]
-const LOST_ITEMS := ["一隻會哼歌的襪子", "寫著明天日期的日記", "還在滴答的懷錶", "一把只在晴天打開的傘", "裝著海浪聲的玻璃瓶", "誰的夢裡掉下來的星星"]
+const LOST_ITEMS := ["一隻襪子，另一隻在 907", "寫到明天的日記", "停在 23:58 的懷錶", "印著舊公司名的傘", "半瓶安眠藥，借條一張", "兒童手環，刷不出名字"]
 
 var _kit: Kit
 var _scenery: Scenery
@@ -169,12 +169,12 @@ func _constrain_player(previous_position: Vector3) -> bool:
 ## The bell on the desk: the receptionist ghost pops up to greet you.
 func ring_bell() -> String:
 	_life.ring_bell()
-	return "叮鈴——櫃檯小鬼探出頭：「歡迎光臨幽幽旅館，慢慢逛喔。」"
+	return "鈴按下去，隔三秒才響。"
 
 
 func rustle_pages() -> String:
 	_life.rustle_pages()
-	return "紙牆沙沙翻了一頁。沿著走廊往南，就回到外廊。"
+	return "紙牆翻了一頁，後面還是牆。"
 
 
 ## A different lost thing each time; the luggage tower spins to show it off.
@@ -182,12 +182,12 @@ func browse_lost() -> String:
 	var item: String = LOST_ITEMS[_lost_pick % LOST_ITEMS.size()]
 	_lost_pick += 1
 	_life.spin_luggage()
-	return "失物室翻到了：%s。等主人來領吧。" % item
+	return "翻到%s。七年沒人來領。" % item
 
 
 func fluff_dream() -> String:
 	_life.fluff_dream()
-	return "枕頭一拍，床單和枕頭飄得更高了。夢裡見。"
+	return "枕頭底下有零錢，剛好一晚房費。"
 
 
 func _process(delta: float) -> void:

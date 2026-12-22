@@ -355,7 +355,7 @@ func _build_mirror_gallery() -> void:
 		Props.mirror_stand(detail, frame, 1.5, 0.28)
 		Props.mirror(detail, glass, frame * Transform3D(Basis.IDENTITY, Vector3(0, 0.3, 0.06)), spec[1], Vector2(1.5, 1.72), spec[2])
 		kit.blocker(frame.origin + Vector3(0, 1.0, 0), Vector3(1.7, 2.0, 0.6))
-	_plaque("鏡廊 · 走近看看自己", Vector3(-7.0, world.GROUND_Y, -3.3), 2.9)
+	_plaque("鏡廊 · 別敲鏡子", Vector3(-7.0, world.GROUND_Y, -3.3), 2.9)
 	_floor_star(world.MIRRORS, Props.SKY)
 	# Game 050 keeps its pitch at the west end of the hall.
 	_cabinet(world.REFLECTION_STAND, "誰是假倒影", Props.PLUM, "arch", 1.9)

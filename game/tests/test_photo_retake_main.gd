@@ -137,14 +137,14 @@ func _check_devil_first_stamp(identity: Dictionary) -> void:
 	await _frames()
 	var tile: Control=main.overlay.find_child("AchievementStamp_"+str(identity.achievement_id),true,false)
 	var condition: Label=tile.find_child("StampCondition",true,false) if tile!=null else null
-	check(condition!=null and condition.text.contains("首張拍貼") and not condition.text.contains("普通拍貼"),"unlocked devil-first stamp condition permits first card of either kind")
+	check(condition!=null and condition.text.contains("拍到一張") and not condition.text.contains("普通拍貼"),"unlocked devil-first stamp condition permits first card of either kind")
 	var book: Control
 	for child in main.overlay.find_children("*","Control",true,false):
 		if child.get_script()!=null and child.get_script().resource_path=="res://game/ui/achievement_stamp_book.gd": book=child
-	check(book!=null and book._summary_title.text.contains("初次收藏") and book._summary_copy.text.contains("普通或小惡魔"),"wide stamp summary describes first collection of either card")
+	check(book!=null and book._summary_title.text.contains("首張拍貼") and book._summary_copy.text.contains("哪種都行"),"wide stamp summary describes first collection of either card")
 	get_window().size=Vector2i(800,450)
 	await _frames()
-	check(book!=null and book._summary_copy.text.contains("首張拍貼"),"compact stamp summary permits devil-first collection")
+	check(book!=null and book._summary_copy.text.contains("哪種都算"),"compact stamp summary permits devil-first collection")
 	get_window().size=Vector2i(1280,720)
 	main._close()
 	await _frames()
@@ -225,12 +225,12 @@ func _failed_saves() -> void:
 	main._launch_game("game-006",false,true)
 	check(main.session != null and main.session.practice_mode and not main.session.ended and not Progress.has_attempted_game("game-006"), "generic practice stays playable without false persisted retake eligibility")
 	await get_tree().create_timer(0.5).timeout
-	check(main.session != null and main.session.minigame_hud._feedback.visible and main.session.minigame_hud._feedback_label.text.contains("本局可繼續"), "legacy generic practice retains visible unsaved notice after half a second")
+	check(main.session != null and main.session.minigame_hud._feedback.visible and main.session.minigame_hud._feedback_label.text.contains("這局照玩"), "legacy generic practice retains visible unsaved notice after half a second")
 	main._cancel_game(false)
 	main._launch_game("game-013",false,true)
 	check(main.session != null and main.session.active_driver != null and not Progress.has_attempted_game("game-013"), "generic driver launch stays playable without false attempt")
 	await get_tree().create_timer(0.5).timeout
-	check(main.session != null and main.session.minigame_hud._feedback.visible and main.session.minigame_hud._feedback_label.text.contains("本局可繼續"), "driver HUD retains visible unsaved notice after half a second")
+	check(main.session != null and main.session.minigame_hud._feedback.visible and main.session.minigame_hud._feedback_label.text.contains("這局照玩"), "driver HUD retains visible unsaved notice after half a second")
 	main._cancel_game(false)
 	DirAccess.remove_absolute(save_path+".tmp")
 	main._practice_for_retake("game-004",true)

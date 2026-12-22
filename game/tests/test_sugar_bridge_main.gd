@@ -74,7 +74,7 @@ func _run() -> void:
 	Route.tap(main.session, KEY_ENTER)
 	Route.advance(main.session, 151.0)
 	check(main.session == null and Progress.normal_count_for_zone("candy") == 1 and Progress.devil_count("candy") == 0, "participated timeout earns only candy ordinary")
-	check(_text(main.overlay).contains("普通拍貼已收藏") and Progress.achievements.has("ACH_GAME_025"), "result and first-card achievement reflect saved ordinary")
+	check(_text(main.overlay).contains("普通拍貼入冊") and Progress.achievements.has("ACH_GAME_025"), "result and first-card achievement reflect saved ordinary")
 	var coins: int = Progress.coins
 	var ordinary: Dictionary = Progress.photos.get("photo-candy-game-1", {}).duplicate(true)
 	main._launch_game("game-025", false, true)
@@ -135,8 +135,8 @@ func _retake_after_reset() -> void:
 	if book != null:
 		for devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-025"),Catalog.identity("game-025"),devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：拉糖過料") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
-			if not devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
+			check(str(entry.instructions).contains("糖果工廠 · 拉糖過料") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			if not devil: check(str(entry.instructions).contains("動過手"), "candy ordinary card details require actual participation")
 		check(book._saved_texture("photo-candy-devil-1") != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()
 	main._launch_game("game-025", true)

@@ -103,10 +103,10 @@ func _build_region_geometry() -> void:
 	# Everything the welcome photo would catch in front of its two subjects.
 	_story_photo_signs.append_array(_scenery.photo_clutter)
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("circus:mirrors", "鏡廊 · 走近看看自己", MIRRORS)
-	_point("circus:auditorium", "觀眾席 · 走中央通道", AUDITORIUM)
+	_point("circus:mirrors", "鏡廊 · 老霍在磨鏡", MIRRORS)
+	_point("circus:auditorium", "觀眾席 · 找人聊", AUDITORIUM)
 	_point("circus:shadow", "影子台 · 切換左／右燈", SHADOW_STAGE)
-	_point("circus:mats", "砲彈安全墊 · 站上表演圈", MATS)
+	_point("circus:mats", "安全墊 · 阿土在縫", MATS)
 	_point("circus:rift", "查看鏡背舞台", RIFT_POINT)
 	_npc(STORY_HOST, VELVET, "小角")
 	_point(RegionalVisit.CIRCUS_POINT, "馬戲團迎賓 · 和小角合照", STORY_POINT)

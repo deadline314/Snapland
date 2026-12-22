@@ -9,12 +9,12 @@ const Landmarks = preload("res://game/world/coastal_landmarks.gd")
 ## Six landmarks on the coastal loop. Where each plaque and landmark stands is
 ## IslandLayout.COAST_STOPS; this table holds what the visitor reads.
 const STOPS := [
-	{"id":"sail-loft", "name":"風帆修繕所", "text":"帆布上每一道補線，都記著晚風號走過的海路。屋架朝海的一邊特意留空，讓剛上岸的帆慢慢吹乾。"},
-	{"id":"storm-bell", "name":"聽潮鐘亭", "text":"舊鐘不報時，只在海霧來時替船指路。往北看，燈塔的銅頂正從岩脊後露出來。"},
-	{"id":"lighthouse", "name":"回聲燈塔", "text":"燈塔的三道環廊分別記錄低潮、滿潮和最遠的一次浪。沿著石路繞過岩脊，還能從北岸看見園區的另一面。"},
-	{"id":"star-court", "name":"北岸觀星庭", "text":"銅環把海風和星軌收在同一個圓裡。這裡遠離大道的熱鬧，坐下來時，只剩潮聲替旅程留白。"},
-	{"id":"glass-garden", "name":"海玻璃溫室", "text":"被海水磨圓的玻璃，成了溫室一格格青綠的窗。花匠把耐鹽的植物留在外側，替裡面的小苗擋風。"},
-	{"id":"tide-wheel", "name":"潮汐水車", "text":"水車把潮水帶進高處的木槽，再緩緩送回海裡。沿著岸邊的石路再走一段，就會回到碼頭；不必原路折返。"},
+	{"id":"sail-loft", "name":"風帆修繕所", "text":"帆四十一張，出海紀錄零次。老鍾還在補。"},
+	{"id":"storm-bell", "name":"聽潮鐘亭", "text":"起霧敲三下。牌子下面有人刻：已經沒船了。"},
+	{"id":"lighthouse", "name":"回聲燈塔", "text":"牆上三條水線。最高那條標 23:58，沒寫年份。"},
+	{"id":"star-court", "name":"北岸觀星庭", "text":"銅環指北。指針被人撬走，拿去抵了兩百。"},
+	{"id":"glass-garden", "name":"海玻璃溫室", "text":"違建，已開罰三次。罰單拿來糊窗縫。"},
+	{"id":"tide-wheel", "name":"潮汐水車", "text":"發電量供全島三成。水車自己那盞燈沒接。沿石路走能回碼頭。"},
 ]
 ## Offshore rocks that give the open sea a horizon: x, z.
 const ISLETS := [Vector2(-74,-216), Vector2(-38,-176), Vector2(-14,-240), Vector2(40,-240), Vector2(98,-234), Vector2(128,-160), Vector2(-100,-98)]

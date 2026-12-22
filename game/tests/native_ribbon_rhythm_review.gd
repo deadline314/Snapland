@@ -50,7 +50,7 @@ func _run() -> void:
 	await RenderingServer.frame_post_draw
 	if not main._capture(".review/native-ribbon-formal-result.png"): await _fail("Could not capture formal Ribbon result"); return
 	print("PASS: Main park station/menu, wrong-action retry, keyboard eight gestures/two holds, exact devil score ledger and ordinary/devil persistence; formal Engine.time_scale=%.2fx" % _formal_engine_scale)
-	if not await _activate_button("返回遊園", "return to park after formal Ribbon"): return
+	if not await _activate_button("返回園區", "return to park after formal Ribbon"): return
 	var private_before := _private_progress()
 	progress.settings["assist"] = true; progress.settings["reduced_motion"] = true
 	Engine.time_scale = 0.25

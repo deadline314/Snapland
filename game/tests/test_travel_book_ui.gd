@@ -47,7 +47,7 @@ func _test_empty_album() -> void:
 	_main._show_album()
 	await _frames(2)
 	var empty_state := _main.overlay.find_child("AlbumCollectionState",true,false) as Label
-	_check(empty_state!=null and empty_state.visible and empty_state.text.contains("還是空白"),"a new collection shows an explicit first-photo state")
+	_check(empty_state!=null and empty_state.visible and empty_state.text.contains("一張都沒有"),"a new collection shows an explicit first-photo state")
 	_main._close()
 	_progress.photos=original_photos
 	_main._refresh()
@@ -89,7 +89,7 @@ func _test_map() -> void:
 		await get_tree().process_frame
 		print("MAP_POSITION_CAMERA_WITNESS player_before=",original_position," player_after=",_main.world.player.global_position," sprite_before=",original_sprite_position," sprite_after=",_main.world.avatar.global_position," camera_up_y=",_main.world.camera.global_basis.y.y," anchor_y=",_main.world.avatar_ground_anchor.position.y)
 		_check(_main.world.player.global_position==original_position and _main.world.avatar.global_position!=original_sprite_position,"camera grounding moves the displayed sprite while the player body stays fixed")
-		_check(_has_label(map_detail,"6 張") and _has_label(map_detail,"尚未達資格"),"harbor detail explains its actual threshold and admission state")
+		_check(_has_label(map_detail,"6 張") and _has_label(map_detail,"還進不去"),"harbor detail explains its actual threshold and admission state")
 		_check(_main.world.player.global_position==original_position,"selecting a map destination does not teleport the avatar")
 		_check(chart.get("player") == original_position and chart.call("project", original_position) == initial_map_position,
 			"billboard and camera changes do not move the recorded chart position")
@@ -217,7 +217,7 @@ func _check_map_direction(chart: Control, details: Node) -> void:
 	await _activate(west)
 	var west_point := _world_point("gate:nightmarket")
 	var west_marker: Vector2 = chart.call("project", west_point)
-	_check(chart.get("destination") == west_point and _has_label(details,"島的西北岸"),
+	_check(chart.get("destination") == west_point and _has_label(details,"島的西北邊"),
 		"Nightmarket preview is the physical western gate")
 	var chosen_style := west.get_theme_stylebox("normal")
 	west.mouse_entered.emit()
@@ -227,27 +227,27 @@ func _check_map_direction(chart: Control, details: Node) -> void:
 	var east_point := _world_point("gate:candy")
 	var east_marker: Vector2 = chart.call("project", east_point)
 	var plaza: Vector2 = chart.call("project", Vector3.ZERO)
-	_check(chart.get("destination") == east_point and _has_label(details,"島的東岸")
+	_check(chart.get("destination") == east_point and _has_label(details,"島的東邊")
 		and west_marker.x < plaza.x and plaza.x < east_marker.x, "candy preview is the physical eastern gate in the north-up chart")
 	_check(is_same(chosen_style, east.get_theme_stylebox("normal")), "different gate selections reuse the cached style")
 	await _activate(_main.overlay.find_child("MapGate_circus",true,false) as Button)
 	var circus_point := _world_point("gate:circus")
-	_check(chart.get("destination") == circus_point and _has_label(details,"30 張") and _has_label(details,"尚未達資格"),
+	_check(chart.get("destination") == circus_point and _has_label(details,"30 張") and _has_label(details,"還進不去"),
 		"Circus is a physical destination with its distinct ordinary-card threshold")
 	await _activate(_main.overlay.find_child("MapGate_toy",true,false) as Button)
-	_check(chart.get("destination") == _world_point("gate:toy") and _has_label(details,"30 張") and _has_label(details,"尚未達資格"),
+	_check(chart.get("destination") == _world_point("gate:toy") and _has_label(details,"30 張") and _has_label(details,"還進不去"),
 		"Toy Town uses its own real entrance and the same 30-card threshold")
 	await _activate(_main.overlay.find_child("MapGate_garden",true,false) as Button)
-	_check(chart.get("destination") == _world_point("gate:garden") and _has_label(details,"30 張") and _has_label(details,"尚未達資格"),
+	_check(chart.get("destination") == _world_point("gate:garden") and _has_label(details,"30 張") and _has_label(details,"還進不去"),
 		"Garden map displays its actual gate and 30-card threshold")
 	await _activate(_main.overlay.find_child("MapGate_hotel",true,false) as Button)
-	_check(chart.get("destination") == _world_point("gate:hotel") and _has_label(details,"60 張") and _has_label(details,"尚未達資格"),
+	_check(chart.get("destination") == _world_point("gate:hotel") and _has_label(details,"60 張") and _has_label(details,"還進不去"),
 		"Hotel map displays its actual gate and 60-card threshold")
 	await _activate(_main.overlay.find_child("MapGate_sky",true,false) as Button)
-	_check(chart.get("destination") == _world_point("gate:sky") and _has_label(details,"60 張") and _has_label(details,"尚未達資格"),
+	_check(chart.get("destination") == _world_point("gate:sky") and _has_label(details,"60 張") and _has_label(details,"還進不去"),
 		"Sky park map displays its actual gate and 60-card threshold")
 	await _activate(_main.overlay.find_child("MapGate_cinema",true,false) as Button)
-	_check(chart.get("destination") == _world_point("gate:cinema") and _has_label(details,"60 張") and _has_label(details,"尚未達資格"),
+	_check(chart.get("destination") == _world_point("gate:cinema") and _has_label(details,"60 張") and _has_label(details,"還進不去"),
 		"Cinema map displays its actual gate and 60-card threshold")
 
 func _test_album() -> void:
@@ -311,7 +311,7 @@ func _test_album() -> void:
 		else:
 			_check(false,"album texture uses a complete centered 16:9 image at 220×124 minimum without crop or distortion")
 		var corrupt := grid.find_child("AlbumPhoto_photo-welcome-game-2",true,false)
-		_check(corrupt!=null and _has_label(corrupt,"暫時看不清楚"),"an unreadable saved image falls back to an honest labeled print frame")
+		_check(corrupt!=null and _has_label(corrupt,"糊了"),"an unreadable saved image falls back to an honest labeled print frame")
 		var normal_next := _main.overlay.find_child("AlbumNextPage",true,false) as Button
 		if normal_next!=null:
 			await _activate(normal_next)
@@ -338,7 +338,7 @@ func _test_album() -> void:
 		_check(grid!=null and grid.find_child("AlbumPhoto_event-shower",true,false)!=null and grid.find_child("AlbumPhoto_event-wind",true,false)!=null and grid.find_child("AlbumPhoto_event-fireworks",true,false)!=null,"time book keeps a slot for each island event's souvenir sticker")
 		_check(grid!=null and grid.find_child("AlbumPhoto_postcard-time-dawn",true,false)!=null,"time postcard retains the canonical dawn photo ID")
 		var time_detail := _main.overlay.find_child("AlbumPhotoDetails",true,false) as Label
-		_check(time_detail!=null and time_detail.text.contains("四時明信片"),"changing to the time category clears the previous devil-photo detail")
+		_check(time_detail!=null and time_detail.text.contains("明信片"),"changing to the time category clears the previous devil-photo detail")
 	_main._close()
 
 func _test_achievements() -> void:
@@ -361,7 +361,7 @@ func _test_achievements() -> void:
 	_check(unlocked!=null and _has_label(unlocked,"已蓋章"),"earned achievement is shown as a stamped record")
 	var milestones: Node=_main.overlay.find_child("ParkMilestoneStampSection",true,false)
 	_check(milestones!=null and milestones.get_child_count()==6 and milestones.find_child("AchievementStamp_ACH_THIEF_MASK",true,false)!=null,"achievement page groups four island milestones and the thief keepsake after game stamps")
-	_check(_has_label(milestones,"十區共 120 張小惡魔拍貼"),"all-devil milestone states its unchanged 120-card requirement")
+	_check(_has_label(milestones,"十區 120 張小惡魔"),"all-devil milestone states its unchanged 120-card requirement")
 	_main._close()
 
 func _test_motion_hook() -> void:

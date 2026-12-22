@@ -49,7 +49,7 @@ func _run() -> void:
 	if FileAccess.get_file_as_string(save_path) != saved or progress.normal_count() != 0 or progress.devil_count() != 0:
 		await _fail("Failed pipe play changed the complete save or awarded a photograph")
 		return
-	if not _result_has_text("本次成績 900") or not _result_has_text("沒有扣除任何收藏") or not _result_has_text("5 次") or not _result_has_text("未完成"):
+	if not _result_has_text("本次成績 900") or not _result_has_text("沒扣你東西") or not _result_has_text("5 次") or not _result_has_text("未完成"):
 		await _fail("Partial failure UI does not explain its score and collection safety")
 		return
 	_outcomes.append({"case":"partial-timeout", "result":observed_result.duplicate(true), "metrics":_case_metrics.duplicate(true), "complete_save_unchanged":true})
@@ -97,7 +97,7 @@ func _run() -> void:
 	if not bool(observed_result.success) or bool(observed_result.devil) or int(observed_result.score) != 2540 or int(_case_metrics.turns) != 23 or _case_metrics.order_turns != [8,7,8] or progress.normal_count() != 1 or progress.devil_count() != 0:
 		await _fail("23 genuine turns did not earn exactly the ordinary grade: " + str(observed_result) + str(_case_metrics))
 		return
-	if not _result_has_text("本次成績 2540") or not _result_has_text("普通拍貼已收藏") or _result_has_text("小惡魔也入鏡了") or not _result_has_text("23 次") or not _result_has_text("工單 1 · 目標 4 次 · 已供水"):
+	if not _result_has_text("本次成績 2540") or not _result_has_text("普通拍貼入冊") or _result_has_text("小惡魔拍貼入冊") or not _result_has_text("23 次") or not _result_has_text("工單 1 · 目標 4 次 · 已供水"):
 		await _fail("Ordinary result UI does not distinguish the non-perfect outcome")
 		return
 	_outcomes.append({"case":"ordinary-extra-turns", "result":observed_result.duplicate(true), "metrics":_case_metrics.duplicate(true), "retry_at_input":retry_state})

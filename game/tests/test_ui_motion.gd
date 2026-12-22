@@ -222,7 +222,7 @@ func _collage_page(host: Control) -> PanelContainer:
 	page.add_child(column)
 	var eyebrow := Paper.label("SNAPLAND", 14)
 	column.add_child(eyebrow)
-	var title := Paper.label("遊園選單", 25)
+	var title := Paper.label("員工選單", 25)
 	column.add_child(title)
 	Collage.headline(title, eyebrow)
 	for index in 4:

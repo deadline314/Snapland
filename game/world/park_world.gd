@@ -1801,8 +1801,8 @@ func _build_dock() -> void:
 	lit.kit.commit()
 	_arch(Vector3(0,0,13.8),"SNAPLAND",5.5)
 	WelcomeFerry.build(self)
-	_point("arrival","重播上島導覽",Vector3(0,0,24))
-	_local_label("碼頭",Vector3(-4,1,19),24)
+	_point("arrival","重聽報到那段",Vector3(0,0,24))
+	_local_label("碼頭  /  請出示編號",Vector3(-4,1,19),24)
 
 func _build_plaza() -> void:
 	# Tiered fountain anchors the main area's visual silhouette.
@@ -1863,9 +1863,9 @@ func _build_plaza() -> void:
 	_kiosk(Vector3(-8,0,5),"導覽亭")
 	# Keep the whole sprite on one ground level: the raised avenue starts at x=-4.5.
 	_npc(Vector3(-3.8,0,5.0),CORAL,"票票")
-	_point("guide","與票票合照",Vector3(-3.8,0,5.0))
+	_point("guide","找票票報到",Vector3(-3.8,0,5.0))
 	_kiosk(Vector3(8,0,5),"拍貼本")
-	_point("album","翻閱拍貼收藏",Vector3(8,0,7))
+	_point("album","翻相簿",Vector3(8,0,7))
 	_kiosk(Vector3(-9,0,-5),"借用道具")
 	_point("settings","設定與輔助",Vector3(-9,0,-3))
 	_local_label("日夜鐘",Vector3(9,3.5,-5),26)
@@ -1944,7 +1944,7 @@ func _build_avenue() -> void:
 	_arch(IslandLayout.district_point("stage",Vector3(0,0,-45)),"倒影大道",5)
 	_point("rift","查看倒影大道",IslandLayout.district_point("stage",Vector3(0,0,-43)))
 	preload("res://game/world/party_camera.gd").place(self)
-	_point("ride-tide","搭乘潮汐貝殼輪",Vector3(-6.7,0.26,11.2))
+	_point("ride-tide","坐潮汐貝殼輪",Vector3(-6.7,0.26,11.2))
 
 ## Small dressing that turns the free-standing entries into places: a bandstand,
 ## beach parasols, a ring of planters, benches and the lamps that light the way.
@@ -2338,8 +2338,8 @@ func _add_gate_leaves(gate: Node3D, region: String) -> void:
 func show_gate(region: String, open: bool, celebrate: bool) -> void:
 	var status := find_child("GateStatus_" + region, false, false) as Label3D
 	if status != null:
-		if is_instance_valid(district_host) and district_host.failed.has(region): status.text = "整修中 · 暫停開放"
-		elif open: status.text = "已開放 · 請進"
+		if is_instance_valid(district_host) and district_host.failed.has(region): status.text = "封閉中"
+		elif open: status.text = "開著"
 		elif RegionRoutes.counts_down(region) and is_instance_valid(district_host) and district_host.sticker_count() >= 0:
 			status.text = "%d 張 · 還差 %d 張" % [RegionRoutes.threshold(region), RegionRoutes.threshold(region) - district_host.sticker_count()]
 		else: status.text = "%d 張 · 不消耗" % RegionRoutes.threshold(region)
@@ -3143,7 +3143,7 @@ func _set_interaction_marker(candidate: Variant) -> void:
 		marker.show()
 
 func _set_ride_exit_interaction() -> void:
-	nearest={"id":"ride-tide","label":"離開潮汐貝殼輪","position":player.global_position,"marker":null}
+	nearest={"id":"ride-tide","label":"下貝殼輪","position":player.global_position,"marker":null}
 	_set_interaction_marker(null)
 
 func _update_avatar_pivot(movement: Vector2, velocity: Vector2, delta: float, frame: int, frame_count: int) -> void:

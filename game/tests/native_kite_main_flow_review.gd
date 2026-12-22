@@ -397,7 +397,7 @@ func _verify_earned_progress() -> bool:
 	return true
 
 func _capture_live_achievement() -> bool:
-	if not await _activate_main_button("返回遊園", "return from the ordinary/devil result"):
+	if not await _activate_main_button("返回園區", "return from the ordinary/devil result"):
 		return false
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "return to park before opening achievements"):
 		return false
@@ -440,7 +440,7 @@ func _capture_live_achievement() -> bool:
 	_key(KEY_M)
 	if not await _wait_until(func() -> bool: return main.modal_kind == "ticket", "reopen the voyage pass for achievements"):
 		return false
-	if not await _activate_main_button("遊園成就", "open the live achievement book"):
+	if not await _activate_main_button("成就", "open the live achievement book"):
 		return false
 	if not await _wait_until(func() -> bool: return main.modal_kind == "achievements", "achievement book opens"):
 		return false

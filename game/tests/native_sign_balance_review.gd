@@ -49,7 +49,7 @@ func _run() -> void:
 	if not main._capture(".review/native-sign-balance-practice-result.png"):
 		await _fail("Could not capture the real assisted/reduced-motion practice result")
 		return
-	if not await _activate_main_button("返回遊園", "return from game-008 practice result"): return
+	if not await _activate_main_button("返回園區", "return from game-008 practice result"): return
 	if not await _wait_until(func() -> bool: return main.session == null and main.modal_kind == "", "practice result return to park"): return
 	if not is_instance_valid(main): return
 	progress.settings["assist"] = false

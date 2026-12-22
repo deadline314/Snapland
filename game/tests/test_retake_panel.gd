@@ -100,8 +100,8 @@ func _run() -> void:
 		check(captures.is_empty() and not panel._awaiting_result, "headless refuses to fabricate a rendered photograph")
 	# State-only acknowledgement coverage; rendered capture is covered by the native fixture.
 	panel._awaiting_result = true
-	panel.set_capture_result(false, "保存失敗，請重試")
-	check(not panel._shutter.disabled and panel._status.text.contains("重試"), "failed save re-enables retry")
+	panel.set_capture_result(false, "沒存到，再試一次")
+	check(not panel._shutter.disabled and panel._status.text.contains("再試"), "failed save re-enables retry")
 	panel._awaiting_result = true
 	panel.set_capture_result(true, "保存完成")
 	panel._shutter.pressed.emit()

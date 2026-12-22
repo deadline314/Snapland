@@ -52,9 +52,9 @@ func _run() -> void:
 		for i in 2000:
 			if main.session == null: break
 			s._process(0.1)
-	check(main._harbor_info_text().contains("碼頭12款遊戲都已開放") and not main._harbor_info_text().contains("準備中"), "lighthouse info lists every harbor game as open")
+	check(main.Catalog.definitions("harbor").size() == 12 and not main.district_talk.scene("harbor:info:lighthouse").is_empty(), "every harbor game is open and the lighthouse sign has someone to talk to")
 	check(Progress.photos.has("photo-harbor-game-12") and Progress.normal_count_for_zone("harbor") == 1 and Progress.devil_count("harbor") == 0, "timeout earns the harbor 12 ordinary card only")
-	check(_text(main.overlay).contains("普通拍貼已收藏"), "timeout result states the saved ordinary card")
+	check(_text(main.overlay).contains("普通拍貼入冊"), "timeout result states the saved ordinary card")
 	check(Progress.wardrobe_rewarded_games.has("game-024") and Progress.achievements.has("ACH_GAME_024"), "global receipt and achievement024")
 	var coins: int = Progress.coins
 	main._launch_game("game-024", false, true)

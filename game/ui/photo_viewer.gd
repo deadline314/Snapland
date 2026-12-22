@@ -83,13 +83,13 @@ func _ready() -> void:
 		picture_frame.add_child(_back_card)
 		_flip=Paper.button("翻到背面",_toggle_back,controls)
 		_flip.name="PhotoViewerFlip"
-		_flip.tooltip_text="看看拍貼背面寫了什麼"
+		_flip.tooltip_text="背面有字"
 		# A sticker with no picture left to show opens on its back.
 		_show_back(_texture==null)
 	if _replay_action.is_valid():
-		var replay := Paper.button("重看故事", _replay, controls)
+		var replay := Paper.button("重看這段", _replay, controls)
 		replay.name = "PhotoViewerReplayStory"
-		replay.tooltip_text = "原地重演，跨區看照片與對白"
+		replay.tooltip_text = "原地再演一次"
 	var close_button := Paper.button("返回相簿",_close,controls)
 	close_button.name="PhotoViewerClose"
 	close_button.custom_minimum_size=Vector2(156,48)

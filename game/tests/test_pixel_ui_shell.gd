@@ -496,7 +496,7 @@ func _check_rules_catalog(sizes: Array, parity := -1) -> void:
 						var action: Button=_main.overlay.find_child(action_name,true,false)
 						var expected := context not in [2,4] if action_name=="KioskRetakeOrdinary" else context not in [3,4]
 						_check((action!=null)==expected,"rules retains ownership-specific %s for context%s"%[action_name,context])
-						if action!=null: _check(action.text.begins_with("先練習再補拍" if context==0 else "免費補拍"),"rules retains attempt-specific retake prerequisite")
+						if action!=null: _check(action.text.begins_with("先練再補拍" if context==0 else "補拍"),"rules retains attempt-specific retake prerequisite")
 					var page_text := ""
 					for label: Label in pager.find_children("*","Label",true,false):
 						if not label.is_visible_in_tree(): continue
@@ -560,7 +560,7 @@ func _check_rules_callbacks() -> void:
 			await _rules_key(KEY_TAB)
 		for text in expected: _check(seen.has(text),"rules keyboard Tab reaches "+text)
 		for retake_name in ["KioskRetakeOrdinary","KioskRetakeDevil"]:
-			_check(seen.has("先練習再補拍"+("普通卡" if retake_name=="KioskRetakeOrdinary" else "小惡魔")),"Tab reaches longest unattempted retake")
+			_check(seen.has("先練再補拍"+("普通卡" if retake_name=="KioskRetakeOrdinary" else "小惡魔")),"Tab reaches longest unattempted retake")
 		await _click_control(_rules_action("圖解教學"))
 		await _frames(3)
 		_check(is_instance_valid(_main.tutorial_panel) and _main.tutorial_target==id and _main.tutorial_origin=="game_info","rules tutorial opens selected actual lesson")

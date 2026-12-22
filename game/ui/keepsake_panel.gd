@@ -69,7 +69,7 @@ func say(words: Array, guidance: String, select := false, skippable := false) ->
 	speaker.text = words[0]
 	line.text = words[1]
 	accept.text = words[2]
-	hint.text = "照片沒存好，請再按一次快門。" if retrying else guidance
+	hint.text = "沒存到，再按一次快門。" if retrying else guidance
 	hint.add_theme_color_override("font_color", Color("#ffbf91") if retrying else JADE)
 	previous.visible = select
 	next.visible = select

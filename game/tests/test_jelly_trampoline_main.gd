@@ -77,7 +77,7 @@ func _run() -> void:
 		for page in int(rules_pager.get_meta("page_count")):
 			if main.overlay.find_child("RulesNote1",true,false)!=null: break
 			rules_next.pressed.emit()
-	check(_text(main.overlay).contains("參與操作") and _text(main.overlay).contains("未操作"), "rules require actual participation and explain idle exclusion")
+	check(_text(main.overlay).contains("動過手") and _text(main.overlay).contains("放著不動"), "rules require actual participation and explain idle exclusion")
 	main._close()
 	get_window().size = Vector2i(1280, 720)
 	Paper.set_text_scale(1.0)
@@ -111,7 +111,7 @@ func _run() -> void:
 	Route.launch(main.session, 0.15)
 	Route.advance(main.session, 61.0)
 	check(main.session == null and Progress.normal_count_for_zone("candy") == 1 and Progress.devil_count("candy") == 0, "participated timeout earns only candy ordinary")
-	check(_text(main.overlay).contains("普通拍貼已收藏") and Progress.achievements.has("ACH_GAME_028") and Progress.coins == initial_coins + 40, "result, achievement and single40-coin receipt reflect ordinary")
+	check(_text(main.overlay).contains("普通拍貼入冊") and Progress.achievements.has("ACH_GAME_028") and Progress.coins == initial_coins + 40, "result, achievement and single40-coin receipt reflect ordinary")
 	var coins: int = Progress.coins
 	var ordinary: Dictionary = Progress.photos.get("photo-candy-game-4", {}).duplicate(true)
 	main._launch_game("game-028", false, true)
@@ -138,7 +138,7 @@ func _run() -> void:
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()
-	check(_text(main.overlay).contains("%d / 12" % available) and _text(main.overlay).contains("其餘 %d 款準備中" % (12 - available)), "ticket truthfully reports current factory availability")
+	check(_text(main.overlay).contains("%d / 12" % available), "ticket truthfully reports current factory availability")
 	var guide: Button = main.overlay.find_child("TicketAction7", true, false)
 	check(guide != null, "ticket exposes factory lesson guide")
 	if guide != null: guide.pressed.emit()
@@ -196,8 +196,8 @@ func _retake_after_reset(devil: bool) -> void:
 	if book != null:
 		for detail_devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-028"),Catalog.identity("game-028"),detail_devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：果凍彈料") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
-			if not detail_devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
+			check(str(entry.instructions).contains("糖果工廠 · 果凍彈料") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			if not detail_devil: check(str(entry.instructions).contains("動過手"), "candy ordinary card details require actual participation")
 		check(book._saved_texture(photo_id) != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()
 	main._launch_game("game-028", devil)

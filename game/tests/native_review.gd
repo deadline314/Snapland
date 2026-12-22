@@ -121,7 +121,7 @@ func _run() -> void:
   await RenderingServer.frame_post_draw
   if not main._capture('pm/Snapland-art/images/ART-5-result-%02d.png'%number): await _fail('Failed result evidence '+id);return
   print('PASS: native input and photo result '+id)
-  _button('返回遊園')
+  _button('返回園區')
   await get_tree().process_frame
  if not await _review_wardrobe(): return
  main._show_achievements()

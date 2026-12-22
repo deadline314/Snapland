@@ -142,10 +142,10 @@ func _build_entries() -> void:
 	var props := _scenery.props
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
 	_point("nightmarket:trade", "攤街燈牌 · 切換營業", Vector3(-4.0, GROUND_Y, 6.65))
-	_point("nightmarket:shelter", "雨棚巷 · 看遮雨方式", Vector3(0, GROUND_Y, 0.7))
-	_point("nightmarket:rooftop", "屋頂餐桌 · 看夜市", Vector3(0, ROOF_Y, -11.65))
-	_point("nightmarket:signs", "招牌維修台 · 看營業燈", Vector3(9.6, GROUND_Y, -0.2))
-	_point("nightmarket:reset", "安全返回夜市入口", Vector3(-9.6, GROUND_Y, 1.0))
+	_point("nightmarket:shelter", "雨棚巷 · 小安在躲雨", Vector3(0, GROUND_Y, 0.7))
+	_point("nightmarket:rooftop", "屋頂餐桌 · 阿龍在抽菸", Vector3(0, ROOF_Y, -11.65))
+	_point("nightmarket:signs", "招牌維修台 · 金伯在看", Vector3(9.6, GROUND_Y, -0.2))
+	_point("nightmarket:reset", "回夜市入口", Vector3(-9.6, GROUND_Y, 1.0))
 	_point("nightmarket:rift", "查看午夜移動市", Vector3(-10.0, GROUND_Y, 3.6))
 	# The gate stands just behind its point on the west side street.
 	props.rift_gate(Vector3(-10.0, GROUND_Y, 2.4), 2.4)

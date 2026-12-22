@@ -29,7 +29,7 @@ const COUNTDOWN_SECONDS := 2.4
 const GO_SECONDS := 1.2
 const RESULT_SECONDS := 4.5
 const LEAVE_NOTE_SECONDS := 1.8
-const MEDAL_NAMES := ["再接再厲", "銅牌", "銀牌", "金牌"]
+const MEDAL_NAMES := ["沒牌", "銅牌", "銀牌", "金牌"]
 const MEDAL_COLORS := [Color("#e8e0cc"), Color("#cf8f5a"), Color("#d5dde3"), Color("#f2c75a")]
 const STAND_HEIGHT := 2.3
 ## The countdown and result float over the player's head.
@@ -478,7 +478,7 @@ func _finish_round() -> void:
 	var saved := {"saved": true, "coins": 0, "best": game.score, "new_best": false}
 	if is_instance_valid(_progress):
 		saved = _progress.record_field_result(String(row.id), game.score, medal)
-	var line: String = game.comment(medal) if bool(saved.saved) else "成績沒有存到，再玩一次試試"
+	var line: String = game.comment(medal) if bool(saved.saved) else "沒存到，再玩一次"
 	phase = Phase.RESULT
 	_clock = RESULT_SECONDS
 	_banner_time = 0.0
@@ -506,7 +506,7 @@ func _leave() -> void:
 	phase = Phase.IDLE
 	_land()
 	_headline.visible = false
-	_caption.text = "先走一步？隨時回來玩"
+	_caption.text = "走太遠，這局不算"
 	_caption.visible = true
 	_banner_time = LEAVE_NOTE_SECONDS
 	feedback_requested.emit("miss")

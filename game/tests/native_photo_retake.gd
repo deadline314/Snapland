@@ -108,7 +108,7 @@ func acquire_region(id: String) -> void:
 	await frames()
 	var tile: Node = main.overlay.find_child("AchievementStamp_"+str(identity.achievement_id),true,false)
 	var condition: Label = tile.find_child("StampCondition",true,false) if tile != null else null
-	check(Progress.achievements.has(identity.achievement_id) and condition != null and condition.text.contains("首張拍貼"), "first devil-only actual stamp describes first card")
+	check(Progress.achievements.has(identity.achievement_id) and condition != null and condition.text.contains("拍到一張"), "first devil-only actual stamp describes first card")
 	await shot("first-devil-only-stamp")
 	main._close()
 	main._show_album()
@@ -135,7 +135,7 @@ func acquire_region(id: String) -> void:
 	book = album()
 	book._set_category("normal")
 	await focus_photo(identity.photo_id)
-	check(main.overlay.find_child("AlbumPhoto_"+str(identity.photo_id),true,false).tooltip_text == "免費補拍", "attempted missing card has concise next-action tooltip")
+	check(main.overlay.find_child("AlbumPhoto_"+str(identity.photo_id),true,false).tooltip_text == "可以補拍", "attempted missing card has concise next-action tooltip")
 	await shot("album-missing-ordinary")
 	await activate(main.overlay,"AlbumPhoto_"+str(identity.photo_id))
 	check(main.modal_kind == "retake", "album opens selected ordinary from real saved attempt")

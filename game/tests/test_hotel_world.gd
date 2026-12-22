@@ -192,7 +192,7 @@ func _check_life() -> void:
 	_place(Vector3(-13.0, World.GROUND_Y, 4.0))
 	await _frames(70)
 	_check(life.page_strength() < 0.05, "the pages settle when nobody is near")
-	_check(_world.browse_lost().contains("失物室") and _world.fluff_dream().contains("枕頭"), "the lost room and the dream bed answer the walker")
+	_check(_world.browse_lost().contains("翻到") and _world.fluff_dream().contains("枕頭"), "the lost room and the dream bed answer the walker")
 	# Reduced motion: one still frame, nothing moves even beside a curious ghost.
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(4)

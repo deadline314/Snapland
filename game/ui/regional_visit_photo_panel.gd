@@ -29,7 +29,7 @@ func _ready() -> void:
 	row.add_child(_status)
 	var cancel := Paper.button("取消", func(): cancel_requested.emit(), row)
 	cancel.name = "StoryPhotoCancel"
-	cancel.tooltip_text = "收起相機，回到原地"
+	cancel.tooltip_text = "不拍了"
 	_shutter = Paper.button("快門 · P", func(): shutter_requested.emit(), row)
 	_shutter.name = "StoryPhotoShutter"
 	_shutter.tooltip_text = "拍下畫框內的合照"
@@ -49,7 +49,7 @@ func set_busy(value: bool) -> void:
 		_shutter.grab_focus()
 
 func show_retry() -> void:
-	_status.text = "合照尚未保存，請再拍一次。"
+	_status.text = "沒存到，再拍一次。"
 	set_busy(false)
 
 func _fit() -> void:

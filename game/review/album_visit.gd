@@ -189,7 +189,7 @@ func _harbor_photo() -> void:
 	if viewer == null or viewer.photo_source().texture == null:
 		issues.append("missing harbor frame or illustration")
 		return
-	if (viewer.source_label == "故事插畫") != output.is_empty():
+	if (viewer.source_label == "存檔照片") != output.is_empty():
 		issues.append("confused the original with fallback art")
 	var original_texture: Texture2D = viewer.photo_source().texture
 	await _capture("harbor-original")

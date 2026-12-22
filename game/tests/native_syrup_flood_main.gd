@@ -60,7 +60,7 @@ func _run() -> void:
 	await capture("invite")
 	await activate(main.overlay,"InviteRules")
 	var rule_pages := ["goal","instructions","devil","participation","assist"]
-	var rule_copy := ["本局目標","操作方式","小惡魔","參與操作","輔助遊玩"]
+	var rule_copy := ["本局目標","操作方式","小惡魔","動過手","輔助"]
 	var pager: Control = main.overlay.find_child("GameRulesExtraDetails",true,false)
 	check(pager != null and pager.get_meta("page_count",0) == 5,"actual rules have five ordered pages")
 	for page in 5:

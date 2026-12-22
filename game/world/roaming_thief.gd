@@ -67,7 +67,7 @@ const CAUGHT_SECONDS := 1.6
 const PUFF_SECONDS := 0.5
 const TURNS := [0.0, 25.0, -25.0, 50.0, -50.0, 80.0, -80.0, 115.0, -115.0, 150.0, -150.0]
 const COMPASS := ["東", "東南", "南", "西南", "西", "西北", "北", "東北"]
-const TAUNTS := ["抓不到～", "嘿嘿！", "這邊這邊！", "略略略～", "太慢啦！"]
+const TAUNTS := ["帳記你頭上！", "先走了。", "左邊有鏡頭，別看。", "你以前比較快。", "清場前抓得到我嗎？"]
 const LOOT_NAMES := {"balloon": "攤位的氣球", "hat": "假人的帽子", "fish": "碼頭的魚", "lollipop": "棒棒糖招牌"}
 const LOOT_SHORT := {"balloon": "氣球", "hat": "帽子", "fish": "魚", "lollipop": "棒棒糖"}
 const PLACE_LOOT := {"harbor": "fish", "candy": "lollipop", "circus": "hat", "toy": "hat", "帽子沙灘": "hat", "海風碼頭": "fish"}
@@ -219,7 +219,7 @@ func advance(delta: float, player: Vector3) -> void:
 				_settle(Sprites.LOOK)
 				state = State.CHASE
 				_beat = -STUMBLE_SECONDS
-				_say("哇哈！差一點！")
+				_say("差兩步。")
 		State.CAUGHT:
 			_beat += delta
 			if _beat >= CAUGHT_SECONDS * 0.52: _show_pose(Sprites.SHEEPISH)
@@ -251,8 +251,8 @@ func appear_near(player: Vector3) -> bool:
 	state = State.WAITING
 	sfx_requested.emit("hit")
 	note_requested.emit(2)
-	notice_requested.emit("怪盜偷走了%s！他在你%s邊，快追！" % [LOOT_NAMES[loot], _compass(spot - player)])
-	_say("嘿嘿，到手了！")
+	notice_requested.emit("怪盜拿了%s，往你%s邊跑。追。" % [LOOT_NAMES[loot], _compass(spot - player)])
+	_say("這個我先拿走。")
 	return true
 
 
@@ -290,7 +290,7 @@ func on_screen(spot: Vector3, player: Vector3) -> bool:
 func escape(player: Vector3) -> void:
 	escapes += 1
 	hideout = pick_hideout(player, place_of(position))
-	notice_requested.emit("怪盜溜走了⋯⋯打開地圖看看他躲去哪。" if hideout.is_finite() else "怪盜溜走了⋯⋯")
+	notice_requested.emit("跟丟了。地圖上有他躲的地方。" if hideout.is_finite() else "跟丟了。")
 	sfx_requested.emit("miss")
 	_start_puff()
 
@@ -349,18 +349,18 @@ func try_catch(player: Vector3) -> bool:
 	if is_instance_valid(_progress):
 		result = _progress.record_thief_catch()
 	if not bool(result.saved):
-		notice_requested.emit("沒有存到，再抓一次試試")
+		notice_requested.emit("沒存到，再抓一次。")
 		return false
 	catches = int(result.catches)
 	state = State.CAUGHT
 	_beat = 0.0
 	hideout = Vector3.INF
 	_settle(Sprites.DIZZY)
-	_say("哎呦！被抓到了！")
+	_say("……好，還你。")
 	sfx_requested.emit("success")
 	if is_instance_valid(world): world.play_action("celebrate")
-	var line := "抓到怪盜！拿回%s（%d/%d）" % [LOOT_SHORT[loot], catches, _goal()]
-	if int(result.coins) > 0: line += " +%d 遊園幣" % int(result.coins)
+	var line := "抓到了，%s還來（%d/%d）" % [LOOT_SHORT[loot], catches, _goal()]
+	if int(result.coins) > 0: line += " +%d 代幣" % int(result.coins)
 	notice_requested.emit(line)
 	caught.emit(result)
 	return true
@@ -369,12 +369,12 @@ func try_catch(player: Vector3) -> bool:
 # --- chase -------------------------------------------------------------------
 
 func _begin_chase() -> void:
-	if hideout.is_finite(): notice_requested.emit("找到怪盜了！快抓住他！")
+	if hideout.is_finite(): notice_requested.emit("他在這。快。")
 	hideout = Vector3.INF
 	state = State.CHASE
 	_beat = 0.0
 	_plan = 0.0
-	_say("來追我呀～")
+	_say("你還會追啊？")
 
 
 func _chase(delta: float, player: Vector3, velocity: Vector3) -> void:

@@ -62,7 +62,7 @@ func _run() -> void:
 	if not main._capture(".review/native-shadow-theatre-formal-result.png"):
 		await _fail("Could not capture the actual formal score summary")
 		return
-	if not await _activate_main_button("返回遊園", "return from the formal game-009 result"):
+	if not await _activate_main_button("返回園區", "return from the formal game-009 result"):
 		return
 	if not await _wait_until(func() -> bool: return is_instance_valid(main) and not is_instance_valid(main.session) and main.modal_kind == "", "formal game-009 result returns to the park"):
 		return
@@ -372,7 +372,7 @@ func _validate_practice_result(formal_progress: Dictionary) -> bool:
 	if _progress_snapshot() != formal_progress:
 		await _fail("Practice changed photos, achievements, quests, pending achievements, or coins")
 		return false
-	if not _find_label_text(main.overlay, "練習完成"):
+	if not _find_label_text(main.overlay, "練習結束"):
 		await _fail("Practice result modal did not identify its no-save route")
 		return false
 	return true

@@ -255,7 +255,7 @@ func _verify_visible_completed_hud(route: String) -> bool:
 	if hud._score.text != "%04d" % expected_score or hud._progress.text != expected_progress or not hud._score.is_visible_in_tree() or not hud._progress.is_visible_in_tree():
 		await _fail("%s final HUD differs from model: score=%s progress=%s expected=%04d/%s" % [route,hud._score.text,hud._progress.text,expected_score,expected_progress])
 		return false
-	if not hud._result_layer.visible or hud._result_title.text != "挑戰完成" or not hud._result_status.text.ends_with("　%d" % expected_score):
+	if not hud._result_layer.visible or hud._result_title.text != "過了" or not hud._result_status.text.ends_with("　%d" % expected_score):
 		await _fail("%s final result panel does not visibly show the real successful score: %s" % [route,hud._result_status.text])
 		return false
 	print("FINAL HUD: %s score=%s progress=%s result=%s" % [route,hud._score.text,hud._progress.text,hud._result_status.text.replace("\n"," / ")])

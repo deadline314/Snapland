@@ -3,7 +3,7 @@ extends RefCounted
 ## succeeds. No timer can fail a visit, even in the four moving-target scenes.
 const MAX_TRAIL := 192
 const PEN_START := Vector2(0.54, 0.55)
-const DEFAULT_CREDIT := "島上旅人"
+const DEFAULT_CREDIT := "臨時工"
 const BEATS := ["press", "talk", "align", "catch", "pump", "pick", "sequence", "stack", "trail", "credit"]
 
 var stop: Dictionary
@@ -104,7 +104,7 @@ func _put_block() -> bool:
 	var shift: Vector2i = [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT][selection]
 	var next := Vector2i.ZERO if blocks.is_empty() else blocks[-1] + shift
 	if blocks.has(next):
-		tip = "這裡已經有一塊，試試別的方向。"
+		tip = "那格滿了，換個方向。"
 		return false
 	blocks.append(next)
 	return blocks.size() == 3
@@ -134,11 +134,11 @@ func press(credit := "") -> bool:
 				return false
 		"align", "catch":
 			if not aligned():
-				tip = "往黃框移一格。" if aiming() else "等圖案再次進入黃框就按下。"
+				tip = "往黃框移一格。" if aiming() else "等它進黃框再按。"
 				return false
 		"pick":
 			if beat.target >= 0 and selection != beat.target:
-				tip = "還差一點，換個選擇試試。"
+				tip = "不對，換一個。"
 				return false
 			swatch = selection
 			caption = beat.options[selection]
@@ -159,7 +159,7 @@ func press(credit := "") -> bool:
 		"credit":
 			caption = "特別演出　" + _clean_credit(credit)
 		_:
-			tip = "布景尚未就緒，請離開後重試。"
+			tip = "布景沒載好，出去再進來。"
 			return false
 	step += 1
 	_enter()
