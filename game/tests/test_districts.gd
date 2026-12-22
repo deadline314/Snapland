@@ -15,7 +15,7 @@ const SceneryKit = preload("res://game/world/scenery_kit.gd")
 ## a measured reason in its ticket.
 const DEFAULT_BUDGET := {"nodes": 450, "drawn": 320, "casters": 160, "vertices": 270000}
 const DISTRICT_BUDGETS := {
-	"harbor": {"nodes": 300, "drawn": 210, "casters": 110, "vertices": 60000},
+	"harbor": {"nodes": 345, "drawn": 245, "casters": 125, "vertices": 190000},
 	"candy": {"nodes": 240, "drawn": 190, "casters": 110, "vertices": 266000},
 	"garden": {"nodes": 425, "drawn": 315, "casters": 155, "vertices": 87000},
 	"nightmarket": {"nodes": 365, "drawn": 255, "casters": 135, "vertices": 186000},

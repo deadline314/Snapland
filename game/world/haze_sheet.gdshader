@@ -10,8 +10,12 @@ uniform vec2 drift = vec2(0.03, 0.05);
 uniform float scale = 2.2;
 uniform float motion = 1.0;
 
+// Integer hash: a sine hash rounds differently on the two sides of a cell and
+// leaves hard rectangles in the smoke.
 float cell_hash(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+	uvec2 q = uvec2(ivec2(p) + ivec2(4096)) * uvec2(1597334673u, 3812015801u);
+	uint n = (q.x ^ q.y) * 1597334673u;
+	return float(n >> 8u) / 16777216.0;
 }
 
 float puff(vec2 p) {
