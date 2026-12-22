@@ -2296,7 +2296,11 @@ func _build_gates() -> void:
 		RegionGate.build(self, gate, region, faces_away)
 		var first_part := get_child_count()
 		var face := -1.0 if faces_away else 1.0
-		_local_label(zone["name"],Vector3(0,RegionGate.TRUSS_Y-0.04,0.28*face),20).set_meta(SIGN_TITLE, true)
+		# Flat on the beam: a label turned to the camera would sink into it.
+		var title := _local_label(zone["name"],Vector3(0,RegionGate.TRUSS_Y-0.04,0.3*face),20)
+		title.set_meta(SIGN_TITLE, true)
+		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		title.rotation.y = 0.0 if face > 0.0 else PI
 		_local_label(ZONE_ICONS[i-1],Vector3(0,1.75,0.43*face),28,GOLD)
 		_adopt_district_geometry(gate,first_part)
 		if DistrictSites.has(region): _add_gate_leaves(gate, region)
