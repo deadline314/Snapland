@@ -96,6 +96,8 @@ const AVATAR_STOP_ACTION := "settle"
 const AVATAR_DEPARTURE_ACTION := "depart"
 const AVATAR_PIVOT_ACTION := "pivot"
 const AVATAR_DEPTH_PIVOT_ACTION := "pivot_depth"
+## A reversal shows its turn poses once the old heading has slowed to this.
+const AVATAR_PIVOT_SPEED := AVATAR_RUN_SPEED * 0.25
 const AVATAR_PIVOT_SECONDS := 0.12
 const AVATAR_DEPTH_PIVOT_SECONDS := 0.15
 const AVATAR_PIVOT_HEADINGS := ["back_left", "back", "back_right"]
@@ -152,6 +154,7 @@ var last_avatar_source_action := ""
 var _avatar_idle_started_at := 0.0
 var _avatar_camera_idle_available := true
 var camera: Camera3D
+var lens_finish: LensFinish
 var sun: DirectionalLight3D
 var environment: Environment
 var points: Array[Dictionary] = []
@@ -214,17 +217,20 @@ const WALK_STRIDE_LIMITS := Vector2(0.3, 3.0)
 const WALK_DIRECTION_HYSTERESIS := deg_to_rad(5.0)
 const WALK_DISTANCE_EPSILON := 0.0005
 const CAMERA_OFFSET := Vector3(3.5,16.5,25.0)
-const ISLAND_VIEW_HEIGHT := 21.0
+const ISLAND_VIEW_HEIGHT := 14.5
 var _follow_height := ISLAND_VIEW_HEIGHT
 var _follow_was_cut := false
 const FOLLOW_CADENCE_TICKS := 30
 const FOLLOW_INTERPOLATION_START_RATIO := 1.50
 const FOLLOW_INTERPOLATION_STOP_RATIO := 1.23
-const AVATAR_WALK_SPEED := 0.55
-## Default brisk pace. The authored art is a walk (about 1 world unit per two steps), so
-## 1.5 keeps it near three steps a second; faster would read as a frantic walk, not a run.
-const AVATAR_RUN_SPEED := 1.5
-const AVATAR_ACCELERATION_SECONDS := 0.16
+const AVATAR_WALK_SPEED := 1.3
+## Default pace: a run. The authored cels are a walk (about 1 metre per cycle), so
+## a run covers RUN_STRIDE_REACH times the ground per cycle and leans into it;
+## the legs stay near four steps a second instead of blurring.
+const AVATAR_RUN_SPEED := 3.6
+const RUN_STRIDE_REACH := 1.85
+const RUN_LEAN := deg_to_rad(5.0)
+const AVATAR_ACCELERATION_SECONDS := 0.10
 const AVATAR_EXTERNAL_REPOSITION_THRESHOLD := 0.20
 var avatar_motion_speed_limit := AVATAR_WALK_SPEED
 var _avatar_careful_braking := false
@@ -479,23 +485,26 @@ func band_site_clear(spot: Vector2) -> bool:
 	return IslandShape.on_lawn(spot, IslandLayout.TREE_SHORE_MARGIN) and not IslandLayout.on_path(spot, IslandLayout.TREE_PATH_MARGIN) \
 		and not IslandLayout.keeps_clear(spot) and not DistrictSites.claims(spot)
 
-const AIR_KEYS := ["sky", "fog", "ambient", "ambient_energy", "sun", "sun_energy", "glow", "saturation"]
-const AIR_GLOW := {"dawn": 0.025, "noon": 0.025, "dusk": 0.045, "night": 0.08}
+const ColdAir = preload("res://game/world/cold_air.gd")
+const LongLens = preload("res://game/world/long_lens.gd")
+const LensFinish = preload("res://game/world/lens_finish.gd")
+const AIR_KEYS := [
+	"sky", "fog", "fog_density", "ambient", "ambient_energy", "sun", "sun_energy", "glow", "saturation",
+	"shadow_tint", "light_tint", "tint_strength", "contrast", "vignette",
+]
 
 ## What this world wants the shared sky, sun and air to be in `phase`: the
 ## island's daylight with this region's own changes (_air) laid over it.
 func environment_target(phase: String) -> Dictionary:
-	var profile: Dictionary = TimeOfDayScript.phase_for_id(phase)
-	var sky: Color = profile.sky_color
-	var ambient: Color = profile.ambient_color
-	var target := {
-		"sky": sky, "fog": sky.lerp(ambient, 0.28), "ambient": ambient, "ambient_energy": float(profile.ambient_energy) * 0.58,
-		"sun": profile.key_color, "sun_energy": float(profile.key_energy), "glow": float(AIR_GLOW[phase]), "saturation": 1.08,
-	}
+	var target := ColdAir.air(_air_region(), TimeOfDayScript.normalize(phase))
 	target.merge(_air(phase, target), true)
 	return target
 
-## A region's own light for `phase`: any of AIR_KEYS, given the island's values.
+## The ColdAir row this world reads.
+func _air_region() -> String:
+	return district if not district.is_empty() else "welcome"
+
+## Changes to the region's ColdAir row that depend on its state (a tide, a show).
 func _air(_phase: String, _island: Dictionary) -> Dictionary:
 	return {}
 
@@ -512,12 +521,14 @@ func _write_air(target: Dictionary) -> void:
 		sun_color = sun_color.lerp(event_air.ambient, cover * 0.5)
 	environment.background_color = sky
 	environment.fog_light_color = fog
+	environment.fog_density = float(target.fog_density) * (1.0 + cover)
 	environment.ambient_light_color = ambient
 	environment.ambient_light_energy = float(target.ambient_energy) * lerpf(1.0, float(event_air.get("ambient_scale", 1.0)), cover) + float(event_air.get("flash", 0.0))
 	environment.glow_intensity = target.glow
 	environment.adjustment_saturation = float(target.saturation) * lerpf(1.0, float(event_air.get("saturation_scale", 1.0)), cover)
 	sun.light_color = sun_color
 	sun.light_energy = float(target.sun_energy) * lerpf(1.0, float(event_air.get("sun_scale", 1.0)), cover)
+	if is_instance_valid(lens_finish): lens_finish.grade(target)
 
 ## An island event's sky laid over the blended air (see IslandEvents): rain
 ## cloud ("amount" toward "sky"/"ambient", sun and light scaled) or a firework
@@ -709,18 +720,21 @@ func _build_lighting() -> void:
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# Keep the phase key-light contract, but reduce the final scene exposure so
 	# warm albedo differences survive instead of washing out on sunlit surfaces.
-	environment.tonemap_exposure = 0.84
+	environment.tonemap_exposure = 1.0
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.10
 	# A light grade after tonemapping: sprites and scenery share it, so the
 	# picture gains depth without the pixel art drifting from the world palette.
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.06
+	environment.adjustment_contrast = 1.0
 	environment.adjustment_saturation = 1.08
 	environment.ssao_enabled = true
-	environment.ssao_radius = 1.1
-	environment.ssao_intensity = 0.65
-	environment.ssao_power = 1.2
+	environment.ssao_radius = 1.4
+	environment.ssao_intensity = 0.8
+	environment.ssao_power = 1.3
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	environment.glow_hdr_threshold = 0.95
+	environment.glow_bloom = 0.0
 	environment.fog_enabled = true
 	environment.fog_density = 0.0007
 	environment.fog_light_color = Color("#9bc9d9")
@@ -947,8 +961,24 @@ func _mat(color: Color, emissive := false) -> StandardMaterial3D:
 		material.emission_enabled = true
 		material.emission = color
 		material.emission_energy_multiplier = 0.65
+	else: _weather(material)
 	material_cache[key] = material
 	return material
+
+const GRIME_DETAIL := preload("res://assets/world/grime-detail-v1.png")
+
+## Seven years without upkeep, for engine materials that cannot include
+## decay.gdshaderinc: a world-space grime layer multiplied over the colour.
+## The welcome showroom is the one region that stays clean.
+func _weather(material: StandardMaterial3D) -> void:
+	if district.is_empty(): return
+	material.detail_enabled = true
+	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	material.detail_albedo = GRIME_DETAIL
+	material.uv2_triplanar = true
+	material.uv2_world_triplanar = true
+	material.uv2_scale = Vector3.ONE * 0.24
 
 func _wood_material(color: Color) -> ShaderMaterial:
 	var key := "wood:" + color.to_html(true)
@@ -1040,6 +1070,7 @@ func _vertex_color_material(cache_key: String, roughness := 0.9, srgb := false) 
 	material.vertex_color_use_as_albedo=true
 	material.vertex_color_is_srgb=srgb
 	material.roughness=roughness
+	_weather(material)
 	material_cache[key]=material
 	return material
 
@@ -1150,7 +1181,7 @@ func _district_label(text: String, pos: Vector3, size: int, color: Color) -> Lab
 ## Local signs should disappear as a whole at the edge of an orthographic
 ## view. Keep the top corners clear for the location and album controls.
 func _sign_fits_view(label: Label3D) -> bool:
-	if camera == null or camera.projection != Camera3D.PROJECTION_ORTHOGONAL: return true
+	if camera == null: return true
 	var size := get_viewport().get_visible_rect().size
 	var pos := camera.unproject_position(label.global_position)
 	var px := size.y * label.pixel_size * label.font_size / camera.size
@@ -3011,10 +3042,11 @@ func _build_player_floor() -> void:
 		add_child(floor_body)
 
 func _build_camera() -> void:
-	camera=Camera3D.new()
-	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera=LongLens.new()
 	camera.size=ISLAND_VIEW_HEIGHT
 	camera.far=200
+	lens_finish=LensFinish.new()
+	camera.add_child(lens_finish)
 	camera.position=player.position+CAMERA_OFFSET
 	add_child(camera)
 	camera.look_at(player.position+Vector3(0,1,0))
@@ -3264,13 +3296,14 @@ func _physics_process(delta: float) -> void:
 	var turning_in_stride := (
 		not advances_stride and was_walking and movement != Vector2.ZERO and player.is_on_floor()
 		and current_horizontal.length() * delta <= WALK_DISTANCE_EPSILON
-		and (travelled > 0.0 or (current_horizontal == Vector2.ZERO and previous_horizontal.dot(movement) < 0.0))
-		and quantize_walk_direction(movement, facing) != facing
 	)
 	avatar_is_walking = advances_stride or turning_in_stride or (reviewed_stop and travelled > 0.0)
 	if advances_stride:
 		facing = quantize_walk_direction(horizontal_delta, facing)
-		walk_distance_phase = advance_walk_phase(walk_distance_phase, travelled, walk_stride_for(facing))
+		# A takeoff or turn pose is itself a step: the cycle waits for it, so the
+		# stride always resumes on the cel the pose was drawn to lead into.
+		if _avatar_departure_remaining <= 0.0 and _avatar_pivot_remaining <= 0.0:
+			walk_distance_phase = advance_walk_phase(walk_distance_phase, travelled, walk_stride_for(facing) * stride_reach(current_horizontal.length()))
 	if avatar_motion_available:
 		avatar_motion_rig.position.y=ground_surface_y(player.global_position)-player.global_position.y
 		camera.position=camera.position.lerp(player.position+CAMERA_OFFSET,minf(1,delta*7))
@@ -3289,12 +3322,8 @@ func _physics_process(delta: float) -> void:
 		elif _avatar_departure_remaining > 0.0:
 			_avatar_departure_remaining = maxf(0.0, _avatar_departure_remaining - delta)
 		elif last_avatar_source_action == "idle" and _has_authored_avatar_action(AVATAR_DEPARTURE_ACTION, facing):
-			# Leave room in the reviewed stride cel for the motion during takeoff.
-			var duration: float = avatar_renderer.animation_library.sequence_duration("traveller", AVATAR_DEPARTURE_ACTION, facing)
-			var projected_speed := current_horizontal.length() + desired_speed * (duration + delta) / (2.0 * AVATAR_ACCELERATION_SECONDS)
-			var exit_phase := advance_walk_phase(walk_distance_phase, projected_speed * duration, walk_stride_for(facing))
-			if walk_frame_for_phase(exit_phase, walk_frame_count) == frame and avatar_renderer.animation_library.original_frame_image("traveller", AVATAR_DEPARTURE_ACTION, facing, 0) != null:
-				_avatar_departure_remaining = duration
+			if avatar_renderer.animation_library.original_frame_image("traveller", AVATAR_DEPARTURE_ACTION, facing, 0) != null:
+				_avatar_departure_remaining = avatar_renderer.animation_library.sequence_duration("traveller", AVATAR_DEPARTURE_ACTION, facing)
 	if not _avatar_action_on_stop.is_empty():
 		var requested_action := _avatar_action_on_stop
 		_avatar_action_on_stop = ""
@@ -3331,6 +3360,7 @@ func _physics_process(delta: float) -> void:
 		if _avatar_camera_idle_available:
 			play_action(AVATAR_CAMERA_IDLE_ACTION)
 	_refresh_avatar_texture(frame)
+	_lean_into_run(horizontal_delta / maxf(delta, 0.000001), delta)
 	if is_instance_valid(avatar_hair_rig):
 		var pixel_velocity := horizontal_delta / maxf(delta, 0.000001) / avatar.pixel_size
 		avatar_hair_rig.advance(delta, pixel_velocity, blocked)
@@ -3382,6 +3412,19 @@ func _steer_avatar_horizontal(velocity: Vector2, movement: Vector2, speed: float
 	_avatar_careful_braking = next.length_squared() > AVATAR_WALK_SPEED * AVATAR_WALK_SPEED
 	return next
 
+var _run_lean := 0.0
+
+## Tilt the billboard along the screen's horizontal while running, and back past
+## upright for a moment on a hard stop.
+func _lean_into_run(ground_velocity: Vector2, delta: float) -> void:
+	var material := avatar.material_override as ShaderMaterial
+	if material == null: return
+	var right := camera.global_basis.x
+	var across := (ground_velocity.x * right.x + ground_velocity.y * right.z) / AVATAR_RUN_SPEED
+	var wanted := 0.0 if reduced_motion else clampf(across, -1.0, 1.0) * tan(RUN_LEAN) * Cast.HERO_WORLD
+	_run_lean = lerpf(_run_lean, wanted, 1.0 - exp(-14.0 * delta))
+	material.set_shader_parameter("lean", _run_lean)
+
 func _interaction_markers_allowed() -> bool:
 	if npc_dialogue_hold: return false
 	# A district staging a story photo hides every glyph, the island's included.
@@ -3410,7 +3453,7 @@ func _update_avatar_pivot(movement: Vector2, velocity: Vector2, delta: float, fr
 		_avatar_pivot_remaining = 0.0
 		return
 	if _avatar_pivot_remaining <= 0.0 and (
-		last_avatar_source_action != "walk" or velocity.dot(movement) >= 0.0 or velocity.length_squared() > 0.34 * 0.34
+		last_avatar_source_action != "walk" or velocity.dot(movement) >= 0.0 or velocity.length() > AVATAR_PIVOT_SPEED
 	):
 		return
 	var target := quantize_walk_direction(movement, facing)
@@ -3426,31 +3469,15 @@ func _update_avatar_pivot(movement: Vector2, velocity: Vector2, delta: float, fr
 	if facing not in eligible_headings or target == facing:
 		return
 	var exits := AVATAR_PIVOT_WALK_CELS if lateral else AVATAR_DEPTH_PIVOT_WALK_CELS
-	var approved_exits: Array = exits[target].get(frame, [])
-	if approved_exits.is_empty(): return
-	# Keep the pivot inside the reviewed adjacent stride poses while movement continues.
 	var duration := AVATAR_PIVOT_SECONDS if lateral else AVATAR_DEPTH_PIVOT_SECONDS
-	var travel_ceiling := avatar_motion_speed_limit * duration * (duration + delta) / (2.0 * AVATAR_ACCELERATION_SECONDS)
-	if depth:
-		# The approach first slows to zero. Bound both sides of the crossing,
-		# allowing a switch from slow walk to the maximum acceleration.
-		var acceleration := AVATAR_RUN_SPEED / AVATAR_ACCELERATION_SECONDS
-		var braking_seconds := velocity.length() / acceleration
-		var departure_seconds := maxf(0.0, duration + delta - braking_seconds)
-		travel_ceiling = 0.5 * acceleration * (braking_seconds * braking_seconds + departure_seconds * departure_seconds)
-	var stride := minf(walk_stride_for(facing), walk_stride_for(target))
-	var exit_phase := advance_walk_phase(walk_distance_phase, travel_ceiling, stride)
-	var latest_exit := walk_frame_for_phase(exit_phase, frame_count)
-	if latest_exit not in approved_exits: return
-	if depth:
-		# Check each reachable exit because the actual remaining reversal distance varies.
-		if latest_exit < frame: return
-		for next_frame in range(frame, latest_exit):
-			if next_frame not in approved_exits: return
 	for direction: String in AVATAR_PIVOT_HEADINGS if lateral else AVATAR_DEPTH_PIVOT_HEADINGS:
 		var action := (AVATAR_DEPARTURE_ACTION if direction == "back_left" else AVATAR_PIVOT_ACTION) if lateral else AVATAR_DEPTH_PIVOT_ACTION
 		if avatar_renderer.animation_library.original_frame_image("traveller", action, direction, 0) == null:
 			return
+	if not exits[target].has(frame):
+		# The turn hides the feet, so the stride may resume on the nearest cel that follows it.
+		var nearest_cel: int = exits[target].keys().reduce(func(best: int, cel: int) -> int: return cel if absi(cel - frame) < absi(best - frame) else best)
+		walk_distance_phase = (float(nearest_cel) + 0.5) / float(frame_count) * WALK_STRIDE_DISTANCE
 	_avatar_pivot_target = target
 	_avatar_pivot_remaining = duration
 
@@ -3606,6 +3633,10 @@ func walk_stride_for(direction: String) -> float:
 		walk_strides = load_walk_strides(WALK_STRIDE_CALIBRATION_PATH)
 		if walk_strides.is_empty(): walk_strides = {"": FALLBACK_WALK_STRIDE}
 	return float(walk_strides.get(direction, FALLBACK_WALK_STRIDE))
+
+## Ground covered per cycle grows with speed between the careful walk and the run.
+static func stride_reach(speed: float) -> float:
+	return lerpf(1.0, RUN_STRIDE_REACH, smoothstep(AVATAR_WALK_SPEED, AVATAR_RUN_SPEED, speed))
 
 static func walk_frame_for_phase(phase: float, frame_count: int = 8) -> int:
 	var normalized_phase := fposmod(phase, WALK_STRIDE_DISTANCE) / WALK_STRIDE_DISTANCE
@@ -3950,6 +3981,7 @@ func _apply_render_quality(level: String) -> void:
 	if level == render_quality: return
 	render_quality = level
 	var profile := RenderQuality.profile(level)
+	if is_instance_valid(lens_finish): lens_finish.apply_quality(profile)
 	if environment != null:
 		environment.ssao_enabled = bool(profile.ssao)
 		environment.glow_enabled = bool(profile.glow)

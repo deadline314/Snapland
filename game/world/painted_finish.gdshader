@@ -15,6 +15,9 @@ uniform bool illustrated = false;
 uniform float light_fill : hint_range(0.0, 0.5) = 0.0;
 uniform sampler2D illustration : source_color, filter_linear_mipmap, repeat_disable;
 #include "res://game/world/building_shade.gdshaderinc"
+#include "res://game/world/decay.gdshaderinc"
+// How much of the region's wear this surface takes; 0 keeps it factory clean.
+uniform float wear = 1.0;
 
 // Grain cell edge in metres; close to the pixel density of the world sprites.
 const float TEXEL = 0.0625;
@@ -72,6 +75,13 @@ void fragment() {
 	}
 	ROUGHNESS = surface_roughness;
 	SPECULAR = 0.14;
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 	ALBEDO *= backdrop;
 	EMISSION = ALBEDO * light_fill;
 }

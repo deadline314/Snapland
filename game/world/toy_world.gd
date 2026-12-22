@@ -358,30 +358,6 @@ func set_time_of_day(phase_id: Variant) -> void:
 	_clock_hour.rotation.z = -TAU * fposmod(hour, 12.0) / 12.0
 	_clock_minute.rotation.z = -TAU * fposmod(hour, 1.0)
 
-
-## Toy-box air: crisper colour, a clearer sky by day and a warm nursery fill.
-## At dusk the fill and sun turn back toward white so the painted toys keep
-## their own colours and the warmth stays in the sky; at night the fill steps
-## back and the street lamps light the squares (ART-70).
-func _air(phase: String, island: Dictionary) -> Dictionary:
-	match phase:
-		"dusk":
-			return {
-				"fog": (island.fog as Color).lerp(Color("#f4e6c6"), 0.05),
-				"ambient": (island.ambient as Color).lerp(Color("#f1ecff"), 0.45), "sun": (island.sun as Color).lerp(Color("#fff0dc"), 0.4),
-				"ambient_energy": float(island.ambient_energy) * 1.1, "saturation": 1.26,
-			}
-		"night":
-			return {
-				"fog": (island.fog as Color).lerp(Color("#24304a"), 0.2),
-				"ambient": (island.ambient as Color).lerp(Color("#fff0d2"), 0.06), "ambient_energy": float(island.ambient_energy) * 0.82,
-				"sun_energy": float(island.sun_energy) * 0.8, "saturation": 1.16,
-			}
-	return {
-		"sky": (island.sky as Color).lerp(Color("#a8d8f4"), 0.22), "fog": (island.fog as Color).lerp(Color("#f4e6c6"), 0.2),
-		"ambient": (island.ambient as Color).lerp(Color("#fff0d2"), 0.22), "saturation": 1.18,
-	}
-
 func map_snapshot() -> Dictionary:
 	var land: Array[Rect2] = []
 	var areas: Array[Dictionary] = []

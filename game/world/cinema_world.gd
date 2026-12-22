@@ -331,21 +331,6 @@ func set_time_of_day(phase_id: Variant) -> void:
 	if _scenery != null: _scenery.apply_time_of_day(lamp_energy_for_phase)
 	if _life != null: _life.apply_time_of_day(lamp_energy_for_phase, active_time_phase)
 
-
-## A warm, golden film-lot haze by day; after dark a deep velvet night that
-## lets the marquee, the screen and the searchlights glow.
-func _air(phase: String, island: Dictionary) -> Dictionary:
-	var evening := phase in ["dusk", "night"]
-	return {
-		"sky": (island.sky as Color).lerp(Color("#1c1636") if phase == "night" else Color("#f4dcb0"), 0.24),
-		"fog": (island.fog as Color).lerp(Color("#2a2140") if evening else Color("#f6e6c8"), 0.3),
-		"ambient": (island.ambient as Color).lerp(Color("#b8a0d8") if evening else Color("#fff1dc"), 0.22),
-		"ambient_energy": float(island.ambient_energy) * (1.0 if evening else 1.06),
-		"saturation": 1.06,
-		"glow": float(island.glow) + (0.1 if evening else 0.02),
-	}
-
-
 func map_snapshot() -> Dictionary:
 	var areas: Array[Dictionary] = []
 	var land: Array[Rect2] = []

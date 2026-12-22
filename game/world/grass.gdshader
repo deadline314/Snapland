@@ -1,6 +1,10 @@
 shader_type spatial;
 render_mode cull_back;
 
+#include "res://game/world/decay.gdshaderinc"
+// What the lawn became once nobody watered it.
+global uniform sampler2D snapland_dead_ground : source_color, repeat_enable, filter_linear_mipmap;
+
 // 0 dry .. 1 soaked: set by a passing shower (ART-72).
 global uniform float snapland_wetness;
 
@@ -72,4 +76,26 @@ void fragment() {
 	// shadows read as shadows instead of disappearing on grass.
 	ALBEDO = meadow * shade * (1.0 - 0.18 * snapland_wetness);
 	ROUGHNESS = mix(0.97, 0.6, snapland_wetness);
+	SPECULAR = 0.2;
+	float worn = decay_at(world_position.xz);
+	// The lawn dies in patches, not along a ruler.
+	worn = smoothstep(0.32, 0.62, worn + (patches - 0.5) * 0.55 * step(0.001, worn) * step(worn, 0.999));
+	if (worn > 0.0) {
+		vec3 dead = texture(snapland_dead_ground, world_position.xz * 0.085).rgb;
+		// A second, turned sampling breaks the repeat across open ground.
+		vec3 far_dead = texture(snapland_dead_ground, mat2(vec2(0.76, 0.65), vec2(-0.65, 0.76)) * world_position.xz * 0.031 + 0.4).rgb;
+		dead = dead * (0.45 + 1.1 * dot(far_dead, vec3(0.33))) * 1.25;
+		if (district_blend) {
+			vec4 tint = texture(district_tint, (cell - tint_origin) * tint_inverse_size);
+			dead = mix(dead, dead * (0.55 + tint.rgb), tint.a * 0.7);
+		}
+		// Weeds hold on where the old turf patches were.
+		dead = mix(dead, vec3(0.105, 0.125, 0.085) * (0.7 + tone * 0.6), clover * 0.5 + blade * 0.35);
+		ALBEDO = mix(ALBEDO, dead, worn);
+		vec4 broad = texture(snapland_grime, world_position.xz * 0.031);
+		float pool = smoothstep(0.62, 0.70, broad.a) * worn;
+		ALBEDO *= 1.0 - 0.5 * pool;
+		ROUGHNESS = mix(ROUGHNESS, 0.08, pool);
+		SPECULAR = mix(SPECULAR, 0.5, pool);
+	}
 }

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_back;
 
+#include "res://game/world/decay.gdshaderinc"
+
 // 0 dry .. 1 soaked: set by a passing shower (ART-72).
 global uniform float snapland_wetness;
 
@@ -63,4 +65,12 @@ void fragment() {
 	sand = mix(sand, turf_color.rgb * (0.9 + grain * 0.2), step(1.0 - fringe * 0.85, cell_seed(cell + 5.0)));
 	ALBEDO = sand * (1.0 - 0.28 * snapland_wetness);
 	ROUGHNESS = mix(mix(0.96, 0.6, wet), 0.45, snapland_wetness);
+	SPECULAR = 0.3;
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, vec3(0.0, 1.0, 0.0), 0.9);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 }

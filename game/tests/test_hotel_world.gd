@@ -159,8 +159,7 @@ func _check_lamps() -> void:
 	_check(lit > 0 and lit <= 8 and shadowed <= 2, "at night at most eight lamps are lit and two cast shadows")
 	_world.set_time_of_day("noon")
 	_check(_world.lamps.all(func(lamp: Light3D) -> bool: return lamp.light_energy == 0.0), "by day every lamp is off")
-	var island := {"fog": Color.WHITE, "ambient": Color.WHITE, "glow": 0.0}
-	_check(_world._air("night", island).fog != _world._air("noon", island).fog, "the hotel's air turns indigo after dark")
+	_check(_world.environment_target("night").fog != _world.environment_target("noon").fog, "the hotel's air turns indigo after dark")
 
 
 func _check_life() -> void:

@@ -35,7 +35,7 @@ func _run() -> void:
 			var ground_offset: Vector3=record.ground_offset
 			if not is_equal_approx(contact.position.x,ground_offset.x) or not is_equal_approx(contact.position.z,ground_offset.z):
 				_fail("The %s contact shadow is not centred below its actor."%phase_id)
-		if world.environment.background_color != profile.sky_color:
+		if world.environment.background_color != world.environment_target(phase_id).sky:
 			_fail("The %s sky profile was not applied." % phase_id)
 		var active_lamps := 0
 		for lamp in world.lamps:

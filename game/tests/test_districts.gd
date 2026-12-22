@@ -335,9 +335,11 @@ func _check_blend(world: Node3D, host: Node) -> void:
 			_check(is_equal_approx(total, 1.0), "%s shares of light sum to one (%.3f)" % [region, total])
 			var share := float(weights[region])
 			var gap := _air_gap(world.environment, district_air)
-			if share < last_share - 0.0001 or gap > last_gap + 0.0001: monotonic = false
+			# A neighbour reaching the same strip pulls the air its own way; judge the gap only between two regions.
+			var shared_by_two := float(weights.welcome) + share > 0.9999
+			if share < last_share - 0.0001 or (shared_by_two and is_finite(last_gap) and gap > last_gap + 0.0001): monotonic = false
 			last_share = share
-			last_gap = gap
+			last_gap = gap if shared_by_two else INF
 		_check(monotonic, "%s sky, fog and fill change monotonically across its band" % region)
 		_check(is_equal_approx(last_share, 1.0) and _air_gap(world.environment, district_air) < 0.01, "%s air is its own inside its claim" % region)
 		_check(_air_gap_targets(island_air, district_air) > 0.03, "%s has its own air to blend toward" % region)

@@ -20,11 +20,12 @@ extends Node3D
 ## Reduced motion keeps the meaning (framing, emote, hold) but cuts instead of
 ## gliding and the emote does not bounce.
 
+const LongLens = preload("res://game/world/long_lens.gd")
 const GLIDE_SECONDS := 0.45
 const EMOTE_SECONDS := 1.6
 ## The subtitle covers the lower third, so a framed actor sits a little high.
 const SUBTITLE_LIFT := 0.16
-## Orthographic framing only needs the focus in front of the near plane; this is room to spare.
+## Keeps the focus well in front of the lens, so a close shot stays a long-lens shot.
 const MIN_DEPTH := 20.0
 const MARKS := ["!", "?", "!?", "…", "♪", "♥", "sweat"]
 const PROPS := ["bowtie", "note", "bell", "leaf_seat"]
@@ -43,7 +44,7 @@ var _turned: Dictionary = {}
 var _doubles: Dictionary = {}
 var _prop: Sprite3D
 var _prop_holder: Node3D
-var camera: Camera3D
+var camera: LongLens
 var _world_camera: Camera3D
 var _start: Transform3D
 var _start_size := 0.0
@@ -58,11 +59,11 @@ func begin(world_camera: Camera3D, reduced_motion: bool) -> bool:
 	if is_instance_valid(camera) or not is_instance_valid(world_camera) or not is_inside_tree(): return false
 	_world_camera = world_camera
 	_reduced = reduced_motion
-	camera = Camera3D.new()
+	camera = LongLens.new()
 	camera.name = "StageCueCamera"
 	camera.projection = world_camera.projection
 	camera.size = world_camera.size
-	camera.fov = world_camera.fov
+	if world_camera is LongLens: camera.focus_depth = world_camera.focus_depth
 	camera.far = world_camera.far
 	camera.near = world_camera.near
 	add_child(camera)
@@ -207,10 +208,11 @@ func _clear_prop() -> void:
 	_prop_holder = null
 
 ## Framing keeps the world camera's angle (billboards stay upright); it only
-## slides along the view plane and changes the orthographic size.
+## slides along the view plane and changes the height in view (LongLens.size).
 func _frame(frame: String, speaker_id: String, zoom: float) -> void:
 	var target_transform := _start
 	var target_size := _start_size * clampf(zoom, 0.35, 1.4)
+	var target_depth := LongLens.FOLLOW_DEPTH
 	if frame != "wide":
 		var focus := Vector3.INF
 		if frame == "encounter":
@@ -231,22 +233,28 @@ func _frame(frame: String, speaker_id: String, zoom: float) -> void:
 		# Keep the focus comfortably in front of the lens: a target that lies behind the
 		# starting camera (the island seen from the ferry) would otherwise fall past the near plane.
 		var depth := maxf(forward.dot(focus - _start.origin), MIN_DEPTH)
+		target_depth = depth
 		target_transform.origin = focus - forward * depth - _start.basis.y.normalized() * target_size * SUBTITLE_LIFT
 	if is_instance_valid(_tween): _tween.kill()
 	if _reduced:
 		camera.global_transform = target_transform
 		camera.size = target_size
+		camera.focus_depth = target_depth
+		camera.refresh()
 		return
 	if frame == "encounter":
 		# Cut to the clear marks, then ease in a few percent. Never show
 		# the repositioning as an unanimated slide across the plaza.
 		camera.global_transform = target_transform
 		camera.size = target_size * 1.07
+		camera.focus_depth = target_depth
+		camera.refresh()
 	# Long pans (across the bay to the island) take a little longer than a punch-in.
 	var seconds := clampf(camera.global_position.distance_to(target_transform.origin) / 24.0, GLIDE_SECONDS, 1.1)
 	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(camera, "global_transform", target_transform, seconds)
 	_tween.tween_property(camera, "size", target_size, seconds)
+	_tween.tween_property(camera, "focus_depth", target_depth, seconds)
 
 func _head(node: Node3D) -> Vector3:
 	var height := 1.0

@@ -323,12 +323,6 @@ func set_time_of_day(phase_id: Variant) -> void:
 	_update_lamp_selection(true)
 	_scenery.apply_time_of_day(active_time_phase)
 
-## Always dusk in the valley: its own haze, fill and key light, and neon bloom
-## at every hour. On the island this is the air the walker meets in the market.
-func _air(phase: String, _island: Dictionary) -> Dictionary:
-	return Atmosphere.air(phase)
-
-
 func refresh_label_fonts(font: Font) -> void:
 	super.refresh_label_fonts(font)
 	_scenery.props.fit_stacked_labels()

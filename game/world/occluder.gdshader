@@ -1,6 +1,12 @@
 shader_type spatial;
 render_mode cull_back;
 
+#include "res://game/world/decay.gdshaderinc"
+// How much of the region's wear this surface takes; 0 keeps it factory clean.
+uniform float wear = 1.0;
+varying vec3 world_position;
+varying vec3 world_normal;
+
 uniform vec4 occluder_tint : source_color = vec4(1.0);
 uniform float occluder_roughness : hint_range(0.0, 1.0) = 0.92;
 uniform vec4 occluder_emission : source_color = vec4(0.0);
@@ -21,6 +27,11 @@ float stable_screen_noise(vec2 pixel) {
 }
 
 uniform bool foreground_actor = false;
+
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
 
 void fragment() {
 	float backdrop = 1.0;
@@ -46,5 +57,12 @@ void fragment() {
 	ROUGHNESS = occluder_roughness;
 	EMISSION = occluder_emission.rgb * occluder_emission_energy;
 	METALLIC = occluder_metallic;
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 	ALBEDO *= backdrop;
 }

@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://game/world/decay.gdshaderinc"
 // Sand banks and shore rocks that meet the sea. The surface reads its own height
 // above the water level, so the wet band and the lapping foam line follow the real
 // mesh on every side and move with the tide.
@@ -43,4 +44,12 @@ void fragment() {
 	swash *= step(0.3, cell_seed(vec2(floor(cell.x * 0.34) + floor(cell.y * 0.34), 3.0)));
 	ALBEDO = mix(ground, foam_color.rgb, swash * 0.85);
 	ROUGHNESS = mix(0.96, 0.55, wet);
+	SPECULAR = 0.3;
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, vec3(0.0, 1.0, 0.0), 0.8);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 }

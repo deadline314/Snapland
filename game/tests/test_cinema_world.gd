@@ -208,8 +208,7 @@ func _check_lamps() -> void:
 	_check(life.searchlights.all(func(light: MeshInstance3D) -> bool: return not light.visible), "by day the searchlights are put away")
 	_check(night_film > float(life.film.get_shader_parameter("brightness")) + 0.3 and night_beam > float(life.beam_material.get_shader_parameter("strength")) * 3.0,
 		"after dark the screen glows brighter and the projector's beam shows")
-	var island := {"sky": Color.WHITE, "fog": Color.WHITE, "ambient": Color.WHITE, "ambient_energy": 1.0, "glow": 0.0}
-	_check(_world._air("night", island).sky != _world._air("noon", island).sky, "the lot's sky turns to velvet after dark")
+	_check(_world.environment_target("night").sky != _world.environment_target("noon").sky, "the lot's sky turns to velvet after dark")
 
 
 func _check_life() -> void:

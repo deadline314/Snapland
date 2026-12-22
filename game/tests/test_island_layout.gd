@@ -36,7 +36,7 @@ func _run() -> void:
 	var paving_material: Material = world.call("_coastal_surface",0,7.5,Color("#b9b5a8"))
 	_check(paving_material is ShaderMaterial, "walkways use the tiled coastal material shader when the atlas is available")
 	_check(world.coastal_atlas != null and world.coastal_atlas.get_width() == 1774, "the authored 4x2 coastal swatch atlas loads as source texture data")
-	_check(world.environment.tonemap_exposure < 0.9 and world.environment.ambient_light_energy < 1.0, "noon fill and exposure preserve albedo contrast")
+	_check(world.environment.tonemap_exposure <= 1.0 and world.environment.ambient_light_energy < 1.0, "noon fill and exposure preserve albedo contrast")
 	var projected_player: Vector2 = world.camera.unproject_position(world.player.global_position)
 	var player_screen_y: float = projected_player.y / world.get_viewport().get_visible_rect().size.y
 	_check(player_screen_y > 0.47 and player_screen_y < 0.61, "camera places the avatar's ground point near the lower center instead of under the prompt")

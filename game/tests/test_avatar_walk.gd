@@ -55,7 +55,8 @@ func _initialize() -> void:
 		assert(is_equal_approx(half, ParkWorld.WALK_STRIDE_DISTANCE * 0.5), "%s: half a stride reaches the opposite step" % direction)
 		assert(ParkWorld.walk_frame_for_phase(ParkWorld.advance_walk_phase(0.0, stride * 0.125 + 0.0001, stride)) == 1, "%s: an eighth of the stride advances one of eight frames" % direction)
 	assert(stride_ratio_ok(strides), "measured strides agree across directions within 25 percent")
-	assert(ParkWorld.AVATAR_RUN_SPEED / float(strides["right"]) * 2.0 <= 3.3, "default pace keeps the authored walk at or under about three steps per second")
+	assert(ParkWorld.AVATAR_WALK_SPEED / float(strides["right"]) * 2.0 <= 3.3, "the careful walk stays at or under about three steps per second")
+	assert(ParkWorld.AVATAR_RUN_SPEED / (float(strides["right"]) * ParkWorld.stride_reach(ParkWorld.AVATAR_RUN_SPEED)) * 2.0 <= 5.0, "the run lengthens its stride instead of blurring the feet")
 	assert(is_equal_approx(ParkWorld.advance_walk_phase(0.4, 1.0, 0.0), ParkWorld.advance_walk_phase(0.4, 1.0)), "an invalid stride falls back to the phase span instead of dividing by zero")
 	assert(ParkWorld.load_walk_strides("res://missing-walk-strides.json").is_empty(), "a missing calibration file reports empty so the world uses its fallback stride")
 	var partition_a := 0.0
@@ -77,7 +78,7 @@ func _probe_world_travel() -> void:
 	await physics_frame
 	var initial_phase: float = world.walk_distance_phase
 	Input.action_press("move_right")
-	for _step in range(3): await physics_frame
+	for _step in range(16): await physics_frame
 	var right_phase: float = world.walk_distance_phase
 	var right_start: Vector3 = world.player.global_position
 	for _step in range(4): await physics_frame
@@ -85,8 +86,8 @@ func _probe_world_travel() -> void:
 	assert(world.walk_distance_phase > initial_phase, "world increments its phase from post-slide horizontal displacement while moving")
 	assert(world.facing == "right", "world uses the measured displacement for its authored facing")
 	var right_travel := Vector2(world.player.global_position.x - right_start.x, world.player.global_position.z - right_start.z).length()
-	var expected_right := ParkWorld.advance_walk_phase(right_phase, right_travel, world.walk_stride_for("right"))
-	assert(absf(wrapf(world.walk_distance_phase - expected_right, -1.4, 1.4)) < 0.002, "world advances the cycle by real travel over the measured right stride")
+	var expected_right := ParkWorld.advance_walk_phase(right_phase, right_travel, world.walk_stride_for("right") * ParkWorld.stride_reach(ParkWorld.AVATAR_RUN_SPEED))
+	assert(absf(wrapf(world.walk_distance_phase - expected_right, -1.4, 1.4)) < 0.002, "world advances the cycle by real travel over the measured right stride at running reach")
 	assert(not is_equal_approx(world.walk_stride_for("right"), ParkWorld.WALK_STRIDE_DISTANCE), "world uses the calibrated stride, not the phase span")
 	assert(world.avatar.texture != null, "world presents a cached authored walk texture")
 	# Slow starts (a quarter time scale gives a tiny first acceleration step) must still move.

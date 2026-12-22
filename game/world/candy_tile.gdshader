@@ -1,5 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley;
+
+#include "res://game/world/decay.gdshaderinc"
+// How much of the region's wear this surface takes; 0 keeps it factory clean.
+uniform float wear = 1.0;
 // Two-tone pastel surfaces of the candy factory in world space, so neighbouring
 // pieces line up: glazed checker tiles, awning stripes and banded towers. Each
 // tile gets a grout line, a one-texel bevel and its own slight tone.
@@ -99,4 +103,11 @@ void fragment() {
 	ALBEDO = mix(color, grout.rgb, seam);
 	ROUGHNESS = surface_roughness;
 	SPECULAR = 0.3;
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 }

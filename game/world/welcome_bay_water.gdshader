@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://game/world/sea_motion.gdshaderinc"
+#include "res://game/world/decay.gdshaderinc"
 
 uniform vec4 deep_color : source_color = vec4(0.067, 0.29, 0.37, 1.0);
 uniform vec4 shallow_color : source_color = vec4(0.24, 0.62, 0.58, 1.0);
@@ -71,9 +72,13 @@ void fragment() {
 	float lantern = dock_glow * dock_shelf * smoothstep(0.09, 0.36, dock) * flecks;
 
 	vec3 water = mix(deep_color.rgb, shallow_color.rgb, shallow);
+	// Past the upkeep line the bay is oil and runoff, not a postcard.
+	float foul = decay_at(p);
+	float slick = texture(snapland_grime, p * 0.023 + vec2(swell * 0.01)).g;
+	water = mix(water, mix(vec3(0.020, 0.040, 0.048), vec3(0.075, 0.095, 0.088), shallow * (0.55 + slick)), foul);
 	ALBEDO = water * (0.93 + swell * 0.15 - ruffle * 0.07)
 		+ foam_color.rgb * (flecks * mix(0.11, 0.045, shallow) + foam * 0.42 + ripples * 0.1 + glints * 0.3);
 	EMISSION = vec3(0.095, 0.046, 0.014) * lantern;
-	ROUGHNESS = mix(0.68, 0.49, shallow);
+	ROUGHNESS = mix(mix(0.68, 0.49, shallow), 0.22 + slick * 0.2, foul);
 	METALLIC = 0.02;
 }

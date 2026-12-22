@@ -90,22 +90,6 @@ func set_time_of_day(phase_id: Variant) -> void:
 	if _scenery != null:
 		_scenery.apply_time_of_day(lamp_energy_for_phase)
 
-## Sugar air: rosy light, a warmer sun and colours a little sweeter than outside.
-## After dark only a hint of the rose stays, so the night is dark and the cane
-## lamps make the pools of light (ART-70).
-func _air(phase: String, island: Dictionary) -> Dictionary:
-	if phase == "night":
-		return {
-			"ambient": (island.ambient as Color).lerp(Color("#c98fb0"), 0.12), "fog": (island.fog as Color).lerp(Color("#3e2c48"), 0.35),
-			"sky": (island.sky as Color).lerp(Color("#4a3a5e"), 0.3), "ambient_energy": float(island.ambient_energy) * 0.8,
-			"sun_energy": float(island.sun_energy) * 0.75, "saturation": 1.12, "glow": float(island.glow) + 0.03,
-		}
-	return {
-		"ambient": (island.ambient as Color).lerp(Color("#ffc9dd"), 0.34), "fog": (island.fog as Color).lerp(Color("#f3bfd2"), 0.4),
-		"sky": (island.sky as Color).lerp(Color("#f0c4d6"), 0.3), "sun": (island.sun as Color).lerp(Color("#ffe0ec"), 0.25),
-		"saturation": 1.17, "glow": float(island.glow) + 0.02,
-	}
-
 func _process(delta: float) -> void:
 	super._process(delta)
 	if reduced_motion:

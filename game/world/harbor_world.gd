@@ -98,13 +98,6 @@ func set_time_of_day(phase_id: Variant) -> void:
 	if _scenery != null:
 		_scenery.apply_time_of_day(lamp_energy_for_phase, air_target.sky)
 
-## Sea air: a paler, cooler haze and a little more light thrown back off the water.
-func _air(_phase: String, island: Dictionary) -> Dictionary:
-	return {
-		"ambient": (island.ambient as Color).lerp(Color("#cfe9f2"), 0.26), "ambient_energy": float(island.ambient_energy) * 1.1,
-		"fog": (island.fog as Color).lerp(Color("#bfe0e8"), 0.35), "saturation": 0.98,
-	}
-
 func _process(delta: float) -> void:
 	super._process(delta)
 	var target := 1.0 if _high_tide else 0.0

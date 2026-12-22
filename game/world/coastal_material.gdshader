@@ -10,6 +10,9 @@ uniform vec4 tint : source_color = vec4(1.0);
 // Registered buildings use a controller-owned copy of the source material.
 // Floors retain their untouched source; no per-mesh instance buffer is needed.
 #include "res://game/world/building_shade.gdshaderinc"
+#include "res://game/world/decay.gdshaderinc"
+// How much of the region's wear this surface takes; 0 keeps it factory clean.
+uniform float wear = 1.0;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -45,5 +48,12 @@ void fragment() {
 	ALBEDO *= 1.0 - 0.3 * snapland_wetness;
 	ROUGHNESS = mix(0.86, 0.3, snapland_wetness);
 	SPECULAR = mix(0.14, 0.5, snapland_wetness);
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 	ALBEDO *= backdrop;
 }

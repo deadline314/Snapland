@@ -1,5 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley;
+
+#include "res://game/world/decay.gdshaderinc"
+// How much of the region's wear this surface takes; 0 keeps it factory clean.
+uniform float wear = 1.0;
 // Painted wooden toy blocks. One batch of unit shapes builds a whole town: the
 // instance colour is the paint, and the shader adds what makes a block read as a
 // block at any size: a worn lighter chamfer along every edge, a faint wood grain
@@ -20,6 +24,7 @@ varying vec3 local_position;
 varying vec3 local_normal;
 varying vec3 half_size;
 varying vec3 world_position;
+varying vec3 world_normal;
 
 float cell_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -31,6 +36,7 @@ void vertex() {
 	local_normal = NORMAL;
 	half_size = size * 0.5;
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	paint = COLOR.rgb;
 }
 
@@ -68,4 +74,11 @@ void fragment() {
 	ALBEDO = mix(color, color * 1.16 + vec3(0.05), worn * 0.75);
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.3;
+	vec3 worn_albedo = ALBEDO;
+	float worn_roughness = ROUGHNESS;
+	float worn_specular = SPECULAR;
+	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear);
+	ALBEDO = worn_albedo;
+	ROUGHNESS = worn_roughness;
+	SPECULAR = worn_specular;
 }

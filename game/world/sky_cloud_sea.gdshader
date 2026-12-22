@@ -11,9 +11,9 @@ uniform bool bounded = true;
 // Object-space rect (min x, min z, max x, max z) the cloud keeps inside.
 uniform vec4 bounds = vec4(-22.0, -18.0, 22.0, 18.0);
 uniform float edge_depth = 3.2;
-uniform vec4 top_tone : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform vec4 mid_tone : source_color = vec4(0.91, 0.95, 1.0, 1.0);
-uniform vec4 low_tone : source_color = vec4(0.78, 0.85, 0.96, 1.0);
+uniform vec4 top_tone : source_color = vec4(0.42, 0.42, 0.42, 1.0);
+uniform vec4 mid_tone : source_color = vec4(0.33, 0.35, 0.37, 1.0);
+uniform vec4 low_tone : source_color = vec4(0.22, 0.26, 0.30, 1.0);
 
 const float TEXEL = 0.0625;
 const vec2 WIND = vec2(0.86, 0.51);

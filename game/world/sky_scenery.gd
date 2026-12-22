@@ -118,7 +118,8 @@ static func puff_material(owner: Node3D) -> StandardMaterial3D:
 	material.rim = 0.45
 	material.rim_tint = 0.2
 	material.backlight_enabled = true
-	material.backlight = Color(0.32, 0.34, 0.4)
+	material.backlight = Color(0.10, 0.11, 0.13)
+	material.albedo_color = Color("#8b9094")
 	owner.material_cache["sky:cloud-puff"] = material
 	return material
 

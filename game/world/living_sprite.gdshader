@@ -3,6 +3,7 @@ render_mode cull_disabled, depth_draw_opaque;
 
 #include "res://game/world/wind.gdshaderinc"
 #include "res://game/world/island_billboard.gdshaderinc"
+#include "res://game/world/decay.gdshaderinc"
 
 uniform sampler2D texture_albedo : source_color, filter_nearest, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -23,6 +24,10 @@ uniform float saturation : hint_range(0.0, 1.5) = 1.0;
 // on a time-of-day change, independent of a temporary close-up.
 uniform vec4 actor_light = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float portrait_fill : hint_range(0.0, 0.5) = 0.0;
+// Body lean in metres at the crown; the soles stay planted.
+uniform float lean = 0.0;
+
+varying float neglect;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 
@@ -39,7 +44,10 @@ void vertex() {
 	vec2 local_uv = (UV - uv_rect.xy) / max(uv_rect.zw, vec2(0.000001));
 	float top_weight = 1.0 - smoothstep(0.05, 0.95, local_uv.y);
 	float root_safe_weight = top_weight * top_weight;
+	VERTEX.x += lean * (1.0 - smoothstep(0.0, 0.95, local_uv.y));
+	neglect = 0.0;
 	if (motion_kind == 0) {
+		neglect = decay_at(MODEL_MATRIX[3].xz);
 		// Foliage rides the shared gust field: a light flutter when calm, a
 		// lean with a faster flutter while a gust front passes over its root.
 		vec2 root = MODEL_MATRIX[3].xz;
@@ -133,7 +141,9 @@ void fragment() {
 		texel.a *= step(keep * 0.9, rise * rise);
 		texel.rgb *= mix(0.62, 1.0, smoothstep(0.0, 2.5, rise));
 	}
-	texel.rgb = mix(vec3(dot(texel.rgb, LUMA)), texel.rgb, saturation);
+	texel.rgb = mix(vec3(dot(texel.rgb, LUMA)), texel.rgb, saturation * (1.0 - neglect * 0.72));
+	// Nobody waters anything past the maintained line.
+	texel.rgb *= mix(vec3(1.0), vec3(0.62, 0.58, 0.52), neglect);
 	texel *= tint;
 	// A billboard only has one normal. Return part of the original face paint
 	// in shadow and leave the remainder to the sun and the street lamps.

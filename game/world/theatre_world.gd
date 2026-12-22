@@ -533,18 +533,12 @@ func lamp_level(lamp: Light3D) -> float:
 	return level * (1.0 - 0.75 * _house) if lamp.has_meta(&"house") else level
 
 
-## On the islet a violet hush hangs over the bay before the show. Below, the
+## The islet keeps the region's own ColdAir. Below, the
 ## theatre has its own dark: no sun, a deep plum air, and the fill light
 ## sinking as the house goes dark, so the stage is the brightest thing there.
 func _air(_phase: String, island: Dictionary) -> Dictionary:
 	if not _below:
-		return {
-			"sky": (island.sky as Color).lerp(Color("#5b3a73"), 0.16),
-			"fog": (island.fog as Color).lerp(Color("#7a5a8e"), 0.14),
-			"ambient": (island.ambient as Color).lerp(Color("#f0d2ff"), 0.12),
-			"saturation": 1.1,
-			"glow": float(island.glow) + 0.02,
-		}
+		return {}
 	return {
 		"sky": Color("#0b0712"),
 		"fog": Color("#3a2848").lerp(Color("#1c1426"), _house),

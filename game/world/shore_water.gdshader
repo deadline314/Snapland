@@ -1,6 +1,7 @@
 shader_type spatial;
 
 #include "res://game/world/sea_motion.gdshaderinc"
+#include "res://game/world/decay.gdshaderinc"
 // Sea for a region whose shore is a set of axis-aligned land rectangles.
 // One analytic shore distance drives the shelf colour and the contact foam, so
 // foam hugs every side of every quay regardless of the camera angle. Shoals are
@@ -102,10 +103,13 @@ void fragment() {
 	// Submerged sand shows through as a paler patch once the tide covers it.
 	water = mix(water, shallow_color.rgb * 1.16 + vec3(0.05, 0.045, 0.01), shoal_core * 0.45);
 	water = mix(water, far_color.rgb, distant * 0.75);
+	float foul = decay_at(p);
+	float slick = texture(snapland_grime, p * 0.023 + vec2(swell * 0.01)).g;
+	water = mix(water, mix(vec3(0.020, 0.040, 0.048), vec3(0.075, 0.095, 0.088), shallow * (0.55 + slick)), foul * 0.92);
 	flecks *= 1.0 - distant * 0.6;
 	ALBEDO = mix(water * (0.93 + swell * 0.13 - ruffle * 0.06) + foam_color.rgb * (flecks * mix(0.12, 0.05, shallow) + ripples * 0.1 + glints * 0.28), foam_color.rgb, clamp(foam, 0.0, 1.0) * 0.82);
 	// A little of the sky colour keeps dusk and night water from turning to mud.
 	EMISSION = mix(sky_color.rgb, deep_color.rgb, 0.45) * mix(0.085, 0.035, shallow);
-	ROUGHNESS = mix(0.68, 0.49, shallow);
+	ROUGHNESS = mix(mix(0.68, 0.49, shallow), 0.22 + slick * 0.2, foul);
 	METALLIC = 0.02;
 }

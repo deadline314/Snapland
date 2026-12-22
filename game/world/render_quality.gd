@@ -14,10 +14,11 @@ const LEVELS: Array[String] = ["high", "balanced", "low"]
 ## msaa: edge smoothing for world geometry; it never blurs pixel-art textures.
 ## sun_splits: sun shadow cascades. small_shadows: whether props smaller than
 ## ParkWorld.SMALL_CASTER_SPAN cast shadows (each costs a draw per cascade and lamp).
+## lens_blur: depth of field in the full-screen finish; the colour grade always runs.
 const PROFILES := {
-	"high": {"ssao": true, "glow": true, "lamp_shadows": 2, "active_lamps": 8, "cloud_shade": true, "air_particles": true, "sun_shadow_size": 4096, "msaa": Viewport.MSAA_2X, "sun_splits": 4, "small_shadows": 1},
-	"balanced": {"ssao": true, "glow": true, "lamp_shadows": 1, "active_lamps": 8, "cloud_shade": true, "air_particles": true, "sun_shadow_size": 2048, "msaa": Viewport.MSAA_DISABLED, "sun_splits": 2, "small_shadows": 0},
-	"low": {"ssao": false, "glow": false, "lamp_shadows": 0, "active_lamps": 5, "cloud_shade": false, "air_particles": false, "sun_shadow_size": 2048, "msaa": Viewport.MSAA_DISABLED, "sun_splits": 2, "small_shadows": 0},
+	"high": {"ssao": true, "glow": true, "lamp_shadows": 2, "active_lamps": 8, "cloud_shade": true, "air_particles": true, "sun_shadow_size": 4096, "msaa": Viewport.MSAA_2X, "sun_splits": 4, "small_shadows": 1, "lens_blur": 1.0},
+	"balanced": {"ssao": true, "glow": true, "lamp_shadows": 1, "active_lamps": 8, "cloud_shade": true, "air_particles": true, "sun_shadow_size": 2048, "msaa": Viewport.MSAA_DISABLED, "sun_splits": 2, "small_shadows": 0, "lens_blur": 1.0},
+	"low": {"ssao": false, "glow": false, "lamp_shadows": 0, "active_lamps": 5, "cloud_shade": false, "air_particles": false, "sun_shadow_size": 2048, "msaa": Viewport.MSAA_DISABLED, "sun_splits": 2, "small_shadows": 0, "lens_blur": 0.0},
 }
 
 static var _renderer_level_applied := ""

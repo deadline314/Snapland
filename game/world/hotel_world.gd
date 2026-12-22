@@ -206,19 +206,6 @@ func set_time_of_day(phase_id: Variant) -> void:
 	if _life != null:
 		_life.apply_time_of_day(lamp_energy_for_phase)
 
-
-## Dream air: a lavender haze by day; after dark a deep indigo with more bloom
-## from the lanterns, paper walls and stars.
-func _air(phase: String, island: Dictionary) -> Dictionary:
-	var evening := phase in ["dusk", "night"]
-	return {
-		"fog": (island.fog as Color).lerp(Color("#2e2652") if evening else Color("#dccff2"), 0.32),
-		"ambient": (island.ambient as Color).lerp(Color("#b8a6ff") if evening else Color("#efe2ff"), 0.24),
-		"saturation": 1.04,
-		"glow": float(island.glow) + (0.06 if evening else 0.015),
-	}
-
-
 func map_snapshot() -> Dictionary:
 	var areas: Array[Dictionary] = []
 	for area: Dictionary in AREAS:

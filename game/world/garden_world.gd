@@ -440,15 +440,6 @@ const HAZE := {"dawn": Color("#93a48c"), "noon": Color("#849e8a"), "dusk": Color
 const AMBIENT := {"dawn": Color("#f1ddc6"), "noon": Color("#e6ead2"), "dusk": Color("#d9b8a2"), "night": Color("#8a9aa8")}
 const AMBIENT_ENERGY := {"dawn": 0.5, "noon": 0.52, "dusk": 0.48, "night": 0.38}
 
-## The greenhouse keeps the island's sun but filters it: greener air, a softer key
-## light, and nights bright enough to read by the glow of the plants.
-func _air(phase: String, island: Dictionary) -> Dictionary:
-	return {
-		"sky": HAZE[phase], "fog": HAZE[phase], "ambient": AMBIENT[phase], "ambient_energy": AMBIENT_ENERGY[phase],
-		"sun": (island.sun as Color).lerp(Color("#dfebce"), 0.35), "sun_energy": minf(float(island.sun_energy), 1.05),
-	}
-
-
 ## Louvre light, night buds and lanterns follow the time of day.
 func _coordinate_lighting() -> void:
 	var evening := active_time_phase in ["dusk", "night"]
