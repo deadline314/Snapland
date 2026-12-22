@@ -1,14 +1,16 @@
 extends "res://game/world/park_world.gd"
-## Tidal Harbor: a stone and timber quay ring around a tidal lagoon and its lighthouse
-## islet. This script owns what the player can do here (walkable land, the tide, the
-## free ferry, every interaction point); harbor_scenery builds the place and
-## harbor_life animates it.
+## The drowned container port: a ring of quays around a tidal basin and the old
+## lighthouse, now a watchtower. This script owns what the player can do here
+## (walkable land, the tide, the free ferry, every interaction point);
+## harbor_scenery builds the place, harbor_life animates it and harbor_curios
+## holds the small things that answer when touched.
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Props := preload("res://game/world/harbor_props.gd")
 const Scenery := preload("res://game/world/harbor_scenery.gd")
 const Life := preload("res://game/world/harbor_life.gd")
+const Curios := preload("res://game/world/harbor_curios.gd")
 const BOUNDS := Rect2(-15, -12, 30, 24)
-## West quay, east boardwalk, north quay, south boardwalk, lighthouse islet, bridge.
+## West quay, east steel pier, north quay, south plank deck, watchtower islet, bridge.
 const LAND: Array[Rect2] = [
 	Rect2(-15, -12, 6, 24), Rect2(9, -12, 6, 24),
 	Rect2(-9, -12, 18, 4), Rect2(-9, 8, 18, 4),
@@ -21,22 +23,22 @@ const GROUND_Y := 0.2
 const LOW_WATER := -0.36
 const HIGH_WATER := -0.04
 const TIDE_SECONDS := 1.6
-## Minigame entries: id, title, interaction point (x, z), stall placement, awning tint
-## and rooftop emblem. "N" stalls stand behind the point facing the camera, "D" stalls
-## stand diagonally behind it on the east boardwalk, and "" has no stall.
+## Minigame entries: id, title, interaction point (x, z), stall placement, paint
+## and the machine over its sign. "N" booths stand behind the point facing the camera,
+## "D" booths stand diagonally behind it on the east pier, and "" has no booth.
 const GAMES := [
-	["game-013", "浪間小艇", 12.0, 0.0, "D", "#8fd0c8", "boat"],
-	["game-014", "潮汐沙路", 12.0, 5.6, "D", "#f0907a", "flags"],
+	["game-013", "浪間小艇", 12.0, 0.0, "D", "#30473f", "boat"],
+	["game-014", "潮汐沙路", 12.0, 5.6, "D", "#6a3826", "flags"],
 	["game-015", "燈塔折光", 1.2, -0.6, "", "", ""],
-	["game-016", "繩結拖船", 12.0, -4.6, "D", "#f5cd7a", "rope"],
-	["game-017", "蟹洞彈珠", -4.0, 10.2, "N", "#f0907a", "crab"],
-	["game-018", "船艙配重", 0.0, 10.2, "N", "#8fd0c8", "crates"],
-	["game-019", "浮標接力", 4.0, 10.2, "N", "#f5cd7a", "buoy"],
-	["game-020", "帆影追逐", -4.0, -10.2, "N", "#8fd0c8", "sail"],
-	["game-021", "貝殼聽潮", 0.0, -10.2, "N", "#f0907a", "shell"],
-	["game-022", "錨鏈穿礁", 4.0, -10.2, "N", "#f5cd7a", "anchor"],
-	["game-023", "海鳥借風", 12.0, -10.2, "N", "#f0907a", "gull"],
-	["game-024", "潮鐘合閘", 12.0, 10.2, "D", "#8fd0c8", "bell"],
+	["game-016", "繩結拖船", 12.0, -4.6, "D", "#3c4b56", "rope"],
+	["game-017", "蟹洞彈珠", -4.0, 10.2, "N", "#6a3826", "crab"],
+	["game-018", "船艙配重", 0.0, 10.2, "N", "#565d5f", "crates"],
+	["game-019", "浮標接力", 4.0, 10.2, "N", "#6b5733", "buoy"],
+	["game-020", "帆影追逐", -4.0, -10.2, "N", "#30473f", "sail"],
+	["game-021", "貝殼聽潮", 0.0, -10.2, "N", "#6a3826", "shell"],
+	["game-022", "錨鏈穿礁", 4.0, -10.2, "N", "#3c4b56", "anchor"],
+	["game-023", "海鳥借風", 12.0, -10.2, "N", "#6a3826", "gull"],
+	["game-024", "潮鐘合閘", 12.0, 10.2, "D", "#30473f", "bell"],
 ]
 ## A stall keeps this far from its interaction point, which leaves 1.25 m clear.
 const STALL_REACH := 1.85
@@ -52,8 +54,10 @@ func _build_region_geometry() -> void:
 	await _scenery.build()
 	await build_pause()
 	_build_entries()
+	await build_pause()
 	_life = Life.new(self, _scenery)
 	_life.build()
+	Curios.new(self, _scenery, _life).build()
 	await build_pause()
 	_kit.finish()
 	_apply_tide()
@@ -64,8 +68,8 @@ func _build_entries() -> void:
 	_point("region:welcome", "返回迎賓大道", Vector3(-12, GROUND_Y, 5))
 	_point("harbor:tide", "潮汐鐘 · 預覽漲退潮", Vector3(-12, GROUND_Y, -1))
 	_point("harbor:rift", "查看逆潮港", Vector3(-12, GROUND_Y, 2))
-	# The gate spans the quay over the point; the walkway passes between its pilings.
-	Props.rift_gate(self, _kit, Vector3(-12, GROUND_Y, 2), 4.4)
+	# The sluice spans the quay over the point; the walkway passes between its pylons.
+	Props.rift_gate(self, _kit, _scenery.cold, Vector3(-12, GROUND_Y, 2), 4.4)
 	_point("harbor:ferry:shore", "免費渡船 · 前往燈塔", SHORE_DOCK)
 	_point("harbor:ferry:lighthouse", "免費渡船 · 返回岸邊", LIGHTHOUSE_DOCK)
 	_point("harbor:info:lighthouse", "燈塔與環形水路", Vector3(0, GROUND_Y, -2))
@@ -79,24 +83,32 @@ func _build_entries() -> void:
 		var yaw := -PI * 0.25 if diagonal else 0.0
 		var stall_at := at - Basis(Vector3.UP, yaw) * Vector3(0, 0, STALL_REACH)
 		if not diagonal:
-			# Row stalls stand on their own timber bays that reach out over the water.
+			# Row booths stand on their own steel bays that reach out over the water.
 			stall_at.y += 0.03
-			_kit.surface(_scenery.deck()).add(stall_at + Vector3(0, -0.3, -0.15), Vector3(2.5, 0.6, 1.7))
+			_kit.surface(_scenery.deck()).add(stall_at + Vector3(0, -0.3, -0.15), Vector3(2.7, 0.6, 1.8), Basis.IDENTITY, Props.STEEL.lightened(0.15))
 			for side: float in [-1.0, 1.0]:
-				_kit.piles().add(Vector3(stall_at.x + side * 1.2, -0.3, stall_at.z - 0.95), Vector3(0.26, 1.2, 0.26))
-			rows["north" if stall_at.z < 0.0 else "south"].append(stall_at + Vector3(0, 3.1, -0.5))
-		Props.stall(self, _kit, stall_at, yaw, game[1], Color(str(game[5])), game[6], index)
-	# Garlands run from sign to sign along the north and south rows.
+				_kit.posts().add(Vector3(stall_at.x + side * 1.25, -0.3, stall_at.z - 0.95), Vector3(0.26, 1.2, 0.26), Basis.IDENTITY, Props.RUST)
+			rows["north" if stall_at.z < 0.0 else "south"].append(stall_at + Vector3(0, 2.96, -0.5))
+		Props.stall(self, _kit, _scenery.cold, stall_at, yaw, game[1], Color(str(game[5])), game[6], index)
+	# Stolen current runs from booth to booth, with a bulb where it sags.
 	for row: Array in rows.values():
 		row.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.x < b.x)
 		for index in range(row.size() - 1):
-			var inset: Vector3 = (row[index + 1] - row[index]).normalized() * 0.95
-			_kit.bunting(row[index] + inset, row[index + 1] - inset, Scenery.PENNANT_COLORS, 0.3)
+			for strand in 2:
+				_scenery.cold.cable(row[index] + Vector3(0.8, -0.1 * strand, 0), row[index + 1] + Vector3(-0.8, 0.12 - 0.2 * strand, 0), 0.32 + 0.16 * strand, 0.024)
 
 func set_time_of_day(phase_id: Variant) -> void:
 	super.set_time_of_day(phase_id)
 	if _scenery != null:
-		_scenery.apply_time_of_day(lamp_energy_for_phase, air_target.sky)
+		_scenery.apply_time_of_day(_port_light(), air_target.sky)
+	if _life != null: _life.set_searchlight(_port_light())
+
+## Under this cloud the lamps never go out; at noon they burn at about half.
+func _port_light() -> float:
+	return maxf(lamp_energy_for_phase, 0.40)
+
+func lamp_level(lamp: Light3D) -> float:
+	return _port_light() * (4.2 if lamp is SpotLight3D else 1.45)
 
 func _process(delta: float) -> void:
 	super._process(delta)
@@ -131,9 +143,7 @@ func update_collection(_photos: Dictionary) -> void:
 	pass
 
 func ground_surface_y(position: Vector3) -> float:
-	# The islet out to sea is ground too, though nobody can walk to it.
-	var at := Vector2(position.x, position.z)
-	return GROUND_Y if _is_land(at) or Scenery.ISLET.has_point(at) else -0.4
+	return GROUND_Y if _is_land(Vector2(position.x, position.z)) else -0.4
 
 func _is_land(point: Vector2) -> bool:
 	for rect in LAND:

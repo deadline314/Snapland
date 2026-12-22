@@ -32,6 +32,7 @@ const REGIONS := {
 	},
 	"harbor": {
 		"day": {"sky": Color("#59686c"), "fog": Color("#61706f"), "fog_density": 0.0048, "ambient": Color("#869a98"), "sun_energy": 1.46, "shadow_tint": Color("#1c3a3a"), "saturation": 0.90},
+		"night": {"sky": Color("#0c1417"), "fog": Color("#182628"), "ambient": Color("#58747c"), "ambient_energy": 0.70},
 	},
 	"candy": {
 		"day": {"sky": Color("#6b6268"), "fog": Color("#85727c"), "fog_density": 0.0045, "ambient": Color("#a08d98"), "sun_energy": 1.60, "shadow_tint": Color("#43263a"), "light_tint": Color("#fff0f2"), "saturation": 1.00},

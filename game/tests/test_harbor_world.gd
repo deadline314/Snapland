@@ -43,7 +43,7 @@ func _run() -> void:
 		_check(snapshot.points.size() == world.points.size(), "map includes every actual interaction")
 		for point in snapshot.points:
 			_check(point.keys().size() == 3 and point.has("id") and point.has("label") and point.position is Vector3, "point snapshot only id/label/position")
-			_check(point.id in ["game-013", "game-014", "game-015", "game-016", "game-017", "game-018", "game-019", "game-020", "game-021", "game-022", "game-023", "game-024"] or point.id == "region:welcome" or point.id == "harbor:tide" or point.id == "harbor:rift" or point.id.begins_with("harbor:ferry:") or point.id.begins_with("harbor:info:"), "only delivered harbor games and existing regional interactions")
+			_check(point.id in ["game-013", "game-014", "game-015", "game-016", "game-017", "game-018", "game-019", "game-020", "game-021", "game-022", "game-023", "game-024"] or point.id == "region:welcome" or point.id == "harbor:tide" or point.id == "harbor:rift" or point.id.begins_with("harbor:ferry:") or point.id.begins_with("harbor:info:") or point.id.begins_with("harbor:curio:"), "only delivered harbor games and existing regional interactions")
 		var spawn: Vector3 = world.player.position
 		var shore_landing: Vector3 = world._point_by_id("harbor:ferry:shore").position
 		_check(_map_land(snapshot, Vector2(spawn.x, spawn.z)), "safe mapped spawn")
@@ -127,10 +127,10 @@ func _run() -> void:
 	_check(_progress_snapshot(progress) == before, "tides/ferries/exploration never mutate global phase/progress/rewards")
 	_finish()
 
-## Landmarks, lamp budget, tide visuals, reduced motion and the crabs that react to the
+## Landmarks, lamp budget, tide visuals, reduced motion and the rats that react to the
 ## player. Leaves the world blocked, still and at low tide, as the caller had it.
 func _check_scenery(world) -> void:
-	for landmark in ["HarborSea", "HarborShore0", "HarborShore5", "LowTideSandbar", "LowTideSandbarBank", "HarborLighthouse", "HarborLighthouseBeam", "HarborFerry", "HarborTideHand", "HarborTideBell"]:
+	for landmark in ["HarborSea", "HarborShore0", "HarborShore5", "LowTideSandbar", "LowTideSandbarBank", "HarborLighthouse", "HarborLighthouseBeam", "HarborFerry", "HarborCrane", "HarborCraneLoad", "HarborTideHand", "HarborTideBell"]:
 		_check(world.find_child(landmark, true, false) != null, "harbor landmark %s exists" % landmark)
 	_check(world.lamps.size() >= 6 and world.lamps.size() <= world.ACTIVE_LAMP_LIMIT, "every harbor lamp fits the lit budget, so none switches off as the player walks")
 	var sea: Node3D = world.find_child("HarborSea", true, false)
@@ -152,19 +152,19 @@ func _check_scenery(world) -> void:
 	await process_frame
 	var still_ferry := ferry.transform
 	var still_beam := beam.rotation
-	# Headless rendering does not keep multimesh poses, so ask where the crab is.
-	var crab_home: Vector2 = world._life.crab_position(4)
+	# Headless rendering does not keep multimesh poses, so ask where the rat is.
+	var rat_home: Vector2 = world._life.rat_position(4)
 	var visitor := Vector2(-6.2, 0.3)
 	world.player.position = Vector3(visitor.x, 0.2, visitor.y)
 	world.player.velocity = Vector3.ZERO
 	await create_timer(0.3).timeout
-	_check(ferry.transform == still_ferry and beam.rotation == still_beam and world._life.crab_position(4) == crab_home, "reduced motion holds boats, beam and crabs still")
+	_check(ferry.transform == still_ferry and beam.rotation == still_beam and world._life.rat_position(4) == rat_home, "reduced motion holds boats, beam and rats still")
 	world.apply_settings({"reduced_motion": false})
 	await create_timer(0.6).timeout
 	_check(ferry.transform != still_ferry and beam.rotation != still_beam, "boats bob and the beam turns with motion enabled")
-	var fled: Vector2 = world._life.crab_position(4)
-	_check(fled.distance_to(visitor) > crab_home.distance_to(visitor) + 0.3, "a crab scuttles away from the player")
-	_check(world.SANDBAR.has_point(fled), "the crab stays on its sandbar")
+	var fled: Vector2 = world._life.rat_position(4)
+	_check(fled.distance_to(visitor) > rat_home.distance_to(visitor) + 0.3, "a rat runs away from the player")
+	_check(world.SANDBAR.has_point(fled), "the rat stays on its silt bank")
 	_check(world.take_ferry("harbor:ferry:shore"), "ferry to the lighthouse")
 	await process_frame
 	await process_frame

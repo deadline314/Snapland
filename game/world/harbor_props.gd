@@ -1,248 +1,504 @@
 extends RefCounted
-## Signature props of the tidal harbor. Each builder goes through the scenery kit,
-## so textured parts batch across the region and trim merges into shared meshes.
+## Signature props of the drowned container port. Big faces come from the cold
+## kit's textured masses, small parts merge into the region's one trim mesh.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
+const Cold := preload("res://game/world/cold_kit.gd")
 const LIGHT_BEAM := preload("res://game/world/light_beam.gdshader")
-const CREAM := Color("#edddb8")
-const TEAL := Color("#246c6c")
-const CORAL := Color("#da705c")
-const GOLD := Color("#edbb65")
-const IRON := Color("#39474f")
-const DARK_WOOD := Color("#5a4632")
-const PALE_WOOD := Color("#d9b98a")
-const ROPE := Color("#c9b58a")
-const STONE := Color("#b9ad92")
-const WHITEWASH := Color("#f6efdc")
-const BEAM_LENGTH := 11.0
+## The port's only bright colour. Everything else stays low in saturation.
+const SODIUM := Color("#ff9438")
+const BONE := Color("#a7a397")
+const STEEL := Color("#4c565a")
+const DARK := Color("#161c1f")
+const RUST := Color("#6a3826")
+const GREEN := Color("#30473f")
+const SLATE := Color("#3c4b56")
+const OCHRE := Color("#6b5733")
+const WOOD := Color("#4a3e33")
+const PAINTS: Array[Color] = [Color("#8a4128"), Color("#3f6156"), Color("#48637a"), Color("#8a7038"), Color("#6f787a"), Color("#6a3632")]
 
-## Tapered banded tower with gallery, lantern room and a rotating beam. Returns the
-## parts the world animates (glass, rotor, beam material) and the tower top height.
-static func lighthouse(world: Node3D, kit: Kit, at: Vector3) -> Dictionary:
-	const BAND := 1.45
-	var top := 0.1 + BAND * 4.0
-	# The paved apron stays out of the cutaway group: its ray shape would sit below
-	# the height that floor probes start from.
-	kit.detail.tube(at + Vector3(0, 0.05, 0), 1.34, 1.26, 0.1, STONE, 14)
-	world.occlusion_controller.begin_building()
-	var radii := [0.94, 0.85, 0.76, 0.67, 0.58]
-	# The tint is above 1 on purpose: it lifts the sandstone tile to whitewash.
-	var whitewash: Material = world._coastal_surface(4, 1.55, Color(1.2, 1.385, 1.82))
-	var tower: MeshInstance3D
-	for band in range(4):
-		var segment: MeshInstance3D = world._cylinder(at + Vector3(0, 0.1 + BAND * (float(band) + 0.5), 0), radii[band], BAND, CREAM, radii[band + 1])
-		world._set_registered_surface(segment, whitewash if band % 2 == 0 else world._coastal_surface(3, 1.3))
-		if band == 0: tower = segment
-	tower.name = "HarborLighthouse"
-	var body := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	var cylinder := CylinderShape3D.new()
-	cylinder.radius = 0.94
-	cylinder.height = top
-	shape.shape = cylinder
-	shape.position.y = top * 0.5 - BAND * 0.5 - 0.1
-	body.add_child(shape)
-	tower.add_child(body)
-	var roof: MeshInstance3D = world._cylinder(at + Vector3(0, top + 1.58, 0), 0.76, 0.76, CORAL, 0.03)
-	world._set_registered_surface(roof, world._coastal_surface(3, 0.9, Color("#f2c9b8")))
-	var glass: MeshInstance3D = world._cylinder(at + Vector3(0, top + 0.77, 0), 0.46, 0.7, CREAM)
-	var glass_material := StandardMaterial3D.new()
-	glass_material.albedo_color = Color("#dcefe6")
-	glass_material.roughness = 0.35
-	glass_material.emission_enabled = true
-	glass_material.emission = Kit.WARM_GLOW
-	glass_material.emission_energy_multiplier = 0.0
-	world.material_cache["harbor:lantern-glass"] = glass_material
-	world._set_registered_surface(glass, glass_material)
+
+# --- The watchtower ---------------------------------------------------------------
+
+## The old lighthouse, taken over by the camera network: stained shaft, steel
+## gallery full of lenses, one searchlight. Returns the parts the world drives:
+## the turning head, its cone, the pool it throws and the spot light.
+static func watchtower(world: Node3D, kit: Kit, cold: Cold, at: Vector3) -> Dictionary:
+	const SHAFT := 6.2
+	cold.drum("concrete", at + Vector3(0, 0.45, 0), 2.5, 0.9, BONE.darkened(0.25))
+	cold.drum("concrete", at + Vector3(0, 1.1, 0), 2.1, 0.5, BONE.darkened(0.1))
+	# What is left of the white paint, then bare concrete above it.
+	cold.drum("concrete", at + Vector3(0, 2.6, 0), 1.86, 2.6, Color("#c9c6ba"))
+	cold.drum("concrete", at + Vector3(0, 5.05, 0), 1.72, 2.4, BONE.darkened(0.2))
+	kit.blocker(at + Vector3(0, SHAFT * 0.5, 0), Vector3(1.9, SHAFT, 1.9))
+	kit.contact(at, 3.6, 3.2)
 	var trim := Kit.Sculpt.new()
 	trim.frame = Transform3D(Basis.IDENTITY, at)
-	trim.tube(Vector3(0, 0.2, 0), 1.03, 0.97, 0.2, STONE, 14)
-	for band in range(1, 4):
-		trim.tube(Vector3(0, 0.1 + BAND * float(band), 0), radii[band] + 0.04, radii[band] + 0.04, 0.08, TEAL.darkened(0.25), 14)
-	trim.box(Vector3(0, 0.62, 0.9), Vector3(0.5, 0.94, 0.12), TEAL.darkened(0.2))
-	trim.box(Vector3(0, 1.15, 0.9), Vector3(0.7, 0.1, 0.18), CREAM)
-	trim.box(Vector3(0, 0.13, 1.05), Vector3(0.8, 0.08, 0.34), STONE.lightened(0.15))
-	trim.box(Vector3(0.12, 0.62, 0.97), Vector3(0.05, 0.05, 0.05), GOLD)
-	for window: Vector2 in [Vector2(0.55, 0.38), Vector2(-0.6, 0.6), Vector2(0.35, 0.84)]:
-		var facing := Basis(Vector3.UP, window.x)
-		var radius: float = lerpf(0.94, 0.58, window.y) - 0.02
-		trim.box(facing * Vector3(0, 0.1 + window.y * BAND * 4.0, radius), Vector3(0.26, 0.36, 0.08), Color("#24343c"), facing)
-		trim.box(facing * Vector3(0, -0.11 + window.y * BAND * 4.0, radius + 0.03), Vector3(0.36, 0.06, 0.12), CREAM, facing)
-	trim.tube(Vector3(0, top + 0.11, 0), 0.6, 1.02, 0.22, Color("#3a5560"), 14)
-	trim.tube(Vector3(0, top + 0.27, 0), 1.08, 1.08, 0.1, Color("#2c4048"), 14)
-	for post in range(10):
-		trim.box(Basis(Vector3.UP, TAU * float(post) / 10.0) * Vector3(0, top + 0.53, 1.02), Vector3(0.05, 0.42, 0.05), GOLD.darkened(0.15))
-		var chord := Basis(Vector3.UP, TAU * (float(post) + 0.5) / 10.0)
-		trim.box(chord * Vector3(0, top + 0.74, 0.97), Vector3(0.64, 0.045, 0.045), GOLD.darkened(0.15), chord)
-	trim.tube(Vector3(0, top + 0.37, 0), 0.56, 0.56, 0.1, Color("#2c4048"), 12)
-	for mullion in range(6):
-		trim.box(Basis(Vector3.UP, TAU * (float(mullion) + 0.5) / 6.0) * Vector3(0, top + 0.77, 0.47), Vector3(0.05, 0.7, 0.05), Color("#2c4048"))
-	trim.tube(Vector3(0, top + 1.16, 0), 0.62, 0.8, 0.08, Color("#2c4048"), 12)
-	trim.tube(Vector3(0, top + 2.06, 0), 0.035, 0.035, 0.26, GOLD, 6)
-	trim.tube(Vector3(0, top + 2.22, 0), 0.09, 0.09, 0.14, GOLD, 6)
-	world._mesh(trim.mesh(), Vector3.ZERO, world._vertex_color_material("scenery-detail")).name = "HarborLighthouseTrim"
-	world.occlusion_controller.finish_building(body)
-	# The beam and its light turn together; both stay outside the cutaway group.
-	var rotor := Node3D.new()
-	rotor.name = "HarborLighthouseBeam"
-	rotor.position = at + Vector3(0, top + 0.77, 0)
-	world.add_child(rotor)
+	for y: float in [1.36, 2.35, 3.9, 5.1]:
+		trim.tube(Vector3(0, y, 0), 0.97, 0.97, 0.1, STEEL.darkened(0.2), 16)
+	# Steel door, its canopy, and the cable trunk that feeds the head.
+	trim.box(Vector3(-0.1, 1.0, 1.12), Vector3(0.86, 1.8, 0.2), DARK)
+	trim.box(Vector3(-0.1, 0.96, 1.22), Vector3(0.68, 1.62, 0.06), RUST.darkened(0.2))
+	for y: float in [0.55, 1.4]: trim.box(Vector3(-0.1, y, 1.26), Vector3(0.6, 0.07, 0.04), STEEL)
+	trim.box(Vector3(-0.1, 2.02, 1.3), Vector3(1.2, 0.07, 0.6), STEEL.darkened(0.25), Basis(Vector3.RIGHT, 0.12))
+	for x: float in [0.42, 0.56, 0.72]:
+		trim.tube(Vector3(x, 3.4, sqrt(0.93 - x * x) + 0.02), 0.045, 0.045, 5.6, DARK.lightened(0.05), 6)
+	for y in 7: trim.box(Vector3(0.57, 1.0 + y * 0.8, 0.78), Vector3(0.5, 0.06, 0.12), STEEL)
+	# Caged ladder up the west side.
+	for z: float in [-0.2, 0.2]: trim.box(Vector3(-1.06, 3.5, z), Vector3(0.05, 5.6, 0.05), STEEL)
+	for rung in 17: trim.box(Vector3(-1.06, 0.9 + rung * 0.33, 0), Vector3(0.04, 0.04, 0.4), STEEL)
+	for hoop in 5: trim.box(Vector3(-1.38, 2.6 + hoop * 0.75, 0), Vector3(0.05, 0.05, 0.62), STEEL)
+	# Gallery on brackets.
+	trim.tube(Vector3(0, SHAFT, 0), 1.0, 1.62, 0.3, STEEL.darkened(0.35), 12)
+	trim.tube(Vector3(0, SHAFT + 0.2, 0), 1.72, 1.72, 0.1, STEEL.darkened(0.1), 12)
+	for post in 12:
+		var out := Basis(Vector3.UP, TAU * post / 12.0)
+		trim.box(out * Vector3(0, SHAFT + 0.68, 1.64), Vector3(0.05, 0.9, 0.05), STEEL)
+		if post % 5 == 3: continue
+		var chord := Basis(Vector3.UP, TAU * (post + 0.5) / 12.0)
+		for y: float in [0.7, 1.12]: trim.box(chord * Vector3(0, SHAFT + y, 1.59), Vector3(0.84, 0.045, 0.045), STEEL, chord)
+	# Watch room with a slit of black glass, then the roof and its aerials.
+	trim.tube(Vector3(0, SHAFT + 0.62, 0), 0.92, 0.92, 0.8, Color("#59605f"), 8)
+	trim.tube(Vector3(0, SHAFT + 1.22, 0), 0.86, 0.86, 0.42, Color("#07090a"), 8)
+	trim.tube(Vector3(0, SHAFT + 1.52, 0), 1.06, 0.98, 0.18, STEEL.darkened(0.25), 8)
+	for corner in 4:
+		var turn := Basis(Vector3.UP, TAU * (corner + 0.5) / 4.0)
+		# Cameras hang off the gallery and look down at the quays.
+		trim.box(turn * Vector3(0, SHAFT + 0.08, 1.86), Vector3(0.06, 0.06, 0.4), DARK, turn)
+		var aim := turn * Basis(Vector3.RIGHT, 0.55)
+		trim.box(turn * Vector3(0, SHAFT - 0.12, 2.1), Vector3(0.24, 0.22, 0.46), BONE.darkened(0.3), aim)
+		trim.tube(turn * Vector3(0, SHAFT - 0.12, 2.1) + aim * Vector3(0, 0, 0.26), 0.09, 0.09, 0.08, Color("#050607"), 8, aim * Basis(Vector3.RIGHT, PI * 0.5))
+	# Two horns that read the weather every morning.
+	for side: float in [-1.0, 1.0]:
+		var horn := Basis(Vector3.UP, side * 0.9) * Basis(Vector3.RIGHT, PI * 0.5 + 0.2)
+		trim.tube(Vector3(side * 0.95, SHAFT + 1.0, 1.0), 0.06, 0.3, 0.5, BONE.darkened(0.35), 10, horn)
+	for y in 6:
+		var level := SHAFT + 1.6 + y * 0.62
+		for x: float in [-0.16, 0.16]: trim.box(Vector3(x, level + 0.31, 0), Vector3(0.05, 0.62, 0.05), STEEL)
+		trim.box(Vector3(0, level + 0.31, 0), Vector3(0.44, 0.04, 0.04), STEEL.darkened(0.2), Basis(Vector3.BACK, 0.95 * (1.0 if y % 2 == 0 else -1.0)))
+	for dish: Vector3 in [Vector3(0.42, SHAFT + 2.7, 0.1), Vector3(-0.4, SHAFT + 3.6, 0.1)]:
+		trim.tube(dish, 0.34, 0.12, 0.12, BONE.darkened(0.2), 10, Basis(Vector3.BACK, signf(dish.x) * 1.2))
+	var tower: MeshInstance3D = world._mesh(trim.mesh(), Vector3.ZERO, world._vertex_color_material("scenery-detail"))
+	tower.name = "HarborLighthouse"
+	kit.glow.box(at + Vector3(-0.1, 1.92, 1.42), Vector3(0.46, 0.1, 0.12), SODIUM)
+	kit.glow.box(at + Vector3(0, SHAFT + 5.4, 0), Vector3(0.16, 0.2, 0.16), SODIUM)
+	kit.lamp_light(at + Vector3(0, 1.9, 2.0), 6.5, SODIUM)
+	cold.reflection(at + Vector3(-0.1, 0, 1.4), 1.9, SODIUM, 0.9, 0.5, false)
+	for guy: Vector3 in [Vector3(-3.6, 0, 3.4), Vector3(1.4, 0, -4.4)]:
+		cold.cable(at + Vector3(0, SHAFT + 4.6, 0), at + guy * 0.99 + Vector3(0, 0.1, 0), 0.25, 0.022)
+	return _searchlight(world, at + Vector3(0, SHAFT + 1.95, 0.55))
+
+
+static func _searchlight(world: Node3D, at: Vector3) -> Dictionary:
+	var head := Node3D.new()
+	head.name = "HarborLighthouseBeam"
+	head.position = at
+	world.add_child(head)
+	# Local -Z points where the light goes.
+	var body := Kit.Sculpt.new()
+	var aim := Basis(Vector3.RIGHT, PI * 0.5)
+	body.tube(Vector3(0, 0, 0.02), 0.30, 0.38, 0.62, Color("#3a4347"), 12, Basis(Vector3.RIGHT, -PI * 0.5))
+	body.tube(Vector3(0, 0, -0.32), 0.42, 0.42, 0.08, DARK, 12, aim)
+	body.box(Vector3(0, -0.42, 0.05), Vector3(0.9, 0.1, 0.3), STEEL)
+	for side: float in [-1.0, 1.0]: body.box(Vector3(side * 0.43, -0.16, 0.05), Vector3(0.07, 0.56, 0.2), STEEL)
+	var shell: MeshInstance3D = world._mesh(body.mesh(), Vector3.ZERO, world._vertex_color_material("scenery-detail"), false)
+	shell.reparent(head, false)
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.34
+	disc.bottom_radius = 0.34
+	disc.height = 0.03
+	disc.radial_segments = 14
+	var lens_paint := StandardMaterial3D.new()
+	lens_paint.albedo_color = Color("#d8d2bd")
+	lens_paint.emission_enabled = true
+	lens_paint.emission = Color("#fff0cf")
+	lens_paint.emission_energy_multiplier = 0.0
+	world.material_cache["harbor:lens"] = lens_paint
+	var lens: MeshInstance3D = world._mesh(disc, Vector3(0, 0, -0.38), lens_paint, false)
+	lens.rotation.x = PI * 0.5
+	lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lens.reparent(head, false)
 	var beam_material := ShaderMaterial.new()
 	beam_material.shader = LIGHT_BEAM
-	beam_material.set_shader_parameter("beam_length", BEAM_LENGTH)
+	beam_material.set_shader_parameter("beam_length", 1.0)
+	beam_material.set_shader_parameter("beam_color", Color("#fff0d0"))
 	world.material_cache["harbor:beam"] = beam_material
 	var cone := CylinderMesh.new()
-	cone.top_radius = 0.14
+	cone.top_radius = 0.24
 	cone.bottom_radius = 1.5
-	cone.height = BEAM_LENGTH
-	cone.radial_segments = 12
+	cone.height = 1.0
+	cone.radial_segments = 20
 	cone.cap_top = false
 	cone.cap_bottom = false
-	for side: float in [-1.0, 1.0]:
-		var beam := MeshInstance3D.new()
-		beam.mesh = cone
-		beam.material_override = beam_material
-		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		beam.rotation.z = side * PI * 0.5
-		beam.position.x = side * (BEAM_LENGTH * 0.5 + 0.45)
-		rotor.add_child(beam)
-		world.mesh_count += 1
+	# The holder is stretched to the pool's distance, so its cone always lands.
+	var reach := Node3D.new()
+	reach.name = "Reach"
+	head.add_child(reach)
+	var beam: MeshInstance3D = world._mesh(cone, Vector3(0, 0, -0.5), beam_material, false)
+	beam.rotation.x = PI * 0.5
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.reparent(reach, false)
 	var spot := SpotLight3D.new()
-	spot.position = Vector3(0.6, 0, 0)
-	spot.basis = Basis.looking_at(Vector3(1, -0.5, 0).normalized())
-	spot.light_color = Kit.WARM_GLOW
-	spot.spot_range = 18.0
-	spot.spot_angle = 21.0
-	spot.spot_attenuation = 0.6
+	spot.light_color = Color("#fff0d0")
+	spot.spot_range = 24.0
+	spot.spot_angle = 9.0
+	spot.spot_attenuation = 0.5
 	spot.light_energy = 0.0
-	rotor.add_child(spot)
+	spot.set_meta(&"level", true)
+	head.add_child(spot)
 	world.lamps.append(spot)
-	var door_lamp := OmniLight3D.new()
-	door_lamp.position = at + Vector3(0.2, 1.9, 1.5)
-	door_lamp.light_color = Color("#ffd79a")
-	door_lamp.omni_range = 6.0
-	door_lamp.light_energy = 0.0
-	world.add_child(door_lamp)
-	world.lamps.append(door_lamp)
-	kit.glow.box(at + Vector3(0.5, 1.5, 0.98), Vector3(0.16, 0.22, 0.14), Kit.WARM_GLOW)
-	kit.detail.box(at + Vector3(0.5, 1.66, 0.94), Vector3(0.22, 0.05, 0.22), IRON)
-	return {"glass": glass, "rotor": rotor, "beam_material": beam_material, "top": top}
+	return {"head": head, "reach": reach, "lens": lens, "beam_material": beam_material, "spot": spot, "at": at}
 
-## Market stall facing local +Z: counter, plank back wall, a roof and a painted
-## name board under a large emblem that shows the game from across the harbour.
-## `variation` picks one of three roofs (slanted awning, gable, peaked tent) so
-## a row of stalls never reads as one repeated box (ART-80).
-static func stall(world: Node3D, kit: Kit, ground: Vector3, yaw: float, title: String, tint: Color, emblem_kind: String, variation: int) -> void:
+
+# --- Game booths ------------------------------------------------------------------
+
+## Ticket booth of the port that shut, put back to work. Faces local +Z.
+## `variation` picks a cut-open container, a drowned concrete kiosk or a hut of
+## scrap panels, so a row never reads as one repeated box.
+static func stall(world: Node3D, kit: Kit, cold: Cold, ground: Vector3, yaw: float, title: String, tint: Color, emblem_kind: String, variation: int) -> void:
 	var frame := Transform3D(Basis(Vector3.UP, yaw), ground)
-	kit.surface(world._coastal_surface(1, 1.3)).add(frame * Vector3(0, 0.44, 0.28), Vector3(1.8, 0.88, 0.56), frame.basis)
-	kit.surface(world._coastal_surface(3, 1.2)).add(frame * Vector3(0, 0.95, -0.54), Vector3(1.8, 1.9, 0.1), frame.basis)
-	var roof := kit.surface(world._coastal_surface(6, 1.1, tint))
-	match variation % 3:
-		0:
-			roof.add(frame * Vector3(0, 2.08, 0.12), Vector3(2.3, 0.06, 1.8), frame.basis * Basis(Vector3.RIGHT, 0.3))
-		1:
-			# A gable over the counter, ridge running front to back.
-			for side: float in [-1.0, 1.0]:
-				roof.add(frame * Vector3(side * 0.6, 2.12, 0.1), Vector3(1.38, 0.06, 1.9), frame.basis * Basis(Vector3.BACK, -side * 0.42))
-		2:
-			# A peaked tent: four steep panels meeting over the middle.
-			for turn in 4:
-				var facing := Basis(Vector3.UP, TAU * float(turn) / 4.0)
-				roof.add(frame * (Vector3(0, 2.25, 0.05) + facing * Vector3(0, 0, 0.55)), Vector3(2.0, 0.06, 1.3), frame.basis * facing * Basis(Vector3.RIGHT, 0.62))
 	var detail := kit.detail
+	match variation % 3:
+		0: _container_booth(kit, cold, frame, tint)
+		1: _concrete_booth(kit, cold, frame, tint)
+		2: _scrap_booth(kit, cold, frame, tint)
 	detail.frame = frame
-	detail.box(Vector3(0, 0.91, 0.28), Vector3(1.96, 0.07, 0.7), PALE_WOOD)
-	for side: float in [-1.0, 1.0]:
-		detail.box(Vector3(side * 0.95, 0.95, 0.6), Vector3(0.08, 1.9, 0.08), DARK_WOOD)
-		detail.box(Vector3(side * 0.95, 1.17, -0.62), Vector3(0.08, 2.34, 0.08), DARK_WOOD)
-	for scallop in range(8):
-		detail.box(Vector3(-0.98 + 0.28 * float(scallop), 1.7, 0.99), Vector3(0.27, 0.2 if scallop % 2 == 0 else 0.15, 0.03), CREAM if scallop % 2 == 0 else tint)
-	detail.box(Vector3(0, 1.38, -0.42), Vector3(1.6, 0.05, 0.2), PALE_WOOD)
-	var wares: Array[Color] = [CORAL, GOLD, TEAL, Color("#7abec3"), CREAM]
-	for item in range(5):
-		var ware := wares[(item + variation) % wares.size()]
-		if (item + variation) % 2 == 0:
-			detail.tube(Vector3(-0.6 + 0.3 * float(item), 1.5, -0.42), 0.08, 0.06, 0.2, ware, 6)
-		else:
-			detail.box(Vector3(-0.6 + 0.3 * float(item), 1.48, -0.42), Vector3(0.16, 0.15, 0.14), ware)
-	detail.box(Vector3(-0.55, 1.03, 0.3), Vector3(0.34, 0.16, 0.3), DARK_WOOD.lightened(0.2))
-	detail.box(Vector3(-0.55, 1.12, 0.3), Vector3(0.28, 0.04, 0.24), wares[variation % wares.size()])
-	detail.tube(Vector3(0.5, 1.05, 0.28), 0.1, 0.1, 0.2, wares[(variation + 2) % wares.size()], 6)
-	# The board is painted in the stall's colour so it never reads as a blank slate.
-	detail.box(Vector3(0, 2.7, -0.5), Vector3(1.74, 0.5, 0.08), tint.darkened(0.35))
-	for edge: float in [-1.0, 1.0]:
-		detail.box(Vector3(0, 2.7 + edge * 0.26, -0.5), Vector3(1.84, 0.06, 0.12), PALE_WOOD)
-		detail.box(Vector3(edge * 0.89, 2.7, -0.5), Vector3(0.06, 0.5, 0.12), PALE_WOOD)
-		detail.box(Vector3(edge * 0.6, 2.4, -0.5), Vector3(0.06, 0.2, 0.06), DARK_WOOD)
-	detail.frame = frame * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.8), Vector3(0, 2.99, -0.5))
+	# Sign on its own frame, with the game's machine welded above it.
+	for side: float in [-1.0, 1.0]: detail.box(Vector3(side * 0.8, 2.42, -0.36), Vector3(0.07, 0.7, 0.07), STEEL)
+	detail.frame = frame * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.5), Vector3(0.0, 3.0, -0.36))
 	emblem(detail, emblem_kind)
 	detail.frame = Transform3D.IDENTITY
-	kit.glow.frame = frame
-	kit.glow.box(Vector3(-0.95, 1.56, 0.78), Vector3(0.15, 0.2, 0.15), Kit.WARM_GLOW)
-	kit.glow.frame = Transform3D.IDENTITY
-	detail.box(frame * Vector3(-0.95, 1.7, 0.78), Vector3(0.2, 0.05, 0.2), IRON, frame.basis)
-	world._local_label(title, frame * Vector3(0, 2.7, -0.3), 26)
+	cold.sign_board(frame * Vector3(0, 2.68, -0.3), title, Vector2(2.0, 0.5), Color("#12181a"), Color("#ffd9a8"), yaw)
+	cold.neon_frame(frame * Vector3(0, 2.68, -0.23), Vector2(2.06, 0.56), SODIUM, yaw, 1.0 if variation % 4 != 2 else 0.6)
+	# One caged bulb lights the counter; its streak lies on the wet ground.
+	var lamp := frame * Vector3(-1.02, 2.04, 0.92)
+	detail.box(frame * Vector3(-1.02, 2.18, 0.62), Vector3(0.05, 0.05, 0.7), STEEL, frame.basis)
+	detail.tube(lamp + Vector3(0, 0.11, 0), 0.17, 0.08, 0.1, STEEL.darkened(0.3), 8)
+	kit.glow.tube(lamp, 0.075, 0.06, 0.15, SODIUM, 6)
+	var foot := Vector3(lamp.x, ground.y, lamp.z)
+	cold.pool(foot, 1.5, SODIUM, 0.34)
+	cold.reflection(foot, 1.9, SODIUM, 0.75, 0.55, false)
+	kit.contact(ground + frame.basis * Vector3(0, -0.02, 0.1), 2.8, 1.9, frame.basis)
 	kit.blocker(frame * Vector3(0, 0.95, -0.02), Vector3(1.9, 1.9, 1.24), yaw)
 
-## Small rooftop figure, at most 0.6 m across, with its base at the frame origin.
+
+## A steel box with a serving hatch cut into its side.
+static func _container_booth(kit: Kit, cold: Cold, frame: Transform3D, tint: Color) -> void:
+	var yaw := frame.basis.get_euler().y
+	cold.slab("corrugated", frame * Vector3(0, 1.12, -0.14), Vector3(2.36, 2.12, 1.1), tint, yaw)
+	var detail := kit.detail
+	detail.frame = frame
+	for x: float in [-1.16, 1.16]:
+		for z: float in [-0.66, 0.4]: detail.box(Vector3(x, 1.1, z), Vector3(0.12, 2.2, 0.12), tint.darkened(0.42))
+	for y: float in [0.07, 2.17]: detail.box(Vector3(0, y, 0.41), Vector3(2.36, 0.12, 0.12), tint.darkened(0.42))
+	_hatch(kit, frame, 1.7, 1.3, 0.44)
+	# Shutter jammed halfway.
+	for slat in 4: detail.box(Vector3(0, 1.86 - slat * 0.085, 0.47 + slat * 0.006), Vector3(1.72, 0.075, 0.05), BONE.darkened(0.42 + 0.06 * (slat % 2)), Basis(Vector3.BACK, 0.035))
+	detail.box(Vector3(0, 0.84, 0.6), Vector3(1.9, 0.07, 0.42), STEEL.lightened(0.08))
+	for x: float in [-0.7, 0.7]: detail.box(Vector3(x, 0.66, 0.55), Vector3(0.05, 0.4, 0.05), STEEL, Basis(Vector3.RIGHT, 0.6))
+	detail.frame = Transform3D.IDENTITY
+	cold.vent(frame * Vector3(1.18, 1.5, -0.2), yaw + PI * 0.5, 0.7, BONE.darkened(0.3))
+	cold.vent(frame * Vector3(0.62, 2.42, -0.5), yaw, 0.6, BONE.darkened(0.4))
+
+
+## A concrete kiosk that has stood in water: tiles gone, bars over the window.
+static func _concrete_booth(kit: Kit, cold: Cold, frame: Transform3D, tint: Color) -> void:
+	var yaw := frame.basis.get_euler().y
+	cold.slab("tile", frame * Vector3(0, 0.44, -0.1), Vector3(2.2, 0.88, 1.12), BONE.darkened(0.2), yaw)
+	cold.slab("concrete", frame * Vector3(0, 1.42, -0.52), Vector3(2.2, 1.1, 0.28), BONE.darkened(0.28), yaw)
+	for side: float in [-1.0, 1.0]: cold.slab("concrete", frame * Vector3(side * 1.0, 1.42, -0.05), Vector3(0.2, 1.1, 1.0), BONE.darkened(0.2), yaw)
+	kit.surface(cold.material("concrete")).add(frame * Vector3(0.04, 2.08, 0.02), Vector3(2.62, 0.2, 1.62), frame.basis * Basis.from_euler(Vector3(0.05, 0, -0.045)), BONE.darkened(0.12))
+	var detail := kit.detail
+	detail.frame = frame
+	_hatch(kit, frame, 1.8, 1.42, 0.34)
+	for bar in 9: detail.box(Vector3(-0.8 + bar * 0.2, 1.42, 0.42), Vector3(0.035, 1.08, 0.035), STEEL.darkened(0.1), Basis(Vector3.BACK, 0.12 if bar == 6 else 0.0))
+	detail.box(Vector3(0, 0.92, 0.52), Vector3(2.0, 0.08, 0.46), BONE.darkened(0.35))
+	# Two broken roof bars and the paint band that named the ferry line.
+	detail.box(Vector3(0, 0.58, 0.47), Vector3(2.2, 0.16, 0.015), tint.darkened(0.1))
+	for bar: float in [0.5, 0.72]: detail.tube(Vector3(bar + 0.6, 2.16, 0.86), 0.018, 0.018, 0.46, RUST, 4, Basis(Vector3.RIGHT, 1.2 + bar * 0.4))
+	detail.frame = Transform3D.IDENTITY
+	cold.drip(frame * Vector3(0.9, 1.98, 0.86), 1.95)
+
+
+## Panels, planks and tarpaulin wired to a pallet frame.
+static func _scrap_booth(kit: Kit, cold: Cold, frame: Transform3D, tint: Color) -> void:
+	var yaw := frame.basis.get_euler().y
+	cold.slab("planks", frame * Vector3(-0.1, 0.44, 0.1), Vector3(2.0, 0.88, 0.8), WOOD.lightened(0.25), yaw)
+	cold.slab("panel", frame * Vector3(-0.52, 1.05, -0.52), Vector3(1.16, 2.1, 0.12), tint, yaw)
+	cold.slab("corrugated", frame * Vector3(0.6, 1.0, -0.56), Vector3(1.16, 2.0, 0.1), SLATE, yaw)
+	kit.surface(cold.material("corrugated")).add(frame * Vector3(0, 2.1, 0.08), Vector3(2.5, 0.07, 1.8), frame.basis * Basis.from_euler(Vector3(0.24, 0, 0.03)), RUST.lightened(0.05))
+	var detail := kit.detail
+	detail.frame = frame
+	detail.box(Vector3(0, 1.3, -0.44), Vector3(1.9, 1.0, 0.03), Color("#0a0d0e"))
+	for side: float in [-1.0, 1.0]:
+		detail.tube(Vector3(side * 1.02, 0.95, 0.72), 0.045, 0.045, 1.9, STEEL, 6)
+		detail.tube(Vector3(side * 1.02, 1.1, -0.6), 0.045, 0.045, 2.2, STEEL, 6)
+	detail.box(Vector3(-0.1, 0.92, 0.18), Vector3(2.16, 0.07, 0.96), WOOD.lightened(0.12))
+	kit.glow.frame = frame
+	kit.glow.box(Vector3(0, 1.82, -0.38), Vector3(1.1, 0.05, 0.05), SODIUM)
+	kit.glow.frame = Transform3D.IDENTITY
+	# Stock: jars, a cash tin and filters nobody can afford.
+	for item in 5: detail.tube(Vector3(-0.8 + item * 0.3, 1.05, 0.0 + 0.08 * (item % 2)), 0.07, 0.07, 0.2, [BONE, GREEN, RUST, SLATE, OCHRE][item], 8)
+	detail.box(Vector3(0.6, 1.03, 0.34), Vector3(0.36, 0.16, 0.26), STEEL)
+	detail.frame = Transform3D.IDENTITY
+	tarp(kit, frame * Vector3(-1.2, 1.94, 0.95), Vector2(1.3, 0.62), yaw, tint.darkened(0.25))
+	cold.barrel(frame * Vector3(1.45, 0, 0.35), RUST, false, 0.6)
+
+
+## Black opening with one strip light inside: somebody is in there.
+static func _hatch(kit: Kit, frame: Transform3D, wide: float, y: float, z: float) -> void:
+	kit.detail.box(Vector3(0, y, z), Vector3(wide, 0.98, 0.06), Color("#080b0c"))
+	kit.detail.box(Vector3(wide * 0.18, y - 0.18, z + 0.02), Vector3(0.5, 0.52, 0.05), Color("#14191a"))
+	kit.glow.frame = frame
+	kit.glow.box(Vector3(-wide * 0.14, y + 0.36, z + 0.04), Vector3(wide * 0.55, 0.05, 0.02), SODIUM)
+	kit.glow.frame = Transform3D.IDENTITY
+
+
+## What the machine inside is made of, welded over the sign: at most 0.6 m wide,
+## base at the frame origin.
 static func emblem(sculpt: Kit.Sculpt, kind: String) -> void:
+	var pale := BONE.lightened(0.05)
 	match kind:
 		"boat":
-			sculpt.box(Vector3(0, 0.09, 0), Vector3(0.56, 0.14, 0.2), TEAL)
-			sculpt.box(Vector3(0, 0.18, 0), Vector3(0.62, 0.04, 0.24), CREAM)
-			sculpt.box(Vector3(-0.04, 0.38, 0), Vector3(0.03, 0.4, 0.03), DARK_WOOD)
-			sculpt.sheet(Vector3(0, 0.22, 0), Vector3(0, 0.58, 0), Vector3(0.26, 0.22, 0), CREAM)
+			sculpt.box(Vector3(0, 0.09, 0), Vector3(0.56, 0.14, 0.2), RUST)
+			sculpt.box(Vector3(0, 0.18, 0), Vector3(0.62, 0.04, 0.24), pale)
+			for side: float in [-1.0, 1.0]: sculpt.box(Vector3(side * 0.14, 0.24, 0.06), Vector3(0.62, 0.035, 0.035), SODIUM.darkened(0.2), Basis(Vector3.BACK, side * 0.5))
 		"flags":
 			for side: float in [-1.0, 1.0]:
-				sculpt.box(Vector3(side * 0.16, 0.26, 0), Vector3(0.03, 0.52, 0.03), DARK_WOOD)
-				sculpt.sheet(Vector3(side * 0.16, 0.5, 0), Vector3(side * 0.16, 0.34, 0), Vector3(side * 0.16 + 0.2, 0.42, 0), CORAL if side < 0.0 else GOLD)
-			sculpt.tube(Vector3(0, 0.04, 0), 0.3, 0.24, 0.08, Color("#eed29a"), 8)
+				sculpt.box(Vector3(side * 0.16, 0.26, 0), Vector3(0.03, 0.52, 0.03), STEEL)
+				sculpt.sheet(Vector3(side * 0.16, 0.5, 0), Vector3(side * 0.16, 0.34, 0), Vector3(side * 0.16 + 0.2, 0.42, 0), SODIUM.darkened(0.15) if side < 0.0 else pale)
+			sculpt.tube(Vector3(0, 0.04, 0), 0.3, 0.24, 0.08, Color("#3a342b"), 8)
 		"rope":
-			for turn in range(3):
-				sculpt.tube(Vector3(0, 0.05 + 0.09 * float(turn), 0), 0.22 - 0.03 * float(turn), 0.22 - 0.03 * float(turn), 0.08, ROPE if turn % 2 == 0 else ROPE.darkened(0.15), 8)
-			sculpt.box(Vector3(0.1, 0.42, 0), Vector3(0.05, 0.3, 0.05), IRON)
-			sculpt.box(Vector3(0.02, 0.3, 0), Vector3(0.16, 0.05, 0.05), IRON)
+			for side: float in [-1.0, 1.0]: sculpt.tube(Vector3(side * 0.2, 0.24, 0), 0.24, 0.24, 0.05, STEEL, 12, Basis(Vector3.BACK, PI * 0.5))
+			for turn in 5: sculpt.tube(Vector3(-0.14 + turn * 0.07, 0.24, 0), 0.17, 0.17, 0.06, OCHRE.lightened(0.12 * (turn % 2)), 10, Basis(Vector3.BACK, PI * 0.5))
+			sculpt.box(Vector3(0, 0.03, 0), Vector3(0.6, 0.06, 0.3), STEEL.darkened(0.2))
 		"crab":
-			sculpt.box(Vector3(0, 0.16, 0), Vector3(0.36, 0.15, 0.2), CORAL)
-			sculpt.box(Vector3(0, 0.07, 0), Vector3(0.54, 0.04, 0.05), CORAL.darkened(0.2))
+			sculpt.box(Vector3(0, 0.16, 0), Vector3(0.36, 0.15, 0.2), RUST.lightened(0.1))
 			for side: float in [-1.0, 1.0]:
-				sculpt.box(Vector3(side * 0.27, 0.3, 0), Vector3(0.14, 0.13, 0.1), CORAL.lightened(0.1))
-				sculpt.box(Vector3(side * 0.08, 0.29, 0.02), Vector3(0.05, 0.12, 0.05), Color("#2a2a30"))
+				for leg in 3: sculpt.box(Vector3(side * 0.24, 0.08, -0.08 + leg * 0.08), Vector3(0.2, 0.035, 0.035), RUST, Basis(Vector3.BACK, side * -0.5))
+				sculpt.box(Vector3(side * 0.28, 0.32, 0), Vector3(0.14, 0.15, 0.1), SODIUM.darkened(0.25))
+				sculpt.box(Vector3(side * 0.08, 0.27, 0.02), Vector3(0.05, 0.1, 0.05), DARK)
 		"crates":
-			sculpt.box(Vector3(-0.14, 0.13, 0), Vector3(0.26, 0.26, 0.24), PALE_WOOD.darkened(0.1))
-			sculpt.box(Vector3(0.15, 0.13, 0), Vector3(0.26, 0.26, 0.24), DARK_WOOD.lightened(0.25))
-			sculpt.box(Vector3(0, 0.38, 0), Vector3(0.24, 0.24, 0.22), PALE_WOOD)
+			sculpt.box(Vector3(-0.15, 0.13, 0), Vector3(0.27, 0.26, 0.24), GREEN)
+			sculpt.box(Vector3(0.15, 0.13, 0), Vector3(0.27, 0.26, 0.24), RUST)
+			sculpt.box(Vector3(0.03, 0.4, 0), Vector3(0.27, 0.26, 0.22), SODIUM.darkened(0.3), Basis(Vector3.BACK, 0.12))
 		"buoy":
-			sculpt.tube(Vector3(0, 0.1, 0), 0.18, 0.16, 0.2, CORAL, 8)
-			sculpt.tube(Vector3(0, 0.25, 0), 0.13, 0.1, 0.1, CREAM, 8)
-			sculpt.box(Vector3(0, 0.44, 0), Vector3(0.03, 0.3, 0.03), IRON)
-			sculpt.tube(Vector3(0, 0.6, 0), 0.06, 0.06, 0.08, GOLD, 6)
+			sculpt.tube(Vector3(0, 0.1, 0), 0.2, 0.17, 0.2, RUST, 8)
+			for leg in 3: sculpt.tube(Basis(Vector3.UP, leg * TAU / 3.0) * Vector3(0.07, 0.36, 0), 0.018, 0.018, 0.36, STEEL, 4, Basis(Vector3.UP, leg * TAU / 3.0) * Basis(Vector3.BACK, 0.22))
+			sculpt.tube(Vector3(0, 0.58, 0), 0.07, 0.06, 0.1, SODIUM, 6)
 		"sail":
-			sculpt.box(Vector3(0, 0.3, 0), Vector3(0.04, 0.6, 0.04), DARK_WOOD)
-			sculpt.sheet(Vector3(0.03, 0.08, 0), Vector3(0.03, 0.58, 0), Vector3(0.36, 0.08, 0), CREAM)
-			sculpt.sheet(Vector3(-0.03, 0.14, 0), Vector3(-0.03, 0.5, 0), Vector3(-0.24, 0.14, 0), CORAL)
+			sculpt.box(Vector3(0, 0.3, 0), Vector3(0.04, 0.6, 0.04), STEEL)
+			sculpt.sheet(Vector3(0.03, 0.08, 0), Vector3(0.03, 0.58, 0), Vector3(0.36, 0.08, 0), pale)
+			sculpt.sheet(Vector3(-0.03, 0.14, 0), Vector3(-0.03, 0.5, 0), Vector3(-0.24, 0.14, 0), SODIUM.darkened(0.25))
 		"shell":
-			for rib in range(5):
-				sculpt.box(Basis(Vector3.BACK, 0.42 * float(rib - 2)) * Vector3(0, 0.2, 0) + Vector3(0, 0.04, 0), Vector3(0.09, 0.34, 0.05), Color("#f3c4b4") if rib % 2 == 0 else CREAM, Basis(Vector3.BACK, 0.42 * float(rib - 2)))
-			sculpt.box(Vector3(0, 0.05, 0), Vector3(0.2, 0.08, 0.08), Color("#e7a898"))
+			for rib in 5:
+				var lean := Basis(Vector3.BACK, 0.42 * float(rib - 2))
+				sculpt.box(lean * Vector3(0, 0.2, 0) + Vector3(0, 0.04, 0), Vector3(0.09, 0.34, 0.05), pale if rib % 2 == 0 else BONE.darkened(0.3), lean)
+			sculpt.box(Vector3(0, 0.05, 0), Vector3(0.2, 0.08, 0.08), SODIUM.darkened(0.25))
 		"anchor":
-			sculpt.box(Vector3(0, 0.3, 0), Vector3(0.06, 0.5, 0.06), IRON)
-			sculpt.box(Vector3(0, 0.48, 0), Vector3(0.3, 0.05, 0.06), IRON)
+			sculpt.box(Vector3(0, 0.3, 0), Vector3(0.07, 0.52, 0.06), STEEL.lightened(0.2))
+			sculpt.box(Vector3(0, 0.48, 0), Vector3(0.32, 0.06, 0.06), STEEL.lightened(0.2))
 			for side: float in [-1.0, 1.0]:
-				sculpt.box(Vector3(side * 0.11, 0.1, 0), Vector3(0.26, 0.06, 0.06), IRON, Basis(Vector3.BACK, side * 0.6))
-			sculpt.tube(Vector3(0, 0.6, 0), 0.07, 0.07, 0.05, GOLD, 6, Basis(Vector3.RIGHT, PI * 0.5))
+				sculpt.box(Vector3(side * 0.12, 0.1, 0), Vector3(0.28, 0.07, 0.06), STEEL.lightened(0.2), Basis(Vector3.BACK, side * 0.6))
+			sculpt.tube(Vector3(0, 0.62, 0), 0.08, 0.08, 0.05, SODIUM.darkened(0.15), 8, Basis(Vector3.RIGHT, PI * 0.5))
 		"gull":
-			sculpt.box(Vector3(0, 0.1, 0), Vector3(0.04, 0.2, 0.04), DARK_WOOD)
-			sculpt.box(Vector3(0, 0.27, 0), Vector3(0.3, 0.13, 0.13), Color.WHITE)
-			sculpt.box(Vector3(0.19, 0.3, 0), Vector3(0.1, 0.05, 0.05), GOLD)
+			sculpt.box(Vector3(0, 0.1, 0), Vector3(0.04, 0.2, 0.04), STEEL)
+			sculpt.box(Vector3(0, 0.27, 0), Vector3(0.3, 0.13, 0.13), pale)
+			sculpt.box(Vector3(0.19, 0.3, 0), Vector3(0.1, 0.05, 0.05), SODIUM.darkened(0.1))
 			for side: float in [-1.0, 1.0]:
-				sculpt.box(Vector3(-0.04, 0.4, side * 0.02), Vector3(0.34, 0.03, 0.14), Color("#cfd6d8"), Basis(Vector3.BACK, 0.5 * side + 0.2))
+				sculpt.box(Vector3(-0.04, 0.4, side * 0.02), Vector3(0.36, 0.03, 0.14), BONE.darkened(0.15), Basis(Vector3.BACK, 0.5 * side + 0.2))
 		"bell":
 			for side: float in [-1.0, 1.0]:
-				sculpt.box(Vector3(side * 0.2, 0.26, 0), Vector3(0.04, 0.52, 0.04), DARK_WOOD)
-			sculpt.box(Vector3(0, 0.52, 0), Vector3(0.48, 0.05, 0.06), DARK_WOOD)
-			sculpt.tube(Vector3(0, 0.34, 0), 0.16, 0.08, 0.26, GOLD, 8)
-			sculpt.tube(Vector3(0, 0.2, 0), 0.19, 0.17, 0.04, GOLD.darkened(0.15), 8)
+				sculpt.box(Vector3(side * 0.22, 0.26, 0), Vector3(0.05, 0.52, 0.05), STEEL)
+			sculpt.box(Vector3(0, 0.52, 0), Vector3(0.52, 0.06, 0.07), STEEL)
+			sculpt.tube(Vector3(0, 0.34, 0), 0.17, 0.08, 0.26, OCHRE.lightened(0.15), 8)
+			sculpt.tube(Vector3(0, 0.2, 0), 0.2, 0.18, 0.04, SODIUM.darkened(0.25), 8)
+
+
+# --- Landmarks on the quays -------------------------------------------------------
+
+## Pump-house gauge: the hand shows the water, the siren turns when it changes.
+static func tide_clock(world: Node3D, kit: Kit, cold: Cold, at: Vector3) -> Dictionary:
+	cold.slab("concrete", at + Vector3(0, 0.25, 0), Vector3(1.5, 0.5, 0.9), BONE.darkened(0.25))
+	cold.slab("panel", at + Vector3(0, 1.15, -0.05), Vector3(0.9, 1.4, 0.55), GREEN.lightened(0.08))
+	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 0.8))
+	kit.contact(at, 2.2, 1.7)
+	var detail := kit.detail
+	detail.frame = Transform3D(Basis.IDENTITY, at)
+	var face_on := Basis(Vector3.RIGHT, PI * 0.5)
+	detail.tube(Vector3(0, 2.34, 0), 0.68, 0.68, 0.24, STEEL.darkened(0.25), 16, face_on)
+	detail.tube(Vector3(0, 2.34, 0.1), 0.57, 0.57, 0.08, Color("#b9b4a2"), 16, face_on)
+	for mark in 9:
+		var spoke := Basis(Vector3.BACK, lerpf(1.3, -1.3, mark / 8.0))
+		detail.box(Vector3(0, 2.34, 0.15) + spoke * Vector3(0, 0.46, 0), Vector3(0.035, 0.13 if mark % 2 == 0 else 0.08, 0.02), DARK if mark < 6 else RUST, spoke)
+	detail.tube(Vector3(0, 2.34, 0.17), 0.07, 0.07, 0.05, DARK, 8, face_on)
+	for x: float in [-0.62, 0.62]:
+		detail.tube(Vector3(x, 1.3, 0), 0.09, 0.09, 2.2, RUST, 8)
+		for y: float in [0.7, 1.7]: detail.tube(Vector3(x, y, 0), 0.13, 0.13, 0.08, RUST.darkened(0.3), 8)
+	detail.tube(Vector3(-0.62, 1.2, 0.2), 0.2, 0.2, 0.05, SODIUM.darkened(0.3), 10, face_on)
+	detail.box(Vector3(0.62, 2.62, 0), Vector3(0.9, 0.07, 0.07), STEEL)
+	detail.frame = Transform3D.IDENTITY
+	kit.glow.box(at + Vector3(0, 3.1, 0.06), Vector3(0.5, 0.08, 0.14), SODIUM)
+	detail.box(at + Vector3(0, 3.18, 0), Vector3(0.62, 0.06, 0.3), DARK)
+	var hand_sculpt := Kit.Sculpt.new()
+	hand_sculpt.box(Vector3(0, 0.2, 0), Vector3(0.06, 0.48, 0.03), DARK)
+	hand_sculpt.box(Vector3(0, 0.44, 0), Vector3(0.13, 0.1, 0.03), SODIUM)
+	var hand: MeshInstance3D = world._mesh(hand_sculpt.mesh(), at + Vector3(0, 2.34, 0.2), world._vertex_color_material("scenery-detail"))
+	hand.name = "HarborTideHand"
+	var bell_sculpt := Kit.Sculpt.new()
+	bell_sculpt.box(Vector3(0, -0.08, 0), Vector3(0.04, 0.16, 0.04), STEEL)
+	bell_sculpt.tube(Vector3(0, -0.3, 0), 0.2, 0.09, 0.3, OCHRE.lightened(0.1), 10)
+	bell_sculpt.tube(Vector3(0, -0.46, 0), 0.23, 0.21, 0.04, OCHRE.darkened(0.2), 10)
+	bell_sculpt.box(Vector3(0, -0.52, 0), Vector3(0.06, 0.1, 0.06), DARK)
+	var bell: MeshInstance3D = world._mesh(bell_sculpt.mesh(), at + Vector3(0.98, 2.6, 0), world._vertex_color_material("scenery-detail"))
+	bell.name = "HarborTideBell"
+	return {"hand": hand, "bell": bell}
+
+
+## The 逆潮港 sluice across the west quay, where water runs the wrong way: a gate
+## leaf stuck overhead with the weed line at its top, an anchor hanging upside
+## down, and wet streaks climbing the guides. `wide` is the clear span.
+static func rift_gate(world: Node3D, kit: Kit, cold: Cold, at: Vector3, wide: float) -> Label3D:
+	var detail := kit.detail
+	for side: float in [-1.0, 1.0]:
+		var x := side * wide * 0.5
+		cold.slab("concrete", at + Vector3(x, 0.3, 0), Vector3(1.0, 0.6, 1.0), BONE.darkened(0.3))
+		cold.slab("concrete", at + Vector3(x, 2.2, 0), Vector3(0.62, 3.8, 0.66), BONE.darkened(0.16))
+		kit.blocker(at + Vector3(x, 1.0, 0), Vector3(0.8, 2.0, 0.8))
+		kit.contact(at + Vector3(x, 0, 0), 1.7, 1.5)
+		detail.frame = Transform3D(Basis.IDENTITY, at)
+		detail.box(Vector3(x - side * 0.34, 2.2, 0), Vector3(0.1, 3.7, 0.24), STEEL.darkened(0.2))
+		# The high-water band sits at the top, weed and all.
+		detail.box(Vector3(x, 3.72, 0), Vector3(0.68, 0.62, 0.72), Color("#1d2b23"))
+		for strand in 4: detail.box(Vector3(x - 0.24 + strand * 0.16, 4.2, 0.36), Vector3(0.06, 0.46 + 0.14 * (strand % 3), 0.03), Color("#2c3d2b"), Basis(Vector3.BACK, 0.2 * sin(strand * 1.7)))
+		for band: float in [1.0, 1.24]: detail.box(Vector3(x, band, 0.335), Vector3(0.62, 0.12, 0.02), Cold.HAZARD.darkened(0.25) if band > 1.1 else DARK)
+		kit.glow.box(at + Vector3(x, 3.3, 0.38), Vector3(0.14, 0.2, 0.1), SODIUM)
+		detail.box(Vector3(x, 3.44, 0.38), Vector3(0.2, 0.05, 0.16), DARK)
+		cold.reflection(at + Vector3(x, 0, 0.4), 3.1, SODIUM, 0.8, 0.45, false)
+	detail.frame = Transform3D.IDENTITY
+	# The leaf, lifted for good, with its ribs and lifting gear.
+	kit.surface(cold.material("plates")).add(at + Vector3(0, 4.0, 0), Vector3(wide - 0.5, 1.0, 0.2), Basis(Vector3.BACK, 0.03), RUST.lightened(0.04))
+	detail.frame = Transform3D(Basis.IDENTITY, at)
+	for y: float in [3.62, 4.0, 4.38]: detail.box(Vector3(0, y, 0.14), Vector3(wide - 0.5, 0.09, 0.1), RUST.darkened(0.3), Basis(Vector3.BACK, 0.03))
+	detail.box(Vector3(0, 4.86, 0), Vector3(wide + 1.1, 0.3, 0.5), STEEL.darkened(0.12))
+	for x: float in [-1.2, 1.2]:
+		detail.tube(Vector3(x, 5.12, 0), 0.24, 0.24, 0.4, STEEL, 10, Basis(Vector3.BACK, PI * 0.5))
+		detail.tube(Vector3(x, 4.68, 0), 0.03, 0.03, 0.4, DARK, 4)
+	# Anchor, point upward.
+	detail.box(Vector3(1.45, 3.1, 0.26), Vector3(0.09, 0.62, 0.07), OCHRE)
+	detail.box(Vector3(1.45, 3.0, 0.26), Vector3(0.4, 0.07, 0.07), OCHRE)
+	for side: float in [-1.0, 1.0]: detail.box(Vector3(1.45 + side * 0.17, 3.38, 0.26), Vector3(0.32, 0.08, 0.07), OCHRE.darkened(0.15), Basis(Vector3.BACK, side * -0.55))
+	detail.frame = Transform3D.IDENTITY
+	for x: float in [-1.7, -0.9, 0.7]: cold.drip(at + Vector3(x, 3.5, 0.1), 3.4)
+	cold.haze(at + Vector3(0, 1.7, -0.3), Vector2(wide - 0.4, 3.2), Color("#5a6d6c"), 0.22, Vector2(0.0, 0.10))
+	return cold.sign_board(at + Vector3(-0.35, 3.05, 0.24), "逆潮港", Vector2(1.7, 0.5), Color("#12181a"), Color("#ffd9a8"))
+
+
+# --- Street furniture -------------------------------------------------------------
+
+## Sodium street lamp: leaning mast, one arm, one head, one real light.
+static func sodium_mast(kit: Kit, cold: Cold, ground: Vector3, arm := 1.0) -> void:
+	const TALL := 3.7
+	var lean := Basis(Vector3.BACK, -0.03 * signf(arm))
+	var top := ground + lean * Vector3(0, TALL, 0)
+	var detail := kit.detail
+	cold.slab("concrete", ground + Vector3(0, 0.14, 0), Vector3(0.5, 0.28, 0.5), BONE.darkened(0.3))
+	detail.tube(ground + lean * Vector3(0, TALL * 0.5, 0), 0.075, 0.05, TALL, STEEL, 8, lean)
+	detail.box(ground + lean * Vector3(0, 1.1, 0.07), Vector3(0.2, 0.34, 0.12), STEEL.darkened(0.25), lean)
+	var head := top + Vector3(arm * 0.95, 0.08, 0)
+	detail.box((top + head) * 0.5, Vector3(absf(arm) * 1.0, 0.06, 0.06), STEEL, Basis(Vector3.BACK, 0.09 * signf(arm)))
+	detail.box(head + Vector3(0, 0.05, 0), Vector3(0.62, 0.12, 0.28), DARK)
+	kit.glow.box(head - Vector3(0, 0.03, 0), Vector3(0.5, 0.06, 0.2), SODIUM)
+	var foot := Vector3(head.x, ground.y, head.z)
+	kit.lamp_light(head - Vector3(0, 0.45, -0.2), 7.5, SODIUM)
+	cold.light_cone(head - Vector3(0, 0.05, 0), foot, 1.7, SODIUM, 0.085)
+	cold.pool(foot, 2.3, SODIUM, 0.30)
+	cold.reflection(foot, TALL, SODIUM, 1.1, 0.62, false)
+	kit.contact(ground, 0.9, 0.8)
+
+
+## Bent steel arrow sign.
+static func signpost(_world: Node3D, kit: Kit, at: Vector3, text: String, width: float) -> void:
+	var cold := Cold.new(kit)
+	kit.detail.tube(at + Vector3(0, 0.95, 0), 0.05, 0.05, 1.9, STEEL, 6, Basis(Vector3.BACK, 0.05))
+	kit.detail.tube(at + Vector3(0, 0.06, 0), 0.2, 0.14, 0.12, BONE.darkened(0.35), 8)
+	var board := cold.sign_board(at + Vector3(0, 1.72, 0.07), text, Vector2(width, 0.42), Color("#27302f"), BONE.lightened(0.15))
+	board.modulate.a = 0.92
+	kit.contact(at, 0.8, 0.7)
+
+
+## Lettering stencilled on level ground or on a wall, chipped by its own alpha.
+static func stencil(world: Node3D, text: String, at: Vector3, size: float, basis := Basis(Vector3.RIGHT, -PI * 0.5), ink := Color("#8f8a7c")) -> void:
+	var label: Label3D = world._label(text, at, 48, ink)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	label.basis = basis
+	label.pixel_size = size / 48.0
+	label.outline_size = 0
+	label.modulate.a = 0.55
+	label.shaded = true
+	label.visibility_range_end = 0.0
+
+
+## Tarpaulin pinned along its top edge; `corner` is the top left.
+static func tarp(kit: Kit, corner: Vector3, size: Vector2, yaw := 0.0, paint := SLATE) -> void:
+	kit.batch("tarp:%s" % size, Kit.cloth_mesh(size, 6, 4, true), kit.cloth_material("tarp", 0.06)).add(corner, Vector3.ONE, Basis(Vector3.UP, yaw), paint)
+
+
+## Freight chained to the ground: pallets under a tight cover, drums, a warning.
+static func cargo(kit: Kit, at: Vector3, variation: int) -> void:
+	var cold := Cold.new(kit)
+	var yaw := 0.37 * float(variation)
+	var turn := Basis(Vector3.UP, yaw)
+	cold.crate(at + turn * Vector3(-0.35, 0, 0), 0.78, WOOD.lightened(0.3), yaw)
+	cold.crate(at + turn * Vector3(0.48, 0, 0.06), 0.7, WOOD.lightened(0.18), yaw + 0.2)
+	if variation % 2 == 0: cold.crate(at + turn * Vector3(-0.1, 0.78, 0.0), 0.62, OCHRE, yaw - 0.15)
+	else: kit.surface(cold.material("panel")).add(at + turn * Vector3(0, 0.98, 0), Vector3(1.5, 0.4, 0.9), turn, GREEN)
+	cold.barrel(at + turn * Vector3(0.15, 0, 0.78), [RUST, SLATE, OCHRE][variation % 3])
+	cold.barrel(at + turn * Vector3(-0.62, 0, 0.8), RUST.darkened(0.15), variation % 3 == 1, yaw + 1.0)
+	for side: float in [-1.0, 1.0]: cold.chain(at + turn * Vector3(side * 0.9, 0.05, -0.5), at + turn * Vector3(side * 0.12, 1.24, 0.42), 0.05)
+
+
+## Steel bench with half its slats, facing local +Z.
+static func bench(kit: Kit, at: Vector3, yaw: float) -> void:
+	var detail := kit.detail
+	detail.frame = Transform3D(Basis(Vector3.UP, yaw), at)
+	for slat in 3: detail.box(Vector3(0.1 * (slat % 2), 0.44, -0.14 + slat * 0.15), Vector3(1.4 - 0.3 * (slat % 2), 0.05, 0.11), WOOD.lightened(0.2))
+	detail.box(Vector3(0, 0.76, -0.24), Vector3(1.4, 0.13, 0.05), WOOD.lightened(0.14), Basis(Vector3.RIGHT, -0.15))
+	for side: float in [-1.0, 1.0]:
+		detail.box(Vector3(side * 0.6, 0.22, 0), Vector3(0.07, 0.44, 0.4), STEEL)
+		detail.box(Vector3(side * 0.6, 0.66, -0.22), Vector3(0.07, 0.5, 0.06), STEEL)
+	detail.frame = Transform3D.IDENTITY
+
+
+## Coil of mooring rope with its bollard.
+static func bollard(kit: Kit, at: Vector3, roped: bool) -> void:
+	kit.detail.tube(at + Vector3(0, 0.2, 0), 0.17, 0.12, 0.4, STEEL.darkened(0.2), 10)
+	kit.detail.tube(at + Vector3(0, 0.43, 0), 0.2, 0.2, 0.08, STEEL, 10)
+	if not roped: return
+	for turn in 3: kit.detail.tube(at + Vector3(0, 0.12 + turn * 0.07, 0), 0.2, 0.2, 0.06, OCHRE.darkened(0.12 * (turn % 2)), 10)
+
+
+## Tyre, flat on the ground or hung against a wall (`basis`).
+static func tyre(kit: Kit, at: Vector3, basis := Basis.IDENTITY) -> void:
+	kit.detail.tube(at, 0.34, 0.34, 0.2, Color("#15181a"), 12, basis)
+	kit.detail.tube(at, 0.17, 0.17, 0.22, Color("#07090a"), 10, basis)
+
+
+## Someone's bed: cardboard, a blanket, a shoe, a lamp run off the port's cable.
+static func bedroll(kit: Kit, cold: Cold, at: Vector3, yaw: float) -> void:
+	var detail := kit.detail
+	detail.frame = Transform3D(Basis(Vector3.UP, yaw), at)
+	detail.box(Vector3(0, 0.035, 0), Vector3(1.9, 0.05, 0.85), Color("#6c5a43"))
+	detail.box(Vector3(0.15, 0.13, 0), Vector3(1.35, 0.17, 0.62), GREEN.lightened(0.05), Basis(Vector3.BACK, 0.03))
+	detail.box(Vector3(0.4, 0.2, 0.02), Vector3(0.7, 0.14, 0.56), GREEN.darkened(0.1), Basis(Vector3.UP, 0.1))
+	detail.box(Vector3(-0.72, 0.13, 0), Vector3(0.3, 0.14, 0.44), BONE.darkened(0.2))
+	for shoe: float in [-0.12, 0.1]: detail.box(Vector3(1.05, 0.06, 0.3 + shoe), Vector3(0.28, 0.1, 0.1), DARK, Basis(Vector3.UP, shoe * 2.0))
+	detail.frame = Transform3D.IDENTITY
+	kit.glow.box(at + Vector3(-0.9, 0.16, 0.35), Vector3(0.1, 0.16, 0.1), SODIUM)
+	cold.pool(at + Vector3(-0.8, 0, 0.35), 0.9, SODIUM, 0.4)
+
+
+# --- Afloat -----------------------------------------------------------------------
 
 ## Open boat shell along local +Z, waterline at the origin, built into `sculpt`.
 static func hull(sculpt: Kit.Sculpt, length: float, beam: float, depth: float, paint: Color, trim: Color, inside: Color) -> void:
@@ -261,221 +517,78 @@ static func hull(sculpt: Kit.Sculpt, length: float, beam: float, depth: float, p
 			Vector3((-half + rim) * 0.8, floor_y, z), Vector3((half - rim) * 0.8, floor_y, z),
 			Vector3(half - rim, top, z), Vector3(half, top, z), Vector3(half, top - 0.1, z), Vector3(half * 0.55, -0.14, z),
 		]))
-	var strip_colors: Array[Color] = [paint, trim, PALE_WOOD, inside.darkened(0.12), inside, inside.darkened(0.12), PALE_WOOD, trim, paint]
+	var strip_colors: Array[Color] = [paint, trim, STEEL, inside.darkened(0.12), inside, inside.darkened(0.12), STEEL, trim, paint]
 	for station in range(STATIONS):
 		for strip in range(9):
 			sculpt.quad(rings[station][strip + 1], rings[station + 1][strip + 1], rings[station + 1][strip], rings[station][strip], strip_colors[strip])
 	var stern := rings[0]
 	sculpt.quad(stern[9], stern[7], stern[2], stern[0], paint.darkened(0.1))
 	sculpt.quad(stern[3] + Vector3(0, 0, 0.06), stern[6] + Vector3(0, 0, 0.06), stern[5] + Vector3(0, 0, 0.06), stern[4] + Vector3(0, 0, 0.06), inside.darkened(0.2))
-	sculpt.box(Vector3(0, stern[2].y - 0.02, stern[0].z + 0.03), Vector3(stern[7].x * 2.0, 0.06, 0.08), PALE_WOOD)
+	sculpt.box(Vector3(0, stern[2].y - 0.02, stern[0].z + 0.03), Vector3(stern[7].x * 2.0, 0.06, 0.08), STEEL)
 
-static func rowboat_mesh() -> ArrayMesh:
+
+## Aluminium skiff with bilge water in it.
+static func skiff_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
-	hull(sculpt, 2.5, 1.05, 0.42, Color.WHITE, Color("#e9e2cf"), Color("#b08a5c"))
-	for thwart: float in [-0.55, 0.3]:
-		sculpt.box(Vector3(0, 0.2, thwart), Vector3(0.84, 0.05, 0.2), PALE_WOOD)
-	for side: float in [-1.0, 1.0]:
-		sculpt.box(Vector3(side * 0.34, 0.24, -0.1), Vector3(0.05, 0.04, 1.5), DARK_WOOD.lightened(0.2), Basis(Vector3.UP, side * 0.1))
+	hull(sculpt, 2.5, 1.05, 0.42, Color("#7b8283"), Color("#575f61"), Color("#4a5152"))
+	sculpt.box(Vector3(0, 0.02, -0.1), Vector3(0.72, 0.02, 1.7), Color("#12191a"))
+	for thwart: float in [-0.55, 0.3]: sculpt.box(Vector3(0, 0.2, thwart), Vector3(0.84, 0.05, 0.2), Color("#6a7072"))
+	sculpt.box(Vector3(0.2, 0.26, 0.1), Vector3(0.05, 0.04, 1.6), WOOD, Basis(Vector3.UP, 0.12))
 	return sculpt.mesh()
 
-## The free ferry: cabin, funnel and a striped canopy over the passenger bench.
+
+## The free ferry: a flat work barge with a wheelhouse and a passenger cage.
 static func ferry_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
-	hull(sculpt, 4.4, 1.8, 0.62, TEAL, CREAM, Color("#b08a5c"))
-	sculpt.box(Vector3(0, 0.16, -0.1), Vector3(1.3, 0.06, 3.3), PALE_WOOD.darkened(0.1))
-	sculpt.box(Vector3(0, 0.62, 0.75), Vector3(1.1, 0.9, 1.1), CREAM)
-	sculpt.box(Vector3(0, 1.1, 0.75), Vector3(1.34, 0.1, 1.36), CORAL)
-	for side: float in [-1.0, 1.0]:
-		sculpt.box(Vector3(side * 0.56, 0.74, 0.75), Vector3(0.03, 0.3, 0.6), Color("#335b6e"))
-	sculpt.box(Vector3(0, 0.74, 1.31), Vector3(0.7, 0.3, 0.03), Color("#335b6e"))
-	sculpt.tube(Vector3(0, 1.5, 0.6), 0.2, 0.17, 0.7, TEAL.darkened(0.15), 8)
-	sculpt.tube(Vector3(0, 1.75, 0.6), 0.2, 0.2, 0.1, GOLD, 8)
-	for corner_x: float in [-0.62, 0.62]:
-		for corner_z: float in [-1.75, -0.3]:
-			sculpt.box(Vector3(corner_x, 0.75, corner_z), Vector3(0.06, 1.1, 0.06), DARK_WOOD)
-	for stripe in range(6):
-		sculpt.box(Vector3(-0.6 + 0.24 * float(stripe), 1.32, -1.02), Vector3(0.24, 0.05, 1.7), CREAM if stripe % 2 == 0 else CORAL)
-	sculpt.box(Vector3(0, 0.4, -1.5), Vector3(1.0, 0.06, 0.3), PALE_WOOD)
-	sculpt.tube(Vector3(0.93, 0.5, 0.2), 0.2, 0.2, 0.07, CORAL, 8, Basis(Vector3.BACK, PI * 0.5))
-	sculpt.tube(Vector3(0.95, 0.5, 0.2), 0.1, 0.1, 0.08, CREAM, 8, Basis(Vector3.BACK, PI * 0.5))
+	sculpt.box(Vector3(0, 0.14, 0), Vector3(1.8, 0.56, 4.4), SLATE.darkened(0.1))
+	for end: float in [-1.0, 1.0]: sculpt.box(Vector3(0, 0.2, end * 2.2), Vector3(1.7, 0.44, 0.5), SLATE.darkened(0.25), Basis(Vector3.RIGHT, end * -0.5))
+	sculpt.box(Vector3(0, 0.44, 0), Vector3(1.9, 0.06, 4.5), STEEL.darkened(0.1))
+	for stripe in 5: sculpt.box(Vector3(0.93, 0.32, -1.8 + stripe * 0.9), Vector3(0.03, 0.18, 0.45), SODIUM.darkened(0.35))
+	# Wheelhouse, forward.
+	sculpt.box(Vector3(0, 1.05, 1.15), Vector3(1.2, 1.2, 1.1), GREEN.lightened(0.1))
+	sculpt.box(Vector3(0, 1.28, 1.71), Vector3(0.96, 0.4, 0.03), Color("#0b1012"))
+	for side: float in [-1.0, 1.0]: sculpt.box(Vector3(side * 0.61, 1.28, 1.15), Vector3(0.03, 0.4, 0.8), Color("#0b1012"))
+	sculpt.box(Vector3(0, 1.7, 1.15), Vector3(1.4, 0.1, 1.3), STEEL.darkened(0.2))
+	sculpt.tube(Vector3(0.42, 1.95, 0.8), 0.07, 0.07, 0.6, RUST, 6)
+	sculpt.box(Vector3(-0.2, 1.84, 1.6), Vector3(0.36, 0.16, 0.14), SODIUM)
+	# Cage over the bench: passengers are counted twice.
+	for corner_x: float in [-0.8, 0.8]:
+		for post in 5: sculpt.box(Vector3(corner_x, 1.0, -2.0 + post * 0.6), Vector3(0.05, 1.1, 0.05), STEEL)
+		for y: float in [0.85, 1.52]: sculpt.box(Vector3(corner_x, y, -0.8), Vector3(0.05, 0.05, 2.5), STEEL)
+	for bar in 6: sculpt.box(Vector3(0, 1.54, -2.0 + bar * 0.48), Vector3(1.6, 0.04, 0.05), STEEL)
+	sculpt.box(Vector3(0, 0.66, -1.0), Vector3(0.44, 0.07, 1.9), WOOD.lightened(0.15))
+	for tyre_at: float in [-1.4, 0.0, 1.4]:
+		sculpt.tube(Vector3(-0.98, 0.18, tyre_at), 0.26, 0.26, 0.14, Color("#101315"), 10, Basis(Vector3.BACK, PI * 0.5))
 	return sculpt.mesh()
 
-## Moored sloop with its sail furled along the boom.
-static func sloop_mesh() -> ArrayMesh:
-	var sculpt := Kit.Sculpt.new()
-	hull(sculpt, 3.6, 1.3, 0.55, Color("#f2ece0"), CORAL, Color("#b08a5c"))
-	sculpt.box(Vector3(0, 0.3, 0.1), Vector3(0.9, 0.3, 1.5), PALE_WOOD.darkened(0.08))
-	sculpt.box(Vector3(0, 0.47, 0.1), Vector3(0.98, 0.05, 1.6), TEAL)
-	sculpt.tube(Vector3(0, 2.2, 0.55), 0.05, 0.035, 3.6, DARK_WOOD.lightened(0.15), 6)
-	sculpt.box(Vector3(0, 0.95, -0.45), Vector3(0.06, 0.06, 2.0), DARK_WOOD.lightened(0.15))
-	sculpt.tube(Vector3(0, 1.06, -0.45), 0.1, 0.1, 1.8, CREAM, 6, Basis(Vector3.RIGHT, PI * 0.5))
-	sculpt.sheet(Vector3(0, 3.95, 0.55), Vector3(0, 3.75, 0.55), Vector3(0.4, 3.85, 0.55), GOLD)
-	return sculpt.mesh()
 
+## Channel marker: rusted float, cage, sodium lamp that no longer blinks in time.
 static func buoy_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
-	sculpt.tube(Vector3(0, 0.05, 0), 0.3, 0.26, 0.34, Color.WHITE, 8)
-	sculpt.tube(Vector3(0, 0.27, 0), 0.24, 0.16, 0.12, Color("#f6efdc"), 8)
-	sculpt.box(Vector3(0, 0.62, 0), Vector3(0.04, 0.6, 0.04), IRON)
-	sculpt.tube(Vector3(0, 0.96, 0), 0.07, 0.07, 0.1, GOLD, 6)
+	sculpt.tube(Vector3(0, 0.05, 0), 0.34, 0.3, 0.34, RUST, 10)
+	sculpt.tube(Vector3(0, 0.24, 0), 0.3, 0.2, 0.1, RUST.darkened(0.25), 10)
+	for leg in 3:
+		var out := Basis(Vector3.UP, leg * TAU / 3.0)
+		sculpt.tube(out * Vector3(0.1, 0.62, 0), 0.02, 0.02, 0.72, STEEL, 4, out * Basis(Vector3.BACK, 0.16))
+	sculpt.tube(Vector3(0, 1.0, 0), 0.08, 0.07, 0.14, SODIUM, 6)
 	return sculpt.mesh()
 
-## Dark shape seen through the water; nose toward local +Z.
-static func fish_mesh() -> ArrayMesh:
+
+## Things that never sank: a drum, a crate lid, a life vest.
+static func flotsam_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
-	var scales := Color("#1c4a55")
-	sculpt.quad(Vector3(0, 0, 0.24), Vector3(-0.075, 0, 0.02), Vector3(0, 0, -0.16), Vector3(0.075, 0, 0.02), scales)
-	sculpt.tri(Vector3(0, 0, -0.12), Vector3(-0.08, 0, -0.27), Vector3(0.08, 0, -0.27), scales)
+	sculpt.tube(Vector3(0, 0.02, 0), 0.2, 0.2, 0.62, Color.WHITE, 10, Basis(Vector3.RIGHT, PI * 0.5))
+	for band: float in [-0.26, 0.0, 0.26]: sculpt.tube(Vector3(0, 0.02, band), 0.215, 0.215, 0.04, Color("#5a5a5a"), 10, Basis(Vector3.RIGHT, PI * 0.5))
+	sculpt.box(Vector3(0.5, 0.0, 0.2), Vector3(0.36, 0.05, 0.5), Color("#77685a"), Basis(Vector3.UP, 0.5))
 	return sculpt.mesh()
 
-## Wicker lobster pots stacked on the quay.
-static func pots(kit: Kit, at: Vector3, yaw: float) -> void:
-	var detail := kit.detail
-	detail.frame = Transform3D(Basis(Vector3.UP, yaw), at)
-	for pot: Vector3 in [Vector3(-0.32, 0.17, 0), Vector3(0.32, 0.17, 0.05), Vector3(0.02, 0.5, 0.02)]:
-		detail.box(pot, Vector3(0.58, 0.32, 0.42), Color("#a8834f"))
-		for hoop: float in [-0.2, 0.0, 0.2]:
-			detail.box(pot + Vector3(hoop, 0, 0), Vector3(0.05, 0.35, 0.45), Color("#7c5c36"))
-	detail.tube(Vector3(0.75, 0.09, 0.3), 0.16, 0.16, 0.18, CORAL, 8)
-	detail.tube(Vector3(0.75, 0.2, 0.3), 0.1, 0.1, 0.06, CREAM, 8)
-	detail.frame = Transform3D.IDENTITY
 
-static func crab_mesh() -> ArrayMesh:
+static func rat_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
-	sculpt.box(Vector3(0, 0.11, 0), Vector3(0.34, 0.13, 0.24), CORAL)
-	sculpt.box(Vector3(0, 0.19, -0.02), Vector3(0.24, 0.04, 0.16), CORAL.lightened(0.12))
-	for side: float in [-1.0, 1.0]:
-		sculpt.box(Vector3(side * 0.24, 0.17, 0.12), Vector3(0.13, 0.11, 0.12), CORAL.lightened(0.08))
-		sculpt.box(Vector3(side * 0.07, 0.24, 0.1), Vector3(0.04, 0.1, 0.04), Color("#2a2a30"))
-		for leg in range(3):
-			sculpt.box(Vector3(side * 0.24, 0.05, -0.1 + 0.09 * float(leg)), Vector3(0.16, 0.035, 0.035), CORAL.darkened(0.2))
+	var fur := Color("#3b3431")
+	sculpt.box(Vector3(0, 0.1, -0.02), Vector3(0.15, 0.14, 0.3), fur)
+	sculpt.box(Vector3(0, 0.1, 0.18), Vector3(0.1, 0.1, 0.16), fur.lightened(0.06))
+	sculpt.box(Vector3(0, 0.08, 0.28), Vector3(0.05, 0.05, 0.07), Color("#7c5a52"))
+	for side: float in [-1.0, 1.0]: sculpt.box(Vector3(side * 0.045, 0.17, 0.14), Vector3(0.05, 0.05, 0.03), Color("#6b4f48"))
+	for joint in 4: sculpt.box(Vector3(0.03 * sin(joint * 1.4), 0.05, -0.23 - joint * 0.09), Vector3(0.026, 0.026, 0.1), Color("#7c5a52"))
 	return sculpt.mesh()
-
-## Tide clock: the hand points at sand for low water and at sea for high water; the
-## bell swings when the tide turns. Returns the hand and the bell.
-static func tide_clock(world: Node3D, kit: Kit, at: Vector3) -> Dictionary:
-	var detail := kit.detail
-	detail.frame = Transform3D(Basis.IDENTITY, at)
-	detail.box(Vector3(0, 0.14, 0), Vector3(0.9, 0.28, 0.62), STONE)
-	detail.box(Vector3(0, 0.31, 0), Vector3(0.7, 0.06, 0.5), STONE.lightened(0.15))
-	detail.box(Vector3(0, 1.02, 0), Vector3(0.34, 1.4, 0.3), WHITEWASH.darkened(0.06))
-	detail.box(Vector3(0, 1.0, 0), Vector3(0.4, 0.08, 0.36), TEAL)
-	var face_on := Basis(Vector3.RIGHT, PI * 0.5)
-	detail.tube(Vector3(0, 2.34, 0), 0.66, 0.66, 0.2, TEAL, 14, face_on)
-	detail.tube(Vector3(0, 2.34, 0.08), 0.56, 0.56, 0.08, CREAM, 14, face_on)
-	detail.box(Vector3(-0.25, 2.34, 0.125), Vector3(0.36, 0.5, 0.02), Color("#eed29a"))
-	detail.box(Vector3(0.25, 2.34, 0.125), Vector3(0.36, 0.5, 0.02), Color("#4f9aa0"))
-	detail.tube(Vector3(0, 2.34, 0.15), 0.07, 0.07, 0.05, GOLD, 8, face_on)
-	for side: float in [-1.0, 1.0]:
-		detail.box(Vector3(side * 0.36, 3.2, 0), Vector3(0.86, 0.07, 0.5), CORAL, Basis(Vector3.BACK, side * -0.5))
-	detail.box(Vector3(0, 3.42, 0), Vector3(0.1, 0.1, 0.56), DARK_WOOD)
-	detail.box(Vector3(0.55, 1.78, 0), Vector3(0.8, 0.06, 0.06), IRON)
-	detail.box(Vector3(0, 0.62, 0.2), Vector3(2.7, 0.44, 0.06), DARK_WOOD.darkened(0.15))
-	for edge: float in [-1.0, 1.0]:
-		detail.box(Vector3(0, 0.62 + edge * 0.24, 0.2), Vector3(2.8, 0.05, 0.1), PALE_WOOD)
-	detail.frame = Transform3D.IDENTITY
-	var hand_sculpt := Kit.Sculpt.new()
-	hand_sculpt.box(Vector3(0, 0.2, 0), Vector3(0.07, 0.48, 0.03), Color("#24343c"))
-	hand_sculpt.box(Vector3(0, 0.44, 0), Vector3(0.14, 0.1, 0.03), CORAL)
-	var hand: MeshInstance3D = world._mesh(hand_sculpt.mesh(), at + Vector3(0, 2.34, 0.17), world._vertex_color_material("scenery-detail"))
-	hand.name = "HarborTideHand"
-	var bell_sculpt := Kit.Sculpt.new()
-	bell_sculpt.box(Vector3(0, -0.06, 0), Vector3(0.03, 0.12, 0.03), IRON)
-	bell_sculpt.tube(Vector3(0, -0.25, 0), 0.17, 0.08, 0.26, GOLD, 8)
-	bell_sculpt.tube(Vector3(0, -0.39, 0), 0.2, 0.18, 0.04, GOLD.darkened(0.15), 8)
-	bell_sculpt.box(Vector3(0, -0.46, 0), Vector3(0.06, 0.08, 0.06), IRON)
-	var bell: MeshInstance3D = world._mesh(bell_sculpt.mesh(), at + Vector3(0.88, 1.76, 0), world._vertex_color_material("scenery-detail"))
-	bell.name = "HarborTideBell"
-	return {"hand": hand, "bell": bell}
-
-## The 逆潮港 gate across the west quay, where the tide runs the wrong way: two
-## rope-bound pilings whose barnacles and weed line sit at the top, a beam
-## with kelp growing up off it, a wave crest curling back toward the land and
-## an anchor hanging upside down. `wide` is the clear span between pilings.
-static func rift_gate(world: Node3D, kit: Kit, at: Vector3, wide: float) -> Label3D:
-	var detail := kit.detail
-	detail.frame = Transform3D(Basis.IDENTITY, at)
-	var kelp := Color("#4f8a4a")
-	for side: float in [-1.0, 1.0]:
-		var x := side * wide * 0.5
-		detail.tube(Vector3(x, 0.12, 0), 0.42, 0.36, 0.24, STONE, 10)
-		detail.tube(Vector3(x, 0.3, 0), 0.32, 0.3, 0.12, STONE.lightened(0.12), 10)
-		detail.tube(Vector3(x, 1.95, 0), 0.24, 0.22, 3.3, DARK_WOOD.lightened(0.12), 10)
-		for wrap: float in [0.9, 1.05, 2.2]:
-			detail.tube(Vector3(x, wrap, 0), 0.26, 0.26, 0.08, ROPE, 10)
-		# High-water marks the wrong way up: barnacles and weed at the top.
-		detail.tube(Vector3(x, 3.25, 0), 0.25, 0.25, 0.42, TEAL.darkened(0.15), 10)
-		for barnacle in 5:
-			var angle := float(barnacle) * 1.3 + side
-			detail.ball(Vector3(x + cos(angle) * 0.24, 3.05 + 0.1 * float(barnacle % 3), sin(angle) * 0.24), 0.07, CREAM, Color.TRANSPARENT, 6, 3)
-		# A buoy hanging from each piling.
-		detail.box(Vector3(x - side * 0.36, 2.0, 0.18), Vector3(0.03, 0.5, 0.03), ROPE)
-		detail.ball(Vector3(x - side * 0.36, 1.66, 0.18), 0.17, CORAL, CREAM, 8, 4)
-		kit.blocker(at + Vector3(x, 1.0, 0), Vector3(0.6, 2.0, 0.6))
-	# The beam, trimmed top and bottom, with kelp growing up off it.
-	detail.box(Vector3(0, 3.7, 0), Vector3(wide + 0.9, 0.42, 0.5), PALE_WOOD.darkened(0.1))
-	for edge: float in [-1.0, 1.0]:
-		detail.box(Vector3(0, 3.7 + edge * 0.24, 0), Vector3(wide + 1.05, 0.07, 0.56), CREAM.darkened(0.08))
-	for strand in 7:
-		var x := -wide * 0.42 + float(strand) * wide * 0.14
-		var lean := Basis(Vector3.BACK, 0.25 * sin(float(strand) * 1.7))
-		detail.box(Vector3(x, 4.18 + 0.08 * float(strand % 2), 0.12), Vector3(0.07, 0.5 + 0.12 * float(strand % 3), 0.04), kelp.lightened(0.08 * float(strand % 2)), lean)
-	# A wave crest curling back toward the land, foam on its lip.
-	for step in 7:
-		var u := float(step) / 6.0
-		var crest := Vector3(lerpf(-wide * 0.45, wide * 0.4, u), 4.05 + 0.75 * sin(PI * u * 0.9), -0.05)
-		var tilt := Basis(Vector3.BACK, lerpf(0.6, -1.4, u))
-		detail.box(crest, Vector3(0.62, 0.3, 0.36), TEAL.lightened(0.1 + 0.1 * u), tilt)
-		detail.box(crest + Vector3(0, 0.18, 0.02), Vector3(0.5, 0.1, 0.32), WHITEWASH, tilt)
-	# The anchor, hanging upside down from the middle of the beam.
-	detail.box(Vector3(0, 3.22, 0.27), Vector3(0.08, 0.6, 0.06), GOLD)
-	detail.box(Vector3(0, 3.48, 0.27), Vector3(0.44, 0.07, 0.06), GOLD)
-	for side: float in [-1.0, 1.0]:
-		detail.box(Vector3(side * 0.16, 2.98, 0.27), Vector3(0.3, 0.07, 0.06), GOLD.darkened(0.1), Basis(Vector3.BACK, side * 0.55))
-	# The name board under the beam.
-	detail.box(Vector3(0, 2.86, 0.22), Vector3(1.9, 0.46, 0.08), TEAL.darkened(0.25))
-	for edge: float in [-1.0, 1.0]:
-		detail.box(Vector3(0, 2.86 + edge * 0.25, 0.22), Vector3(2.0, 0.05, 0.11), GOLD.darkened(0.2))
-	detail.frame = Transform3D.IDENTITY
-	return world._local_label("逆潮港", at + Vector3(0, 2.86, 0.4), 30)
-
-
-## Crates, a barrel and a rope coil; `variation` reshuffles the stack.
-static func cargo(kit: Kit, at: Vector3, variation: int) -> void:
-	var detail := kit.detail
-	detail.frame = Transform3D(Basis(Vector3.UP, 0.37 * float(variation)), at)
-	var woods: Array[Color] = [PALE_WOOD.darkened(0.08), DARK_WOOD.lightened(0.28), Color("#b98d5a")]
-	for crate in range(2 + variation % 2):
-		var corner := Vector3(-0.3 + 0.62 * float(crate % 2), 0.28 + 0.56 * float(crate >> 1), 0.05 * float(crate))
-		detail.box(corner, Vector3(0.56, 0.56, 0.56), woods[(crate + variation) % 3], Basis(Vector3.UP, 0.2 * float(crate)))
-		detail.box(corner + Vector3(0, 0.29, 0), Vector3(0.6, 0.05, 0.6), DARK_WOOD, Basis(Vector3.UP, 0.2 * float(crate)))
-	detail.tube(Vector3(0.1, 0.34, 0.66), 0.25, 0.25, 0.68, Color("#9b6f47"), 10)
-	for hoop: float in [0.16, 0.52]:
-		detail.tube(Vector3(0.1, hoop, 0.66), 0.265, 0.265, 0.05, IRON, 10)
-	detail.tube(Vector3(-0.55, 0.05, 0.6), 0.24, 0.24, 0.1, ROPE, 8)
-	detail.tube(Vector3(-0.55, 0.12, 0.6), 0.17, 0.17, 0.08, ROPE.darkened(0.12), 8)
-	detail.frame = Transform3D.IDENTITY
-
-## Slatted bench facing local +Z.
-static func bench(kit: Kit, at: Vector3, yaw: float) -> void:
-	var detail := kit.detail
-	detail.frame = Transform3D(Basis(Vector3.UP, yaw), at)
-	detail.box(Vector3(0, 0.44, 0), Vector3(1.4, 0.06, 0.42), PALE_WOOD.darkened(0.12))
-	detail.box(Vector3(0, 0.74, -0.2), Vector3(1.4, 0.3, 0.06), PALE_WOOD.darkened(0.12), Basis(Vector3.RIGHT, -0.15))
-	for side: float in [-1.0, 1.0]:
-		detail.box(Vector3(side * 0.6, 0.22, 0), Vector3(0.07, 0.44, 0.38), IRON)
-		detail.box(Vector3(side * 0.6, 0.66, -0.2), Vector3(0.07, 0.5, 0.06), IRON)
-	detail.frame = Transform3D.IDENTITY
-
-## Post with a framed board; returns the label so callers can change its text.
-static func signpost(world: Node3D, kit: Kit, at: Vector3, text: String, width: float, font_size := 22) -> Label3D:
-	var detail := kit.detail
-	detail.frame = Transform3D(Basis.IDENTITY, at)
-	detail.box(Vector3(0, 0.75, 0), Vector3(0.1, 1.5, 0.1), DARK_WOOD)
-	detail.tube(Vector3(0, 0.06, 0), 0.2, 0.14, 0.12, STONE, 8)
-	detail.box(Vector3(0, 1.72, 0.04), Vector3(width, 0.46, 0.07), TEAL.darkened(0.1))
-	for edge: float in [-1.0, 1.0]:
-		detail.box(Vector3(0, 1.72 + edge * 0.25, 0.04), Vector3(width + 0.1, 0.05, 0.11), CREAM)
-	detail.frame = Transform3D.IDENTITY
-	return world._local_label(text, at + Vector3(0, 1.72, 0.24), font_size)

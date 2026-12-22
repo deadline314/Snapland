@@ -182,13 +182,14 @@ const REGIONS := {
 		"clouds": 1.0, "water_y": -0.03,
 		"particles": [
 			{"kind": "spray", "phases": DAY, "amount": 36},
-			{"kind": "pollen", "phases": ["dawn", "noon"], "amount": 20},
-			{"kind": "dust", "phases": ["dusk"], "amount": 36},
-			{"kind": "firefly", "phases": ["night"], "amount": 22},
+			{"kind": "dust", "phases": ["dusk", "night"], "amount": 30},
+			# Drains and the lived-in container breathe; the snapped boom still spits.
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(-14.2, 6.6, -7.2), "box": Vector3(0.1, 0.05, 0.1)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(-8.6, 0.9, 10.4), "box": Vector3(0.5, 0.05, 0.2)},
+			{"kind": "ember", "phases": ALWAYS, "amount": 8, "at": Vector3(6.9, 4.6, -1.3), "box": Vector3(0.4, 0.2, 0.3)},
 		],
 		"critters": [
 			{"kind": "gull", "count": 4, "at": Vector3(0, 0, 1.5), "spread": 9.5, "height": 4.4},
-			{"kind": "sparrow", "count": 4, "at": Vector3(-11.4, 0, 4.6), "spread": 1.0},
 		],
 	},
 	"candy": {
