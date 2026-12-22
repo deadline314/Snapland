@@ -30,6 +30,9 @@ UNET = "qwen-image-2.1-UC-int8_convrot.safetensors"
 CLIP = "qwen3vl_8b_int8_convrot.safetensors"
 VAE = "qwen_image_2.1_vae_bf16.safetensors"
 LOCK = Path(tempfile.gettempdir()) / "snapland-qwen.lock"
+# One file per waiting batch, named by arrival time; the oldest live one goes next.
+LINE = Path(tempfile.gettempdir()) / "snapland-qwen-line"
+WAIT_LIMIT = 4 * 3600.0
 PID_FILE = Path(tempfile.gettempdir()) / "snapland-qwen.pid"
 JOB_TIMEOUT = 420.0
 # The server outlives the batch (and a killed terminal), so its models stay loaded.
@@ -175,6 +178,41 @@ def render(job: dict, out: Path) -> Path:
     return picture
 
 
+def take_turn() -> bool:
+    """Wait in line for the card, first come first served. False after WAIT_LIMIT."""
+    LINE.mkdir(exist_ok=True)
+    ticket = LINE / f"{time.time_ns()}-{os.getpid()}"
+    ticket.touch()
+    began = time.monotonic()
+    try:
+        while time.monotonic() - began < WAIT_LIMIT:
+            # A waiting batch touches its ticket every round; a killed one stops.
+            os.utime(ticket)
+            if not any(other.name < ticket.name and _age(other) < 30 for other in LINE.iterdir()):
+                try:
+                    LOCK.mkdir()
+                    return True
+                except FileExistsError:
+                    # The holder touches its lock before every picture; a dead one stops.
+                    if JOB_TIMEOUT + 60 < _age(LOCK) < float("inf"):
+                        try:
+                            LOCK.rmdir()
+                        except FileNotFoundError:
+                            pass
+            time.sleep(2)
+        return False
+    finally:
+        ticket.unlink(missing_ok=True)
+
+
+def _age(path: Path) -> float:
+    """Seconds since `path` was touched; endless when it has just been removed."""
+    try:
+        return time.time() - path.stat().st_mtime
+    except FileNotFoundError:
+        return float("inf")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("jobs", nargs="?", type=Path)
@@ -188,20 +226,9 @@ def main() -> int:
     if args.jobs is None:
         parser.error("jobs.json is required")
     jobs = json.loads(args.jobs.read_text(encoding="utf-8"))
-    waited = time.monotonic()
-    while True:
-        try:
-            LOCK.mkdir()
-            break
-        except FileExistsError:
-            # The holder touches its lock before every picture; a dead one stops.
-            if time.time() - LOCK.stat().st_mtime > JOB_TIMEOUT + 60:
-                LOCK.rmdir()
-            elif time.monotonic() - waited > 3600:
-                print("another batch is still running", file=sys.stderr)
-                return 1
-            else:
-                time.sleep(2)
+    if not take_turn():
+        print("another batch is still running", file=sys.stderr)
+        return 1
     failed = 0
     try:
         start(args.cache)
