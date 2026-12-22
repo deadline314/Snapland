@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 風箏追風: the kite terrace under the sky park's shared backdrop
+## Picture for 拉線追風: the kite terrace under the sky park's shared backdrop
 ## (sky_backdrop.gd). The island traveller stands at the rail with their back to
 ## us, flying a big diamond kite on a long sagging line. A column of rising wind
 ## streaks marks where the wind blows, with a big arrow over it (coral and

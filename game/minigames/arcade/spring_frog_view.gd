@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 彈簧青蛙: a riveted conveyor on the workshop bench carries painted
+## Picture for 發條蛙跳台: a riveted conveyor on the workshop bench carries painted
 ## letter blocks out of a timber tunnel toward a toy bin; the tin frog with its
 ## butterfly key hops along them, a brass gauge shows the wind, and a crane on a
 ## rail fishes the frog back up after a miss. Every object is baked pixel art

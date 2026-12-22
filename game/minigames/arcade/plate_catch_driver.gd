@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 接飛碟: plates fly in from both wings on arcs toward the clown's hands; press
+## 疊高盤: plates fly in from both wings on arcs toward the clown's hands; press
 ## as one passes through the gold ring and he stacks it on the tower on his
 ## head. Plates come faster, in pairs and mixed with custard pies that must be
 ## let through. A missed plate brings the whole tower down on his head. Rules
@@ -57,15 +57,15 @@ var _last_was_pie := false
 
 
 func _init() -> void:
-	verb = "飛碟到圈裡就按，派要放過！"
-	hint = [["空白鍵", "接飛碟"]]
+	verb = "飛碟到圈裡就按，派要放過"
+	hint = [["空白鍵", "疊高盤"]]
 	round_seconds = 45.0
 	thresholds = [250, 600, 950]
 	verdicts = [
-		"小丑頭上只剩一頭奶油。",
-		"銅牌！盤子有接到，碎的不算太多。",
-		"銀牌！盤塔晃得觀眾都不敢呼吸。",
-		"金牌！小丑頂著一座盤子塔謝幕。",
+		"小丑臉上只剩奶油。",
+		"接到幾個，碎的算你的。",
+		"疊到看不見小丑的臉。",
+		"盤子碰到燈架，還沒倒。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準飛碟", "pies": 0.18, "pairs": 1.0, "arc": 1.0},

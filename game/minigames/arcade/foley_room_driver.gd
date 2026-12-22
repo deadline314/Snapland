@@ -14,11 +14,16 @@ var _last := -1
 
 
 func _init() -> void:
-	verb = "光圈合起來，敲出電影的聲音！"
+	verb = "光圈合起來，敲出電影的聲音"
 	hint = [["←", "開門"], ["↑", "踩水"], ["→", "打雷"]]
 	round_seconds = 42.0
 	thresholds = [35, 95, 165]
-	verdicts = ["片名改成《鴨子進城》。", "走路都有聲音了！", "觀眾真的撐起了傘。", "導演問你從哪裡借到雷。"]
+	verdicts = [
+		"門打開，發出鴨子叫。",
+		"有腳步聲了，有點慢。",
+		"有人被關門聲嚇到。",
+		"導演問你那個雷哪裡偷的。",
+	]
 	variants = [{"id":"noir", "label":"午夜敲門", "lead":0}, {"id":"storm", "label":"暴雨將至", "lead":2}]
 	view_script = View
 

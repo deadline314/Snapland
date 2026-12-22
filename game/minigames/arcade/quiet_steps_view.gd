@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 枕頭靜步: the hotel hall at night (hotel_backdrop) as a long
+## Picture for 走過艙房: the hotel hall at night (hotel_backdrop) as a long
 ## guest room with four beds along the back wall, a sleeping ghost under each
 ## quilt in a nightcap, a snot bubble swelling and shrinking with every snore
 ## and Zzz drifting up. A rug lies in front of each bed: that is the stretch

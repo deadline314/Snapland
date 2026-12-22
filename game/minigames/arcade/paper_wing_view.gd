@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 紙翼穿峽: the sky park backdrop (sky_backdrop) seen from just
+## Picture for 紙翼穿縫: the sky park backdrop (sky_backdrop) seen from just
 ## behind the hero's paper plane, flying through gates of lavender rock. Gates of
 ## rock rise out of the cloud floor in the haze and grow as they come; each has
 ## a gap with a swirling wind ring in it. The plane banks with the steering and

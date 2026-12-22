@@ -1,7 +1,7 @@
 extends Node
 class_name RibbonGroove
 
-## Original backing groove for 彩帶節拍, synthesized once from the same beat chart
+## Original backing groove for 彩帶打卡, synthesized once from the same beat chart
 ## the rules use (no samples, CC0 project output). The track starts with a spoken-
 ## free three-click count-in, then every scheduled gesture lands on a kick plus a
 ## pitched marimba note; held ribbon gestures get a rising swoosh for their exact

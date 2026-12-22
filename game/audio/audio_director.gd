@@ -366,7 +366,7 @@ func set_dialogue_active(active: bool) -> void:
 	if not active: stop_dialogue_phrase()
 	_retarget_scene_gains(DIALOGUE_ATTACK_SECONDS if active else FADE_SECONDS)
 
-## A minigame with its own beat-locked music (彩帶節拍) asks the shared track to
+## A minigame with its own beat-locked music (彩帶打卡) asks the shared track to
 ## fade out so two tempos never play at once; false restores the normal mix.
 func set_music_suppressed(suppressed: bool) -> void:
 	if _music_suppressed == suppressed:

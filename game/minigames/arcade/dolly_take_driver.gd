@@ -15,11 +15,16 @@ var _takes := 0
 
 
 func _init() -> void:
-	verb = "移動推車，框住演員！"
+	verb = "移動推車，框住演員"
 	hint = [["← →", "推攝影車"]]
 	round_seconds = 38.0
 	thresholds = [45, 115, 185]
-	verdicts = ["這盞新燈有點眼熟。", "這一鏡可以用！", "連鞋跟聲都對上了。", "一鏡到底，收工！"]
+	verdicts = [
+		"燈撞壞了，從你薪水扣。",
+		"能用，剪掉中間。",
+		"鞋跟聲都對上了。",
+		"一鏡收工，沒人敢喊再來。",
+	]
 	variants = [{"id":"run", "label":"追風跑", "dash":1.35}, {"id":"stop", "label":"急停折返", "dash":1.13}]
 	view_script = View
 

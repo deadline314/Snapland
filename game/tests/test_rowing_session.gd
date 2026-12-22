@@ -58,7 +58,7 @@ func _run() -> void:
 		s.free()
 		quit(1)
 		return
-	expect(Session.definitions("harbor")[0].mode == "rowing_cargo" and s._definition().name == "浪間小艇", "regional catalog and definition resolve delivered row")
+	expect(Session.definitions("harbor")[0].mode == "rowing_cargo" and s._definition().name == "浪縫運貨", "regional catalog and definition resolve delivered row")
 	var driver = s.active_driver
 	expect(driver != null and s.presentation == null if DisplayServer.get_name() == "headless" else s.presentation != null, "headless skips optional renderer; native owns view")
 	await process_frame

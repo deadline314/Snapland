@@ -1,5 +1,5 @@
 extends SceneTree
-## 螢火蟲長曝光 rules: the exposure, the real lamp, shakes, overexposure, temptations, variants and full simulated rounds.
+## 忍住快門 rules: the exposure, the real lamp, shakes, overexposure, temptations, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/hold_still_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

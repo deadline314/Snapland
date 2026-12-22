@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 夢泡搬運: the hotel hall at night (hotel_backdrop) seen as a
+## Picture for 頂著夢走: the hotel hall at night (hotel_backdrop) seen as a
 ## corridor: a carved ceiling beam with cracks overhead, a plum carpet runner
 ## underfoot, the dream-room door puffing lilac clouds on the left and the
 ## delivery door with its brass slot on the right. The traveller walks with a

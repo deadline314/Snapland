@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 影偶搭梯: a backlit paper screen in a wooden frame glows on the
+## Picture for 手影暗號: a backlit paper screen in a wooden frame glows on the
 ## tent's stage with an oil lamp beneath it. Shadow puppets on rods glide in from
 ## the right; the hero sits at the left with both hands raised, and their hand
 ## shadow sits on the paper where the puppets arrive. A pinned card on the frame

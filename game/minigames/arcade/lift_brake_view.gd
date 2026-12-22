@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 電梯借重: the hotel hall at night (hotel_backdrop) cut away to
+## Picture for 老電梯: the hotel hall at night (hotel_backdrop) cut away to
 ## show a five-floor lift shaft: dark wood floor slabs with brass floor plates,
 ## a brass cage car on its cable with the traveller at the controls in a red
 ## bellhop cap, ghost guests riding along with their floor above their heads,

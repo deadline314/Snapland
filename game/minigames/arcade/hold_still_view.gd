@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 螢火蟲長曝光: the moss pond at night seen over the top of an old
+## Picture for 忍住快門: the moss pond at night seen over the top of an old
 ## camera, firefly trails that grow while the shutter is open, the lamp sockets
 ## on the camera's top plate, every temptation, and the print: crisp trails or
 ## a smeared ghost. The real lamp is always round with the camera mark; fakes

@@ -139,7 +139,7 @@ func _run() -> void:
 	workbench.scale = Vector2.ONE * scale_factor
 	workbench.position = (Vector2(requested) - View.DESIGN_SIZE * scale_factor) * 0.5
 	var title := Label.new()
-	title.text = "果凍彈床"
+	title.text = "果凍彈料"
 	title.position = workbench.position + Vector2(24, 30) * scale_factor
 	title.add_theme_font_override("font", Paper.font())
 	title.add_theme_font_size_override("font_size", 28 if not large else 23)

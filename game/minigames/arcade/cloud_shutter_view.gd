@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 雲影快門: the cloud-top photo deck under the sky park's shared
+## Picture for 雲層取證: the cloud-top photo deck under the sky park's shared
 ## backdrop (sky_backdrop.gd). In the foreground stand the white picket rail,
 ## swaying bunting and the park's giant wooden photo frame; the island
 ## traveller stands with their back to us at a camera on a tripod. Up in the

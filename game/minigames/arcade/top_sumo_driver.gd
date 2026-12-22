@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 陀螺相撲: steer your spinning top round a tin dish with the arrows and ram the
+## 陀螺清桌: steer your spinning top round a tin dish with the arrows and ram the
 ## rival tops over the rim. Every top slowly loses spin and wobbles; a good ram
 ## spins yours back up. Pushed out, or spun down to nothing, your top topples
 ## and rolls off the table until a fresh one is launched. Later the dish shrinks
@@ -61,15 +61,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = STEER_INPUT
-	verb = "用方向鍵推陀螺，把對手撞出圓盤！"
+	verb = "用方向鍵推陀螺，把對手撞出圓盤"
 	hint = [["方向鍵", "推自己的陀螺"]]
 	round_seconds = 45.0
 	thresholds = [120, 300, 500]
 	verdicts = [
-		"陀螺決定躺著看別人轉。",
-		"銅牌！轉是轉了，偶爾自己滾下桌。",
-		"銀牌！圓盤上的小霸王。",
-		"金牌！玩具城陀螺橫綱誕生。",
+		"你先滾下桌。",
+		"轉了一陣，下桌兩次。",
+		"桌上剩你跟桌子。",
+		"沒有陀螺肯跟你同桌。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準土俵", "worth": 1.0, "friction": FRICTION},

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 積木拱橋: the toy railway needs a bridge pier. A wooden block swings to and
+## 吊積木修橋: the toy railway needs a bridge pier. A wooden block swings to and
 ## fro on a long pendulum hook; press to let it go and it drops straight onto
 ## the pier. Whatever hangs over the edge of the block below is sawn off and
 ## tumbles away, so the next block is that much narrower. Eight blocks finish
@@ -70,15 +70,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "看準了放下積木，替火車疊橋墩！"
+	verb = "看準了放下積木，替火車疊橋墩"
 	hint = [["空白鍵", "放下積木"]]
 	round_seconds = 45.0
 	thresholds = [300, 700, 1050]
 	verdicts = [
-		"火車決定改走地下道。",
-		"銅牌！橋墩有點歪，火車閉著眼睛過。",
-		"銀牌！積木們排得整整齊齊。",
-		"金牌！鐵路局頒你榮譽造橋師傅。",
+		"火車改走河裡。",
+		"橋有點歪，司機閉著眼過。",
+		"八塊都站得住，班車復駛。",
+		"鐵路局問你這橋誰批准的。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準橋墩"},

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 電梯借重: the traveller runs the hotel's old brass lift. It keeps going up
+## 老電梯: the traveller runs the hotel's old brass lift. It keeps going up
 ## and down the shaft on its own; hold the button to brake. The car slides a
 ## little before it stops, further the faster it goes and the more guests are
 ## aboard, so brake early and stop it level with a storey. Guests wait at lit
@@ -60,15 +60,15 @@ var _settled := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"down"]
-	verb = "按住鍵剎車，讓電梯剛好停在有客人的樓層！"
+	verb = "按住鍵剎車，讓電梯剛好停在有客人的樓層"
 	hint = [["空白鍵", "按住剎車"]]
 	round_seconds = 45.0
 	thresholds = [200, 520, 780]
 	verdicts = [
-		"客人們決定走樓梯。",
-		"銅牌！停得歪歪的，客人還是到了。",
-		"銀牌！幽靈房客說這是最平穩的電梯。",
-		"金牌！每一層都剛剛好，叮！",
+		"客人改走樓梯，有一位用跳的。",
+		"歪歪的，人都到了。",
+		"今晚沒夾到誰的帽子。",
+		"每層都平，電梯沒叫過一聲。",
 	]
 	variants = [
 		{"id": "standard", "label": "夜班電梯"},

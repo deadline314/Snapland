@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 影偶搭梯: shadow puppets on rods glide along a backlit paper screen toward the
+## 手影暗號: shadow puppets on rods glide along a backlit paper screen toward the
 ## hero's own hand shadow. Press an arrow to make that shape with your hands
 ## (↑ bird, ← rabbit, → dog, ↓ goose); press it again to turn the shadow to face
 ## the other way. If your shadow matches the puppet when it arrives, it slips
@@ -47,15 +47,15 @@ var _next_id := 0
 
 
 func _init() -> void:
-	verb = "方向鍵擺手影，對上飄過來的剪影！"
+	verb = "方向鍵擺手影，對上飄過來的剪影"
 	hint = [["↑ ← → ↓", "換手影，再按一次轉向"]]
 	round_seconds = 45.0
 	thresholds = [120, 320, 420]
 	verdicts = [
-		"你的手只會變成一隻生氣的狗。",
-		"銅牌！有幾隻剪影真的穿過去了。",
-		"銀牌！兔子鳥兒都從你手上飛過去。",
-		"金牌！影子劇團想請你去當台柱。",
+		"你的手對你叫了一聲。",
+		"過了幾隻，手指抽筋。",
+		"守門的沒看出是手。",
+		"整團放行，還問你缺不缺工作。",
 	]
 	variants = [
 		{"id": "standard", "label": "影子劇場", "pairs": 0.25, "mirrors": 0.2},

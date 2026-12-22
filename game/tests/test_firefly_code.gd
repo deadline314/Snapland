@@ -1,5 +1,5 @@
 extends SceneTree
-## 螢火蟲對暗號 rules: showing the code, answering it, growing codes, double
+## 對燈號 rules: showing the code, answering it, growing codes, double
 ## notes, the moth, the blackout, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/firefly_code_driver.gd")

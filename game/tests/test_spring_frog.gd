@@ -1,5 +1,5 @@
 extends SceneTree
-## 彈簧青蛙 rules: the demo hop, winding, landing and aim, skipping, misses and the
+## 發條蛙跳台 rules: the demo hop, winding, landing and aim, skipping, misses and the
 ## crane, the toy bin, retracting blocks, springboards, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/spring_frog_driver.gd")

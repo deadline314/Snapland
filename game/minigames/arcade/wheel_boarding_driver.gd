@@ -13,11 +13,16 @@ var _lock := 0.0
 
 
 func _init() -> void:
-	verb = "車廂圖案跟乘客一樣，就開門！"
+	verb = "車廂圖案跟乘客一樣，就開門"
 	hint = [["空白鍵", "開門"]]
 	round_seconds = 44.0
 	thresholds = [40, 105, 175]
-	verdicts = ["你變成摩天輪吊飾了。", "大家終於坐上去了。", "一張車票看兩次夕陽。", "八節車廂全是笑臉！"]
+	verdicts = [
+		"你掛在門外，跟著轉了一圈。",
+		"都坐上去了，有人臉色不對。",
+		"八節滿載，準時關門。",
+		"沒有一個上錯，調度室不信。",
+	]
 	variants = [{"id":"sun", "label":"夕陽散客", "speed":1.0, "pair":0.31},
 		{"id":"duo", "label":"雙人聯票", "speed":1.13, "pair":0.72}]
 	view_script = View

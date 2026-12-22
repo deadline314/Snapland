@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 氣壓彈射: the sky park backdrop (sky_backdrop) behind a wooden
+## Picture for 氣壓拋貨: the sky park backdrop (sky_backdrop) behind a wooden
 ## launch deck on the left, where the hero works a red pump hosed to a brass
 ## launcher. A big brass gauge shows the needle climbing, its green arc exactly
 ## the stretch of air over the landing pad floating across the gap (a planked

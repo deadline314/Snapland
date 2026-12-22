@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 羽球上升流: on the kite terrace a shuttlecock floats down on the updraft.
+## 上升流接羽: on the kite terrace a shuttlecock floats down on the updraft.
 ## Run left and right with the racket held over your head: a shuttle that drops
 ## onto the strings is lobbed straight back up by itself. Keep it off the deck
 ## as long as you can; every hit in an unbroken rally pays more. Gusts of wind
@@ -74,15 +74,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右跑，用球拍接住羽球，別讓它落地！"
+	verb = "左右跑，用球拍接住羽球，別讓它落地"
 	hint = [["← →", "移動球拍"]]
 	round_seconds = 45.0
 	thresholds = [180, 420, 540]
 	verdicts = [
-		"羽球決定在你頭上築巢。",
-		"銅牌！羽球大多還在天上。",
-		"銀牌！風箏都停下來看你打球。",
-		"金牌！上升氣流聘你當專屬球僮。",
+		"你現在看起來像一隻雞。",
+		"大多接到，頭上兩根。",
+		"落地的不到三顆。",
+		"沒有一顆碰到地板。",
 	]
 	variants = [
 		{"id": "breeze", "label": "午後微風"},

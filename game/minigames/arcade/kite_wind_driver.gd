@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 風箏追風: on the kite terrace the traveller flies a kite. A big arrow shows
+## 拉線追風: on the kite terrace the traveller flies a kite. A big arrow shows
 ## where the wind is blowing; hold ← or → to pull the line and swing the kite
 ## over into the wind, where it climbs. Out of the wind it sinks, and a kite that
 ## sinks all the way stalls: the line wraps round the traveller and the next
@@ -66,15 +66,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右拉線，讓風箏一直待在風裡，穿過雲圈！"
+	verb = "左右拉線，讓風箏一直待在風裡，穿過雲圈"
 	hint = [["← →", "拉風箏線"]]
 	round_seconds = 45.0
 	thresholds = [180, 380, 500]
 	verdicts = [
-		"風箏決定自己去旅行。",
-		"銅牌！風箏還算聽話。",
-		"銀牌！風都跟著你的線走。",
-		"金牌！雲圈排隊等你的風箏穿過。",
+		"線纏住你，訊號很清楚。",
+		"收到幾段，有雜音。",
+		"整晚都有訊號。",
+		"外面有人回話了。",
 	]
 	variants = [
 		{"id": "breeze", "label": "午後風"},

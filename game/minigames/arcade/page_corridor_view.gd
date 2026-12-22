@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 折頁走廊: the hotel hall at night (hotel_backdrop) with the
+## Picture for 跑過折頁: the hotel hall at night (hotel_backdrop) with the
 ## corridor floor as a giant open book seen from the side. The top pages run
 ## along under the traveller over a deep stack of page edges and a plum leather
 ## cover; numbered guest-room doors and fold lines scroll past on the wall.

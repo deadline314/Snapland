@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 藤蔓編路: a vine tip keeps growing up a bamboo trellis. Hold ← or → to
+## 藤蔓開窗: a vine tip keeps growing up a bamboo trellis. Hold ← or → to
 ## steer it; each crossbar has one gap, and the tip must thread it. Some gaps
 ## open and shut like a leafy shutter, butterflies rest in the way (brush one
 ## and the vine stalls while it flutters off), and the vine grows faster and
@@ -71,15 +71,15 @@ var _last_mark := 0.0
 
 
 func _init() -> void:
-	verb = "左右引導藤蔓，穿過棚架的空隙爬上天窗！"
+	verb = "左右引導藤蔓，穿過棚架的空隙爬上天窗"
 	hint = [["← →", "引導藤蔓"]]
 	round_seconds = 45.0
 	thresholds = [240, 600, 950]
 	verdicts = [
-		"藤蔓決定在地上當地毯。",
-		"銅牌！藤蔓爬得歪歪扭扭，但有爬上去。",
-		"銀牌！棚架上開出一整排綠色隧道。",
-		"金牌！天窗外的蝴蝶都來看你編的路。",
+		"藤蔓選了你當棚架。",
+		"長歪了，還是到了。",
+		"一路鑽過，沒碰到鐵架。",
+		"天窗破了，外面的空氣是臭的。",
 	]
 	variants = [
 		{"id": "standard", "label": "晨間棚架"},

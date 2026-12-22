@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 陀螺相撲: a pressed-tin dish on the workshop bench, ringed by a
+## Picture for 陀螺清桌: a pressed-tin dish on the workshop bench, ringed by a
 ## straw rope that creeps inward as the round goes on; painted wooden tops that
 ## spin, wobble as they slow and lie down rolling when they leave the dish; a
 ## spin gauge for your top. Every object is baked pixel art (arcade_pixels.gd)

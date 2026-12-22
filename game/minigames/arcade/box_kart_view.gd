@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 紙盒變車: a side view of a toy-block race course on the workshop
+## Picture for 紙箱飆車: a side view of a toy-block race course on the workshop
 ## bench. Kickers and landing ramps are stacked painted blocks; a seesaw is a
 ## plank on a block fulcrum that flops over mid-flight. The traveller
 ## (arcade_hero) sits in a taped cardboard box on bottle-cap wheels, head and

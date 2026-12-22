@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 骰塔改道: a numbered die drops into the top of a wooden dice tower. Hold ← or
+## 骰塔出千: a numbered die drops into the top of a wooden dice tower. Hold ← or
 ## → to tip the tower and the die drifts that way as it tumbles down; it shoots
 ## out of the mouth at the bottom onto a felt tray of five cups marked one to
 ## five. Land it in the cup with its own number. Springs on the walls kick it
@@ -69,15 +69,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "傾斜骰塔，把骰子送進同點數的杯子！"
+	verb = "傾斜骰塔，把骰子送進同點數的杯子"
 	hint = [["← →", "傾斜骰塔"]]
 	round_seconds = 45.0
 	thresholds = [400, 850, 1000]
 	verdicts = [
-		"骰子們決定自己擲自己。",
-		"銅牌！大部分骰子都找到家了。",
-		"銀牌！賭場想請你去當荷官。",
-		"金牌！你根本就是骰子的指揮家。",
+		"骰子敲你額頭，莊家也看到了。",
+		"進了幾顆，莊家在數。",
+		"塔歪得很自然。",
+		"莊家請你換一桌。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準骰塔"},

@@ -1,5 +1,5 @@
 extends SceneTree
-## 謝幕回旋 rules: beats, alternating spins and the ribbon's size, tempo
+## 絲帶轉圈 rules: beats, alternating spins and the ribbon's size, tempo
 ## changes, misses and the tangle, the drum roll and the bow, escalation,
 ## variants and full simulated rounds (an untouched round scores nothing).
 

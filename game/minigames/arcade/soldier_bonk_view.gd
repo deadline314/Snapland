@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 敲敲玩具兵: four striped sentry boxes round the island traveller
+## Picture for 敲哨兵: four striped sentry boxes round the island traveller
 ## (arcade_hero.gd) on the workshop bench. Toy soldiers in bearskin hats pop up
 ## behind the half-doors, the big toy mallet slams down on the one you pick, and
 ## the sleepy tabby that dozes on a sill wakes up cross, takes the mallet in its

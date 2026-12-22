@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 整點咕咕: the clock ticks four times a bar and a card names the tick the
+## 幾點開門: the clock ticks four times a bar and a card names the tick the
 ## cuckoo will charge out on. One press opens the door for an instant: open it
 ## on that tick and the bird sings, open it at any other moment (or not at all)
 ## and the bird flies into a closed door. Rules only: the picture lives in
@@ -56,15 +56,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "數滴答，在指定那一下開門！"
+	verb = "數滴答，在指定那一下開門"
 	hint = [["空白鍵", "開門讓咕咕鳥出來"]]
 	round_seconds = 45.0
 	thresholds = [100, 220, 360]
 	verdicts = [
-		"咕咕鳥決定改行當門擋。",
-		"銅牌！鳥有出門，只是頭上多了幾個包。",
-		"銀牌！整點報時，偶爾慢一拍。",
-		"金牌！全城的鐘都想跟你對時。",
+		"鳥撞壞三塊門板，記你帳上。",
+		"鳥出來了，頭上有包。",
+		"準點，偶爾慢半拍。",
+		"全城的鐘都拿你對時。",
 	]
 	variants = [
 		{"id": "standard", "label": "準點報時", "worth": 1.0},

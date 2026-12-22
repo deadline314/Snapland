@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 鬼影擦窗: a tall hotel window of six panes keeps fogging over. A little
+## 擦窗找人: a tall hotel window of six panes keeps fogging over. A little
 ## ghost peeks in at one pane at a time, a faint glow through the fog. Move the
 ## cloth with the arrows: it wipes the fog wherever it moves. Rub the ghost's
 ## pane clear before he fades and he waves hello for points (more the quicker).
@@ -72,15 +72,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = STEER_INPUT
-	verb = "移動抹布擦掉霧氣，在小鬼淡掉前把他擦出來！"
+	verb = "移動抹布擦掉霧氣，在小鬼淡掉前把他擦出來"
 	hint = [["← → ↑ ↓", "移動抹布"]]
 	round_seconds = 45.0
 	thresholds = [200, 540, 720]
 	verdicts = [
-		"窗外的小鬼們決定改去別家旅館。",
-		"銅牌！擦出幾個小鬼，也被自己的倒影嚇到。",
-		"銀牌！小鬼們排隊等你擦窗。",
-		"金牌！整扇窗亮晶晶，小鬼都來跟你揮手。",
+		"沒人了，只剩你的倒影和後面那個。",
+		"找到幾個，也嚇到自己。",
+		"他們開始排隊等你擦。",
+		"整面玻璃都是手印，都在揮。",
 	]
 	variants = [
 		{"id": "standard", "label": "月夜窗"},

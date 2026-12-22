@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 接飛碟: the clown on a striped drum in the middle of the tent
+## Picture for 疊高盤: the clown on a striped drum in the middle of the tent
 ## stage, velvet wings with a gloved thrower behind each, porcelain plates and
 ## custard pies spinning in on arcs, the shrinking ring that says "now", and the
 ## wobbling tower of plates on the clown's bald head. Every object is baked

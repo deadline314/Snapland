@@ -16,11 +16,16 @@ var _counter := 0
 
 
 func _init() -> void:
-	verb = "看地名，把道具丟到左車或右車！"
+	verb = "看地名，把道具丟到左車或右車"
 	hint = [["←", "左車"], ["→", "右車"]]
 	round_seconds = 36.0
 	thresholds = [36, 112, 190]
-	verdicts = ["這把相機倒是舉得真高。", "第一幕能開場了！", "每一車都趕上換景。", "十區的道具一件也沒丟！"]
+	verdicts = [
+		"箱子把你也丟上車。",
+		"第一幕能開場。",
+		"每車都裝對，趕得上換景。",
+		"整箱丟完，一件沒少。",
+	]
 	variants = [{"id":"pairs", "label":"雙場連排", "even":0}, {"id":"recall", "label":"臨時加戲", "even":1}]
 	view_script = View
 

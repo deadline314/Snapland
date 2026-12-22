@@ -1,5 +1,5 @@
 extends SceneTree
-## 追光躲步 rules: hopping and held steps, scoring in the light and the step
+## 守住燈圈 rules: hopping and held steps, scoring in the light and the step
 ## combo, darts, shrinking and splitting lights, the dark ring and blackout,
 ## escalation, variants and full simulated rounds.
 

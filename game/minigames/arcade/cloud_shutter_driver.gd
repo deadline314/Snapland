@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 雲影快門: on the cloud-top photo deck the traveller stands at a camera on a
+## 雲層取證: on the cloud-top photo deck the traveller stands at a camera on a
 ## tripod. A big cloud in the viewfinder keeps changing shape, and the call
 ## goes up for one: 兔子, 鯨魚 or 茶壺. Press the shutter just as the cloud turns
 ## into it. Before the real one a look-alike sometimes forms first (a cat for
@@ -74,15 +74,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "雲變成指定的形狀時按下快門！"
+	verb = "雲變成指定的形狀時按下快門"
 	hint = [["空白鍵", "按快門"]]
 	round_seconds = 45.0
 	thresholds = [140, 290, 380]
 	verdicts = [
-		"相機裡只有一片白白的天空。",
-		"銅牌！有幾張看得出是什麼。",
-		"銀牌！雲都排隊等你拍。",
-		"金牌！你拍的雲可以出寫真集了。",
+		"一整捲白色。",
+		"幾張看得出是什麼。",
+		"張張清楚，有人想買底片。",
+		"檔案室說這些東西不存在。",
 	]
 	variants = [
 		{"id": "slow", "label": "慢慢變"},

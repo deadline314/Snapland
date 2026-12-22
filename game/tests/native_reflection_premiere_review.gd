@@ -31,8 +31,8 @@ func _run() -> void:
 	# Eleven stickers: the door says what is missing and offers no way in.
 	main._interact("rift", "查看倒影大道")
 	await _settle()
-	if main.overlay.find_child("RiftEnter", true, false) != null or _find_label(main.overlay, "還差 1 張") == null or _find_label(main.overlay, "迎賓大合奏") == null:
-		await _fail("The door with eleven devil stickers should list 迎賓大合奏 and stay shut")
+	if main.overlay.find_child("RiftEnter", true, false) != null or _find_label(main.overlay, "還差 1 張") == null or _find_label(main.overlay, "四件樂器") == null:
+		await _fail("The door with eleven devil stickers should list 四件樂器 and stay shut")
 		return
 	_save("door-locked")
 	main._close()

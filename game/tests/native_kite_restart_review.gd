@@ -20,7 +20,7 @@ func _run() -> void:
 			await _frames(3)
 		var id:="photo-welcome-game-2" if category=="ordinary" else "photo-welcome-devil-2"
 		var card:=main.overlay.find_child("AlbumPhoto_"+id,true,false) as Control
-		if not await _verify_live_album_card(card,"風箏穿環" if category=="ordinary" else "風箏穿環 · 小惡魔",category):return
+		if not await _verify_live_album_card(card,"風箏走線" if category=="ordinary" else "風箏走線 · 小惡魔",category):return
 		if not await _scroll_control_into_view(card,"persisted "+category+" card"):return
 		var image_found:=false
 		for node in card.find_children("*","TextureRect",true,false):

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 人肉砲彈: the striped cannon on its wheeled carriage with the
+## Picture for 人肉砲: the striped cannon on its wheeled carriage with the
 ## spring showing at its breech, a long water trough across the ring, the
 ## safety net sliding above it, the tent canvas closing the far side and, later,
 ## a fan hung from the rigging. Every object is baked pixel art

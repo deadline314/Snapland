@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 露珠牽橋: a morning greenhouse. A broad leaf balances on its
+## Picture for 送毒露: a morning greenhouse. A broad leaf balances on its
 ## stalk above a clay pot and tips as the player leans it; one glossy dewdrop
 ## rolls along its midrib. A vine across the glass roof hangs four leaf tips
 ## that bead up and drip droplets onto the leaf. A caterpillar munches

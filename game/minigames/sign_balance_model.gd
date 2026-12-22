@@ -38,6 +38,8 @@ var success := false
 var devil_success := false
 var timed_out := false
 var last_event := ""
+## Steady torque to the right once a chain has snapped; zero while both hold.
+var pull := 0.0
 var _impact_latched := false
 var _stage_input_seen := false
 var _snapshot_cache: Dictionary = {}
@@ -61,6 +63,7 @@ func reset(p_assisted: bool = false) -> void:
 	devil_success = false
 	timed_out = false
 	last_event = ""
+	pull = 0.0
 	_impact_latched = false
 	_stage_input_seen = false
 	_stage_results.clear()
@@ -107,7 +110,7 @@ func _step_slice(dt: float) -> void:
 	var target: float = TARGET_ANGLES[mini(stage, STAGE_COUNT - 1)]
 	var restoring_torque := -RESTORE_TORQUE * (angle - target)
 	var player_torque := COUNTERWEIGHT_TORQUE * balance
-	var acceleration := gust_torque + restoring_torque + player_torque - ANGULAR_DAMPING * angular_velocity
+	var acceleration := gust_torque + pull + restoring_torque + player_torque - ANGULAR_DAMPING * angular_velocity
 	angular_velocity = clampf(angular_velocity + acceleration * dt, -2.3, 2.3)
 	angle = clampf(angle + angular_velocity * dt, -1.35, 1.35)
 
@@ -195,6 +198,7 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["safe_stages"] = safe_stages
 	_snapshot_cache["precise_stages"] = precise_stages
 	_snapshot_cache["impacts"] = impacts
+	_snapshot_cache["pull"] = pull
 	_snapshot_cache["score"] = score
 	_snapshot_cache["stage_results"] = _stage_results
 	_snapshot_cache["ended"] = ended

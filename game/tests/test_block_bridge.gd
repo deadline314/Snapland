@@ -1,5 +1,5 @@
 extends SceneTree
-## 積木拱橋 rules: the demo drop, the swing, dead-on drops and sawn-off ends,
+## 吊積木修橋 rules: the demo drop, the swing, dead-on drops and sawn-off ends,
 ## regrowing, finished piers and the arch, shapes and keystones, the topple,
 ## escalation, variants, assist and full simulated rounds.
 

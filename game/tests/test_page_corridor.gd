@@ -1,5 +1,5 @@
 extends SceneTree
-## 折頁走廊 rules: the countdown demo, jumping and claps, the dead-on bonus,
+## 跑過折頁 rules: the countdown demo, jumping and claps, the dead-on bonus,
 ## the bookmark, stumbles, trembling holds, feints, pairs, escalation,
 ## variants, assist and full simulated rounds.
 

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 發條衝刺: a stitched felt race mat on the workshop bench, the tin
+## Picture for 發條賭程: a stitched felt race mat on the workshop bench, the tin
 ## cat with the key in its back, the brass spring gauge with its riveted cover,
 ## the rival in the far lane, and the spring that pops out when the cat is
 ## wound too far. Every object is baked pixel art (arcade_pixels.gd) in the

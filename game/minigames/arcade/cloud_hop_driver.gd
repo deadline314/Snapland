@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 雲梯換層: a course of cloud pads floats over the sky park, each bobbing up and
+## 斷層跳台: a course of cloud pads floats over the sky park, each bobbing up and
 ## down on its own rhythm. Press to hop to the next pad at the moment it is level
 ## with the one under you; the closer to level, the more it pays. Reach the gate
 ## at the end of the course for a bonus and a longer, livelier course. Late
@@ -44,18 +44,18 @@ var falls := 0
 
 
 func _init() -> void:
-	verb = "腳下的雲和下一朵一樣高時，按鍵跳過去！"
+	verb = "腳下的雲和下一朵一樣高時，按鍵跳過去"
 	hint = [["空白鍵", "跳"]]
 	round_seconds = 45.0
 	thresholds = [180, 700, 1400]
 	verdicts = [
-		"整個人掉進雲裡，頭上頂著一坨棉花糖。",
-		"銅牌！有幾朵雲被你踩過了。",
-		"銀牌！雲梯一層一層被你爬上去。",
-		"金牌！雲還沒對齊，你已經在對面了。",
+		"你卡在霾裡，頭髮變成灰的。",
+		"過了幾層，鞋底薄了。",
+		"一層一層，沒有踩空。",
+		"台子還沒對齊，你人在對面。",
 	]
 	variants = [
-		{"id": "standard", "label": "雲梯換層", "shrink": 0.25, "windy": 0.2, "from": 0.4},
+		{"id": "standard", "label": "斷層跳台", "shrink": 0.25, "windy": 0.2, "from": 0.4},
 		{"id": "shrink", "label": "消失雲台", "shrink": 0.6, "windy": 0.1, "from": 0.15},
 		{"id": "windy", "label": "大風天", "shrink": 0.1, "windy": 0.6, "from": 0.15},
 	]

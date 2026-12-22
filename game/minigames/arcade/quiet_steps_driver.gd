@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 枕頭靜步: the traveller tiptoes past a row of sleeping guests to the door at
+## 走過艙房: the traveller tiptoes past a row of sleeping guests to the door at
 ## the far end. Hold → to creep along. Each guest snores in their own rhythm,
 ## a bubble swelling and shrinking; while the guest in front of you snores you
 ## may move, but the moment the snoring stops they open their eyes, and after
@@ -56,15 +56,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "客人打呼時往前走，打呼一停立刻站住！"
+	verb = "客人打呼時往前走，打呼一停立刻站住"
 	hint = [["→", "按住前進"]]
 	round_seconds = 45.0
 	thresholds = [200, 520, 620]
 	verdicts = [
-		"枕頭大戰，你輸了。",
-		"銅牌！挨了幾顆枕頭，還是溜過去了。",
-		"銀牌！客人們一個都沒醒。",
-		"金牌！你走路比幽靈還安靜。",
+		"枕頭正中你的臉。",
+		"挨了幾顆，還是過去了。",
+		"整條走道沒人翻身。",
+		"裝睡的那個真的睡著了。",
 	]
 	variants = [
 		{"id": "standard", "label": "客房走廊"},

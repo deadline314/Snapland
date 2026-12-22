@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 氣壓彈射: on the ferris wheel plaza the hero stands at a brass launcher with a
+## 氣壓拋貨: on the ferris wheel plaza the hero stands at a brass launcher with a
 ## big pump. Hold the button to pump air in; the gauge needle climbs. Let go to
 ## fire a cloud bundle across the gap: the harder the pressure, the further it
 ## flies. The landing platform floats somewhere different every shot, and the
@@ -54,18 +54,18 @@ var _demo_aim := -1.0
 
 
 func _init() -> void:
-	verb = "按住打氣，指針在綠區時放開，把雲包彈到對面！"
+	verb = "按住打氣，指針在綠區時放開，把雲包彈到對面"
 	hint = [["空白鍵", "按住打氣・放開發射"]]
 	round_seconds = 45.0
 	thresholds = [150, 380, 560]
 	verdicts = [
-		"氣筒爆了，你頂著一頭爆炸頭飄在半空。",
-		"銅牌！雲包大多送到了。",
-		"銀牌！摩天輪上的乘客都在幫你數。",
-		"金牌！你的手比氣壓錶還準。",
+		"氣筒爆了，你的眉毛也是。",
+		"貨大多到了。",
+		"對面開始伸手等。",
+		"指針沒進過紅區，零退貨。",
 	]
 	variants = [
-		{"id": "standard", "label": "氣壓彈射", "rise": 1.0, "shiver_from": SHIVER_HEAT},
+		{"id": "standard", "label": "氣壓拋貨", "rise": 1.0, "shiver_from": SHIVER_HEAT},
 		{"id": "shaky", "label": "指針亂抖", "rise": 1.0, "shiver_from": 0.05},
 		{"id": "quick", "label": "快充氣筒", "rise": 1.45, "shiver_from": 0.7, "zone": 1.2},
 	]

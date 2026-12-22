@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 羽球上升流: the timber kite terrace of the cloud park on a bright
+## Picture for 上升流接羽: the timber kite terrace of the cloud park on a bright
 ## afternoon. Kites fly over the rail, a striped windsock on its pole swings to
 ## show each gust before it blows, and wind streaks sweep the sky while it does.
 ## The island traveller (arcade_hero) runs along the deck with a racket held

@@ -65,7 +65,7 @@ func _run() -> void:
 		await capture("restart-album")
 		await finish()
 		return
-	main._interact("game-025", "拉糖橋")
+	main._interact("game-025", "拉糖過料")
 	check(main.modal_kind == "game_info", "real factory kiosk invitation")
 	await capture("invite")
 	var assisted := mode == "assisted"

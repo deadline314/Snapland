@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 磁鐵搬家: a riveted lattice girder across the toy workshop with a
+## Picture for 磁鐵偷鐵: a riveted lattice girder across the toy workshop with a
 ## yellow trolley, a chain and a big red horseshoe magnet. Toys tumble out of the
 ## "old home" hopper onto a conveyor belt that runs to a dented recycling bin;
 ## the "new home" crate waits at the left end. The island traveller (arcade_hero)

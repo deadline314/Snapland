@@ -12,11 +12,16 @@ var _exposed := 0.0
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右轉對焦環，讓指針追著白線！"
+	verb = "左右轉對焦環，讓指針追著白線"
 	hint = [["← →", "轉對焦環"], ["有飛蛾", "稍等"]]
 	round_seconds = 37.0
 	thresholds = [40, 112, 188]
-	verdicts = ["散場時記得叫醒大家。", "畫面清楚了！", "每個表情都看得見。", "連遠方的燈絲都拍到了！"]
+	verdicts = [
+		"散場了，沒人知道演什麼。",
+		"看得出是人。",
+		"每張臉都清楚。",
+		"後排第三個，名冊上沒有。",
+	]
 	variants = [{"id":"harbor", "label":"夜港移鏡", "direction":1.0}, {"id":"tower", "label":"燈塔推鏡", "direction":-1.0}]
 	view_script = View
 

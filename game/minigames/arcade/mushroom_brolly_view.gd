@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 蘑菇撐傘: a rainy afternoon in the greenhouse potting room. Rain
+## Picture for 替苗擋雨: a rainy afternoon in the greenhouse potting room. Rain
 ## leaks through the glass roof onto four seedlings in clay pots on the bench;
 ## the big spotted mushroom umbrella hangs from a brass trolley on a rail, rain
 ## it catches trickles down its stem into the pot below, hail bonks off its cap

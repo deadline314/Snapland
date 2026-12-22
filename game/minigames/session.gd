@@ -31,6 +31,8 @@ const PAPER := Color("#fff2d4")
 const TimeOfDayScript = preload("res://game/core/time_of_day.gd")
 const MinigameHUDScript = preload("res://game/ui/minigame_hud.gd")
 const MinigameAtmosphereScript = preload("res://game/ui/minigame_atmosphere.gd")
+const WelcomeTwists = preload("res://game/minigames/welcome_twists.gd")
+const MinigameFeelScript = preload("res://game/ui/minigame_feel.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const ArcadeScripts = preload("res://game/core/arcade_scripts.gd")
@@ -84,6 +86,10 @@ const FOUNTAIN_TIMING_EPSILON := 0.0005
 const FOUNTAIN_JUMP_DURATION := 8.0 / 12.0
 const FOUNTAIN_LANDING_SETTLE_SECONDS := 0.07
 const REQUIRED_PROP_KEYS: Array[String] = ["balloon", "mailbox", "kite", "urchin", "hat", "visitor", "mascot", "lantern", "tourist_coral", "tourist_blue", "tourist_gold", "tourist_green", "flower_horn", "camera", "sign", "bench"]
+## What a very good round of an older game scores; it sets how heavy one gain feels.
+const LEGACY_GOLD := 1100.0
+## Seconds into the closing card when its medal touches down (arcade_view.gd).
+const MEDAL_LANDS := 0.56
 const BACKDROP_SCENES: Array[String] = ["harbor", "garden", "stage", "night"]
 static var _backdrop_texture: Texture2D
 static var _backdrop_checked := false
@@ -120,11 +126,18 @@ var practice_mode := false
 var round_scale := 1.0
 var _fail_reported := false
 var minigame_hud: Control
-## Shared scene life and feedback layer between the game picture and the HUD.
+## Shared grade and air between the game picture and the HUD.
 var atmosphere: Control
-var _seen_score := 0
-var _seen_mistakes := 0
+## Shared weight: hit-stop, shake, numbers, streaks and the verdict (minigame_feel.gd).
+var feel: MinigameFeelScript
+## A finished round holds its last picture for a moment before the result leaves.
+var _pending_result: Dictionary = {}
+var _outro_left := 0.0
+var _medal_cue := false
+## The offer or turn for the worse on top of each welcome game (welcome_twists.gd).
+var twist := WelcomeTwists.new()
 var _presentation_rest := Vector2.ZERO
+var _presentation_scale := Vector2.ONE
 var _shake_applied := false
 var presentation: Control
 var presentation_mode := ""
@@ -268,6 +281,7 @@ static func definitions(zone: String = "welcome") -> Array:
 	return GameCatalog.definitions(zone)
 
 func start(id: String, assisted_mode: bool = false) -> void:
+	_pending_result = {}
 	_launch_notice=""
 	_launch_notice_until_msec=0
 	_focus_axis_guards.clear()
@@ -339,6 +353,9 @@ func _ready() -> void:
 	atmosphere = MinigameAtmosphereScript.new()
 	add_child(atmosphere)
 	move_child(atmosphere, 0)
+	feel = MinigameFeelScript.new()
+	add_child(feel)
+	move_child(feel, 1)
 	_configure_atmosphere()
 	resized.connect(_layout_presentation)
 	_sync_presentation()
@@ -391,6 +408,7 @@ func _sync_presentation() -> void:
 			add_child(presentation)
 			move_child(presentation, 0)
 			if is_instance_valid(atmosphere): move_child(atmosphere, 1)
+			if is_instance_valid(feel): move_child(feel, 2)
 			if mode == "kite_rings":
 				# Own play-surface mouse events before a fullscreen GUI ancestor stops
 				# them. The later HUD sibling still receives its own buttons/overlays.
@@ -491,6 +509,7 @@ func _layout_presentation() -> void:
 			presentation.scale = Vector2.ONE * factor
 			presentation.position = Vector2((size.x - DESIGN_SIZE.x * factor) * 0.5, gameplay_top - 140.0 * factor)
 	_presentation_rest = presentation.position
+	_presentation_scale = presentation.scale
 	_shake_applied = false
 	if paused: _refresh_paused_render_targets()
 
@@ -764,7 +783,10 @@ func score_summary() -> Dictionary:
 		counts[key] = int(counts.get(key, 0)) + int(event.get("count", 1))
 	var rows: Array[Dictionary] = []
 	var sum := 0
-	for key in totals:
+	# Extra pay reads last, under the work it came on top of.
+	var ordered: Array = totals.keys().filter(func(key: String) -> bool: return not key.begins_with("twist_"))
+	ordered.append_array(totals.keys().filter(func(key: String) -> bool: return key.begins_with("twist_")))
+	for key: String in ordered:
 		var amount := int(totals[key])
 		sum += amount
 		rows.append({"key": key, "label": str(labels[key]), "amount": amount, "count": int(counts[key])})
@@ -778,7 +800,7 @@ func score_summary() -> Dictionary:
 	if mode == "bench_swap":
 		var restarts := 0
 		for entry in bench_model.snapshot().ledger:
-			if not bool(entry.solved) and int(entry.moves) >= int(BenchSwapModelScript.LEVELS[int(entry.level)].budget): restarts += 1
+			if not bool(entry.solved) and int(entry.moves) >= int(BenchSwapModelScript.LEVELS[int(entry.level)].budget) + int(int(entry.level) == 2 and bench_model.fickle): restarts += 1
 		if restarts > 0:
 			rows.append({"key":"bench_restarts", "label":"額度用完重排", "amount":0, "count":restarts, "progress_only":true})
 	if mode == "flower_pipes":
@@ -820,9 +842,9 @@ func score_summary() -> Dictionary:
 		elif assisted:
 			summary["qualification_text"] = "六隊全部安全通過，達成本局目標；輔助回合不取得小惡魔拍貼（本次 %d 分）。" % score
 		elif devil_won:
-			summary["qualification_text"] = "六隊全部安全、沒有隊伍改道，總分 %d 達 %d，已達成小惡魔條件。" % [score, CrowdTrafficScript.DEVIL_SCORE]
+			summary["qualification_text"] = "六隊全部安全、沒有隊伍改道，通行分 %d 達 %d，已達成小惡魔條件。" % [int(crowd_state.score), CrowdTrafficScript.DEVIL_SCORE]
 		else:
-			summary["qualification_text"] = "本局成功：六隊全部安全。小惡魔需總分至少 %d，本次 %d（差 %d，縮短等候可多拿效率分）。" % [CrowdTrafficScript.DEVIL_SCORE, score, CrowdTrafficScript.DEVIL_SCORE - score]
+			summary["qualification_text"] = "本局成功：六隊全部安全。小惡魔需通行分至少 %d，本次 %d（差 %d，縮短等候可多拿效率分）。" % [CrowdTrafficScript.DEVIL_SCORE, int(crowd_state.score), CrowdTrafficScript.DEVIL_SCORE - int(crowd_state.score)]
 	if mode == "fountain_timing" and ended and not practice_mode:
 		var perfect_count := fountain_grades.count("完美")
 		if not won:
@@ -861,6 +883,9 @@ func _score_label() -> String:
 	return "得分"
 
 func _score_rule_text() -> String:
+	return _base_rule_text() + str(WelcomeTwists.RULES.get(mode, ""))
+
+func _base_rule_text() -> String:
 	match mode:
 		"balloon_delivery": return "每站送達 +150；撞海膽或過快進站不扣分、記一次失誤。限時送達三站才算本局成功；未輔助且零失誤才得小惡魔拍貼。"
 		"kite_rings": return "中心穿環 +100、擦邊 +60，漏環或斷線不加分。五環全過才算本局成功；未輔助、五環全中心且零救援才得小惡魔拍貼。"
@@ -1071,6 +1096,7 @@ func reset_round() -> void:
 			prompt = _melody_last_event
 			_cancel_melody_finale()
 			_ensure_melody_voices()
+	twist.reset(self, mode)
 	if assisted:
 		prompt = "輔助已開：目標會標亮，判定範圍加寬"
 	_sync_presentation()
@@ -1084,6 +1110,10 @@ func _process(delta: float) -> void:
 		_shadow_frame_delta = minf(shadow_delta, ShadowTheatreModelScript.MAX_STEP)
 	if not paused: _sync_presentation()
 	_sync_atmosphere()
+	if not _pending_result.is_empty():
+		_outro_left -= maxf(delta, 0.0)
+		if _outro_left <= 0.0: _deliver_result()
+		return
 	_hud_refresh_clock += maxf(delta, 0.0) if is_finite(delta) else 0.0
 	if _hud_dirty and _hud_refresh_clock >= HUD_REFRESH_INTERVAL:
 		_refresh_hud(true)
@@ -1094,6 +1124,7 @@ func _process(delta: float) -> void:
 		_refresh_hud()
 		queue_redraw()
 		return
+	if is_instance_valid(feel): delta = feel.filter(delta)
 	if active_driver != null:
 		_sync_driver_state(active_driver.step(delta))
 		_sync_presentation()
@@ -1163,6 +1194,7 @@ func _process(delta: float) -> void:
 	if mode not in ["melody_memory", "bench_swap", "shadow_alignment"] and elapsed >= round_seconds:
 		_finish(false)
 		return
+	twist.tick(delta)
 	if mode == "kite_rings":
 		_tick_kite(delta)
 	elif mode == "balloon_delivery":
@@ -1324,7 +1356,7 @@ func _tick_balloon_motion(delta: float) -> void:
 		elif balloon_intro_step == 1 and balloon_braking:
 			balloon_intro_step = 2
 			balloon_intro_step_clock = 0.0
-	var desired_velocity := control * BALLOON_MAX_SPEED + balloon_wind_current
+	var desired_velocity := control * BALLOON_MAX_SPEED + balloon_wind_current + twist.push
 	if balloon_braking:
 		# Braking damps the current flight speed without taking steering away;
 		# the 22% control cap keeps a aimed dock approach under the low-speed limit.
@@ -1444,6 +1476,7 @@ func _crowd_group_name(data: Dictionary) -> String:
 func _request_crowd_lane(value: int) -> void:
 	if ended or paused: return
 	lane = value
+	twist.switched_lane(value)
 	crowd_model.request_lane(value)
 	_feedback("安排橫向通行" if value == 0 else "安排縱向通行", BLUE)
 	_sync_presentation()
@@ -1459,7 +1492,7 @@ func _tick_pipe(delta: float) -> void:
 	flower_cells = pipe_model.cells
 	move_count = int(state.total_turns)
 	pipe_connected = bool(state.connected)
-	if int(state.score) != score: _set_formula_score("pipe_orders", "供水工單與轉動計分", int(state.score))
+	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單與轉動計分", int(state.score) + twist.paid)
 	if pipe_model.order_index != previous_order:
 		pipe_cursor = 0
 		_feedback("工單 %d：%s" % [pipe_model.order_index + 1, str(state.brief)], MINT)
@@ -1473,6 +1506,10 @@ func _tick_pipe(delta: float) -> void:
 			_finish(true, perfect)
 	elif pipe_model.completed_beds > previous_completed:
 		_feedback("花床已供水", MINT)
+
+func _hat_catch() -> void:
+	twist.pressed(&"catch")
+	hat_model.set_catch(true)
 
 func _tick_hats(delta: float) -> void:
 	var state: Dictionary = hat_model.step(delta)
@@ -1553,7 +1590,7 @@ func _on_hat_presentation_input(event: InputEvent) -> void:
 			_update_hat_axis()
 			presentation.accept_event()
 		elif key.keycode == KEY_SPACE and key.pressed and not key.echo:
-			hat_model.set_catch(true)
+			_hat_catch()
 			presentation.accept_event()
 	elif event is InputEventMouseMotion:
 		var pointer := (event as InputEventMouseMotion).position
@@ -1568,7 +1605,7 @@ func _on_hat_presentation_input(event: InputEvent) -> void:
 		if button.button_index == MOUSE_BUTTON_LEFT and HatRescueViewScript.PLAY_BOUNDS.has_point(button.position):
 			if button.pressed:
 				hat_model.set_target_x(button.position.x)
-				hat_model.set_catch(true)
+				_hat_catch()
 			presentation.accept_event()
 	_sync_presentation()
 
@@ -1674,7 +1711,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_update_hat_axis()
 			return
 		if hat_key.keycode == KEY_SPACE and hat_key.pressed and not hat_key.echo:
-			hat_model.set_catch(true)
+			_hat_catch()
 			_sync_presentation()
 			return
 	if mode == "ribbon_rhythm" and event is InputEventKey:
@@ -1701,6 +1738,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_R: set_paused(true); return
 		if event.keycode == KEY_SPACE:
 			if mode == "bubble_photo": _bubble_shutter()
+			elif mode == "melody_memory": _melody_cut_in()
 			else: _press_action()
 		if mode == "melody_memory":
 			if event.keycode >= KEY_1 and event.keycode <= KEY_4:
@@ -1740,7 +1778,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif mode == "flower_pipes": _rotate_pipe(m)
 		elif mode == "hat_catching" and not is_instance_valid(presentation) and HatRescueViewScript.PLAY_BOUNDS.has_point(m):
 			hat_model.set_target_x(m.x)
-			hat_model.set_catch(true)
+			_hat_catch()
 	if event is InputEventMouseMotion:
 		var mouse := event as InputEventMouseMotion
 		var pointer := _to_design(mouse.position)
@@ -1931,6 +1969,7 @@ func _sync_ribbon_model(_source: String) -> void:
 		_ribbon_score_cursor += 1
 	while _ribbon_error_cursor < int(state.get("error_count", 0)):
 		_ribbon_error_cursor += 1
+		twist.pressed(&"ribbon_miss")
 		_feedback(str(state.get("last_event", "這拍失誤")), PINK)
 	var notes := int(state.get("note_played_serial", 0))
 	while _ribbon_note_cursor < notes:
@@ -1993,7 +2032,7 @@ func _rotate_pipe_index(idx: int) -> void:
 	flower_cells = pipe_model.cells
 	move_count = int(state.total_turns)
 	pipe_connected = bool(state.connected)
-	if int(state.score) != score: _set_formula_score("pipe_orders", "供水工單與轉動計分", int(state.score))
+	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單與轉動計分", int(state.score) + twist.paid)
 	if pipe_connected: _feedback("泉水接通了，看看花床！", MINT)
 	_sync_presentation()
 
@@ -2234,6 +2273,11 @@ func _melody_input(note: int) -> void:
 		return
 	queue_redraw()
 
+func _melody_cut_in() -> void:
+	if ended or paused or melody_finale_pending: return
+	twist.pressed(&"cut_in")
+	_sync_melody_state()
+
 func _on_melody_note_requested(note: int) -> void:
 	_melody_input(note)
 
@@ -2306,6 +2350,7 @@ func _score(amount: int) -> void:
 func _award_points(key: String, label: String, amount: int, event_count: int = 1) -> void:
 	score += amount
 	_record_score_event(key, label, amount, event_count)
+	twist.awarded(key, amount)
 	_refresh_hud(true)
 
 func _set_formula_score(key: String, label: String, value: int) -> void:
@@ -2361,38 +2406,70 @@ func _sync_driver_state(state: Dictionary) -> void:
 
 ## Theme the shared air for this game's zone and forget earlier feedback.
 func _configure_atmosphere() -> void:
-	_seen_score = score
-	_seen_mistakes = mistakes
 	if not is_instance_valid(atmosphere): return
-	var zone := str(GameCatalog.identity(game_id).get("zone", "welcome")) if not game_id.is_empty() else "welcome"
+	var zone := str(_definition().get("air", GameCatalog.identity(game_id).get("zone", "welcome"))) if not game_id.is_empty() else "welcome"
 	atmosphere.configure(zone, str(time_phase), reduced_motion)
+	var lines: Array = _driver_state.get("thresholds", [])
+	feel.configure(mode, float(lines[2]) if lines.size() == 3 else LEGACY_GOLD, reduced_motion, score, mistakes)
 
-## Turn score and mistake changes into shared feedback; games need no code for it.
+## Turn the round's own numbers into shared feedback; games need no code for it.
 func _sync_atmosphere() -> void:
 	if not is_instance_valid(atmosphere): return
 	atmosphere.set_frozen(paused or ended)
-	if score > _seen_score:
-		atmosphere.score_gained()
-		if minigame_hud != null: PaperMotion.pop(minigame_hud.find_child("ScoreReadout", true, false) as Control, 1.14)
-	if mistakes > _seen_mistakes:
-		atmosphere.mistake_made()
-	_seen_score = score
-	_seen_mistakes = mistakes
-	var offset: Vector2 = atmosphere.shake_offset()
-	if is_instance_valid(presentation) and (offset != Vector2.ZERO or _shake_applied):
-		presentation.position = _presentation_rest + offset
-		_shake_applied = offset != Vector2.ZERO
+	var remaining := -1.0
+	var spoken := false
+	if active_driver != null:
+		if str(_driver_state.get("stage", "play")) == "play": remaining = float(_driver_state.get("remaining", -1.0))
+		if is_instance_valid(presentation) and "word_anchor" in presentation: feel.anchor = presentation.word_anchor
+		var word := str(_driver_state.get("word", ""))
+		spoken = float(_driver_state.get("clock", 0.0)) - float(_driver_state.get("word_at", -99.0)) < 0.1 and word.contains("+")
+		if _driver_state.has("cues"):
+			for moment: Array in active_driver.consume_cues(): feel.cue(moment[0], moment[1], moment[2])
+		_cue_medal()
+	else:
+		feel.anchor = _feedback_anchor()
+		if mode not in ["melody_memory", "bubble_photo", "fountain_timing"] and (mode != "balloon_delivery" or balloon_started): remaining = round_seconds - elapsed
+		spoken = feedback_age < 0.1 and prompt.contains("+")
+		if not ended: feel.set_offer(twist.offer, twist.offer_tone)
+		if not twist.spit.is_zero_approx() and not paused: feel.puff(p, twist.spit)
+		atmosphere.set_dim(twist.dim if not ended else 0.0)
+	if score > feel._score and minigame_hud != null:
+		PaperMotion.pop(minigame_hud.find_child("ScoreReadout", true, false) as Control, 1.14)
+	feel.observe(score, mistakes, -1.0 if paused or ended else remaining, spoken)
+	atmosphere.show_feedback(feel.flash_color, feel.flash, feel.split, feel.alarm)
+	if is_instance_valid(presentation) and (not feel.calm() or _shake_applied):
+		feel.apply(presentation, _presentation_rest, _presentation_scale)
+		_shake_applied = not feel.calm()
+
+## The closing card drops its medal a beat after time runs out; the thud belongs there.
+func _cue_medal() -> void:
+	var closing := str(_driver_state.get("stage", "")) == "closing"
+	if not closing: _medal_cue = false
+	elif not _medal_cue and float(_driver_state.get("stage_time", 0.0)) >= MEDAL_LANDS:
+		_medal_cue = true
+		feel.cue(StringName("medal_%d" % int(_driver_state.get("medal", 0))))
 
 func _finish(success: bool, devil: bool = false) -> void:
 	if ended: return
 	ended = true; won = success; devil_won = success and devil
-	if is_instance_valid(atmosphere): atmosphere.round_finished(success)
 	var result := {"game_id": game_id, "success": success, "devil": devil_won, "score": score, "assisted": assisted, "practice": practice_mode, "mistakes": mistakes, "score_summary": score_summary(), "ordinary_eligible": not practice_mode}
 	if active_driver != null:
 		active_driver.clear_input()
 		result["ordinary_eligible"] = bool(_driver_state.get("ordinary_eligible", false)) and not practice_mode
 		if is_instance_valid(presentation): presentation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if minigame_hud != null: minigame_hud.set_score_details(result.score_summary)
+	_pending_result = result
+	# An arcade round has already closed on its own card.
+	if active_driver == null or not _driver_state.has("thresholds"):
+		_outro_left = feel.outro_seconds() if is_instance_valid(feel) else 0.0
+		if _outro_left > 0.0:
+			feel.verdict(success, devil_won)
+			return
+	_deliver_result()
+
+func _deliver_result() -> void:
+	var result := _pending_result
+	_pending_result = {}
 	finished.emit(result)
 	_refresh_hud(true)
 	queue_redraw()
@@ -2849,7 +2926,7 @@ func _draw_balloon() -> void:
 			draw_rect(Rect2(target.x-48,target.y+balloon_dock_radius+6,96*dock_fraction,8),MINT,true)
 	else:
 		var lesson: String = ["1　← →／WASD 推動", "2　↑↓ 換風道　・　空白／右鍵煞車", "3　投遞三站　・　Enter 開始計時"][balloon_intro_step]
-		_draw_scene_label("氣球快遞練習　" + lesson,Vector2(470,205),17)
+		_draw_scene_label("黑郵投遞練習　" + lesson,Vector2(470,205),17)
 
 func _draw_balloon_wind_gauge() -> void:
 	var plate := Rect2(930,174,285,92)

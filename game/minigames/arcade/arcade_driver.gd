@@ -78,6 +78,7 @@ var _stage_time := 0.0
 var _state: Dictionary = {}
 var _held: Dictionary[String, StringName] = {}
 var _notes: Array[int] = []
+var _cues: Array[Array] = []
 var _view: Control
 var _word := ""
 var _word_good := true
@@ -110,6 +111,7 @@ func reset(assisted_mode: bool, _clock: String) -> void:
 	_word = ""
 	_word_at = -99.0
 	_notes.clear()
+	_cues.clear()
 	_begin_round(variant)
 	_refresh()
 
@@ -277,6 +279,19 @@ func say(word: String, good: bool) -> void:
 	_word_at = clock
 
 
+## Tell the shared feedback layer about a moment it cannot see in the score:
+## &"near" for a narrow escape, &"big" for a heavy blow, &"hit" for a light one.
+## `at` is on the 1280 x 720 canvas. See game/data/minigame_feel.json.
+func feel(kind: StringName, strength := 1.0, at := Vector2.INF) -> void:
+	if stage == "play": _cues.append([kind, strength, at])
+
+
+func consume_cues() -> Array[Array]:
+	var cues := _cues
+	_cues = []
+	return cues
+
+
 func sound(note: int) -> void:
 	_notes.append(note)
 
@@ -320,6 +335,7 @@ func _refresh() -> void:
 	_state.heat = heat()
 	_state.medal = earned
 	_state.thresholds = thresholds
+	_state.verdict = verdicts[medal()]
 	_state.verb = verb
 	_state.hint = hint
 	_state.variant_id = str(variant.get("id", ""))
@@ -329,6 +345,7 @@ func _refresh() -> void:
 	_state.word_good = _word_good
 	_state.word_at = _word_at
 	_state.fail_at = fail_at
+	_state.cues = _cues.size()
 	_snapshot(_state)
 
 

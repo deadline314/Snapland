@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 根系蓄水: a long potting bench across the greenhouse with a
+## Picture for 剛好的水: a long potting bench across the greenhouse with a
 ## conveyor of wooden slats over rollers and a gear at each end. Tapered
 ## terracotta pots with rolled rims and moss stains ride the slats, each with a
 ## seedling in its soil and a clear glazed gauge strip down the front showing

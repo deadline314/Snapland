@@ -431,7 +431,7 @@ func _test_ribbon_boundaries() -> void:
 	_expect(results.size() == 1 and bool(results[0].success) and not bool(results[0].devil), "eight correct gestures with an earlier error finish ordinary, never devil")
 	var ledger_score := 0
 	for event in s.score_events: ledger_score += int(event.amount)
-	_expect(s.score == ledger_score and s.score == s.ribbon_model.score and s._ribbon_score_cursor == 8, "Session score summary mirrors all eight actual gesture ledger entries")
+	_expect(s.score == ledger_score and _base(s) == s.ribbon_model.score and s.score > _base(s) and s._ribbon_score_cursor == 8, "Session score summary mirrors all eight actual gesture ledger entries")
 	_expect(s._ribbon_note_cursor == int(s.ribbon_model.snapshot().note_played_serial) and s.mistakes == 1 and s.ribbon_model.snapshot().precise_count >= 6, "audio cue cursor and precision/error ledgers stay independently observable")
 	s.queue_free()
 	var assisted := _new_session("game-006", true)
@@ -618,13 +618,14 @@ func _test_sign_seven_stage_score_ledger() -> void:
 			if bool(entry.precise): ledger_precise += 1
 	var awarded_score := 0
 	for event in session.score_events:
-		awarded_score += int(event.amount)
+		if not str(event.key).begins_with("twist_"): awarded_score += int(event.amount)
+	_expect(session.score - _base(session) == 150, "three stages held on one chain pay half as much again")
 	_expect(session.ended and result.size() == 1 and bool(result[0].success) and bool(result[0].devil), "seven-stage sign session reaches its actual devil result through direction input")
 	_expect(ledger.size() == 7 and ledger_precise == 7 and ledger_score == 700, "seven completed model ledger entries are all precise and total 700")
-	_expect(session.score == ledger_score and awarded_score == 700 and session._sign_stage_cursor == 7, "session awards every completed ledger entry including final index six")
+	_expect(_base(session) == ledger_score and awarded_score == 700 and session._sign_stage_cursor == 7, "session awards every completed ledger entry including final index six")
 	var summary: Dictionary = session.score_summary()
 	var rows: Array = summary.get("rows", [])
-	_expect(rows.size() == 7 and int(summary.get("total", -1)) == 700, "seven distinct Sign stage awards create seven readable summary rows totaling 700")
+	_expect(rows.size() == 8 and int(summary.get("total", -1)) == 850, "seven distinct Sign stage awards create seven readable summary rows, with the snapped-chain pay under them")
 	for index in mini(7, rows.size()):
 		var expected_label := "第 %d 段・中心精準" % (index + 1)
 		_expect(str(rows[index].get("label", "")) == expected_label and int(rows[index].get("amount", -1)) == 100, "score summary exposes the actual precise label and 100-point award for stage %d" % (index + 1))
@@ -633,8 +634,8 @@ func _test_sign_seven_stage_score_ledger() -> void:
 	var post_finish_awards := 0
 	for event in session.score_events:
 		post_finish_awards += int(event.amount)
-	_expect(session.score == 700 and post_finish_awards == 700 and session.score_events.size() == event_count, "post-finish processing does not duplicate sign stage awards")
-	if not (session.ended and ledger_precise == 7 and session.score == 700):
+	_expect(session.score == 850 and post_finish_awards == 850 and session.score_events.size() == event_count, "post-finish processing does not duplicate sign stage awards")
+	if not (session.ended and ledger_precise == 7 and session.score == 850):
 		push_error("Sign seven-stage regression evidence: iterations=%d result=%s stage=%s ledger_precise=%d ledger_score=%d score=%d cursor=%d" % [iterations, str(result), str(final_state), ledger_precise, ledger_score, session.score, session._sign_stage_cursor])
 	session.queue_free()
 	checks += 1
@@ -679,10 +680,10 @@ func _test_shadow_boundaries() -> void:
 	var ordinary_rows: Array = ordinary.shadow_model.snapshot().ledger
 	_expect(ordinary_results.size() == 1 and ordinary_results[0].success and not ordinary_results[0].devil, "two real qualified projections out of three earn ordinary success without the precision award")
 	_expect(ordinary_rows[0].perfect and ordinary_rows[1].status == "miss" and ordinary_rows[2].perfect and ordinary.mistakes == 1, "misaligned shutter remains in the real three-round ledger as a miss")
-	_expect(ordinary.score > 0 and ordinary.score == ordinary.shadow_model.score and ordinary.score_summary().total == ordinary.score, "captured model points flow into the shared score total and result summary")
+	_expect(ordinary.score > 0 and _base(ordinary) == ordinary.shadow_model.score and ordinary.score_summary().total == ordinary.score, "captured model points flow into the shared score total and result summary")
 	var ordinary_summary: Dictionary = ordinary_results[0].score_summary
 	_expect(str(ordinary_summary.rows[0].label).contains("精準定影") and str(ordinary_summary.rows[1].label).contains("未達投影門檻"), "shadow result distinguishes precise captures from a missed projection")
-	_expect(ordinary.score == 1000 and str(ordinary_summary.rule).contains("最高 500 分"), "two exactly aligned ordinary plates earn 500 each and the public rule explains the maximum")
+	_expect(_base(ordinary) == 1000 and ordinary.score == 1300 and str(ordinary_summary.rule).contains("最高 500 分"), "two exactly aligned ordinary plates earn 500 each, plus the unburnt bulb, and the public rule explains the maximum")
 	var ordinary_row_total := 0
 	for row in ordinary_summary.rows:
 		ordinary_row_total += int(row.amount)
@@ -698,7 +699,7 @@ func _test_shadow_boundaries() -> void:
 		_key(precise, KEY_SPACE)
 		_key_release(precise, KEY_SPACE)
 	_expect(precise_results.size() == 1 and precise_results[0].success and precise_results[0].devil and not precise_results[0].assisted, "three precise actual shutters with zero misses unlock the unassisted precision result")
-	_expect(precise.devil_progress == 3 and precise.mistakes == 0 and precise.score == precise.shadow_model.score, "precision progress and awarded score mirror the model ledger")
+	_expect(precise.devil_progress == 3 and precise.mistakes == 0 and _base(precise) == precise.shadow_model.score, "precision progress and awarded score mirror the model ledger")
 	precise.queue_free()
 	checks += 1
 
@@ -984,20 +985,28 @@ func _test_bench_swaps_and_devil_boundary() -> void:
 	var exact_results: Array[Dictionary] = []
 	exact.finished.connect(func(value: Dictionary): exact_results.append(value))
 	var expected_points := 0
+	var total_swaps := 0
 	for level_index in 3:
 		var state: Dictionary = exact_model.snapshot()
 		var route := _bench_visible_rule_plan(state.seats, state.rules)
 		_expect(route.size() == int(state.optimal_moves) and route.size() == level_index + 1, "visible-rule BFS independently finds the %d-swap target" % (level_index + 1))
-		expected_points += 300 - route.size() * 25
-		for pair in route:
-			_bench_select_keys(exact, int(pair[0]), int(pair[1]))
-			exact._process(0.15); exact._process(0.15)
+		var spent := _play_bench_table(exact)
+		_expect(spent <= level_index + 2, "a change of mind costs one more swap at most (%d)" % spent)
+		total_swaps += spent
+		expected_points += 300 - spent * 25
+	_expect(str(exact_model.last_event).contains("最少步數"), "a table whose rule changed midway can still be solved perfectly")
+	var tips := 0
+	for event in exact.score_events:
+		if str(event.key).begins_with("twist_"): tips += int(event.amount)
+	_expect(tips > 200, "three quick tables collect most of the tip (%d)" % tips)
+	expected_points += tips
 	var final_state: Dictionary = exact_model.snapshot()
 	_expect(exact_results.size() == 1 and exact_results[0].success and exact_results[0].devil and not exact_results[0].assisted, "natural exact solution of all three visible-rule orders earns devil success")
 	_expect(final_state.finished and final_state.ledger.filter(func(row: Dictionary) -> bool: return bool(row.solved)).size() == 3, "model ledger carries all three naturally solved orders")
-	_expect(exact.score == expected_points and exact.score_summary().total == exact.score and exact.score_events.size() == 3, "three per-table score events reconcile exactly to summary total")
+	_expect(exact.score == expected_points and exact.score_summary().total == exact.score and exact.score_events.size() == 4, "three per-table score events reconcile exactly to summary total")
 	var exact_rows: Array = exact.score_summary().rows
-	_expect(str(exact_rows[0].label).contains("最少 1 次 · 實際 1 次") and str(exact_rows[3].label) == "總交換（含重排）" and int(exact_rows[3].count) == 6, "bench result exposes actual per-table costs and total swaps with truthful units")
+	var swap_rows := exact_rows.filter(func(row: Dictionary) -> bool: return str(row.label) == "總交換（含重排）")
+	_expect(str(exact_rows[0].label).contains("最少 1 次 · 實際 1 次") and swap_rows.size() == 1 and int(swap_rows[0].count) == total_swaps, "bench result exposes actual per-table costs and total swaps with truthful units")
 	exact.queue_free()
 
 	var assisted := _new_session("game-011", true)
@@ -1014,12 +1023,23 @@ func _test_bench_swaps_and_devil_boundary() -> void:
 	for level_index in 3:
 		var state: Dictionary = assisted_model.snapshot()
 		_expect(int(state.level) == level_index, "assisted route reached visible table %d before solving" % (level_index + 1))
-		for pair in _bench_visible_rule_plan(state.seats, state.rules):
-			_bench_select_keys(assisted, int(pair[0]), int(pair[1]))
-			assisted._process(0.15); assisted._process(0.15)
+		_play_bench_table(assisted)
 	_expect(assisted_results.size() == 1 and assisted_results[0].success and not assisted_results[0].devil and assisted_results[0].assisted, "assisted exact route keeps ordinary success and excludes devil: %s %s" % [str(assisted_results), str(assisted_model.snapshot())])
 	assisted.queue_free()
 	checks += 1
+
+## Plays the table in front of us to the end, planning again when its rules change.
+func _play_bench_table(session: Control) -> int:
+	var model: RefCounted = session.bench_model
+	var level: int = model.level
+	var swaps := 0
+	while not model.finished and model.level == level and swaps < 8:
+		var plan := _bench_visible_rule_plan(model.seats, model.active_rules)
+		if plan.is_empty(): break
+		_bench_select_keys(session, int(plan[0][0]), int(plan[0][1]))
+		for step in 4: session._process(0.15)
+		swaps += 1
+	return swaps
 
 func _bench_select_keys(session: Control, first: int, second: int) -> void:
 	_key(session, KEY_1 + first)
@@ -1102,7 +1122,7 @@ func _test_timed_action() -> void:
 	perfect._process(perfect.fountain_finish_at - perfect.phase)
 	assert(perfect_results.size() == 1)
 	# Assist widens timing but, like every refined welcome game, withholds the devil photo.
-	assert(perfect_results[0].success and not perfect_results[0].devil and perfect_results[0].assisted and perfect.score == 900)
+	assert(perfect_results[0].success and not perfect_results[0].devil and perfect_results[0].assisted and _base(perfect) == 900 and perfect.score == 1200)
 	checks += 1
 
 func _test_fountain_quality() -> void:
@@ -1185,7 +1205,7 @@ func _test_fountain_quality() -> void:
 		if index == 2:
 			assert(reduced.fountain_finish_pending and not reduced.ended)
 	reduced._process(reduced.fountain_finish_at - reduced.phase)
-	assert(reduced.won and reduced.devil_won and reduced.score == 900)
+	assert(reduced.won and reduced.devil_won and _base(reduced) == 900 and reduced.score == 1200)
 	reduced.queue_free()
 	checks += 1
 
@@ -1231,7 +1251,7 @@ func _test_flower_pipe_route() -> void:
 		if order < 2: assert(s.pipe_model.order_index == order + 1 and not s.pipe_connected)
 	s._process(0.21)
 	assert(results.size() == 1 and results[0].success and results[0].devil)
-	assert(s.move_count == 19 and s.score == 2620 and s.score_summary().total == 2620)
+	assert(s.move_count == 19 and _base(s) == 2620 and s.score > 3300 and s.score_summary().total == s.score)
 	checks += 1
 
 func _test_escape_cancels() -> void:
@@ -1323,8 +1343,8 @@ func _test_hud_signals_and_state() -> void:
 	var help_count := [0]
 	hud.pause_requested.connect(func(): pause_count[0] += 1)
 	hud.help_requested.connect(func(): help_count[0] += 1)
-	hud.set_state({"title":"彩帶節拍", "objective":"按下節拍", "progress_text":"第 2 拍", "score":75, "time_text":"00:42", "assisted":true, "reduced_motion":true})
-	_expect(hud._title.text == "彩帶節拍", "HUD updates the title")
+	hud.set_state({"title":"彩帶打卡", "objective":"按下節拍", "progress_text":"第 2 拍", "score":75, "time_text":"00:42", "assisted":true, "reduced_motion":true})
+	_expect(hud._title.text == "彩帶打卡", "HUD updates the title")
 	_expect(hud._objective.text == "按下節拍" and hud._progress.text == "第 2 拍", "HUD updates goal and progress")
 	_expect(hud._score.text == "0075" and hud._time.text == "00:42", "HUD updates score and time")
 	hud.find_child("PauseButton", true, false).emit_signal("pressed")
@@ -1426,6 +1446,13 @@ func _key_release(session: Control, code: Key) -> void:
 	event.keycode = code
 	event.pressed = false
 	session._unhandled_input(event)
+
+## The score without the extra pay of welcome_twists.gd.
+func _base(session: Control) -> int:
+	var extra := 0
+	for event in session.score_events:
+		if str(event.key).begins_with("twist_"): extra += int(event.amount)
+	return session.score - extra
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:
@@ -1533,9 +1560,7 @@ func _test_all_modes() -> void:
 							var bench_state: Dictionary = s.bench_model.snapshot()
 							var plan := _bench_visible_rule_plan(bench_state.seats, bench_state.rules)
 							assert(plan.size() == int(bench_state.optimal_moves) and plan.size() == bench_order_played + 1)
-							for pair in plan:
-								_bench_select_keys(s, int(pair[0]), int(pair[1]))
-								s._process(0.15); s._process(0.15)
+							_play_bench_table(s)
 					12:
 						_drive_melody_keys(s, s.melody_model)
 				if not s.ended:

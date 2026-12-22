@@ -1,5 +1,5 @@
 extends SceneTree
-## 蜂巢調音 rules: the countdown demo, walking, bees fleeing, homing and
+## 趕工蜂 rules: the countdown demo, walking, bees fleeing, homing and
 ## streaks, the contrary bee, stings (caught by the contrary bee, surrounded), escalation,
 ## variants, assist, no points without input and full simulated rounds.
 

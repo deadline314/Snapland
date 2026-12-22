@@ -14,11 +14,16 @@ var _last := -1
 
 
 func _init() -> void:
-	verb = "移動最下面的字幕，接到說話的人！"
+	verb = "移動最下面的字幕，接到說話的人"
 	hint = [["← →", "移動字幕"]]
 	round_seconds = 41.0
 	thresholds = [35, 115, 205]
-	verdicts = ["今天小狗演公主。", "每句話都有了主人。", "連鼓手也跟上了。", "這場戲不用再配音！"]
+	verdicts = [
+		"今天女主角是一條狗。",
+		"話都有人認。",
+		"沒有一句掉在地上。",
+		"連沒講出口的那句都有了。",
+	]
 	variants = [{"id":"royal", "label":"王冠失蹤", "start":0}, {"id":"pet", "label":"小狗尋寶", "start":1}]
 	view_script = View
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## 鬼影擦窗 rules: the countdown demo, moving the cloth, wiping and the fog
+## 擦窗找人 rules: the countdown demo, moving the cloth, wiping and the fog
 ## creeping back, hellos and the quick bonus, fading ghosts, blinking ghosts,
 ## the reflection fright, escalation, variants, assist and full rounds.
 

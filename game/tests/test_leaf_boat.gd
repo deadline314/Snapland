@@ -1,5 +1,5 @@
 extends SceneTree
-## 葉舟搬家 rules: the countdown demo, paddling by key and gamepad, alternating
+## 載螞蟻渡溪 rules: the countdown demo, paddling by key and gamepad, alternating
 ## strokes going faster, banks and islands, boarding ants and streaks, rocks
 ## and whirlpools capsizing the leaf, forks with a crowded branch, escalation,
 ## variants, assist, no points without input and full simulated rounds.

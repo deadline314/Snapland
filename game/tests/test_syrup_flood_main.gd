@@ -161,7 +161,7 @@ func _retake_after_reset(devil: bool) -> void:
 	if book != null:
 		for detail_devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-027"),Catalog.identity("game-027"),detail_devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：糖漿分洪") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：分流毒糖漿") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
 			if not detail_devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
 		check(book._saved_texture(photo_id) != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 葉舟搬家: a greenhouse stream seen from above, running up the
+## Picture for 載螞蟻渡溪: a greenhouse stream seen from above, running up the
 ## screen between mossy banks dotted with ferns and pebbles. The traveller
 ## sits in a curled green leaf with a little paddle that dips on the side of
 ## each stroke; ants that climb aboard ride along the leaf's edge. Pink

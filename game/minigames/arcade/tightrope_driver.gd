@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 走鋼索: the clown walks the high wire by himself; the player only keeps him
+## 鋼索工時: the clown walks the high wire by himself; the player only keeps him
 ## upright, holding left or right to swing the balance pole that way. Gusts, a
 ## pigeon landing on one end of the pole and hats thrown from the audience push
 ## him over, more often as the round goes on, and late on the wire starts to
@@ -62,15 +62,15 @@ var _held_right := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "按左右撐住平衡桿，讓小丑走過鋼索！"
+	verb = "按左右撐住平衡桿，讓小丑走過鋼索"
 	hint = [["← →", "往那邊撐住平衡"]]
 	round_seconds = 50.0
 	thresholds = [350, 650, 950]
 	verdicts = [
-		"小丑倒吊著看完了整場表演。",
-		"銅牌！腳有離開平台，觀眾很捧場。",
-		"銀牌！風吹鴿子停都晃不倒你。",
-		"金牌！走鋼索像在逛大街。",
+		"小丑倒掛著，仍在上班。",
+		"走了一段，腳在抖。",
+		"鴿子站上去都沒倒。",
+		"走完還去排隊打了卡。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準鋼索", "gusts": 1.0, "pigeons": 1.0, "hats": 1.0, "bounce": false},

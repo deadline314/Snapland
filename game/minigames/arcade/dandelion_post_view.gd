@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 蒲公英落郵: inside the greenhouse the island traveller
+## Picture for 空投處方: inside the greenhouse the island traveller
 ## (arcade_hero) hangs from a dandelion stem under a big white puff, a satchel
 ## of letters at the hip. The floor and everything on it scroll by: red tin
 ## mailboxes on wooden posts or hanging on chains, flags waving until a letter

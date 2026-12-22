@@ -1,5 +1,5 @@
 extends SceneTree
-## 落星接網 rules: the demo catch, running, catching stars into the baskets,
+## 接墜落物 rules: the demo catch, running, catching stars into the baskets,
 ## combos and misses, thunderclouds and the zap, big stars caught twice, pairs
 ## from both sides, quicker falls, variants, assist and full simulated rounds.
 

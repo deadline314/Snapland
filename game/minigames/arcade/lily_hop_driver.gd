@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 睡蓮踏浪: hop across the greenhouse pond on lily pads. Every pad starts to
+## 踩葉過池: hop across the greenhouse pond on lily pads. Every pad starts to
 ## sink the moment you land on it, so keep hopping: → straight on, ↑ and ↓ to
 ## the pad up or down a lane. Later pads sink faster and drift between lanes,
 ## and a big bouncy pad flings you two columns. Missing a pad, or waiting too
@@ -55,15 +55,15 @@ var _demo_at := 0.0
 
 
 func _init() -> void:
-	verb = "葉子會沉，快跳過池塘！"
+	verb = "葉子會沉，快跳過池塘"
 	hint = [["→", "往前跳"], ["↑ ↓", "跳到上下的葉子"]]
 	round_seconds = 45.0
 	thresholds = [250, 500, 750]
 	verdicts = [
-		"青蛙們一致推舉你當池塘的新石頭。",
-		"銅牌！鞋子濕了，但人過去了。",
-		"銀牌！葉子還沒反應過來你就走了。",
-		"金牌！睡蓮在你腳下像鋼琴鍵。",
+		"那東西餵過了。",
+		"人過了，鞋沒過。",
+		"葉子沉下去時你已經走了。",
+		"連水面都沒破。",
 	]
 	variants = [
 		{"id": "calm", "label": "平靜池塘"},

@@ -71,6 +71,9 @@ var _next_encore_time := 0.0
 var last_scored_phrase := -1
 ## Grade of the latest played note: "precise", "close", "off_time" or "wrong".
 var last_note_grade := ""
+## Share of the demonstration the player refused to hear; pays that much extra
+## per note until the phrase is done or a wrong note ends the bravado.
+var bold := 0.0
 
 func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	assisted = p_assisted
@@ -105,6 +108,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	_next_encore_time = 0.0
 	last_scored_phrase = -1
 	last_note_grade = ""
+	bold = 0.0
 	_heard_notes.clear()
 	_replays.clear()
 	for _phrase in PHRASE_COUNT:
@@ -127,6 +131,19 @@ func step(delta: float) -> Dictionary:
 		_step_slice(dt)
 	_refresh_snapshot()
 	return snapshot()
+
+## Stop listening and play from memory. Worth more the less was heard.
+func cut_in() -> bool:
+	if ended or phase != "listen" or _listen_index < 1 or _listen_index >= PHRASES[phrase_index].size(): return false
+	bold = 1.0 - float(_listen_index) / float(PHRASES[phrase_index].size())
+	phase = "ready"
+	phase_elapsed = 0.0
+	current_cue = -1
+	cue_index = -1
+	_heard_notes.clear()
+	last_event = "不聽了，直接來"
+	_refresh_snapshot()
+	return true
 
 func play_note(index: int) -> Dictionary:
 	if ended or phase != "active" or index < 0 or index > 3:
@@ -152,12 +169,12 @@ func play_note(index: int) -> Dictionary:
 		_advance_input(false)
 	elif timing_error <= PRECISE_WINDOW:
 		precise_notes += 1
-		score += PRECISE_SCORE
+		score += roundi(PRECISE_SCORE * (1.0 + bold))
 		last_event = "音高與節奏都準確"
 		_advance_input(true)
 	else:
 		_phrase_precise = false
-		score += CLOSE_SCORE
+		score += roundi(CLOSE_SCORE * (1.0 + bold))
 		last_event = "音高正確，節奏接近"
 		_advance_input(false)
 	_refresh_snapshot()
@@ -282,6 +299,7 @@ func _advance_input(precise: bool) -> void:
 			cue_index = -1
 
 func _begin_next_phrase() -> void:
+	bold = 0.0
 	phase = "listen"
 	_encore_phrase = -1
 	input_index = 0
@@ -304,6 +322,7 @@ func _register_error(message: String) -> void:
 	last_event = message
 
 func _begin_listen(delay: float, is_manual_replay: bool) -> void:
+	bold = 0.0
 	phase = "listen"
 	phase_elapsed = 0.0
 	_listen_index = 0
@@ -342,6 +361,7 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["precise_notes"] = precise_notes
 	_snapshot_cache["total_notes"] = _total_notes()
 	_snapshot_cache["score"] = score
+	_snapshot_cache["bold"] = bold
 	_snapshot_cache["elapsed"] = elapsed
 	_snapshot_cache["phase_elapsed"] = phase_elapsed
 	_snapshot_cache["cue_index"] = cue_index

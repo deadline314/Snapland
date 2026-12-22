@@ -14,8 +14,6 @@ const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 ## The shared minigame drawing kit; the helpers below are thin wrappers over it.
 const Props = preload("res://game/ui/pixel_props.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
-const CollageLife = preload("res://game/ui/collage_life.gd")
-const HudArt = preload("res://game/ui/hud_collage.gd")
 ## Shared feedback-word lettering (two-tone outline, pop and squash).
 const Caption = preload("res://game/ui/caption_style.gd")
 const DESIGN := Vector2(1280, 720)
@@ -32,6 +30,15 @@ const GILT := Color("#c9953e")
 const VELVET := Color("#5c2440")
 ## Brown paper of the key-hint strip; cream key tops stand out on it.
 const KRAFT := Color("#e2c48e")
+## The shared overlays are screens of the park's staff terminal: black plates,
+## cold hairlines, bone text, amber for what matters, red for what went wrong.
+const TERM_PLATE := Color("#0d1216")
+const TERM_HAIR := Color("#2b363d")
+const TERM_HAIR_LIT := Color("#667680")
+const TERM_BONE := Color("#e8dcc0")
+const TERM_DIM := Color("#aea48c")
+const TERM_AMBER := Color("#f3b453")
+const TERM_ALARM := Color("#ff6a4d")
 ## The HUD covers the canvas above this line.
 const PLAY_TOP := 122.0
 const STRIP := Rect2(410, 130, 460, 12)
@@ -292,40 +299,44 @@ func key_cap(center: Vector2, content: String, pressed := false, font_size := 20
 
 # --- Shared layers ----------------------------------------------------------
 
+## A black terminal plate with a hairline edge and four bright corner strokes.
+func terminal_plate(rect: Rect2, alpha := 1.0, edge := TERM_HAIR) -> void:
+	draw_rect(rect, Color(TERM_PLATE, 0.93 * alpha))
+	draw_rect(rect, Color(edge, alpha), false, 2.0)
+	var reach := minf(14.0, rect.size.y * 0.3)
+	for corner in 4:
+		var side := Vector2(corner % 2, corner >> 1)
+		var at := rect.position + rect.size * side
+		var inward := Vector2(1.0 - 2.0 * side.x, 1.0 - 2.0 * side.y)
+		draw_line(at, at + Vector2(reach * inward.x, 0), Color(TERM_HAIR_LIT, alpha), 3.0)
+		draw_line(at, at + Vector2(0, reach * inward.y), Color(TERM_HAIR_LIT, alpha), 3.0)
+
+
 func _draw_medal_strip() -> void:
 	var lines: Array = state.get("thresholds", [])
 	if lines.size() != 3:
 		return
 	var score := int(state.get("score", 0))
 	var full := float(lines[2]) * 1.12
-	var track := STRIP
-	# A lacquer rail with brass end caps around a recessed groove.
-	panel(track.grow(8.0), "lacquer", LACQUER, GILT, 2.0)
-	panel(track.grow(2.0), "groove", Color("#2a1d33"), Color(0, 0, 0, 0), 2.0)
 	var earned := int(state.get("medal", 0))
-	var fill_color: Color = Medal.FACES[earned] if earned > 0 else MINT
-	var filled := track.size.x * clampf(float(score) / full, 0.0, 1.0)
-	if filled >= 4.0:
-		var liquid := Pixels.surface("liquid", Vector2i(int(track.size.x / 2.0) - 2, 4), fill_color.darkened(0.1))
-		var shown := filled / track.size.x
-		draw_texture_rect_region(liquid, Rect2(track.position, Vector2(filled, track.size.y)), Rect2(Vector2.ZERO, Vector2(liquid.get_width() * shown, liquid.get_height())))
-		if not reduced_motion:
-			var sweep := fposmod(now * 160.0, filled + 160.0) - 80.0
-			if sweep > 0.0 and sweep < filled - 8.0:
-				draw_rect(Rect2(track.position.x + sweep, track.position.y + 2.0, 6, track.size.y - 5.0), Color(1, 1, 1, 0.3))
-	for side: float in [0.0, 1.0]:
-		var cap := Vector2(track.position.x - 12.0 + side * (track.size.x + 24.0), track.get_center().y)
-		draw_circle(cap, 9.0, GILT.darkened(0.66))
-		draw_circle(cap, 7.0, GILT)
-		draw_circle(cap + Vector2(1, 1), 4.0, GILT.darkened(0.22))
-		draw_rect(Rect2(cap - Vector2(4, 4), Vector2(3, 3)), GILT.lightened(0.45))
+	draw_rect(STRIP.grow(7.0), Color(TERM_PLATE, 0.92))
+	draw_rect(STRIP.grow(7.0), TERM_HAIR, false, 2.0)
+	# A row of small lamps, so progress clicks on one at a time.
+	var lamps := 46
+	var pitch := STRIP.size.x / lamps
+	var lit_lamps := int(clampf(float(score) / full, 0.0, 1.0) * lamps + 0.001)
+	var tone: Color = Medal.FACES[earned] if earned > 0 else TERM_BONE
+	for index in lamps:
+		var on := index < lit_lamps
+		var lamp := Rect2(STRIP.position.x + index * pitch + 1.0, STRIP.position.y, pitch - 3.0, STRIP.size.y)
+		draw_rect(lamp, tone if on else Color(TERM_HAIR, 0.75))
+		if on and index == lit_lamps - 1:
+			draw_rect(lamp.grow(2.0), Color(tone, 0.35 + 0.3 * pulse(2.0)))
 	for index in 3:
-		var at := Vector2(track.position.x + track.size.x * float(lines[index]) / full, track.get_center().y)
+		var at := Vector2(STRIP.position.x + STRIP.size.x * float(lines[index]) / full, STRIP.get_center().y)
 		var lit := earned > index
 		Medal.paint(self, at + Vector2(0, 2), 2.0, index + 1, lit)
-		if lit:
-			glint(at + Vector2(0, 2), 12.0, 3.2, index * 0.4)
-		label(at + Vector2(36, -14), str(lines[index]), 16, Medal.FACES[index + 1] if lit else Color("#b9b2c8"), 1.0, 1.0, true, _digits)
+		label(at + Vector2(34, -15), str(lines[index]), 16, Medal.FACES[index + 1] if lit else TERM_DIM, 1.0, 1.0, true, _digits)
 
 
 func _draw_hint() -> void:
@@ -339,49 +350,28 @@ func _draw_hint() -> void:
 	width -= 34.0
 	var x := 640.0 - width * 0.5
 	var y := 690.0
-	# A kraft strip taped across the bottom, the keys pressed into it.
-	var strip := Rect2(x - 24.0, y - 28.0, width + 48.0, 58.0)
-	paper_scrap(strip, -0.8, 19, KRAFT)
-	for side: float in [-1.0, 1.0]:
-		Collage.tape(self, strip.get_center() + Vector2(side * (strip.size.x * 0.5 - 6.0), -24.0), 46.0, deg_to_rad(side * 32.0))
+	terminal_plate(Rect2(x - 22.0, y - 27.0, width + 44.0, 54.0))
 	var tapping := str(state.get("stage", "")) == "ready" and pulse(1.8) > 0.62
 	for pair: Array in pairs:
 		var cap := maxf(44.0, label_width(str(pair[0]), font_size) + 26.0)
 		key_cap(Vector2(x + cap * 0.5, y - 3.0), str(pair[0]), tapping, font_size)
 		x += cap + 12.0
 		var words := label_width(str(pair[1]), font_size)
-		label(Vector2(x + words * 0.5, y), str(pair[1]), font_size, INK, 1.0, 1.0, false)
+		label(Vector2(x + words * 0.5, y), str(pair[1]), font_size, TERM_BONE, 1.0, 1.0, false)
 		x += words + 34.0
 	var variant_label := str(state.get("variant_label", ""))
 	if not variant_label.is_empty():
-		_variant_tag("變奏・" + variant_label, Vector2(24.0, y - 28.0))
+		_side_plate(variant_label, 20.0, TERM_AMBER)
 	if bool(state.get("assisted", false)):
-		paper_scrap(Rect2(1132.0, y - 19.0, 96.0, 38.0), 3.0, 29, MINT)
-		label(Vector2(1180.0, y), "輔助中", 17, INK, 1.0, 1.0, false)
+		_side_plate("輔助中", 1260.0 - label_width("輔助中", 17) - 44.0, MINT)
 
 
-## The round's variant on a luggage tag hanging at the lower left.
-func _variant_tag(content: String, at: Vector2) -> void:
-	var words := label_width(content, 17)
-	var body := Rect2(Vector2.ZERO, Vector2(words + 58.0, 44.0))
-	var angle := deg_to_rad(-2.0)
-	var key := "tag|%d" % int(body.size.x)
-	if not _paper_shapes.has(key):
-		_paper_shapes[key] = HudArt.tag_shape(body, 12.0, 23, false)
-		_paper_shapes["tag|band"] = HudArt.tag_shape(Rect2(0, 0, 30, body.size.y), 12.0, 23, false, true)
-	var shape: PackedVector2Array = _paper_shapes[key]
-	draw_set_transform(at + Vector2(5, 7), angle)
-	draw_colored_polygon(shape, Color(SPRITE_SHADE, 0.45))
-	draw_set_transform(at, angle)
-	draw_colored_polygon(shape, Collage.CREAM)
-	draw_colored_polygon(_paper_shapes["tag|band"], Paper.CORAL)
-	_outline(shape, Props.deepen(Collage.CREAM, 0.55))
-	draw_rect(Rect2(10, 17, 10, 10), Props.BRASS)
-	draw_rect(Rect2(13, 20, 4, 4), INK)
-	for knot in 4:
-		draw_rect(Rect2(8.0 - knot * 4.0, 14.0 - knot * 5.0, 4, 3), Props.HEMP)
-	draw_string(_font, Vector2(42.0, 22.0 + _font.get_ascent(17) * 0.5 - 2.0), content, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, INK)
-	draw_set_transform(Vector2.ZERO)
+## A small status plate at the foot of the screen with one lit lamp.
+func _side_plate(content: String, left: float, lamp: Color) -> void:
+	var rect := Rect2(left, 669.0, label_width(content, 17) + 44.0, 40.0)
+	terminal_plate(rect)
+	draw_rect(Rect2(left + 12.0, 684.0, 9, 9), Color(lamp, 0.6 + 0.4 * pulse(0.8)))
+	label(Vector2(left + 28.0 + label_width(content, 17) * 0.5, 689.0), content, 17, TERM_BONE, 1.0, 1.0, false)
 
 
 ## A torn scrap of paper with a shadow, tilted `angle` degrees about its centre.
@@ -425,82 +415,88 @@ func _draw_ready_banner() -> void:
 	var total := float(state.get("ready_seconds", 2.4))
 	var enter := 1.0 if reduced_motion else smoothstep(0.0, 0.18, stage_time)
 	# The banner sits low so the scene above it doubles as the opening demo.
-	var band := Rect2(0, 540.0 + 40.0 * (1.0 - enter), 1280, 112)
-	# A velvet valance in a chipped gilt frame.
-	var fade := Color(1, 1, 1, enter)
-	draw_rect(Rect2(band.position + Vector2(0, 12), band.size), Color(0.06, 0.02, 0.08, 0.4 * enter))
-	panel(band, "velvet", VELVET, Color(0, 0, 0, 0), TEXEL, fade)
-	gilt_frame(Rect2(band.position - Vector2(16, 0), band.size + Vector2(32, 0)), 16.0, GILT, TEXEL, fade)
-	label(Vector2(560, band.position.y + 42.0), str(state.get("verb", "")), 36, CREAM, pop_in(stage_time, 0.3), 1.0, true, _display)
+	var band := Rect2(0, 536.0 + 40.0 * (1.0 - enter), 1280, 112)
+	draw_rect(band, Color(TERM_PLATE, 0.94 * enter))
+	draw_rect(Rect2(band.position, Vector2(1280, 2)), Color(TERM_HAIR_LIT, enter))
+	draw_rect(Rect2(band.position.x, band.end.y - 2.0, 1280, 2), Color(TERM_HAIR_LIT, enter))
+	# Worn hazard paint runs off both ends and stops short of the words.
+	for index in 9:
+		for side in 2:
+			var x := -30.0 + index * 26.0 if side == 0 else 1310.0 - index * 26.0
+			var fade := enter * (1.0 - index / 9.0) * 0.8
+			var lean := 34.0
+			draw_colored_polygon(PackedVector2Array([Vector2(x, band.end.y - 2.0), Vector2(x + 13.0, band.end.y - 2.0), Vector2(x + 13.0 + lean, band.position.y + 2.0), Vector2(x + lean, band.position.y + 2.0)]), Color(TERM_AMBER, fade * 0.55))
+	label(Vector2(600, band.position.y + 43.0), str(state.get("verb", "")), 38, TERM_BONE, pop_in(stage_time, 0.3), enter, true, _display)
 	var variant_label := str(state.get("variant_label", ""))
 	if not variant_label.is_empty():
-		label(Vector2(560, band.position.y + 86.0), "本回合變奏：" + variant_label, 20, GOLD)
+		label(Vector2(600, band.position.y + 86.0), "這場的狀況：" + variant_label, 20, TERM_AMBER, 1.0, enter)
 	# Three even beats, then play begins.
 	var beat := total / 3.0
 	var count := clampi(3 - int(stage_time / beat), 1, 3)
 	var beat_age := fmod(stage_time, beat)
-	var disc := Vector2(1090, band.get_center().y)
-	_medallion(disc, 58.0)
-	label(disc, str(count), 64, CREAM, 0.7 + 0.3 * pop_in(beat_age, 0.22), 1.0, true, _digits)
+	var dial := Rect2(962, band.position.y + 12.0, 88, 88)
+	draw_rect(dial, Color("#05070a"))
+	draw_rect(dial, TERM_AMBER, false, 3.0)
+	# The frame burns down with every beat.
+	draw_rect(Rect2(dial.position.x, dial.end.y - 6.0, dial.size.x * (1.0 - beat_age / beat), 6.0), TERM_AMBER)
+	label(dial.get_center() - Vector2(0, 2), str(count), 60, TERM_AMBER, 0.7 + 0.3 * pop_in(beat_age, 0.22), 1.0, true, _digits)
 
 
 func _draw_closing_card() -> void:
 	var elapsed := float(state.get("stage_time", 0.0)) if str(state.get("stage", "")) == "closing" else 9.0
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(INK, 0.5 * (1.0 if reduced_motion else smoothstep(0.0, 0.25, elapsed))))
-	# A torn journal card is slapped down at a slight angle and taped in place.
-	var settle := pop_in(elapsed, 0.3)
-	var angle := deg_to_rad(-2.5 + 9.0 * (1.0 - settle))
-	var centre := Vector2(640, 375) + Vector2(0, 70.0 * (1.0 - settle))
+	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(Color("#04060a"), 0.68 * (1.0 if reduced_motion else smoothstep(0.0, 0.2, elapsed))))
 	var earned := int(state.get("medal", 0))
-	# No medal: the right-hand tape lets go and the card sags from the left one.
-	var sag := 0.0
-	if earned == 0 and not reduced_motion and elapsed > 0.75:
-		var hang := elapsed - 0.75
-		sag = 1.0 - exp(-hang * 6.0) * cos(hang * 11.0)
-		var hook := centre + Vector2(-196.0, -128.0).rotated(angle)
-		centre = hook + (centre - hook).rotated(deg_to_rad(7.0 * sag))
-		angle += deg_to_rad(7.0 * sag)
-	var face := Rect2(Vector2(-240, -130), Vector2(480, 260))
-	var edge: PackedVector2Array = Collage.torn(face, 13, 3.0, 10.0)
-	draw_set_transform(centre + Vector2(10, 14), angle)
-	draw_colored_polygon(edge, Color(0.06, 0.02, 0.08, 0.45))
-	draw_set_transform(centre, angle)
-	draw_colored_polygon(edge, Collage.CREAM)
-	Collage.outline(self, edge, Props.deepen(Collage.CREAM, 0.55), 3.0)
-	var strip: PackedVector2Array = Collage.torn(Rect2(-70, -114, 270, 58), 7, 3.0, 8.0)
-	draw_colored_polygon(strip, Paper.CORAL)
-	var seal: PackedVector2Array = Collage.stamp_shape(Rect2(26, -40, 190, 64))
-	draw_colored_polygon(seal, Medal.FACES[earned].lightened(0.45))
-	Collage.outline(self, seal, Props.deepen(Medal.FACES[earned], 0.5), 2.0)
-	draw_line(Vector2(36, 92), Vector2(206, 88), Color(Paper.CORAL, 0.8), 3.0)
-	draw_set_transform(Vector2.ZERO)
-	for side: float in [-1.0, 1.0]:
-		if side < 0.0 or sag < 0.3:
-			Collage.tape(self, centre + Vector2(side * 196.0, -128.0).rotated(angle), 92.0, angle + side * 0.55)
-	_card_text(centre, angle, Vector2(64, -84), "時間到！", 40, CREAM, pop_in(elapsed, 0.24), true, _display)
-	_card_text(centre, angle, Vector2(121, -7), Medal.NAMES[earned], 30, INK, 1.0, false, _display)
-	# The score counts up once the card has landed.
-	var shown := int(state.get("score", 0))
+	var lines: Array = state.get("thresholds", [0, 0, 0])
+	var tone: Color = Medal.FACES[earned] if earned > 0 else TERM_ALARM
+	# The shutter: a black plate slams across the whole picture.
+	var open := 1.0 if reduced_motion else 1.0 - pow(1.0 - clampf(elapsed / 0.16, 0.0, 1.0), 3.0)
+	var tall := 236.0 * open
+	var band := Rect2(0, 366.0 - tall * 0.5, 1280, tall)
+	draw_rect(band, Color(TERM_PLATE, 0.97))
+	draw_rect(Rect2(band.position, Vector2(1280, 4)), tone)
+	draw_rect(Rect2(0, band.end.y - 4.0, 1280, 4), tone)
+	if open < 1.0:
+		return
+	for row in 14:
+		draw_rect(Rect2(0, band.position.y + 10.0 + row * 16.0, 1280, 1), Color(TERM_HAIR, 0.45))
+	var centre := Vector2(640, 366)
+	_card_text(centre, 0.0, Vector2(-430, -72), "時間到", 24, TERM_DIM, 1.0, false)
+	# The score counts up once the plate has shut.
+	var total := int(state.get("score", 0))
+	var shown := total
 	if not reduced_motion:
-		shown = roundi(shown * smoothstep(0.35, 0.8, elapsed))
-	# While it counts, each new number nudges the digits up, like an odometer clicking over.
-	var tick := 0.0 if reduced_motion or shown >= int(state.get("score", 0)) else 0.07 * absf(sin(shown * 0.9))
-	_card_text(centre, angle, Vector2(121, 62), "%d 分" % shown, 36, INK, 1.0 + tick, false, _digits)
+		shown = roundi(total * smoothstep(0.2, 0.56, elapsed))
+	var tick := 0.0 if reduced_motion or shown >= total else 0.06 * absf(sin(shown * 0.9))
+	_card_text(centre, 0.0, Vector2(-430, 0), str(shown), 92, TERM_BONE, 1.0 + tick, true, _digits)
+	# How far the next line was: the reason to go again.
+	if earned < 3:
+		_card_text(centre, 0.0, Vector2(-430, 78), "再 %d 分是%s" % [maxi(1, int(lines[earned]) - total), Medal.NAMES[earned + 1]], 22, TERM_AMBER, 1.0, false)
+	else:
+		_card_text(centre, 0.0, Vector2(-430, 78), "全部拿走", 22, TERM_AMBER, 1.0, false)
 	# The medal drops in after a beat and squashes as it lands.
 	var drop_age := elapsed - 0.3
-	var fall := 0.0 if reduced_motion else -220.0 * (1.0 - smoothstep(0.0, 0.26, drop_age))
+	var fall := 0.0 if reduced_motion else -300.0 * (1.0 - smoothstep(0.0, 0.26, drop_age))
+	var landed_for := drop_age - 0.26
 	if drop_age >= 0.0 or reduced_motion:
-		var landed := squash(drop_age - 0.26, 0.3)
-		var at := centre + Vector2(-130, 40).rotated(angle) + Vector2(0, fall)
-		draw_set_transform(at, 0.0, landed)
-		Medal.paint(self, Vector2(0, 0), 6.0, earned)
+		if landed_for >= 0.0 and not reduced_motion:
+			var ring := clampf(landed_for / 0.45, 0.0, 1.0)
+			draw_arc(centre + Vector2(0, 4), 60.0 + 190.0 * (1.0 - pow(1.0 - ring, 3.0)), 0.0, TAU, 40, Color(tone, 0.8 * (1.0 - ring)), 8.0 * (1.0 - ring) + 1.0)
+		draw_set_transform(centre + Vector2(0, 14.0 + fall), 0.0, squash(landed_for, 0.3))
+		Medal.paint(self, Vector2.ZERO, 9.0, earned)
 		draw_set_transform(Vector2.ZERO)
-		dust_puffs(centre + Vector2(-130, 84).rotated(angle), drop_age - 0.26, 70.0)
-		if earned > 0 and drop_age > 0.7:
-			glint(at, 38.0, 2.4, -0.96)
-		# Paper confetti bursts from the landed medal; more for a better one.
-		if not reduced_motion:
-			CollageLife.draw_confetti(self, at, (drop_age - 0.26) / CollageLife.CONFETTI_SECONDS, earned, 5)
+		if earned > 0 and landed_for > 0.44:
+			glint(centre + Vector2(0, 14), 56.0, 2.4, -0.96)
+	if landed_for >= 0.0 or reduced_motion:
+		_card_text(centre, 0.0, Vector2(400, -34), Medal.NAMES[earned], 54, tone, pop_in(landed_for, 0.18), true, _display)
+		_card_text(centre, 0.0, Vector2(400, 44), str(state.get("verdict", "")), 24, TERM_BONE, 1.0, false)
+	# Chips of paint jump off the plate; a better medal hits harder.
+	if not reduced_motion and landed_for >= 0.0 and landed_for < 0.9:
+		for index in 12 + earned * 14:
+			var key := float(index) * 7.31
+			var aim := Vector2.from_angle(fposmod(sin(key) * 431.3, 1.0) * TAU) * Vector2(1.7, 0.9)
+			var speed := 160.0 + fposmod(sin(key * 3.1) * 77.7, 1.0) * 340.0
+			var at := centre + aim * (50.0 + speed * (1.0 - exp(-landed_for * 4.0))) + Vector2(0, 300.0 * landed_for * landed_for)
+			draw_rect(Rect2(at.floor(), Vector2(4 + index % 5, 4)), Color(tone, 1.0 - smoothstep(0.4, 0.9, landed_for)))
 
 
 ## Text on the tilted closing card, centred on `offset` in card space.
@@ -515,20 +511,3 @@ func _card_text(centre: Vector2, angle: float, offset: Vector2, content: String,
 		draw_string_outline(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, clampi(int(font_size * 0.22), 3, 12), INK)
 	draw_string(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	draw_set_transform(Vector2.ZERO)
-
-
-## A brass medallion: bevelled rim, ten rivets and a glossy enamel centre.
-func _medallion(center: Vector2, radius: float) -> void:
-	draw_circle(center + Vector2(5, 7), radius, Color(0.06, 0.02, 0.08, 0.45))
-	draw_circle(center, radius, GILT.darkened(0.66))
-	draw_circle(center, radius - 3.0, GILT.darkened(0.3))
-	draw_circle(center + Vector2(-2, -2), radius - 5.0, GILT.lightened(0.3))
-	draw_circle(center, radius - 8.0, GILT)
-	for rivet in 10:
-		var spot := (center + Vector2.from_angle(rivet * TAU / 10.0) * (radius - 5.0)).round()
-		draw_rect(Rect2(spot - Vector2(2, 2), Vector2(3, 3)), GILT.lightened(0.5))
-		draw_rect(Rect2(spot + Vector2(1, 1), Vector2(2, 2)), GILT.darkened(0.55))
-	draw_circle(center, radius - 13.0, LACQUER.darkened(0.6))
-	draw_circle(center + Vector2(1, 2), radius - 15.0, LACQUER.darkened(0.25))
-	draw_circle(center, radius - 17.0, LACQUER)
-	draw_arc(center, radius - 21.0, PI * 1.05, PI * 1.45, 8, Color(1, 0.92, 0.8, 0.35), 4.0)

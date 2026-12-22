@@ -64,7 +64,7 @@ func _run() -> void:
 		await capture("restart-album")
 		await finish("PASS: native rowing saved harbor restart, earned card and original PNG")
 		return
-	main._interact("game-013", "浪間小艇")
+	main._interact("game-013", "浪縫運貨")
 	await frames(2)
 	check(main.modal_kind == "game_info", "actual kiosk opens normal invitation")
 	main.overlay.find_child("InviteRules", true, false).pressed.emit()

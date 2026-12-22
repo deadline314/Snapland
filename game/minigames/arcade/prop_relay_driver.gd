@@ -15,11 +15,16 @@ var _requests := 0
 
 
 func _init() -> void:
-	verb = "道具送到手邊，拋給演員！"
+	verb = "道具送到手邊，拋給演員"
 	hint = [["空白鍵", "丟道具"]]
 	round_seconds = 40.0
 	thresholds = [40, 120, 205]
-	verdicts = ["海味十足的一場戲。", "下一幕的道具到了。", "每次伸手都有人接。", "演員想跟你一起巡演！"]
+	verdicts = [
+		"她手上是一條魚，還在演。",
+		"有遞到，她等了兩次。",
+		"每次伸手都有東西。",
+		"她開始看你，不看鏡頭。",
+	]
 	variants = [{"id":"encore", "label":"加戲", "period":3}, {"id":"reverse", "label":"倒轉輸送帶", "period":4}]
 	view_script = View
 

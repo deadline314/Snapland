@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 回聲鑰匙: a guest-room door has a round brass lock of nested rings, each
+## 轉圈門鎖: a guest-room door has a round brass lock of nested rings, each
 ## spinning with one notch in it. Press the button the moment the spinning
 ## ring's notch passes under the key at the top: the ring clicks open and the
 ## key slides one ring deeper; open every ring and the door swings open onto
@@ -53,15 +53,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"up"]
-	verb = "鎖圈的缺口轉到鑰匙下面時按，一圈一圈打開房門！"
+	verb = "鎖圈的缺口轉到鑰匙下面時按，一圈一圈打開房門"
 	hint = [["空白鍵", "轉鑰匙"]]
 	round_seconds = 45.0
 	thresholds = [180, 500, 680]
 	verdicts = [
-		"掃把們很高興認識你。",
-		"銅牌！門是開了幾扇，掃把也埋了你幾次。",
-		"銀牌！幽靈服務生要把備份鑰匙交給你。",
-		"金牌！整條走廊的門都為你喀啦打開。",
+		"你被關在掃把間，計時中。",
+		"開了幾扇，也開了掃把間。",
+		"整層的鎖你都摸過了。",
+		"鎖還沒停好，門就開了。",
 	]
 	variants = [
 		{"id": "standard", "label": "一般客房"},

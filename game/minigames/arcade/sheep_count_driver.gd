@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 窗簾星圖: the traveller lies in bed counting the sheep that jump the fence
+## 數羊領藥: the traveller lies in bed counting the sheep that jump the fence
 ## outside the window. Press the button as each real sheep sails over the
 ## fence and it is stitched onto the curtain as a star; eight stars make a
 ## constellation. Ghost sheep join the flock: counting one, or pressing with no
@@ -47,15 +47,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"up"]
-	verb = "真的羊跳過柵欄時按一下數羊，小鬼羊別數！"
+	verb = "真的羊跳過柵欄時按一下數羊，小鬼羊別數"
 	hint = [["空白鍵", "數一隻"]]
 	round_seconds = 45.0
 	thresholds = [300, 800, 1400]
 	verdicts = [
-		"你比羊先睡著了。",
-		"銅牌！數著數著差點睡著。",
-		"銀牌！窗簾上的星星亮成一片。",
-		"金牌！小鬼羊一隻也騙不了你。",
+		"你比羊先倒，藥歸羊。",
+		"數到了，眼皮很重。",
+		"劑量對了，護士點頭。",
+		"假羊一隻都沒算到。",
 	]
 	variants = [
 		{"id": "standard", "label": "數羊之夜"},

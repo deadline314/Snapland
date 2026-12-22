@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 被單滑梯: the hotel hall at night (hotel_backdrop) with a long
+## Picture for 被單逃生: the hotel hall at night (hotel_backdrop) with a long
 ## pinstriped bedsheet slide running away from the camera, down from a big
 ## bed into the moonlit dark. The slide is drawn row by row in perspective with
 ## rose-piped hems and gentle bends; sleeping cats, fluffy pillows and

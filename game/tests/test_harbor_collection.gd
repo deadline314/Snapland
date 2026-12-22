@@ -61,7 +61,7 @@ func _run() -> void:
 	await frames()
 	var entries: Array = album._entries()
 	var harbor_count: int = Catalog.definitions("harbor").size()
-	expect(entries.size() == harbor_count + 6 and entries[0].id == "photo-harbor-game-1" and entries[0].title == "浪間小艇" and entries[1].title == "潮汐沙路", "region switch resolves harbor locals in global order")
+	expect(entries.size() == harbor_count + 6 and entries[0].id == "photo-harbor-game-1" and entries[0].title == "浪縫運貨" and entries[1].title == "退潮插標", "region switch resolves harbor locals in global order")
 	if entries.size() != harbor_count + 6:
 		overlay.free()
 		quit(1)
@@ -132,7 +132,7 @@ func _run() -> void:
 	expect(stamp != null and stamp.find_child("StampMark_*", true, false).unlocked, "explicit harbor scope resolves global thirteen and unlocked state")
 	expect(stamps._photo_count("photo-welcome-game-%d", 12) == 0, "harbor card never advances welcome milestone numerator")
 	var caption := stamp.find_child("StampCaption", true, false) as Label
-	expect(caption.text == "浪間小艇" and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(caption.get_global_rect()), "harbor stamp caption fits current native layout")
+	expect(caption.text == "浪縫運貨" and Rect2(Vector2.ZERO, Vector2(root.size)).encloses(caption.get_global_rect()), "harbor stamp caption fits current native layout")
 	if not capture.is_empty() and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		expect(root.get_texture().get_image().save_png(capture.get_basename() + "-stamps.png") == OK, "native harbor stamp page saved")

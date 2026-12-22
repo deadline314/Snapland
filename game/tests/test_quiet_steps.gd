@@ -1,5 +1,5 @@
 extends SceneTree
-## 枕頭靜步 rules: the countdown demo, creeping, snoring and quiet spells, the
+## 走過艙房 rules: the countdown demo, creeping, snoring and quiet spells, the
 ## heartbeat to freeze, fake sleepers peeking, beds and rows passed, the
 ## pillow, escalation, variants, assist and full simulated rounds.
 

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 蘑菇撐傘: rain leaks through the greenhouse roof onto a bench of seedlings.
+## 替苗擋雨: rain leaks through the greenhouse roof onto a bench of seedlings.
 ## Slide the big mushroom umbrella left and right: rain it catches runs down
 ## its stem and drips into the pot underneath, so hold it over the thirsty
 ## seedling (the one with the droplet bubble). Hailstones bonk off the cap and
@@ -63,15 +63,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "撐著蘑菇傘，替口渴的幼苗接雨！"
+	verb = "撐著蘑菇傘，替口渴的幼苗接雨"
 	hint = [["← →", "移動蘑菇傘"]]
 	round_seconds = 45.0
 	thresholds = [150, 340, 520]
 	verdicts = [
-		"幼苗們決定集體改種仙人掌。",
-		"銅牌！苗是活的，傘有點凹。",
-		"銀牌！雨水一滴都捨不得浪費。",
-		"金牌！你就是溫室的天氣預報。",
+		"苗死了，傘也是。",
+		"苗活著，傘破三個洞。",
+		"該喝的都喝到了。",
+		"一株沒少，還多長一片葉。",
 	]
 	variants = [
 		{"id": "drizzle", "label": "溫室小雨"},

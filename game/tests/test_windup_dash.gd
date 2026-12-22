@@ -1,5 +1,5 @@
 extends SceneTree
-## 發條衝刺 rules: winding, the hidden limit, letting go, bursts, rivals, variants and full simulated rounds.
+## 發條賭程 rules: winding, the hidden limit, letting go, bursts, rivals, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/windup_dash_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

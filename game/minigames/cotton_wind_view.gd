@@ -484,7 +484,7 @@ func _apply_interface() -> void:
 	var helper := "關閉"
 	if _state.helper:
 		helper = "讓位" if _state.helper_yielding else "收絲 %.1f" % _state.material.helper
-	_labels.Mode.text = "棉糖捲風 · %s 區熱風%s" % ["AB"[_state.variant], " · 輔助" if _state.assisted else ""]
+	_labels.Mode.text = "捲工業棉糖 · %s 區熱風%s" % ["AB"[_state.variant], " · 輔助" if _state.assisted else ""]
 	_labels.Time.text = _state.get("time_text", "%d 秒" % ceili(_state.remaining))
 	var wind: float = _state.wind
 	var direction := "靜" if absf(wind) < 0.05 else ("左" if wind < 0.0 else "右")

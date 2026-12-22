@@ -1,5 +1,5 @@
 extends SceneTree
-## 露珠牽橋 rules: the countdown demo, tilting and rolling, drinking droplets,
+## 送毒露 rules: the countdown demo, tilting and rolling, drinking droplets,
 ## heavier drops gliding further, pouring into the bud, wormholes that a small
 ## drop falls through and a big one bridges, the splash on the traveller,
 ## escalation, variants, assist and full simulated rounds.

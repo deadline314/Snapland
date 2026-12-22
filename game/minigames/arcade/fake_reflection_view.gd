@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 誰是假倒影: a row of gilded standing mirrors, the hero seen from
+## Picture for 抓假倒影: a row of gilded standing mirrors, the hero seen from
 ## behind in a spotlight, and the fake that sticks its tongue out and walks off
 ## when the wrong mirror is accused. Frames, glass and the traveller are baked
 ## pixel art (arcade_pixels.gd, arcade_hero.gd) in the tent's dusky palette.

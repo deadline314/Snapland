@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 哈哈鏡大頭貼: the wanted card on its walnut easel, the gilded
+## Picture for 拼假臉: the wanted card on its walnut easel, the gilded
 ## funhouse mirror with three sliding bands, and the enamel sticker machine
 ## that prints every face, including the wonky ones. Surfaces are baked pixel
 ## materials (arcade_pixels.gd) in the circus tent's dusky palette.

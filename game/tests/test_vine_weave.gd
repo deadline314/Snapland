@@ -1,5 +1,5 @@
 extends SceneTree
-## 藤蔓編路 rules: the countdown demo, steering, threading gaps and scoring,
+## 藤蔓開窗 rules: the countdown demo, steering, threading gaps and scoring,
 ## breathing gaps, butterflies, skylights, the tangle, escalation, variants,
 ## assist and full simulated rounds.
 

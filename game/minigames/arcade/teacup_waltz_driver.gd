@@ -14,11 +14,16 @@ var _bank := 0.0
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右輪流轉，讓茶匙留在星星之間！"
+	verb = "左右輪流轉，讓茶匙留在星星之間"
 	hint = [["← →", "輪流轉杯"], ["停拍", "先別按"]]
 	round_seconds = 35.0
 	thresholds = [40, 115, 210]
-	verdicts = ["這杯喝起來像洗髮精。", "茶還剩半杯。", "連方糖都會跳舞！", "鬼客人排隊續杯！"]
+	verdicts = [
+		"客人說喝起來像洗髮精。",
+		"還剩半杯，他喝了。",
+		"一圈都沒灑。",
+		"客人續杯，用的是你的薪水。",
+	]
 	variants = [{"id":"lemon", "label":"檸檬圓舞曲", "period":8.2, "swing":0.16},
 		{"id":"berry", "label":"莓果小步舞", "period":6.8, "swing":0.22}]
 	view_script = View

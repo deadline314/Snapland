@@ -1,5 +1,5 @@
 extends SceneTree
-## 軌道換軌 rules: the demo train, throwing the points, home and wrong stations,
+## 三色道岔 rules: the demo train, throwing the points, home and wrong stations,
 ## streaks and cars, keeping distance, the backing train, escalation, the
 ## shuffled signs, variants, assist and full simulated rounds.
 

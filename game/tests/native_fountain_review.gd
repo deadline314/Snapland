@@ -223,7 +223,7 @@ func _capture_earned_album_and_achievement() -> bool:
 	var photo_title: Label = album_entry.find_child("AlbumPhotoTitle", true, false) as Label
 	var saved_photo_frame: Control = album_entry.find_child("SavedPhotoFrame", true, false) as Control
 	var saved_thumbnail: TextureRect = saved_photo_frame.get_child(0) as TextureRect if saved_photo_frame != null and saved_photo_frame.get_child_count() > 0 else null
-	if photo_title == null or photo_title.text != "噴泉跳拍" or saved_thumbnail == null or saved_thumbnail.texture == null:
+	if photo_title == null or photo_title.text != "水柱跳拍" or saved_thumbnail == null or saved_thumbnail.texture == null:
 		await _fail("Earned album card is visible but has no fountain title and saved photo thumbnail")
 		return false
 	await RenderingServer.frame_post_draw

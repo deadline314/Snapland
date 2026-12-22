@@ -23,7 +23,7 @@ func check(ok: bool, message: String) -> void:
 func _check_chocolate_invitation(entry: String) -> void:
 	var title := main.overlay.find_child("InviteTitle", true, false) as Label
 	check(main.modal_kind == "game_info" and is_instance_valid(title) and title.is_visible_in_tree()
-		and title.text == "巧克力蝕刻", entry + " opens the visible Chocolate Etching invitation")
+		and title.text == "刻一把齒輪", entry + " opens the visible Chocolate Etching invitation")
 
 func _run() -> void:
 	check(Catalog.find("game-029").get("mode", "") == "chocolate_etching", "game-029 must be delivered before Chocolate Main integration can run")
@@ -147,7 +147,7 @@ func _run() -> void:
 	main._show_achievements()
 	await _frames()
 	var stamps: GridContainer = main.overlay.find_child("MinigameStampGrid", true, false)
-	check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size() and _text(main.overlay).contains("巧克力蝕刻"), "candy achievement book contains all real regional stamps")
+	check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size() and _text(main.overlay).contains("刻一把齒輪"), "candy achievement book contains all real regional stamps")
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()
@@ -211,7 +211,7 @@ func _retake_after_reset(devil: bool) -> void:
 	if book != null:
 		for detail_devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-029"),Catalog.identity("game-029"),detail_devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：巧克力蝕刻") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：刻一把齒輪") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
 			if not detail_devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
 		check(book._saved_texture(photo_id) != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()

@@ -27,6 +27,8 @@ var missed_count := 0
 var mistakes := 0
 var score := 0
 var devil_progress := 0
+## Set when the player beat the light: the next change skips clearance and all-red.
+var quick_change := false
 var desired_lane := -1
 var signal_lane := -1
 var phase := "red" # red, walk, clearance, all_red, finished
@@ -68,6 +70,7 @@ func reset(is_assisted: bool = false) -> void:
 	mistakes = 0
 	score = 0
 	devil_progress = 0
+	quick_change = false
 	desired_lane = -1
 	signal_lane = -1
 	phase = "red"
@@ -259,6 +262,10 @@ func _process_boundaries() -> void:
 		phase_time = 0.0
 		_record("clearance_started", {"lane": signal_lane})
 		signal_lane = -1
+		if quick_change:
+			quick_change = false
+			phase = "red"
+			_record("quick_change", {})
 	elif phase == "clearance" and phase_time + 0.000001 >= CLEARANCE_DURATION:
 		phase = "all_red"
 		phase_time = 0.0

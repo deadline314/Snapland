@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 鬼影擦窗: the hotel hall at night (hotel_backdrop) with a tall
+## Picture for 擦窗找人: the hotel hall at night (hotel_backdrop) with a tall
 ## six-pane window in a cream frame between velvet curtains, a moonlit garden
 ## outside. Fog lies on the glass in chunky pixel cells with drip streaks; the
 ## cloth wipes it away as it moves. A little ghost peeks in at one pane, a soft

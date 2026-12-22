@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 藤蔓編路: a bamboo trellis climbs the greenhouse wall and
+## Picture for 藤蔓開窗: a bamboo trellis climbs the greenhouse wall and
 ## scrolls past as the vine grows. Each crossbar is a bamboo pole lashed with
 ## twine at its gap; breathing gaps are framed by leafy flaps that open and
 ## shut, every eighth bar is an iron skylight sash, and butterflies perch in

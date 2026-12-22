@@ -87,7 +87,7 @@ func _check_entries() -> void:
 
 func _invitation() -> bool:
 	var title := main.overlay.find_child("InviteTitle", true, false) as Label
-	return main.modal_kind == "game_info" and title != null and title.is_visible_in_tree() and title.text == "棉糖捲風"
+	return main.modal_kind == "game_info" and title != null and title.is_visible_in_tree() and title.text == "捲工業棉糖"
 
 func _check_rules() -> void:
 	get_window().size = Vector2i(800, 600)
@@ -203,7 +203,7 @@ func _check_book() -> void:
 	main._show_achievements()
 	await _frames()
 	var stamps := main.overlay.find_child("MinigameStampGrid", true, false) as GridContainer
-	check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size() and _visible_text(main.overlay).contains("棉糖捲風"), "factory stamp book shows sixth regional entry")
+	check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size() and _visible_text(main.overlay).contains("捲工業棉糖"), "factory stamp book shows sixth regional entry")
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()
@@ -223,7 +223,7 @@ func _check_book() -> void:
 	if book != null:
 		var ordinary: Dictionary = book._game_entry(Catalog.find(GAME), Catalog.identity(GAME), false)
 		var devil: Dictionary = book._game_entry(Catalog.find(GAME), Catalog.identity(GAME), true)
-		check(ordinary.id == ORDINARY and ordinary.instructions.contains("參與操作") and ordinary.instructions.contains("糖果工廠 · 固定遊戲亭：棉糖捲風")
+		check(ordinary.id == ORDINARY and ordinary.instructions.contains("參與操作") and ordinary.instructions.contains("糖果工廠 · 固定遊戲亭：捲工業棉糖")
 			and devil.id == DEVIL and devil.instructions.contains("實際技巧已達成"), "both card instructions identify the correct kiosk and earned proof")
 	main._close()
 

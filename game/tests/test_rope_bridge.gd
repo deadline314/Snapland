@@ -1,5 +1,5 @@
 extends SceneTree
-## 繩橋共振 rules: the demo steps, beats that alternate sides, perfect and good
+## 踩穩吊橋 rules: the demo steps, beats that alternate sides, perfect and good
 ## steps, the wrong foot and off-beat presses, streaks, stretches with their own
 ## paces, broken planks to stride over, flipping over, variants, assist and full
 ## simulated rounds.

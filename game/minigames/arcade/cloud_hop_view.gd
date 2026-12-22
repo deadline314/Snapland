@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 雲梯換層: the sky park backdrop (sky_backdrop) with a course of
+## Picture for 斷層跳台: the sky park backdrop (sky_backdrop) with a course of
 ## bobbing cloud pads running off to an exit arch. A dashed line joins the pad
 ## underfoot to the next one and turns gold with 「跳！」 when they are level.
 ## Shrinking pads blush pink and dwindle under the hero; gusty pads trail wind

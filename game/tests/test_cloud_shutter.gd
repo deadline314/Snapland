@@ -1,5 +1,5 @@
 extends SceneTree
-## 雲影快門 rules: the demo picture, melting shapes and the call, perfect and
+## 雲層取證 rules: the demo picture, melting shapes and the call, perfect and
 ## early shots, streaks, wrong shots and the tongue-out face, the shutter
 ## cooldown, called shapes going by, look-alikes, quicker melts, variants,
 ## assist and full simulated rounds.

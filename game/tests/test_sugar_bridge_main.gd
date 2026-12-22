@@ -44,7 +44,7 @@ func _run() -> void:
 	check(main._can_access_game("game-025"), "saved current candy region retains legacy recovery without six cards")
 	Progress.photos = admission_cards
 	check(main.world._point_by_id("game-025").get("id", "") == "game-025", "factory has a real sugar bridge entrance")
-	main._interact("game-025", "拉糖橋")
+	main._interact("game-025", "拉糖過料")
 	check(main.modal_kind == "game_info", "factory interaction opens real game invitation")
 	main._show_game_rules("game-025")
 	check(_text(main.overlay).contains("糖果工廠"), "rules name candy region")
@@ -135,7 +135,7 @@ func _retake_after_reset() -> void:
 	if book != null:
 		for devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-025"),Catalog.identity("game-025"),devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：拉糖橋") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：拉糖過料") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
 			if not devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
 		check(book._saved_texture("photo-candy-devil-1") != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()

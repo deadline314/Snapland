@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 紙翼穿峽: the hero rides a big paper plane down a canyon of rock spires in the
+## 紙翼穿縫: the hero rides a big paper plane down a canyon of rock spires in the
 ## clouds. Gates of rock come at you out of the haze, each with a gap and a ring
 ## of wind in it. Hold ← or → to bank and slide across; fly through the gap to
 ## pay, through the ring at its heart to pay more. Every gate opens somewhere
@@ -67,18 +67,18 @@ var _serial := 0
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "按住 ← → 傾斜機翼，從峽口的風環穿過去！"
+	verb = "按住 ← → 傾斜機翼，從峽口的風環穿過去"
 	hint = [["← →", "傾斜機翼"]]
 	round_seconds = 45.0
 	thresholds = [180, 500, 800]
 	verdicts = [
-		"紙飛機揉成一團，連你一起滾進雲裡。",
-		"銅牌！紙翼還算平。",
-		"銀牌！峽谷裡的老鷹回頭看了你一眼。",
-		"金牌！你和紙飛機已經是同一張紙了。",
+		"你跟飛機揉成一團。",
+		"出來了，翼尖皺掉。",
+		"每個環都過，保全追不上。",
+		"大樓的玻璃沒留下你的影子。",
 	]
 	variants = [
-		{"id": "standard", "label": "紙翼穿峽", "gusts": 1.0, "sway_from": SWAY_HEAT},
+		{"id": "standard", "label": "紙翼穿縫", "gusts": 1.0, "sway_from": SWAY_HEAT},
 		{"id": "gusty", "label": "側風峽谷", "gusts": 1.9, "sway_from": 0.6},
 		{"id": "slalom", "label": "搖擺峽口", "gusts": 0.6, "sway_from": 0.1},
 	]

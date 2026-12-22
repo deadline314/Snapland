@@ -12,11 +12,16 @@ var _checked := false
 
 
 func _init() -> void:
-	verb = "浪最高就跳，海鷗來時伏低！"
+	verb = "浪最高就跳，海鷗來時伏低"
 	hint = [["空白鍵", "跳"], ["按住 ↓", "伏低"]]
 	round_seconds = 38.0
 	thresholds = [36, 110, 193]
-	verdicts = ["紙船帽正好合頭。", "平安過了第一片海！", "連海鷗也沒發現你。", "踩準浪頭，滿帆進港！"]
+	verdicts = [
+		"船翻了，搖布的在笑。",
+		"過了第一片，他們手很痠。",
+		"海鷗沒碰到你。",
+		"進港了，搖布的可以下班。",
+	]
 	variants = [{"id":"tide", "label":"午後潮", "offset":1}, {"id":"breeze", "label":"東風起", "offset":3}]
 	view_script = View
 

@@ -409,7 +409,11 @@ func _solve_bench_tables_with_real_keys(active_session: Node) -> bool:
 		var plan := _visible_bench_bfs(state.seats, state.rules)
 		_check(plan.size() == int(state.optimal_moves) and plan.size() == table + 1, "table %d visible rules have the model's %d-swap solution" % [table + 1, int(state.optimal_moves)])
 		if plan.is_empty(): return false
-		for pair in plan:
+		# The last table changes a rule after the first swap, so plan again each time.
+		var spent := 0
+		while not plan.is_empty() and spent < 8:
+			var pair: Array = plan[0]
+			spent += 1
 			_key_down(KEY_1 + int(pair[0]))
 			await get_tree().process_frame
 			_key_up(KEY_1 + int(pair[0]))
@@ -424,13 +428,12 @@ func _solve_bench_tables_with_real_keys(active_session: Node) -> bool:
 			else:
 				_check(false, "BenchSwap state remains available after real key input")
 				return false
-			if _bench_rules_satisfied(state.seats, state.rules) and pair != plan.back():
-				_check(false, "table %d remains unsolved before its final BFS exchange" % (table + 1))
-				return false
+			if _bench_finished_session_id == session_id or int(state.level) != table: break
+			plan = _visible_bench_bfs(state.seats, state.rules)
 		var solved_state: Dictionary = _bench_finish_snapshot if table == 2 else active_session.bench_model.snapshot()
 		var table_solved := false
 		for entry in solved_state.ledger:
-			if int(entry.level) == table and bool(entry.solved) and int(entry.moves) == plan.size() and int(entry.optimal_moves) == plan.size(): table_solved = true
+			if int(entry.level) == table and bool(entry.solved) and int(entry.moves) == spent and int(entry.optimal_moves) == spent: table_solved = true
 		_check(table_solved, "table %d naturally records its exact visible-rule solution" % (table + 1))
 		if not table_solved: return false
 	return _bench_finished_session_id == session_id and not _bench_finish_snapshot.is_empty()

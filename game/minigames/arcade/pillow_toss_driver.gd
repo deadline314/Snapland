@@ -14,11 +14,16 @@ var _pop := 0.0
 
 
 func _init() -> void:
-	verb = "對準冒出頭的小鬼，丟枕頭！"
+	verb = "對準冒出頭的小鬼，丟枕頭"
 	hint = [["空白鍵", "丟枕頭"]]
 	round_seconds = 40.0
 	thresholds = [40, 110, 180]
-	verdicts = ["枕頭決定跟你睡。", "有一床睡著了！", "今晚整層都沒吵醒。", "小鬼送你一張好眠券！"]
+	verdicts = [
+		"枕頭丟完，他們還在笑。",
+		"倒了一床，其他在記你長相。",
+		"整層安靜了，帳也清了。",
+		"前台問你缺不缺正職。",
+	]
 	variants = [{"id":"peek", "label":"床柱捉迷藏", "hide":0.73, "tempo":1.0},
 		{"id":"rush", "label":"午夜枕頭仗", "hide":0.29, "tempo":1.17}]
 	view_script = View

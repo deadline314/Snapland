@@ -13,11 +13,16 @@ var _pulse := 0.0
 
 
 func _init() -> void:
-	verb = "音符碰到金環就敲一下！"
+	verb = "音符碰到金環就敲一下"
 	hint = [["空白鍵", "指揮"]]
 	round_seconds = 37.0
 	thresholds = [45, 141, 240]
-	verdicts = ["頭髮先學會讀譜了。", "合奏開始！", "切分拍也難不倒你。", "十區樂隊，起立謝幕！"]
+	verdicts = [
+		"頭髮豎起來了，樂譜沒有。",
+		"開始像音樂了。",
+		"切分拍都沒漏。",
+		"機器停下來等你先敲。",
+	]
 	variants = [{"id":"pier", "label":"港灣小步舞", "piece":0}, {"id":"midnight", "label":"星夜迴旋曲", "piece":1}]
 	view_script = View
 

@@ -14,11 +14,16 @@ var _sway := 0.0
 
 
 func _init() -> void:
-	verb = "雲毯捲到島上，就放手！"
+	verb = "雲毯捲到島上，就放手"
 	hint = [["按住空白鍵", "鋪雲毯"], ["放開", "落地"]]
 	round_seconds = 42.0
 	thresholds = [40, 105, 170]
-	verdicts = ["今天改搭雲霄飛車。", "雲上多了一條路。", "小鳥也排隊走過來。", "下一站，月亮！"]
+	verdicts = [
+		"橋沒搭好，人先過去了，用掉的。",
+		"接上幾段，走起來會響。",
+		"段段到位，後面的人敢走。",
+		"對岸驗收，沒扣你一塊。",
+	]
 	variants = [{"id":"high", "label":"高空浮島", "rise":91.0, "speed":1.0},
 		{"id":"far", "label":"遠方來信", "rise":65.0, "speed":1.15}]
 	view_script = View

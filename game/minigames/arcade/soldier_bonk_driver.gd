@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 敲敲玩具兵: four sentry boxes, one per arrow, pop out toy soldiers; press
+## 敲哨兵: four sentry boxes, one per arrow, pop out toy soldiers; press
 ## that arrow to bonk one back in. A sleepy cat sometimes lounges in a doorway
 ## and must be left alone: bonk it and it snatches your mallet and stalks off
 ## with it. Later the soldiers come faster, two at once, and some only feint.
@@ -58,15 +58,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "玩具兵冒出來就按那個方向敲回去！貓咪別敲！"
+	verb = "玩具兵冒出來就按那個方向敲回去，貓咪別敲"
 	hint = [["方向鍵", "敲那一扇門"]]
 	round_seconds = 45.0
 	thresholds = [350, 750, 1100]
 	verdicts = [
-		"玩具兵佔領了整座城堡。",
-		"銅牌！敲是敲到了，貓咪有點不爽。",
-		"銀牌！哨兵們開始怕你了。",
-		"金牌！玩具城最快的槌子。",
+		"哨兵佔領了操作台。",
+		"敲到幾個，貓在記仇。",
+		"哨兵改用輪流探頭。",
+		"四座全空，貓還給你坐。",
 	]
 	variants = [
 		{"id": "standard", "label": "整隊出操", "worth": 1.0, "pace": 1.0},

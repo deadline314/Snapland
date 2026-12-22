@@ -49,6 +49,9 @@ var _dock_platform: MeshInstance3D
 var _water: MeshInstance3D
 var _materials: Dictionary = {}
 
+var _moorings: Array[MeshInstance3D] = [null, null]
+var _broken_chain: Node3D
+
 func _ready() -> void:
 	custom_minimum_size = DESIGN_SIZE
 	focus_mode = Control.FOCUS_ALL
@@ -218,6 +221,37 @@ func _create_sign_mechanism() -> void:
 		var link := _box("ChainLink%02d" % index, Vector3(0.085, 0.14, 0.075), Vector3(0.0, -0.53 - float(index) * 0.105, -0.08), _counterweight_chain, _materials["rope"])
 		link.rotation.z = 0.38 if index % 2 == 0 else -0.38
 
+	# Two mooring chains; the right one lets go when the round turns (welcome_twists.gd).
+	for side in 2:
+		_moorings[side] = _box("Mooring%d" % side, Vector3(0.09, 1.0, 0.09), Vector3.ZERO, _world_root, _materials["iron"])
+		_box("MooringRing%d" % side, Vector3(0.34, 0.12, 0.34), _mooring_foot(side), _world_root, _materials["brass"])
+	_broken_chain = Node3D.new()
+	_broken_chain.name = "BrokenChain"
+	_broken_chain.visible = false
+	_world_root.add_child(_broken_chain)
+	for index in 5:
+		var link := _box("BrokenLink%d" % index, Vector3(0.13, 0.19, 0.08), Vector3(0.0, -0.1 - index * 0.16, 0.0), _broken_chain, _materials["iron"])
+		link.rotation.z = 0.5 if index % 2 == 0 else -0.5
+
+
+func _mooring_foot(side: int) -> Vector3:
+	return Vector3(-3.5 if side == 0 else 3.5, 0.3, 0.75)
+
+
+## Keeps both chains on the corners of the moving sign.
+func _pose_moorings() -> void:
+	var snapped_off := float(_snapshot.get("pull", 0.0)) != 0.0
+	for side in 2:
+		var corner := _assembly.position + Vector3(-3.4 if side == 0 else 3.4, -0.37, 0.1).rotated(Vector3.BACK, _assembly.rotation.z)
+		var foot := _mooring_foot(side)
+		_moorings[side].visible = side == 0 or not snapped_off
+		_moorings[side].position = (corner + foot) * 0.5
+		_moorings[side].quaternion = Quaternion(Vector3.UP, (corner - foot).normalized())
+		_moorings[side].scale.y = maxf(0.1, corner.distance_to(foot))
+		if side == 1: _broken_chain.position = corner
+	_broken_chain.visible = snapped_off
+	_broken_chain.rotation.z = -_assembly.rotation.z * 0.6
+
 func _create_wind_instrument() -> void:
 	var mast_x := -5.30
 	_beam("PennantMast", Vector3(mast_x, 0.35, -0.35), Vector3(mast_x, 2.92, -0.35), 0.09, _world_root, _materials["iron"])
@@ -280,6 +314,7 @@ func _apply_snapshot_to_scene() -> void:
 	if not is_instance_valid(_assembly):
 		return
 	_assembly.rotation.z = visual_angle(_snapshot)
+	_pose_moorings()
 	var target_balance := weight_rail_x(_snapshot)
 	_counterweight.position.x = target_balance
 	_counterweight_chain.position.x = target_balance

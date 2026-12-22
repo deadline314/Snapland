@@ -212,7 +212,7 @@ func _apply_snapshot() -> void:
 	var helper := "AI 關"
 	if _state.helper:
 		helper = "AI 已夾持" if _state.helper_clamp != null else "AI 無夾點"
-	_labels.Mode.text = "巧克力蝕刻  ／  " + ("工藝板" if craft else "試裝板")
+	_labels.Mode.text = "刻一把齒輪  ／  " + ("工藝板" if craft else "試裝板")
 	_labels.Stock.text = "板材 %s  ·  %d 號%s  ·  %d 齒  ·  %s%s" % [
 		"A" if _state.variant == 0 else "B", _state.selected + 1, "惰輪" if _state.selected == 3 else "主輪", part.teeth, helper, assist]
 	_labels.Time.text = "%d 秒   ·   %d 分" % [ceili(_state.remaining), _state.score]

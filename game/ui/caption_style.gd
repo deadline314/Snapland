@@ -11,17 +11,17 @@ extends RefCounted
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 
-const INK := Color("#1b1626")
-## Sunny yellow with an orange rim for good beats.
-const GOOD_FACE := Color("#ffe25c")
-const GOOD_RIM := Color("#f07f1f")
-## Cream with a coral rim for the funny fail: readable, warm, never scolding.
-const FAIL_FACE := Color("#fff6e8")
-const FAIL_RIM := Color("#ec4f63")
+const INK := Color("#07090f")
+## Terminal amber for a paid beat; the rim is only a burnt edge, never candy.
+const GOOD_FACE := Color("#ffcf73")
+const GOOD_RIM := Color("#5a3510")
+## Alarm red for a botched one.
+const FAIL_FACE := Color("#ff6a5c")
+const FAIL_RIM := Color("#4a0f17")
 ## Seconds between one letter's entrance and the next.
 const STAGGER := 0.035
 ## Rest angle of the whole word, alternating by word so repeats look hand-placed.
-const TILT_DEGREES := 4.5
+const TILT_DEGREES := 2.0
 
 
 ## Draw `text` centred on `center`. `alpha` fades the whole caption.

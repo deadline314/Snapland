@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 根系蓄水: potted seedlings slide one by one along the greenhouse potting
+## 剛好的水: potted seedlings slide one by one along the greenhouse potting
 ## bench and stop under the traveller's watering can. Each pot has a glass side
 ## showing its soil and roots and a chalk line; hold to pour and let go when the
 ## water reaches the line. Small pots fill fast, big ones slowly. Later on some
@@ -57,15 +57,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"down", &"up", &"second"]
-	verb = "按住澆水，水到刻線就放手！"
+	verb = "按住澆水，水到刻線就放手"
 	hint = [["空白鍵", "按住澆水"]]
 	round_seconds = 45.0
 	thresholds = [100, 230, 330]
 	verdicts = [
-		"幼苗們決定改種仙人掌。",
-		"銅牌！根有喝到水，只是喝得不太均勻。",
-		"銀牌！一整排幼苗都冒出了新芽。",
-		"金牌！溫室園丁封你為澆水大師。",
+		"你坐在盆子裡，水錶在跑。",
+		"有喝到，深淺不一。",
+		"刻線都對，苗冒頭了。",
+		"整排剛好，水費省了一半。",
 	]
 	variants = [
 		{"id": "standard", "label": "晨間澆水"},

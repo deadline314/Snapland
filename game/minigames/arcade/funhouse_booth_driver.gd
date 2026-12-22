@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 哈哈鏡大頭貼: three bands (hair, eyes, mouth) slide through a funhouse mirror;
+## 拼假臉: three bands (hair, eyes, mouth) slide through a funhouse mirror;
 ## one press stops each in turn to rebuild the wanted face. Rules only: the
 ## picture lives in funhouse_booth_view.gd.
 
@@ -39,15 +39,15 @@ var face_at := 0.0
 
 
 func _init() -> void:
-	verb = "看左邊的臉，按一下停一格！"
+	verb = "看左邊的臉，按一下停一格"
 	hint = [["空白鍵", "停住轉輪"]]
 	round_seconds = 45.0
 	thresholds = [120, 240, 360]
 	verdicts = [
-		"這張臉連哈哈鏡都笑到起霧。",
-		"銅牌！臉是拼出來了，就是有點隨緣。",
-		"銀牌！攝影師說再一張就封面。",
-		"金牌！連鏡子都以為在照本人。",
+		"證件科叫了保全。",
+		"像你表哥。",
+		"過了，照片別放大。",
+		"本人來也未必會過。",
 	]
 	variants = [
 		{"id": "classic", "label": "三輪同向", "reverse": false, "peek": 0.0},

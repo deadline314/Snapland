@@ -15,11 +15,16 @@ var _inside := 0.0
 
 func _init() -> void:
 	participation_buttons = [&"action"]
-	verb = "調車速，把模型車都留在框裡！"
+	verb = "調車速，把模型車都留在框裡"
 	hint = [["按住空白鍵", "加速"], ["放開", "減速"]]
 	round_seconds = 38.0
 	thresholds = [40, 115, 185]
-	verdicts = ["褲管是下一個隧道。", "追車畫面拍到了！", "急彎也沒跟丟。", "這條小街像真的一樣。"]
+	verdicts = [
+		"車開出鞋盒，進了你褲管。",
+		"追到了，畫面有點晃。",
+		"急彎沒跟丟。",
+		"觀眾報了警。",
+	]
 	variants = [{"id":"bends", "label":"連續巷口", "side":1.0}, {"id":"rise", "label":"上坡飆速", "side":-1.0}]
 	view_script = View
 

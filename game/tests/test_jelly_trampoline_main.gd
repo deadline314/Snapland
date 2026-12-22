@@ -134,7 +134,7 @@ func _run() -> void:
 	main._show_achievements()
 	await _frames()
 	var stamps: GridContainer = main.overlay.find_child("MinigameStampGrid", true, false)
-	check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size() and _text(main.overlay).contains("果凍彈床"), "candy achievement book contains all real regional stamps")
+	check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size() and _text(main.overlay).contains("果凍彈料"), "candy achievement book contains all real regional stamps")
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()
@@ -196,7 +196,7 @@ func _retake_after_reset(devil: bool) -> void:
 	if book != null:
 		for detail_devil in [false,true]:
 			var entry: Dictionary = book._game_entry(Catalog.find("game-028"),Catalog.identity("game-028"),detail_devil)
-			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：果凍彈床") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
+			check(str(entry.instructions).contains("糖果工廠 · 固定遊戲亭：果凍彈料") and not str(entry.instructions).contains("迎賓大道"), "both candy card details name the real factory")
 			if not detail_devil: check(str(entry.instructions).contains("參與操作"), "candy ordinary card details require actual participation")
 		check(book._saved_texture(photo_id) != null and book._thumbnail_decode_count > 0, "candy saved card uses validated game-photo decoding")
 	main._close()

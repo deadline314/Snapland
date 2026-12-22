@@ -1,46 +1,42 @@
 extends Control
-## Shared scene life and feedback for every minigame, old or new.
+## The shared air of every minigame, old or new: one cold grade per region,
+## drifting motes, light shafts and dark edges.
 ##
 ## It sits between the game picture and the HUD and needs nothing from the
-## individual game: the session reports score, mistakes and the ending, and this
-## layer answers with light, drifting motes, an edge glow, a shake and confetti.
-## Everything is decoration; rules, timing and input never read from it.
+## individual game. The grade re-lights whatever the game drew, so a hundred
+## separately painted stages read as rooms of the same dying park: greys go
+## cold, blacks go black, and only strong colours (the ones a player must tell
+## apart) keep their strength. Feedback lives in minigame_feel.gd; this layer
+## only paints the glow it is told to.
 
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const AIR_SHADER := preload("res://game/ui/minigame_atmosphere.gdshader")
 
-## Per-zone air. Add a zone here to theme its games; unknown zones use "welcome".
+## Per-zone air: grade (shadow and light tints, how much grey keeps its colour,
+## exposure, contrast), motes and shafts. Unknown zones use "welcome", the one
+## place on the island that is still painted. One accent per region (art-bible).
 const THEMES := {
-	"welcome": {"mote": Color("#fff3c4"), "shaft": Color("#fff1c9"), "drift": Vector2(14.0, -6.0), "count": 26},
-	"harbor": {"mote": Color("#dff7f2"), "shaft": Color("#d9f4ff"), "drift": Vector2(22.0, 4.0), "count": 24},
-	"candy": {"mote": Color("#ffd9e8"), "shaft": Color("#ffe3c9"), "drift": Vector2(6.0, -12.0), "count": 30},
-	"nightmarket": {"mote": Color("#ffb46a"), "shaft": Color("#ffb46a"), "drift": Vector2(4.0, -26.0), "count": 30},
-	"circus": {"mote": Color("#ffe6a8"), "shaft": Color("#ffc98a"), "drift": Vector2(-8.0, 10.0), "count": 28},
-	"toy": {"mote": Color("#ffe1b2"), "shaft": Color("#ffd9a0"), "drift": Vector2(10.0, 6.0), "count": 22},
-	"garden": {"mote": Color("#dcff8a"), "shaft": Color("#bfe6cf"), "drift": Vector2(-6.0, -8.0), "count": 18},
-	"hotel": {"mote": Color("#e6dcff"), "shaft": Color("#b9c4ff"), "drift": Vector2(3.0, -10.0), "count": 20},
-	"theatre": {"mote": Color("#f9ace0"), "shaft": Color("#ffe6ba"), "drift": Vector2(-5.0, -9.0), "count": 12},
-	"cinema": {"mote": Color("#ffebb1"), "shaft": Color("#ffe6ba"), "drift": Vector2(-5.0, -9.0), "count": 12},
-	"sky": {"mote": Color("#ffffff"), "shaft": Color("#fff1c8"), "drift": Vector2(14.0, -4.0), "count": 16},
+	"welcome": {"shadow": Color("#25384f"), "light": Color("#fff0d2"), "keep": 0.66, "exposure": 0.88, "contrast": 1.12, "mote": Color("#ffe9b8"), "shaft": Color("#ffe3a8"), "drift": Vector2(10.0, -5.0), "count": 18},
+	"harbor": {"shadow": Color("#0f2a30"), "light": Color("#ffd9ac"), "keep": 0.46, "exposure": 0.86, "contrast": 1.24, "mote": Color("#c9d6cf"), "shaft": Color("#ff9a3c"), "drift": Vector2(-46.0, 90.0), "count": 28},
+	"candy": {"shadow": Color("#2a2633"), "light": Color("#ffdfe6"), "keep": 0.44, "exposure": 0.88, "contrast": 1.2, "mote": Color("#ff7fae"), "shaft": Color("#ff5b98"), "drift": Vector2(4.0, -16.0), "count": 24},
+	"nightmarket": {"shadow": Color("#161233"), "light": Color("#ffd2ea"), "keep": 0.56, "exposure": 0.84, "contrast": 1.28, "mote": Color("#ff62c0"), "shaft": Color("#ff3fae"), "drift": Vector2(-30.0, 130.0), "count": 32},
+	"circus": {"shadow": Color("#1b1a24"), "light": Color("#eef4ff"), "keep": 0.42, "exposure": 0.98, "contrast": 1.2, "mote": Color("#dfe8f5"), "shaft": Color("#dcebff"), "drift": Vector2(-5.0, 8.0), "count": 18},
+	"toy": {"shadow": Color("#262420"), "light": Color("#ffe7b0"), "keep": 0.44, "exposure": 0.97, "contrast": 1.16, "mote": Color("#ffb02e"), "shaft": Color("#ffb02e"), "drift": Vector2(8.0, -34.0), "count": 22},
+	"garden": {"shadow": Color("#0c2420"), "light": Color("#d9ffe9"), "keep": 0.5, "exposure": 0.84, "contrast": 1.22, "mote": Color("#5df5c0"), "shaft": Color("#62e6b8"), "drift": Vector2(-5.0, -10.0), "count": 26},
+	"hotel": {"shadow": Color("#1a2b2c"), "light": Color("#e2fff8"), "keep": 0.4, "exposure": 0.88, "contrast": 1.2, "mote": Color("#d7efe8"), "shaft": Color("#c6fff0"), "drift": Vector2(3.0, 6.0), "count": 14},
+	"sky": {"shadow": Color("#26384f"), "light": Color("#ffe3c2"), "keep": 0.5, "exposure": 0.84, "contrast": 1.18, "mote": Color("#ffd2a0"), "shaft": Color("#ff9d52"), "drift": Vector2(34.0, -3.0), "count": 18},
+	"cinema": {"shadow": Color("#14182b"), "light": Color("#ffe6bd"), "keep": 0.46, "exposure": 0.86, "contrast": 1.28, "mote": Color("#ffe0a3"), "shaft": Color("#ffc46b"), "drift": Vector2(-4.0, -6.0), "count": 16},
+	"theatre": {"shadow": Color("#22090d"), "light": Color("#ffc9b8"), "keep": 0.42, "exposure": 0.82, "contrast": 1.3, "mote": Color("#ff6a55"), "shaft": Color("#ff3b30"), "drift": Vector2(-3.0, -8.0), "count": 14},
+	"island": {"shadow": Color("#0f1b26"), "light": Color("#fff4e4"), "keep": 0.9, "exposure": 1.0, "contrast": 1.04, "mote": Color("#c7d8dc"), "shaft": Color("#9fc4c9"), "drift": Vector2(-18.0, 40.0), "count": 16},
 }
 ## Light by time of day: [shaft strength, vignette strength, mote alpha].
 const PHASE_LIGHT := {
-	"dawn": [0.09, 0.22, 0.55],
-	"noon": [0.1, 0.2, 0.5],
-	"dusk": [0.11, 0.27, 0.6],
-	"night": [0.05, 0.3, 0.85],
+	"dawn": [0.07, 0.42, 0.5],
+	"noon": [0.08, 0.38, 0.45],
+	"dusk": [0.09, 0.46, 0.55],
+	"night": [0.05, 0.52, 0.75],
 }
-const SCORE_FLASH := Color("#ffd166")
-const MISTAKE_FLASH := Color("#ff6f7d")
-const WIN_FLASH := Color("#70e1c1")
-const CONFETTI_COLORS: Array[Color] = [Color("#ffd166"), Color("#70e1c1"), Color("#ff83aa"), Color("#79bdff"), Color("#fff5dc")]
 const MAX_MOTES := 32
-const CONFETTI_COUNT := 44
-const CONFETTI_SECONDS := 1.5
-const FLASH_FADE_PER_SECOND := 2.6
-const TRAUMA_FADE_PER_SECOND := 3.2
-const MAX_SHAKE_PIXELS := 9.0
-const STATIC_FLASH_SECONDS := 0.4
 
 var _air: ColorRect
 var _material: ShaderMaterial
@@ -48,12 +44,11 @@ var _theme: Dictionary = THEMES["welcome"]
 var _mote_alpha := 0.45
 var _clock := 0.0
 var _flash := 0.0
-var _static_flash_left := 0.0
-var _trauma := 0.0
-var _confetti_age := -1.0
+var _split := 0.0
+var _alarm := 0.0
+var _dim := 0.0
 var _frozen := false
 var _reduced_motion := false
-var _shake := Vector2.ZERO
 
 
 func _init() -> void:
@@ -80,17 +75,18 @@ func configure(zone: String, phase: String, reduced_motion: bool) -> void:
 	_material.set_shader_parameter("shaft_color", _theme["shaft"])
 	_material.set_shader_parameter("shaft_strength", float(light[0]))
 	_material.set_shader_parameter("vignette_strength", float(light[1]))
+	_material.set_shader_parameter("shadow_tint", _theme["shadow"])
+	_material.set_shader_parameter("light_tint", _theme["light"])
+	_material.set_shader_parameter("keep_color", float(_theme["keep"]))
+	_material.set_shader_parameter("exposure", float(_theme["exposure"]))
+	_material.set_shader_parameter("contrast", float(_theme["contrast"]))
 	reset()
 
 
-## Clear every running effect (new round, retry).
+## Clear the running glow (new round, retry).
 func reset() -> void:
-	_flash = 0.0
-	_static_flash_left = 0.0
-	_trauma = 0.0
-	_confetti_age = -1.0
-	_shake = Vector2.ZERO
-	_material.set_shader_parameter("flash_amount", 0.0)
+	show_feedback(Color.WHITE, 0.0, 0.0, 0.0)
+	set_dim(0.0)
 	_sync_aspect()
 	queue_redraw()
 
@@ -100,33 +96,24 @@ func set_frozen(value: bool) -> void:
 	_frozen = value
 
 
-func score_gained() -> void:
-	_start_flash(SCORE_FLASH, 0.5)
-
-
-func mistake_made() -> void:
-	_start_flash(MISTAKE_FLASH, 0.62)
-	if PaperMotion.enabled():
-		_trauma = minf(1.0, _trauma + 0.55)
-
-
-func round_finished(success: bool) -> void:
-	_start_flash(WIN_FLASH if success else MISTAKE_FLASH, 0.8)
-	if success and PaperMotion.enabled():
-		_confetti_age = 0.0
-
-
-## Pixel offset the session adds to the game picture; zero when calm.
-func shake_offset() -> Vector2:
-	return _shake
-
-
-func _start_flash(color: Color, amount: float) -> void:
+## The glow, colour tearing and last-seconds alarm that minigame_feel.gd wants
+## on the picture this frame.
+func show_feedback(color: Color, flash: float, split: float, alarm: float) -> void:
+	if flash == _flash and split == _split and alarm == _alarm: return
+	_flash = flash
+	_split = split
+	_alarm = alarm
 	_material.set_shader_parameter("flash_color", color)
-	_flash = amount
-	# Without motion the glow holds still briefly instead of pulsing out.
-	_static_flash_left = STATIC_FLASH_SECONDS if not PaperMotion.enabled() else 0.0
-	_material.set_shader_parameter("flash_amount", _flash)
+	_material.set_shader_parameter("flash_amount", flash)
+	_material.set_shader_parameter("split", split)
+	_material.set_shader_parameter("alarm", alarm)
+
+
+## Take the lights down (0 full, 1 nearly out) without hiding the middle.
+func set_dim(amount: float) -> void:
+	if amount == _dim: return
+	_dim = amount
+	_material.set_shader_parameter("dim", amount)
 
 
 func _sync_aspect() -> void:
@@ -134,32 +121,10 @@ func _sync_aspect() -> void:
 
 
 func _process(delta: float) -> void:
-	var step := clampf(delta, 0.0, 0.1)
-	var moving := PaperMotion.enabled() and not _reduced_motion
-	if _flash > 0.0:
-		if _static_flash_left > 0.0:
-			_static_flash_left -= step
-			if _static_flash_left <= 0.0:
-				_flash = 0.0
-		else:
-			_flash = maxf(0.0, _flash - step * FLASH_FADE_PER_SECOND)
-		_material.set_shader_parameter("flash_amount", _flash)
-	if _trauma > 0.0:
-		_trauma = maxf(0.0, _trauma - step * TRAUMA_FADE_PER_SECOND)
-		# Squared trauma: light knocks barely move, heavy ones land.
-		var strength := _trauma * _trauma * MAX_SHAKE_PIXELS
-		_shake = Vector2(sin(_clock * 71.0), cos(_clock * 89.0)) * strength
-	elif _shake != Vector2.ZERO:
-		_shake = Vector2.ZERO
-	if _confetti_age >= 0.0:
-		_confetti_age += step
-		if _confetti_age > CONFETTI_SECONDS:
-			_confetti_age = -1.0
-		queue_redraw()
-	if moving and (not _frozen or _confetti_age >= 0.0 or _trauma > 0.0):
-		_clock += step
-		_material.set_shader_parameter("clock", _clock)
-		queue_redraw()
+	if _frozen or _reduced_motion or not PaperMotion.enabled(): return
+	_clock += clampf(delta, 0.0, 0.1)
+	_material.set_shader_parameter("clock", _clock)
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -178,12 +143,6 @@ func _draw() -> void:
 		var point := (start + drift * _clock + wobble).posmodv(area)
 		var twinkle := 0.55 + 0.45 * sin(_clock * 1.6 + key * 2.1)
 		var side := 2.0 + float(index % 3)
-		draw_rect(Rect2(point.floor(), Vector2(side, side)), Color(mote_color, _mote_alpha * twinkle * 0.6))
-	if _confetti_age >= 0.0:
-		var fade := 1.0 - smoothstep(CONFETTI_SECONDS * 0.6, CONFETTI_SECONDS, _confetti_age)
-		for index in CONFETTI_COUNT:
-			var key := float(index) * 7.31
-			var launch := Vector2(fposmod(sin(key) * 9173.13, 1.0) * area.x, -20.0 - fposmod(sin(key * 3.3) * 311.7, 1.0) * 120.0)
-			var fall := Vector2(sin(key * 2.0 + _confetti_age * 5.0) * 26.0, (260.0 + fposmod(sin(key * 5.1) * 77.7, 1.0) * 320.0) * _confetti_age)
-			var flip := absf(sin(_confetti_age * 9.0 + key))
-			draw_rect(Rect2((launch + fall).floor(), Vector2(8.0, 3.0 + 6.0 * flip)), Color(CONFETTI_COLORS[index % CONFETTI_COLORS.size()], fade))
+		# Fast air is rain and ash: it draws as short streaks along its fall.
+		var length := maxf(side, absf(drift.y) * 0.16)
+		draw_rect(Rect2(point.floor(), Vector2(2.0 if length > side else side, length)), Color(mote_color, _mote_alpha * twinkle * (0.34 if length > side else 0.6)))

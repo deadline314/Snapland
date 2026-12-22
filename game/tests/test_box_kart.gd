@@ -1,5 +1,5 @@
 extends SceneTree
-## 紙盒變車 rules: the demo jump, turning in the air, the drift, perfect, good
+## 紙箱飆車 rules: the demo jump, turning in the air, the drift, perfect, good
 ## and folded landings, speed, streaks, hops, seesaws, steeper ramps,
 ## variants, assist and full simulated rounds.
 

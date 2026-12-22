@@ -32,6 +32,7 @@ signal gate_opened(region: String)
 signal photo_snapped
 ## Direct material connections expire with each costume or temporary guest.
 signal _actor_light_changed(parameter: StringName, value: Vector4)
+const GameCatalog = preload("res://game/core/game_catalog.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const DistrictHostScript = preload("res://game/world/district_host.gd")
 const DistrictBand = preload("res://game/world/district_band.gd")
@@ -1258,6 +1259,7 @@ func _point(id: String, title: String, pos: Vector3, marker_height := DEFAULT_MA
 
 func _register_interaction_point(id: String, title: String, pos: Vector3, marker: Label3D) -> Dictionary:
 	marker.hide()
+	title = GameCatalog.title_of(id, title)
 	var point := {"id": id, "label": title, "position": pos, "marker": marker}
 	points.append(point)
 	if embedded_in != null:

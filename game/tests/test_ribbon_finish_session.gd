@@ -44,7 +44,7 @@ func _test_success_gate() -> void:
 	_expect(bool(session.ribbon_model.snapshot().success), "actual eight inputs make the model successful")
 	_expect(session.ribbon_finish_pending and not session.ended and results.is_empty(), "success is held for the short stage performance")
 	_expect(view != null and view.companion_is_dancing(), "successful model snapshot starts the authored companion dance")
-	_expect(session.score == session.ribbon_model.snapshot().score, "the gate does not alter model or awarded score")
+	_expect(session.score == session.ribbon_model.snapshot().score + session.twist.paid, "the gate does not alter model or awarded score")
 	for _frame in range(12):
 		session._process(0.1)
 	_expect(not session.ended and results.is_empty(), "normal dance remains visible before its bounded duration")

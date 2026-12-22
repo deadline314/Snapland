@@ -39,6 +39,25 @@ static func identity(id_or_mode: String) -> Dictionary:
 				"achievement_id": "ACH_GAME_%03d" % (int(ZONE_STARTS[zone]) + slot - 1)}
 	return {}
 
+## The sign text of a point or stand. A game's name has one source, its catalog
+## row; world files keep only the "· what you do" tail. Other ids pass through.
+static func title_of(id: String, label: String) -> String:
+	if not id.begins_with("game-"): return label
+	_load_catalog()
+	for rows: Array in _cache.values():
+		for row: Dictionary in rows:
+			if row.id != id: continue
+			var tail := label.find(" · ")
+			return str(row.name) + (label.substr(tail) if tail >= 0 else "")
+	return label
+
+## One dry line for the result page of an older game, by medal. Arcade games
+## keep their four lines in their driver.
+static func verdict_of(id: String, medal: int) -> String:
+	var lines: Array = find(id).get("verdicts", [])
+	if lines.size() != 3: return "結算完成。"
+	return str(lines[0 if medal <= 0 else (2 if medal >= 3 else 1)])
+
 static func _load_catalog() -> void:
 	if not _cache.is_empty():
 		return

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 露珠牽橋: one dewdrop sits on a big greenhouse leaf. Hold ← or → to tip the
+## 送毒露: one dewdrop sits on a big greenhouse leaf. Hold ← or → to tip the
 ## leaf and roll it. Leaf tips above drip little droplets onto the leaf; roll
 ## over one and the dewdrop drinks it and grows. A big drop glides further and
 ## is harder to stop. Roll it off the leaf tip into the flower bud to bank it:
@@ -91,15 +91,15 @@ var _still_for := 0.0
 
 
 func _init() -> void:
-	verb = "傾斜葉子，讓露珠吃水長大，送進花苞！"
+	verb = "傾斜葉子，讓露珠吃水長大，送進花苞"
 	hint = [["← →", "傾斜葉子"]]
 	round_seconds = 45.0
 	thresholds = [200, 420, 540]
 	verdicts = [
-		"花苞說它今天自己喝自來水。",
-		"銅牌！花苞喝到幾口，打了個嗝。",
-		"銀牌！一顆顆露珠滾得剛剛好。",
-		"金牌！整排花苞為你開成拱門。",
+		"花苞沒喝到，你的頭喝到了。",
+		"喝了幾口，花打了個嗝。",
+		"送得很準，花苞開始轉頭看你。",
+		"整排都開了，別靠太近。",
 	]
 	variants = [
 		{"id": "standard", "label": "清晨露水"},

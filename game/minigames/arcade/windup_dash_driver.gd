@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 發條衝刺: mash the main button to wind a tin toy, then let go and watch it
+## 發條賭程: mash the main button to wind a tin toy, then let go and watch it
 ## run. More turns run farther, but past a limit that changes every dash the
 ## spring bursts. The gauge hides its last third, so the only honest tells are
 ## the rising pitch and the toy shaking. Rules only: the picture lives in
@@ -52,15 +52,15 @@ var last_points := 0
 
 
 func _init() -> void:
-	verb = "連打上發條，放手就衝！"
+	verb = "連打上發條，放手就衝"
 	hint = [["空白鍵", "連打上發條"], ["X", "放手（停手也會放）"]]
 	round_seconds = 45.0
 	thresholds = [220, 500, 850]
 	verdicts = [
-		"玩具走了兩步就打瞌睡了。",
-		"銅牌！發條鬆鬆的，跑得很養生。",
-		"銀牌！彈簧說牠還撐得住。",
-		"金牌！整條街的玩具都追不上你。",
+		"兩步就停，押你的人在看你。",
+		"有前進，賠率難看。",
+		"彈簧還撐著，賭客也是。",
+		"跑出賭桌，全部算你贏。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準發條", "gain": 1.0, "worth": 1.0, "coast": 1.0, "blind": false},

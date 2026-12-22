@@ -13,11 +13,16 @@ var _previous := -1
 
 
 func _init() -> void:
-	verb = "推回布景，讓貓自己走！"
+	verb = "推回布景，讓貓自己走"
 	hint = [["← ↑ →", "推布景"]]
 	round_seconds = 39.0
 	thresholds = [40, 120, 210]
-	verdicts = ["花絮比正片長。", "膠卷救回來了！", "貓咪也配合演出。", "導演一聲都沒喊。"]
+	verdicts = [
+		"觀眾在留言問那是誰。",
+		"剪一剪能播。",
+		"鏡頭裡只有貓。",
+		"七年來第一次沒重播舊片。",
+	]
 	variants = [{"id":"cat", "label":"貓咪客串", "every":4}, {"id":"crew", "label":"加班劇組", "every":6}]
 	view_script = View
 

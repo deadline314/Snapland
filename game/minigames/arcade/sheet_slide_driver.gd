@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 被單滑梯: the traveller rides a sheet corner down a long bedsheet slide that
+## 被單逃生: the traveller rides a sheet corner down a long bedsheet slide that
 ## runs from the hotel hall down into the night. Hold ← or → to lean across
 ## it: scoop up the pillows lying on it and miss the sleeping cats. Later cats
 ## roll over into your line (a tail flick first), blanket forts split the
@@ -63,15 +63,15 @@ var _side := 1.0
 
 
 func _init() -> void:
-	verb = "左右傾身撿枕頭，閃過睡著的貓！"
+	verb = "左右傾身撿枕頭，閃過睡著的貓"
 	hint = [["← →", "左右傾身"]]
 	round_seconds = 45.0
 	thresholds = [600, 1500, 2400]
 	verdicts = [
-		"你是今晚最大條的春捲。",
-		"銅牌！滑得歪歪扭扭，總算抱到幾個枕頭。",
-		"銀牌！枕頭堆得比貓還高。",
-		"金牌！連貓都沒被你吵醒。",
+		"你被捲成一條，滾到一樓。",
+		"到了，抱著兩個枕頭。",
+		"枕頭全拿，貓沒醒。",
+		"貓連耳朵都沒動。",
 	]
 	variants = [
 		{"id": "standard", "label": "長長被單"},

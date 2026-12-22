@@ -1,5 +1,5 @@
 extends SceneTree
-## 音盒補拍 rules: the demo phrase, pins playing themselves, plucking empty
+## 補缺的音 rules: the demo phrase, pins playing themselves, plucking empty
 ## sockets on time, combos, misses and wild presses building pressure, the
 ## lid popping, the speed-up, rows of empty sockets, variants, assist and full
 ## simulated rounds.

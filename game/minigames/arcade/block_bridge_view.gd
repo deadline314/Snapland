@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 積木拱橋: in the toy workshop a long rope swings a painted wooden
+## Picture for 吊積木修橋: in the toy workshop a long rope swings a painted wooden
 ## block over a brick plinth on the bench. Blocks stack into a railway pier;
 ## sawn-off ends tumble away, a finished pier gets a wooden arch and a toy
 ## train puffs across it, and a missed block dominoes the whole stack over onto

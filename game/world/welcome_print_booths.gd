@@ -15,8 +15,8 @@ const FOOT := Color("#643d32")
 const INK := Color("#213747")
 const BRASS := Color("#efb456")
 const PAPER := Color("#fff2c7")
-const TITLES := ["氣球快遞", "風箏穿環", "噴泉跳拍", "人潮指揮", "帽子救援", "彩帶節拍",
-		"花壇拼圖", "招牌平衡", "影子捉迷藏", "泡泡合照", "長椅換位", "迎賓大合奏"]
+const TITLES := ["黑郵投遞", "風箏走線", "水柱跳拍", "路口代班", "撿帽領賞", "彩帶打卡",
+		"偷接水管", "扶正招牌", "借影過關", "泡泡封存", "喬座位", "四件樂器"]
 const PAINT := [Color("#b84939"), Color("#28777a"), Color("#2579aa"), Color("#cd653e"),
 		Color("#1f6771"), Color("#9d4665"), Color("#4e7953"), Color("#b34036"),
 		Color("#463d75"), Color("#a64040"), Color("#468276"), Color("#87415e")]

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 繩橋共振: a rope bridge strung between the floating isles sways from side to
+## 踩穩吊橋: a rope bridge strung between the floating isles sways from side to
 ## side. Step with the sway: press ← as it swings over to the left and → as it
 ## swings to the right, and the traveller walks a plank forward and the bridge
 ## steadies. A step off the beat, or with the wrong foot, sets it swinging
@@ -69,15 +69,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "跟著吊橋晃動的拍子，左右交替踩步過橋！"
+	verb = "跟著吊橋晃動的拍子，左右交替踩步過橋"
 	hint = [["← →", "踩拍子"], ["↑", "跨過斷板"]]
 	round_seconds = 45.0
 	thresholds = [400, 1000, 1800]
 	verdicts = [
-		"吊橋決定改當盪鞦韆。",
-		"銅牌！橋晃歸晃，人還在上面。",
-		"銀牌！浮島上的鳥都在幫你打拍子。",
-		"金牌！吊橋說它從沒這麼穩過。",
+		"你倒掛在橋下，風很大。",
+		"晃歸晃，人在上面。",
+		"橋自己都忘了要晃。",
+		"對岸以為橋是新的。",
 	]
 	variants = [
 		{"id": "fair", "label": "晴天吊橋"},

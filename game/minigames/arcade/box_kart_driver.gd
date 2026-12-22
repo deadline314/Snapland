@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 紙盒變車: the traveller sits in a cardboard-box car racing down a course of
+## 紙箱飆車: the traveller sits in a cardboard-box car racing down a course of
 ## toy-block ramps. Off every kicker the box flies; hold ← to lift its nose or
 ## → to dip it, and land it flat against the ramp below. A clean landing keeps
 ## the speed and a perfect one adds to it; a crooked one folds the whole box up
@@ -61,15 +61,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "在空中調整紙箱車，平平地落在坡道上！"
+	verb = "在空中調整紙箱車，平平地落在坡道上"
 	hint = [["← →", "抬頭／壓頭"]]
 	round_seconds = 45.0
 	thresholds = [300, 1000, 1900]
 	verdicts = [
-		"紙箱決定回去當紙箱。",
-		"銅牌！車頂有點凹，人還在裡面。",
-		"銀牌！紙箱車看起來比真車還帥。",
-		"金牌！快遞公司想請你送貨。",
+		"只剩一隻手在紙箱外面。",
+		"車頂凹了，人還在。",
+		"落得很平，紙箱要漲價。",
+		"從頭到尾沒掉速，箱子還能裝貨。",
 	]
 	variants = [
 		{"id": "blocks", "label": "積木坡道"},

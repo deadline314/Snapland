@@ -27,6 +27,11 @@ var devil := false
 var timed_out := false
 var _had_retry := false
 var last_event := ""
+## With `fickle` on, one guest at the last table changes his mind after the first swap.
+var fickle := false
+var active_rules: Array = []
+var move_budget := 0
+var _mind_changed := false
 var _ledger: Array[Dictionary] = []
 var _snapshot: Dictionary = {}
 var _snapshot_revision := 0
@@ -62,6 +67,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	_moving_guest_to = -1
 	_pending_swap_solved = false
 	_pending_swap_retry = false
+	_mind_changed = false
 	_ledger.clear()
 	_start_level()
 	_snapshot_revision += 1
@@ -103,6 +109,8 @@ func snapshot() -> Dictionary:
 
 func _start_level() -> void:
 	var data: Dictionary = LEVELS[level]
+	if not _mind_changed: active_rules = data.rules
+	move_budget = int(data.budget) + (1 if _mind_changed else 0)
 	seats.clear()
 	for guest in data.initial:
 		seats.append(int(guest))
@@ -134,7 +142,7 @@ func _swap_seats(a: int, b: int) -> void:
 	var solved := rules_satisfied(seats)
 	_ledger.append({"level":level,"from":a,"to":b,"moves":moves,"optimal_moves":optimal_moves,"valid":true,"solved":solved,"order":seats.duplicate()})
 	_pending_swap_solved = solved
-	_pending_swap_retry = not solved and moves >= int(LEVELS[level].budget)
+	_pending_swap_retry = not solved and moves >= move_budget
 	last_event = "朋友正在換位…"
 	if assisted and not solved:
 		_hint_pair = _next_optimal_swap()
@@ -158,8 +166,22 @@ func _resolve_animated_swap() -> void:
 		_had_retry = true
 		_start_level()
 		last_event = "次數用完，這桌重新排座"
+	elif fickle and not _mind_changed and level == LEVELS.size() - 1:
+		_change_mind()
 	else:
 		last_event = "座位已交換"
+
+## The guest who asked for seat 3 now wants seat 2. The best possible count is
+## worked out again from here, so a perfect table stays possible.
+func _change_mind() -> void:
+	_mind_changed = true
+	active_rules = LEVELS[level].rules.duplicate(true)
+	for rule: Dictionary in active_rules:
+		if str(rule.kind) == "seat" and int(rule.guest) == 3: rule.seat = 1
+	move_budget += 1
+	optimal_moves = moves + _shortest_solution(seats)
+	if assisted: _hint_pair = _next_optimal_swap()
+	last_event = "%s反悔了，改要坐 2 號" % GUESTS[3]
 
 func _finish() -> void:
 	finished = true
@@ -177,8 +199,7 @@ func _all_optimal() -> bool:
 	return solved_levels == LEVELS.size() and not _had_retry
 
 func rules_satisfied(order: Array, level_index: int = -1) -> bool:
-	var selected_level := level if level_index < 0 else clampi(level_index, 0, LEVELS.size() - 1)
-	return _rules_satisfied(order, LEVELS[selected_level].rules)
+	return _rules_satisfied(order, active_rules if level_index < 0 else LEVELS[clampi(level_index, 0, LEVELS.size() - 1)].rules)
 
 func _rules_satisfied(order: Array, rules: Array) -> bool:
 	if order.size() != SEATS:
@@ -204,7 +225,7 @@ func _shortest_solution(start: Array) -> int:
 		var order: Array = queue[cursor]
 		cursor += 1
 		var depth: int = distance[_key(order)]
-		if _rules_satisfied(order, LEVELS[level].rules): return depth
+		if _rules_satisfied(order, active_rules): return depth
 		for a in SEATS:
 			for b in range(a + 1, SEATS):
 				var next: Array = order.duplicate()
@@ -239,9 +260,9 @@ func _refresh_snapshot() -> void:
 	_snapshot["level_name"] = LEVELS[mini(level, LEVELS.size() - 1)].name
 	_snapshot["levels"] = LEVELS.size()
 	_snapshot["seats"] = seats
-	_snapshot["rules"] = LEVELS[level].rules if not finished else []
-	_snapshot["rule_text"] = _rule_text(LEVELS[level].rules) if not finished else "三桌完成"
-	_snapshot["move_budget"] = LEVELS[level].budget if not finished else 0
+	_snapshot["rules"] = active_rules if not finished else []
+	_snapshot["rule_text"] = _rule_text(active_rules) if not finished else "三桌完成"
+	_snapshot["move_budget"] = move_budget if not finished else 0
 	_snapshot["optimal_moves"] = optimal_moves
 	_snapshot["moves"] = moves
 	_snapshot["score"] = score

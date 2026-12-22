@@ -194,7 +194,7 @@ func place_actor(point: Vector2) -> void:
 
 func invitation(source: String) -> bool:
 	var title := main.overlay.find_child("InviteTitle", true, false) as Label
-	var visible_invite: bool = main.modal_kind == "game_info" and title != null and title.is_visible_in_tree() and title.text == "巧克力蝕刻"
+	var visible_invite: bool = main.modal_kind == "game_info" and title != null and title.is_visible_in_tree() and title.text == "刻一把齒輪"
 	check(visible_invite, source + " opens the visible chocolate invitation")
 	return visible_invite
 
@@ -606,7 +606,7 @@ func open_book(action: String, label: String) -> void:
 		var stamps: Control = main.overlay.find_child("MinigameStampGrid", true, false)
 		check(stamps != null and stamps.get_child_count() == Catalog.definitions("candy").size(), "actual stamp book lists all factory games")
 		var stamp := await find_book_tile("AchievementStamp_" + ACHIEVEMENT, "AchievementNextPage")
-		check(stamp != null and visible_copy(stamp).contains("巧克力蝕刻") and visible_copy(stamp).contains("已蓋章"), "actual page displays the earned chocolate stamp")
+		check(stamp != null and visible_copy(stamp).contains("刻一把齒輪") and visible_copy(stamp).contains("已蓋章"), "actual page displays the earned chocolate stamp")
 		await capture(label)
 	else:
 		await capture_album_tile(ORDINARY, label)
@@ -616,7 +616,7 @@ func open_book(action: String, label: String) -> void:
 
 func capture_album_tile(id: String, label: String) -> void:
 	var tile := await find_book_tile("AlbumPhoto_" + id, "AlbumNextPage")
-	check(tile != null and visible_copy(tile).contains("巧克力蝕刻"), "actual album page displays the fixed chocolate photo " + id)
+	check(tile != null and visible_copy(tile).contains("刻一把齒輪"), "actual album page displays the fixed chocolate photo " + id)
 	await capture(label)
 
 func find_book_tile(tile_name: String, next_name: String) -> Control:

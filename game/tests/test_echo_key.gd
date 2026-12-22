@@ -1,5 +1,5 @@
 extends SceneTree
-## 回聲鑰匙 rules: the countdown demo, opening rings, the dead-on bonus, doors,
+## 轉圈門鎖 rules: the countdown demo, opening rings, the dead-on bonus, doors,
 ## the broom cupboard, reversing and wobbling rings, escalation, variants,
 ## assist and full simulated rounds.
 

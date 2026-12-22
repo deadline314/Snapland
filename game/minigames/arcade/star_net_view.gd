@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 落星接網: the cloud-top photo deck at dusk, over the sky park's
+## Picture for 接墜落物: the cloud-top photo deck at dusk, over the sky park's
 ## shared backdrop (sky_backdrop.gd) with a violet evening wash. The island
 ## traveller holds a big wooden hoop net overhead; stars tumble down out of the
 ## sky with a glow on the deck under each, and every one caught arcs off into a

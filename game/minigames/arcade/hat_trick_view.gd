@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 帽中套物: in the tent's arch an upside-down top hat sits on a
+## Picture for 帽裡掏貨: in the tent's arch an upside-down top hat sits on a
 ## striped circus drum; the hero reaches into it and everything pulled out flies
 ## up and is pegged onto a line strung across the stage, so how greedy this hat
 ## has been is plain to see. The hat shakes and puffs smoke as a warning. A

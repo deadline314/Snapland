@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 追光躲步: a dance floor of 7 x 3 tiles under a roaming spotlight. Every arrow
+## 守住燈圈: a dance floor of 7 x 3 tiles under a roaming spotlight. Every arrow
 ## press is one dance step to the next tile; standing in the light scores, and
 ## a step that lands in the light scores more and builds a combo. The light
 ## darts off in new directions, shrinks, later splits into two that cross each
@@ -56,15 +56,15 @@ var _stepped_at := -99.0
 
 
 func _init() -> void:
-	verb = "方向鍵跳舞，一直待在聚光燈裡！"
+	verb = "方向鍵跳舞，一直待在聚光燈裡"
 	hint = [["↑ ↓ ← →", "跳一步"]]
 	round_seconds = 45.0
 	thresholds = [250, 560, 740]
 	verdicts = [
-		"燈光師找不到你，只看到兩顆眼睛。",
-		"銅牌！有幾段舞是真的在光裡跳的。",
-		"銀牌！聚光燈跑哪你跳哪。",
-		"金牌！不是你追光，是光在追你。",
+		"系統說這個人已離職。",
+		"出勤一半，薪水三成。",
+		"燈跑哪你站哪。",
+		"燈放棄了，換它跟你。",
 	]
 	variants = [
 		{"id": "solo", "label": "獨舞之夜", "split_from": 0.5, "darts": 1.0},

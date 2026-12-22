@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 觀眾席波浪: the hero sits in the front row of the circus bleachers while a
+## 人浪點名: the hero sits in the front row of the circus bleachers while a
 ## wave of standing spectators sweeps across the stands, lap after lap. Press
 ## to stand up just as it reaches the hero's seat and the wave carries on round
 ## the tent. Laps come faster or slower without warning and later a lap holds
@@ -55,15 +55,15 @@ var _feint_due := false
 
 
 func _init() -> void:
-	verb = "人浪到你這格就按鍵起立！"
+	verb = "人浪到你這格就按鍵起立"
 	hint = [["空白鍵", "起立"]]
 	round_seconds = 45.0
 	thresholds = [90, 250, 400]
 	verdicts = [
-		"全場只有你一個人站著，爆米花也全撒了。",
-		"銅牌！人浪有經過你，你也有站起來。",
-		"銀牌！整座看台跟著你一起轉。",
-		"金牌！人浪繞了好幾圈都沒斷，像在看體育賽事。",
+		"只有你站著。大家記住你了。",
+		"點到幾次名，位子保住。",
+		"整個看台跟你同一拍。",
+		"浪繞滿場，點名的放棄了。",
 	]
 	variants = [
 		{"id": "standard", "label": "週末人浪", "doubles": 0.0, "reverse": 0.0},

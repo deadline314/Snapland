@@ -10,11 +10,16 @@ var _cool := 0.0
 
 
 func _init() -> void:
-	verb = "紅色斷口進框，按下接合器！"
+	verb = "紅色斷口進框，按下接合器"
 	hint = [["空白鍵", "接膠卷"]]
 	round_seconds = 39.0
 	thresholds = [40, 115, 200]
-	verdicts = ["這場倒退戲很精彩。", "片尾總算播到了。", "看不出接過的痕跡！", "一整捲，一口氣。"]
+	verdicts = [
+		"主角倒著走回家。",
+		"播得完，會跳一下。",
+		"看不出哪裡接過。",
+		"剪掉的三格，臉也接回來了。",
+	]
 	variants = [{"id":"rush", "label":"連續斷口", "period":3}, {"id":"dust", "label":"舊片刮痕", "period":4}]
 	view_script = View
 

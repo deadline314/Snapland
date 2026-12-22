@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 花粉拓印: a big wooden flower stamp hangs on a cord from a beam over the
+## 蓋章放行: a big wooden flower stamp hangs on a cord from a beam over the
 ## greenhouse craft table and swings left and right like a pendulum above a
 ## long sheet of paper. A dashed frame is printed on the paper; press to drop
 ## the stamp, and the pink flower lands wherever the stamp is. Inside the
@@ -61,15 +61,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"down", &"up", &"second"]
-	verb = "印章擺到框框正上方時按下，把花印在框裡！"
+	verb = "印章擺到框框正上方時按下，把花印在框裡"
 	hint = [["空白鍵", "蓋印章"]]
 	round_seconds = 45.0
 	thresholds = [70, 200, 320]
 	verdicts = [
-		"紙上一片花，就是沒有一朵在框裡。",
-		"銅牌！花印得歪歪的，但很有精神。",
-		"銀牌！一整排花端端正正。",
-		"金牌！溫室花藝社請你去當印花師傅。",
+		"你的額頭通過審核了。",
+		"歪歪的，海關說勉強。",
+		"一整排都在框裡。",
+		"海關拿你的章去當樣本。",
 	]
 	variants = [
 		{"id": "standard", "label": "晴天印花"},

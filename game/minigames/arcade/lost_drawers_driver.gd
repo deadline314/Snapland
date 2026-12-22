@@ -16,11 +16,16 @@ var _new_rack := 0.0
 
 
 func _init() -> void:
-	verb = "找出兩件一樣的失物！"
+	verb = "找出兩件一樣的失物"
 	hint = [["方向鍵", "選抽屜"], ["空白鍵", "翻開"]]
 	round_seconds = 45.0
 	thresholds = [30, 80, 130]
-	verdicts = ["失物清單多了一卷你。", "有幾位旅客能回家了！", "失主激動地認領了左腳。", "連昨晚的夢都找回來了！"]
+	verdicts = [
+		"抽屜把你登記成失物。",
+		"領走幾件，沒人來認。",
+		"找得比抽屜換得快。",
+		"整櫃清空，連那隻左腳都有主。",
+	]
 	variants = [{"id":"creak", "label":"吱呀老櫃", "interval":7.0},
 		{"id":"haunted", "label":"鬧鬼抽屜", "interval":4.0}]
 	view_script = View

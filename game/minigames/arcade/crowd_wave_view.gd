@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 觀眾席波浪: three tiers of wooden bleachers fill the tent, packed
+## Picture for 人浪點名: three tiers of wooden bleachers fill the tent, packed
 ## with spectators whose legs hide behind each bench's rail. A wave of them rises
 ## with arms up as it sweeps across; the hero sits in the front row with a tub of
 ## popcorn. Stand alone and every head turns to stare while the popcorn spills

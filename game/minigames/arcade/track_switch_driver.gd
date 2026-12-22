@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 軌道換軌: toy trains in three colours puff in from the left along a wooden
+## 三色道岔: toy trains in three colours puff in from the left along a wooden
 ## track to a three-way set of points. Throw the points up, straight on or down
 ## (↑ → ↓) so each train runs into the station of its own colour. The points
 ## spring back to "stop" once a train has run over them, and a train that finds
@@ -67,15 +67,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "扳道岔，讓火車開進同色的車站！"
+	verb = "扳道岔，讓火車開進同色的車站"
 	hint = [["↑ → ↓", "扳道岔"]]
 	round_seconds = 45.0
 	thresholds = [150, 440, 600]
 	verdicts = [
-		"火車們決定改搭公車。",
-		"銅牌！大部分的乘客都到家了。",
-		"銀牌！站長想請你喝汽水。",
-		"金牌！你就是玩具城的鐵路之神。",
+		"全開錯。收貨的已經上車。",
+		"大部分到了，有兩車在繞。",
+		"三邊都收到自己的貨。",
+		"零誤點，調度室以為你是程式。",
 	]
 	variants = [
 		{"id": "standard", "label": "三站開班"},

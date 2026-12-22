@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 帽中套物: hold the button and the hero keeps pulling things out of the magic
+## 帽裡掏貨: hold the button and the hero keeps pulling things out of the magic
 ## hat — knotted scarves, bouquets, doves, a rabbit — each one clipped onto the
 ## line over the stage; let go to take a bow and bank the whole line. Somewhere
 ## in every hat waits a skunk. Just before it the hat both shakes and smokes;
@@ -51,15 +51,15 @@ var _holding := false
 
 
 func _init() -> void:
-	verb = "按住一直拉！帽子又抖又冒煙就快放手！"
+	verb = "按住一直拉，帽子又抖又冒煙就快放手"
 	hint = [["空白鍵", "按住拉、放手收"]]
 	round_seconds = 50.0
 	thresholds = [400, 750, 1200]
 	verdicts = [
-		"臭鼬比你還受歡迎。",
-		"銅牌！兔子有拉出來，觀眾有鼓掌。",
-		"銀牌！帽子裡的東西都被你騙光了。",
-		"金牌！臭鼬到現在還沒見過你。",
+		"那隻咬了你，還噴了你。",
+		"掏到兔子，兔子要抽成。",
+		"掏空了，帽子主人還在點頭。",
+		"最裡面那隻還在睡。",
 	]
 	variants = [
 		{"id": "standard", "label": "今晚的帽子", "hazard": 1.0, "fakes": 1.0, "rabbits": 1.0},

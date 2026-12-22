@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 回聲鑰匙: the hotel hall at night (hotel_backdrop) with an arched
+## Picture for 轉圈門鎖: the hotel hall at night (hotel_backdrop) with an arched
 ## guest-room door standing on a plum carpet runner. On the door a round brass
 ## lock plate holds nested bronze rings, each with one glowing notch; the key
 ## hangs from the keyhole at the top and its bit rests on the ring it is

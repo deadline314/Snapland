@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 謝幕回旋: centre stage the hero twirls a ribbon on a stick; the
+## Picture for 絲帶轉圈: centre stage the hero twirls a ribbon on a stick; the
 ## ribbon's circle widens with every steady spin. A gilt ring at their feet
 ## closes in on each beat and shows which arrow comes next. To the right a
 ## drummer pounds a bass drum: sticks held high warn of a tempo change, a drum

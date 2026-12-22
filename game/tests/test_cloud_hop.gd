@@ -1,5 +1,5 @@
 extends SceneTree
-## 雲梯換層 rules: bobbing pads, hopping when level, the level bonus and streak,
+## 斷層跳台 rules: bobbing pads, hopping when level, the level bonus and streak,
 ## the exit gate and new courses, shrinking and gusty pads, falling into the
 ## clouds, escalation, variants and full simulated rounds (an untouched round
 ## scores nothing).

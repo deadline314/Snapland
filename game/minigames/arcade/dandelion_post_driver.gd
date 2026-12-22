@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 蒲公英落郵: the traveller hangs under a big dandelion puff and drifts along
+## 空投處方: the traveller hangs under a big dandelion puff and drifts along
 ## the greenhouse with a satchel of letters. Hold to catch the air and rise,
 ## let go to sink. Mailboxes stand on posts or hang from the roof at all
 ## heights; brush one whose flag is waving and a letter drops in. Warm-air
@@ -60,15 +60,15 @@ var _steered := false
 
 
 func _init() -> void:
-	verb = "按住往上飄、放開往下，碰到揮旗的信箱就投信！"
+	verb = "按住往上飄、放開往下，碰到揮旗的信箱就投信"
 	hint = [["空白鍵", "按住往上"]]
 	round_seconds = 45.0
 	thresholds = [200, 500, 650]
 	verdicts = [
-		"信全飄走了，收信人今天收到蒲公英。",
-		"銅牌！信有寄到，只是有點皺。",
-		"銀牌！整排信箱的旗子都放下來了。",
-		"金牌！溫室郵局頒你飛行郵差徽章。",
+		"藥掉在灑水器上，全區都吃到了。",
+		"幾份送到，信封皺的。",
+		"整排旗子都放下了。",
+		"零失誤，藥房說下次加量。",
 	]
 	variants = [
 		{"id": "standard", "label": "晴天郵路"},

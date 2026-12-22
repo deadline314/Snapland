@@ -1,5 +1,5 @@
 extends SceneTree
-## 電梯借重 rules: the countdown demo, running and braking, sliding further
+## 老電梯 rules: the countdown demo, running and braking, sliding further
 ## with guests aboard, level stops, pick-ups and drop-offs, the dead-level
 ## bonus, impatient and hurried guests, the pinched cap, escalation, variants,
 ## assist and full simulated rounds.

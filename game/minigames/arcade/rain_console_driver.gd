@@ -17,11 +17,16 @@ var _rain_take := false
 
 
 func _init() -> void:
-	verb = "撐傘就下雨，收傘就停！"
+	verb = "撐傘就下雨，收傘就停"
 	hint = [["按住空白鍵", "開雨"], ["放開", "停雨"]]
 	round_seconds = 40.0
 	thresholds = [40, 105, 195]
-	verdicts = ["毛巾借你。", "第一場雨拍好了。", "連彩虹都來客串！", "你就是劇組的氣象台。"]
+	verdicts = [
+		"她濕了，在找你。",
+		"第一場能用，水多了一點。",
+		"傘開雨到，一滴沒浪費。",
+		"水費單比劇本還薄。",
+	]
 	variants = [{"id":"false", "label":"假收傘", "interval":3}, {"id":"shower", "label":"午後陣雨", "interval":5}]
 	view_script = View
 

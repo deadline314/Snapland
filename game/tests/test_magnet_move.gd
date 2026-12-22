@@ -1,5 +1,5 @@
 extends SceneTree
-## 磁鐵搬家 rules: the demo delivery, the crane, tin sticks and wood bonks, loads
+## 磁鐵偷鐵 rules: the demo delivery, the crane, tin sticks and wood bonks, loads
 ## and the full magnet, the cast-iron weight, the helmet yank, escalation,
 ## variants, assist and full simulated rounds.
 

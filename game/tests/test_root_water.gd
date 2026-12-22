@@ -1,5 +1,5 @@
 extends SceneTree
-## 根系蓄水 rules: the countdown demo, pouring by key and gamepad, filling
+## 剛好的水 rules: the countdown demo, pouring by key and gamepad, filling
 ## speed by pot size, judging at the line, streaks, leaky and growing pots, the
 ## spill and slip, escalation, variants, assist, no points without input and
 ## full simulated rounds.

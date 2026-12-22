@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 骰塔改道: a painted toy dice tower stands on the workshop bench:
+## Picture for 骰塔出千: a painted toy dice tower stands on the workshop bench:
 ## red lacquered sides with yellow trim and brass caps, a shingled roof with a
 ## brass funnel on top and a stepped base with an arched mouth. Its glass front
 ## shows the plank back wall studded with brass pegs, the coiled springs and

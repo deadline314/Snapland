@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 蜂巢調音: bees buzz all over the greenhouse flower bed and the hive at the
+## 趕工蜂: bees buzz all over the greenhouse flower bed and the hive at the
 ## back wants them home. Walk the traveller about: bees flutter away from them,
 ## so you circle round and shoo them toward the hive door. More bees keep
 ## coming off the flowers. One grumpy contrary bee drifts *toward* the
@@ -80,15 +80,15 @@ var _contrary_made := false
 
 
 func _init() -> void:
-	verb = "繞到蜜蜂後面，把牠們趕回蜂巢！"
+	verb = "繞到蜜蜂後面，把牠們趕回蜂巢"
 	hint = [["方向鍵", "走過去趕蜂"]]
 	round_seconds = 45.0
 	thresholds = [45, 100, 140]
 	verdicts = [
-		"蜜蜂決定今晚睡在花上。",
-		"銅牌！蜂巢裡傳出零零落落的嗡嗡聲。",
-		"銀牌！蜂巢唱出整齊的和聲。",
-		"金牌！女王蜂封你為榮譽牧蜂人。",
+		"蜂在花上，你在腫。",
+		"回去幾隻，剩的在盯你。",
+		"蜂巢的嗡聲整齊了。",
+		"全數歸隊，最兇那隻也是。",
 	]
 	variants = [
 		{"id": "standard", "label": "晴天花圃"},

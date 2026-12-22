@@ -95,7 +95,7 @@ func _test_three_deliveries_finish_cleanly() -> void:
 			if session.ended: break
 		assert(session.balloon_delivery_index == i + 1)
 	assert(results.size() == 1 and results[0].success and results[0].devil)
-	assert(session.count == 3 and session.score == 450)
+	assert(session.count == 3 and session.twist.paid > 0 and session.score == 450 + session.twist.paid)
 	assert(results[0].score_summary.rows.size() == 3)
 	for index in 3:
 		assert(results[0].score_summary.rows[index].key == "mailbag_%d" % (index + 1))
@@ -190,7 +190,7 @@ func _test_assisted_docks_are_wider() -> void:
 			assisted._process(0.05)
 			if assisted.ended: break
 	assert(results.size() == 1 and results[0].success and not results[0].devil)
-	assert(assisted.mistakes == 0 and assisted.score == 450)
+	assert(assisted.mistakes == 0 and assisted.score == 450 + assisted.twist.paid)
 	assert(results[0].score_summary.qualification_text.contains("輔助回合不取得"))
 	standard.queue_free()
 	assisted.queue_free()
@@ -213,7 +213,7 @@ func _test_hazard_ledger_and_assisted_qualification() -> void:
 		for tick in 15:
 			session._process(0.05)
 			if session.ended: break
-	assert(session.won and session.score == 450)
+	assert(session.won and session.score == 450 + session.twist.paid)
 	assert(session.score_summary().qualification_text.contains("輔助回合不取得"))
 	assert(session.score_summary().rows.size() == 4)
 	session.set_practice_mode(true)

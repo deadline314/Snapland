@@ -14,11 +14,16 @@ var _face := 1
 
 
 func _init() -> void:
-	verb = "所有人睜眼看鏡頭就拍！"
+	verb = "所有人睜眼看鏡頭就拍"
 	hint = [["空白鍵", "拍一張"]]
 	round_seconds = 38.0
 	thresholds = [36, 94, 148]
-	verdicts = ["這次只有我睜著眼。", "一張清楚的合照！", "沒人躲過鏡頭。", "十區同框，明年再見！"]
+	verdicts = [
+		"只有你睜著眼。",
+		"這張能交差。",
+		"沒人躲過鏡頭。",
+		"全部睜著眼。公司沒料到。",
+	]
 	variants = [{"id":"stage", "label":"從前排開始", "first":0,"step":1}, {"id":"wings", "label":"從後台溜進來", "first":9,"step":-1}]
 	view_script = View
 

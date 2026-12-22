@@ -1,5 +1,5 @@
 extends SceneTree
-## 折鏡迷箱 rules: tilting the mirror, the beam and pillars, popping balloons
+## 反光打氣球 rules: tilting the mirror, the beam and pillars, popping balloons
 ## and gold balloons, balloons keeping to the sides (so an untouched round never
 ## scores), the face tan, escalation, variants and full simulated rounds.
 

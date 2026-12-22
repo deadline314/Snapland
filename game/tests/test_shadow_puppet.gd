@@ -1,5 +1,5 @@
 extends SceneTree
-## 影偶搭梯 rules: making and turning hand shapes, puppets arriving, passing,
+## 手影暗號 rules: making and turning hand shapes, puppets arriving, passing,
 ## pairs and mirrored puppets, the barking dog, escalation, variants and full
 ## simulated rounds (an untouched round scores nothing).
 

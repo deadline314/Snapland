@@ -57,7 +57,7 @@ func _run() -> void:
 		await capture("restart-album")
 		await finish("PASS: native prism saved harbor restart, earned card and original PNG")
 		return
-	main._interact("game-015", "燈塔折光")
+	main._interact("game-015", "借燈塔的光")
 	await frames(2)
 	check(main.modal_kind == "game_info", "actual kiosk opens invitation")
 	await capture("invite")

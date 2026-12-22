@@ -1,5 +1,5 @@
 extends SceneTree
-## 蒲公英落郵 rules: the countdown demo, rising and sinking, posting letters
+## 空投處方 rules: the countdown demo, rising and sinking, posting letters
 ## with centre and streak bonuses, vents and sprinklers, sneezes, escalation,
 ## variants, assist, no points without input and full simulated rounds.
 

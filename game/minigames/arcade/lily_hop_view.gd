@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 睡蓮踏浪: the greenhouse pond seen from the bank in afternoon sun,
+## Picture for 踩葉過池: the greenhouse pond seen from the bank in afternoon sun,
 ## three lanes of lily pads between a mossy near bank and the far landing, the
 ## visitor in a straw hat hopping pad to pad, pads going under, the bouncy pad,
 ## the dunk and the frog that rides home on the visitor's head. Everything is

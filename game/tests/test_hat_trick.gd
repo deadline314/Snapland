@@ -1,5 +1,5 @@
 extends SceneTree
-## 帽中套物 rules: holding to pull, banking the line, the skunk and its warning,
+## 帽裡掏貨 rules: holding to pull, banking the line, the skunk and its warning,
 ## bluffing hats, the empty hat, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/hat_trick_driver.gd")

@@ -13,11 +13,16 @@ var _up := true
 
 
 func _init() -> void:
-	verb = "轉動小怪的手，對準剪影就放開！"
+	verb = "轉動小怪的手，對準剪影就放開"
 	hint = [["按住空白鍵", "轉手臂"], ["放開", "拍一格"]]
 	round_seconds = 42.0
 	thresholds = [40, 125, 205]
-	verdicts = ["小怪說想休息一下。", "第一幕拍好了。", "一格一格跳起舞來！", "整部片一鏡都沒重拍！"]
+	verdicts = [
+		"替身的手掉了，繼續拍。",
+		"像，別拍特寫。",
+		"一格一格都對上。",
+		"本人的經紀人打電話來了。",
+	]
 	variants = [{"id":"mint", "label":"薄荷角", "first":0}, {"id":"berry", "label":"莓果耳", "first":1}]
 	view_script = View
 

@@ -124,7 +124,7 @@ func _test_signals_and_overlays(hud: Control) -> void:
 		_check(_contrast_ratio(focused_text, Color("#31566a")) >= 4.5 and _contrast_ratio(resume.get_theme_color("font_hover_color", "Button"), Color("#416d7b")) >= 4.5, "focused and hovered action labels retain readable contrast against their button fills")
 	_check((hud.get("_pause_title") as Label).text == "暫停", "pause dialog does not duplicate a long game title into the overlay layout")
 	hud.set_paused(false)
-	hud.set_state({"title":"帽子救援", "objective":"完整目標文字", "progress_text":"6/6 接住", "score":816, "time_text":"00:00", "ended":true, "won":true, "devil":true})
+	hud.set_state({"title":"撿帽領賞", "objective":"完整目標文字", "progress_text":"6/6 接住", "score":816, "time_text":"00:00", "ended":true, "won":true, "devil":true})
 	var result_layer: Control = hud.get("_result_layer")
 	var result_status: Label = hud.get("_result_status")
 	_check(result_layer.visible and result_status.text.contains("普通與小惡魔拍貼資格已達成") and result_status.text.ends_with("　816"), "formal result shows qualification before persistence and actual total")

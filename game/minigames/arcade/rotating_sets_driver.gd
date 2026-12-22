@@ -11,11 +11,16 @@ var travel := 0.0
 
 
 func _init() -> void:
-	verb = "家鄉轉進金框就停！"
+	verb = "家鄉轉進金框就停"
 	hint = [["空白鍵", "停住"]]
 	round_seconds = 39.0
 	thresholds = [32, 90, 158]
-	verdicts = ["鬼屋收留迷路的演員。", "第一位朋友到家了！", "換景很有默契。", "每個人都在故鄉謝幕！"]
+	verdicts = [
+		"他站在鬼屋前面，說不是這裡。",
+		"第一個回到對的地方。",
+		"換景沒有空檔。",
+		"十區都停對，沒人站錯門。",
+	]
 	variants = [{"id":"dawn", "label":"順轉開場", "direction":1}, {"id":"dusk", "label":"倒轉開場", "direction":-1}]
 	view_script = View
 

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 窗簾星圖: a hotel bedroom at night (hotel_backdrop behind) with a
+## Picture for 數羊領藥: a hotel bedroom at night (hotel_backdrop behind) with a
 ## wide window between velvet curtains. Through it, three layers: a starry sky
 ## over far blue hills, a meadow with dark trees swaying, and a wooden fence
 ## the sheep jump, grass tufts nodding in front. Woolly sheep run and leap it,

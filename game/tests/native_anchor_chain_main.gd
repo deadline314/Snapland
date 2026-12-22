@@ -57,7 +57,7 @@ func _run() -> void:
 		await capture("restart-album")
 		await finish("PASS: native anchor saved harbor restart, earned card and original PNG")
 		return
-	main._interact("game-022", "錨鏈穿礁")
+	main._interact("game-022", "拔船")
 	await frames(2)
 	check(main.modal_kind == "game_info", "actual kiosk opens invitation")
 	await capture("invite")

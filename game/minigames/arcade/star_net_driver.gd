@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 落星接網: at dusk on the cloud-top photo deck, stars come falling out of the
+## 接墜落物: at dusk on the cloud-top photo deck, stars come falling out of the
 ## sky. Run left and right with a big hoop net held overhead: every star that
 ## drops into it bounces off into the nearest basket. Thundercloud balls fall
 ## among them; catch one and it zaps the traveller, hair standing on end and
@@ -53,15 +53,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右跑，用網子接住落下的星星，躲開雷雲球！"
+	verb = "左右跑，用網子接住落下的星星，躲開雷雲球"
 	hint = [["← →", "移動網子"]]
 	round_seconds = 45.0
 	thresholds = [250, 520, 720]
 	verdicts = [
-		"星星決定改掉到別的島上。",
-		"銅牌！籃子裡有幾顆在發亮。",
-		"銀牌！拍照點的星空都靠你了。",
-		"金牌！天上的星星排隊等你接。",
+		"你接到帶電的，頭髮站著。",
+		"籃底有幾顆，還熱的。",
+		"兩籃滿的，買家到了。",
+		"沒掉一顆，買家問還有沒有。",
 	]
 	variants = [
 		{"id": "shower", "label": "流星雨", "gaps": 0.8},

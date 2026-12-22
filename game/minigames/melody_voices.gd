@@ -1,7 +1,7 @@
 extends Node
 class_name MelodyVoices
 
-## Four synthesized instrument voices for 迎賓大合奏 (project-original CC0 output,
+## Four synthesized instrument voices for 四件樂器 (project-original CC0 output,
 ## no samples). Each keeps the established pitch of its slot (C5, E5, G5, C6) but
 ## sounds like the drawn instrument: shell reed = plucked kalimba, glass bell =
 ## inharmonic bell partials, driftwood board = woody log tone, harbor drum = tuned

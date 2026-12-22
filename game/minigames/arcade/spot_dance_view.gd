@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 追光躲步: the tent's stage is dark; a dance floor of lacquered
+## Picture for 守住燈圈: the tent's stage is dark; a dance floor of lacquered
 ## tiles in three rows lies on the boards, and brass can-lamps on a truss above
 ## throw beams and warm pools across it. The hero strikes a new pose with every
 ## hop. The longer they stand in the dark, the bluer they get and a ring under

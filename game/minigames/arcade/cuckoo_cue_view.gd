@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 整點咕咕: a carved cuckoo clock hung on the workshop wall, with
+## Picture for 幾點開門: a carved cuckoo clock hung on the workshop wall, with
 ## shingled gable, balcony, bevelled dial, tick lamps, pendulum and pine-cone
 ## weights; the card that names the tick; the crooked house of the decoy bird;
 ## and the cuckoo on its concertina arm, which flattens itself on a shut door.

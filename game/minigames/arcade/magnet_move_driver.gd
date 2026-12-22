@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 磁鐵搬家: moving day in the toy workshop. Toys slide down a chute onto a
+## 磁鐵偷鐵: moving day in the toy workshop. Toys slide down a chute onto a
 ## conveyor belt and ride off to the recycling bin at the far end. Run the crane
 ## left and right along its girder and drop the big horseshoe magnet: every tin
 ## toy under it clanks up and sticks, wooden ones just get bonked. Carry the
@@ -79,15 +79,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "放下磁鐵，把鐵皮玩具搬進新家！"
+	verb = "放下磁鐵，把鐵皮玩具搬進新家"
 	hint = [["← →", "移動吊車"], ["空白鍵", "放下磁鐵"]]
 	round_seconds = 45.0
 	thresholds = [150, 330, 500]
 	verdicts = [
-		"玩具們決定留在舊家，連箱子都不想看。",
-		"銅牌！搬是搬了，頭盔也搬了一次。",
-		"銀牌！吊車師傅都想跟你拜師。",
-		"金牌！搬家公司明天就來挖角。",
+		"你的頭盔進了回收爐。",
+		"撿到幾台，頭盔也去過一趟。",
+		"輸送帶空了一半。",
+		"整線搬光，廠長以為停工。",
 	]
 	variants = [
 		{"id": "moving", "label": "搬家日"},

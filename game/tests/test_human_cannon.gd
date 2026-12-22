@@ -1,5 +1,5 @@
 extends SceneTree
-## 人肉砲彈 rules: squeezing, firing, the sliding net, splashes, the canvas, the fan, escalation, variants and full simulated rounds.
+## 人肉砲 rules: squeezing, firing, the sliding net, splashes, the canvas, the fan, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/human_cannon_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

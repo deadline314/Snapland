@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 木偶牽線: a little puppet theatre on the workshop bench, velvet
+## Picture for 線控木偶: a little puppet theatre on the workshop bench, velvet
 ## curtains in a gilt frame and a row of footlights that brighten on the beat.
 ## A wooden marionette in a red jacket hangs from a cross-shaped control bar by
 ## four strings; brass beads marked with their arrow slide down each string to a

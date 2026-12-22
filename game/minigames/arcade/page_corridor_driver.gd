@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 折頁走廊: the hotel corridor is a giant open book and the traveller runs
+## 跑過折頁: the hotel corridor is a giant open book and the traveller runs
 ## along its pages. Every crease in the floor claps its two pages shut the
 ## moment it reaches the traveller's feet; press the button to jump, and be in
 ## the air when the pages clap. Later creases stop under you and tremble (they
@@ -67,15 +67,15 @@ var _jump_counted := false
 
 func _init() -> void:
 	participation_buttons = [&"action", &"up"]
-	verb = "書頁闔起來的瞬間跳起來，別被夾成書籤！"
+	verb = "書頁闔起來的瞬間跳起來，別被夾成書籤"
 	hint = [["空白鍵", "跳"]]
 	round_seconds = 45.0
 	thresholds = [300, 750, 1150]
 	verdicts = [
-		"你成了旅館最受歡迎的書籤。",
-		"銅牌！雖然被夾了幾頁，還是跑完走廊。",
-		"銀牌！書頁啪啪闔上，你一頁也沒沾到。",
-		"金牌！幽靈管理員把你寫進了旅館傳說。",
+		"你被夾在第八十三頁。",
+		"跑到底，少一隻鞋。",
+		"啪啪啪，沒有一頁夾到你。",
+		"走廊摺完了，你在外面等它。",
 	]
 	variants = [
 		{"id": "standard", "label": "午夜走廊"},

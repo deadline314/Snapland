@@ -1,5 +1,5 @@
 extends SceneTree
-## 夢泡搬運 rules: the countdown demo, walking and the bubble's sway, rushing
+## 頂著夢走 rules: the countdown demo, walking and the bubble's sway, rushing
 ## versus easing off, deliveries and growing bubbles, drips, chandeliers,
 ## vents, the sheep, escalation, variants, assist and full simulated rounds.
 

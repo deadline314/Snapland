@@ -1,5 +1,5 @@
 extends SceneTree
-## 接飛碟 rules: the catch ring, the tower, fumbles, missed plates, pies, escalation, variants and full simulated rounds.
+## 疊高盤 rules: the catch ring, the tower, fumbles, missed plates, pies, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/plate_catch_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

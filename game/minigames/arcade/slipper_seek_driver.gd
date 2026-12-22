@@ -18,11 +18,16 @@ var _rang := false
 
 
 func _init() -> void:
-	verb = "伸進床底，夾回兔子拖鞋！"
+	verb = "伸進床底，夾回兔子拖鞋"
 	hint = [["按住空白鍵", "伸夾子"], ["放開", "夾回"]]
 	round_seconds = 40.0
 	thresholds = [50, 140, 230]
-	verdicts = ["住客改穿幽靈貓。", "剛好湊一雙！", "半夜不用光腳了。", "拖鞋自己來辦入住。"]
+	verdicts = [
+		"拖鞋夾住你，換你在床底。",
+		"湊到一雙，押金少一張。",
+		"錢都在，拖鞋在掙扎。",
+		"整層的押金都在你手上。",
+	]
 	variants = [{"id":"sleep", "label":"夢遊拖鞋", "sway":42.0}, {"id":"hop", "label":"兔子快跑", "sway":68.0}]
 	view_script = View
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## 敲敲玩具兵 rules: the demo bonk, doors and arrows, scoring, escapes, whiffs, the
+## 敲哨兵 rules: the demo bonk, doors and arrows, scoring, escapes, whiffs, the
 ## cat and the snatched mallet, pairs, feints, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/soldier_bonk_driver.gd")

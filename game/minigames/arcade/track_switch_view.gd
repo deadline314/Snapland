@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 軌道換軌: a grooved wooden toy-train track runs across the
+## Picture for 三色道岔: a grooved wooden toy-train track runs across the
 ## workshop bench to a three-way set of points with a signal post, then curves
 ## up, straight on and down to three little stations, each with its colour and
 ## its roof emblem (triangle, circle, square). Painted tin trains puff along it;

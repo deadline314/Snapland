@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 誰是假倒影: every mirror copies the hero's pose at once, except one fake that
+## 抓假倒影: every mirror copies the hero's pose at once, except one fake that
 ## lags, strikes the wrong pose or points the other way. Left and right move the
 ## spotlight and pose the hero in one go; up poses on the spot; the main button
 ## accuses. Rules only: the picture lives in fake_reflection_view.gd.
@@ -55,15 +55,15 @@ var _reflections: Array[StringName] = []
 
 
 func _init() -> void:
-	verb = "找出動作不一樣的假倒影！"
+	verb = "找出動作不一樣的假倒影"
 	hint = [["←→", "移燈兼擺姿勢"], ["↑", "原地舉手"], ["空白鍵", "就是它"]]
 	round_seconds = 45.0
 	thresholds = [60, 130, 200]
 	verdicts = [
-		"假倒影笑到在鏡子裡打滾。",
-		"銅牌！有幾面鏡子開始怕你了。",
-		"銀牌！假倒影今晚睡不著。",
-		"金牌！連真的倒影都被你看得心虛。",
+		"監視器把你錄完了。",
+		"抓到幾面，有幾面在看你。",
+		"監視室換班了，因為你。",
+		"今晚沒有鏡子敢動。",
 	]
 	variants = [
 		{"id": "lag", "label": "慢半拍"},

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/walking_view.gd"
-## Picture for 蜂巢調音: a raised flower bed in the greenhouse seen from a
+## Picture for 趕工蜂: a raised flower bed in the greenhouse seen from a
 ## little above. A wooden beehive with a striped roof stands against the
 ## back wall; flower clumps dot the soil; honeybees zip about with flapping
 ## wings and the grumpy contrary bee wears a red stripe and a frown. The

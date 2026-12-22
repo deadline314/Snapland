@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 夢泡搬運: the traveller carries a guest's dream, a big bubble balanced on
+## 頂著夢走: the traveller carries a guest's dream, a big bubble balanced on
 ## their head, along the hotel corridor from the dream room to the delivery
 ## door. Hold ← or → to walk. The bubble leans with every start and stop, and
 ## the footsteps of a full-speed walk rock it in time, so rushing makes it
@@ -80,15 +80,15 @@ var _restart_pending := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "頂著夢泡泡走到對面，別走太快、別被碰破！"
+	verb = "頂著夢泡泡走到對面，別走太快、別被碰破"
 	hint = [["← →", "走路"]]
 	round_seconds = 45.0
 	thresholds = [200, 520, 600]
 	verdicts = [
-		"綿羊很喜歡你的頭。",
-		"銅牌！夢有送到，雖然破了幾顆。",
-		"銀牌！客人睡得香甜，夢一顆也沒漏。",
-		"金牌！你是幽幽旅館最溫柔的送夢員。",
+		"夢破了，一隻羊坐在你頭上。",
+		"送到了，路上破兩顆。",
+		"客人沒醒，夢沒少。",
+		"全數送達，羊還在裡面。",
 	]
 	variants = [
 		{"id": "standard", "label": "夜班送夢"},

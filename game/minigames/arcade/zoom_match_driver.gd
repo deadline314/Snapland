@@ -13,11 +13,16 @@ var _phase := 0.0
 
 
 func _init() -> void:
-	verb = "拉近遠景，和演員一樣高！"
+	verb = "拉近遠景，和演員一樣高"
 	hint = [["按住空白鍵", "拉近"], ["放開", "拉遠"]]
 	round_seconds = 38.0
 	thresholds = [45, 130, 225]
-	verdicts = ["鼻孔也有特寫。", "月亮來合照了。", "小恐龍借到你的身高。", "連遠方的城堡都願意低頭！"]
+	verdicts = [
+		"整張都是鼻孔。",
+		"勉強算站在同一邊。",
+		"高度剛好，看不出是假的。",
+		"外面的家人收到照片了。",
+	]
 	variants = [{"id":"lunar", "label":"月夜巡遊", "first":1}, {"id":"lizard", "label":"史前來賓", "first":2}]
 	view_script = View
 

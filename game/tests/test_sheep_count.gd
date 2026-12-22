@@ -1,5 +1,5 @@
 extends SceneTree
-## 窗簾星圖 rules: the countdown demo, counting sheep at the top of their leap,
+## 數羊領藥 rules: the countdown demo, counting sheep at the top of their leap,
 ## the dead-on bonus, stars and constellations, missed sheep, ghost sheep and
 ## empty presses as miscounts, dozing off, escalation, variants, assist and
 ## full simulated rounds.

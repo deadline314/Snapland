@@ -412,7 +412,7 @@ func _capture_live_achievement() -> bool:
 	# rendered card in its own tab instead of requiring two mutually exclusive
 	# category pages to be visible simultaneously.
 	var normal_entry: Control = main.overlay.find_child("AlbumPhoto_photo-welcome-game-2", true, false) as Control
-	if not await _verify_live_album_card(normal_entry, "風箏穿環", "ordinary"):
+	if not await _verify_live_album_card(normal_entry, "風箏走線", "ordinary"):
 		return false
 	if not await _scroll_control_into_view(normal_entry, "earned game-002 ordinary album card"):
 		return false
@@ -426,7 +426,7 @@ func _capture_live_achievement() -> bool:
 		return false
 	await _frames(3)
 	var devil_entry: Control = main.overlay.find_child("AlbumPhoto_photo-welcome-devil-2", true, false) as Control
-	if not await _verify_live_album_card(devil_entry, "風箏穿環 · 小惡魔", "devil"):
+	if not await _verify_live_album_card(devil_entry, "風箏走線 · 小惡魔", "devil"):
 		return false
 	if not await _scroll_control_into_view(devil_entry, "earned game-002 devil album card"):
 		return false

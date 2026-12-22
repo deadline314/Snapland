@@ -1,5 +1,5 @@
 extends SceneTree
-## 風箏追風 rules: the demo, pulling the line, climbing in the wind and sinking
+## 拉線追風 rules: the demo, pulling the line, climbing in the wind and sinking
 ## out of it, the arrow running ahead of the wind and turbulence lying about it,
 ## shifts coming quicker, cloud rings and combos, stalls and being dragged up,
 ## variants, assist and full simulated rounds.

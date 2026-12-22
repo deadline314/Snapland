@@ -1,5 +1,5 @@
 extends SceneTree
-## 哈哈鏡大頭貼 rules: stopping order, scoring, speed-up, decoys, variants and full simulated rounds.
+## 拼假臉 rules: stopping order, scoring, speed-up, decoys, variants and full simulated rounds.
 
 const Booth = preload("res://game/minigames/arcade/funhouse_booth_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

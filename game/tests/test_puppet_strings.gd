@@ -1,5 +1,5 @@
 extends SceneTree
-## 木偶牽線 rules: the demo dance, beads and their strings, perfect and good
+## 線控木偶 rules: the demo dance, beads and their strings, perfect and good
 ## pulls, combos, misses and wild pulls tying knots, the tangle, the tempo
 ## sections, two-string beats, variants, assist and full simulated rounds.
 

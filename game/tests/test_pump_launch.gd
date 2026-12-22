@@ -1,5 +1,5 @@
 extends SceneTree
-## 氣壓彈射 rules: pumping raises the pressure, letting go fires, the green zone
+## 氣壓拋貨 rules: pumping raises the pressure, letting go fires, the green zone
 ## is the pad, short and long misses, the bullseye, streaks, bursting past the
 ## red, new pads each shot, escalation, variants and full simulated rounds (an
 ## untouched round scores nothing).

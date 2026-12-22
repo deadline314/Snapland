@@ -18,11 +18,16 @@ var _index := 0
 
 
 func _init() -> void:
-	verb = "按左或右放行，剛好站滿燈圈！"
+	verb = "按左或右放行，剛好站滿燈圈"
 	hint = [["←", "放左組"], ["→", "放右組"]]
 	round_seconds = 35.0
 	thresholds = [33, 88, 154]
-	verdicts = ["誰看見我的鞋子了？", "全員就位！", "臨時換人也不慌。", "掌聲送給調度員！"]
+	verdicts = [
+		"有人少一隻鞋，還在找。",
+		"都站好了，燈還夠。",
+		"臨時換人也沒空格。",
+		"名單和人數，今晚對得起來。",
+	]
 	variants = [{"id":"exit", "label":"趕場演員", "even":1}, {"id":"entry", "label":"遲到來賓", "even":0}]
 	view_script = View
 

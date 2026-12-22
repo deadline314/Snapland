@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 折鏡迷箱: a spotlight in the tent roof shines straight down onto a hand mirror
+## 反光打氣球: a spotlight in the tent roof shines straight down onto a hand mirror
 ## the hero holds overhead. Hold left or right to tilt it; the reflected beam
 ## sweeps across the ring and pops the twinkling balloons along its sides (a
 ## gold one needs two seconds of light). Striped pillars stand in the way and
@@ -68,15 +68,15 @@ var _held_right := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右轉鏡子，把光反射到氣球上！"
+	verb = "左右轉鏡子，把光反射到氣球上"
 	hint = [["← →", "轉鏡子"]]
 	round_seconds = 45.0
 	thresholds = [130, 360, 600]
 	verdicts = [
-		"只曬黑了自己的眼睛。",
-		"銅牌！氣球破了幾顆，臉還算白。",
-		"銀牌！光打到哪破到哪。",
-		"金牌！你是帳篷裡最亮的人，而且沒戴墨鏡。",
+		"只燒到你的眼皮。",
+		"破了幾顆，剩的在錄你。",
+		"畫面少了一大半。",
+		"監視牆全黑，你的臉很白。",
 	]
 	variants = [
 		{"id": "standard", "label": "氣球大會", "pillars": "few", "gold": 1.0, "drift": 1.0},

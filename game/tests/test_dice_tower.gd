@@ -1,5 +1,5 @@
 extends SceneTree
-## 骰塔改道 rules: the demo die, tipping the tower, the drift and the walls,
+## 骰塔出千 rules: the demo die, tipping the tower, the drift and the walls,
 ## cups, centre and streak points, the bonk, springs, the flapper, pairs,
 ## escalation, variants, assist and full simulated rounds.
 

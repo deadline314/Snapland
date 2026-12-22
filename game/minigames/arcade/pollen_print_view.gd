@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 花粉拓印: the greenhouse craft table. Behind it the shared
+## Picture for 蓋章放行: the greenhouse craft table. Behind it the shared
 ## greenhouse backdrop (glass, shelves of pots, sun shafts and drifting dust);
 ## across the top a timber beam with ivy swaying from it and a brass hook,
 ## from which a cord swings a big wooden flower stamp. On the plank table a

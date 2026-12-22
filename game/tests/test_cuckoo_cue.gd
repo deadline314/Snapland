@@ -1,5 +1,5 @@
 extends SceneTree
-## 整點咕咕 rules: ticks, the hit window, bonks, streaks, tempo, off-beats, the decoy, variants and full simulated rounds.
+## 幾點開門 rules: ticks, the hit window, bonks, streaks, tempo, off-beats, the decoy, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/cuckoo_cue_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

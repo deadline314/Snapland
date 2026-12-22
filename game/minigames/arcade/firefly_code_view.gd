@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 螢火蟲對暗號: dusk at the greenhouse lily pond, a stone lantern on
+## Picture for 對燈號: dusk at the greenhouse lily pond, a stone lantern on
 ## a mossy islet and four little lantern cradles around it, one per arrow. Each
 ## cradle has its own carved shape (▲ up, ● right, ■ down, ◆ left) so the code
 ## never depends on colour; a firefly settles in the cradle and its shape glows

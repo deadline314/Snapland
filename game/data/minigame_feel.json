@@ -1,0 +1,35 @@
+{
+	"_about": "Feedback weight for every minigame. stop: seconds the game holds its breath. trauma: shake 0..1. punch: zoom kick. flash: edge glow 0..1. split: colour tearing 0..1. rumble: [weak, strong, seconds]. sound: [effect id, intensity] layered over the game's own sound. A mode only lists what differs.",
+	"base": {
+		"hit": {"stop": 0.03, "trauma": 0.1, "punch": 0.007, "flash": 0.32, "split": 0.0, "rumble": [0.15, 0.0, 0.06], "sound": [["hit_light", 0.22]]},
+		"big": {"stop": 0.07, "trauma": 0.3, "punch": 0.02, "flash": 0.6, "split": 0.15, "rumble": [0.4, 0.2, 0.12], "sound": [["hit_heavy", 0.34], ["charge_ready", 0.3]]},
+		"miss": {"stop": 0.08, "trauma": 0.62, "punch": -0.014, "flash": 0.72, "split": 0.8, "rumble": [0.3, 0.7, 0.2], "sound": [["hit_metal", 0.5]]},
+		"near": {"stop": 0.0, "slow": [0.4, 0.2], "trauma": 0.16, "punch": 0.012, "flash": 0.4, "split": 0.25, "rumble": [0.5, 0.0, 0.08], "sound": [["dodge", 0.55]]},
+		"streak": {"trauma": 0.2, "punch": 0.014, "flash": 0.5, "split": 0.1, "rumble": [0.3, 0.1, 0.1], "sound": [["evidence", 0.4]]},
+		"warning": {"seconds": 5, "alarm": 0.55, "sound": [["game_touch", 0.8]]},
+		"medal_1": {"stop": 0.0, "trauma": 0.42, "punch": 0.018, "flash": 0.55, "split": 0.1, "rumble": [0.4, 0.3, 0.14], "sound": [["slam", 0.35]]},
+		"medal_2": {"stop": 0.0, "trauma": 0.52, "punch": 0.024, "flash": 0.7, "split": 0.15, "rumble": [0.5, 0.4, 0.16], "sound": [["slam", 0.5], ["evidence", 0.4]]},
+		"medal_3": {"stop": 0.0, "trauma": 0.72, "punch": 0.034, "flash": 1.0, "split": 0.3, "rumble": [0.7, 0.7, 0.26], "sound": [["hit_finisher", 0.6], ["pickup_film", 0.6]]},
+		"medal_0": {"stop": 0.0, "trauma": 0.36, "punch": -0.02, "flash": 0.6, "split": 0.6, "rumble": [0.1, 0.5, 0.2], "sound": [["dismantle", 0.35]]}
+	},
+	"streak_steps": [5, 10, 20, 40],
+	"flow_seconds": 0.17,
+	"modes": {
+		"ribbon_rhythm": {"steady_clock": true},
+		"melody_memory": {"steady_clock": true},
+		"fountain_timing": {"steady_clock": true},
+		"baton_band": {"steady_clock": true},
+		"music_box": {"steady_clock": true},
+		"crowd_wave": {"steady_clock": true},
+		"ribbon_spin": {"steady_clock": true},
+		"rope_bridge": {"steady_clock": true},
+		"filling_press": {"steady_clock": true},
+		"shell_tide": {"steady_clock": true},
+		"foley_room": {"steady_clock": true},
+		"hold_still": {"hit": {"trauma": 0.0, "stop": 0.0}},
+		"quiet_steps": {"hit": {"trauma": 0.04}},
+		"focus_ring": {"hit": {"trauma": 0.0, "stop": 0.0, "punch": 0.0}},
+		"bench_swap": {"hit": {"stop": 0.0}},
+		"flower_pipes": {"hit": {"trauma": 0.05}}
+	}
+}

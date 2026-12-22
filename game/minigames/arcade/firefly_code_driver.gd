@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 螢火蟲對暗號: at dusk by the lily pond, fireflies blink a code on the four
+## 對燈號: at dusk by the lily pond, fireflies blink a code on the four
 ## lantern cradles around the stone lantern (up, right, down, left; each with
 ## its own shape and tone). Repeat it with the arrows; every code you return
 ## grows by one. Later the code plays faster, some notes blink twice (press
@@ -51,15 +51,15 @@ var _demo_at := 0.0
 
 
 func _init() -> void:
-	verb = "看螢火蟲閃的暗號，照順序按回去！"
+	verb = "看螢火蟲閃的暗號，照順序按回去"
 	hint = [["↑ → ↓ ←", "照螢火蟲閃的順序按"]]
 	round_seconds = 50.0
 	thresholds = [120, 280, 440]
 	verdicts = [
-		"螢火蟲們決定改用手機傳訊息。",
-		"銅牌！暗號對上了，口音有點重。",
-		"銀牌！池塘邊的青蛙都在幫你打拍子。",
-		"金牌！你是螢火蟲界的摩斯密碼大師。",
+		"全部熄了，只剩一盞在看你。",
+		"對上幾句，口音很重。",
+		"系統回了你一句晚安。",
+		"它開始問你叫什麼名字。",
 	]
 	variants = [
 		{"id": "starry", "label": "星夜暗號"},

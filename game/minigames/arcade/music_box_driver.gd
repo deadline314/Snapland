@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 音盒補拍: a music box plays a little tune. Its brass cylinder turns toward
+## 補缺的音: a music box plays a little tune. Its brass cylinder turns toward
 ## the viewer and every pin on it rolls down to the steel comb and plays its
 ## note by itself, but some pins have fallen out. Press just as an empty socket
 ## reaches the comb to pluck the missing note. Missed notes and wild presses
@@ -60,15 +60,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "空的針孔轉到音梳時按下，把曲子補完整！"
+	verb = "空的針孔轉到音梳時按下，把曲子補完整"
 	hint = [["空白鍵", "補上音針"]]
 	round_seconds = 45.0
 	thresholds = [200, 380, 540]
 	verdicts = [
-		"音盒決定改播收音機。",
-		"銅牌！曲子聽得出來是哪一首。",
-		"銀牌！小丑在盒子裡跟著搖擺。",
-		"金牌！八音盒工廠想跟你簽約。",
+		"盒子裡的小丑打了你一拳。",
+		"買家聽得出曲名。",
+		"買家只皺了一次眉。",
+		"買家付全額，沒驗第二次。",
 	]
 	variants = [
 		{"id": "lullaby", "label": "八音盒小品"},

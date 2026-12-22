@@ -1,5 +1,5 @@
 extends SceneTree
-## 睡蓮踏浪 rules: hopping, sinking pads, dunks and the frog, the far bank, pond
+## 踩葉過池 rules: hopping, sinking pads, dunks and the frog, the far bank, pond
 ## generation, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/lily_hop_driver.gd")

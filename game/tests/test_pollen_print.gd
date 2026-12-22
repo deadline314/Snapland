@@ -1,5 +1,5 @@
 extends SceneTree
-## 花粉拓印 rules: the countdown demo, stamping by key and gamepad, scoring by
+## 蓋章放行 rules: the countdown demo, stamping by key and gamepad, scoring by
 ## how close to the frame's centre the print lands, streaks, the miss and the
 ## forehead print, the paper sliding on, escalation (smaller frames, quicker
 ## swing, drifting paper), variants, assist, no points without input and full

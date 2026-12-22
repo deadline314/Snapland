@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 音盒補拍: an inlaid walnut music box on the workshop bench with
+## Picture for 補缺的音: an inlaid walnut music box on the workshop bench with
 ## its front window open on the mechanism. A pinned brass cylinder turns toward
 ## the viewer and its pins roll down onto a steel comb whose teeth flick as they
 ## play; an empty socket rolls down as a hollow ring. Beside the window sits a

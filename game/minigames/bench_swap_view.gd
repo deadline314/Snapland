@@ -376,7 +376,7 @@ func _draw_rim(center: Vector2, radii: Vector2, from: float, to: float, color: C
 
 func _draw_header(palette: Dictionary) -> void:
 	var current := int(_snapshot.get("level", 0))
-	draw_string(ThemeDB.fallback_font, Vector2(70, 158), "長椅換位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, palette.ink)
+	draw_string(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, palette.ink)
 	var dots := int(_snapshot.get("level", 0))
 	for i in 3:
 		draw_circle(Vector2(588.0 + i * 46.0, 157), 7.0, palette.coral if i <= dots else palette.inactive)

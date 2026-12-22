@@ -14,11 +14,16 @@ var _advance_after := 0.0
 
 
 func _init() -> void:
-	verb = "燈亮就按記者喊的方向！"
+	verb = "燈亮就按記者喊的方向"
 	hint = [["←", "揮手"], ["↑", "比讚"], ["→", "轉圈"]]
 	round_seconds = 40.0
 	thresholds = [36, 108, 186]
-	verdicts = ["今天的頭條有點大。", "第一張封面照！", "雙連拍都跟得上。", "記者全都拍到招牌動作！"]
+	verdicts = [
+		"頭條照是你的鼻子。",
+		"第一張能登。",
+		"連拍都跟得上。",
+		"本人看了也以為是自己。",
+	]
 	variants = [{"id":"double", "label":"連拍快訊", "even":0}, {"id":"change", "label":"臨時改口", "even":1}]
 	view_script = View
 

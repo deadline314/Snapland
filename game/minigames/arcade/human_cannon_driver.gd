@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 人肉砲彈: hold the button to squeeze the cannon's spring, let go to fire the
+## 人肉砲: hold the button to squeeze the cannon's spring, let go to fire the
 ## clown at a safety net sliding back and forth above a water trough. More
 ## squeeze flies farther, so the sweet spot is wherever the net will be, never
 ## simply "full". Short shots splash into the trough; long ones (or a spring
@@ -60,15 +60,15 @@ var last_points := 0
 
 
 func _init() -> void:
-	verb = "按住壓彈簧，放開把小丑射進網子！"
+	verb = "按住壓彈簧，放開把小丑射進網子"
 	hint = [["空白鍵", "按住蓄力・放開發射"]]
 	round_seconds = 45.0
 	thresholds = [250, 550, 850]
 	verdicts = [
-		"小丑今天泡在水槽裡上班。",
-		"銅牌！網子有碰到，觀眾有拍手。",
-		"銀牌！砲彈小丑飛得又高又準。",
-		"金牌！每一發都正中網心，帳篷差點掀了。",
+		"小丑在水槽裡，今天算工傷。",
+		"碰到網子，他說再一次要加價。",
+		"幾乎都進網，小丑開始收簽名。",
+		"全中網心，保險公司打來了。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準砲", "speed": 1.0, "width": 1.0, "fan": 0.0, "blind": false},

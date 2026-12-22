@@ -361,7 +361,7 @@ func _candy_ui() -> void:
 	await _frames(3)
 	var selector: OptionButton=main.overlay.find_child("AlbumRegionSelector",true,false)
 	var book: Node=selector.get_parent().get_parent()
-	_check(selector.item_count==Routes.ORDER.size() and selector.selected==2 and book._region=="candy" and book._entries().size()==Catalog.definitions("candy").size()+6 and _labels(book).contains("拉糖橋") and _labels(book).contains("餅乾翻模") and _labels(book).contains("糖漿分洪") and _labels(book).contains("果凍彈床") and _labels(book).contains("巧克力蝕刻"), "candy album shows all delivered local games")
+	_check(selector.item_count==Routes.ORDER.size() and selector.selected==2 and book._region=="candy" and book._entries().size()==Catalog.definitions("candy").size()+6 and _labels(book).contains("拉糖過料") and _labels(book).contains("脫模計件") and _labels(book).contains("分流毒糖漿") and _labels(book).contains("果凍彈料") and _labels(book).contains("刻一把齒輪"), "candy album shows all delivered local games")
 	var ordinary_slots := [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 8]
 	for index in Routes.ORDER.size():
 		selector.select(index)
@@ -370,12 +370,12 @@ func _candy_ui() -> void:
 		if book._region == "circus":
 			var circus_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
 			_check(circus_ids == ["photo-circus-game-1", "photo-circus-game-2", "photo-circus-game-3", "photo-circus-game-4", "photo-circus-game-5", "photo-circus-game-6", "photo-circus-game-7", "photo-circus-game-8", "photo-circus-game-9", "photo-circus-game-10", "photo-circus-game-11", "photo-circus-game-12", "photo-circus-story-1", "photo-circus-quest-1", "photo-circus-explore-1", "photo-circus-explore-2", "photo-circus-explore-3", "photo-circus-quest-2"] and book._entries()[12].story_region == "circus" and book._entries()[13].story_errand == "circus"
-				and _labels(book).contains("哈哈鏡大頭貼") and _labels(book).contains("誰是假倒影") and _labels(book).contains("接飛碟") and _labels(book).contains("人肉砲彈") and _labels(book).contains("走鋼索") and _labels(book).contains("舞台換景") and _labels(book).contains("帽中套物") and _labels(book).contains("追光躲步") and _labels(book).contains("折鏡迷箱") and _labels(book).contains("觀眾席波浪") and _labels(book).contains("影偶搭梯") and _labels(book).contains("謝幕回旋"),
+				and _labels(book).contains("拼假臉") and _labels(book).contains("抓假倒影") and _labels(book).contains("疊高盤") and _labels(book).contains("人肉砲") and _labels(book).contains("鋼索工時") and _labels(book).contains("搶換布景") and _labels(book).contains("帽裡掏貨") and _labels(book).contains("守住燈圈") and _labels(book).contains("反光打氣球") and _labels(book).contains("人浪點名") and _labels(book).contains("手影暗號") and _labels(book).contains("絲帶轉圈"),
 				"Circus lists its delivered games under their own catalogue slots and its regional story source")
 		elif book._region == "toy":
 			var toy_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
 			_check(toy_ids == ["photo-toy-game-1", "photo-toy-game-2", "photo-toy-game-3", "photo-toy-game-4", "photo-toy-game-5", "photo-toy-game-6", "photo-toy-game-7", "photo-toy-game-8", "photo-toy-game-9", "photo-toy-game-10", "photo-toy-game-11", "photo-toy-game-12", "photo-toy-story-1", "photo-toy-quest-1", "photo-toy-explore-1", "photo-toy-explore-2", "photo-toy-explore-3", "photo-toy-quest-2"] and book._entries()[12].story_region == "toy" and book._entries()[13].story_errand == "toy"
-				and _labels(book).contains("阿浪") and _labels(book).contains("發條衝刺") and _labels(book).contains("整點咕咕") and _labels(book).contains("磁鐵搬家") and _labels(book).contains("積木拱橋") and _labels(book).contains("軌道換軌") and _labels(book).contains("木偶牽線") and _labels(book).contains("骰塔改道") and _labels(book).contains("紙盒變車") and _labels(book).contains("音盒補拍") and _labels(book).contains("彈簧青蛙") and _labels(book).contains("陀螺相撲") and _labels(book).contains("敲敲玩具兵"),
+				and _labels(book).contains("阿浪") and _labels(book).contains("發條賭程") and _labels(book).contains("幾點開門") and _labels(book).contains("磁鐵偷鐵") and _labels(book).contains("吊積木修橋") and _labels(book).contains("三色道岔") and _labels(book).contains("線控木偶") and _labels(book).contains("骰塔出千") and _labels(book).contains("紙箱飆車") and _labels(book).contains("補缺的音") and _labels(book).contains("發條蛙跳台") and _labels(book).contains("陀螺清桌") and _labels(book).contains("敲哨兵"),
 				"Toy Town album lists its delivered games and its physical story without fake collectible entries")
 		elif book._region == "garden":
 			var garden_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
@@ -386,7 +386,7 @@ func _candy_ui() -> void:
 				"Garden album lists each delivered game under its own slot number and its story without speculative slots")
 		elif book._region == "hotel":
 			var hotel_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
-			_check(hotel_ids.has("photo-hotel-game-1") and _labels(book).contains("折頁走廊"),
+			_check(hotel_ids.has("photo-hotel-game-1") and _labels(book).contains("跑過折頁"),
 				"Hotel album lists its delivered game under its own slot number")
 		elif book._region == "theatre":
 			var theatre_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
@@ -399,7 +399,7 @@ func _candy_ui() -> void:
 		elif book._region == "sky":
 			var sky_ids: Array = book._entries().map(func(entry: Dictionary) -> String: return entry.id)
 			_check(sky_ids.has("photo-sky-game-1") and sky_ids.has("photo-sky-game-2") and sky_ids.has("photo-sky-game-3") and sky_ids.has("photo-sky-game-7") and sky_ids.has("photo-sky-game-8") and sky_ids.has("photo-sky-game-9") and sky_ids.has("photo-sky-game-10") and sky_ids.has("photo-sky-game-11")
-				and _labels(book).contains("雲梯換層") and _labels(book).contains("紙翼穿峽") and _labels(book).contains("氣壓彈射") and _labels(book).contains("羽球上升流") and _labels(book).contains("繩橋共振") and _labels(book).contains("風箏追風") and _labels(book).contains("落星接網") and _labels(book).contains("雲影快門"),
+				and _labels(book).contains("斷層跳台") and _labels(book).contains("紙翼穿縫") and _labels(book).contains("氣壓拋貨") and _labels(book).contains("上升流接羽") and _labels(book).contains("踩穩吊橋") and _labels(book).contains("拉線追風") and _labels(book).contains("接墜落物") and _labels(book).contains("雲層取證"),
 				"Sky park album lists each delivered game under its own slot number")
 	main._close()
 	main._show_tasks()
@@ -408,7 +408,7 @@ func _candy_ui() -> void:
 	main._show_achievements()
 	await _frames(3)
 	var stamps: GridContainer=main.overlay.find_child("MinigameStampGrid",true,false)
-	_check(stamps!=null and stamps.get_child_count()==Catalog.definitions("candy").size() and _labels(main.overlay).contains("糖廠") and _labels(main.overlay).contains("拉糖橋") and _labels(main.overlay).contains("餅乾翻模") and _labels(main.overlay).contains("糖漿分洪") and _labels(main.overlay).contains("果凍彈床") and _labels(main.overlay).contains("巧克力蝕刻"), "candy achievement summary has all real local game stamps")
+	_check(stamps!=null and stamps.get_child_count()==Catalog.definitions("candy").size() and _labels(main.overlay).contains("糖廠") and _labels(main.overlay).contains("拉糖過料") and _labels(main.overlay).contains("脫模計件") and _labels(main.overlay).contains("分流毒糖漿") and _labels(main.overlay).contains("果凍彈料") and _labels(main.overlay).contains("刻一把齒輪"), "candy achievement summary has all real local game stamps")
 	main._close()
 	main._show_ticket()
 	var available := Catalog.definitions("candy").size()

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 葉舟搬家: the traveller sits in a curled leaf boat on a greenhouse stream,
+## 載螞蟻渡溪: the traveller sits in a curled leaf boat on a greenhouse stream,
 ## seen from above, with the stream running up the screen. ← and → are paddle
 ## strokes: each one veers the leaf that way and gives it a push, so
 ## alternating strokes run straight and fast. Ants stranded on floating petals
@@ -73,15 +73,15 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "← → 交替划槳，載螞蟻順著溪流走！"
+	verb = "← → 交替划槳，載螞蟻順著溪流走"
 	hint = [["← →", "划槳"]]
 	round_seconds = 45.0
 	thresholds = [250, 550, 800]
 	verdicts = [
-		"螞蟻們決定自己游回家。",
-		"銅牌！有幾隻螞蟻搭上便船。",
-		"銀牌！整片葉子擠滿了開心的螞蟻。",
-		"金牌！螞蟻王國封你為葉舟船長。",
+		"螞蟻自己游，錢退一半。",
+		"載到幾隻，船費收了。",
+		"滿船，沒撞到石頭。",
+		"螞蟻包了你下個月。",
 	]
 	variants = [
 		{"id": "standard", "label": "晴天溪流"},

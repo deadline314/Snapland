@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 螢火蟲長曝光: a long exposure of fireflies over the moss pond. While the
+## 忍住快門: a long exposure of fireflies over the moss pond. While the
 ## shutter is open every button shakes the camera and smears the picture; fake
 ## prompts, a mosquito, an itchy nose and wrong lamps all beg for a press. Only
 ## the real shutter lamp (round, with the camera mark and a double chime) ends
@@ -58,15 +58,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "忍住別按！真快門燈亮才按！"
+	verb = "忍住別按，真快門燈亮才按"
 	hint = [["任何鍵", "只在真快門燈亮時按一下"]]
 	round_seconds = 50.0
 	thresholds = [60, 140, 220]
 	verdicts = [
-		"相簿裡全是鬼影，螢火蟲嚇得搬家了。",
-		"銅牌！手是穩的，心有點浮。",
-		"銀牌！蚊子叮你都沒在怕。",
-		"金牌！你比腳架還像腳架。",
+		"整捲都是鬼影，八十塊一格。",
+		"幾張能用，手在癢。",
+		"蚊子叮你三包，沒動。",
+		"假燈閃了十次，你一次沒按。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準長曝光"},

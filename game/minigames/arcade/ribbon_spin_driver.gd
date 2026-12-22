@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 謝幕回旋: a drummer keeps the beat at the side of the ring while the hero
+## 絲帶轉圈: a drummer keeps the beat at the side of the ring while the hero
 ## twirls a ribbon on a stick. Press left and right in turn on the beat and the
 ## hero spins; every steady spin widens the ribbon's circle and its points. The
 ## drummer changes tempo now and then (raising the sticks one beat before), and
@@ -57,18 +57,18 @@ var _rest_until := 0.0
 
 
 func _init() -> void:
-	verb = "跟著鼓聲左右交替轉圈，收尾那一下按空白鍵鞠躬！"
+	verb = "跟著鼓聲左右交替轉圈，收尾那一下按空白鍵鞠躬"
 	hint = [["← →", "跟拍子轉"], ["空白鍵", "收尾鞠躬"]]
 	round_seconds = 50.0
 	thresholds = [300, 1100, 1600]
 	verdicts = [
-		"絲帶把你包成了木乃伊，蹦蹦跳跳下台去。",
-		"銅牌！轉了幾圈，鞠躬也有點到。",
-		"銀牌！絲帶畫的圓大到最後排都看得到。",
-		"金牌！鼓手都跟著你的節奏打了。",
+		"絲帶贏了，你滾下台。",
+		"轉完了，臉是紫的。",
+		"圓畫到最後一排都看得到。",
+		"鼓手跟不上，改你打拍子。",
 	]
 	variants = [
-		{"id": "standard", "label": "謝幕回旋", "tempo": 0.35, "fake": 0.0},
+		{"id": "standard", "label": "絲帶轉圈", "tempo": 0.35, "fake": 0.0},
 		{"id": "swing", "label": "搖擺鼓手", "tempo": 0.8, "fake": 0.0},
 		{"id": "fake", "label": "假收尾", "tempo": 0.3, "fake": 0.7},
 	]

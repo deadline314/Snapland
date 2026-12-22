@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 走鋼索: a steel wire high across the tent between two striped
+## Picture for 鋼索工時: a steel wire high across the tent between two striped
 ## masts with platforms, the clown on it with his long balance pole, a brass
 ## spirit level that shows his lean, and everything that pushes him: gusts
 ## streaming in from a wing, a pigeon landing on a pole end, hats thrown up from

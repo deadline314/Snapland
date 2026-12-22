@@ -15,11 +15,16 @@ var _cleared := 0
 
 
 func _init() -> void:
-	verb = "把苗床上的落葉吹走！"
+	verb = "把苗床上的落葉吹走"
 	hint = [["← →", "推車"], ["空白鍵", "吹葉"]]
 	round_seconds = 38.0
 	thresholds = [60, 180, 320]
-	verdicts = ["葉子選你當新花盆。", "小苗終於看見太陽。", "小心把秋天吹走！", "連風都向你借吹葉機。"]
+	verdicts = [
+		"機器把你種進盆裡了。",
+		"苗看得到燈了。",
+		"五盆都露出來。",
+		"地上連葉脈都沒有。",
+	]
 	variants = [{"id":"maple", "label":"楓葉雨", "interval":8.0, "rain":1.0},
 		{"id":"breeze", "label":"回頭風", "interval":5.6, "rain":1.15}]
 	view_script = View

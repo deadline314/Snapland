@@ -1,5 +1,5 @@
 extends SceneTree
-## 紙翼穿峽 rules: banking, gates through the gap and the ring, crashing into
+## 紙翼穿縫 rules: banking, gates through the gap and the ring, crashing into
 ## the rock, gates never opening where the plane is, narrowing and swaying
 ## gates, side gusts, variants and full simulated rounds (an untouched round
 ## scores nothing).

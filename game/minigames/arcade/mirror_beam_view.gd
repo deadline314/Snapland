@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 折鏡迷箱: in the tent's ring a spotlight in the roof pours a
+## Picture for 反光打氣球: in the tent's ring a spotlight in the roof pours a
 ## column of light onto the gilt hand mirror the hero holds overhead; the
 ## reflected beam sweeps out across the ring, stopped by striped pillars, to the
 ## twinkling balloons floating along both sides. A gold balloon shows a ring that

@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 木偶牽線: a wooden marionette dances to a music-box tune in a little puppet
+## 線控木偶: a wooden marionette dances to a music-box tune in a little puppet
 ## theatre. Brass beads slide down its strings in time with the music; pull a
 ## string (← left hand, → right hand, ↑ head, ↓ feet) just as its bead reaches
 ## the limb and the puppet dances. Missed beads and wild pulls knot the strings;
@@ -55,15 +55,15 @@ var _demo := false
 
 
 func _init() -> void:
-	verb = "珠子滑到手腳時拉線，讓木偶跟著音樂跳！"
+	verb = "珠子滑到手腳時拉線，讓木偶跟著音樂跳"
 	hint = [["← → ↑ ↓", "拉那條線"]]
 	round_seconds = 45.0
 	thresholds = [350, 900, 1400]
 	verdicts = [
-		"木偶決定今天只想躺著。",
-		"銅牌！跳得有點像在拍蚊子。",
-		"銀牌！觀眾開始跟著打拍子了。",
-		"金牌！木偶說它要跟你組團巡演。",
+		"木偶倒掛著對你揮手。",
+		"動是動了，像在打蚊子。",
+		"驗貨的坐直了。",
+		"驗貨的問木偶住哪裡。",
 	]
 	variants = [
 		{"id": "standard", "label": "八音盒小步舞"},

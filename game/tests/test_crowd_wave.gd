@@ -1,5 +1,5 @@
 extends SceneTree
-## 觀眾席波浪 rules: laps, catching the wave, perfect timing and streaks,
+## 人浪點名 rules: laps, catching the wave, perfect timing and streaks,
 ## missing it, feints, standing alone, escalation, variants and full simulated
 ## rounds (an untouched round scores nothing).
 

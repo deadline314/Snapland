@@ -1,5 +1,5 @@
 extends SceneTree
-## 誰是假倒影 rules: instant copies, the three tells, selector, accusations, escalation and full simulated rounds.
+## 抓假倒影 rules: instant copies, the three tells, selector, accusations, escalation and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/fake_reflection_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

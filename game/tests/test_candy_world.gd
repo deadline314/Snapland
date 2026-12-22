@@ -75,7 +75,7 @@ func _run() -> void:
 			await physics_frame
 			_check(world.player.position.distance_to(point.position) < 0.2 and world.nearest.get("id", "") == point.id, "actual safe footing and selection for %s" % point.id)
 		var actual_games: Array = snapshot.points.filter(func(point): return str(point.id).begins_with("game-")).map(func(point: Dictionary) -> String: return point.id)
-		_check(actual_games == expected_games and world._point_by_id("game-025").label.contains("拉糖橋") and world._point_by_id("game-026").label.contains("餅乾翻模"), "each delivered candy game has a real entrance")
+		_check(actual_games == expected_games and world._point_by_id("game-025").label.contains("拉糖過料") and world._point_by_id("game-026").label.contains("脫模計件"), "each delivered candy game has a real entrance")
 		_check(world._point_by_id("game-027").position == Vector3(7, script.GROUND_Y, -6), "third game has the actual upper-right pipe entrance")
 		_check(world._point_by_id("game-028").position == Vector3(7, script.GROUND_Y, -1), "fourth game uses the next safe upper-right floor with margin")
 		_check(world._point_by_id("game-029").position == Vector3(10.5, script.GROUND_Y, -0.8), "fifth game uses the calibrated entrance")

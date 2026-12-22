@@ -1,5 +1,5 @@
 extends SceneTree
-## 被單滑梯 rules: the countdown demo, leaning, pillows and the streak, cats,
+## 被單逃生 rules: the countdown demo, leaning, pillows and the streak, cats,
 ## rolling cats, blanket forts, the spring roll, escalation, variants, assist
 ## and full simulated rounds.
 

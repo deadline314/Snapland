@@ -2868,7 +2868,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	_cancel_game(false)
 	audio.play_sfx("success" if result.get("success",false) else "miss")
 	var definition := _definition(id)
-	var result_title := "練習完成" if practice else ("今天的這一格，值得留下。" if result.get("success",false) else "差一點！再玩一次就好。")
+	var result_title := "練習結束" if practice else ("過關，照片歸你" if result.get("success",false) else "沒過，攤子還開著")
 	var body := _open(result_title,"本局紀錄  /  "+str(definition.get("name",id)),"result")
 	var result_summary := HBoxContainer.new()
 	result_summary.add_theme_constant_override("separation",8)
@@ -2904,9 +2904,11 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		bonus.name="DailyPickBonus"
 		body.add_child(bonus)
 	elif practice:
-		body.add_child(Paper.label("這是私人練習回合；分數、拍貼、任務與成就都沒有寫入紀錄。",20,Paper.DEEP_TEAL))
-	else:
-		body.add_child(Paper.label("沒有扣除任何收藏。也可以開啟輔助，試試別的節奏。",22))
+		body.add_child(Paper.label("練習不記分，也不給照片。",20,Paper.DEEP_TEAL))
+	elif not arcade_result:
+		var comment := Paper.label(Catalog.verdict_of(id,ParkVariety.medal_of(result) if success else 0),22)
+		comment.name="ResultVerdict"
+		body.add_child(comment)
 	if ordinary_eligible and reward_saved and not photos_saved:
 		body.add_child(Paper.label("拍貼已收藏，但本局照片尚未保存；請重試保存照片。",18,Paper.CORAL))
 	if ordinary_eligible and (not reward_saved or not photos_saved):
@@ -3277,7 +3279,7 @@ func _finish_marathon() -> void:
 	var detail := VBoxContainer.new()
 	detail.name="MarathonResult"
 	body.add_child(detail)
-	_render_arcade_result(detail,{"medal":earned,"total":total,"verdict":["差一點就有獎牌，再跑一趟！","五款跑完，銅牌到手！","手感全開，銀牌！","街機之王，金牌！"][earned]})
+	_render_arcade_result(detail,{"medal":earned,"total":total,"verdict":["五攤跑完，口袋是空的。","五攤跑完，夠付晚餐。","有兩攤不准你再來。","五攤的老闆都認得你了。"][earned]})
 	var best := Paper.label("最佳紀錄 %d 分%s　·　銅 %d　銀 %d　金 %d"%[int(record.best)," · 新紀錄！" if bool(record.new_best) else "",int(lines[0]),int(lines[1]),int(lines[2])],18,Paper.TEAL)
 	best.name="MarathonBest"
 	body.add_child(best)

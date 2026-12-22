@@ -1,5 +1,5 @@
 extends SceneTree
-## 陀螺相撲 rules: the demo nudge, steering, spin loss and wobble, rams and re-spin,
+## 陀螺清桌 rules: the demo nudge, steering, spin loss and wobble, rams and re-spin,
 ## knockouts and combos, falling off and toppling, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/top_sumo_driver.gd")

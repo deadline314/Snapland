@@ -16,11 +16,16 @@ var _anchor := 0.0
 
 
 func _init() -> void:
-	verb = "撐開傘，輕輕落在雲上！"
+	verb = "撐開傘，輕輕落在雲上"
 	hint = [["← →", "移動"], ["按住空白鍵", "開傘"]]
 	round_seconds = 42.0
 	thresholds = [40, 110, 180]
-	verdicts = ["早餐吃煎蛋好了。", "蛋殼一點都沒裂！", "搖籃裡的蛋睡著了。", "雲朵都沒發現你來過。"]
+	verdicts = [
+		"蛋破了，早餐有著落。",
+		"蛋沒裂，你扭到腳。",
+		"落地沒有聲音。",
+		"蛋還在睡，下面的人也是。",
+	]
 	variants = [{"id":"trade", "label":"順風快遞", "blow":112.0}, {"id":"switch", "label":"回頭風", "blow":158.0}]
 	view_script = View
 

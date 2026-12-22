@@ -1,5 +1,5 @@
 extends SceneTree
-## 走鋼索 rules: walking, steering the lean, falling and hanging, pushes, escalation, variants and full simulated rounds.
+## 鋼索工時 rules: walking, steering the lean, falling and hanging, pushes, escalation, variants and full simulated rounds.
 
 const Game = preload("res://game/minigames/arcade/tightrope_driver.gd")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")

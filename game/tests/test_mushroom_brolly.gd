@@ -1,5 +1,5 @@
 extends SceneTree
-## 蘑菇撐傘 rules: moving the cap, catching rain for the thirsty seedling,
+## 替苗擋雨 rules: moving the cap, catching rain for the thirsty seedling,
 ## blooms and turns, hail bonks and dents, bruised seedlings, escalation,
 ## variants and full simulated rounds.
 

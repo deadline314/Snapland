@@ -1,5 +1,5 @@
 extends SceneTree
-## 羽球上升流 rules: the demo lob, running, lobs and clean hits, rallies, gusts
+## 上升流接羽 rules: the demo lob, running, lobs and clean hits, rallies, gusts
 ## shown on the windsock before they blow, the second shuttle, feather hats,
 ## escalation, variants, assist and full simulated rounds.
 

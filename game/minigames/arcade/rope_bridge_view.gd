@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 繩橋共振: seen from just behind the island traveller, a plank rope
+## Picture for 踩穩吊橋: seen from just behind the island traveller, a plank rope
 ## bridge runs away over the sea of clouds to a far floating isle, hung from two
 ## hand ropes on posts with lanterns at every stretch. The whole bridge rolls
 ## from side to side about its ropes, more wildly as it wobbles; footprints on

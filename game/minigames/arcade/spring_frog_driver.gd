@@ -1,5 +1,5 @@
 extends "res://game/minigames/arcade/arcade_driver.gd"
-## 彈簧青蛙: toy blocks ride a conveyor toward the toy bin. Hold the button to
+## 發條蛙跳台: toy blocks ride a conveyor toward the toy bin. Hold the button to
 ## wind the tin frog, let go to hop ahead onto the next block; the longer the
 ## wind, the longer the hop. Landing near a block's middle scores more, skipping
 ## a block scores more still. Miss and the frog's key unwinds on the belt until
@@ -84,15 +84,15 @@ var _demo_goal := 0.0
 
 
 func _init() -> void:
-	verb = "按住上發條，放開跳上下一塊積木！"
+	verb = "按住上發條，放開跳上下一塊積木"
 	hint = [["空白鍵", "按住上發條，放開就跳"]]
 	round_seconds = 45.0
 	thresholds = [200, 450, 660]
 	verdicts = [
-		"青蛙決定在輸送帶上躺平。",
-		"銅牌！跳是跳上去了，腳還在抖。",
-		"銀牌！積木一塊一塊都被你踩過。",
-		"金牌！玩具城的青蛙跳遠冠軍。",
+		"青蛙進了壓碎機，剩一根彈簧。",
+		"跳過幾塊，腿掉了一條。",
+		"壓碎機今天沒吃到東西。",
+		"一路正中，青蛙要求加薪。",
 	]
 	variants = [
 		{"id": "standard", "label": "標準輸送帶", "worth": 1.0, "speed": 1.0},
