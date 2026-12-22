@@ -459,6 +459,44 @@
    "neutral": {
     "seed": 602,
     "prompt": "Image 1 is a small game sprite of a harbour announcer. Paint him as a worn-out man of about thirty five: messy brown hair, dirty cream captain's cap with a dark anchor badge, yellow raincoat with peeling reflective tape over a navy striped shirt, old headset microphone pushed away from his mouth, cigarette burn marks on the collar, breathing filter hanging at his neck, heavy eyelids, stubble. Neutral, microphone off, exhausted. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   },
+   "sharp": {
+    "seed": 624,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: jaw clenched, teeth showing on one side, glaring angrily from under the cap. Plain flat light grey background, no text."
+   },
+   "crack": {
+    "repaint": [
+     {
+      "hues": [
+       330,
+       360
+      ],
+      "saturation": 0.24,
+      "light": 0.86,
+      "box": [
+       505,
+       460,
+       725,
+       488
+      ]
+     },
+     {
+      "hues": [
+       0,
+       9
+      ],
+      "saturation": 0.24,
+      "light": 0.86,
+      "box": [
+       505,
+       460,
+       725,
+       488
+      ]
+     }
+    ],
+    "seed": 625,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: eyes squeezed and red, head bowed, mouth twisted trying not to break down, cap slipping. Plain flat light grey background, no text."
    }
   }
  },
@@ -474,6 +512,14 @@
    "neutral": {
     "seed": 603,
     "prompt": "Image 1 is a small game sprite of a cook. Paint her as a tough factory forewoman of about fifty five: curly brown hair tied under a faded coral headscarf with small white flowers, deep lines around the eyes, strong jaw, dark green work dress, thick stained rubber apron over a cream blouse, burn scars on the forearm edge, industrial respirator pushed down under her chin, pink syrup stains. Neutral, arms crossed below the frame, judging look. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   },
+   "sharp": {
+    "seed": 626,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: shouting scold, eyebrows down, mouth open, fierce eyes. Plain flat light grey background, no text."
+   },
+   "crack": {
+    "seed": 627,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: looking down with shining eyes, mouth pressed shut, jaw trembling, tenderness she hides. Plain flat light grey background, no text."
    }
   }
  },
@@ -489,6 +535,14 @@
    "neutral": {
     "seed": 604,
     "prompt": "Image 1 is a small game sprite of a photographer. Paint her as a detached young woman of about twenty six: dull lavender purple hair in two loose curly pigtails, green beret worn at the edge, an orange star hair clip, amber canvas work jacket with tape labels, dark teal overalls strap, camera strap, a light meter hanging at the neck, thin black filter mask under the chin. Eyes looking away past the viewer, calm, neutral, unreadable. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   },
+   "sharp": {
+    "seed": 628,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: looking straight into the viewer for once, cold accusing eyes, slight frown. Plain flat light grey background, no text."
+   },
+   "crack": {
+    "seed": 629,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: eyes wide and unfocused, one tear line through the dirt on the cheek, mouth slightly open, stunned. Plain flat light grey background, no text."
    }
   }
  },
@@ -504,6 +558,14 @@
    "neutral": {
     "seed": 605,
     "prompt": "Image 1 is a small game sprite of a demon stage host. Paint him as the interface of a theatre mainframe wearing that face: a smooth porcelain mask face of pale blue violet with a fine crack from eye to jaw, dark blue-black hair made of fine cable strands, two curved cream horns, black top hat with a brass crescent moon, dark red velvet cape with tarnished gold trim and black bow tie, pointed ears, golden eyes that are small round lenses, thin dark cables running into his neck. Perfectly polite empty service smile, neutral. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   },
+   "sharp": {
+    "seed": 630,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: the smile stays but the lens eyes glow dark red and open wide, head slightly tilted, threatening politeness. Plain flat light grey background, no text."
+   },
+   "crack": {
+    "seed": 631,
+    "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: the porcelain face is split by wide cracks glowing dark red, a shard missing on the cheek showing black machinery and a small old photograph inside, one eye dark, smile frozen. Plain flat light grey background, no text."
    }
   }
  }

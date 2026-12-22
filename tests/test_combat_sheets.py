@@ -10,6 +10,7 @@ except ImportError:  # the asset tools are optional on a bare machine
     np = None
 
 SHEETS = Path(__file__).resolve().parents[1] / "assets/combat"
+PEOPLE = SHEETS.parent / "characters/portraits"
 ENEMY = {"idle": 2, "move": 4, "telegraph": 2, "attack": 3, "attack2": 3, "hurt": 1, "stagger": 2, "down": 2, "launch": 1}
 BOSS = {**ENEMY, "phase": 2, "special": 4, "special2": 4}
 HERO = {"idle": 2, "run": 6, "light1": 3, "light2": 3, "light3": 4, "heavy": 4, "charge": 2, "launcher": 4, "air_light": 3,
@@ -57,6 +58,19 @@ class CombatSheets(unittest.TestCase):
                     lowest = np.nonzero(sheet[y:y + h, x:x + w].sum(axis=1) > 2)[0][-1]
                     with self.subTest(creature=name, pose=pose, frame=index):
                         self.assertLessEqual(abs(int(lowest) - info["feet"][1]), 6)
+
+    def test_portraits_are_there_and_cut_out(self) -> None:
+        people = json.loads((PEOPLE / "portraits.json").read_text(encoding="utf-8"))
+        self.assertEqual({"ticket", "imp", "announcer", "tangyi", "lulu", "mumu"}, set(people["people"]))
+        wanted = [(SHEETS / "portraits" / f"{name}.webp", 512) for name in CAST if name != "hero_night"]
+        for info in people["people"].values():
+            self.assertEqual({"neutral", "sharp", "crack"}, set(info["moods"]))
+            wanted += [(PEOPLE / picture, people["size"]) for picture in info["moods"].values()]
+        for path, side in wanted:
+            with self.subTest(path.name):
+                alpha = np.asarray(Image.open(path).convert("RGBA"))[..., 3]
+                self.assertEqual((side, side), alpha.shape)
+                self.assertEqual({0, 255}, set(np.unique(alpha).tolist()))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 {
  "size": 384,
  "faces": "right",
- "people": {"ticket": {"name": "票票", "moods": {"neutral": "ticket_neutral.webp", "sharp": "ticket_sharp.webp", "crack": "ticket_crack.webp"}}, "imp": {"name": "小角", "moods": {"neutral": "imp_neutral.webp", "sharp": "imp_sharp.webp", "crack": "imp_crack.webp"}}, "announcer": {"name": "阿浪", "moods": {"neutral": "announcer_neutral.webp"}}, "tangyi": {"name": "糖姨", "moods": {"neutral": "tangyi_neutral.webp"}}, "lulu": {"name": "露露", "moods": {"neutral": "lulu_neutral.webp"}}, "mumu": {"name": "幕幕", "moods": {"neutral": "mumu_neutral.webp"}}}
+ "people": {"ticket": {"name": "票票", "moods": {"neutral": "ticket_neutral.webp", "sharp": "ticket_sharp.webp", "crack": "ticket_crack.webp"}}, "imp": {"name": "小角", "moods": {"neutral": "imp_neutral.webp", "sharp": "imp_sharp.webp", "crack": "imp_crack.webp"}}, "announcer": {"name": "阿浪", "moods": {"neutral": "announcer_neutral.webp", "sharp": "announcer_sharp.webp", "crack": "announcer_crack.webp"}}, "tangyi": {"name": "糖姨", "moods": {"neutral": "tangyi_neutral.webp", "sharp": "tangyi_sharp.webp", "crack": "tangyi_crack.webp"}}, "lulu": {"name": "露露", "moods": {"neutral": "lulu_neutral.webp", "sharp": "lulu_sharp.webp", "crack": "lulu_crack.webp"}}, "mumu": {"name": "幕幕", "moods": {"neutral": "mumu_neutral.webp", "sharp": "mumu_sharp.webp", "crack": "mumu_crack.webp"}}}
 }
