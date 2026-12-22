@@ -1,0 +1,92 @@
+{
+ "ticket": {
+  "name": "票票",
+  "box": [
+   120,
+   20,
+   768
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "seed": 600,
+    "prompt": "Image 1 is a small game sprite of a ticket clerk. Paint him as a tired man of about thirty: messy brown hair, round wire glasses with one cracked lens, faint dark circles under narrowed eyes, unshaven. Worn blue uniform sweater with frayed collar and an old white company mark, brown leather bag strap, a ticket punch clipped on the strap, a grey breathing filter mask hanging loose around his neck. Closed mouth, neutral, businesslike, bored stare. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   }
+  }
+ },
+ "imp": {
+  "name": "小角",
+  "box": [
+   80,
+   40,
+   768
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "seed": 601,
+    "prompt": "Image 1 is a small game sprite of a red imp. Paint him as a scrawny kid wearing a battered theme park mascot head of that imp: coral red moulded plastic and matted felt mask head, one short chipped cream horn and one long bent horn, big unequal pointed ears with teal inside, seam along the jaw with a torn zip, real tired human eyes visible in the shadow of the mask's narrow eye holes, crooked painted grin with one fang, teal scarf, thin shoulders in a dirty red costume. Wary, neutral. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   }
+  }
+ },
+ "announcer": {
+  "name": "阿浪",
+  "box": [
+   160,
+   20,
+   768
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "seed": 602,
+    "prompt": "Image 1 is a small game sprite of a harbour announcer. Paint him as a worn-out man of about thirty five: messy brown hair, dirty cream captain's cap with a dark anchor badge, yellow raincoat with peeling reflective tape over a navy striped shirt, old headset microphone pushed away from his mouth, cigarette burn marks on the collar, breathing filter hanging at his neck, heavy eyelids, stubble. Neutral, microphone off, exhausted. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   }
+  }
+ },
+ "tangyi": {
+  "name": "糖姨",
+  "box": [
+   110,
+   30,
+   768
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "seed": 603,
+    "prompt": "Image 1 is a small game sprite of a cook. Paint her as a tough factory forewoman of about fifty five: curly brown hair tied under a faded coral headscarf with small white flowers, deep lines around the eyes, strong jaw, dark green work dress, thick stained rubber apron over a cream blouse, burn scars on the forearm edge, industrial respirator pushed down under her chin, pink syrup stains. Neutral, arms crossed below the frame, judging look. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   }
+  }
+ },
+ "lulu": {
+  "name": "露露",
+  "box": [
+   146,
+   40,
+   768
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "seed": 604,
+    "prompt": "Image 1 is a small game sprite of a photographer. Paint her as a detached young woman of about twenty six: dull lavender purple hair in two loose curly pigtails, green beret worn at the edge, an orange star hair clip, amber canvas work jacket with tape labels, dark teal overalls strap, camera strap, a light meter hanging at the neck, thin black filter mask under the chin. Eyes looking away past the viewer, calm, neutral, unreadable. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   }
+  }
+ },
+ "mumu": {
+  "name": "幕幕",
+  "box": [
+   110,
+   30,
+   768
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "seed": 605,
+    "prompt": "Image 1 is a small game sprite of a demon stage host. Paint him as the interface of a theatre mainframe wearing that face: a smooth porcelain mask face of pale blue violet with a fine crack from eye to jaw, dark blue-black hair made of fine cable strands, two curved cream horns, black top hat with a brass crescent moon, dark red velvet cape with tarnished gold trim and black bow tie, pointed ears, golden eyes that are small round lenses, thin dark cables running into his neck. Perfectly polite empty service smile, neutral. Conversation portrait bust for a serious cyberpunk HD-2D role playing game: head, shoulders and upper chest only, three-quarter view facing right, head fills the upper half, cut off by the bottom edge. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left with teal shadows, dirt, scratches and wear, muted colours. More realistic face proportions than image 1, not chibi, but clearly the same person with the same hair, same colours and same accessories. Plain flat light grey background, no text."
+   }
+  }
+ }
+}
