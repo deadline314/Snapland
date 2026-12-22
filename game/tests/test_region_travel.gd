@@ -293,7 +293,7 @@ func _candy_trips(before: Dictionary) -> void:
 		await _frames(4)
 		_check(main.world==old and main.world_region=="candy" and _world_count()==1 and _at(main.world.arrival_point("candy")), "candy is a walk away in the same island world")
 		_check(main.region_world().embedded_in==main.world and main.region_world().reduced_motion and main.region_world().night, "candy district shares the island and reapplies settings/time")
-		_check(main.region_world().avatar_appearance==Progress.appearance and main.region_world().avatar_equipped==Progress.equipped and main.audio._active_context=="plaza", "candy reapplies appearance and uses a valid existing music context")
+		_check(main.region_world().avatar_appearance==Progress.appearance and main.region_world().avatar_equipped==Progress.equipped and main.audio._active_context=="candy", "candy reapplies appearance and uses a valid existing music context")
 		_check(main.normal_count_label.text.contains("0 / 18") and main.devil_count_label.text.contains("0 / 12") and not main.quest_label.visible, "candy HUD uses planned collection targets and no local tasks")
 		var stale := Node3D.new()
 		var temperature: int=main.region_world().map_snapshot().temperature
@@ -431,7 +431,7 @@ func _candy_ui() -> void:
 	main._close()
 	main._show_settings()
 	main._close()
-	_check(main.world.visible and main.region_world().visible and not main.world.blocked and main.audio._active_context=="plaza", "candy settings safely restore world input and valid music")
+	_check(main.world.visible and main.region_world().visible and not main.world.blocked and main.audio._active_context=="candy", "candy settings safely restore world input and valid music")
 
 func _harbor_ui(before: Dictionary) -> void:
 	main._show_pause()

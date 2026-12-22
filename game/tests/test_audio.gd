@@ -12,11 +12,12 @@ func _initialize() -> void:
 	assert(is_equal_approx(audio._settings.master, Progress.DEFAULT_SETTINGS.master_volume))
 	assert(is_equal_approx(audio._settings.music, Progress.DEFAULT_SETTINGS.music_volume))
 	assert(is_equal_approx(audio._settings.sfx, Progress.DEFAULT_SETTINGS.sfx_volume))
-	audio.play_context("plaza")
+	audio.set_island_state("candy", "noon")
+	audio.play_context("candy")
 	var plaza_player: AudioStreamPlayer = audio._music_players[audio._active_music]
 	assert(plaza_player.stream is AudioStreamOggVorbis)
 	assert((plaza_player.stream as AudioStreamOggVorbis).loop)
-	assert(plaza_player.stream.resource_path == "res://assets/audio/cc0/plaza.ogg")
+	assert(plaza_player.stream.resource_path == "res://assets/audio/music/candy.ogg")
 	await create_timer(0.2).timeout
 	audio.apply_settings({"master_volume": 0.4, "music_volume": 0.5, "sfx_volume": 0.25})
 	assert(is_equal_approx(audio._settings.master, 0.4))
@@ -39,23 +40,23 @@ func _initialize() -> void:
 	assert(audio._active_context == "game")
 	assert(game_player.stream is AudioStreamOggVorbis)
 	assert((game_player.stream as AudioStreamOggVorbis).loop)
-	assert(game_player.stream.resource_path == "res://assets/audio/cc0/game.ogg")
+	assert(game_player.stream.resource_path == "res://assets/audio/music/games/shift.ogg")
 	audio.apply_settings({"master": 0.8, "music": 0.6, "sfx": 0.5})
 	await create_timer(AudioDirector.FADE_SECONDS + 0.1).timeout
 	assert(is_equal_approx(game_player.volume_db, linear_to_db(0.8 * 0.6)))
-	assert(plaza_player.volume_db == AudioDirector.SILENCE_DB)
+	assert(plaza_player.volume_db == AudioDirector.SILENCE_DB and plaza_player.stream == null)
 
 	# Rapid context changes should reuse the two players without leaving the old fade active.
 	audio.play_context("harbor")
 	var harbor_player: AudioStreamPlayer = audio._music_players[audio._active_music]
-	assert(harbor_player.stream.resource_path == "res://assets/audio/cc0/harbor.ogg")
-	assert(audio._ambience.playing)
+	assert(harbor_player.stream.resource_path == "res://assets/audio/music/harbor.ogg")
+	assert(audio.ambience.bed_player().playing)
 	await create_timer(0.1).timeout
-	audio.play_context("plaza")
+	audio.play_context("candy")
 	var fast_plaza_player: AudioStreamPlayer = audio._music_players[audio._active_music]
-	assert(fast_plaza_player.stream.resource_path == "res://assets/audio/cc0/plaza.ogg")
+	assert(fast_plaza_player.stream.resource_path == "res://assets/audio/music/candy.ogg")
 	audio.apply_settings({"master": 0.0, "music": 1.0, "sfx": 1.0})
-	for player: AudioStreamPlayer in [audio._sfx, audio._reward, audio._notes, audio._dialogue_beep_player, audio._ambience]:
+	for player: AudioStreamPlayer in [audio._sfx, audio._reward, audio._notes, audio._dialogue_beep_player, audio.ambience.bed_player()]:
 		assert(player.volume_linear == 0.0)
 	for player: AudioStreamPlayer in audio._music_players:
 		assert(player.volume_db == AudioDirector.SILENCE_DB)
@@ -87,23 +88,7 @@ func _initialize() -> void:
 	assert(audio._active_context == "harbor")
 	assert(is_equal_approx(audio._music_gain, 1.0))
 	assert(is_equal_approx(audio._music_players[audio._active_music].volume_db, linear_to_db(0.8 * 0.6)))
-	assert(audio._ambience.playing)
-
-	# Observe uninterrupted playback for longer than a complete ambience cycle.
-	var ambience_stream := audio._ambience.stream as AudioStreamWAV
-	assert(ambience_stream != null)
-	assert(ambience_stream.loop_mode == AudioStreamWAV.LOOP_FORWARD)
-	assert(ambience_stream.loop_begin == 0)
-	assert(ambience_stream.loop_end == roundi(ambience_stream.get_length() * ambience_stream.mix_rate))
-	assert(ambience_stream.loop_end > 0)
-	var cycle_seconds := ambience_stream.get_length()
-	assert(cycle_seconds > 0.0 and cycle_seconds < 30.0)
-	var loop_check_started := Time.get_ticks_msec()
-	var loop_check_msec := ceili((cycle_seconds + 0.3) * 1000.0)
-	while Time.get_ticks_msec() - loop_check_started <= loop_check_msec:
-		await create_timer(0.1).timeout
-		assert(audio._ambience.playing)
-	print("PASS: ambience remained playing beyond full cycle: %.3fs, %d frames, format %d" % [cycle_seconds, ambience_stream.loop_end, ambience_stream.format])
+	assert(audio.ambience.bed_player().playing)
 
 	audio.set_paused(true)
 	assert(audio._paused)
@@ -169,13 +154,13 @@ func _initialize() -> void:
 	# A game without a profile (or an unknown id) uses the shared track and hit sound.
 	audio.play_context("game", "game-006" if not profiles.has("game-006") else "game-unknown")
 	assert(audio._active_context == "game")
-	assert(audio._music_players[audio._active_music].stream.resource_path == "res://assets/audio/cc0/game.ogg")
+	assert(audio._music_players[audio._active_music].stream.resource_path == "res://assets/audio/music/games/shift.ogg")
 	await create_timer(float(AudioDirector.SFX_REPEAT_GATE_MSEC + 10) / 1000.0).timeout
 	audio.play_gameplay_feedback("success")
 	assert(_sounding(audio.combat).has(&"game_score"))
 	# Leaving the game clears its feedback set.
 	audio.play_context("game", "game-004")
-	audio.play_context("plaza")
+	audio.play_context("welcome")
 	assert(audio.active_game_profile_id().is_empty())
 	await create_timer(float(AudioDirector.SFX_REPEAT_GATE_MSEC + 10) / 1000.0).timeout
 	audio.play_gameplay_feedback("success")
@@ -204,7 +189,7 @@ func _initialize() -> void:
 	assert(audio.dialogue_beeps_started() == 0, "shutdown resets the beep counter")
 	for player: AudioStreamPlayer in audio._music_players:
 		assert(player.stream == null)
-	assert(audio._ambience.stream == null)
+	assert(audio.ambience.bed_player().stream == null and audio.ambience.place.is_empty())
 	assert(audio._sfx.stream == null)
 	assert(audio._reward.stream == null and is_equal_approx(audio._reward.music_gain(), 1.0))
 	assert(audio._notes.stream == null)

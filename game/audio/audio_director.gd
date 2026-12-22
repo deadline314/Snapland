@@ -1,10 +1,8 @@
 extends Node
 
-const MUSIC_PATHS := {
-	"plaza": "res://assets/audio/cc0/plaza.ogg",
-	"game": "res://assets/audio/cc0/game.ogg",
-	"harbor": "res://assets/audio/cc0/harbor.ogg",
-}
+const Book = preload("res://game/audio/music_book.gd")
+const Ambience = preload("res://game/audio/ambience_bed.gd")
+const WORN_GROUND_SETTING := "shader_globals/snapland_upkeep"
 const REWARD_PATH := "res://assets/audio/quest_complete.wav"
 ## Words the rest of the game already uses, and the sound each one means now.
 const SFX_ALIASES := {
@@ -23,30 +21,33 @@ const SHARED_FEEDBACK := {"interact": "game_touch", "success": "game_score", "mi
 const Sounds = preload("res://game/audio/combat_audio.gd")
 const Bank = preload("res://game/audio/sound_bank.gd")
 const UiSounds = preload("res://game/audio/ui_sounds.gd")
-const AMBIENCE_PATH := "res://assets/audio/plaza_ambience.wav"
 ## Per-game music and feedback sounds. Missing or invalid entries fall back to the shared game set.
 const GAME_AUDIO_PROFILES_PATH := "res://game/data/game_audio.json"
 const GAME_AUDIO_FEEDBACK_KINDS := ["interact", "success", "miss"]
 const GAME_AUDIO_ROOT := "res://assets/audio/"
-const FADE_SECONDS := 0.85
+const FADE_SECONDS := Book.FADE_SECONDS
 const ISLAND_MUSIC_PHASE_GAIN := {"dawn": 0.9, "noon": 1.0, "dusk": 0.84, "night": 0.66}
-const ISLAND_WAVE_PHASE_GAIN := {"dawn": 0.62, "noon": 0.72, "dusk": 0.56, "night": 0.38}
-const ISLAND_WAVE_AREA_GAIN := {"harbor": 1.0, "plaza": 0.36}
-const DIALOGUE_MUSIC_GAIN := 0.82
+## The park itself gets louder as the music and the visitors leave.
+const AMBIENCE_PHASE_GAIN := {"dawn": 0.86, "noon": 0.76, "dusk": 0.9, "night": 1.0}
+const FIGHT_AMBIENCE_GAIN := 0.45
+const DIALOGUE_MUSIC_GAIN := 0.56
+const DIALOGUE_AMBIENCE_GAIN := 0.62
 const DIALOGUE_ATTACK_SECONDS := 0.1
 const SFX_REPEAT_GATE_MSEC := 40
 const SILENCE_DB := -INF
-const DEFAULT_SETTINGS := {"master": 1.0, "music": 0.8, "sfx": 0.9}
+const DEFAULT_SETTINGS := {"master": 1.0, "music": 0.8, "sfx": 0.9, "ambience": 0.7}
 const Voices = preload("res://game/audio/cast_voices.gd")
 const DIALOGUE_PUNCTUATION := "，。！？；：、…—,.!?;:·「」『』（）()《》〈〉“”‘’\"'～~・　"
 const SETTING_KEYS := {
 	"master": "master_volume",
 	"music": "music_volume",
 	"sfx": "sfx_volume",
+	"ambience": "ambience_volume",
 }
 
 var _music_players: Array[AudioStreamPlayer] = []
-var _ambience: AudioStreamPlayer
+## Bed and distant sounds of the district the player stands in.
+var ambience: Ambience
 var _sfx: AudioStreamPlayer
 ## Pooled melee, camera and terminal voices. Combat scenes reach it with CombatAudio.of(self).
 var combat: Sounds
@@ -65,16 +66,19 @@ var _last_dialogue_beep_msec := -100000
 var _dialogue_beeps_started := 0
 var _active_music := -1
 var _active_context := ""
+var _active_cue := ""
+## Per music player: which cue it plays and where that cue's dial stands.
+var _decks: Array[Dictionary] = [{}, {}]
+var _fight := ""
+var _heat := 0.0
+var _place_context := ""
+var _worn_ground := Vector4(0.0, 0.0, 1.0e9, 2.0e9)
 var _settings := DEFAULT_SETTINGS.duplicate(true)
 var _fade_tween: Tween
 var _fade_tween_paused := false
-var _ambience_tween: Tween
-var _ambience_tween_paused := false
 var _music_gain := 1.0
 var _music_player_gains: Array[float] = [0.0, 0.0]
-var _ambience_gain := 0.0
 var _music_scene_gain := 1.0
-var _ambience_scene_gain := 1.0
 var _island_area := ""
 var _time_phase := ""
 var _dialogue_active := false
@@ -94,10 +98,11 @@ func _ready() -> void:
 			player.name = "MusicPlayer%d" % index
 			add_child(player)
 			_music_players.append(player)
-	if not is_instance_valid(_ambience):
-		_ambience = AudioStreamPlayer.new()
-		_ambience.name = "PlazaAmbience"
-		add_child(_ambience)
+	if not is_instance_valid(ambience):
+		ambience = Ambience.new()
+		ambience.name = "AmbienceBed"
+		add_child(ambience)
+	_worn_ground = ProjectSettings.get_setting(WORN_GROUND_SETTING, {}).get("value", _worn_ground)
 	if not is_instance_valid(_sfx):
 		_sfx = AudioStreamPlayer.new()
 		_sfx.name = "SFXPlayer"
@@ -195,14 +200,11 @@ func shutdown() -> void:
 	if _reward: _reward.cancel()
 	_music_suppressed = false
 	if _fade_tween and _fade_tween.is_valid(): _fade_tween.kill()
-	if _ambience_tween and _ambience_tween.is_valid(): _ambience_tween.kill()
 	if _scene_tween and _scene_tween.is_valid(): _scene_tween.kill()
 	for player in _music_players:
 		player.stop()
 		player.stream = null
-	if _ambience:
-		_ambience.stop()
-		_ambience.stream = null
+	if ambience: ambience.shutdown()
 	if _sfx:
 		_sfx.stop()
 		_sfx.stream = null
@@ -216,12 +218,14 @@ func shutdown() -> void:
 	_dialogue_phrases.clear()
 	_note_streams.clear()
 	_active_context = ""
+	_active_cue = ""
+	_decks = [{}, {}]
+	_fight = ""
+	_place_context = ""
 	_active_music = -1
 	_music_gain = 0.0
 	_music_player_gains = [0.0, 0.0]
-	_ambience_gain = 0.0
 	_music_scene_gain = 1.0
-	_ambience_scene_gain = 1.0
 	_island_area = ""
 	_time_phase = ""
 	_dialogue_active = false
@@ -233,36 +237,39 @@ func shutdown() -> void:
 	_dialogue_beeps_started = 0
 	_paused = false
 
-## `game_id` picks that game's own track and feedback set for the "game" context.
+## A district id, "menu", "game", "combat" or "boss". For "game", `game_id` picks that
+## game's own bed and feedback set; without one the round keeps its district's music.
 func play_context(name: String, game_id: String = "") -> void:
-	if not MUSIC_PATHS.has(name):
+	if name != "game" and not Book.CUES.has(name):
 		push_warning("Unknown audio context: %s" % name)
 		return
-	var music_path: String = MUSIC_PATHS[name]
+	var cue := name
 	var context_key := name
 	if name != "game" or game_id != active_game_profile_id():
 		_chimes.stop()
 	if name == "game":
 		var profile: Dictionary = _game_profiles.get(game_id, {})
 		_active_game_profile = {"id": game_id, "sfx": profile.get("sfx", {})}
-		var game_music := str(profile.get("music", ""))
-		if not game_music.is_empty() and ResourceLoader.exists(game_music):
-			music_path = game_music
+		cue = Book.round_cue(game_id)
+		var bed := str(profile.get("music", ""))
+		if not bed.is_empty() and ResourceLoader.exists(bed):
+			cue = bed
 			context_key = "game:" + game_id
-		elif not game_music.is_empty():
-			push_warning("Game music for %s is missing at %s; using the shared game track" % [game_id, game_music])
+		elif not bed.is_empty():
+			push_warning("Game music for %s is missing at %s; using the district music" % [game_id, bed])
 	else:
 		_active_game_profile = {}
-	if context_key == _active_context and _active_music >= 0 and _music_players[_active_music].stream != null:
+	if name in ["combat", "boss"]: _fight = name
+	else:
+		_fight = ""
+		if name != "game": _place_context = name
+	if cue == _active_cue and _active_music >= 0 and _music_players[_active_music].stream != null:
+		if name == "game" and context_key != _active_context and _reward: _reward.cancel()
+		_active_context = context_key
+		_retarget_scene_gains()
 		return
-	if not ResourceLoader.exists(music_path):
-		push_warning("Unable to load music stream at %s" % music_path)
-		return
-	var loaded_music := load(music_path)
-	if not loaded_music is AudioStreamOggVorbis:
-		push_warning("Music stream is unavailable or not Ogg Vorbis at %s" % music_path)
-		return
-	var incoming_stream := loaded_music as AudioStreamOggVorbis
+	var incoming_stream := Book.open_loop(cue) if cue.begins_with(GAME_AUDIO_ROOT) else Book.open(cue)
+	if incoming_stream == null: return
 	if name == "game" and _reward: _reward.cancel()
 	if _fade_tween and _fade_tween.is_valid():
 		_fade_tween.kill()
@@ -274,35 +281,82 @@ func play_context(name: String, game_id: String = "") -> void:
 	var incoming := _music_players[target]
 	incoming.stop()
 	incoming.stream = incoming_stream
-	incoming_stream.loop = true
 	incoming.volume_db = SILENCE_DB
 	_music_player_gains[target] = 0.0
+	_decks[target] = {"cue": cue, "dial": _dial_of(cue)}
+	_set_stems(target)
 	incoming.play()
 	incoming.stream_paused = _paused
 	_active_music = target
 	_active_context = context_key
+	_active_cue = cue
 	_music_gain = 0.0
+	var seconds := Book.fade(cue)
 	_fade_tween = create_tween().set_parallel(true)
-	_fade_tween.tween_method(_set_music_player_gain.bind(target), 0.0, 1.0, FADE_SECONDS)
+	_fade_tween.tween_method(_set_music_player_gain.bind(target), 0.0, 1.0, seconds)
 	if source >= 0:
-		_fade_tween.tween_method(_set_music_player_gain.bind(source), _music_player_gains[source], 0.0, FADE_SECONDS)
+		_fade_tween.tween_method(_set_music_player_gain.bind(source), _music_player_gains[source], 0.0, seconds)
 		_fade_tween.chain().tween_callback(_stop_music_player.bind(source))
 	if _paused:
 		_fade_tween.pause()
 		_fade_tween_paused = true
-	_set_ambience_enabled(name == "plaza" or name == "harbor")
+	_retarget_scene_gains()
+
+## Fight music in layers: 0 someone is in the room, 1 blows are traded, 2 it could be lost.
+## `boss` picks the other score. Call it as often as you like; the layers move smoothly.
+func set_fight(heat: float, boss := false) -> void:
+	_heat = clampf(heat, 0.0, 2.0)
+	var wanted := "boss" if boss else "combat"
+	if _fight != wanted: play_context(wanted)
+
+## Hands the music back to wherever the player stands.
+func end_fight() -> void:
+	if _fight.is_empty(): return
+	_heat = 0.0
+	play_context(_place_context if not _place_context.is_empty() else "welcome")
+
+## Where the walker is; cheap enough to call every frame. The welcome music and its
+## announcements break down on the same line as the paint does.
+func hear_from(position: Vector3) -> void:
+	var away := Vector2(position.x, position.z).distance_to(Vector2(_worn_ground.x, _worn_ground.y))
+	ambience.wear = smoothstep(_worn_ground.z, _worn_ground.w, away)
+
+func _dial_of(cue: String) -> float:
+	match cue:
+		"welcome": return ambience.wear
+		"combat", "boss": return _heat
+	return 0.0
+
+func _process(delta: float) -> void:
+	if _paused: return
+	for index in _decks.size():
+		var deck := _decks[index]
+		if deck.is_empty() or not _music_players[index].stream is AudioStreamSynchronized: continue
+		var wanted := _dial_of(deck.cue)
+		if is_equal_approx(deck.dial, wanted): continue
+		var rule: Dictionary = Book.CUES[deck.cue]
+		deck.dial = move_toward(deck.dial, wanted, delta * float(rule.rise if wanted > deck.dial else rule.fall))
+		_set_stems(index)
+
+func _set_stems(index: int) -> void:
+	var stack := _music_players[index].stream as AudioStreamSynchronized
+	if stack == null: return
+	var stems: Array = Book.CUES[_decks[index].cue].stems
+	for stem in stems.size():
+		stack.set_sync_stream_volume(stem, maxf(linear_to_db(Book.stem_gain(stems[stem], _decks[index].dial)), Book.SILENT_DB))
 
 func set_island_state(area: String, phase: String) -> void:
-	var safe_area := area if ISLAND_WAVE_AREA_GAIN.has(area) else "plaza"
+	var safe_area := area if Ambience.PLACES.has(area) else "welcome"
 	var safe_phase := phase if ISLAND_MUSIC_PHASE_GAIN.has(phase) else "noon"
 	if safe_area != area:
-		push_warning("Unknown audio area '%s'; using plaza mix" % area)
+		push_warning("Unknown audio area '%s'; using the welcome mix" % area)
 	if safe_phase != phase:
 		push_warning("Unknown audio phase '%s'; using noon mix" % phase)
 	if safe_area == _island_area and safe_phase == _time_phase:
 		return
 	_island_area = safe_area
 	_time_phase = safe_phase
+	ambience.go_to(safe_area)
 	_retarget_scene_gains()
 
 func set_dialogue_active(active: bool) -> void:
@@ -331,10 +385,9 @@ func _retarget_scene_gains(music_seconds := FADE_SECONDS) -> void:
 		_scene_tween.kill()
 	_scene_tween_paused = false
 	var music_target := float(ISLAND_MUSIC_PHASE_GAIN.get(_time_phase, 1.0)) * (DIALOGUE_MUSIC_GAIN if _dialogue_active else 1.0) * (0.0 if _music_suppressed else 1.0)
-	var ambience_target := float(ISLAND_WAVE_PHASE_GAIN.get(_time_phase, 0.72)) * float(ISLAND_WAVE_AREA_GAIN.get(_island_area, 0.36))
+	ambience.set_scene(_ambience_presence(), _dialogue_active)
 	_scene_tween = create_tween().set_parallel(true)
 	_scene_tween.tween_method(_set_music_scene_gain, _music_scene_gain, music_target, music_seconds)
-	_scene_tween.tween_method(_set_ambience_scene_gain, _ambience_scene_gain, ambience_target, FADE_SECONDS)
 	if _paused:
 		_scene_tween.pause()
 		_scene_tween_paused = true
@@ -343,9 +396,12 @@ func _set_music_scene_gain(value: float) -> void:
 	_music_scene_gain = clampf(value, 0.0, 1.0)
 	_set_active_music_volume()
 
-func _set_ambience_scene_gain(value: float) -> void:
-	_ambience_scene_gain = clampf(value, 0.0, 1.0)
-	_set_ambience_volume()
+## A minigame owns its own room; a fight pushes the park back without leaving it.
+func _ambience_presence() -> float:
+	if _active_context.is_empty() or _active_context.begins_with("game"): return 0.0
+	var level := float(AMBIENCE_PHASE_GAIN.get(_time_phase, AMBIENCE_PHASE_GAIN.noon))
+	if not _fight.is_empty(): level *= FIGHT_AMBIENCE_GAIN
+	return level * (DIALOGUE_AMBIENCE_GAIN if _dialogue_active else 1.0)
 
 ## `name` is an alias above or any id in sound_bank.gd.
 func play_sfx(name: String) -> void:
@@ -405,7 +461,7 @@ func play_gameplay_feedback(name: String) -> void:
 	play_sfx(SHARED_FEEDBACK.get(name, name))
 
 func apply_settings(settings: Dictionary) -> void:
-	for name in ["master", "music", "sfx"]:
+	for name: String in SETTING_KEYS:
 		var progress_key: String = SETTING_KEYS[name]
 		if settings.has(progress_key):
 			_settings[name] = clampf(float(settings[progress_key]), 0.0, 1.0)
@@ -414,7 +470,7 @@ func apply_settings(settings: Dictionary) -> void:
 			_settings[name] = clampf(float(settings[name]), 0.0, 1.0)
 	if _reward: _reward.set_mix(_sfx_volume_db(), _settings.sfx)
 	_set_active_music_volume()
-	_set_ambience_volume()
+	if ambience: ambience.set_volume(_settings.master * _settings.ambience)
 	if _sfx:
 		_sfx.volume_db = _sfx_volume_db()
 	if _notes:
@@ -519,62 +575,13 @@ func set_paused(paused: bool) -> void:
 		_scene_tween_paused = false
 	for player in _music_players:
 		player.stream_paused = paused
-	if _ambience:
-		_ambience.stream_paused = paused
-	if _ambience_tween and _ambience_tween.is_valid():
-		if paused:
-			if _ambience_tween.is_running():
-				_ambience_tween.pause()
-				_ambience_tween_paused = true
-		elif _ambience_tween_paused:
-			_ambience_tween.play()
-			_ambience_tween_paused = false
-	else:
-		_ambience_tween_paused = false
+	if ambience: ambience.set_paused(paused)
 	if _sfx:
 		_sfx.stream_paused = paused
 	if _notes:
 		_notes.stream_paused = paused
 	if _dialogue_beep_player:
 		_dialogue_beep_player.stream_paused = paused
-
-func _set_ambience_enabled(enabled: bool) -> void:
-	if _ambience_tween and _ambience_tween.is_valid():
-		_ambience_tween.kill()
-	_ambience_tween_paused = false
-	if enabled:
-		var was_playing := _ambience.playing
-		if not _ambience.playing and _ambience.stream == null:
-			if not ResourceLoader.exists(AMBIENCE_PATH):
-				push_warning("Unable to load ambience stream at %s" % AMBIENCE_PATH)
-				return
-			var ambience_stream := load(AMBIENCE_PATH) as AudioStreamWAV
-			if ambience_stream == null:
-				push_warning("Unable to load ambience stream at %s" % AMBIENCE_PATH)
-				return
-			# Loop points are sample frames, including for compressed imports such as QOA.
-			ambience_stream.loop_begin = 0
-			ambience_stream.loop_end = roundi(ambience_stream.get_length() * ambience_stream.mix_rate)
-			ambience_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			_ambience.stream = ambience_stream
-		if not _ambience.playing:
-			_ambience.play()
-		_ambience.stream_paused = _paused
-		if not was_playing:
-			_ambience_gain = 0.0
-			_set_ambience_volume()
-		_ambience_tween = create_tween()
-		_ambience_tween.tween_method(_set_ambience_gain, _ambience_gain, 1.0, FADE_SECONDS)
-		if _paused:
-			_ambience_tween.pause()
-			_ambience_tween_paused = true
-	else:
-		_ambience_tween = create_tween()
-		_ambience_tween.tween_method(_set_ambience_gain, _ambience_gain, 0.0, FADE_SECONDS)
-		_ambience_tween.tween_callback(_ambience.stop)
-		if _paused:
-			_ambience_tween.pause()
-			_ambience_tween_paused = true
 
 func _set_music_gain(value: float) -> void:
 	_music_gain = clampf(value, 0.0, 1.0)
@@ -592,11 +599,9 @@ func _set_music_player_gain(value: float, index: int) -> void:
 func _stop_music_player(index: int) -> void:
 	if index >= 0 and index < _music_players.size():
 		_music_players[index].stop()
+		_music_players[index].stream = null
 		_music_player_gains[index] = 0.0
-
-func _set_ambience_gain(value: float) -> void:
-	_ambience_gain = clampf(value, 0.0, 1.0)
-	_set_ambience_volume()
+		_decks[index] = {}
 
 func _update_music_level(index: int) -> void:
 	var level: float = _settings.master * _settings.music * _music_player_gains[index]
@@ -605,10 +610,6 @@ func _update_music_level(index: int) -> void:
 func _set_active_music_volume() -> void:
 	for index in range(_music_players.size()):
 		_update_music_level(index)
-
-func _set_ambience_volume() -> void:
-	if _ambience:
-		_ambience.volume_db = _linear_to_db(_settings.master * _settings.music * 0.35 * _ambience_gain * _ambience_scene_gain)
 
 func _sfx_volume_db() -> float:
 	return _linear_to_db(_settings.master * _settings.sfx)

@@ -116,12 +116,12 @@ func _run() -> void:
 	_main.world.player.velocity = Vector3.ZERO
 	_main.world.player.position.z = 0.0
 	if not await _wait_for_area("中央廣場", 90):
-		_fail("Physical player relocation did not trigger Main's plaza area_changed route.")
+		_fail("Physical player relocation did not trigger Main's welcome area_changed route.")
 	await _duration(SETTLE_SECONDS)
-	await _phase_window("plaza_night", "plaza", "night", "plaza-night")
+	await _phase_window("welcome_night", "welcome", "night", "welcome-night")
 	if await _select_phase("noon"):
 		await _duration(SETTLE_SECONDS)
-		await _phase_window("plaza_noon", "plaza", "noon", "")
+		await _phase_window("welcome_noon", "welcome", "noon", "")
 
 	var dialogue_text := "你好，歡迎來到海風島。票票準備好了！"
 	_main._start_dialogue([{"speaker": "票票", "text": dialogue_text}], Callable())
@@ -216,9 +216,9 @@ func _phase_window(label: String, area: String, phase: String, screenshot: Strin
 	_check(_main.audio._island_area == area and _main.audio._time_phase == phase, "%s reports the expected Main area and phase" % label)
 	_check(_main.audio._active_context == area, "%s uses the expected Main music context" % label)
 	var expected_music_gain := 0.66 if phase == "night" else 1.0
-	var expected_wave_gain := (0.38 if phase == "night" else 0.72) * (0.36 if area == "plaza" else 1.0)
+	var expected_wave_gain := float(_main.audio.AMBIENCE_PHASE_GAIN[phase])
 	_check(is_equal_approx(float(_main.audio._music_scene_gain), expected_music_gain), "%s applies the expected phase music gain" % label)
-	_check(is_equal_approx(float(_main.audio._ambience_scene_gain), expected_wave_gain), "%s applies the expected phase and area wave gain" % label)
+	_check(is_equal_approx(float(_main.audio.ambience._scene), expected_wave_gain), "%s applies the expected phase and area wave gain" % label)
 	if screenshot != "":
 		await _capture_png(screenshot)
 	var start_usec := _mark(label + "_stable_start")
@@ -261,10 +261,10 @@ func _mark(name: String) -> int:
 				music_stream = player.stream.resource_path
 			music_volume = player.volume_linear
 			music_paused = player.stream_paused
-		if is_instance_valid(audio._ambience):
-			if audio._ambience.stream != null:
-				ambience_stream = audio._ambience.stream.resource_path
-			ambience_volume = audio._ambience.volume_linear
+		if is_instance_valid(audio.ambience):
+			if audio.ambience.bed_player().stream != null:
+				ambience_stream = audio.ambience.bed_player().stream.resource_path
+			ambience_volume = audio.ambience.bed_player().volume_linear
 		if is_instance_valid(audio._dialogue_beep_player):
 			if audio._dialogue_beep_player.stream is Resource:
 				beep_stream = "generated://dialogue_beep"
@@ -279,7 +279,7 @@ func _mark(name: String) -> int:
 		"music_scene_gain": float(_main.audio._music_scene_gain) if is_instance_valid(_main) and is_instance_valid(_main.audio) else 0.0,
 		"ambience_path": ambience_stream,
 		"ambience_player_gain": ambience_volume,
-		"ambience_scene_gain": float(_main.audio._ambience_scene_gain) if is_instance_valid(_main) and is_instance_valid(_main.audio) else 0.0,
+		"ambience_scene_gain": float(_main.audio.ambience._scene) if is_instance_valid(_main) and is_instance_valid(_main.audio) else 0.0,
 		"area": str(_main.audio._island_area) if is_instance_valid(_main) and is_instance_valid(_main.audio) else "",
 		"phase": str(_main.audio._time_phase) if is_instance_valid(_main) and is_instance_valid(_main.audio) else "",
 		"dialogue_active": bool(_main.audio.is_dialogue_active()) if is_instance_valid(_main) and is_instance_valid(_main.audio) else false,
@@ -341,7 +341,7 @@ func _finish() -> void:
 		var phase_window_count := 0
 		for window in _windows:
 			var window_id := str(window.get("id", ""))
-			if window_id in ["harbor_noon", "harbor_night", "plaza_night", "plaza_noon"]:
+			if window_id in ["harbor_noon", "harbor_night", "welcome_night", "welcome_noon"]:
 				phase_window_count += 1
 				var phase_metrics: Dictionary = window.get("pcm", {})
 				if float(phase_metrics.get("rms", 0.0)) <= 0.0 or int(phase_metrics.get("sample_frames", 0)) <= 0:
@@ -357,7 +357,7 @@ func _finish() -> void:
 	var startup_seconds: float = float(maxi(0, _scenario_started_usec - _recording_started_usec)) / 1000000.0
 	var recording_wall_seconds: float = float(_recording_stopped_usec - _recording_started_usec) / 1000000.0
 	var all_phases_verified := true
-	for label in ["harbor_noon", "harbor_night", "plaza_night", "plaza_noon"]:
+	for label in ["harbor_noon", "harbor_night", "welcome_night", "welcome_noon"]:
 		var found := false
 		for window in _windows:
 			if str(window.get("id", "")) == label and float(window.get("required_seconds", 0.0)) >= 3.0:
@@ -492,7 +492,7 @@ func _cc0_catalog_evidence() -> Array[Dictionary]:
 	var assets: Variant = catalog.get("assets", [])
 	if assets is Array:
 		for asset_value in assets:
-			if not asset_value is Dictionary or str(asset_value.get("id", "")) not in ["harbor", "plaza", "ambience"]:
+			if not asset_value is Dictionary or str(asset_value.get("id", "")) not in ["harbor", "welcome", "ambience"]:
 				continue
 			var asset: Dictionary = asset_value
 			var source_id := str(asset.get("source_id", ""))

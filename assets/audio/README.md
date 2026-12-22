@@ -1,22 +1,35 @@
-# Snapland CC0 聲音
+# Snapland 聲音
 
-目前接入的首區聲音見 [素材清單與雜湊](cc0/catalog.json)，選曲比較、原始頁及驗收界線見 [MIC-3 研究](../../design/runtime/cc0-audio-selection.md)。所有執行時音檔和四位角色的合成滴滴聲都有明確 CC0 紀錄；此授權只涵蓋列出的聲音，不延伸至遊戲程式或美術。
+配樂、環境聲、近戰、介面與結算短句全部由本專案離線合成，沒有取樣、外來錄音或他人旋律。只有十款小遊戲的操作、命中、失誤短音來自 Kenney 的 CC0 音效包。
 
-| 用途 | 素材／創作者 |
+| 用途 | 來源與清單 |
 |---|---|
-| 碼頭 | Happy Ukelele Island Surfing Theme — Tarush Singhal |
-| 遊園 | Apple Cider — Zane Little Music |
-| 共用遊戲初始曲 | Carnival Rides — Écrivain |
-| 近戰、快門、拆解、敵人、介面與共用小遊戲回饋 | 本專案離線合成，見 [sfx/manifest.json](sfx/manifest.json) |
-| 整局完成／任務達成 | Win Jingle — Fupi |
-| 碼頭及廣場海浪 | Beach Ocean Waves — jasinski（qubodup 提交） |
-| 四個旋律音高／四位角色滴滴聲 | 本專案合成音高與帶泛音的角色短音，[CC0 聲明](cc0/licenses/generated-tones.txt) |
+| 十一區、選單、戰鬥、頭目、小遊戲配樂；環境聲 | 自製，[music/manifest.json](music/manifest.json) |
+| 近戰、快門、拆解、敵人、介面、共用小遊戲回饋 | 自製，[sfx/manifest.json](sfx/manifest.json) |
+| 達成短句、四個旋律音高、角色語音 | 自製，[cc0/catalog.json](cc0/catalog.json) |
+| 十款小遊戲的回饋短音 | Kenney（CC0），逐檔來源在 [cc0/catalog.json](cc0/catalog.json) |
 
-已錄製原生驅動的遊園、十二攤混音、對話及按鍵流程，重現方式見[混音紀錄](../../design/runtime/story-audio-research.md)。一般喇叭及耳機的人耳聽感仍待驗收。
+自製聲音的授權見 [CC0 聲明](cc0/licenses/generated-tones.txt)，只涵蓋列出的聲音，不延伸至程式、美術或角色。**配樂與環境聲尚未經人耳試聽**，清單的 `human_listening` 在試聽通過前維持 `pending`。
 
-`tools/prepare_cc0_audio.py --source-dir <下載並解壓的來源目錄>` 會先核對來源雜湊，保留原速與整首音樂，以固定增益及格式轉換準備素材。短音用 WAV，音樂用 Ogg Vorbis；細節及 ffmpeg 版本留在清單。
+## 配樂與環境聲
 
-`python game/audio/generate_audio.py` 現在只產生四個原創音高，避免覆蓋精選素材。舊版三首合成 WAV 留作歷史，不再作為背景音樂載入；若要重現歷史輸出，須指定資源目錄之外的 `--legacy-output`。
+`python tools/audio/build_music.py [曲名…]` 合成、編碼並量測；環境聲寫成 `bed:harbor`、遠處單響寫成 `spot:creak`。加 `--draft 資料夾` 只輸出 WAV 試驗，不動清單。達成短句與四個音高用 `python tools/audio/build_phrases.py`。
+
+| 檔案 | 內容 |
+|---|---|
+| `tools/audio/motif.py` | 全島共用的五音旋律，改這裡每首都會變 |
+| `tools/audio/music_regions.py`、`music_combat.py`、`music_games.py` | 逐小節寫好的曲子 |
+| `tools/audio/ambience.py` | 環境聲與遠處單響 |
+| `tools/audio/score.py` | 環狀混音：殘響、回音、壓縮都繞回開頭，所以循環沒有接縫 |
+| `tools/audio/check_score.py` | 列出每段最強的音名，核對和聲有沒有寫錯 |
+
+執行時，曲子與分層寫在 `game/audio/music_book.gd`，各區環境聲寫在 `game/audio/ambience_bed.gd`。
+
+- `audio.play_context("candy")`：區名、`menu`、`game`、`combat`、`boss`。
+- `audio.set_fight(緊張度, 是否頭目)`：0 遇敵、1 交手、2 危急，可每幀呼叫；結束時 `audio.end_fight()` 回到所在區。
+- `audio.hear_from(玩家位置)`：決定迎賓區音樂壞掉的程度，界線與地面破損共用同一個專案設定。
+
+`tools/prepare_cc0_audio.py --source-dir <來源目錄>` 只處理 Kenney 回饋短音：核對來源雜湊後做固定增益與格式轉換。
 
 ## 近戰與介面音效
 

@@ -1,6 +1,6 @@
 # [MIC-1] 製作首區音樂與互動音效
 
-> 狀態：進行中
+> 狀態：封存（由 MIC-6 取代）
 
 ## 內文
 
@@ -30,7 +30,7 @@
 
 - Blocks：無
 - Blocked by：MAIN-3
-- Related：MAIN-1、SG-1、ST-1
+- Related：MAIN-1、SG-1、ST-1、MIC-6
 
 ---
 
@@ -117,3 +117,9 @@ c1b7b19；feature/island-first-park。
 ### 截圖
 
 ![原生測試的碼頭日景、廣場夜景及角色對話](images/MIC-1-driver.png)
+
+---
+
+# 封存
+
+首區的音樂、環境聲與互動音效已全部換掉：音效由 MIC-7 重做，配樂與環境聲由 MIC-6 重做。這張票留下的試聽驗收針對舊聲音，不再有意義。新配樂的人耳試聽尚未進行，記在 MIC-6。

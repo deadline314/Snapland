@@ -1,0 +1,632 @@
+{
+ "license": "CC0-1.0",
+ "included_license": "assets/audio/cc0/licenses/generated-tones.txt",
+ "origin": "Original compositions and synthesis by tools/audio/build_music.py; no recordings, samples or third-party melodies.",
+ "human_listening": "pending",
+ "files": {
+  "ambience/candy.ogg": {
+   "sha256": "dfc0b02826b7a77ac0abfbdbd7de58930391b20cdb22ee999b300207bc3da56a",
+   "bytes": 240962,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -12.8,
+   "seam": {
+    "sample_jump": 0.00339,
+    "usual_step_p999": 0.03852,
+    "level_step_db": 2.19
+   }
+  },
+  "ambience/cinema.ogg": {
+   "sha256": "781db512d16b16f39cc44ba4df427f3e5d2a85208090118dd9892bb327c75228",
+   "bytes": 242608,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -14.8,
+   "seam": {
+    "sample_jump": 0.01773,
+    "usual_step_p999": 0.02246,
+    "level_step_db": -2.35
+   }
+  },
+  "ambience/circus.ogg": {
+   "sha256": "40c7e4f3f593cd2c048f0fbc901822e0d47325bc663455346491afb091f89c78",
+   "bytes": 186876,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -8.6,
+   "seam": {
+    "sample_jump": 0.00251,
+    "usual_step_p999": 0.0175,
+    "level_step_db": 0.52
+   }
+  },
+  "ambience/garden.ogg": {
+   "sha256": "0f7a71162597815f49689d83a7fcd157e4783e47ee7ae60d7088540bfb3bea53",
+   "bytes": 237168,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.0,
+   "true_peak_db": -13.6,
+   "seam": {
+    "sample_jump": 0.00917,
+    "usual_step_p999": 0.03126,
+    "level_step_db": 0.13
+   }
+  },
+  "ambience/harbor.ogg": {
+   "sha256": "ee49278c268e22f10cb99c6b98adf3b9da79da578b2ff76193984623f0eabb74",
+   "bytes": 228518,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -13.8,
+   "seam": {
+    "sample_jump": 0.00785,
+    "usual_step_p999": 0.02908,
+    "level_step_db": 1.0
+   }
+  },
+  "ambience/hotel.ogg": {
+   "sha256": "435815d86f2ab775b47f4d9b3c10309689e8a866abf47787dafe0250a5e13c95",
+   "bytes": 175082,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -14.8,
+   "seam": {
+    "sample_jump": 0.00415,
+    "usual_step_p999": 0.00814,
+    "level_step_db": 1.25
+   }
+  },
+  "ambience/nightmarket.ogg": {
+   "sha256": "4cb41c81e4ec75d828d2f88b347f54e0e218480272a3ea0c8b24047459f51528",
+   "bytes": 237296,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -26.9,
+   "true_peak_db": -13.1,
+   "seam": {
+    "sample_jump": 0.00853,
+    "usual_step_p999": 0.05684,
+    "level_step_db": 0.36
+   }
+  },
+  "ambience/sky.ogg": {
+   "sha256": "785cf062360b841d6fd38eeaf7cb7f7c6eda6950bc26feda3eea2ff388376dad",
+   "bytes": 217262,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -13.2,
+   "seam": {
+    "sample_jump": 0.00611,
+    "usual_step_p999": 0.01425,
+    "level_step_db": -3.38
+   }
+  },
+  "ambience/spots/bird.ogg": {
+   "sha256": "35ce9b24a3f1b6412fbbefb7c22592a87cdc64f5c5e70dca1b3a79bbbbf50936",
+   "bytes": 29406,
+   "kind": "spot",
+   "frames": 230642,
+   "lufs": -27.4,
+   "true_peak_db": -14.6
+  },
+  "ambience/spots/creak.ogg": {
+   "sha256": "2e637890b833899c7e738413b4e36e7aacecad8e92581e38ad7aaacb046dca82",
+   "bytes": 28330,
+   "kind": "spot",
+   "frames": 226232,
+   "lufs": -27.9,
+   "true_peak_db": -15.5
+  },
+  "ambience/spots/foghorn.ogg": {
+   "sha256": "ba853cf6220fd05fc0eb01e10ba8a04cdbd99efffccb81a9ce3e03632e86b684",
+   "bytes": 37224,
+   "kind": "spot",
+   "frames": 371762,
+   "lufs": -27.9,
+   "true_peak_db": -13.1
+  },
+  "ambience/spots/gust.ogg": {
+   "sha256": "68104733ec388de3b20039873be56b8be84a0fa845b98f3d2437d909dba4318a",
+   "bytes": 21523,
+   "kind": "spot",
+   "frames": 220500,
+   "lufs": -27.6,
+   "true_peak_db": -14.8
+  },
+  "ambience/spots/mascot.ogg": {
+   "sha256": "f1ea0f90a76863ff579671e65ebd98b413ab362dab3dbaee0dcd44af426cba3b",
+   "bytes": 25599,
+   "kind": "spot",
+   "frames": 239462,
+   "lufs": -26.6,
+   "true_peak_db": -14.1
+  },
+  "ambience/spots/metal_1.ogg": {
+   "sha256": "492b34d6e38651bc679c783f0e9b410404323715766027ceb48efd0ee92328cd",
+   "bytes": 31329,
+   "kind": "spot",
+   "frames": 287972,
+   "lufs": -29.1,
+   "true_peak_db": -16.8
+  },
+  "ambience/spots/metal_2.ogg": {
+   "sha256": "6e41d5657aee06cc02faa52524d6600466f111469dcdf0b3edc648901050986e",
+   "bytes": 27822,
+   "kind": "spot",
+   "frames": 195362,
+   "lufs": -28.6,
+   "true_peak_db": -16.9
+  },
+  "ambience/spots/pa_1.ogg": {
+   "sha256": "feec5552551e468653c4d46e5ca4a6408357f482703d6594d73d8dc84932ff5e",
+   "bytes": 49899,
+   "kind": "spot",
+   "frames": 376613,
+   "lufs": -28.1,
+   "true_peak_db": -18.1
+  },
+  "ambience/spots/pa_2.ogg": {
+   "sha256": "6574f8d6e7c361a4b003056bde70afc035372c418e61dbab38b461bae16cc55f",
+   "bytes": 40842,
+   "kind": "spot",
+   "frames": 404396,
+   "lufs": -27.0,
+   "true_peak_db": -15.6
+  },
+  "ambience/spots/pa_3.ogg": {
+   "sha256": "b8a70986700ab162f87cb847c0ebb2878971becca59fd0988090cf3f1e324f38",
+   "bytes": 41860,
+   "kind": "spot",
+   "frames": 339569,
+   "lufs": -27.8,
+   "true_peak_db": -16.5
+  },
+  "ambience/spots/servo.ogg": {
+   "sha256": "8960e99b1b394649cf58b33679eb79f7f00c03f24205481dd0b7b98fe1c7073e",
+   "bytes": 21573,
+   "kind": "spot",
+   "frames": 221822,
+   "lufs": -27.1,
+   "true_peak_db": -16.2
+  },
+  "ambience/spots/thunder.ogg": {
+   "sha256": "694c7bc7b64e399f922d64eb2ac0eaf1c26a95a56c87de16943134c7d02bf0d4",
+   "bytes": 32755,
+   "kind": "spot",
+   "frames": 424682,
+   "lufs": -28.7,
+   "true_peak_db": -15.1
+  },
+  "ambience/spots/tube.ogg": {
+   "sha256": "dbaa8302e1ee86e922b52aef939469e712b1026a5eaf3305a62f2592b11fc062",
+   "bytes": 19649,
+   "kind": "spot",
+   "frames": 92785,
+   "lufs": -26.4,
+   "true_peak_db": -7.0
+  },
+  "ambience/theatre.ogg": {
+   "sha256": "53ac523a4bfb5e1cdb6ee6a745296578c8803464668eeda8ab5a4d8659c0acd1",
+   "bytes": 137028,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -12.0,
+   "seam": {
+    "sample_jump": 0.0022,
+    "usual_step_p999": 0.01317,
+    "level_step_db": -1.59
+   }
+  },
+  "ambience/toy.ogg": {
+   "sha256": "b487bacb369717dc402f2ef6ee2ddec2f4b6035e5040d75d33e29f64cff6f633",
+   "bytes": 215928,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -13.4,
+   "seam": {
+    "sample_jump": 0.00667,
+    "usual_step_p999": 0.03703,
+    "level_step_db": 3.97
+   }
+  },
+  "ambience/welcome.ogg": {
+   "sha256": "23a320ce0b5f83b6ba4b3d8e64d7f2f830649c8717b8ca936746cc641af68288",
+   "bytes": 232123,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -15.1,
+   "seam": {
+    "sample_jump": 0.01637,
+    "usual_step_p999": 0.02385,
+    "level_step_db": -0.4
+   }
+  },
+  "music/boss_base.ogg": {
+   "sha256": "8c271bb9be17487d769e1f144016ff75bc67d0bdde34a18eb45536f6354da8c7",
+   "bytes": 757699,
+   "kind": "stem",
+   "frames": 2654208,
+   "lufs": -17.1,
+   "true_peak_db": -4.0,
+   "seam": {
+    "sample_jump": 0.01907,
+    "usual_step_p999": 0.12658,
+    "level_step_db": 2.37
+   }
+  },
+  "music/boss_rage.ogg": {
+   "sha256": "2c01e0359132f227be0946c5beb394d7791596cca177173d7a4cb5c6cd855c49",
+   "bytes": 868675,
+   "kind": "stem",
+   "frames": 2654208,
+   "lufs": -19.5,
+   "true_peak_db": -7.9,
+   "seam": {
+    "sample_jump": 0.00394,
+    "usual_step_p999": 0.09558,
+    "level_step_db": -0.67
+   }
+  },
+  "music/candy.ogg": {
+   "sha256": "9944bda5ce3cbf608a4cdc6ba794574e89426715b8329f552f3c4c38ebe97a7a",
+   "bytes": 964482,
+   "kind": "region",
+   "frames": 3317760,
+   "lufs": -18.0,
+   "true_peak_db": -2.4,
+   "seam": {
+    "sample_jump": 0.09177,
+    "usual_step_p999": 0.16655,
+    "level_step_db": 9.65
+   }
+  },
+  "music/cinema.ogg": {
+   "sha256": "f62d56df7a7bd8d37bf09bca4989d90564282640235117efb697d0e3f2a08dd6",
+   "bytes": 929738,
+   "kind": "region",
+   "frames": 3375000,
+   "lufs": -18.6,
+   "true_peak_db": -3.0,
+   "seam": {
+    "sample_jump": 0.01607,
+    "usual_step_p999": 0.06348,
+    "level_step_db": 5.11
+   }
+  },
+  "music/circus.ogg": {
+   "sha256": "69bfc2ac757025bacfd3b2852ef27e9657a4693a72e27ecd6348845c4f053690",
+   "bytes": 935524,
+   "kind": "region",
+   "frames": 3240000,
+   "lufs": -18.0,
+   "true_peak_db": -5.4,
+   "seam": {
+    "sample_jump": 0.00805,
+    "usual_step_p999": 0.1667,
+    "level_step_db": 10.81
+   }
+  },
+  "music/combat_drive.ogg": {
+   "sha256": "a158cc6d81db982393fa82b2fe41696e1fe903117251649558fe6af0208a5834",
+   "bytes": 795410,
+   "kind": "stem",
+   "frames": 2592000,
+   "lufs": -19.5,
+   "true_peak_db": -4.7,
+   "seam": {
+    "sample_jump": 0.05021,
+    "usual_step_p999": 0.12545,
+    "level_step_db": 3.72
+   }
+  },
+  "music/combat_edge.ogg": {
+   "sha256": "5557a95fb77c01cfd6191d7c1a9e7c766c1c9655d80b236bebb2045f5c51be04",
+   "bytes": 767381,
+   "kind": "stem",
+   "frames": 2592000,
+   "lufs": -21.5,
+   "true_peak_db": -8.4,
+   "seam": {
+    "sample_jump": 0.00674,
+    "usual_step_p999": 0.04771,
+    "level_step_db": 6.2
+   }
+  },
+  "music/combat_pulse.ogg": {
+   "sha256": "a2811610042f25ae0b758c408037944618a36ae9a559e59e1d5f1d34fb0e5dad",
+   "bytes": 607970,
+   "kind": "stem",
+   "frames": 2592000,
+   "lufs": -21.0,
+   "true_peak_db": -6.2,
+   "seam": {
+    "sample_jump": 0.00473,
+    "usual_step_p999": 0.04011,
+    "level_step_db": 12.12
+   }
+  },
+  "music/games/game-001.ogg": {
+   "sha256": "97b1578f1fe8c8eb05c162378dae62cacc30cae3d8a960bdaff6b81e4fa62124",
+   "bytes": 410869,
+   "kind": "game",
+   "frames": 1728000,
+   "lufs": -19.1,
+   "true_peak_db": -5.4,
+   "seam": {
+    "sample_jump": 0.01596,
+    "usual_step_p999": 0.13827,
+    "level_step_db": 6.73
+   }
+  },
+  "music/games/game-002.ogg": {
+   "sha256": "d0ba6e4651020b23cc7ef33eb70d3117db135baa1e09d21ffc97baa3d6ae373c",
+   "bytes": 435527,
+   "kind": "game",
+   "frames": 1843200,
+   "lufs": -19.1,
+   "true_peak_db": -5.2,
+   "seam": {
+    "sample_jump": 0.00105,
+    "usual_step_p999": 0.09183,
+    "level_step_db": 7.27
+   }
+  },
+  "music/games/game-003.ogg": {
+   "sha256": "bc69aa4a43b8d7a2770e80433e8c2b1edf4210b268339f319d7c292ebf10f789",
+   "bytes": 365920,
+   "kind": "game",
+   "frames": 1572864,
+   "lufs": -19.0,
+   "true_peak_db": -1.6,
+   "seam": {
+    "sample_jump": 0.00555,
+    "usual_step_p999": 0.15723,
+    "level_step_db": 16.95
+   }
+  },
+  "music/games/game-004.ogg": {
+   "sha256": "30cec81d5da96f88a64282834cda15d79cab7e3713391bcfcaf05837c60a4dba",
+   "bytes": 383293,
+   "kind": "game",
+   "frames": 1474560,
+   "lufs": -19.1,
+   "true_peak_db": -2.4,
+   "seam": {
+    "sample_jump": 0.01373,
+    "usual_step_p999": 0.12993,
+    "level_step_db": 9.56
+   }
+  },
+  "music/games/game-005.ogg": {
+   "sha256": "9e2fcac02da59efff106d0b890f402396d9b5e22f1814b54865e8ef82aa82b45",
+   "bytes": 410262,
+   "kind": "game",
+   "frames": 1769472,
+   "lufs": -19.1,
+   "true_peak_db": -4.9,
+   "seam": {
+    "sample_jump": 0.04337,
+    "usual_step_p999": 0.1817,
+    "level_step_db": 16.94
+   }
+  },
+  "music/games/game-007.ogg": {
+   "sha256": "48dd8557c6761e039f73b52ff09c1f605a990e4c728a647684bd3fdc5c6556f2",
+   "bytes": 400656,
+   "kind": "game",
+   "frames": 1769472,
+   "lufs": -20.1,
+   "true_peak_db": -7.4,
+   "seam": {
+    "sample_jump": 0.00262,
+    "usual_step_p999": 0.03139,
+    "level_step_db": 5.21
+   }
+  },
+  "music/games/game-008.ogg": {
+   "sha256": "3f50e0bf3fc55bc0a78300bf62cd450c2a844f8b19f8cd66d3bcc6de66dbddba",
+   "bytes": 383700,
+   "kind": "game",
+   "frames": 1769472,
+   "lufs": -20.1,
+   "true_peak_db": -5.5,
+   "seam": {
+    "sample_jump": 0.00175,
+    "usual_step_p999": 0.0766,
+    "level_step_db": 17.91
+   }
+  },
+  "music/games/game-009.ogg": {
+   "sha256": "ce129c0a07f6f1747d4eef59118adc27be33f337bc799559d05f2c17c2fe5b81",
+   "bytes": 428594,
+   "kind": "game",
+   "frames": 1638400,
+   "lufs": -19.1,
+   "true_peak_db": -5.6,
+   "seam": {
+    "sample_jump": 0.0342,
+    "usual_step_p999": 0.11944,
+    "level_step_db": 10.06
+   }
+  },
+  "music/games/game-010.ogg": {
+   "sha256": "48408c6bc725c1c4c193e746ffa96bc6a70cfe8904c3d930a43136eacaeaa453",
+   "bytes": 325873,
+   "kind": "game",
+   "frames": 1327104,
+   "lufs": -19.0,
+   "true_peak_db": -4.2,
+   "seam": {
+    "sample_jump": 0.01819,
+    "usual_step_p999": 0.0956,
+    "level_step_db": 11.08
+   }
+  },
+  "music/games/game-011.ogg": {
+   "sha256": "16d178349965deb5a46a83654747bebd24ae669096ec5bcac6f82d4aeeacda16",
+   "bytes": 411563,
+   "kind": "game",
+   "frames": 1769472,
+   "lufs": -19.1,
+   "true_peak_db": -4.6,
+   "seam": {
+    "sample_jump": 0.01609,
+    "usual_step_p999": 0.09683,
+    "level_step_db": 4.9
+   }
+  },
+  "music/games/shift.ogg": {
+   "sha256": "4c3827cc5e72334045ccb229e5c4b8e4d2189f6af060a4d7728b627c4c638664",
+   "bytes": 465921,
+   "kind": "game",
+   "frames": 1944000,
+   "lufs": -19.0,
+   "true_peak_db": -3.3,
+   "seam": {
+    "sample_jump": 0.01453,
+    "usual_step_p999": 0.1236,
+    "level_step_db": 9.8
+   }
+  },
+  "music/garden.ogg": {
+   "sha256": "6a74826fa1beeafb65c74b9e72380bc132ffe0ed1a4bc690749b60ff6dcee75b",
+   "bytes": 967982,
+   "kind": "region",
+   "frames": 3538944,
+   "lufs": -20.0,
+   "true_peak_db": -7.5,
+   "seam": {
+    "sample_jump": 0.00212,
+    "usual_step_p999": 0.04794,
+    "level_step_db": -0.12
+   }
+  },
+  "music/harbor.ogg": {
+   "sha256": "fd122930f85e9634e76e6ce8b23d9f8bbe33cc91d4bb9ce529e7a136515de096",
+   "bytes": 996460,
+   "kind": "region",
+   "frames": 3538944,
+   "lufs": -18.6,
+   "true_peak_db": -3.3,
+   "seam": {
+    "sample_jump": 0.04071,
+    "usual_step_p999": 0.10956,
+    "level_step_db": 5.49
+   }
+  },
+  "music/hotel.ogg": {
+   "sha256": "1e1845847b9d16b99d2eeb65cde585580aaf00f66ac739262b6b669ad9460ea1",
+   "bytes": 851135,
+   "kind": "region",
+   "frames": 3538944,
+   "lufs": -20.1,
+   "true_peak_db": -5.1,
+   "seam": {
+    "sample_jump": 0.00838,
+    "usual_step_p999": 0.03614,
+    "level_step_db": 5.4
+   }
+  },
+  "music/menu.ogg": {
+   "sha256": "35a23aab44ca93b72dccea970aced903e603c6b5eec64216b133bfc93794d917",
+   "bytes": 876987,
+   "kind": "region",
+   "frames": 3037500,
+   "lufs": -19.1,
+   "true_peak_db": -2.9,
+   "seam": {
+    "sample_jump": 0.00441,
+    "usual_step_p999": 0.11301,
+    "level_step_db": 5.88
+   }
+  },
+  "music/nightmarket.ogg": {
+   "sha256": "0550f44ca98bfa03fdd13c6bc9e016413f6a8abf284a431f3f889f11f6ff7d31",
+   "bytes": 1007543,
+   "kind": "region",
+   "frames": 3456000,
+   "lufs": -17.6,
+   "true_peak_db": -3.8,
+   "seam": {
+    "sample_jump": 0.01749,
+    "usual_step_p999": 0.16399,
+    "level_step_db": 7.29
+   }
+  },
+  "music/sky.ogg": {
+   "sha256": "1525886515550b95b3529182a49b58acc5b17b9f9416aac15396afa009b1b56e",
+   "bytes": 1010298,
+   "kind": "region",
+   "frames": 3359232,
+   "lufs": -18.6,
+   "true_peak_db": -5.8,
+   "seam": {
+    "sample_jump": 0.04219,
+    "usual_step_p999": 0.10229,
+    "level_step_db": 4.22
+   }
+  },
+  "music/theatre.ogg": {
+   "sha256": "58a7dff511d347f295e1b52c093302b0998af5d19c903456941402e5564b573f",
+   "bytes": 957453,
+   "kind": "region",
+   "frames": 3456000,
+   "lufs": -19.0,
+   "true_peak_db": -6.9,
+   "seam": {
+    "sample_jump": 0.0065,
+    "usual_step_p999": 0.03293,
+    "level_step_db": 2.3
+   }
+  },
+  "music/toy.ogg": {
+   "sha256": "8d17d908bd33e0e18ceb817bb9cab3fca0cf0c653eee9480e283fafb2fbb6781",
+   "bytes": 912993,
+   "kind": "region",
+   "frames": 3037500,
+   "lufs": -17.6,
+   "true_peak_db": -1.4,
+   "seam": {
+    "sample_jump": 0.03916,
+    "usual_step_p999": 0.16606,
+    "level_step_db": 7.97
+   }
+  },
+  "music/welcome_clean.ogg": {
+   "sha256": "ec17eac7fcd85e906ef94f5c63de5e7a0ef209313719564011bf3e0a5835d96c",
+   "bytes": 936742,
+   "kind": "region",
+   "frames": 3276800,
+   "lufs": -18.6,
+   "true_peak_db": -4.3,
+   "seam": {
+    "sample_jump": 0.02726,
+    "usual_step_p999": 0.07816,
+    "level_step_db": 6.55
+   }
+  },
+  "music/welcome_worn.ogg": {
+   "sha256": "ee59f6d2f8884aeab0865a951796c381620e0815c5425b2a3cb93303695a7522",
+   "bytes": 915484,
+   "kind": "region",
+   "frames": 3276800,
+   "lufs": -20.1,
+   "true_peak_db": -8.6,
+   "seam": {
+    "sample_jump": 0.01228,
+    "usual_step_p999": 0.0311,
+    "level_step_db": -0.38
+   }
+  }
+ }
+}

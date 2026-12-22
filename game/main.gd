@@ -283,7 +283,7 @@ func _on_world_area_changed(area: String, source: Node3D) -> void:
 	if session==null: audio.play_context(_island_audio_context())
 
 func _island_audio_context() -> String:
-	return "harbor" if world_region=="harbor" or (is_instance_valid(world) and world.current_area=="海風碼頭") else "plaza"
+	return "harbor" if is_instance_valid(world) and world.current_area=="海風碼頭" else world_region
 
 func _travel_to_region(destination: String) -> bool:
 	if quitting or changing_region or _transition_busy() or session!=null or capture_mode or is_instance_valid(boat_stage) or modal_kind not in ["","gate","map","tasks"]:
@@ -1097,7 +1097,9 @@ func _process(delta: float) -> void:
 	if cue_hold_left>0.0:
 		cue_hold_left-=delta
 		if cue_hold_left<=0.0: _end_cue_hold()
-	if is_instance_valid(world) and _on_island(world_region): Progress.player_position=world.player.global_position
+	if is_instance_valid(world) and _on_island(world_region):
+		Progress.player_position=world.player.global_position
+		audio.hear_from(Progress.player_position)
 	if session!=null and not session.paused and rift_shot==null and session.game_id.begins_with("rift-") and DisplayServer.get_name()!="headless" and bool(session._driver_state.get("photo_ready",false)):
 		rift_shot=Image.new()
 		_grab_rift_shot.call_deferred(session.get_instance_id())

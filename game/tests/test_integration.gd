@@ -284,7 +284,7 @@ func _test_fixed_collection_and_audio() -> void:
 			_press_button_containing(main.modal_body, "按下快門")
 			await _frames(1)
 			_check(not progress.photos.has("photo-welcome-explore-1"), "flower exploration rejects shutter before choosing an expression")
-			_press_button_containing(main.modal_body, "微笑")
+			_press_button_containing(main.modal_body, "假笑")
 		elif index == 2:
 			var slider := _find_slider(main.modal_body)
 			_check(slider != null, "shadow exploration exposes its slider")
@@ -314,7 +314,7 @@ func _test_fixed_collection_and_audio() -> void:
 	_check(grid != null and grid.get_child_count() == 18, "album displays exactly eighteen fixed normal sources")
 	_check(progress.devil_count("welcome") == 1, "devil card stays outside ordinary collection count")
 	
-	_check(main.audio._active_context == "plaza", "moving into the welcome area switches to plaza audio")
+	_check(main.audio._active_context == "welcome", "moving into the welcome area switches to its own music")
 	main.audio.play_context("game")
 	_check(main.audio._active_context == "game" and main.audio._music_players[main.audio._active_music].stream != null, "audio switches to an actual game track")
 	main.audio.apply_settings({"master_volume": 0.4, "music_volume": 0.5, "sfx_volume": 0.6})

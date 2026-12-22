@@ -85,7 +85,7 @@ func _run() -> void:
 	_check(bank.voices.all(func(v): return v.volume_linear == 0 and not v.playing), "mute clears tails")
 	audio.apply_settings({"sfx":1.0})
 	audio.play_note(64)
-	audio.play_context("plaza")
+	audio.play_context("welcome")
 	_check(bank.voices.all(func(v): return v.stream == null), "leaving the game stops feedback")
 	var playbacks := Release.capture(audio)
 	audio.shutdown()

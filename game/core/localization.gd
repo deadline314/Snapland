@@ -21,6 +21,7 @@ const EMBEDDED_BASE_SOURCES := {
 	"settings.master_volume": "總音量",
 	"settings.music_volume": "背景音樂",
 	"settings.sfx_volume": "互動音效",
+	"settings.ambience_volume": "環境聲",
 	"settings.text_speed": "對話文字速度",
 	"settings.play.title": "遊玩方式與畫面",
 	"settings.assist": "輔助遊玩：放寬時間與判定，仍可收藏",

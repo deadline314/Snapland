@@ -49,6 +49,7 @@ const DEFAULT_SETTINGS := {
 	"master_volume": 0.7,
 	"music_volume": 0.6,
 	"sfx_volume": 0.8,
+	"ambience_volume": 0.7,
 	"reduced_motion": false,
 	"text_speed": 1.0,
 	"assist": false,

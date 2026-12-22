@@ -86,7 +86,7 @@ func _run() -> void:
 			failures.append("%s did not open a session" % id)
 			continue
 		await _duration(MUSIC_SETTLE_SECONDS)
-		var expected_music := str(profiles.get(id, {}).get("music", AudioDirector.MUSIC_PATHS.game))
+		var expected_music := str(profiles.get(id, {}).get("music", AudioDirector.Book.paths(AudioDirector.Book.round_cue(id))[0]))
 		var playing := _active_music_path()
 		_mark("music", id)
 		if playing != expected_music:

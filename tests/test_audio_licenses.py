@@ -24,8 +24,9 @@ AUDIO_DIRECTOR_PATH = ROOT / "game/audio/audio_director.gd"
 GAME_AUDIO_PATH = ROOT / "game/data/game_audio.json"
 WELCOME_GAMES_PATH = ROOT / "game/data/welcome_games.json"
 CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
-# Shared routes plus MIC-2 per-game profiles (ten games x one track and three feedback sounds).
-EXPECTED_COUNTS = {"music": 13, "effect": 31, "ambience": 1, "note": 4}
+# The result phrase plus three feedback sounds for each of ten profiled games. Composed music
+# and ambience carry their own manifest, checked in test_audio_loops.
+EXPECTED_COUNTS = {"effect": 31, "note": 4}
 EXPECTED_TOTAL = sum(EXPECTED_COUNTS.values())
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -50,37 +51,15 @@ class AudioLicenseTests(unittest.TestCase):
             cls.assets_by_path.setdefault(asset["path"], []).append(asset)
 
     def _routed_paths(self) -> dict[str, set[str]]:
-        """Parse the literal route dictionaries and ambience constant."""
+        """Parse the literal route constants and the per-game feedback table."""
         routed: dict[str, set[str]] = {}
-        for constant, kind in (("MUSIC_PATHS", "music"),):
-            match = re.search(
-                rf"const\s+{constant}\s*:=\s*\{{(.*?)\n\}}",
-                self.audio_director,
-                re.DOTALL,
-            )
-            self.assertIsNotNone(match, f"could not locate {constant} dictionary")
-            paths = {
-                path
-                for path in re.findall(r'"res://(assets/audio/[^"\n]+)"', match.group(1))
-            }
-            routed[kind] = paths
-
         reward = re.search(r'const\s+REWARD_PATH\s*:=\s*"res://(assets/audio/[^"\n]+)"', self.audio_director)
         self.assertIsNotNone(reward, "could not locate REWARD_PATH")
         routed["effect"] = {reward.group(1)}
 
         for profile in self.game_audio["games"].values():
-            if profile.get("music"):
-                routed["music"].add(profile["music"].removeprefix("res://"))
             for sfx_path in profile.get("sfx", {}).values():
                 routed["effect"].add(sfx_path.removeprefix("res://"))
-
-        ambience = re.search(
-            r'const\s+AMBIENCE_PATH\s*:=\s*"res://(assets/audio/[^"\n]+)"',
-            self.audio_director,
-        )
-        self.assertIsNotNone(ambience, "could not locate AMBIENCE_PATH")
-        routed["ambience"] = {ambience.group(1)}
 
         # Keep the production loop's formatted filename visible to this audit.
         self.assertRegex(

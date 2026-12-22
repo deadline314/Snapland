@@ -67,7 +67,7 @@ func _initialize() -> void:
 
 	# Panning: plain numbers and world positions through a camera.
 	sounds.stop_all()
-	_check(CombatAudio._bus(-1.0) == &"SfxPan0" and CombatAudio._bus(0.0) == &"SfxPan2" and CombatAudio._bus(1.0) == &"SfxPan4", "pan steps")
+	_check(CombatAudio.bus_for(-1.0) == &"SfxPan0" and CombatAudio.bus_for(0.0) == &"SfxPan2" and CombatAudio.bus_for(1.0) == &"SfxPan4", "pan steps")
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.make_current()

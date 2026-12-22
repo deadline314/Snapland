@@ -67,7 +67,7 @@ func _run() -> void:
 		if wrapped and position >= PAST_LOOP_SECONDS:
 			break
 	var switch_at := float(Time.get_ticks_usec() - started) / 1000000.0
-	main.audio.play_context("plaza")
+	main.audio.play_context("candy")
 	await get_tree().create_timer(SWITCH_HOLD_SECONDS).timeout
 	recorder.set_recording_active(false)
 	var recording := recorder.get_recording()
@@ -78,7 +78,7 @@ func _run() -> void:
 		return
 	recording.save_to_wav(output_dir.path_join("music-loop-mix.wav"))
 	var report := {
-		"method": "Main AudioDirector context 'game' left playing past one full loop, then switched to 'plaza'; Master bus AudioEffectRecord; no gameplay, no audition",
+		"method": "Main AudioDirector context 'game' left playing past one full loop, then switched to 'candy'; Master bus AudioEffectRecord; no gameplay, no audition",
 		"audio_driver": AudioServer.get_driver_name() if AudioServer.has_method("get_driver_name") else "",
 		"track": player.stream.resource_path, "track_seconds": length,
 		"context_started_seconds": context_started, "expected_loop_seconds": context_started + length,

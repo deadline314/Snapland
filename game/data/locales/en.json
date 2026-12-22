@@ -44,6 +44,10 @@
       "text": "Interaction sounds",
       "source": "互動音效"
     },
+    "settings.ambience_volume": {
+      "text": "Surroundings",
+      "source": "環境聲"
+    },
     "settings.text_speed": {
       "text": "Dialogue speed",
       "source": "對話文字速度"

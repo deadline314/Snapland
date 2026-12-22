@@ -33,7 +33,7 @@ class SilentReviewTests(unittest.TestCase):
             command = command_for("godot", "seams", target)
             self.assertIn("--review-two-loops", command)
             rows = [dict(track=track, turn=turn, length=40, previous=39.9, next=0.01)
-                    for track in ("harbor", "plaza", "game") for turn in (1, 2)]
+                    for track in ("harbor", "candy", "game") for turn in (1, 2)]
             def verify(entries):
                 record = dict(driver="WASAPI", mix_rate=48000, output_bus_muted=True, seams=entries)
                 (target / "seams.json").write_text(json.dumps(record), encoding="utf-8")

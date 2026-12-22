@@ -85,7 +85,7 @@ func play(id: StringName, where: Variant = 0.0, intensity := 1.0) -> bool:
 	var bend := float(rule.bend)
 	var player := voice.player
 	player.stream = stream
-	player.bus = _bus(_pan_of(where))
+	player.bus = bus_for(_pan_of(where))
 	# Harder hits are louder and a little lower; the jitter keeps equal hits from phasing.
 	player.volume_db = _gain_db + lerpf(SOFTEST_DB, 0.0, strength) * (1.0 if strength <= 1.0 else 0.4) + _random.randf_range(-0.8, 0.4)
 	player.pitch_scale = pow(2.0, (_random.randf_range(-bend, bend) + (1.0 - strength) * bend) / 12.0)
@@ -118,7 +118,7 @@ func set_loop(id: StringName, level: float, where: Variant = 0.0) -> void:
 		add_child(player)
 		_loops[id] = player
 	level = minf(level, 1.0)
-	player.bus = _bus(_pan_of(where))
+	player.bus = bus_for(_pan_of(where))
 	player.set_meta(&"level", level)
 	player.volume_db = _gain_db + linear_to_db(lerpf(0.35, 1.0, level))
 	player.pitch_scale = lerpf(0.8, 1.5, level)
@@ -238,7 +238,8 @@ func _pan_of(where: Variant) -> float:
 	return clampf(seen.x / maxf(half, 0.01), -1.0, 1.0)
 
 
-static func _bus(pan: float) -> StringName:
+## Mixer bus for a position from -1 (left) to 1 (right). Buses exist once a CombatAudio is ready.
+static func bus_for(pan: float) -> StringName:
 	return StringName("SfxPan%d" % roundi((pan * 0.5 + 0.5) * (PAN_STEPS - 1)))
 
 

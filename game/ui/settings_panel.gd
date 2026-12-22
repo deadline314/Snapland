@@ -89,7 +89,7 @@ func _t(key: String) -> String:
 
 func _fill_audio() -> void:
 	content.add_child(Paper.section_title(_t("settings.audio.title"),Paper.TEAL))
-	for entry in [["master_volume",0.0,1.0],["music_volume",0.0,1.0],["sfx_volume",0.0,1.0],["text_speed",0.5,2.0]]:
+	for entry in [["master_volume",0.0,1.0],["music_volume",0.0,1.0],["sfx_volume",0.0,1.0],["ambience_volume",0.0,1.0],["text_speed",0.5,2.0]]:
 		_add_slider(str(entry[0]),_t("settings." + str(entry[0])),float(entry[1]),float(entry[2]))
 
 func _fill_play() -> void:

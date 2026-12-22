@@ -13,6 +13,7 @@
     "settings.master_volume": {"source": "總音量", "text": "總音量"},
     "settings.music_volume": {"source": "背景音樂", "text": "背景音樂"},
     "settings.sfx_volume": {"source": "互動音效", "text": "互動音效"},
+    "settings.ambience_volume": {"source": "環境聲", "text": "環境聲"},
     "settings.text_speed": {"source": "對話文字速度", "text": "對話文字速度"},
     "settings.play.title": {"source": "遊玩方式與畫面", "text": "遊玩方式與畫面"},
     "settings.assist": {"source": "輔助遊玩：放寬時間與判定，仍可收藏", "text": "輔助遊玩：放寬時間與判定，仍可收藏"},

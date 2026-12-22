@@ -88,7 +88,7 @@ def verify_seams(output: Path, rate: int, driver: str) -> None:
     if (not isinstance(report, dict) or report.get("driver") != driver
             or report.get("mix_rate") != rate or report.get("output_bus_muted") is not True):
         raise ValueError("Loop recording conditions changed")
-    expected = [(track, turn) for track in ("harbor", "plaza", "game") for turn in (1, 2)]
+    expected = [(track, turn) for track in ("harbor", "candy", "game") for turn in (1, 2)]
     entries = report.get("seams")
     if not isinstance(entries, list) or len(entries) != len(expected):
         raise ValueError("Expected exactly two transitions per track")

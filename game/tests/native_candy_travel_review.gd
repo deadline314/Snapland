@@ -61,7 +61,7 @@ func _ready() -> void:
 	_check(main.world_region == "candy" and Progress.current_region == "candy", "Main saves and builds actual factory")
 	if main.world_region != "candy":
 		await _finish();return
-	_check(main.boat_stage == null and main.audio._active_context == "plaza", "factory has no arrival stage and uses a valid existing audio context")
+	_check(main.boat_stage == null and main.audio._active_context == "candy", "factory has no arrival stage and uses a valid existing audio context")
 	_check(main.world.reduced_motion == Progress.settings.reduced_motion, "factory applies current reduced-motion setting")
 	await _capture("restart-factory" if restart else "factory-arrival")
 	await _walk_to(Vector3(0, 0.2, 0))

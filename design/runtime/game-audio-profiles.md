@@ -1,5 +1,7 @@
 # MIC-2：首區十二款小遊戲的聲音身分
 
+> 2026-12-22：配樂與環境聲已由 MIC-6 的自製曲目取代，見 [聲音說明](../../assets/audio/README.md)。以下保留為當時的研究紀錄；各遊戲的回饋短音與結算壓低規則仍有效。
+
 2026-10-23（Asia/Taipei），開始基準 `2e95cc6`，分支 `feature/gracious-archimedes-nmdgcm`。
 
 ## 問題

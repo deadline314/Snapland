@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "note": "MIC-2 per-game candidates; listening acceptance pending. Games without an entry use the shared game set.",
+  "note": "Beds from tools/audio/music_games.py, listening acceptance pending. Games without an entry keep their district's music and the shared feedback.",
   "games": {
     "game-001": {
-      "music": "res://assets/audio/cc0/games/game-001-music.ogg",
+      "music": "res://assets/audio/music/games/game-001.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-001-interact.wav",
         "success": "res://assets/audio/cc0/games/game-001-success.wav",
@@ -11,7 +11,7 @@
       }
     },
     "game-002": {
-      "music": "res://assets/audio/cc0/games/game-002-music.ogg",
+      "music": "res://assets/audio/music/games/game-002.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-002-interact.wav",
         "success": "res://assets/audio/cc0/games/game-002-success.wav",
@@ -19,7 +19,7 @@
       }
     },
     "game-003": {
-      "music": "res://assets/audio/cc0/games/game-003-music.ogg",
+      "music": "res://assets/audio/music/games/game-003.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-003-interact.wav",
         "success": "res://assets/audio/cc0/games/game-003-success.wav",
@@ -27,7 +27,7 @@
       }
     },
     "game-004": {
-      "music": "res://assets/audio/cc0/games/game-004-music.ogg",
+      "music": "res://assets/audio/music/games/game-004.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-004-interact.wav",
         "success": "res://assets/audio/cc0/games/game-004-success.wav",
@@ -35,7 +35,7 @@
       }
     },
     "game-005": {
-      "music": "res://assets/audio/cc0/games/game-005-music.ogg",
+      "music": "res://assets/audio/music/games/game-005.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-005-interact.wav",
         "success": "res://assets/audio/cc0/games/game-005-success.wav",
@@ -43,7 +43,7 @@
       }
     },
     "game-007": {
-      "music": "res://assets/audio/cc0/games/game-007-music.ogg",
+      "music": "res://assets/audio/music/games/game-007.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-007-interact.wav",
         "success": "res://assets/audio/cc0/games/game-007-success.wav",
@@ -51,7 +51,7 @@
       }
     },
     "game-008": {
-      "music": "res://assets/audio/cc0/games/game-008-music.ogg",
+      "music": "res://assets/audio/music/games/game-008.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-008-interact.wav",
         "success": "res://assets/audio/cc0/games/game-008-success.wav",
@@ -59,7 +59,7 @@
       }
     },
     "game-009": {
-      "music": "res://assets/audio/cc0/games/game-009-music.ogg",
+      "music": "res://assets/audio/music/games/game-009.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-009-interact.wav",
         "success": "res://assets/audio/cc0/games/game-009-success.wav",
@@ -67,7 +67,7 @@
       }
     },
     "game-010": {
-      "music": "res://assets/audio/cc0/games/game-010-music.ogg",
+      "music": "res://assets/audio/music/games/game-010.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-010-interact.wav",
         "success": "res://assets/audio/cc0/games/game-010-success.wav",
@@ -75,7 +75,7 @@
       }
     },
     "game-011": {
-      "music": "res://assets/audio/cc0/games/game-011-music.ogg",
+      "music": "res://assets/audio/music/games/game-011.ogg",
       "sfx": {
         "interact": "res://assets/audio/cc0/games/game-011-interact.wav",
         "success": "res://assets/audio/cc0/games/game-011-success.wav",

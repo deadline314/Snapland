@@ -66,10 +66,10 @@ func _run() -> void:
 	if not await _capture("harbor"):
 		return
 	await _duration(CAPTURE_SECONDS)
-	main.audio.play_context("plaza")
-	_mark("music_context_plaza")
+	main.audio.play_context("candy")
+	_mark("music_context_candy")
 	await _duration(0.9)
-	if not await _capture("plaza"):
+	if not await _capture("candy"):
 		return
 	await _duration(CAPTURE_SECONDS - 0.9)
 	main.audio.play_context("game")
@@ -112,7 +112,7 @@ func _run() -> void:
 		return
 	if "--review-two-loops" in OS.get_cmdline_user_args():
 		Engine.max_fps = 15
-		for context in ["harbor", "plaza", "game"]:
+		for context in ["harbor", "candy", "game"]:
 			if not await _review_loops(context):
 				await _fail("Incomplete loop review for " + context)
 				return
@@ -140,7 +140,7 @@ func _review_loops(context: String) -> bool:
 	if index < 0: return false
 	var player: AudioStreamPlayer = main.audio._music_players[index]
 	if not player.playing or not player.stream is AudioStreamOggVorbis: return false
-	var expected: String = main.audio.MUSIC_PATHS[context]
+	var expected: String = main.audio.Book.paths(main.audio.Book.round_cue("") if context == "game" else context)[0]
 	if player.stream.resource_path != expected or not player.stream.loop: return false
 	var length := player.stream.get_length()
 	if not is_finite(length) or length <= 8.0: return false
@@ -222,7 +222,7 @@ func _finish_capture() -> bool:
 	return true
 
 func _assert_muted() -> bool:
-	for player: AudioStreamPlayer in [main.audio._sfx, main.audio._reward, main.audio._notes, main.audio._dialogue_beep_player, main.audio._ambience]:
+	for player: AudioStreamPlayer in [main.audio._sfx, main.audio._reward, main.audio._notes, main.audio._dialogue_beep_player, main.audio.ambience.bed_player()]:
 		if player.volume_linear != 0.0:
 			return false
 	for player: AudioStreamPlayer in main.audio._music_players:

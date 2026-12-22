@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 import numpy as np
-from scipy import signal
+from scipy import fft, signal
 
 SR = 44100
 TAU = 2 * np.pi
@@ -175,7 +175,7 @@ def shape_spectrum(x: np.ndarray, gain: Callable[[np.ndarray, np.ndarray], np.nd
         idx = np.arange(lead, min(count, lead + 4096))
         block = padded[idx[:, None] * hop + np.arange(size)[None, :]] * window
         t = ((idx * hop + size / 2 - size) / SR)[:, None]
-        block = np.fft.irfft(np.fft.rfft(block, axis=1) * gain(t, hz), size, axis=1) * window
+        block = fft.irfft(fft.rfft(block, axis=1) * gain(t, hz), size, axis=1) * window
         for row, i in enumerate(idx):
             out[i * hop:i * hop + size] += block[row]
             norm[i * hop:i * hop + size] += window ** 2
