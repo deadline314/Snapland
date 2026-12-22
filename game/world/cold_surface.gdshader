@@ -47,7 +47,8 @@ void fragment() {
 	float specular = 0.25;
 	apply_decay(albedo, roughness, specular, world_position, facing, wear);
 	ALBEDO = albedo * backdrop;
-	ROUGHNESS = roughness;
+	// Wet steel shines but never mirrors the sun into one white patch.
+	ROUGHNESS = max(roughness, 0.36);
 	SPECULAR = specular;
 	METALLIC = metal;
 }

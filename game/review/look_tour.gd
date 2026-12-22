@@ -1,6 +1,8 @@
 extends Node3D
 ## Rendering and cost survey of real play positions, not a claim of gameplay.
 ## Arguments after `--`: `spots=harbor,toy,road:phone,-30:-66 phases=noon,night quality=high perf=1`.
+## A spot may also name a place in a district's own metres and a view height:
+## `spots=harbor@12/-4,harbor@0/0@30`.
 ## Writes one PNG per view and look.json (frame time, draws, primitives).
 
 const DistrictSites = preload("res://game/world/district_sites.gd")
@@ -32,8 +34,14 @@ func _run() -> void:
 	world.set_sticker_count(180)
 	world.apply_settings({"graphics_quality": options.quality})
 	var spots: Array = PLACES.keys() + DistrictSites.regions() if options.spots.is_empty() else Array(options.spots.split(","))
-	for spot: String in spots:
+	for wanted: String in spots:
+		var parts := wanted.split("@")
+		var spot := parts[0]
 		var at := _place(world, spot)
+		if parts.size() > 1 and DistrictSites.SITES.has(spot):
+			var local := parts[1].split_floats("/")
+			at = DistrictSites.SITES[spot].at + Vector3(local[0], 0.2, local[1])
+		world.camera.size = parts[2].to_float() if parts.size() > 2 else world.ISLAND_VIEW_HEIGHT
 		if DistrictSites.SITES.has(spot): world.district_host.ensure(spot)
 		world.place_player(at)
 		world.settle_avatar()
@@ -42,7 +50,7 @@ func _run() -> void:
 			world.set_time_of_day(phase)
 			for frame in 18: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			var name := "%s-%s" % [spot.replace(":", "_"), phase]
+			var name := "%s-%s" % [wanted.replace("@", "_").replace("/", "_").replace(":", "_"), phase]
 			if options.perf == "1": await _measure(name)
 			get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
 	var file := FileAccess.open(out.path_join("look.json"), FileAccess.WRITE)

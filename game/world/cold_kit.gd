@@ -13,6 +13,10 @@ const HAZE := preload("res://game/world/haze_sheet.gdshader")
 const SCREEN := preload("res://game/world/live_screen.gdshader")
 const NEON := preload("res://game/world/neon_glow.gdshader")
 const BEAM := preload("res://game/world/light_beam.gdshader")
+const REFLECTION := preload("res://game/world/wet_reflection.gdshader")
+const DRIP := preload("res://game/world/drip.gdshader")
+const POOL := preload("res://game/world/spot_pool.gdshader")
+const CARD := preload("res://game/world/painted_card.gdshader")
 
 const STEEL := Color("#4a5459")
 const DARK := Color("#20272b")
@@ -32,6 +36,9 @@ var kit: Kit
 var world: Node3D
 ## Light cones and lit fog, faded together by set_night().
 var beams: Array[ShaderMaterial] = []
+## Lamp streaks on wet ground; neon ones burn at every hour.
+var _lamp_streaks: ShaderMaterial
+var _pools: ShaderMaterial
 
 
 func _init(scenery_kit: Kit) -> void:
@@ -93,6 +100,24 @@ func container(at: Vector3, length: float, paint: Color, yaw := 0.0, solid := tr
 	kit.contact(at, length + 0.5, 2.8, turn)
 
 
+## A container thrown down at any angle, sunk or stacked; `frame` places the
+## middle of its floor. `open` leaves its door end black and one leaf swung out.
+func tumbled_container(frame: Transform3D, length: float, paint: Color, open := false) -> void:
+	var turn := frame.basis
+	kit.surface(material("corrugated")).add(frame * Vector3(0, 1.2, 0), Vector3(length, 2.3, 2.2), turn, paint)
+	var trim := paint.darkened(0.42)
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.5, 0.5]: kit.detail.box(frame * Vector3(x * length, 1.2, z * 2.2), Vector3(0.14, 2.4, 0.14), trim, turn)
+		for y: float in [0.08, 2.36]: kit.detail.box(frame * Vector3(x * length, y, 0), Vector3(0.13, 0.13, 2.2), trim, turn)
+	for y: float in [0.08, 2.36]:
+		for z: float in [-0.5, 0.5]: kit.detail.box(frame * Vector3(0, y, z * 2.2), Vector3(length, 0.13, 0.13), trim, turn)
+	if open:
+		kit.detail.box(frame * Vector3(length * 0.5 + 0.02, 1.2, 0), Vector3(0.04, 2.1, 1.9), Color("#07090a"), turn)
+		kit.detail.box(frame * Vector3(length * 0.5 + 0.5, 1.2, 1.12), Vector3(1.0, 2.14, 0.07), paint.darkened(0.2), turn * Basis(Vector3.UP, 0.35))
+	else:
+		for z: float in [-0.62, -0.22, 0.22, 0.62]: kit.detail.box(frame * Vector3(length * 0.5 + 0.06, 1.2, z), Vector3(0.05, 2.0, 0.05), STEEL, turn)
+
+
 ## Poured jersey barrier.
 func barrier(at: Vector3, length := 1.8, yaw := 0.0, striped := false) -> void:
 	slab("concrete", at + Vector3(0, 0.14, 0), Vector3(length, 0.28, 0.6), BONE.darkened(0.15), yaw)
@@ -125,6 +150,19 @@ func cable(from: Vector3, to: Vector3, sag := 0.5, thickness := 0.03, paint := D
 		var t := float(step) / STEPS
 		var next := from.lerp(to, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
 		kit.detail.tube((last + next) * 0.5, thickness, thickness, last.distance_to(next) + 0.01, paint, 4, _along(next - last))
+		last = next
+
+
+## Heavy chain hanging between two points; a taut one has little sag.
+func chain(from: Vector3, to: Vector3, sag := 0.3, paint := STEEL) -> void:
+	var length := from.distance_to(to) + sag
+	var links := maxi(3, int(length / 0.17))
+	var last := from
+	for index in range(1, links + 1):
+		var share := float(index) / links
+		var next := from.lerp(to, share) - Vector3(0, sag * 4.0 * share * (1.0 - share), 0)
+		var turn := _along(next - last) * Basis(Vector3.UP, PI * 0.5 * (index % 2))
+		kit.detail.box((last + next) * 0.5, Vector3(0.1, last.distance_to(next) + 0.05, 0.035), paint.darkened(0.18 * (index % 2)), turn)
 		last = next
 
 
@@ -344,8 +382,88 @@ func haze(center: Vector3, size: Vector2, color: Color, strength := 0.2, drift :
 	return sheet
 
 
+## Light streak on wet ground from a source `height` metres above `foot`, drawn
+## toward the camera where a mirror would put it. `steady` ones (neon) burn at
+## every hour; the others follow set_night(). `foot` lies on the ground or water.
+func reflection(foot: Vector3, height: float, color: Color, width := 0.8, strength := 0.5, steady := true) -> void:
+	var key := "cold:streak:%s" % ("neon" if steady else "lamp")
+	var lit := world.material_cache.get(key) as ShaderMaterial
+	if lit == null:
+		lit = _moving(REFLECTION, key)
+		if not steady: _lamp_streaks = lit
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE
+	var sheet := kit.batch(key, plane, lit)
+	sheet.painted = true
+	var ahead := Vector3(kit.view_basis.z.x, 0, kit.view_basis.z.z)
+	var climb := ahead.length() / maxf(kit.view_basis.z.y, 0.05)
+	ahead = ahead.normalized()
+	var length := maxf(1.2, height * climb * 1.75)
+	sheet.add(foot + ahead * length * 0.5 + Vector3(0, 0.024, 0), Vector3(width, 1.0, length), Basis(Vector3.UP.cross(ahead), Vector3.UP, ahead), Color(color, strength))
+
+
+## Soft disc of light on the ground under a small fixture that has no light of
+## its own; follows set_night().
+func pool(at: Vector3, radius: float, color: Color, strength := 0.4) -> void:
+	const KEY := "cold:pool"
+	if _pools == null:
+		_pools = ShaderMaterial.new()
+		_pools.shader = POOL
+		_pools.set_shader_parameter("pool_color", Color.WHITE)
+		_pools.set_shader_parameter("falloff", 2.2)
+		world.material_cache[KEY] = _pools
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE
+	var discs := kit.batch(KEY, plane, _pools)
+	discs.painted = true
+	discs.add(at + Vector3(0, 0.03, 0), Vector3(radius * 2.0, 1.0, radius * 2.0), Basis.IDENTITY, Color(color, strength))
+
+
+## Painted cut-out standing upright on `ground`, `height` metres tall as seen by
+## the camera. `look` sets painted_card uniforms (fill, lit_energy, sway, tint).
+## Returns null, with one warning, when the picture is missing.
+func card(path: String, ground: Vector3, height: float, yaw := 0.0, look := {}, region := Rect2()) -> MeshInstance3D:
+	var art := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if art == null:
+		push_warning("Painted card is missing: " + path)
+		return null
+	var key := "cold:card:%s:%s" % [path, look]
+	var paint := world.material_cache.get(key) as ShaderMaterial
+	if paint == null:
+		paint = _moving(CARD, key)
+		paint.set_shader_parameter("art", art)
+		for setting: String in look: paint.set_shader_parameter(setting, look[setting])
+	var full := Vector2(art.get_size())
+	if region.size == Vector2.ZERO: region = Rect2(Vector2.ZERO, full)
+	var tall := height / kit.view_basis.y.y
+	var half := height * region.size.aspect() * 0.5
+	var from := region.position / full
+	var to := region.end / full
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+		tool.set_normal(Vector3.BACK)
+		tool.set_uv(from + (to - from) * corner)
+		tool.add_vertex(Vector3((corner.x * 2.0 - 1.0) * half, (1.0 - corner.y) * tall, 0))
+	var sheet: MeshInstance3D = world._mesh(tool.commit(), ground, paint, false)
+	sheet.rotation.y = yaw
+	return sheet
+
+
+## A leak at `lip` dripping onto something `fall` metres below.
+func drip(lip: Vector3, fall: float) -> void:
+	const KEY := "cold:drip"
+	var wet := world.material_cache.get(KEY) as ShaderMaterial
+	if wet == null: wet = _moving(DRIP, KEY)
+	var drops := kit.batch(KEY, kit.unit_post, wet)
+	drops.painted = true
+	drops.add(lip, Vector3(0.035, 0.13, 0.035), Basis.IDENTITY, Color(1, 1, 1, clampf(fall * 0.1, 0.01, 1.0)))
+
+
 ## Call from the region's apply_time_of_day: cones fade out in daylight.
 func set_night(lamp_level: float, by_day := 0.25) -> void:
+	if _pools != null: _pools.set_shader_parameter("intensity", clampf(lamp_level / 0.82, 0.0, 1.0))
+	if _lamp_streaks != null: _lamp_streaks.set_shader_parameter("level", clampf(lamp_level / 0.82, 0.0, 1.0))
 	for lit in beams: lit.set_shader_parameter("intensity", float(lit.get_meta("strength")) * lerpf(by_day, 1.0, clampf(lamp_level / 0.82, 0.0, 1.0)))
 
 
