@@ -30,13 +30,13 @@ var second_said := false
 
 func _init() -> void:
 	verb = "引它壓下來"
-	hint = [["方向鍵", "站進餅堆，再跑開"]]
+	hint = [["方向鍵", "站進餅乾堆，再跑開"]]
 	round_seconds = 50.0
 	thresholds = [300, 1000, 2300]
-	verdicts = ["你跟夾心一樣厚。", "封了幾片，鞋底留著。", "機器以為你是領班。", "三層全封，你一層都沒有。"]
+	verdicts = ["你現在跟夾心一樣厚。", "有封了幾片，上面有你的鞋印。", "機器以為你是領班。", "三層都封好了，沒有把你封進去。"]
 	variants = [
-		{"id": "spread", "label": "餅掉得很散", "clump": 0.35, "gap": 0.62},
-		{"id": "clump", "label": "餅一把一把掉", "clump": 0.8, "gap": 0.7},
+		{"id": "spread", "label": "餅乾會掉得到處都是", "clump": 0.35, "gap": 0.62},
+		{"id": "clump", "label": "餅乾會一把一把掉下來", "clump": 0.8, "gap": 0.7},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "壓合"
@@ -166,7 +166,7 @@ func _stamp(press: Dictionary) -> void:
 			crushed += 1
 	press.count = count
 	if under(press, at, -9.0 if assisted else -3.0):
-		blunder("壓平了", FLAT, at)
+		blunder("你被壓扁了", FLAT, at)
 		return
 	if under(press, at, 26.0): feel(&"near", 0.9, at)
 	# Luck does not pay: he has to have lured it somewhere first.

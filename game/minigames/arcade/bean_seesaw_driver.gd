@@ -30,14 +30,14 @@ var fast_said := false
 
 
 func _init() -> void:
-	verb = "兩手各顧一邊"
+	verb = "兩隻手各管一邊"
 	hint = [["←", "左盤換邊"], ["→", "右盤換邊"]]
 	round_seconds = 45.0
 	thresholds = [260, 900, 1700]
-	verdicts = ["左手不知道右手在幹嘛。", "兩手有一手能用。", "左右都沒閒著。", "你可以同時上兩個班。"]
+	verdicts = ["左手不知道右手在做什麼。", "兩隻手，有一隻可以用。", "左手右手都沒有閒著。", "你可以同時上兩個班了。"]
 	variants = [
-		{"id": "pairs", "label": "兩邊同時落", "offset": 0.0},
-		{"id": "stagger", "label": "左右錯開落", "offset": 0.5},
+		{"id": "pairs", "label": "兩邊同時掉", "offset": 0.0},
+		{"id": "stagger", "label": "左右輪流掉", "offset": 0.5},
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "過秤"
@@ -76,7 +76,7 @@ func _push(button: StringName) -> void:
 func _play(delta: float) -> void:
 	if heat() >= 0.5 and not fast_said:
 		fast_said = true
-		say("秤砣包了糖紙", false)
+		say("秤砣有包糖果紙", false)
 		sound(0)
 	next_beat -= delta
 	if next_beat <= 0.0:
@@ -127,7 +127,7 @@ func _arrive(drop: Dictionary) -> void:
 		slam_side = side
 		drops.clear()
 		next_beat = 0.5
-		blunder("秤砣", SLAM, Vector2(LANES[side][drop.lane], PAN_Y))
+		blunder("接到秤砣了", SLAM, Vector2(LANES[side][drop.lane], PAN_Y))
 		return
 	caught_at[side] = clock
 	drop.y = 900.0
@@ -135,7 +135,7 @@ func _arrive(drop: Dictionary) -> void:
 	sound(2)
 	if pair_beat == int(drop.beat) and pair_side != side:
 		pair_at = clock
-		add_score(PAIR_PAY, "同落")
+		add_score(PAIR_PAY, "同時接到")
 		feel(&"big", 0.7)
 		sound(3)
 		pair_beat = -1

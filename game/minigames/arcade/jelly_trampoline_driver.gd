@@ -47,14 +47,14 @@ var spin_said := false
 
 
 func _init() -> void:
-	verb = "彈出去"
-	hint = [["← →", "瞄準"], ["空白鍵", "發射"], ["再按一次", "空中多彈一下"]]
+	verb = "把果凍彈出去"
+	hint = [["← →", "瞄準"], ["空白鍵", "射出去"], ["再按一次", "在空中多彈一下"]]
 	round_seconds = 50.0
 	thresholds = [480, 900, 1250]
-	verdicts = ["果凍黏在你臉上。", "螺絲掉了一地。", "分料塔矮了一截。", "整座塔讓你拆成零件。"]
+	verdicts = ["果凍黏在你的臉上。", "螺絲掉得滿地都是。", "分料塔矮了一截。", "整座塔都被你拆成零件了。"]
 	variants = [
-		{"id": "rows", "label": "排得整齊", "layout": 0},
-		{"id": "rings", "label": "兩圈齒輪", "layout": 1},
+		{"id": "rows", "label": "排得很整齊", "layout": 0},
+		{"id": "rings", "label": "有兩圈齒輪", "layout": 1},
 	]
 	participation_buttons = [&"action", &"left", &"right"]
 	score_label = "落料"
@@ -188,7 +188,7 @@ func _fly(bit: float) -> void:
 		_after_ball()
 	elif ball.y > SYRUP + 40.0:
 		flying = false
-		if chain <= 1: blunder("白丟", SPLAT, Vector2(ball.x, SYRUP))
+		if chain <= 1: blunder("都沒撞到", SPLAT, Vector2(ball.x, SYRUP))
 		else: sound(0)
 		_after_ball()
 
@@ -215,7 +215,7 @@ func _strike(peg: Dictionary) -> void:
 
 func _after_ball() -> void:
 	if not pegs.any(func(peg: Dictionary) -> bool: return peg.kind == "can" and peg.hit_at < 0.0):
-		add_score(CLEAR_PAY, "清空一層")
+		add_score(CLEAR_PAY, "清掉一層")
 		feel(&"big")
 		_fill_rack()
 

@@ -36,14 +36,14 @@ var frozen_way := Vector2i.RIGHT
 
 
 func _init() -> void:
-	verb = "推過去"
-	hint = [["方向鍵", "走"], ["空白鍵", "推冰"]]
+	verb = "把冰推過去"
+	hint = [["方向鍵", "走"], ["空白鍵", "推冰塊"]]
 	round_seconds = 55.0
 	thresholds = [240, 900, 1800]
-	verdicts = ["你現在是第三十六塊冰。", "鎖開了一個，手指少感覺。", "警衛排隊去回收場。", "冷凍庫的門現在是裝飾。"]
+	verdicts = ["你現在是第三十六塊冰。", "有開了一個鎖，手指沒有感覺了。", "警衛都在排隊去回收場。", "冷凍庫的門現在只是裝飾。"]
 	variants = [
-		{"id": "full", "label": "冰塊堆滿", "blocks": 27, "guards": 3},
-		{"id": "sparse", "label": "冰少，警衛多", "blocks": 19, "guards": 4},
+		{"id": "full", "label": "冰塊很多", "blocks": 27, "guards": 3},
+		{"id": "sparse", "label": "冰塊少，警衛多", "blocks": 19, "guards": 4},
 	]
 	participation_buttons = []
 	score_label = "開鎖"
@@ -99,7 +99,7 @@ func _hang_lock() -> void:
 func _play(delta: float) -> void:
 	if heat() >= 0.5 and not thaw_said:
 		thaw_said = true
-		say("警衛換了電池", false)
+		say("警衛換好電池了", false)
 		sound(0)
 	for list in [flats, shards]:
 		for index in range(list.size() - 1, -1, -1):
@@ -191,7 +191,7 @@ func _strike_lock(wall: Vector2i) -> bool:
 		if lock.cell != wall or lock.open_at > 0.0: continue
 		lock.open_at = clock
 		opened += 1
-		add_score(LOCK_PAY, "鎖開了")
+		add_score(LOCK_PAY, "鎖打開了")
 		feel(&"big")
 		sound(3)
 		return true
@@ -206,7 +206,7 @@ func _crush(block: Dictionary) -> void:
 		block.crushed += 1
 		flats.append({"cell": spot, "at_time": clock})
 		var count := mini(int(block.crushed), GUARD_PAY.size() - 1)
-		add_score(GUARD_PAY[count] - GUARD_PAY[count - 1], "壓扁" if count == 1 else "一次 %d 台" % count)
+		add_score(GUARD_PAY[count] - GUARD_PAY[count - 1], "壓扁了" if count == 1 else "一次 %d 台" % count)
 		sound(1 + count)
 
 
@@ -232,7 +232,7 @@ func _patrol(delta: float) -> void:
 		if place(guard).distance_to(at()) < 0.55:
 			frozen_way = -look
 			guards.erase(guard)
-			blunder("急速冷凍", FROZEN, ORIGIN + (at() + Vector2(0.5, 0.5)) * CELL)
+			blunder("你結冰了", FROZEN, ORIGIN + (at() + Vector2(0.5, 0.5)) * CELL)
 			return
 
 

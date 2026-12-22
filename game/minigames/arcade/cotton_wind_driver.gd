@@ -46,10 +46,10 @@ func _init() -> void:
 	hint = [["方向鍵", "滾"], ["比球小", "會黏上"], ["比球大", "會撞散"]]
 	round_seconds = 55.0
 	thresholds = [240, 850, 1650]
-	verdicts = ["你被自己捲進去了。", "一顆會走路的灰塵。", "倉庫少了一台販賣機。", "整條產線都在你球上。"]
+	verdicts = ["你被自己的棉球捲進去了。", "看起來像一顆會走路的灰塵。", "倉庫裡少了一台販賣機。", "整條產線都黏在你的球上。"]
 	variants = [
-		{"id": "clutter", "label": "零件滿地", "small": 1.35, "big": 0.9},
-		{"id": "heavy", "label": "剛進大貨", "small": 1.0, "big": 1.4},
+		{"id": "clutter", "label": "滿地都是零件", "small": 1.35, "big": 0.9},
+		{"id": "heavy", "label": "剛進了一批大的", "small": 1.0, "big": 1.4},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "棉重"
@@ -125,7 +125,7 @@ func _touch() -> void:
 		if fits(thing.size):
 			things.remove_at(index)
 			_stick(str(thing.kind), gap.angle(), thing.size)
-			add_score(int(thing.pay), "黏走" if float(thing.size) >= 70.0 else "")
+			add_score(int(thing.pay), "黏走了" if float(thing.size) >= 70.0 else "")
 			sound(mini(4, 1 + int(float(thing.size) / 22.0)))
 			if float(thing.size) >= 70.0: feel(&"big")
 			continue
@@ -151,7 +151,7 @@ func _bump(gap: Vector2, size_now: float) -> void:
 	if hard:
 		girth = maxf(START * 0.8, girth * 0.95)
 		if not stuck.is_empty(): stuck.pop_back()
-		add_mistake("太大了")
+		add_mistake("這個太大了")
 
 
 func _bear(delta: float) -> void:
@@ -167,13 +167,13 @@ func _bear(delta: float) -> void:
 		bear_on = false
 		bear_gone_at = clock
 		_stick("bear", (-gap).angle(), BEAR_SIZE)
-		add_score(BEAR_PAY, "熊也黏上去")
+		add_score(BEAR_PAY, "連熊都黏上去了")
 		feel(&"big", 1.5)
 		sound(4)
 		return
 	girth = maxf(START, girth * 0.72)
 	while stuck.size() > 3: stuck.pop_back()
-	blunder("被踩過去", SQUASHED, at)
+	blunder("你被踩過去了", SQUASHED, at)
 
 
 func _back() -> void:

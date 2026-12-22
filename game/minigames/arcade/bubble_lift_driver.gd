@@ -32,14 +32,14 @@ var hurry_said := false
 
 
 func _init() -> void:
-	verb = "剛好裝滿"
-	hint = [["← ↑ →", "放進哪一台"], ["↓", "倒掉"]]
+	verb = "剛剛好裝滿"
+	hint = [["← ↑ →", "選一台放進去"], ["↓", "倒掉"]]
 	round_seconds = 60.0
 	thresholds = [300, 1000, 2200]
-	verdicts = ["三台都在酸槽底下。", "送走幾台，鋼索在哭。", "磅秤可以下班了。", "你比磅秤還準。"]
+	verdicts = ["三台都掉到酸槽底下了。", "有送走幾台，鋼索一直在叫。", "磅秤可以下班了。", "你抓得比磅秤還要準。"]
 	variants = [
-		{"id": "ten", "label": "每台載重十", "limits": [10, 10, 10]},
-		{"id": "mixed", "label": "三台載重不同", "limits": [7, 10, 13]},
+		{"id": "ten", "label": "每一台都是載十公斤", "limits": [10, 10, 10]},
+		{"id": "mixed", "label": "三台載的重量不一樣", "limits": [7, 10, 13]},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "載重"
@@ -105,7 +105,7 @@ func _push(button: StringName) -> void:
 func _play(delta: float) -> void:
 	if heat() >= 0.5 and not hurry_said:
 		hurry_said = true
-		say("輸送帶加速", false)
+		say("輸送帶變快了", false)
 		sound(0)
 	for lift in lifts:
 		if lift.act != "wait" and clock - float(lift.since) > (LEAVE if lift.act == "leave" else PLUNGE):
@@ -141,7 +141,7 @@ func _arrive() -> void:
 		fell = target
 		streak = 0
 		_next()
-		blunder("超重", PLUNGE, Vector2(LIFTS[fell], 420))
+		blunder("超重了", PLUNGE, Vector2(LIFTS[fell], 420))
 		return
 	sound(2)
 	if room == 0:

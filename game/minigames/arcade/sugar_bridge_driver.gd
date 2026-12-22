@@ -45,13 +45,13 @@ var camera := 0.0
 
 func _init() -> void:
 	verb = "盪過去"
-	hint = [["按住", "拋糖繩"], ["放開", "飛出去"]]
+	hint = [["按住", "丟糖繩"], ["放開", "飛出去"]]
 	round_seconds = 50.0
 	thresholds = [220, 750, 1300]
-	verdicts = ["你現在是一支棒棒糖。", "送了幾顆，袖子在冒煙。", "領班說繩子不用還了。", "吊車司機今天可以請假。"]
+	verdicts = ["你現在變成一支棒棒糖。", "有送到幾顆，你的袖子在冒煙。", "領班說，繩子不用還他了。", "吊車司機今天可以請假了。"]
 	variants = [
-		{"id": "steady", "label": "鉤子很牢", "rust": 0.0, "gap": 300.0},
-		{"id": "rust", "label": "有些鉤子鏽了", "rust": 0.34, "gap": 280.0},
+		{"id": "steady", "label": "鉤子都很牢", "rust": 0.0, "gap": 300.0},
+		{"id": "rust", "label": "有些鉤子生鏽了", "rust": 0.34, "gap": 280.0},
 	]
 	participation_buttons = [&"action"]
 	score_label = "過料"
@@ -201,7 +201,7 @@ func _pick() -> void:
 			armful += 1
 			sound(3)
 			feel(&"hit", 0.5)
-			if armful == ARMS: say("抱不下了", false)
+			if armful == ARMS: say("抱不動了", false)
 	for hopper in hoppers:
 		if hopper.used or absf(at.x - hopper.at.x) > 40.0: continue
 		if absf(at.y - hopper.at.y) > MOUTH * (1.25 if assisted else 1.0):
@@ -223,7 +223,7 @@ static func pay(count: int) -> int:
 func _burn() -> void:
 	armful = 0
 	tied = -1
-	blunder("熟了", BURNT, Vector2(at.x, syrup()))
+	blunder("你熟了", BURNT, Vector2(at.x, syrup()))
 
 
 func _back() -> void:

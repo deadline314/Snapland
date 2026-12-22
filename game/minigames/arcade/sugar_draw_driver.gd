@@ -33,14 +33,14 @@ var saw_said := false
 
 
 func _init() -> void:
-	verb = "圈起來"
+	verb = "把它們圈起來"
 	hint = [["方向鍵", "跑一圈，碰到自己的絲"]]
 	round_seconds = 50.0
 	thresholds = [220, 700, 1300]
-	verdicts = ["你把自己包成了糖。", "捆了幾台，絲很細。", "領班用手量，沒話說。", "整個車庫都在你的絲裡。"]
+	verdicts = ["你把自己包成一顆糖了。", "有捆到幾台，絲拉得很細。", "領班用手量過，沒有話說。", "整個車庫都在你的絲裡面。"]
 	variants = [
 		{"id": "crowd", "label": "機器人很多", "count": 12, "speed": 74.0},
-		{"id": "quick", "label": "機器人跑很快", "count": 10, "speed": 92.0},
+		{"id": "quick", "label": "機器人跑得很快", "count": 10, "speed": 92.0},
 	]
 	participation_buttons = STEER_INPUT
 	score_label = "捆貨"
@@ -78,7 +78,7 @@ func _warm_up(delta: float) -> void:
 func _play(delta: float) -> void:
 	if heat() >= 0.4 and not saw_said:
 		saw_said = true
-		say("紅的會剪線", false)
+		say("紅色的會剪斷絲", false)
 		sound(0)
 	_run(delta)
 	_drive(delta)
@@ -163,7 +163,7 @@ func _meet() -> void:
 		if Vector2(robot.at).distance_to(at) < HIT * (0.8 if assisted else 1.0):
 			robot.way = (Vector2(robot.at) - at).normalized()
 			thread.clear()
-			blunder("捆到自己", WOUND, at)
+			blunder("捆到自己了", WOUND, at)
 			return
 		# A saw cuts the thread; everything else shies away from it.
 		for index in range(0, thread.size() - 3, 2):
@@ -184,7 +184,7 @@ func _snap(index: int) -> void:
 	thread = thread.slice(index + 3)
 	if snap_line.size() < 6: return
 	snap_at = clock
-	say("絲斷了", false)
+	say("絲斷掉了", false)
 	sound(0)
 
 

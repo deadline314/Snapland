@@ -42,14 +42,14 @@ var turn_said := false
 
 
 func _init() -> void:
-	verb = "沿線刻"
-	hint = [["方向鍵", "帶針"], ["按住空白鍵", "加熱，分數加倍"]]
+	verb = "沿著虛線刻"
+	hint = [["方向鍵", "帶著針走"], ["按住空白鍵", "加熱，分數加倍"]]
 	round_seconds = 55.0
 	thresholds = [320, 1200, 2600]
-	verdicts = ["整塊被兔子端走了。", "有一片像齒輪。", "倉庫的鎖認得這把。", "模具廠問你缺不缺工。"]
+	verdicts = ["整塊被兔子端走了。", "有一片看起來像齒輪。", "倉庫的鎖認得你這一把。", "模具廠問你，他們缺人你要不要來。"]
 	variants = [
-		{"id": "hard", "label": "剛出冷凍庫，脆", "strict": 0.85, "melt": 1.25},
-		{"id": "soft", "label": "放一下午，軟", "strict": 1.2, "melt": 0.8},
+		{"id": "hard", "label": "剛從冷凍庫拿出來，很脆", "strict": 0.85, "melt": 1.25},
+		{"id": "soft", "label": "放了一個下午，很軟", "strict": 1.2, "melt": 0.8},
 	]
 	participation_buttons = []
 	score_label = "刻工"
@@ -118,7 +118,7 @@ func _play(delta: float) -> void:
 		turned += pace(SPIN) * delta
 		if not turn_said:
 			turn_said = true
-			say("桌子在轉", false)
+			say("桌子開始轉了", false)
 			sound(0)
 	hot = holding(&"action")
 	heat_up = clampf(heat_up + (delta / (MELT_SECONDS * float(variant.melt)) if hot else -delta * COOL), 0.0, 1.0)
@@ -151,7 +151,7 @@ func _follow(delta: float) -> void:
 		stray += delta / window(CRACK_SECONDS)
 		clean = false
 		if stray >= 1.0:
-			_snap("裂了")
+			_snap("裂掉了")
 			return
 	else:
 		if stray > 0.55: feel(&"near", 0.8, HUB + needle.rotated(turned))
@@ -171,7 +171,7 @@ func _finish_piece() -> void:
 	pieces += 1
 	done_at = clock
 	done_line = line
-	add_score(DONE_PAY + (CLEAN_PAY if clean else 0), "一刀到底" if clean else "刻好一片")
+	add_score(DONE_PAY + (CLEAN_PAY if clean else 0), "一次刻完" if clean else "刻好一片了")
 	feel(&"big")
 	sound(3)
 	_new_piece()

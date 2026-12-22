@@ -31,13 +31,13 @@ var bear_said := false
 
 func _init() -> void:
 	verb = "翻過來"
-	hint = [["空白鍵", "踩板子"], ["按住", "翻模"], ["放開", "落平"]]
+	hint = [["空白鍵", "踩踏桿"], ["按住", "翻模"], ["放開", "平平落地"]]
 	round_seconds = 45.0
 	thresholds = [260, 700, 1250]
-	verdicts = ["模具把你的手當成餅。", "沒裂的有一盤。", "領班拿去給新人看。", "模具見到你自己翻面。"]
+	verdicts = ["模具把你的手當成餅乾咬。", "沒有裂掉的有一盤。", "領班拿去給新來的人看。", "模具看到你，就會自己翻面。"]
 	variants = [
-		{"id": "light", "label": "薄模，飛得高", "air": 1.5, "wobble": 0.0},
-		{"id": "heavy", "label": "厚模，轉得快", "air": 1.28, "wobble": 0.16},
+		{"id": "light", "label": "模具薄，飛得高", "air": 1.5, "wobble": 0.0},
+		{"id": "heavy", "label": "模具厚，轉得快", "air": 1.28, "wobble": 0.16},
 	]
 	participation_buttons = [&"action"]
 	score_label = "計件"
@@ -66,7 +66,7 @@ func _rest() -> void:
 		bear_at = clock
 		if not bear_said:
 			bear_said = true
-			say("熊來幫忙踩", false)
+			say("熊來幫你踩", false)
 			sound(0)
 
 
@@ -105,7 +105,7 @@ func _land() -> void:
 	if lean > FLAT * (1.35 if assisted else 1.0):
 		act = "bite"
 		act_at = clock
-		blunder("咬到了", BITE)
+		blunder("被咬到了", BITE)
 		return
 	landed_turns = turns
 	landed_true = lean <= TRUE_FLAT
@@ -113,14 +113,14 @@ func _land() -> void:
 	act_at = clock
 	angle = 0.0
 	if turns < 1:
-		say("沒翻", false)
+		say("沒有翻", false)
 		sound(0)
 		return
 	paid = TURN_PAY[mini(turns, TURN_PAY.size() - 1)]
 	if landed_true: paid = int(paid * 1.5)
 	pay_at = clock
 	tray += turns
-	add_score(paid, "%d 圈%s" % [turns, "，全平" if landed_true else ""])
+	add_score(paid, "%d 圈%s" % [turns, "，很平" if landed_true else ""])
 	if turns >= 3: feel(&"big", 0.8 + 0.1 * turns)
 	elif lean > FLAT * 0.75: feel(&"near", 0.8)
 	sound(3)

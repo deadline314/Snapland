@@ -40,13 +40,13 @@ var second_said := false
 
 
 func _init() -> void:
-	verb = "傳出去"
-	hint = [["方向鍵", "傳給隔壁"], ["按住空白鍵", "傳過頭，加倍"]]
+	verb = "把紙飛機傳出去"
+	hint = [["方向鍵", "傳給隔壁"], ["按住空白鍵", "跳過一桌，分數加倍"]]
 	round_seconds = 55.0
 	thresholds = [260, 800, 1500]
-	verdicts = ["配方很有嚼勁。", "出去一張，字糊了。", "領班只聞到紙味。", "明天對面工廠賣一樣的糖。"]
+	verdicts = ["配方吃起來很有嚼勁。", "有傳出去一張，字都糊掉了。", "領班只有聞到紙的味道。", "明天對面的工廠會賣一樣的糖。"]
 	variants = [
-		{"id": "sleepy", "label": "有人在睡", "sleep": 4, "snitch": 1},
+		{"id": "sleepy", "label": "有人在睡覺", "sleep": 4, "snitch": 1},
 		{"id": "snitch", "label": "有人會告狀", "sleep": 1, "snitch": 3},
 	]
 	participation_buttons = []
@@ -124,7 +124,7 @@ func _push(button: StringName) -> void:
 func _throw(way: Vector2i) -> void:
 	if flight < 1.0: return
 	if crew[holder] == "sleep" and held_for < window(0.9) * 0.9:
-		say("他還沒醒", false)
+		say("他還沒有醒", false)
 		return
 	long_throw = holding(&"action")
 	var next := holder + way * (2 if long_throw else 1)

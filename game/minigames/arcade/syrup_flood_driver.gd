@@ -46,14 +46,14 @@ var warned := false
 
 
 func _init() -> void:
-	verb = "堵起來"
+	verb = "把管子焊好"
 	hint = [["方向鍵", "跑、爬梯"], ["按住空白鍵", "焊"]]
 	round_seconds = 55.0
 	thresholds = [220, 600, 1000]
-	verdicts = ["地板沒了，你也是。", "漏得比較慢了。", "廠長問你要不要轉正。", "管子現在比新的還厚。"]
+	verdicts = ["地板不見了，你也不見了。", "有漏得比較慢了。", "廠長問你，要不要當正式員工。", "這些管子現在比新的還厚。"]
 	variants = [
-		{"id": "drip", "label": "到處滴一點", "gap": 1.0, "age": 0.0},
-		{"id": "old", "label": "老管子，一破就大", "gap": 1.12, "age": 2.4},
+		{"id": "drip", "label": "到處都在滴", "gap": 1.0, "age": 0.0},
+		{"id": "old", "label": "管子很舊，一破就是大洞", "gap": 1.12, "age": 2.4},
 	]
 	participation_buttons = []
 	score_label = "焊補"
@@ -116,7 +116,7 @@ func _play(delta: float) -> void:
 	if flood >= 100.0:
 		flood = 40.0
 		while leaks.size() > 1: leaks.pop_back()
-		blunder("地板化了", FALL, feet)
+		blunder("地板塌掉了", FALL, feet)
 	elif flood > 78.0 and not warned:
 		warned = true
 		feel(&"near", 1.0)
@@ -198,7 +198,7 @@ func _weld(delta: float) -> void:
 	sealed_at = clock
 	welding = -1
 	flood = maxf(0.0, flood - RELIEF[size_now])
-	add_score(PAY[size_now], ["補好", "補好", "堵住大洞"][size_now] if size_now == 2 else "")
+	add_score(PAY[size_now], ["補好了", "補好了", "大洞堵住了"][size_now] if size_now == 2 else "")
 	if size_now == 2: feel(&"big")
 	sound(1 + size_now)
 
