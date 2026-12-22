@@ -68,7 +68,7 @@ func _run() -> void:
 	if is_instance_valid(story_marker):
 		story_marker.visibility_changed.connect(func() -> void: marker_states.append(story_marker.visible))
 	main.world.interact()
-	_check(main.modal_kind == "dialogue" and main.dialogue[0].speaker == "小角" and main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("幕幕")),
+	_check(main.modal_kind == "dialogue" and main.dialogue[0].speaker == "小角" and main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("臂章")),
 		"real world interaction opens the on-duty story")
 	_check(main.cue_pantomime and is_instance_valid(main.stage_cues) and main.stage_cues.find_child("StageMirror", false, false) != null,
 		"the greeting opens on the reflection bowing first, without a subtitle")
@@ -187,9 +187,9 @@ func _save_then_replay() -> bool:
 		flip.pressed.emit()
 		var back_text := main.overlay.find_child("PhotoViewerBackText", true, false) as Label
 		var back_card := main.overlay.find_child("PhotoViewerBack", true, false) as Control
-		_check(back_card != null and back_card.visible and back_text != null and back_text.text.contains("鏡子會先鞠躬")
+		_check(back_card != null and back_card.visible and back_text != null and back_text.text.contains("團長說他留下來帶路")
 			and not (main.overlay.find_child("PhotoViewerImage", true, false) as Control).visible,
-			"its back is a pencilled page of the premiere script")
+			"its back is a torn page of the duty log")
 		flip.pressed.emit()
 		_check((main.overlay.find_child("PhotoViewerImage", true, false) as Control).visible and not back_card.visible, "turning it again shows the photo")
 	var replay := main.overlay.find_child("PhotoViewerReplayStory", true, false) as Button

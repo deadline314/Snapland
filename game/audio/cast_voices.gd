@@ -15,6 +15,8 @@ const CAST := {
 	"糖姨": {"hz":554.0, "tone":Vector3(0.16,0.04,-108.0), "gap":66, "notes":[0,-2,-5]},
 	"露露": {"hz":842.0, "tone":Vector3(0.36,0.12,-32.0), "gap":46, "notes":[0,3]},
 	"幕幕": {"hz":509.0, "tone":Vector3(0.07,0.18,76.0), "gap":72, "notes":[-2,0,5]},
+	# The register borrows his face, not his voice: lower, with a tired fall.
+	"團長": {"hz":431.0, "tone":Vector3(0.21,0.26,-126.0), "gap":74, "notes":[0,-3,-5]},
 }
 
 

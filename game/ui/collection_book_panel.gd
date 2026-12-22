@@ -448,8 +448,8 @@ func _entries() -> Array[Dictionary]:
 				if identity.get("zone", "") != _region: continue
 				entries.append(_game_entry(game,identity,false))
 			if _region == Programme.REGION and _progress != null and _progress.photos.has(Finale.ID):
-				entries.append(_entry(Finale.ID, "謝幕 · 最後一頁", "翻面讀署名，回謝幕台可重演。"))
-			var explorations := [{"id":"photo-welcome-explore-1","name":"花壇會眨眼","how":"選表情並拍照。"},{"id":"photo-welcome-explore-2","name":"歡迎字樣的影子","how":"把字樣投影對準牆上空框後拍照。"},{"id":"photo-welcome-explore-3","name":"長椅雙人份","how":"借立牌、坐上長椅後按快門。"},{"id":"photo-welcome-story-1","name":"照片多了一條尾巴","how":"完成迎賓主線對話。"},{"id":"photo-welcome-quest-1","name":"吉祥物的尾巴危機","how":"完成小角的三步委託。"},{"id":"photo-welcome-quest-2","name":"廣播即興救場","how":"完成阿浪的三步委託。"}] if _region=="welcome" else []
+				entries.append(_entry(Finale.ID, "第 312 格", "翻面是日誌最後一頁。回謝幕台可重走。"))
+			var explorations := [{"id":"photo-welcome-explore-1","name":"花壇裡的眼睛","how":"站上腳印，擺表情再拍。"},{"id":"photo-welcome-explore-2","name":"歡迎牌的影子","how":"轉展示燈，影子進框再拍。"},{"id":"photo-welcome-explore-3","name":"保人合照","how":"借小角立牌，坐長椅拍照。"},{"id":"photo-welcome-story-1","name":"門第一次開","how":"到導覽亭找票票報到。"},{"id":"photo-welcome-quest-1","name":"替小角作保","how":"辦完小角的三步差事。"},{"id":"photo-welcome-quest-2","name":"被轉過的入口牌","how":"辦完阿浪的三步差事。"}] if _region=="welcome" else []
 			for exploration in explorations:
 				var item := _entry(str(exploration.id),str(exploration.name),str(exploration.how))
 				if item.id == WELCOME_STORY: item.story_region = "welcome"
@@ -479,7 +479,7 @@ func _entries() -> Array[Dictionary]:
 		"time":
 			if _region!="welcome": return entries
 			if _progress.photos.has(ClosingParty.ID):
-				entries.append(_entry(ClosingParty.ID, "閉園派對 · 全員到齊", "在月影劇台拍下的第一張員工合照。可回到三腳架旁重演。"))
+				entries.append(_entry(ClosingParty.ID, "員工大合照 · 多一個人", "月影劇台拍的。直播沒關。回三腳架可重拍。"))
 			for phase in _time_phases:
 				var id := str(phase.get("id",""))
 				entries.append(_entry(TimeOfDay.postcard_id(id),str(phase.get("label","時段"))+" · "+str(phase.get("clock","")),"切換到這個時段，為園區拍攝紀念明信片。"))
@@ -675,7 +675,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		status.text="已收藏 · 主線"
 		tile.tooltip_text="翻看照片與故事"
 	if collected and entry.has("story_errand"):
-		status.text="已收藏 · 委託"
+		status.text="已收藏 · 差事"
 	if entry.has("fail_game"):
 		status.text="已收藏 · 可重播" if collected else "還沒失敗過"
 		tile.tooltip_text="重播失敗瞬間" if collected else "失敗一次就會留下"
@@ -746,7 +746,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 			backdrop.region = DistrictArt.cell(sheet, index, 2.0)
 			texture = backdrop
 			illustration = true
-	var back := ScriptPages.page(photo_id)
+	var back := ScriptPages.page(photo_id, _progress.photos.get(photo_id, {}) if _progress != null else {})
 	if texture == null and back.is_empty():
 		if entry.has("story_region"):
 			story_replay_requested.emit(str(entry.story_region))

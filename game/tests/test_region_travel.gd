@@ -403,7 +403,7 @@ func _candy_ui() -> void:
 				"Sky park album lists each delivered game under its own slot number")
 	main._close()
 	main._show_tasks()
-	_check(_labels(main.overlay).contains("糖果工廠的委託") and main.overlay.find_child("Errand_photo-candy-quest-2",true,false) != null and main.overlay.find_child("Task_quest-001",true,false)==null, "candy tasks name the current region and preserve welcome quest destination")
+	_check(_labels(main.overlay).contains("糖果工廠的差事") and main.overlay.find_child("Errand_photo-candy-quest-2",true,false) != null and main.overlay.find_child("Task_quest-001",true,false)==null, "candy tasks name the current region and preserve welcome quest destination")
 	main._close()
 	main._show_achievements()
 	await _frames(3)

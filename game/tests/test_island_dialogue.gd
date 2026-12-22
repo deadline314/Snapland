@@ -31,9 +31,9 @@ func _run() -> void:
 	await get_tree().process_frame
 	_panel.finished.connect(func(): _finished = true)
 	_panel.advance_requested.connect(_advance_test_line)
-	_panel.show_line("票票", "船已靠岸。沿木棧橋進廣場。", 0)
+	_panel.show_line("票票", "職稱刮掉了，剩一個『班』字。", 0)
 	assert(_panel.visible and _panel.speaker_label.text == "票票", "the dialogue panel shows the current speaker")
-	assert(_panel.text_label.text == "船已靠岸。沿木棧橋進廣場。", "the dialogue panel keeps the complete subtitle visible to assistive readers")
+	assert(_panel.text_label.text == "職稱刮掉了，剩一個『班』字。", "the dialogue panel keeps the complete subtitle visible to assistive readers")
 	assert(_panel.text_label.visible_characters == 0, "the dialogue line starts with typewriter reveal")
 	assert(_panel.advance_button.text == _panel.ADVANCE_REVEAL_TEXT and _panel.is_revealing(), "while text is revealing the one advance control offers to show the whole line")
 	_panel.reveal_all()
@@ -53,7 +53,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	assert(_panel.side == "right" and bust.get_global_rect().position.x > note.get_global_rect().position.x, "the walker answers from the right")
 	assert(get_viewport().get_visible_rect().encloses(note.get_global_rect()) and get_viewport().get_visible_rect().encloses(bust.get_global_rect()), "the docked note and bust stay on screen")
-	_panel.show_line("票票", "一句會說很久的話，讓胸像跟著晃一晃。", 1, false, "right")
+	_panel.show_line("票票", "員工證拿正，這台掃描機比我還老，你急也沒用。", 1, false, "right")
 	assert(_panel.side == "right", "a caller can dock the note to the speaker's side")
 	var bobbed := false
 	for frame in 12:
@@ -70,7 +70,7 @@ func _run() -> void:
 	_panel.text_label.visible_characters = _panel.text_label.text.length()
 	await get_tree().process_frame
 	assert(_panel.advance_button.text == _panel.ADVANCE_LAST_TEXT, "a naturally finished last line offers to finish the conversation")
-	_panel.show_line("票票", "船已靠岸。沿木棧橋進廣場。", 0)
+	_panel.show_line("票票", "職稱刮掉了，剩一個『班』字。", 0)
 	_panel.reveal_all()
 	_panel.advance_button.pressed.emit()
 	assert(_panel.speaker_label.text == "小角", "the advance button proceeds to the next speaker")
@@ -91,7 +91,7 @@ func _run() -> void:
 	await get_tree().create_timer(0.1).timeout
 	assert(_audio._dialogue_beep_streams["票票"].data != _audio._dialogue_beep_streams["小角"].data, "each actor uses a distinct synthesized pitch")
 	assert(_audio.Voices.CAST["票票"].gap != _audio.Voices.CAST["小角"].gap, "each actor has a distinct but bounded beep cadence")
-	assert(_audio._dialogue_beep_streams.size() == 8)
+	assert(_audio._dialogue_beep_streams.size() == 9)
 	assert(_audio._dialogue_beep_player.max_polyphony == 1)
 	for actor: String in _audio._dialogue_beep_streams:
 		var voice: AudioStreamWAV = _audio._dialogue_beep_streams[actor]
@@ -107,7 +107,7 @@ func _run() -> void:
 	await get_tree().create_timer(0.1).timeout
 	_audio.set_dialogue_active(true)
 	var signatures: Array[int] = []
-	for actor: String in ["主角","票票","阿浪","小角","糖姨","露露","幕幕","怪盜"]:
+	for actor: String in ["主角","票票","阿浪","小角","糖姨","露露","幕幕","怪盜","團長"]:
 		assert(_audio.play_dialogue_phrase(actor, "台詞"))
 		var phrase: AudioStreamWAV = _audio._dialogue_beep_player.stream
 		assert(phrase.get_length() < 0.38 and phrase.get_length() > 0.18, "short voice with room for a click")
@@ -185,7 +185,7 @@ func _advance_test_line() -> void:
 	if _panel.text_label.visible_characters != -1 and _panel.text_label.visible_characters < _panel.text_label.text.length():
 		_panel.reveal_all()
 	else:
-		_panel.show_line("小角", "尾巴彩帶也能當構圖靈感。", 1)
+		_panel.show_line("小角", "少來。它七年沒理過我。", 1)
 
 
 func _frames(count: int) -> void:

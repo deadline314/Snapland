@@ -82,7 +82,7 @@ const IDENTITY_REGIONS := {
 }
 const ZONE_ICONS := ["⚓","✿","☼","✦","⚙","❀","⬡","◉","◇","☆"]
 ## The final zone's line on its gate and map entry (park.json gives it no theme).
-const FINAL_THEME := "幕幕劇團的地底首演：整本相冊就是今晚的節目。"
+const FINAL_THEME := "名冊主機就在舞台底下。門一直鎖著，風扇一直在轉。"
 const CREAM = Color("#edddb8")
 const TEAL = Color("#246c6c")
 const CORAL = Color("#da705c")
@@ -1987,15 +1987,15 @@ func _build_avenue() -> void:
 	# Leave the complete imp silhouette clear of the foreground lamp planter.
 	var imp_position := Vector3(-4.1,0,-7.5)
 	_npc(imp_position,CORAL,"小角")
-	_point("quest-001","吉祥物的尾巴危機",imp_position)
+	_point("quest-001","替小角作保",imp_position)
 	_npc(Vector3(3.4,0,-4.0),TEAL,"阿浪")
-	_point("quest-002","廣播即興救場",Vector3(3.4,0,-4.0))
-	_point("explore-001","花壇會眨眼",Vector3(-3,0,-25))
+	_point("quest-002","被轉過的入口牌",Vector3(3.4,0,-4.0))
+	_point("explore-001","花壇裡的眼睛",Vector3(-3,0,-25))
 	_flowerbed(Vector3(-4.6,0,-25.6),3)
-	_point("explore-002","歡迎字樣的影子",Vector3(0.6,0,-31))
+	_point("explore-002","歡迎牌的影子",Vector3(0.6,0,-31))
 	var bench := _box(Vector3(-0.4,0.7,-37.4),Vector3(2,0.3,0.7),GOLD,true)
 	bench.material_override = _wood_material(Color("#c9a25e"))
-	_point("explore-003","長椅雙人份",Vector3(-0.4,0,-36.1))
+	_point("explore-003","保人合照",Vector3(-0.4,0,-36.1))
 	_arch(IslandLayout.district_point("stage",Vector3(0,0,-45)),"倒影大道",Color("#655178"),5)
 	_point("rift","查看倒影大道",IslandLayout.district_point("stage",Vector3(0,0,-43)))
 	preload("res://game/world/party_camera.gd").place(self)

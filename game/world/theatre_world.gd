@@ -131,9 +131,9 @@ const HOUSE_DARK := {"backstage": 0.0, "house": 1.0, "pit": 1.0, "stage": 0.7, "
 const HOUSE_FADE := 1.6
 const LINK_OVERLAP := 0.6
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, 0.30)]
-const PROGRAMME := "節目單上寫著：「今晚的節目，是你一路收集來的整本相冊。」最後一頁空著，鉛筆字和劇本一樣：「謝幕照，大家都在框裡。」"
-const COSTUMES := ["迎賓大道的彩帶披肩", "潮汐碼頭的水手領巾", "糖果工廠的糖霜圍裙", "霓虹夜市的燈籠斗篷", "鏡之馬戲團的亮片背心",
-	"發條玩具城的發條背包", "苔光溫室的花瓣帽", "幽幽旅館的門僮帽", "雲端遊樂場的雲朵圍巾", "星光影城的導演帽"]
+const PROGRAMME := "節目單只印一行：今晚客滿。日期是七年前，往後每一天都有人用原子筆打勾。"
+const COSTUMES := ["迎賓大道的剪票背心", "潮汐碼頭的防水領巾", "糖果工廠的膠圍裙", "霓虹夜市的雨衣", "馬戲團的亮片背心",
+	"玩具城的工具背帶", "苔光溫室的濾芯面罩", "幽幽旅館的門僮帽", "雲端遊樂場的安全繩", "星光影城的場記帽"]
 
 static var _links: Array[Dictionary] = []
 
@@ -186,11 +186,11 @@ func _build_region_geometry() -> void:
 	await build_pause()
 	_life.hold_still()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("theatre:ticket", "售票亭 · 看今晚的節目單", TICKET_POINT)
-	_point("theatre:costumes", "後台 · 翻翻十區的戲服", COSTUME_POINT)
-	_point("theatre:pit", "樂池 · 請樂團起個音", PIT_POINT)
-	_point("theatre:spotlight", "舞台 · 站上聚光燈", SPOTLIGHT_POINT)
-	_point("theatre:bow", "謝幕台 · 練習與合照", BOW_POINT)
+	_point("theatre:ticket", "售票亭 · 看節目單", TICKET_POINT)
+	_point("theatre:costumes", "後台 · 翻十區的戲服", COSTUME_POINT)
+	_point("theatre:pit", "樂池 · 按一個音", PIT_POINT)
+	_point("theatre:spotlight", "舞台 · 站進燈下", SPOTLIGHT_POINT)
+	_point("theatre:bow", "謝幕台 · 站上金星", BOW_POINT)
 	_show_level(false)
 	current_area = _area_at_position(ENTRY)
 
@@ -455,7 +455,7 @@ func read_programme() -> String:
 func rummage_costumes() -> String:
 	_costume = (_costume + 1) % COSTUMES.size()
 	_life.swing_costumes(_costume)
-	return "十區的戲服掛滿衣架。%s旁邊有一套披風、手套和帽子，和照片邊角的一模一樣。" % COSTUMES[_costume]
+	return "十區的戲服掛成一排。%s，名條被剪掉了。旁邊空一個衣架，掛牌寫團長。" % COSTUMES[_costume]
 
 
 func costume_index() -> int:
@@ -464,18 +464,18 @@ func costume_index() -> int:
 
 func strike_up() -> String:
 	_life.strike_up()
-	return "樂池裡的樂器自己跳了一下，奏出一聲「噹——」。觀眾席好像有誰在偷偷鼓掌。"
+	return "樂池的譜還翻在第三小節。角落那張椅子，自己往後挪了一點。"
 
 
 func take_spotlight() -> String:
 	_life.flare_spotlight()
-	return "聚光燈「啪」地打在你身上。台下一片黑，只聽得到自己的心跳。"
+	return "聚光燈自己跟過來，停在你臉上。控制台沒有人。"
 
 
 func practise_bow() -> String:
 	_life.shower_petals()
 	_host().play_action("celebrate")
-	return "你練習謝幕，金星上灑滿花瓣。"
+	return "你練習謝幕。台下有人拍了一下手，又停了。"
 
 
 func _process(delta: float) -> void:

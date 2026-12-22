@@ -1,26 +1,32 @@
 extends RefCounted
-## The premiere's script, found one page at a time on the backs of the main
-## story stickers. Each district's greeting photo also catches something at the
-## edge of the frame that does not belong to the shot: a cape corner, a glove,
-## a hat brim. Nothing here names who it is (see design/03-story/staging-research.md).
+## The camera's paper was cut from one night's duty log, so every main story
+## sticker carries a torn page on its back. The pages are numbered in the order
+## of that night, not in the order a player opens the districts, and only read
+## as one account at the end (design/07-cold-park/script.md). Each greeting
+## photo also catches a cape corner, a glove or a hat brim at its edge: the
+## troupe leader, who has been walking around without a face of his own.
 
 const Finale = preload("res://game/story/theatre_finale.gd")
 const PAGES := {
-	"photo-harbor-story-1": {"page": 6, "clue": "glove", "text": "第六幕　船笛響一聲。海鷗答一聲。\n如果台下沒人答，就把這一段放兩遍。"},
-	"photo-candy-story-1": {"page": 7, "clue": "hat", "text": "第七幕　第一排的餅乾是台詞，第二排才是點心。\n備忘，兩排不可以放在同一個盤子。"},
-	"photo-hotel-story-1": {"page": 8, "clue": "cape", "text": "第八幕　睡不著的時候，先數十區的燈。\n數到第十盞，就輪到我說『晚安』。"},
-	"photo-sky-story-1": {"page": 9, "clue": "hat", "text": "第九幕　風把話送得太遠，我再練小聲一點。\n如果還有人聽到，請對著風笑一下。"},
-	"photo-cinema-story-1": {"page": 10, "clue": "glove", "text": "第十幕　最後一格不要剪。\n跑慢一點也沒關係，大家說會等我。"},
-	"photo-welcome-story-1": {"page": 1, "clue": "cape", "text": "第一幕　客人上岸。\n燈要亮，船笛要短，讓客人自己走上棧橋。\n（我站在旁邊就好。旁邊的旁邊。）"},
-	"photo-nightmarket-story-1": {"page": 2, "clue": "glove", "text": "第二幕　夜市的燈牌借三分鐘當開場燈。\n宵夜的鈴聲＝開演鈴？\n開場白寫在點心紙上了——不要被外送拿走！"},
-	"photo-circus-story-1": {"page": 3, "clue": "cape", "text": "第三幕　鏡子會先鞠躬，演員不要搶拍。\n開場白還沒寫完……\n第一句：「歡迎來到——」（後面忘了）"},
-	"photo-toy-story-1": {"page": 4, "clue": "hat", "text": "第四幕　借車站的鈴當提示。\n是哪一站？拍下來就記得了。\n帽子要兩面都能戴，緊張的時候才不會戴反。"},
-	"photo-garden-story-1": {"page": 5, "clue": "glove", "text": "第五幕　留一個亮著的座位給晚到的人。\n他們不會出現在照片裡，\n但他們會來。"},
+	"photo-harbor-story-1": {"page": 6, "clue": "glove", "text": "00:41　碼頭問，船能不能開。\n總部說不准。\n我跟他說，等一下。"},
+	"photo-candy-story-1": {"page": 7, "clue": "hat", "text": "01:15　糖廠送上來三百份糖水。\n紙條寫：先喝，喝完再決定。"},
+	"photo-hotel-story-1": {"page": 8, "clue": "cape", "text": "01:50　旅館客滿，走廊也躺滿了。\n907 讓給帶小孩的那家。\n我反正不會睡。"},
+	"photo-sky-story-1": {"page": 9, "clue": "hat", "text": "02:34　摩天輪最高那車還有人在揮手。\n我把窗簾拉上了。"},
+	"photo-cinema-story-1": {"page": 10, "clue": "glove", "text": "03:08　總部傳來名單，312 個。\n附註：由值班員一人確認。"},
+	"photo-welcome-story-1": {"page": 1, "clue": "cape", "text": "值班日誌\n22:40　末班船離港。島上 1,204 人。\n咖啡，三顆糖。"},
+	"photo-nightmarket-story-1": {"page": 2, "clue": "glove", "text": "23:05　夜市跳電兩次。\n總部來電：照常營業，\n直播不能斷。"},
+	"photo-circus-story-1": {"page": 3, "clue": "cape", "text": "23:31　觀眾困在鏡廊。\n團長說他留下來帶路。\n我准了。"},
+	"photo-toy-story-1": {"page": 4, "clue": "hat", "text": "23:58　列車停在第四站，47 人。\n站長問開不開門。\n我說，等一下。"},
+	"photo-garden-story-1": {"page": 5, "clue": "glove", "text": "00:20　溫室停機。\n空氣剩 892 人份。\n數了三次，還是 892。"},
 }
 const CLUES := ["cape", "glove", "hat"]
 
-static func page(photo_id: String) -> Dictionary:
-	if photo_id == Finale.ID: return Finale.PAGE.duplicate()
+## `record` is the saved photo: the last page depends on what the player chose.
+static func page(photo_id: String, record: Dictionary = {}) -> Dictionary:
+	if photo_id == Finale.ID:
+		var last := Finale.PAGE.duplicate()
+		last.text = Finale.PAGE_BY_ANSWER.get(str(record.get("answer", "")), last.text)
+		return last
 	return (PAGES.get(photo_id, {}) as Dictionary).duplicate()
 
 ## The edge clue for a district's greeting photo ("" when it has none).

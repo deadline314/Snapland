@@ -5,39 +5,44 @@ const STORY_DATA_PATH := "res://game/data/first_park_story.json"
 const REQUIRED_CHARACTER_IDS := ["ticket", "imp", "announcer"]
 const ALLOWED_SPEAKERS := ["票票", "小角", "阿浪", "主角"]
 ## Conversation conditions. Each listed atom adds one point of salience.
-const CONVERSATION_CONDITIONS := ["story_photo", "steps", "complete", "incomplete", "started_any", "time_phase"]
+const CONVERSATION_CONDITIONS := ["story_photo", "steps", "complete", "incomplete", "started_any", "time_phase", "cards", "photos", "answer"]
+## Later turns of the main story outrank small talk about the opening errands:
+## a promotion ("cards": [from, to] ordinary stickers), a kept group photograph
+## ("photos": [ids]) and the finale's last frame ("answer": "signed" or "blank").
+const LATE_STORY_WEIGHT := {"cards": 3, "photos": 5, "answer": 2}
+const FINALE_ANSWERS := ["signed", "blank"]
 const QUEST_IDS := ["quest-001", "quest-002"]
 const QUEST_STEP_COUNT := 3
 
 # Keep the original three-step quiz data available to existing main.gd callers.
 const QUESTS: Dictionary = {
 	"quest-001": {
-		"id": "quest-001", "title": "小角的尾巴彩帶試拍", "photo_id": "photo-welcome-quest-1",
+		"id": "quest-001", "title": "替小角作保", "photo_id": "photo-welcome-quest-1",
 		"steps": [
-			{"prompt": "小角想把哪個小失誤變成新構圖靈感？", "options": ["打結尾巴的樣子", "地上的腳印", "入口旗幟"], "correct": 0, "feedback": "把打結的樣子想成彩帶主題，先試拍看看。"},
-			{"prompt": "要先確認新構圖是否好拍，可以怎麼做？", "options": ["用玩家自己的角色試拍", "蓋住人物的臉", "把相機收起來"], "correct": 0, "feedback": "先用自己的角色確認取景流程，再決定構圖。"},
-			{"prompt": "最後要怎麼留下這張合照？", "options": ["選個姿勢再按快門", "等尾巴自己打蝴蝶結", "請票票寄存相機"], "correct": 0, "feedback": "試拍完成，小角有了調整構圖的參考。"}
+			{"prompt": "門第二次退件，缺什麼？", "options": ["保人", "尾巴", "停車證"], "correct": 0, "feedback": "小角認識的人裡，只有你有臉。"},
+			{"prompt": "保人全身照要拍誰？", "options": ["拍你自己", "拍鞋子就好", "拍票票"], "correct": 0, "feedback": "鞋子也要入鏡，方便日後指認。"},
+			{"prompt": "拱門的鏡頭怎麼辦？", "options": ["用彩帶擋住", "跟它講道理", "請它吃飯"], "correct": 0, "feedback": "裝飾而已。誰問都這樣講。"}
 		]
 	},
 	"quest-002": {
-		"id": "quest-002", "title": "廣播即興救場", "photo_id": "photo-welcome-quest-2",
+		"id": "quest-002", "title": "被轉過的入口牌", "photo_id": "photo-welcome-quest-2",
 		"steps": [
-			{"prompt": "阿浪剛才把入口說成哪裡？", "options": ["出口", "海底", "員工休息室"], "correct": 0, "feedback": "沒錯，入口出口只差一個方向，差點把大家送回港口。"},
-			{"prompt": "指向迎賓大道入口的箭頭該朝哪邊？", "options": ["朝園區裡面", "朝回船碼頭", "朝天空"], "correct": 0, "feedback": "箭頭轉正了，這次不用搭船回來。"},
-			{"prompt": "選哪句話替廣播收尾？", "options": ["歡迎來玩，迷路也算探索！", "本亭今日停止思考。", "請把票票寄到失物招領。"], "correct": 0, "feedback": "票票笑了。阿浪說廣播亭終於通過口試。"}
+			{"prompt": "牌子昨晚被轉去哪邊？", "options": ["維護線外", "餐廳", "天上"], "correct": 0, "feedback": "照著走的那團，今天少兩個。"},
+			{"prompt": "入口箭頭該指哪裡？", "options": ["園區裡面", "碼頭", "維護線"], "correct": 0, "feedback": "阿浪拿焊槍出來了。"},
+			{"prompt": "今天的稿怎麼唸？", "options": ["照牌子唸", "照稿子唸", "不唸"], "correct": 0, "feedback": "扣八百。他當門票錢。"}
 		]
 	}
 }
 
 const EXPLORATIONS: Array[Dictionary] = [
-	{"id": "explore-001", "zone": "welcome", "title": "花壇會眨眼", "interaction": "觀察花壇眼睛跟隨角色；站到地面笑臉上按表情鈕，讓花朵一起眨眼後拍貼。", "hint": "花壇旁牌子畫著笑臉與腳印。", "photo_id": "photo-welcome-explore-1"},
-	{"id": "explore-002", "zone": "welcome", "title": "歡迎字樣的影子", "interaction": "旋轉大道展示燈，讓歡迎字樣投影落到牆上空框；按牆邊快門取卡。", "hint": "空框內有字樣輪廓與燈光箭頭。", "photo_id": "photo-welcome-explore-2"},
-	{"id": "explore-003", "zone": "welcome", "title": "長椅雙人份", "interaction": "坐到長椅並放下免費借用的吉祥物立牌；按扶手快門取得合照卡。", "hint": "椅上有兩個座位圖示與立牌借用架。", "photo_id": "photo-welcome-explore-3"}
+	{"id": "explore-001", "zone": "welcome", "title": "花壇裡的眼睛", "interaction": "花壇的感應器會跟著人轉。站上腳印，擺個表情，等它眨眼時拍照。", "hint": "花壇旁畫著腳印。", "photo_id": "photo-welcome-explore-1"},
+	{"id": "explore-002", "zone": "welcome", "title": "歡迎牌的影子", "interaction": "轉動展示燈，把歡迎字樣的影子對進牆上的框，再按快門。", "hint": "牆上有框，燈座能轉。", "photo_id": "photo-welcome-explore-2"},
+	{"id": "explore-003", "zone": "welcome", "title": "保人合照", "interaction": "借一塊小角立牌放上長椅，坐到旁邊，按扶手上的快門。", "hint": "立牌在長椅旁的借用架。", "photo_id": "photo-welcome-explore-3"}
 ]
 
 const PROLOGUE_ENTRY: Dictionary = {
-	"id": "prologue-boat", "title": "開船前的小插曲", "status": "available", "replayable": true,
-	"description": "在晚風號甲板整理相機、試看取景並向島上招手；可直接下船，或從遊園選單重看。"
+	"id": "prologue-boat", "title": "晚風號，末班", "status": "available", "replayable": true,
+	"description": "重看靠岸前那一分鐘。看完回到原地。"
 }
 
 var _story_data: Dictionary = {}
@@ -185,6 +190,10 @@ func _validate_conversations() -> Array[String]:
 					errors.append("%s names unknown quest '%s'" % [label, str(quest_id)])
 			if when.has("time_phase") and not TimeOfDay.phase_ids().has(str(when.time_phase)):
 				errors.append("%s names unknown time phase" % label)
+			if when.has("cards") and not (when.cards is Array and (when.cards as Array).size() == 2):
+				errors.append("%s needs a [from, to] sticker range" % label)
+			if when.has("answer") and not FINALE_ANSWERS.has(str(when.answer)):
+				errors.append("%s names an unknown finale answer" % label)
 			for line in entry.lines:
 				if not line is Dictionary or not ALLOWED_SPEAKERS.has(str(line.get("speaker", ""))) or str(line.get("text", "")).strip_edges().is_empty():
 					errors.append("%s has unknown speaker or empty text" % label)
@@ -198,7 +207,8 @@ func _validate_conversations() -> Array[String]:
 
 ## Picks what a character says for the current saved state. The most specific
 ## matching entry wins; equally specific entries rotate by least recent view.
-## state: {"story_photo": bool, "steps": {quest_id: int}, "time_phase": String}.
+## state: {"story_photo": bool, "steps": {quest_id: int}, "time_phase": String,
+## "cards": int, "photos": Dictionary, "answer": String}.
 func conversation_for(character_id: String, state: Dictionary) -> Dictionary:
 	var conversations: Dictionary = _story_data.get("conversations", {})
 	var entries: Array = conversations.get(character_id, [])
@@ -238,6 +248,7 @@ func _conversation_salience(when: Dictionary) -> int:
 		match str(key):
 			"steps": salience += (when.steps as Dictionary).size()
 			"complete", "incomplete": salience += (when[key] as Array).size()
+			"cards", "photos", "answer": salience += int(LATE_STORY_WEIGHT[key])
 			_: salience += 1
 	return salience
 
@@ -262,6 +273,15 @@ func _conversation_matches(when: Dictionary, state: Dictionary) -> bool:
 		if underway != bool(when.started_any):
 			return false
 	if when.has("time_phase") and str(when.time_phase) != str(state.get("time_phase", "")):
+		return false
+	if when.has("cards"):
+		var cards := int(state.get("cards", 0))
+		if cards < int(when.cards[0]) or cards > int(when.cards[1]):
+			return false
+	for photo_id in when.get("photos", []):
+		if not (state.get("photos", {}) as Dictionary).has(photo_id):
+			return false
+	if when.has("answer") and str(when.answer) != str(state.get("answer", "")):
 		return false
 	return true
 

@@ -245,12 +245,12 @@ func _three_catches_reward_once() -> void:
 	_check(thief.sprite.frame == Poses.SHEEPISH, "the closing scene holds the actor, not a smoke cloud")
 	_check(thief.visible and main.cue_pantomime and is_instance_valid(main.stage_cues) and main._stage_actor("thief") == thief.sprite,
 		"the closing scene opens on the thief himself, sweating, with no subtitle")
-	_check(main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("首演")), "he lets the premiere slip without saying who he is")
+	_check(main.dialogue.any(func(line: Dictionary) -> bool: return str(line.get("text", "")).contains("那年")), "he remembers the player without saying who he is")
 	main._cancel_dialogue()
 	_check(not is_instance_valid(main.stage_cues), "skipping the scene hands the view back")
 	main._show_achievements()
 	var back := main.overlay.find_child("AchievementBack_" + progress.THIEF_ACHIEVEMENT, true, false) as Label
-	_check(back != null and back.text.contains("首演道具組"), "the mask keepsake's back carries the prop-crew stamp")
+	_check(back != null and back.text.contains("團長專用"), "the mask keepsake's back says whose it was")
 	main._close()
 	_run_for(Thief.PUFF_SECONDS + 0.1, START)
 	var again: Dictionary = progress.record_thief_catch()

@@ -20,7 +20,7 @@ func _ready() -> void:
 	Progress.photos[Party.ID] = {}
 	Progress.photos.erase("photo-theatre-game-8")
 	Progress.photos["photo-theatre-devil-8"] = {}
-	_check(not Finale.ready(Progress) and Finale.hint(Progress).contains("1 幕"), "a demon card cannot replace an act")
+	_check(not Finale.ready(Progress) and Finale.hint(Progress).contains("1 道"), "a demon card cannot replace an act")
 	Progress.photos.erase("photo-theatre-devil-8")
 	await launch()
 	await run_finale()
@@ -44,8 +44,8 @@ func run_finale() -> void:
 	_check(main.modal_kind == "" and not Progress.photos.has(Finale.ID), "practice open at seven")
 	_check(Progress.complete_game("game-128", false), "fill the eighth slot")
 	_check(Finale.ready(Progress) and Programme.count(Progress.photos, true) == 0, "no extra difficulty or score required")
-	_check(not Finale.validate(Progress, {"scenery": "theatre"}) and not Finale.validate(Progress, {"scenery": 1}), "reject invalid setups")
-	_check(not Progress.record_finale_photo({"scenery": "toy"}, "", ""), "no empty file record")
+	_check(not Finale.validate(Progress, {"scenery": "theatre", "answer": "signed"}) and not Finale.validate(Progress, {"scenery": "toy"}) and not Finale.validate(Progress, {"scenery": 1, "answer": "blank"}), "reject invalid setups")
+	_check(not Progress.record_finale_photo({"scenery": "toy", "answer": "blank"}, "", ""), "no empty file record")
 	await _settle()
 	if not await enter_bow("PractiseBow"): return
 	_check(main.modal_kind == "" and not main.world.blocked, "keep rehearsal")
@@ -87,6 +87,16 @@ func run_finale() -> void:
 	_click(scene.get_global_rect().position + scene.size * Vector2(0.02,0.59))
 	_check(owner.story.beat == Beat.JOIN and scene.is_processing() != small, "call the director at the left edge")
 	await linger("join", 81)
+	for entry in Finale.LOG:
+		_key(KEY_SPACE)
+		_check(owner.story.beat == entry, "read the log one entry at a time")
+		await linger("log-%d" % entry, 60)
+	_key(KEY_SPACE)
+	_check(owner.story.beat == Beat.CHOICE and owner.story.signed(), "asked about the last frame")
+	await linger("choice-signed", 60)
+	_key(KEY_RIGHT)
+	_check(not owner.story.signed() and owner.accept.text == Finale.CHOICES[1], "leave it open")
+	await linger("choice-blank", 60)
 	_key(KEY_SPACE)
 	_check(owner.story.beat == Beat.SHUTTER and not scene.is_processing(), "all players settled")
 	await linger("shutter", 61)
@@ -112,15 +122,15 @@ func run_finale() -> void:
 	await _settle()
 	Progress.load_progress()
 	var photo: Dictionary = Progress.photos.get(Finale.ID, {}).duplicate(true)
-	_check(photo.get("scenery") == "garden" and Progress.normal_count() == 180 and Programme.count(Progress.photos) == 8, "choices and counts survive reload")
+	_check(photo.get("scenery") == "garden" and photo.get("answer") == "blank" and Progress.normal_count() == 180 and Programme.count(Progress.photos) == 8, "choices and counts survive reload")
 	if not photo.has("original_frames"): return
 	var original := FileAccess.get_sha256(photo.original_frames[0])
 	_check(original.length() == 64, "original intact")
 	await read_signature()
 	if not await enter_bow(): return
 	var repeat = main.ensemble_panel
-	_check(repeat.story.old_print and repeat.story.index == 6, "restore original scenery")
-	for i in 6:
+	_check(repeat.story.old_print and repeat.story.index == 6 and not repeat.story.signed(), "restore original scenery and answer")
+	for i in Beat.SHUTTER + 1:
 		if repeat.story.beat == Beat.SCENERY: _key(KEY_LEFT)
 		_key(KEY_SPACE)
 	_check(repeat.story.beat == Beat.SIGNED and Progress.photos[Finale.ID] == photo and FileAccess.get_sha256(photo.original_frames[0]) == original, "first negative survives replay")
@@ -143,8 +153,8 @@ func enter_bow(button := "StartCurtainCall") -> bool:
 
 
 func read_signature() -> void:
-	_check(Pages.page(Party.registration("harbor")).page == 6, "keep the harbor story")
-	_check(Pages.clue_for(Finale.ID).is_empty() and Pages.page(Finale.ID).text.contains("——幕幕"), "no edge clue on the signed page")
+	_check(Pages.page(Party.registration("harbor")).page == 6, "keep the harbor page")
+	_check(Pages.clue_for(Finale.ID).is_empty() and Pages.page(Finale.ID, {"answer":"blank"}).text.contains("票票"), "no edge clue on the last page")
 	main._show_album()
 	await _settle()
 	var next: Button = main.overlay.find_child("AlbumNextPage",true,false)

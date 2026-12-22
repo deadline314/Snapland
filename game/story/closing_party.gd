@@ -1,18 +1,18 @@
 extends RefCounted
-## The director finally comes out from behind the camera. This memento
-## belongs to the current save and never contributes to a district total.
+## The company wants one lively staff photograph. The man whose face it uses
+## gets pulled into the live shot instead. This memento belongs to the current save and never contributes to a district total.
 const Routes = preload("res://game/core/region_routes.gd")
 const Visit = preload("res://game/story/regional_visit.gd")
 const ID := "photo-welcome-closing-party"
 const POINT := "party:tripod"
 const REQUIRED := 60
-const TITLE := "六十張就有六十種笑法"
+const TITLE := "員工大合照，十點交"
 const WELCOME := "photo-welcome-story-1"
 const SEATS := ["靠燈塔", "正中間", "靠摩天輪"]
 const CHOICES := [
-	"燈塔旁邊，替夜班留一塊。",
-	"放正中間，每個人都伸得到。",
-	"靠摩天輪，等最上面那一車下來。",
+	"燈塔旁。夜班下來就看得到。",
+	"正中間。誰都別想裝沒看見。",
+	"靠摩天輪。最上面那車還沒下來。",
 ]
 
 enum Beat { INVITE, PRINT, CAKE, COUNT, CALL, JOIN, SHUTTER, SIGNED, END }
@@ -45,12 +45,12 @@ static func invitation(progress: Node) -> String:
 	var left := missing(progress)
 	var count := int(progress.normal_count())
 	if count < REQUIRED:
-		return "再收集 %d 張普通拍貼。相簿裡的空格會告訴你去哪裡拍。" % (REQUIRED - count)
+		return "還差 %d 張拍貼。相簿的空格有寫去哪拍。" % (REQUIRED - count)
 	if not left.is_empty():
 		var district := left.front() as String
-		if district == "welcome": return "回迎賓大道找票票，先拍第一張合照。"
-		return "還有 %d 區沒合照。先到%s找%s。" % [left.size(), Routes.title(district), Visit.host_name(district)]
-	return "十盞燈都亮了。月影劇台還留著你的位子。"
+		if district == "welcome": return "先回迎賓大道找票票報到。"
+		return "還有 %d 區沒報到。先去%s找%s。" % [left.size(), Routes.title(district), Visit.host_name(district)]
+	return "十區都報到了。月影劇台，十點前要交。"
 
 
 static func validate(progress: Node, details: Dictionary) -> bool:
@@ -140,25 +140,25 @@ func skip_lines() -> void:
 
 func line() -> Array:
 	match beat:
-		Beat.INVITE: return ["票票", "我們把十區的燈都借來了。最後一張，想在哪裡拍？", "選照片"]
-		Beat.PRINT: return ["露露", "挑一張相簿裡的照片，掛在大家身後。", "就這張"]
-		Beat.CAKE: return ["糖姨", "點心賣完了。這個嘛……這個算我的座位。", "放這裡"]
-		Beat.COUNT: return ["阿浪", "一、二、三、四、五、六……怎麼連蛋糕都數了，還少一個？", "看看右邊"]
-		Beat.CALL: return ["小角", "那截披風我認得。搖一下鈴，我去把他拉進來！", "搖鈴"]
-		Beat.JOIN: return ["幕幕", "我、我本來只打算站在照片旁邊。旁邊的旁邊。", "往這邊站"]
-		Beat.SHUTTER: return ["露露", "這次用定時快門。掌鏡的也要入鏡！", "拍下合照"]
-		Beat.SIGNED: return ["幕幕", "原來站在裡面，看得見大家在等我。", "翻到背面"]
-	return ["閉園派對", "「第十一幕，全員到齊。」明天，園區照常開門。", "繼續遊園"]
+		Beat.INVITE: return ["票票", "公司要一張員工大合照，十點交。少一個，扣全體餐費。", "選背景"]
+		Beat.PRINT: return ["露露", "挑一張掛後面。他們說要『有生氣的』。", "就這張"]
+		Beat.CAKE: return ["糖姨", "過期十一天，還能吃。先擺著，給沒來的。", "放這裡"]
+		Beat.COUNT: return ["阿浪", "名單六個，框裡六個，好。……右邊那個是誰？", "看右邊"]
+		Beat.CALL: return ["小角", "他沒照片，上個月我也沒有。露露，直播不要關。", "搖鈴"]
+		Beat.JOIN: return ["團長", "別拍我。我的臉有人在用。", "往中間站"]
+		Beat.SHUTTER: return ["露露", "四萬人在線上。想說什麼用臉說，三秒。", "按快門"]
+		Beat.SIGNED: return ["阿浪", "公司打來了。……我兩隻手都沒空，讓它響。", "看外面"]
+	return ["旁白", "外面的人看到了。留言四萬則。船沒有來。", "回園區"]
 
 
 func tip() -> String:
 	match beat:
 		Beat.INVITE: return TITLE
-		Beat.PRINT: return "%s   %d / %d　·　左右翻相片，上下換區" % [Routes.title(region()), index + 1, prints.size()]
+		Beat.PRINT: return "%s   %d / %d　·　左右換照片，上下換區" % [Routes.title(region()), index + 1, prints.size()]
 		Beat.CAKE: return SEATS[seat] + "　·　" + CHOICES[seat]
-		Beat.COUNT: return "剛才有一角紅色的布，從帳幔後面露出來。"
-		Beat.CALL: return "拿起小角身邊的鈴"
-		Beat.JOIN: return "原來每一張照片的邊邊，都有他。"
-		Beat.SHUTTER: return "重拍會保留第一張合照" if old_print else "合照會收進「迎賓大道・四時與事件」"
-		Beat.SIGNED: return "原照已保留" if old_print else "合照已收進相簿"
-	return "普通結局　·　收齊十區 180 張普通拍貼，前往地底惡魔劇場。"
+		Beat.COUNT: return "名單上沒有他。員工編號是 001。"
+		Beat.CALL: return "小角旁邊那顆鈴，搖了他就會過來"
+		Beat.JOIN: return "馬戲團說他出差。出差七年。"
+		Beat.SHUTTER: return "重拍不會蓋掉第一張" if old_print else "合照收進迎賓大道那一冊"
+		Beat.SIGNED: return "第一張還在" if old_print else "合照已收進相簿"
+	return "地底劇場還有一台機器。拍滿 180 張，它才開門。"

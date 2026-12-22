@@ -71,13 +71,13 @@ static func entry_status(entry: Dictionary, snapshot: Dictionary) -> String:
 	var photos: Dictionary = snapshot.get("photos", {})
 	match str(target.get("kind", "")):
 		"character":
-			return "已見面 ✓" if bool(snapshot.get("story_photo", false)) else "先打招呼"
+			return "已報到 ✓" if bool(snapshot.get("story_photo", false)) else "還沒報到"
 		"quest":
 			var step := int(steps.get(str(target.get("id", "")), 0))
 			if step >= QUEST_STEP_COUNT:
 				return "完成 ✓"
 			# Same count as the HUD quest line: steps already done out of three.
-			return "有事相求" if step <= 0 else "委託 %d/3" % step
+			return "有事找你" if step <= 0 else "差事 %d/3" % step
 		"games":
 			var ids: Array = target.get("ids", [])
 			var collected := 0

@@ -98,7 +98,7 @@ func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
 
-## The back of the sticker: a torn page of the premiere script in pencil.
+## The back of the sticker: a torn page of the duty log in pencil.
 func _make_back() -> Control:
 	var card := PanelContainer.new()
 	card.name="PhotoViewerBack"
@@ -116,7 +116,7 @@ func _make_back() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation",10)
 	margin.add_child(column)
-	var stamp := Paper.label("首演劇本　第 %d 頁" % int(_back.get("page",0)),16,Collage.INK_CORAL)
+	var stamp := Paper.label("值班日誌　第 %d 頁" % int(_back.get("page",0)),16,Collage.INK_CORAL)
 	stamp.name="PhotoViewerBackStamp"
 	column.add_child(stamp)
 	var text := Paper.label(str(_back.get("text","")),22,Collage.INK)

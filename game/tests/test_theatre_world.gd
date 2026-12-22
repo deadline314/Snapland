@@ -61,7 +61,7 @@ func _run() -> void:
 		_check((audit[rule] as Array).is_empty(), "the islet meets the scene standard '%s': %s" % [rule, str(audit[rule])])
 	var island_air: Dictionary = _world.air_target
 	await _reach(_route("landing", "islet") + [Vector2(World.TICKET_POINT.x, World.TICKET_POINT.z)], "theatre:ticket", "劇場入口", World.ISLET_Y)
-	_check(_world.read_programme().contains("相冊"), "the ticket booth hands out the programme")
+	_check(_world.read_programme().contains("今晚客滿"), "the ticket booth hands out the programme")
 	await _descend()
 	_check_air(island_air)
 	var below_audit := SceneStandards.audit(_world, "theatre")

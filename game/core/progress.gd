@@ -170,7 +170,7 @@ func record_party_photo(details: Dictionary, thumbnail: String, original: String
 
 func record_finale_photo(details: Dictionary, thumbnail: String, original: String) -> bool:
 	if photos.has(Finale.ID) or not Finale.validate(self, details): return false
-	return _store_keepsake(Finale.ID, {"scenery": details.scenery}, thumbnail, original)
+	return _store_keepsake(Finale.ID, {"scenery": details.scenery, "answer": details.answer}, thumbnail, original)
 
 
 func _store_keepsake(id: String, record: Dictionary, thumbnail: String, original: String) -> bool:

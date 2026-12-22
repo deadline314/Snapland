@@ -388,7 +388,7 @@ func _build_marquee() -> void:
 	title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	title.name = "TheatreMarquee"
 	title.set_meta(world.SIGN_TITLE, true)
-	var hint: Label3D = world._local_label("首演 · 往下走", at + Vector3(0, 2.25, 0.6), 25, GOLD)
+	var hint: Label3D = world._local_label("員工止步 · 往下走", at + Vector3(0, 2.25, 0.6), 25, GOLD)
 	hint.outline_modulate = NIGHT
 	hint.pixel_size = 0.0125
 	hint.billboard = BaseMaterial3D.BILLBOARD_DISABLED

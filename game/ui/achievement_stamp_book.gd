@@ -183,7 +183,7 @@ func _ready() -> void:
 		{"id":"ACH_ALL_DEVILS","number":"120","title":"每個小惡魔都入鏡","condition":"集齊十區共 120 張小惡魔拍貼","current":total_devils,"target":120},
 		{"id":TimeOfDay.ACHIEVEMENT_ALL_POSTCARDS,"number":"4","title":"四時留影","condition":"收藏凌晨、中午、傍晚與晚上明信片","current":time_count,"target":4},
 		{"id":ProgressScript.THIEF_ACHIEVEMENT,"number":"M","title":"怪盜的面具","condition":"在園區抓到怪盜三次","current":thief_catches,"target":ProgressScript.THIEF_CATCH_GOAL,
-			"back":"面具背面蓋著一個章：「首演道具組」。旁邊黏著一根酒紅色的披風線頭。"},
+			"back":"背面蓋章：「馬戲團資產，團長專用」。報廢日期是七年前。"},
 	]
 	for item in milestones:
 		var unlocked: bool=_progress.achievements.has(item.id)

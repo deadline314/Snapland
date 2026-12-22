@@ -30,7 +30,7 @@ func _run() -> void:
 	var imp_mission := story.quest_mission_data("quest-001")
 	var imp_steps: Array = imp_mission.get("steps", [])
 	var camera_goal := str(imp_steps[2].get("goal", "")) if imp_steps.size() == 3 else ""
-	_check(camera_goal.contains("自己的角色") and not camera_goal.contains("小角"), "game-010 lesson describes the player avatar, not Xiao Jiao appearing in the photo")
+	_check(camera_goal.contains("自己") and not camera_goal.contains("小角"), "game-010 lesson describes the player avatar, not Xiao Jiao appearing in the photo")
 	_check(not str(imp_mission.get("motivation", "")).contains("修好"), "Xiao Jiao's story does not claim the backdrop was repaired")
 
 	var pages_script := load("res://game/story/script_pages.gd")
@@ -38,11 +38,11 @@ func _run() -> void:
 	var numbers: Array = []
 	for photo_id in ["photo-welcome-story-1"] + visits.VISITS.values().map(func(visit: Dictionary) -> String: return str(visit.id)):
 		var page: Dictionary = pages_script.page(photo_id)
-		_check(int(page.get("page", 0)) > 0 and not str(page.get("text", "")).strip_edges().is_empty(), "%s has a script page on its back" % photo_id)
+		_check(int(page.get("page", 0)) > 0 and not str(page.get("text", "")).strip_edges().is_empty(), "%s has a duty log page on its back" % photo_id)
 		_check(pages_script.CLUES.has(pages_script.clue_for(photo_id)), "%s has a known frame-edge clue" % photo_id)
 		numbers.append(int(page.get("page", 0)))
 	numbers.sort()
-	_check(numbers == range(1, numbers.size() + 1), "script pages run 1..n without gaps or repeats")
+	_check(numbers == range(1, numbers.size() + 1), "log pages run 1..n without gaps or repeats")
 	for kind in pages_script.CLUES:
 		_check(pages_script.clue_texture(kind) != null, "frame-edge clue %s is drawn" % kind)
 
@@ -108,6 +108,21 @@ func _test_conversations() -> void:
 	}
 	for expected in ticket_cases:
 		_check(str(story.conversation_for("ticket", ticket_cases[expected]).get("id", "")) == expected, "票票 picks %s for its matching progress" % expected)
+	# The main story moves on with the stickers, the group photo and the last answer.
+	var late := _state(true, 3, 3)
+	late.cards = 30
+	_check(str(story.conversation_for("ticket", late).get("id", "")) == "ticket-thirty", "thirty stickers bring the trial contract")
+	_check(str(story.conversation_for("ticket", late).get("id", "")) == "ticket-slip", "the queue slip is the other half of that stage")
+	late.cards = 60
+	_check(str(story.conversation_for("ticket", late).get("id", "")) == "ticket-sixty", "sixty stickers bring the promotion nobody filed")
+	late.photos = {"photo-welcome-closing-party": {}}
+	for who in ["ticket", "imp", "announcer"]:
+		_check(str(story.conversation_for(who, late).get("id", "")) == who + "-party", "%s talks about the live group photo" % who)
+	late.photos["photo-theatre-curtain-call"] = {}
+	for answer in ["signed", "blank"]:
+		late.answer = answer
+		for who in ["ticket", "imp", "announcer"]:
+			_check(str(story.conversation_for(who, late).get("id", "")) == "%s-%s" % [who, answer], "%s lives with the %s frame" % [who, answer])
 	# Result lines only appear once the result really exists.
 	for step in range(3):
 		for line in story.conversation_for("imp", _state(true, step, 0)).get("lines", []):
@@ -148,16 +163,16 @@ func _test_wayfinding() -> void:
 	_check(Wayfinding.entry_status(place_entry, snapshot_free()) == "east cape" and Wayfinding.entry_line(place_entry, snapshot_free()).ends_with("east cape"), "a direction to a place with nothing to collect shows where it is")
 	var snapshot := {"story_photo": false, "steps": {"quest-001": 1, "quest-002": 3}, "photos": {"photo-welcome-game-1": {}, "photo-welcome-game-3": {}}}
 	var quest_entry := {"arrow": "↖", "label": "小角", "target": {"kind": "quest", "id": "quest-001"}}
-	_check(Wayfinding.entry_status(quest_entry, snapshot) == "委託 1/3" and Wayfinding.entry_line(quest_entry, snapshot) == "↖ 小角　委託 1/3", "quest direction counts finished steps like the HUD")
+	_check(Wayfinding.entry_status(quest_entry, snapshot) == "差事 1/3" and Wayfinding.entry_line(quest_entry, snapshot) == "↖ 小角　差事 1/3", "quest direction counts finished steps like the HUD")
 	_check(Wayfinding.entry_status({"target": {"kind": "quest", "id": "quest-002"}}, snapshot) == "完成 ✓", "finished quest direction says so")
-	_check(Wayfinding.entry_status({"target": {"kind": "quest", "id": "quest-002"}}, {"steps": {}}) == "有事相求", "unstarted quest direction invites the player")
+	_check(Wayfinding.entry_status({"target": {"kind": "quest", "id": "quest-002"}}, {"steps": {}}) == "有事找你", "unstarted quest direction invites the player")
 	var group := {"target": {"kind": "games", "ids": ["game-001", "game-002", "game-003", "game-004"]}}
 	_check(Wayfinding.entry_status(group, snapshot) == "拍貼 2/4", "district direction counts only that district's photos")
 	_check(Wayfinding.entry_status({"target": {"kind": "games", "ids": ["game-001"]}}, snapshot).ends_with("✓"), "a completed district is marked")
-	_check(Wayfinding.entry_status({"target": {"kind": "character", "id": "ticket"}}, snapshot) == "先打招呼", "before meeting 票票 the sign points the player to her")
+	_check(Wayfinding.entry_status({"target": {"kind": "character", "id": "ticket"}}, snapshot) == "還沒報到", "before meeting 票票 the sign points the player to her")
 	var met_entry := {"arrow": "←", "label": "票票・導覽亭", "target": {"kind": "character", "id": "ticket"}}
 	var met_line := Wayfinding.entry_line(met_entry, {"story_photo": true})
-	_check(Wayfinding.entry_status(met_entry, {"story_photo": true}) == "已見面 ✓" and met_line.count("導覽亭") == 1, "after meeting 票票 the sign says so without repeating the place name: %s" % met_line)
+	_check(Wayfinding.entry_status(met_entry, {"story_photo": true}) == "已報到 ✓" and met_line.count("導覽亭") == 1, "after meeting 票票 the sign says so without repeating the place name: %s" % met_line)
 	var bad_path := "user://wayfinding-negative.json"
 	var file := FileAccess.open(bad_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"schema_version": 1, "signposts": [{"id": "x", "position": [0, 0], "entries": [{"arrow": "↑", "label": "?", "target": {"kind": "teleport"}}]}, {"id": "y", "position": [1], "entries": []}, {"id": "z", "position": [0, 0], "entries": [{"arrow": "→", "label": "?", "target": {"kind": "place"}}]}]}))

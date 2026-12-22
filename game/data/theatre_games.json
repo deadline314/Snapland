@@ -12,7 +12,7 @@
     "devil": "不開輔助，變影子穿欄杆，變實體踩踏板並拿到金牌",
     "ordinary": "變影子穿欄杆，變實體踩踏板，拿到銅牌",
     "attraction_tag": "後台走廊",
-    "island_invitation": "把影子借我一下！這條走廊只讓影子從縫裡穿過去。",
+    "island_invitation": "後台走廊有感應器。你影子借我，我先過。",
     "retake_props": [
       "mascot",
       "lantern",
@@ -32,7 +32,7 @@
     "devil": "不開輔助，音符碰到指揮棒的金環時敲拍並拿到金牌",
     "ordinary": "音符碰到指揮棒的金環時敲拍，拿到銅牌",
     "attraction_tag": "後台走廊",
-    "island_invitation": "小角想指揮十區的樂隊，先借你他的指揮棒！",
+    "island_invitation": "小角說會指揮。他只會揮。你去拿棒子。",
     "retake_props": [
       "mascot",
       "hat",
@@ -52,7 +52,7 @@
     "devil": "不開輔助，把道具送上喊到的那一區的車並拿到金牌",
     "ordinary": "把道具送上喊到的那一區的車，拿到銅牌",
     "attraction_tag": "後台走廊",
-    "island_invitation": "道具箱裡裝著十區的回憶，下一幕要搬去哪裡？",
+    "island_invitation": "十區的家當都在這箱。喊哪區就丟哪區，丟錯自己撿。",
     "retake_props": [
       "balloon",
       "mascot",
@@ -72,7 +72,7 @@
     "devil": "不開輔助，趁浪最高時讓紙船跳過紙礁並拿到金牌",
     "ordinary": "趁浪最高時讓紙船跳過紙礁，拿到銅牌",
     "attraction_tag": "後台走廊",
-    "island_invitation": "兩個人在幕後搖海浪，別讓紙船也搖翻了！",
+    "island_invitation": "兩個人在底下搖布搖了三小時。船別撞，拜託。",
     "retake_props": [
       "mascot",
       "balloon",
@@ -92,7 +92,7 @@
     "devil": "不開輔助，演員和上方布景的地名相同時停住並拿到金牌",
     "ordinary": "演員和上方布景的地名相同時停住，拿到銅牌",
     "attraction_tag": "主舞台兩翼",
-    "island_invitation": "十個家鄉只隔著一圈，讓站在台上的朋友回家吧！",
+    "island_invitation": "燈轉到誰家就停。停錯了他會站在別人家門口發呆。",
     "retake_props": [
       "mascot",
       "sign",
@@ -112,7 +112,7 @@
     "devil": "不開輔助，趁煙火升到最高點時綻放並拿到金牌",
     "ordinary": "趁煙火升到最高點時綻放，拿到銅牌",
     "attraction_tag": "主舞台兩翼",
-    "island_invitation": "觀眾都抬頭了。花會開多大，就看你抓得準不準！",
+    "island_invitation": "煙火是過期的。到頂再點，不然往下掉。",
     "retake_props": [
       "flower_horn",
       "balloon",
@@ -132,7 +132,7 @@
     "devil": "不開輔助，讓每個燈圈剛好站一位演員並拿到金牌",
     "ordinary": "讓每個燈圈剛好站一位演員，拿到銅牌",
     "attraction_tag": "主舞台兩翼",
-    "island_invitation": "兩邊的演員都在等你點頭，這一幕要幾位？",
+    "island_invitation": "一盞燈站一個人。多的別放，少的不補。",
     "retake_props": [
       "lantern",
       "mascot",
@@ -152,7 +152,7 @@
     "devil": "不開輔助，等每個人都睜眼看鏡頭時拍照並拿到金牌",
     "ordinary": "等每個人都睜眼看鏡頭時拍照，拿到銅牌",
     "attraction_tag": "主舞台兩翼",
-    "island_invitation": "喀嚓！這一次連幕後的朋友都要拍進去，一個也不能少。",
+    "island_invitation": "公司要全員睜眼。有人七年沒睜過，你抓準一點。",
     "retake_props": [
       "camera",
       "mascot",

@@ -89,13 +89,13 @@ func play_scene(id: String) -> void:
 		_check(panel.story.beat == step, "caption order " + id)
 		var who: String = panel.speaker.text
 		var phrase: AudioStream = main.audio._dialogue_phrases.get(who)
-		_check((phrase != null or who == "閉園派對") and main.audio._dialogue_beep_player.stream == phrase, "single cue " + who)
+		_check((phrase != null or who == "旁白") and main.audio._dialogue_beep_player.stream == phrase, "single cue " + who)
 		take.mark(id + "-" + str(step) + "-" + who)
 		await pause_for(0.58)
 		if panel.previous.visible:
 			_key(KEY_RIGHT)
 			_check(not main.audio._dialogue_beep_player.playing, "choices do not repeat dialogue")
-		if who in ["糖姨","露露","幕幕"] and id == "party": take.mark("cast-" + str(step),true)
+		if who in ["糖姨","露露","團長"] and id == "party": take.mark("cast-" + str(step),true)
 		await pause_for(0.84)
 		_key(KEY_SPACE)
 		for i in 30:

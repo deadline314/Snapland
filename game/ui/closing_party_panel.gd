@@ -14,7 +14,7 @@ func make_stage() -> Control:
 
 func caption(words: Array, tip: String) -> void:
 	if story.beat == Party.Beat.PRINT and not stage.actual_photo:
-		tip = "故事插畫　·　" + tip
+		tip = "插畫　·　" + tip
 	var picking: bool = story.beat in [Party.Beat.PRINT, Party.Beat.CAKE]
 	var can_skip: bool = story.beat in [Party.Beat.INVITE, Party.Beat.COUNT, Party.Beat.JOIN, Party.Beat.SIGNED]
 	say(words, tip, picking, can_skip)

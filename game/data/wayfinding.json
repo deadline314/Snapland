@@ -72,7 +72,7 @@
       "entries": [
         {"arrow": "←", "label": "潮汐碼頭閘口", "target": {"kind": "place", "note": "西南岬"}},
         {"arrow": "↑", "label": "湧泉池", "target": {"kind": "games", "ids": ["game-003"]}},
-        {"arrow": "→", "label": "中央廣場", "target": {"kind": "place", "note": "沿路回程"}}
+        {"arrow": "→", "label": "中央廣場", "target": {"kind": "place", "note": "回頭路"}}
       ]
     },
     {
@@ -82,7 +82,7 @@
       "entries": [
         {"arrow": "→", "label": "苔光溫室閘口", "target": {"kind": "place", "note": "東南岬"}},
         {"arrow": "↑", "label": "彩帶涼亭", "target": {"kind": "games", "ids": ["game-006"]}},
-        {"arrow": "←", "label": "中央廣場", "target": {"kind": "place", "note": "沿路回程"}}
+        {"arrow": "←", "label": "中央廣場", "target": {"kind": "place", "note": "回頭路"}}
       ]
     }
   ]

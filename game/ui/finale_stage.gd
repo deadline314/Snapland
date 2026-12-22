@@ -1,6 +1,8 @@
 extends "res://game/ui/ensemble_stage.gd"
 ## The shot looks out from the apron. When the director changes his
 ## mark the curtains close first, so nobody skates across the floor.
+## While the register reads the log, the stage goes dark behind its 312
+## records: one square each, and the last one never went out by itself.
 const Finale = preload("res://game/story/theatre_finale.gd")
 const SET := "res://assets/world/starlit-auditorium.webp"
 const ROW := "res://assets/characters/late-audience.webp"
@@ -16,6 +18,21 @@ var finale: Finale
 var audience: Texture2D
 var flats: Texture2D
 var loans: Texture2D
+const LOG_ROWS := [
+	["03:08", "總部", "刪除 312 筆，請確認"],
+	["03:08", "值班", "等一下"],
+	["03:12", "值班", "確認　×311"],
+	["03:12", "名冊", "第 312 筆　票務．票票"],
+	["03:12", "值班", "更改　第 312 筆　→　本人"],
+]
+## Log rows on screen at each log beat.
+const LOG_DEPTH := {Finale.Beat.ORDERED: 2, Finale.Beat.PRESSED: 3, Finale.Beat.SLIP: 4, Finale.Beat.SWAPPED: 5}
+const RECORDS := 312
+const RECORD_COLUMNS := 24
+const AMBER := Color("#ffb347")
+const COLD := Color("#8fd0dc")
+const DEAD := Color("#26313c")
+const FRAME_SLOT := Rect2(548, 150, 184, 236)
 var _seen := -1
 var _time := 1.0
 
@@ -32,7 +49,7 @@ func prepare(story: Finale, world: Node3D) -> void:
 func refresh() -> void:
 	if _seen != finale.beat:
 		_seen = finale.beat
-		var timed := _seen in [Finale.Beat.SCENERY, Finale.Beat.CALL, Finale.Beat.JOIN, Finale.Beat.SIGNED]
+		var timed := _seen in [Finale.Beat.SCENERY, Finale.Beat.CALL, Finale.Beat.JOIN, Finale.Beat.PRESSED, Finale.Beat.SIGNED]
 		_time = 0.0 if timed and not Paper.reduced_motion() else 1.0
 		set_process(_time < 1.0)
 	queue_redraw()
@@ -40,7 +57,7 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	if delta <= 0.0 or not is_finite(delta): return
-	var duration := 0.45 if _seen == Finale.Beat.SCENERY else 1.05
+	var duration := 0.45 if _seen == Finale.Beat.SCENERY else (2.4 if _seen == Finale.Beat.PRESSED else 1.05)
 	_time = 1.0 if Paper.reduced_motion() else minf(1.0, _time + minf(delta, 0.1) / duration)
 	if _time >= 1.0: set_process(false)
 	queue_redraw()
@@ -59,7 +76,8 @@ func _draw() -> void:
 		_hanging_flat(1156)
 	if _seen >= Finale.Beat.CALL: _balcony()
 	var joined := _seen > Finale.Beat.JOIN or (_seen == Finale.Beat.JOIN and _time >= 0.45)
-	if joined: _person(crew, DIRECTOR[2 if _seen >= Finale.Beat.SHUTTER else 0], 640, 514, 229)
+	# For the photograph the interface steps aside and leaves the middle to the player.
+	if joined: _person(crew, DIRECTOR[2 if _seen >= Finale.Beat.SHUTTER else 0], 469 if _seen >= Finale.Beat.SHUTTER else 640, 514, 229)
 	_cast(joined)
 	if _seen in [Finale.Beat.INVITE, Finale.Beat.LENS]:
 		_prop(CAMERA, 640, 583, 196, true)
@@ -69,6 +87,8 @@ func _draw() -> void:
 		_person(crew, DIRECTOR[0], -40 if _seen == Finale.Beat.LENS else -15, 522, 228)
 	if _seen == Finale.Beat.JOIN and _time < 1.0:
 		_drape(smoothstep(0, 0.39, _time) - smoothstep(0.48, 1.0, _time))
+	if LOG_DEPTH.has(_seen): _register(int(LOG_DEPTH[_seen]))
+	elif _seen == Finale.Beat.CHOICE: _last_frame()
 
 
 func _cast(joined: bool) -> void:
@@ -79,9 +99,64 @@ func _cast(joined: bool) -> void:
 	_person(crew, LULU[2 if signed else (1 if camera else 0)], 944, 498, 214)
 	_actor(visitors.ticket_greet if signed or _seen == Finale.Beat.INVITE else visitors.ticket, 145, 546, Cast.stage_height("ticket",PLAYER_HEIGHT))
 	_actor(visitors.announcer_greet if signed or calling else visitors.announcer, 1103, 540, Cast.stage_height("announcer",PLAYER_HEIGHT))
-	_actor(visitors.wave if signed or calling else visitors.hero, 469, 560, PLAYER_HEIGHT, 0.961)
+	if not signed: _actor(visitors.wave if calling else visitors.hero, 469, 560, PLAYER_HEIGHT, 0.961)
+	elif finale.signed(): _actor(visitors.hero, 640, 588, PLAYER_HEIGHT, 0.961)
+	else: _gap(640, 588)
 	var imp: Texture2D = visitors.imp_greet if signed else (visitors.reach if calling else visitors.imp)
 	_actor(imp, 785, 563, Cast.stage_height("imp",PLAYER_HEIGHT))
+
+
+## An empty place in the group, one person wide, with the light still on it.
+func _gap(x: float, base: float) -> void:
+	for ring in 5:
+		draw_circle(Vector2(x, base - 118), 104.0 - ring * 17, Color(0.62, 0.84, 0.92, 0.07))
+	_shadow(x, base, 58)
+	draw_rect(Rect2(x - 46, base + 6, 92, 5), COLD)
+
+
+## The night of the outage as the register kept it.
+func _register(depth: int) -> void:
+	draw_rect(Rect2(Vector2.ZERO, FRAME), Color(0.02, 0.03, 0.05, 0.86))
+	var font := Paper.font()
+	for i in depth:
+		var row: Array = LOG_ROWS[i]
+		var y := 176.0 + i * 74.0
+		var tone := AMBER if str(row[1]) == "值班" else COLD
+		if i == depth - 1: draw_rect(Rect2(66, y - 40, 574, 58), Color(tone, 0.12))
+		draw_string(font, Vector2(84, y), str(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(tone, 0.6))
+		draw_string(font, Vector2(176, y), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(tone, 0.6))
+		draw_string(font, Vector2(248, y), str(row[2]), HORIZONTAL_ALIGNMENT_LEFT, 390, 28, tone)
+	var gone := 0
+	if _seen == Finale.Beat.PRESSED: gone = int(roundf((RECORDS - 1) * _time))
+	elif _seen > Finale.Beat.PRESSED: gone = RECORDS - 1
+	for i in RECORDS:
+		var at := Vector2(694 + (i % RECORD_COLUMNS) * 21, 128 + (i / RECORD_COLUMNS) * 31)
+		var last := i == RECORDS - 1
+		var tone := DEAD if i < gone else COLD
+		if last and _seen >= Finale.Beat.SLIP: tone = AMBER
+		draw_rect(Rect2(at, Vector2(15, 22)), tone)
+		if last and _seen >= Finale.Beat.SLIP: draw_rect(Rect2(at - Vector2(5, 5), Vector2(25, 32)), AMBER, false, 2)
+
+
+## Record 312 as a frame on the wall: the player's own face, or nothing.
+func _last_frame() -> void:
+	draw_rect(Rect2(Vector2.ZERO, FRAME), Color(0.02, 0.03, 0.05, 0.8))
+	var slot := FRAME_SLOT
+	draw_rect(slot.grow(12), DEAD)
+	draw_rect(slot.grow(12), AMBER if finale.signed() else COLD, false, 3)
+	draw_rect(slot, Color("#cfd8d6") if finale.signed() else Color("#0a0e13"))
+	if finale.signed() and visitors.hero != null:
+		var face: Texture2D = visitors.hero
+		var whole := face.get_size()
+		# Head and shoulders of the traveller's own standing pose.
+		var crop := Rect2(whole.x * 0.18, whole.y * 0.02, whole.x * 0.64, whole.x * 0.64 * slot.size.y / slot.size.x)
+		draw_texture_rect_region(face, slot, crop)
+	var font := Paper.font()
+	draw_string(font, Vector2(slot.position.x - 60, slot.end.y + 62), "312 / 312" if finale.signed() else "311 / 312", HORIZONTAL_ALIGNMENT_CENTER, slot.size.x + 120, 34, AMBER if finale.signed() else COLD)
+	for i in finale.CHOICES.size():
+		var chosen: bool = i == finale.answer
+		var x := 250.0 if i == 0 else 1030.0
+		draw_string(font, Vector2(x - 190, 290), finale.CHOICES[i], HORIZONTAL_ALIGNMENT_CENTER, 380, 34 if chosen else 27, (AMBER if i == 0 else COLD) if chosen else Color(COLD, 0.35))
 
 
 func _hanging_flat(x: float) -> void:

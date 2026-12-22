@@ -13,11 +13,11 @@ func make_stage() -> Control:
 
 
 func caption(words: Array, tip: String) -> void:
-	var selecting: bool = story.beat == Finale.Beat.SCENERY
-	var skippable: bool = story.beat in [Finale.Beat.INVITE, Finale.Beat.JOIN, Finale.Beat.SIGNED]
+	var selecting: bool = story.beat in [Finale.Beat.SCENERY, Finale.Beat.CHOICE]
+	var skippable: bool = story.beat in [Finale.Beat.INVITE, Finale.Beat.JOIN, Finale.Beat.SIGNED] or Finale.LOG.has(story.beat)
 	say(words, tip, selecting, skippable)
-	previous.tooltip_text = "上一區"
-	next.tooltip_text = "下一區"
+	previous.tooltip_text = "上一區" if story.beat == Finale.Beat.SCENERY else Finale.CHOICES[0]
+	next.tooltip_text = "下一區" if story.beat == Finale.Beat.SCENERY else Finale.CHOICES[1]
 
 
 func cue() -> void:
@@ -33,7 +33,11 @@ func cue() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if busy or not event is InputEventMouseButton or not event.pressed: return
 	if not stage.get_rect().has_point(event.position): return
-	if story.beat == Finale.Beat.SCENERY:
+	if story.beat == Finale.Beat.CHOICE and event.button_index == MOUSE_BUTTON_LEFT:
+		# Each half of the picture is one answer; a second click never confirms by itself.
+		var wanted := 0 if event.position.x < stage.get_rect().get_center().x else 1
+		if wanted != story.answer: move(wanted - story.answer, false)
+	elif story.beat == Finale.Beat.SCENERY:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			move(-1 if event.position.x < stage.get_rect().get_center().x else 1, false)
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
