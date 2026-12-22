@@ -252,7 +252,8 @@ func _check_foliage_shadows(world: Node) -> void:
 func _check_foliage_phase(world: Node, phase_id: String) -> void:
 	var tint: Color = world.FOLIAGE_PHASE_TINT[phase_id]
 	for material: ShaderMaterial in world.foliage_materials:
-		if material.get_shader_parameter("tint") != tint:
+		var dim: float = world.WITHERED_PHASE_DIM[phase_id] if material.get_meta("withered", false) else 1.0
+		if not (material.get_shader_parameter("tint") as Color).is_equal_approx(Color(tint.r * dim, tint.g * dim, tint.b * dim)):
 			_fail("Painted scenery ignores the %s light." % phase_id)
 			break
 	# The grade multiplies the ambient light, the only sky light scenery receives.

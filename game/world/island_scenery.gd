@@ -425,7 +425,7 @@ static func _add_ribbon(line: PackedVector2Array, width: float, top: float, vert
 		for column: Vector2 in [Vector2(-half - PATH_SKIRT, foot_y), Vector2(-half, top), Vector2(half, top), Vector2(half + PATH_SKIRT, foot_y)]:
 			var point := line[index] + across * column.x
 			vertices.append(Vector3(point.x, column.y, point.y))
-			normals.append(Vector3.UP if column.y == top else Vector3(across.x * signf(column.x), 1.0, across.y * signf(column.x)).normalized())
+			normals.append(Vector3.UP if absf(column.x) <= half + 0.001 else Vector3(across.x * signf(column.x), 1.0, across.y * signf(column.x)).normalized())
 	for index in count - 1:
 		var here := base + index * 4
 		for column in 3:

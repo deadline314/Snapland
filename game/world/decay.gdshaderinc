@@ -18,6 +18,15 @@ float standing_water(float hollow, float worn) {
 	return step(0.65, hollow * worn);
 }
 
+// A puddle has a damp bank outside its edge and darkens toward the middle, so it
+// reads as water lying in a hollow and not as a stain cut out of the ground.
+vec3 puddled(vec3 bed, float hollow, float worn) {
+	float level = hollow * worn;
+	bed *= 1.0 - 0.34 * smoothstep(0.52, 0.65, level);
+	vec3 water = mix(bed * 0.72, vec3(0.030, 0.042, 0.047), smoothstep(0.65, 0.92, level) * 0.8);
+	return mix(bed, water, standing_water(hollow, worn));
+}
+
 vec2 decay_plane(vec3 position, vec3 normal) {
 	vec3 facing = abs(normal);
 	if (facing.y >= facing.x && facing.y >= facing.z) { return position.xz; }
@@ -43,10 +52,11 @@ void apply_decay_on(inout vec3 albedo, inout float roughness, inout float specul
 	albedo = mix(albedo, RUST * (0.7 + near.g * 0.9), rust * worn * 0.8);
 	albedo *= 1.0 - near.r * worn * 0.62;
 	// Standing water on level ground.
-	float pool = step(0.985, normal.y) * standing_water(broad.a, worn);
+	float level_ground = step(0.985, normal.y);
+	float pool = level_ground * standing_water(broad.a, worn);
 	roughness = mix(roughness, 0.12, pool);
 	specular = mix(specular, 0.42, pool);
-	albedo *= 1.0 - pool * 0.5;
+	albedo = mix(albedo, puddled(albedo, broad.a, worn), level_ground);
 }
 
 void apply_decay(inout vec3 albedo, inout float roughness, inout float specular, vec3 position, vec3 normal, float strength) {

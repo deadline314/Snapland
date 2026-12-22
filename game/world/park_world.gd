@@ -1398,6 +1398,9 @@ func _build_land() -> void:
 	# The pools retain the shared material. Only the open Welcome bay knows the shore.
 	sea_material = ShaderMaterial.new()
 	sea_material.shader = WATER
+	# The island ponds lie past the upkeep line.
+	sea_material.set_shader_parameter("water_color", Color("#222f2b"))
+	sea_material.set_shader_parameter("stagnant", 1.0)
 	welcome_sea_material = ShaderMaterial.new()
 	welcome_sea_material.shader = WELCOME_BAY_WATER
 	_bind_shore(welcome_sea_material)
@@ -1602,6 +1605,7 @@ func _foliage_sprite(kind: String, ground: Vector3, world_height: float) -> Spri
 	material.set_shader_parameter("outline_soften",float(FOLIAGE_OUTLINE_SOFTEN.get(kind,FOLIAGE_OUTLINE_SOFTEN_DEFAULT)))
 	material.set_shader_parameter("ground_blend",FOLIAGE_GROUND_BLEND)
 	material.set_shader_parameter("saturation",FOLIAGE_SATURATION)
+	material.set_meta("withered", kind.begins_with("wild_"))
 	foliage_materials.append(material)
 	add_child(sprite)
 	component_motion.register_component(sprite,"foliage",phase/TAU)
@@ -1627,6 +1631,8 @@ const FOLIAGE_PHASE_TINT := {
 	"dusk": Color(1.55, 1.42, 1.22),
 	"night": Color(1.5, 1.6, 1.8),
 }
+## Bare bark is far paler paint than leaves, so it needs less help after dark.
+const WITHERED_PHASE_DIM := {"dawn": 0.85, "noon": 1.0, "dusk": 0.7, "night": 0.4}
 ## The heavy atlas outline is lifted toward the neighbouring colour, and the base
 ## dissolves into the ground instead of ending in a cut line.
 const FOLIAGE_OUTLINE_SOFTEN_DEFAULT := 0.85
@@ -1679,7 +1685,8 @@ func _build_foliage_contact_shadows() -> void:
 func _apply_foliage_phase() -> void:
 	var tint: Color = FOLIAGE_PHASE_TINT[active_time_phase]
 	for material in foliage_materials:
-		material.set_shader_parameter("tint", tint)
+		var dim: float = WITHERED_PHASE_DIM[active_time_phase] if material.get_meta("withered", false) else 1.0
+		material.set_shader_parameter("tint", Color(tint.r * dim, tint.g * dim, tint.b * dim))
 	var light_travel := -sun.basis.z
 	for caster in foliage_shadow_casters:
 		caster.face_light(light_travel, _view_basis.x)

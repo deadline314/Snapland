@@ -97,7 +97,7 @@ void fragment() {
 		ALBEDO = mix(ALBEDO, dead, worn);
 		vec4 broad = texture(snapland_grime, world_position.xz * 0.031);
 		float pool = standing_water(broad.a, worn);
-		ALBEDO *= 1.0 - 0.5 * pool;
+		ALBEDO = puddled(ALBEDO, broad.a, worn);
 		ROUGHNESS = mix(ROUGHNESS, 0.12, pool);
 		SPECULAR = mix(SPECULAR, 0.42, pool);
 	}

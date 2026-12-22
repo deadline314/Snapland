@@ -70,6 +70,8 @@ static func _enamel() -> Array[ShaderMaterial]:
 	poster.shader = Enamel
 	poster.set_shader_parameter("surface_roughness", 0.64)
 	poster.set_shader_parameter("light_fill", 0.48)
+	# Printed on enamel: it dulls outside the line but the picture stays legible.
+	poster.set_shader_parameter("wear", 0.28)
 	var atlas := load(PRINTS) as Texture2D if ResourceLoader.exists(PRINTS) else null
 	if atlas != null and atlas.get_size() == GRID * TILE:
 		poster.set_shader_parameter("illustrated", true)

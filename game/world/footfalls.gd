@@ -126,14 +126,17 @@ func is_pooled(at: Vector3, ground: String) -> bool:
 	if ground == "wood" or (ground == "metal" and Sites.ruling(Vector2(at.x, at.z)) == ""): return false
 	var worn := _worn(at)
 	if worn < 0.65: return false
-	return _hollow(Vector2(at.x, at.z)) * worn * (1.0 if ground == "stone" else 0.85) >= 0.65
+	var spot := Vector2(at.x, at.z)
+	# Open ground lays the mask at its own scale (grass.gdshader).
+	if ground == "dirt": return _hollow(spot * 0.031) * smoothstep(0.32, 0.62, worn) >= 0.65
+	return _hollow(spot * 0.057 + Vector2(0.37, 0.11)) * worn * (1.0 if ground == "stone" else 0.85) >= 0.65
 
 
 func _worn(at: Vector3) -> float:
 	return smoothstep(_upkeep.z, _upkeep.w, Vector2(at.x, at.z).distance_to(Vector2(_upkeep.x, _upkeep.y)))
 
 
-func _hollow(spot: Vector2) -> float:
+func _hollow(uv: Vector2) -> float:
 	if _grime == null:
 		var art := load(GRIME) as Texture2D
 		_grime = art.get_image() if art != null else null
@@ -141,7 +144,6 @@ func _hollow(spot: Vector2) -> float:
 		if _grime == null:
 			push_warning("Footfalls: %s cannot be read, puddles stay silent" % GRIME)
 			_grime = Image.create(1, 1, false, Image.FORMAT_RGBA8)
-	var uv := spot * 0.057 + Vector2(0.37, 0.11)
 	var size := _grime.get_size()
 	return _grime.get_pixel(posmod(floori(uv.x * size.x), size.x), posmod(floori(uv.y * size.y), size.y)).a
 
