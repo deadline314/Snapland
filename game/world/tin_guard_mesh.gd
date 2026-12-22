@@ -1,16 +1,16 @@
 extends RefCounted
-## Painted wood and brass for the six sentries. All dimensions are metres.
+## Drab enamel and worn brass for the six sentries. All dimensions are metres.
 ## The boot is built about its ankle and the collar covers its moving joint.
 const Kit = preload("res://game/world/scenery_kit.gd")
-const INK := Color("#24213d")
-const DARK := Color("#142036")
-const BLUE := Color("#224875")
-const GOLD := Color("#f7b646")
-const LIGHT := Color("#ffe195")
-const RED := Color("#bc303a")
-const TEAL := Color("#228987")
-const MILK := Color("#fff1ce")
-const PEACH := Color("#edb37e")
+const INK := Color("#23211f")
+const DARK := Color("#2c2b29")
+const BLUE := Color("#4b4d4a")
+const GOLD := Color("#a8791f")
+const LIGHT := Color("#d8c48c")
+const RED := Color("#6d5f47")
+const TEAL := Color("#8a6a22")
+const MILK := Color("#c9c1b1")
+const PEACH := Color("#cbbfae")
 const ANKLE := 0.12
 const JOINT := 0.244
 const EYE := Basis(Vector3.RIGHT, PI * 0.5)
@@ -32,12 +32,12 @@ static func coat() -> ArrayMesh:
 		wood.ball(Vector3(side * 0.258, 0.407, 0), 0.118, GOLD, Color.TRANSPARENT, 10, 5, 0.65)
 	# A larger face, a small curled moustache and two painted glints.
 	wood.ball(Vector3(0, 0.672, 0), 0.309, PEACH, Color.TRANSPARENT, 16, 9, 0.86)
-	wood.ball(Vector3(0, 0.638, 0.287), 0.044, Color("#e7885a"), Color.TRANSPARENT, 8, 4)
+	wood.ball(Vector3(0, 0.638, 0.287), 0.044, Color("#23211f"), Color.TRANSPARENT, 8, 4)
 	for side: float in [-1.0, 1.0]:
-		wood.ball(Vector3(side * 0.30, 0.654, 0.01), 0.061, Color("#dc8958"), Color.TRANSPARENT, 8, 4)
+		wood.ball(Vector3(side * 0.30, 0.654, 0.01), 0.061, Color("#a99a86"), Color.TRANSPARENT, 8, 4)
 		wood.ball(Vector3(side * 0.115, 0.675, 0.282), 0.044, DARK, Color.TRANSPARENT, 10, 6, 1.4)
 		wood.ball(Vector3(side * 0.115 - 0.012, 0.699, 0.321), 0.013, MILK, Color.TRANSPARENT, 6, 3)
-		wood.ball(Vector3(side * 0.195, 0.601, 0.219), 0.054, Color("#f06b56"), Color.TRANSPARENT, 10, 5, 0.73)
+		wood.ball(Vector3(side * 0.195, 0.601, 0.219), 0.054, Color("#8d6f5e"), Color.TRANSPARENT, 10, 5, 0.73)
 		wood.ball(Vector3(side * 0.052, 0.583, 0.274), 0.06, INK, Color.TRANSPARENT, 8, 4, 0.49)
 		wood.box(Vector3(side * 0.263, 0.762, 0.116), Vector3(0.046, 0.125, 0.084), INK)
 		wood.ball(Vector3(side * 0.105, 0.689, -0.151), 0.195, INK, Color.TRANSPARENT, 10, 6, 0.82)
@@ -64,7 +64,7 @@ static func coat() -> ArrayMesh:
 static func upper_arm() -> ArrayMesh:
 	var wood := Kit.Sculpt.new()
 	wood.tube(Vector3(0, -0.105, 0), 0.079, 0.093, 0.23, RED, 9)
-	wood.ball(Vector3.DOWN * 0.208, 0.084, Color("#942537"), Color.TRANSPARENT, 8, 4)
+	wood.ball(Vector3.DOWN * 0.208, 0.084, Color("#54482f"), Color.TRANSPARENT, 8, 4)
 	wood.tube(Vector3.DOWN * 0.177, 0.086, 0.084, 0.028, GOLD, 9)
 	return wood.mesh()
 
@@ -97,6 +97,6 @@ static func boot() -> ArrayMesh:
 	wood.ball(Vector3.ZERO, 0.092, INK, Color.TRANSPARENT, 10, 5, 0.9)
 	wood.box(Vector3(0, -0.058, 0.045), Vector3(0.18, 0.092, 0.274), DARK)
 	wood.ball(Vector3(0, -0.037, 0.119), 0.10, DARK, Color.TRANSPARENT, 10, 5, 0.60)
-	wood.box(Vector3(0, -ANKLE + 0.014, 0.055), Vector3(0.192, 0.028, 0.302), Color("#704236"))
+	wood.box(Vector3(0, -ANKLE + 0.014, 0.055), Vector3(0.192, 0.028, 0.302), Color("#3b2a20"))
 	wood.box(Vector3(0, -0.09, 0.059), Vector3(0.19, 0.019, 0.296), GOLD)
 	return wood.mesh()

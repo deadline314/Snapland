@@ -10,9 +10,10 @@ const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const Scenery = preload("res://game/world/toy_scenery.gd")
 const Standards = preload("res://game/world/scene_standards.gd")
 const MOVES := ["move_left", "move_right", "move_up", "move_down"]
-const LANDMARKS := ["ToyLawn", "ToyClockHourHand", "ToyClockPendulum", "ToySpinningTop", "ToyCarousel", "ToyJackHead", "ToySoldiers",
-	"ToyFloorPiano", "ToyGlassFloor", "ToyKite", "ToyMarbles", "ToyWindUpKeys", "ToyPinwheels", "ToyGears16", "ToyRailPlatform", "ToyPointsLever",
-	"ToyClockSecondHand", "ToySignalArm0", "ToySignalArm1"]
+const LANDMARKS := ["ToyYard", "ToyClockHourHand", "ToyClockPendulum", "ToySpinningTop", "ToyCarousel", "ToyJackHead", "ToySoldiers",
+	"ToyFloorPiano", "ToyGlassFloor", "ToyCraneHook", "ToyRollingEyes", "ToyWindUpKeys", "ToyFans", "ToyGears16", "ToyRailPlatform", "ToyPointsLever",
+	"ToyClockSecondHand", "ToySignalArm0", "ToySignalArm1", "ColossusHead", "ColossusFace", "ColossusEye", "ColossusIris", "ColossusLid",
+	"ToyBodies0", "ToyBodies1", "ToyBodies2", "ToyCrusherDrums", "ToyPressRam", "ToyShells", "ToyFaces", "ToyEyes", "ToyWeldArm", "ToySparks"]
 ## Half of what the follow camera shows on the ground, across and along its view.
 const VIEW_HALF := Vector2(18.7, 19.2)
 
@@ -62,6 +63,7 @@ func _run() -> void:
 	_world._constrain_player(_world.player.position)
 	_check(_world.player.position == World.ENTRY and _world.player.velocity == Vector3.ZERO, "invalid footing safely recovers")
 	await _check_life()
+	await _check_works()
 	_check_parade()
 	_world.free()
 	for error in _errors:
@@ -141,26 +143,30 @@ func _check_train() -> void:
 		"maintenance reset restores the same model, default switch and dock without touching the walker")
 
 
-## Nothing floats: grass runs past everything the camera can show, the yard has
+## Nothing floats: the yard runs past everything the camera can show, the yard has
 ## kerbs, lamps stay in the budget and every interaction point and stand bay is clear.
 func _check_surround() -> void:
-	var lawn := _world.get_node("ToyLawn") as MeshInstance3D
-	var reach := (lawn.mesh as PlaneMesh).size * 0.5
+	var yard := _world.get_node("ToyYard") as MeshInstance3D
+	var reach := (yard.mesh as PlaneMesh).size * 0.5
 	var view := maxf(VIEW_HALF.x, VIEW_HALF.y) + 12.0
-	_check(reach.x >= World.BOUNDS.end.x + view and reach.y >= World.BOUNDS.end.y + view and lawn.position.y < World.GROUND_Y - 0.02
-		and lawn.position.y > 0.0, "the lawn lies under the yard and runs 12 m past every view from the walkable area")
-	_check(Scenery.KNOLLS.size() >= 5 and _world.ground_surface_y(Vector3(0, 0, -22)) > 2.0
-		and is_equal_approx(_world.ground_surface_y(Vector3(-20, 0, 12)), Scenery.LAWN_Y), "hills rise behind the tower and the ground is never a void")
-	var blocks := _world.get_node("Scenery_box") as MultiMeshInstance3D
-	_check(blocks != null and blocks.multimesh.instance_count > 300 and not Standards._is_flat_material(blocks.material_override),
-		"houses, kerbs and the tower are batched painted blocks, not flat colours")
+	_check(reach.x >= World.BOUNDS.end.x + view and reach.y >= World.BOUNDS.end.y + view and yard.position.y < World.GROUND_Y - 0.02
+		and yard.position.y > 0.0, "the oiled yard lies under the yard and runs 12 m past every view from the walkable area")
+	_check(Scenery.HEAPS.size() >= 5 and _world.ground_surface_y(Vector3(0, 0, -22)) > 2.0
+		and is_equal_approx(_world.ground_surface_y(Vector3(-20, 0, 12)), Scenery.DIRT_Y), "slag rises behind the hall and the ground is never a void")
+	var masses := 0
+	for batch: MultiMeshInstance3D in _world.find_children("Scenery_box*", "MultiMeshInstance3D", true, false):
+		_check(not Standards._is_flat_material(batch.material_override), "%s is textured, not flat colour" % batch.name)
+		masses += batch.multimesh.instance_count
+	_check(masses > 300, "hall, presses, tower and yard are built from textured masses (%d)" % masses)
+	var head := _world.get_node("ColossusHead") as MeshInstance3D
+	_check(head.get_aabb().size.y > 4.0 and head.position.y < Scenery.COLOSSUS_SIZE * 0.6, "the giant head is over four metres tall and sunk into the yard")
 	var lights := _world.find_children("*", "Light3D", true, false)
 	_check(_world.lamps.size() == 8 and lights.size() == _world.lamps.size() + 1, "every light is the sun or one of eight budgeted lamps")
 	var obstacles := _obstacles()
 	for point: Dictionary in _world.points:
 		var at := Vector2(point.position.x, point.position.z)
 		_check(not obstacles.any(func(rect: Rect2) -> bool: return rect.grow(0.42).has_point(at)), "%s has room to stand" % point.id)
-	_check(obstacles.any(func(area: Rect2) -> bool: return Scenery.PARADE_BAY.encloses(area)), "backstage door fits the old tower bay")
+	_check(obstacles.any(func(area: Rect2) -> bool: return Scenery.PARADE_BAY.encloses(area)), "the dream gate fits the old tower bay")
 	for bay: Rect2 in Scenery.STAND_BAYS:
 		_check(not obstacles.any(func(rect: Rect2) -> bool: return rect.intersects(bay))
 			and not _world.points.any(func(point: Dictionary) -> bool: return bay.grow(1.2).has_point(Vector2(point.position.x, point.position.z))),
@@ -180,7 +186,7 @@ func _obstacles() -> Array[Rect2]:
 	return found
 
 
-## Ambient motion, the toys that answer the player, the crank and reduced motion.
+## Ambient motion, the machines that answer the player, the crank and reduced motion.
 func _check_life() -> void:
 	var life: RefCounted = _world._life
 	var rail := _world.get_node("ToyRailDemonstration") as Node3D
@@ -217,17 +223,17 @@ func _check_life() -> void:
 	_world.player.position = Vector3(-1.6, World.GROUND_Y, 6.0)
 	await _frames(50)
 	_check(life.jack_pop() > 0.6 and notes.has(3) and (_world.get_node("ToyJackHead") as Node3D).position.y > World.GROUND_Y + 1.0,
-		"the jack-in-the-box pops with a note when approached")
+		"the head pops out of its crate with a note when approached")
 	_world.player.position = Vector3(8.0, World.GROUND_Y, 6.5)
 	await _frames(150)
-	_check(life.salute(0) < 0.05 and life.jack_pop() < 0.1, "soldier and jack-in-the-box settle after the visitor leaves")
+	_check(life.salute(0) < 0.05 and life.jack_pop() < 0.1, "sentry and crate settle after the visitor leaves")
 	# The floor piano plays one note per key as it is stepped on, never while standing.
 	notes.clear()
 	for x: float in [-2.1, -1.4, -0.7, 0.0]:
 		_world.player.position = Vector3(x, World.GROUND_Y, 2.7)
 		await _frames(3)
 	await _frames(20)
-	_check(notes == [0, 1, 2, 3], "four piano keys play four ascending notes, once each")
+	_check(notes == [0, 1, 2, 3], "four plates ring four ascending notes, once each")
 	# The train: wagons trail the engine and the signal arms follow the points.
 	var wagon := rail.get_node("CargoWagon1") as Node3D
 	var arms: Array = _world._scenery.signals
@@ -253,7 +259,7 @@ func _check_life() -> void:
 		and life.soldier_position(4) == before[3] and life.salute(0) == 0.0 and life.jack_pop() == 0.0, "reduced motion holds every toy in one still pose")
 	_check(not rail.puffing() and not _world.train_state().running,
 		"reduced motion stops the train and clears its steam")
-	_check(notes == [1] and not _world.wind_tower().contains("發條上緊") and life.gear_phase() == 0.0, "the piano still sounds and the crank only tells the time")
+	_check(notes == [1] and not _world.wind_tower().contains("發條上緊") and life.gear_phase() == 0.0, "the plates still ring and the crank only tells the time")
 	_world.reset_train()
 	_world.apply_settings({"reduced_motion": false})
 	for phase_id: String in ["dawn", "noon", "dusk", "night"]:
@@ -262,6 +268,46 @@ func _check_life() -> void:
 	_world.set_time_of_day("noon")
 	_check(_world.find_children("*", "Node", true, false).size() == count and _world.material_cache.size() == materials,
 		"settings, time of day and play add no nodes or materials")
+
+
+## The line, the presses, the eyes and the six curios.
+func _check_works() -> void:
+	var life: RefCounted = _world._life
+	_world.apply_settings({"reduced_motion": false})
+	_world.player.position = Vector3(8.0, World.GROUND_Y, 6.5)
+	await _frames(20)
+	var travel: float = life.line_travel()
+	var lowest := 0.0
+	var moved_under_press := false
+	for tick in 230:
+		var before: float = life.line_travel()
+		await physics_frame
+		lowest = maxf(lowest, life.press_depth())
+		if life.press_depth() >= 1.0 and life.line_travel() > before + 0.0001: moved_under_press = true
+	_check(life.line_travel() > travel + 0.5 and lowest >= 1.0, "bodies advance along the rail and the press reaches the die")
+	_check(not moved_under_press, "the line waits while a ram is down")
+	_check(life.eyes_on_you() < 0.05, "the bin of eyes minds its own business from afar")
+	_world.player.position = Vector3(-8.7, World.GROUND_Y, 7.3)
+	await _frames(100)
+	_check(life.eyes_on_you() > 0.95, "every eye in the bin turns to a visitor beside it")
+	var west: Vector2 = life.gaze()
+	_world.player.position = Vector3(11.0, World.GROUND_Y, 6.5)
+	await _frames(150)
+	_check(life.gaze().x > west.x + 0.3, "the great pupil follows the visitor across the yard")
+	var curios: Array = _world.points.filter(func(point: Dictionary) -> bool: return str(point.id).begins_with("toy:curio:"))
+	_check(curios.size() == 6, "six curios stand in the works")
+	for curio: Dictionary in curios:
+		_check(_world._safe_footing(curio.position), "%s is used from safe ground" % curio.id)
+		var line := str(curio.act.call())
+		_check(line.length() > 4 and line.length() <= 24, "%s answers in one short line" % curio.id)
+	await _frames(30)
+	_check(life.great_lid() > 0.95 and life.welding() and life.line_swing() > 0.5, "the eye shuts, the arm burns and the bodies swing when asked")
+	_check(life.press_depth() == 0.0 and _world._scenery.punch_label.text == "313", "the press stops with its ram up and the clock counts a new card")
+	travel = life.line_travel()
+	await _frames(60)
+	_check(life.line_travel() == travel, "nothing moves on the line during an emergency stop")
+	await _frames(330)
+	_check(life.great_lid() < 0.05 and not life.welding() and life.line_travel() > travel, "the works start again by themselves")
 
 
 func _check_parade() -> void:
@@ -309,6 +355,7 @@ func _check_parade() -> void:
 
 func _check_map() -> void:
 	var snapshot := _world.map_snapshot()
+	_check(not snapshot.points.any(func(point: Dictionary) -> bool: return str(point.id).contains(":curio:")), "the map leaves curios for walkers to find")
 	var map := MapPanel.new()
 	map.setup(snapshot)
 	root.add_child(map)

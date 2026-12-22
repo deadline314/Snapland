@@ -19,7 +19,7 @@ const DISTRICT_BUDGETS := {
 	"candy": {"nodes": 240, "drawn": 190, "casters": 110, "vertices": 266000},
 	"garden": {"nodes": 425, "drawn": 315, "casters": 155, "vertices": 87000},
 	"nightmarket": {"nodes": 425, "drawn": 305, "casters": 135, "vertices": 270000},
-	"toy": {"nodes": 355, "drawn": 257, "casters": 140, "vertices": 144000},
+	"toy": {"nodes": 355, "drawn": 257, "casters": 140, "vertices": 196000},
 	"circus": {"nodes": 415, "drawn": 270, "casters": 145, "vertices": 181000},
 }
 const GRID := 0.5

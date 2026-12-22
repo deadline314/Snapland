@@ -1,5 +1,5 @@
 extends Node3D
-## The toy railway: one dock, a fork and two spurs. The routing, speeds and stops
+## The scrap railway: one dock, a fork and two spurs. The routing, speeds and stops
 ## are plain numbers in this node's own space, so the world may place and scale the
 ## whole layout without touching how the train runs.
 
@@ -13,13 +13,14 @@ const SPURS := [
 	[Vector3(-0.33, 0.10, 0.00), Vector3(-1.14, 0.10, -0.72), Vector3(-1.67, 0.10, -1.58)],
 	[Vector3(0.40, 0.10, 0.02), Vector3(1.24, 0.10, -0.63), Vector3(1.84, 0.10, -1.85)],
 ]
-const BRASS := Color("#c99b50")
-const IRON := Color("#2b3440")
-const STEEL := Color("#b0a99b")
-const WOOD := Color("#6b5143")
-const RED := Color("#c9503f")
-const GREEN := Color("#3f8f7f")
-const PANE := Color("#ffe9ae")
+const Props := preload("res://game/world/toy_props.gd")
+const IRON := Color("#3a3d3e")
+const STEEL := Color("#8b8d8a")
+const SLEEPER := Color("#4a3d31")
+const SOOT := Color("#4d4a45")
+const RUST := Color("#7c452a")
+const PAINT := Color("#f3b21a")
+const FIRE := Color("#ff8a30")
 ## Wagons follow this far behind the engine; at the dock they stand on the tail siding.
 const WAGON_OFFSETS := [0.8, 1.38]
 const TAIL_LENGTH := 1.76
@@ -53,14 +54,14 @@ var _idle_rails: StandardMaterial3D
 
 
 func _ready() -> void:
-	_selected_rails = _material(Color("#ffe09e"))
+	_selected_rails = _material(PAINT)
 	_idle_rails = _material(STEEL)
 	for stops in SPURS:
 		var path := _make_path(stops)
 		_curves.append(path)
 		_waypoints.append(PackedFloat32Array([0.0, path.get_closest_offset(FORK), path.get_closest_offset(stops[1]), path.get_baked_length()]))
 	var common := PackedVector3Array([DOCK + Vector3(0, 0, TAIL_LENGTH), FORK])
-	_build_rails("SharedRails", common, _material(BRASS))
+	_build_rails("SharedRails", common, _material(STEEL))
 	for index in _curves.size():
 		var route := PackedVector3Array([FORK])
 		for location in _curves[index].get_baked_points():
@@ -127,7 +128,7 @@ func _build_sleepers() -> void:
 			rests.append(Transform3D(Basis(Vector3.UP, heading), at))
 	for sleeper in range(ceili(TAIL_LENGTH / 0.31)):
 		rests.append(Transform3D(Basis.IDENTITY, Vector3(DOCK.x, 0.057, DOCK.z + 0.14 + 0.31 * float(sleeper))))
-	var bolts := _crowd("WoodSleepers", mesh, rests.size(), _material(WOOD))
+	var bolts := _crowd("WoodSleepers", mesh, rests.size(), _material(SLEEPER))
 	for index in rests.size():
 		bolts.set_instance_transform(index, rests[index])
 
@@ -159,60 +160,57 @@ func _build_train() -> void:
 	cloud.radial_segments = 8
 	cloud.rings = 4
 	var steam := StandardMaterial3D.new()
-	steam.albedo_color = Color("#fff8ea")
+	steam.albedo_color = Color("#35322f")
 	steam.roughness = 1.0
 	_puffs = _crowd("FunnelPuffs", cloud, PUFF_COUNT, steam)
 	_hide_puffs()
 
 
-## Clockwork tank engine facing -Z: boiler, funnel and dome, cab with its wind-up key.
+## Shunting engine facing -Z: a boiler with a mascot's face bolted over its front,
+## an open cab and the key that drives it.
 func _locomotive_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
 	var lengthwise := Basis(Vector3.RIGHT, PI * 0.5)
-	sculpt.box(Vector3(0, 0.16, 0), Vector3(0.44, 0.06, 0.88), IRON)
-	sculpt.box(Vector3(0, 0.1, -0.5), Vector3(0.42, 0.06, 0.16), RED, Basis(Vector3.RIGHT, -0.5))
-	sculpt.tube(Vector3(0, 0.37, -0.16), 0.175, 0.175, 0.48, GREEN, 12, lengthwise)
-	for band: float in [-0.3, -0.06]:
-		sculpt.tube(Vector3(0, 0.37, band), 0.182, 0.182, 0.035, BRASS, 12, lengthwise)
-	sculpt.tube(Vector3(0, 0.37, -0.42), 0.18, 0.15, 0.05, IRON, 12, lengthwise)
-	sculpt.box(Vector3(0, 0.37, -0.452), Vector3(0.09, 0.09, 0.02), PANE)
-	sculpt.tube(Vector3(0, 0.6, -0.3), 0.05, 0.075, 0.16, IRON, 8)
-	sculpt.tube(Vector3(0, 0.69, -0.3), 0.09, 0.09, 0.03, BRASS, 8)
-	sculpt.tube(Vector3(0, 0.575, -0.08), 0.075, 0.03, 0.09, BRASS, 8)
+	sculpt.box(Vector3(0, 0.16, 0), Vector3(0.44, 0.07, 0.9), IRON)
+	for stripe in 5: sculpt.box(Vector3(-0.17 + 0.085 * stripe, 0.12, -0.5), Vector3(0.085, 0.12, 0.1), PAINT if stripe % 2 == 0 else IRON, Basis(Vector3.RIGHT, -0.4))
+	sculpt.tube(Vector3(0, 0.37, -0.14), 0.175, 0.175, 0.46, SOOT, 12, lengthwise)
+	for band: float in [-0.28, -0.06]: sculpt.tube(Vector3(0, 0.37, band), 0.184, 0.184, 0.03, RUST, 12, lengthwise)
+	Props.face(sculpt, Vector3(0, 0.4, -0.42), 0.2, 1, 1, Basis(Vector3.UP, PI))
+	sculpt.tube(Vector3(0, 0.6, -0.24), 0.05, 0.08, 0.18, IRON, 8)
+	sculpt.tube(Vector3(0, 0.7, -0.24), 0.09, 0.09, 0.03, RUST, 8)
+	sculpt.tube(Vector3(0, 0.575, -0.04), 0.07, 0.04, 0.09, STEEL, 8)
 	for side: float in [-1.0, 1.0]:
-		sculpt.box(Vector3(side * 0.2, 0.3, -0.14), Vector3(0.06, 0.16, 0.44), GREEN.darkened(0.18))
-		sculpt.box(Vector3(side * 0.226, 0.5, 0.24), Vector3(0.012, 0.14, 0.16), PANE)
-		sculpt.box(Vector3(side * 0.12, 0.5, 0.064), Vector3(0.1, 0.12, 0.012), PANE)
-	sculpt.box(Vector3(0, 0.4, 0.24), Vector3(0.44, 0.4, 0.34), RED)
-	sculpt.box(Vector3(0, 0.625, 0.24), Vector3(0.52, 0.05, 0.42), IRON)
-	sculpt.box(Vector3(0, 0.66, 0.24), Vector3(0.4, 0.03, 0.36), IRON.lightened(0.12))
-	sculpt.box(Vector3(0, 0.5, 0.412), Vector3(0.26, 0.14, 0.012), PANE)
-	# The key that drives it sticks out of the cab's back wall.
-	sculpt.tube(Vector3(0, 0.33, 0.44), 0.025, 0.025, 0.08, BRASS, 6, lengthwise)
-	for side: float in [-1.0, 1.0]:
-		sculpt.tube(Vector3(side * 0.07, 0.33, 0.48), 0.06, 0.06, 0.02, BRASS, 8, lengthwise)
+		sculpt.box(Vector3(side * 0.2, 0.28, -0.12), Vector3(0.06, 0.14, 0.42), IRON.lightened(0.1))
+		for z: float in [0.1, 0.4]: sculpt.box(Vector3(side * 0.2, 0.46, z), Vector3(0.03, 0.34, 0.03), IRON)
+		sculpt.box(Vector3(side * 0.21, 0.3, 0.25), Vector3(0.02, 0.2, 0.32), PAINT.darkened(0.25))
+	sculpt.box(Vector3(0, 0.3, 0.41), Vector3(0.42, 0.2, 0.02), PAINT.darkened(0.25))
+	sculpt.box(Vector3(0, 0.645, 0.25), Vector3(0.52, 0.04, 0.42), RUST.darkened(0.2))
+	sculpt.box(Vector3(0, 0.36, 0.115), Vector3(0.12, 0.09, 0.012), FIRE)
+	# The key that drives it sticks out of the back plate.
+	sculpt.tube(Vector3(0, 0.33, 0.45), 0.025, 0.025, 0.08, STEEL, 6, lengthwise)
+	for side: float in [-1.0, 1.0]: sculpt.tube(Vector3(side * 0.07, 0.33, 0.49), 0.06, 0.06, 0.02, STEEL, 8, lengthwise)
 	sculpt.box(Vector3(0, 0.15, 0.47), Vector3(0.08, 0.05, 0.08), IRON)
 	return sculpt.mesh()
 
 
-## Open wagon with a cargo of toy blocks; `variation` picks the load.
+## Steel tipper on its way to the arch; `variation` picks the load.
 func _wagon_mesh(variation: int) -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
-	var paints: Array[Color] = [Color("#4d8fc6"), Color("#f2c84f"), RED, Color("#69ad6a")]
-	var planks := Color("#c88c58")
+	var shell := [RUST, SOOT.lightened(0.12)][variation % 2] as Color
 	sculpt.box(Vector3(0, 0.15, 0), Vector3(0.42, 0.05, 0.5), IRON)
 	for side: float in [-1.0, 1.0]:
-		sculpt.box(Vector3(side * 0.2, 0.24, 0), Vector3(0.03, 0.14, 0.5), planks)
-		sculpt.box(Vector3(0, 0.24, side * 0.24), Vector3(0.4, 0.14, 0.03), planks)
+		sculpt.box(Vector3(side * 0.21, 0.27, 0), Vector3(0.03, 0.2, 0.5), shell, Basis(Vector3.BACK, -side * 0.18))
+		sculpt.box(Vector3(0, 0.26, side * 0.24), Vector3(0.42, 0.18, 0.03), shell.darkened(0.12))
+		sculpt.box(Vector3(side * 0.235, 0.365, 0), Vector3(0.035, 0.03, 0.52), PAINT.darkened(0.15))
 		sculpt.box(Vector3(0, 0.15, side * 0.29), Vector3(0.07, 0.04, 0.08), IRON)
+	sculpt.box(Vector3(0, 0.3, 0), Vector3(0.38, 0.06, 0.44), IRON)
 	if variation % 2 == 0:
-		sculpt.box(Vector3(-0.08, 0.3, -0.1), Vector3(0.19, 0.19, 0.19), paints[0], Basis(Vector3.UP, 0.3))
-		sculpt.box(Vector3(0.09, 0.29, 0.1), Vector3(0.17, 0.17, 0.17), paints[1], Basis(Vector3.UP, -0.2))
-		sculpt.box(Vector3(0.0, 0.47, 0.0), Vector3(0.15, 0.15, 0.15), paints[2], Basis(Vector3.UP, 0.6))
+		Props.face(sculpt, Vector3(-0.05, 0.42, 0.06), 0.13, 0, 1, Basis.from_euler(Vector3(-0.5, 0.4, 0.3)))
+		Props.face(sculpt, Vector3(0.09, 0.38, -0.12), 0.1, 2, 0, Basis.from_euler(Vector3(-0.7, -0.6, -0.4)))
 	else:
-		sculpt.tube(Vector3(-0.07, 0.31, 0.08), 0.085, 0.085, 0.2, paints[3], 10)
-		sculpt.tube(Vector3(0.08, 0.27, -0.1), 0.1, 0.0, 0.2, paints[2], 8)
-		sculpt.tube(Vector3(0.0, 0.3, -0.02), 0.07, 0.07, 0.34, paints[1], 8, Basis(Vector3.BACK, PI * 0.5))
+		for piece in 5:
+			var lie := Basis.from_euler(Vector3(1.2 + 0.3 * sin(piece * 2.0), piece * 1.3, 0.3))
+			sculpt.tube(Vector3(-0.1 + 0.05 * piece, 0.36 + 0.02 * (piece % 2), 0.12 * sin(piece * 2.3)), 0.035, 0.045, 0.24, Props.VINYL[piece % 4], 7, lie)
 	return sculpt.mesh()
 
 
@@ -220,11 +218,11 @@ func _wagon_mesh(variation: int) -> ArrayMesh:
 func _wheel_mesh() -> ArrayMesh:
 	var sculpt := Kit.Sculpt.new()
 	var across := Basis(Vector3.BACK, PI * 0.5)
-	sculpt.tube(Vector3.ZERO, 1.0, 1.0, 0.5, RED.darkened(0.25), 12, across)
+	sculpt.tube(Vector3.ZERO, 1.0, 1.0, 0.5, IRON.lightened(0.15), 12, across)
 	sculpt.tube(Vector3.ZERO, 0.72, 0.72, 0.54, IRON, 10, across)
 	for spoke in range(3):
-		sculpt.box(Vector3.ZERO, Vector3(0.58, 1.56, 0.2), Color("#f6ead0"), Basis(Vector3.RIGHT, PI * float(spoke) / 3.0))
-	sculpt.tube(Vector3.ZERO, 0.3, 0.3, 0.64, BRASS, 8, across)
+		sculpt.box(Vector3.ZERO, Vector3(0.58, 1.56, 0.2), STEEL, Basis(Vector3.RIGHT, PI * float(spoke) / 3.0))
+	sculpt.tube(Vector3.ZERO, 0.3, 0.3, 0.64, RUST, 8, across)
 	return sculpt.mesh()
 
 
@@ -300,7 +298,7 @@ func animate(delta: float) -> void:
 			_hide_puffs()
 		return
 	_puff_clock += delta
-	var funnel := _train.transform * Vector3(0, 0.74, -0.3)
+	var funnel := _train.transform * Vector3(0, 0.74, -0.24)
 	var drift := _train.basis.z * (0.5 if outbound else -0.5)
 	for index in range(PUFF_COUNT):
 		var age := fposmod(_puff_clock * 0.9 + float(index) / float(PUFF_COUNT), 1.0)

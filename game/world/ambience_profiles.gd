@@ -67,6 +67,12 @@ const PARTICLE_KINDS := {
 		"direction": Vector3.UP, "spread": 10.0, "force": Vector3(0.12, 0.03, 0.0),
 		"box": Vector3(0.3, 0.05, 0.3), "lift": 0.0, "ramp": "smoke", "scale_curve": "grow",
 	},
+	# What burning vinyl gives off: heavy, brown-black, barely lit from below.
+	"soot": {
+		"glyph": "puff", "color": Color(0.20, 0.17, 0.15, 0.55), "life": 5.0, "speed": Vector2(0.5, 0.8), "scale": 5.5,
+		"direction": Vector3.UP, "spread": 10.0, "force": Vector3(0.12, 0.03, 0.0),
+		"box": Vector3(0.3, 0.05, 0.3), "lift": 0.0, "ramp": "smoke", "scale_curve": "grow",
+	},
 	"ember": {
 		"glyph": "dot", "color": Color(1.0, 0.55, 0.22), "additive": true, "energy": 2.2, "scale": 1.4, "life": 3.6, "speed": Vector2(0.35, 0.85),
 		"direction": Vector3.UP, "spread": 24.0, "force": Vector3(0.08, 0.1, 0.0),
@@ -258,12 +264,20 @@ const REGIONS := {
 	"toy": {
 		"clouds": 0.6,
 		"particles": [
-			{"kind": "dust", "phases": DAY, "amount": 40, "box": Vector3(11.0, 1.6, 9.0)},
-			{"kind": "sparkle", "phases": ["dusk", "night"], "amount": 18, "box": Vector3(10.0, 1.2, 8.0)},
-			{"kind": "firefly", "phases": ["night"], "amount": 18},
+			# Soot everywhere, embers where something burns, breath from the presses.
+			{"kind": "ash", "phases": ALWAYS, "amount": 40, "box": Vector3(13.0, 1.6, 10.0)},
+			{"kind": "ember", "phases": ALWAYS, "amount": 26, "at": Vector3(-8.0, 1.9, -12.4), "box": Vector3(1.4, 0.4, 0.2)},
+			{"kind": "ember", "phases": ALWAYS, "amount": 14, "at": Vector3(9.8, 0.9, -3.6), "box": Vector3(0.6, 0.3, 0.5)},
+			{"kind": "ember", "phases": ALWAYS, "amount": 10, "at": Vector3(0.0, 0.3, -3.6), "box": Vector3(1.2, 0.05, 1.2)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-9.9, 1.2, 1.0)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-9.9, 1.2, -2.5)},
+			{"kind": "soot", "phases": ALWAYS, "amount": 12, "at": Vector3(-8.0, 13.3, -16.8)},
+			{"kind": "soot", "phases": ALWAYS, "amount": 10, "at": Vector3(10.4, 3.2, -4.2)},
 		],
 		"critters": [
-			{"kind": "sparrow", "count": 4, "at": Vector3(-1.6, 0, 1.2), "spread": 1.3},
+			# Pigeons nest in the heaps; moths take the lamp by the plates.
+			{"kind": "pigeon", "count": 3, "at": Vector3(-1.4, 0, 0.6), "spread": 0.9},
+			{"kind": "moth", "count": 3, "at": Vector3(-3.9, 0, 0.2), "spread": 0.7, "height": 2.4, "phases": ALWAYS},
 		],
 	},
 	"garden": {

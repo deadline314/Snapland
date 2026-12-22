@@ -1,11 +1,11 @@
 extends "res://game/world/park_world.gd"
-## Clockwork Toy Town: a paved yard of block houses, a railway and a clock tower on
-## the hill north of the welcome plaza. This script owns what the player can do here
-## (walkable areas, the train controls, the story portrait, every interaction
-## point); toy_scenery builds the place, toy_life animates it and toy_train runs the
-## railway.
+## Wind-up Toy Town, now the mascot works: an assembly line, a press street and a
+## scrap railway on the ground of the old toy town, north of the welcome plaza.
+## This script owns what the player can do here (walkable areas, the train controls,
+## the story portrait, every interaction point); toy_scenery builds the place,
+## toy_life animates it and toy_train runs the railway.
 
-## Notes for the floor piano and the jack-in-the-box; main plays them like the coast's toys.
+## Notes for the ringing plates and the test crate; main plays them like the coast's toys.
 signal note_requested(note: int)
 
 const Kit := preload("res://game/world/scenery_kit.gd")
@@ -22,7 +22,10 @@ const SWITCH := Vector3(6.3, GROUND_Y, 2.25)
 const TRAIN := Vector3(9.5, GROUND_Y, 2.25)
 const REPAIR := Vector3(-7.6, GROUND_Y, -6.95)
 const TOWER := Vector3(0, GROUND_Y, -7.6)
-const Marquee = preload("res://game/world/rift_marquee.gd")
+const Props := preload("res://game/world/toy_props.gd")
+const Shows := preload("res://game/core/rift_catalog.gd")
+## How far in front of the dream gate its interaction point lies.
+const GATE_REACH := 1.60
 const PARADE := Vector3(-3.05, GROUND_Y, -8.20)
 const STORY_POINT := Vector3(5.55, GROUND_Y, 5.22)
 const STORY_HOST := Vector3(5.19, GROUND_Y, 4.15)
@@ -36,13 +39,13 @@ const RAIL_ORIGIN := Vector3(8.1, 0.19, -2.64)
 const RAIL_SCALE := 1.3
 const RAIL_TABLE := Rect2(4.75, -6.2, 6.8, 8.1)
 const AREAS: Array[Dictionary] = [
-	{"id": "entry", "label": "玩具城入口", "rect": Rect2(-4.35, 4.7, 8.7, 4.8), "tile": 4, "tint": Color("#f0e2c6")},
-	{"id": "blocks", "label": "積木街", "rect": Rect2(-12.1, -3.8, 7.75, 12.0), "tile": 4, "tint": Color("#f3d3bd")},
-	{"id": "tower", "label": "發條鐘樓", "rect": Rect2(-4.35, -10.8, 8.7, 15.5), "tile": 0, "tint": Color(1.5, 1.42, 1.3)},
-	{"id": "station", "label": "車站岔道", "rect": Rect2(4.35, -3.8, 7.75, 12.0), "tile": 4, "tint": Color("#d4e6d6")},
-	{"id": "repair", "label": "維修台", "rect": Rect2(-10.9, -10.8, 6.55, 7.0), "tile": 1, "tint": Color("#f2dfc0")},
+	{"id": "entry", "label": "玩具城入口", "rect": Rect2(-4.35, 4.7, 8.7, 4.8)},
+	{"id": "blocks", "label": "積木街", "rect": Rect2(-12.1, -3.8, 7.75, 12.0)},
+	{"id": "tower", "label": "發條鐘樓", "rect": Rect2(-4.35, -10.8, 8.7, 15.5)},
+	{"id": "station", "label": "車站岔道", "rect": Rect2(4.35, -3.8, 7.75, 12.0)},
+	{"id": "repair", "label": "維修台", "rect": Rect2(-10.9, -10.8, 6.55, 7.0)},
 ]
-const STATION_TEAL := Color("#567f77")
+const HOST_COAT := Color("#8a7a4a")
 
 var _train: TrainScript
 var _kit: Kit
@@ -80,21 +83,32 @@ func _build_region_geometry() -> void:
 	add_child(_train)
 	_tracks = _train.map_tracks()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("toy:blocks", "積木街 · 看街屋", BLOCKS)
+	_point("toy:blocks", "積木街 · 看壓床", BLOCKS)
 	_point("toy:switch", "岔道開關 · 換線", SWITCH)
 	_point("toy:train", "列車控制 · 走停／逐站", TRAIN)
 	_point("toy:repair", "維修台 · 重置列車", REPAIR)
 	_point("toy:tower", "發條鐘樓 · 上發條看時間", TOWER)
-	Marquee.place(_kit, "toy", PARADE, Color("#c94038"), Color("#296679"))
-	_npc(STORY_HOST, STATION_TEAL, RegionalVisit.host_name(RegionalVisit.TOY))
+	_point(Shows.point_id("toy"), "查看" + str(Shows.SHOWS.toy.place), PARADE)
+	Props.rift_gate(_scenery.cold, PARADE - Vector3(0, 0, GATE_REACH), str(Shows.SHOWS.toy.place))
+	_npc(STORY_HOST, HOST_COAT, RegionalVisit.host_name(RegionalVisit.TOY))
 	_point(RegionalVisit.TOY_POINT, "玩具城迎賓 · 和阿浪合照", STORY_POINT)
 	ArcadeStands.build(self, "toy")
 	_life = Life.new(self, _scenery)
 	_life.build()
+	_build_curios()
 	await build_pause()
 	_kit.finish()
 	_sync_station_controls()
 	current_area = _area_at_position(ENTRY)
+
+
+func _build_curios() -> void:
+	add_curio("toy:curio:press", "按壓床急停", Vector3(-8.95, GROUND_Y, -0.35), _life.halt_press, "slam")
+	add_curio("toy:curio:line", "推一下吊線", Vector3(-5.55, GROUND_Y, -8.4), _life.shake_line, "hit_metal")
+	add_curio("toy:curio:eyes", "拿一顆玻璃眼", Vector3(-8.7, GROUND_Y, 7.35), _life.take_eye, "interact")
+	add_curio("toy:curio:head", "拉巨頭的電閘", Vector3(3.95, GROUND_Y, -8.35), _life.shut_great_eye, "dismantle")
+	add_curio("toy:curio:welder", "踢焊臂底座", Vector3(11.5, GROUND_Y, 2.1), _life.strike_arc, "launch")
+	add_curio("toy:curio:punch", "替自己打卡", Vector3(2.45, GROUND_Y, -8.95), _life.punch_card, "game_touch")
 
 
 func _build_region_activities() -> void:
@@ -238,7 +252,7 @@ func _on_yard(point: Vector2) -> bool:
 
 func ground_surface_y(position: Vector3) -> float:
 	var at := Vector2(position.x, position.z)
-	return GROUND_Y if _on_yard(at) else Scenery.lawn_height(at)
+	return GROUND_Y if _on_yard(at) else Scenery.dirt_height(at)
 
 
 func _stands_on(point: Vector2) -> bool:
@@ -300,7 +314,7 @@ func tower_clock() -> String:
 
 
 ## Winding the tower's key reads the clock and, unless motion is reduced, sets
-## every gear in town racing for a few seconds.
+## every gear in the works racing for a few seconds.
 func wind_tower() -> String:
 	if reduced_motion:
 		return "發條鐘樓 · 現在是 " + tower_clock()
@@ -366,6 +380,8 @@ func map_snapshot() -> Dictionary:
 		areas.append({"id": area.id, "label": area.label, "rect": area.rect})
 	var stops: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var at: Vector3 = player_spot() if is_instance_valid(player) else ENTRY
 	return {"bounds": BOUNDS, "land": land, "areas": areas, "points": stops, "player": at, "area": _area_at_position(at),

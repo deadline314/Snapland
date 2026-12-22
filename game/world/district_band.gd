@@ -46,9 +46,9 @@ const GRASS := [Color("#5d8a52"), Color("#76985a"), Color("#4f7748")]
 
 const BANDS := {
 	"toy": {
-		"density": 0.42, "props": [["block_kerb", 3.0, 0.0], ["toy_block", 2.5, 0.0], ["pinwheel", 3.5, 0.0], ["windup_key", 1.2, 0.45]],
-		"colors": [Color("#e0504a"), Color("#3b82c4"), Color("#f2c84b"), Color("#5fae5a"), Color("#f4efe2")],
-		"tiles": [Color("#d7b06a"), Color("#c99f5a"), Color("#dcb878"), Color("#e0504a"), Color("#3b82c4")],
+		"density": 0.42, "props": [["pipe", 3.0, 0.0], ["windup_key", 2.0, 0.45], ["toy_block", 1.2, 0.0]],
+		"colors": [Color("#7a7468"), Color("#6b4732"), Color("#8a8a84"), Color("#5a5b58"), Color("#a59c8a")],
+		"tiles": [Color("#8f8778"), Color("#7b7468"), Color("#9a917f"), Color("#6d675c"), Color("#a3812e")],
 	},
 	"candy": {
 		"density": 0.45, "props": [["pipe", 3.5, 0.0], ["sugar_rock", 2.5, 0.0]],
@@ -545,8 +545,8 @@ func _pinwheel(h: PackedFloat32Array, pal: Array) -> Array[Vector3]:
 	return []
 
 func _windup_key(h: PackedFloat32Array, _pal: Array) -> Array[Vector3]:
-	var brass := Color("#c99d45")
-	var shade := Color("#8c6a2a")
+	var brass := Color("#8a7038")
+	var shade := Color("#4f4128")
 	var lean := Basis(Vector3.FORWARD, (h[0] - 0.5) * 0.4) * Basis(Vector3.RIGHT, (h[1] - 0.5) * 0.3)
 	props.tube(lean * Vector3(0, 0.2, 0), 0.05, 0.05, 0.52, brass, 8, lean)
 	props.tube(lean * Vector3(0, 0.47, 0), 0.09, 0.09, 0.07, shade, 8, lean)
