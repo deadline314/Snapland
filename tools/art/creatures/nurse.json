@@ -44,9 +44,9 @@
   "hu": {"skirt": {"r": 10, "bend": 12}, "head": {"r": 26}, "upperF": {"r": 40}, "syringe": {"r": 30}, "upperN": {"r": -30}, "foreN": {"r": 10}, "pole": {"r": -26}, "lit": {"eyes": 0, "bag": 0.3}, "ground": 1},
   "st0": {"skirt": {"r": -10, "bend": -34}, "head": {"r": -34}, "upperF": {"r": 34}, "syringe": {"r": -4}, "upperN": {"r": 40}, "foreN": {"r": 46}, "pole": {"r": -100}, "lit": {"eyes": 0, "bag": 0}, "ground": 1},
   "st1": {"skirt": {"r": -11, "bend": -38, "sy": 0.97}, "head": {"r": -42}, "upperF": {"r": 40}, "syringe": {"r": -6}, "upperN": {"r": 42}, "foreN": {"r": 48}, "pole": {"r": -101}, "lit": {"eyes": 0.2, "bag": 0}, "ground": 1},
-  "dn0": {"skirt": {"r": 0, "bend": 10}, "head": {"r": 14}, "upperF": {"r": 60}, "syringe": {"r": 40}, "upperN": {"r": -60}, "foreN": {"r": -10}, "pole": {"r": 88}, "all": {"r": 42, "x": 190}, "lit": {"eyes": 0.2, "bag": 0.2}, "ground": 1},
+  "dn0": {"skirt": {"r": 0, "bend": 10}, "head": {"r": 14}, "upperF": {"r": 60}, "syringe": {"r": 40}, "upperN": {"r": -60}, "foreN": {"r": -10}, "pole": {"r": 88}, "all": {"r": 42, "x": 250}, "lit": {"eyes": 0.2, "bag": 0.2}, "ground": 1},
   "dn1": {"skirt": {"r": 0, "bend": 3}, "head": {"r": 10}, "upperF": {"r": 14}, "syringe": {"r": -14}, "upperN": {"r": -4}, "foreN": {"r": 6}, "pole": {"r": 29}, "all": {"r": 84, "x": 330}, "lit": {"eyes": 0, "bag": 0}, "ground": 1},
-  "la": {"skirt": {"r": 0, "bend": 16}, "head": {"r": 20}, "upperF": {"r": 70}, "syringe": {"r": 40}, "upperN": {"r": -70}, "foreN": {"r": -10}, "pole": {"r": 98}, "all": {"r": 36, "x": 170, "y": 40}, "lit": {"eyes": 0, "bag": 0.3}}
+  "la": {"skirt": {"r": 0, "bend": 16}, "head": {"r": 20}, "upperF": {"r": 70}, "syringe": {"r": 40}, "upperN": {"r": -70}, "foreN": {"r": -10}, "pole": {"r": 98}, "all": {"r": 36, "x": 235, "y": 40}, "lit": {"eyes": 0, "bag": 0.3}}
  },
  "poses": {
   "idle": ["idle0", "idle1"],
