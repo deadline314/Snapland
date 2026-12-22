@@ -305,16 +305,19 @@ const REGIONS := {
 		],
 	},
 	"hotel": {
-		"clouds": 0.6,
+		"clouds": 0.3,
 		"particles": [
-			{"kind": "dust", "phases": DAY, "amount": 30, "box": Vector3(11.0, 1.6, 9.0)},
-			# Dream dust: small stars that wink in and out over the whole hotel.
-			{"kind": "sparkle", "phases": ALWAYS, "amount": 24, "box": Vector3(11.0, 1.6, 9.0)},
-			{"kind": "firefly", "phases": ["night"], "amount": 20, "box": Vector3(11.0, 0.9, 9.0)},
+			{"kind": "ash", "phases": ALWAYS, "amount": 44, "box": Vector3(11.0, 1.8, 9.0)},
+			{"kind": "dust", "phases": ALWAYS, "amount": 26, "box": Vector3(11.0, 1.6, 9.0)},
+			# The chimney that a laundry this small does not need.
+			{"kind": "smoke", "phases": ALWAYS, "amount": 26, "at": Vector3(14.9, 13.0, -14.4), "box": Vector3(0.3, 0.1, 0.3)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(8.0, 2.0, -12.6), "box": Vector3(0.8, 0.05, 0.1)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-5.2, 9.9, -14.0), "box": Vector3(0.4, 0.05, 0.2)},
 		],
 		"critters": [
-			{"kind": "moth", "count": 3, "at": Vector3(-13.2, 0, -7.4), "spread": 1.0, "height": 2.3, "phases": ALWAYS},
-			{"kind": "butterfly", "count": 2, "at": Vector3(12.8, 0, 7.2), "spread": 1.2},
+			# Moths at the tubes; nothing else is awake.
+			{"kind": "moth", "count": 3, "at": Vector3(-13.2, 0, -7.4), "spread": 1.0, "height": 2.6, "phases": ALWAYS},
+			{"kind": "moth", "count": 2, "at": Vector3(12.8, 0, -7.6), "spread": 1.0, "height": 2.6, "phases": ALWAYS},
 		],
 	},
 	"sky": {

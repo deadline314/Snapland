@@ -1,11 +1,12 @@
 extends "res://game/world/park_world.gd"
-## Yoyo Hotel (幽幽旅館): a cut-away seaside hotel at the south end of the west
-## breakwater. Its front door faces the coastal loop to the north; inside, four
-## rooms stand side by side and open south onto a long veranda: the lobby with
-## its reception bell, the folding-page corridor, the lost-property room and the
-## dream guest room. This script owns what the player can do here (the floors,
-## every interaction point, the twelve kept stand sites); hotel_scenery builds
-## the place and hotel_life moves the friendly ghosts and everything that floats.
+## Yoyo Hotel (幽幽旅館): capsules rented by the hour at the south end of the west
+## breakwater, to people with nowhere else to lie down. Its front door faces the
+## coastal loop to the north; inside, four rooms stand side by side under the stack
+## and open south onto a long terrace: the lobby with its bell and meters, the
+## corridor between ward screens, the lost-property room and the last guest room.
+## This script owns what the player can do here (the floors, every interaction
+## point, the twelve kept stand sites); hotel_scenery builds the place and
+## hotel_life runs the staff machines and everything else that still moves.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/hotel_scenery.gd")
@@ -14,25 +15,20 @@ const Marquee = preload("res://game/world/rift_marquee.gd")
 const ArcadeStands := preload("res://game/world/arcade_stands.gd")
 const StandSites := preload("res://game/world/stand_sites.gd")
 const GROUND_Y := 0.20
-## Island lawn height; outside its floors the hotel stands on lawn.
+## Island ground height outside the hotel's own floors.
 const LAWN_Y := 0.055
 ## Just inside the front door, where fast travel and the free return stand.
 const ENTRY := Vector3(-9.0, GROUND_Y, -11.6)
 const BOUNDS := Rect2(-17, -15, 34, 30)
-## Each area is a room under the back wall and the stretch of veranda in front
-## of it. `number` is the room plate on its signpost; `tile` and `tint` pick the
-## floor from the shared material atlas, `paper` the back-wall finish.
+## Each area is a room under the back wall and the stretch of terrace in front
+## of it. `number` is the room plate on its signpost.
 const AREAS: Array[Dictionary] = [
-	{"id": "lobby", "label": "櫃檯大廳", "number": "101", "room": Rect2(-16.6, -13.4, 11.4, 10.4), "terrace": Rect2(-16.6, -3.0, 11.4, 11.0),
-		"tile": 1, "tint": Color("#d9a982"), "paper": [6, Color("#f6cfb4")]},
-	{"id": "corridor", "label": "折頁走廊", "number": "102", "room": Rect2(-5.2, -13.4, 7.2, 11.6), "terrace": Rect2(-5.2, -1.8, 7.2, 12.4),
-		"tile": 4, "tint": Color("#ebe2f4"), "paper": [4, Color("#f4ead2")]},
-	{"id": "lost", "label": "失物室", "number": "103", "room": Rect2(2.0, -13.4, 7.0, 10.0), "terrace": Rect2(2.0, -3.4, 7.0, 12.4),
-		"tile": 1, "tint": Color("#b99470"), "paper": [1, Color("#c7a27e")]},
-	{"id": "dream", "label": "夢境客房", "number": "104", "room": Rect2(9.0, -13.4, 7.6, 11.0), "terrace": Rect2(9.0, -2.4, 7.6, 12.0),
-		"tile": 5, "tint": Color("#c2b0ee"), "paper": [6, Color("#b9a6ea")]},
+	{"id": "lobby", "label": "櫃檯大廳", "number": "101", "room": Rect2(-16.6, -13.4, 11.4, 10.4), "terrace": Rect2(-16.6, -3.0, 11.4, 11.0)},
+	{"id": "corridor", "label": "折頁走廊", "number": "102", "room": Rect2(-5.2, -13.4, 7.2, 11.6), "terrace": Rect2(-5.2, -1.8, 7.2, 12.4)},
+	{"id": "lost", "label": "失物室", "number": "103", "room": Rect2(2.0, -13.4, 7.0, 10.0), "terrace": Rect2(2.0, -3.4, 7.0, 12.4)},
+	{"id": "dream", "label": "夢境客房", "number": "104", "room": Rect2(9.0, -13.4, 7.6, 11.0), "terrace": Rect2(9.0, -2.4, 7.6, 12.0)},
 ]
-## Where each room's landmark is, for the interaction points and the ghosts.
+## Where each room's landmark is, for the interaction points and the machines.
 const DESK := Vector3(-13.2, GROUND_Y, -10.0)
 const BELL_POINT := Vector3(-13.2, GROUND_Y, -8.2)
 const CORRIDOR_POINT := Vector3(-1.6, GROUND_Y, -8.4)
@@ -43,8 +39,8 @@ const DREAM_POINT := Vector3(12.8, GROUND_Y, -6.2)
 ## Room-number signposts at each room's front corner: fixed landmarks to find your way by.
 const SIGNPOSTS: Array[Vector3] = [Vector3(-6.0, GROUND_Y, -2.4), Vector3(1.3, GROUND_Y, -1.2), Vector3(8.3, GROUND_Y, -2.8), Vector3(15.9, GROUND_Y, -1.8)]
 ## Twelve stand sites kept for the hotel's arcade games, three on each stretch
-## of veranda. `stand` is the centre of the booth (ArcadeStands.FOOTPRINT) and
-## `point` where the visitor stands to play. A site shows a sheet-covered booth
+## of terrace. `stand` is the centre of the booth (ArcadeStands.FOOTPRINT) and
+## `point` where the visitor stands to play. A site shows a taped-off crate
 ## and a "準備中" tag until an ArcadeStands row for "hotel" uses the same `stand`.
 const STAND_SITES: Array[Dictionary] = [
 	{"area": "lobby", "stand": Vector3(-14.6, GROUND_Y, 4.4), "point": Vector3(-13.65, GROUND_Y, 5.75)},
@@ -77,15 +73,26 @@ func _build_region_geometry() -> void:
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
-	Marquee.place(_kit, "hotel", Vector3(15.04, GROUND_Y, -6.82), Color("#67418a"), Color("#384379"))
+	Marquee.place(_kit, "hotel", Vector3(15.04, GROUND_Y, -6.82), Color("#22312c"), Color("#4d5f57"))
 	_kit.finish()
-	_life.hold_still()
+	for lamp in lamps: lamp.set_meta(&"level", true)
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
 	_point("hotel:bell", "櫃檯服務鈴 · 叮一下", BELL_POINT)
 	_point("hotel:corridor", "折頁走廊 · 摸摸紙牆", CORRIDOR_POINT)
 	_point("hotel:lost", "失物室 · 翻翻失物", LOST_POINT)
 	_point("hotel:dream", "夢境客房 · 拍拍枕頭", DREAM_POINT)
+	_build_curios()
 	current_area = _area_at_position(ENTRY)
+
+
+## Six more things to poke at. Each returns a line for the notice and stirs the place.
+func _build_curios() -> void:
+	add_curio("hotel:curio:pod", "敲艙門", Vector3(-1.6, GROUND_Y, -12.1), _life.knock_pod, "guard_break")
+	add_curio("hotel:curio:meter", "投幣續時", Vector3(-6.75, GROUND_Y, -4.45), _life.feed_meter, "game_touch")
+	add_curio("hotel:curio:lock", "按掌紋鎖", Vector3(-11.35, GROUND_Y, -11.75), _life.press_lock, "ui_deny")
+	add_curio("hotel:curio:shoes", "翻鞋櫃", Vector3(3.7, GROUND_Y, -3.55), _life.open_locker, "game_touch")
+	add_curio("hotel:curio:washer", "開洗衣機", Vector3(7.95, GROUND_Y, -11.65), _life.start_washer, "hit_heavy")
+	add_curio("hotel:curio:vending", "按販賣機", Vector3(-6.2, GROUND_Y, -11.75), _life.press_vending, "game_touch")
 
 
 ## Sites still waiting for a game: no ArcadeStands row stands on them yet.
@@ -166,7 +173,7 @@ func _constrain_player(previous_position: Vector3) -> bool:
 
 # --- What the rooms do -------------------------------------------------------
 
-## The bell on the desk: the receptionist ghost pops up to greet you.
+## The bell on the desk: the clerk rises behind the bars.
 func ring_bell() -> String:
 	_life.ring_bell()
 	return "鈴按下去，隔三秒才響。"
@@ -177,7 +184,7 @@ func rustle_pages() -> String:
 	return "紙牆翻了一頁，後面還是牆。"
 
 
-## A different lost thing each time; the luggage tower spins to show it off.
+## A different lost thing each time; the overhead rail runs on to show it off.
 func browse_lost() -> String:
 	var item: String = LOST_ITEMS[_lost_pick % LOST_ITEMS.size()]
 	_lost_pick += 1
@@ -199,12 +206,15 @@ func _process(delta: float) -> void:
 		_life.animate(delta)
 
 
+## The tubes are never switched off: a floor by day, everything there is by night.
+func lamp_level(lamp: Light3D) -> float:
+	return maxf(0.26, lamp_energy_for_phase * 1.35) * float(lamp.get_meta(&"strength", 1.0))
+
+
 func set_time_of_day(phase_id: Variant) -> void:
 	super.set_time_of_day(phase_id)
 	if _scenery != null:
 		_scenery.apply_time_of_day(lamp_energy_for_phase)
-	if _life != null:
-		_life.apply_time_of_day(lamp_energy_for_phase)
 
 func map_snapshot() -> Dictionary:
 	var areas: Array[Dictionary] = []
@@ -213,6 +223,8 @@ func map_snapshot() -> Dictionary:
 		areas.append({"id": area.id, "label": area.label, "rect": area.terrace})
 	var stops: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var signs: Array[Dictionary] = []
 	for index in AREAS.size():

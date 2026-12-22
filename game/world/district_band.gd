@@ -77,10 +77,10 @@ const BANDS := {
 		"edges": [Vector4(-9, 25, 9, 25)],
 	},
 	"hotel": {
-		# Lost luggage and umbrellas wander out of the hotel; room-number posts light the way in.
-		"density": 0.6, "props": [["luggage", 3.0, 0.0], ["umbrella_stand", 2.0, 0.0], ["paper_crane", 2.5, 0.0], ["number_post", 1.4, 0.2]],
-		"colors": [Color("#7a5a9e"), Color("#e79bb6"), Color("#4f8f99"), Color("#f4ecd8"), Color("#d9b45c")],
-		"tiles": [Color("#b9a8d2"), Color("#a796c2"), Color("#cbbfdc"), Color("#e2d6bd")],
+		# Luggage left outside with its owners' numbers on it, and the pipes that feed the stack.
+		"density": 0.5, "props": [["luggage", 3.0, 0.0], ["pipe", 3.0, 0.0], ["number_post", 1.0, 0.2]],
+		"colors": [Color("#6f7f78"), Color("#8a7a66"), Color("#4f6660"), Color("#a9b6ad"), Color("#b8fff0")],
+		"tiles": [Color("#77847d"), Color("#68756e"), Color("#87938c"), Color("#59655f")],
 		"lamps": 1,
 	},
 	"sky": {

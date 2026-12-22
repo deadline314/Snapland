@@ -1,8 +1,8 @@
 extends SceneTree
-## The Yoyo Hotel standing alone: its four rooms and veranda, the landmarks that
+## The Yoyo Hotel standing alone: its four rooms and terrace, the landmarks that
 ## make each one recognisable, the room-number signposts, the twelve kept stand
-## sites, every interaction point reached on foot, the friendly ghosts and the
-## floating things, lamps within budget and a truthful floor plan.
+## sites, every interaction point reached on foot, the staff machines and everything
+## else that runs, the six curios, lamps within budget and a truthful floor plan.
 
 const World = preload("res://game/world/hotel_world.gd")
 const Scenery = preload("res://game/world/hotel_scenery.gd")
@@ -10,8 +10,9 @@ const Life = preload("res://game/world/hotel_life.gd")
 const MapPanel = preload("res://game/ui/harbor_map_panel.gd")
 const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const SceneStandards = preload("res://game/world/scene_standards.gd")
-const LANDMARKS := ["HotelLawn", "HotelTower", "HotelAttic", "HotelSign", "HotelStructure", "HotelPageWalls", "HotelDeskBell",
-	"HotelFloatingSheet", "HotelFloatingPillow0", "HotelFloatingLuggage", "HotelFloatingUmbrellas", "HotelFrontPath"]
+const LANDMARKS := ["HotelLawn", "HotelStackTrim", "HotelSign", "HotelPageWalls", "HotelDeskBell", "Scenery_hotel-pods", "Scenery_hotel-collar",
+	"HotelBreathingSheet", "HotelBellows", "HotelWasherDrum0", "HotelRailCases", "HotelRailBags", "HotelMeterBar", "HotelPalmLock", "HotelFrontPath"]
+const CURIOS := ["pod", "meter", "lock", "shoes", "washer", "vending"]
 ## The follow camera shows this much ground around the player; scenery must reach 12 m further.
 const VIEW_REACH := 19.2 + 12.0
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
@@ -39,6 +40,7 @@ func _run() -> void:
 	_check_sites()
 	_check_lamps()
 	await _check_life()
+	await _check_curios()
 	_check_reach()
 	await _reach([Vector2(-9.0, -8.2), Vector2(World.BELL_POINT.x, World.BELL_POINT.z)], "hotel:bell", "櫃檯大廳")
 	await _reach([Vector2(-9.0, -8.2), Vector2(-9.0, 1.1), Vector2(-1.6, 1.1), Vector2(World.CORRIDOR_POINT.x, World.CORRIDOR_POINT.z)], "hotel:corridor", "折頁走廊")
@@ -51,7 +53,7 @@ func _run() -> void:
 	var safe_at: Vector3 = _world.player.position
 	_world.player.position = Vector3(-9.0, World.GROUND_Y, 12.5)
 	_world._constrain_player(safe_at)
-	_check(_world.player.position.is_equal_approx(safe_at) and _world.player.velocity == Vector3.ZERO, "off the veranda the body stops safely")
+	_check(_world.player.position.is_equal_approx(safe_at) and _world.player.velocity == Vector3.ZERO, "off the terrace the body stops safely")
 	_world.player.position = Vector3(3, -3, -20)
 	_world._constrain_player(_world.player.position)
 	_check(_world.player.position == World.ENTRY and _world.player.velocity == Vector3.ZERO, "an invalid floor safely restores the front door")
@@ -62,7 +64,7 @@ func _run() -> void:
 	for failure in _failures:
 		push_error(failure)
 	if _failures.is_empty():
-		print("PASS: hotel rooms, landmarks, kept stand sites, friendly ghosts, physical routes and truthful map")
+		print("PASS: hotel rooms, landmarks, kept stand sites, staff machines, curios, physical routes and truthful map")
 	quit(int(not _failures.is_empty()))
 
 
@@ -84,9 +86,9 @@ func _check_rooms() -> void:
 			_check(slab != null and slab.mesh is BoxMesh and Vector2((slab.mesh as BoxMesh).size.x, (slab.mesh as BoxMesh).size.z).is_equal_approx(footprint.size)
 				and World.BOUNDS.encloses(footprint), "%s has the physical floor its plan says (%s)" % [area.id, pair[0]])
 		_check(is_equal_approx(room.end.y, terrace.position.y) and is_equal_approx(room.position.x, terrace.position.x),
-			"%s opens straight onto its stretch of veranda" % area.id)
+			"%s opens straight onto its stretch of terrace" % area.id)
 		_check(_world._area_at_position(Vector3(room.get_center().x, 0, room.get_center().y)) == area.label
-			and _world._area_at_position(Vector3(terrace.get_center().x, 0, terrace.get_center().y)) == area.label, "%s names its room and veranda" % area.id)
+			and _world._area_at_position(Vector3(terrace.get_center().x, 0, terrace.get_center().y)) == area.label, "%s names its room and terrace" % area.id)
 		var number := _world.get_node_or_null("HotelRoomNumber_" + String(area.number)) as Label3D
 		_check(number != null and number.text == area.number, "%s has its room-number plate %s" % [area.id, area.number])
 	_check(ids.size() == 4 and ids.has("lobby") and ids.has("corridor") and ids.has("lost") and ids.has("dream"),
@@ -96,14 +98,16 @@ func _check_rooms() -> void:
 		var post: Vector3 = World.SIGNPOSTS[index]
 		_check(_world._area_at_position(post) == World.AREAS[index].label, "signpost %s stands at its own room" % World.AREAS[index].number)
 	var sign := _world.get_node_or_null("HotelSign") as Label3D
-	_check(sign != null and sign.text == "幽幽旅館", "the clock tower carries the hotel's name")
-	var ghosts := 0
+	_check(sign != null and sign.text == "幽幽旅館", "the door carries the hotel's name")
+	var panes := (_world.get_node("Scenery_hotel-pods") as MultiMeshInstance3D).multimesh
+	_check(panes.instance_count == 54, "the wall holds the 54 capsules its board admits to (%d)" % panes.instance_count)
+	var machines := 0
 	for child in _world.get_children():
-		if String(child.name).begins_with("HotelGhost_"): ghosts += 1
-	_check(ghosts == Life.GHOSTS.size() and ghosts >= 6, "little ghosts live in every room (%d)" % ghosts)
+		if String(child.name).begins_with("HotelStaff_"): machines += 1
+	_check(machines == Life.STAFF.size() and machines >= 6, "staff machines make their rounds (%d)" % machines)
 
 
-## Twelve stand sites, three on each veranda, clear of each other, the paths,
+## Twelve stand sites, three on each terrace, clear of each other, the paths,
 ## the signposts, the lamps and every interaction point; empty ones show a tag
 ## and are not interactive.
 func _check_sites() -> void:
@@ -118,11 +122,11 @@ func _check_sites() -> void:
 		var area: Dictionary = World.AREAS.filter(func(entry: Dictionary) -> bool: return entry.id == site.area)[0]
 		var terrace: Rect2 = area.terrace
 		var box := Rect2(Vector2(stand.x, stand.z) - footprint * 0.5, footprint)
-		_check(terrace.grow(-0.2).encloses(box), "site %d stands wholly on the %s veranda" % [index, site.area])
+		_check(terrace.grow(-0.2).encloses(box), "site %d stands wholly on the %s terrace" % [index, site.area])
 		_check(_world._safe_footing(point) and _world._area_at_position(point) == area.label and not box.grow(0.25).has_point(Vector2(point.x, point.z)),
 			"site %d has a playable spot beside its counter" % index)
 		# Clear of the runner that joins the rooms.
-		_check(box.end.y < -0.4 or box.position.y > 1.1 + 0.75 + 1.0, "site %d keeps the veranda runner open" % index)
+		_check(box.end.y < -0.4 or box.position.y > 1.1 + 0.75 + 1.0, "site %d keeps the terrace lane open" % index)
 		for other in World.STAND_SITES.size():
 			if other == index: continue
 			var neighbour: Vector3 = World.STAND_SITES[other].stand
@@ -145,7 +149,7 @@ func _check_sites() -> void:
 	_check(open.size() == 12 - World.ArcadeStands.rows("hotel").size(), "a site shows its tag until a game stands on it")
 	_check(_world._scenery.site_tags.size() == open.size() and _world._scenery.site_tags.all(func(tag: Label3D) -> bool: return tag.text == "準備中"),
 		"every empty site wears a 準備中 tag")
-	_check(_world.points.size() == 6 + World.ArcadeStands.rows("hotel").size(), "empty sites are not interactive")
+	_check(_world.points.size() == 6 + CURIOS.size() + World.ArcadeStands.rows("hotel").size(), "empty sites are not interactive")
 
 
 func _check_lamps() -> void:
@@ -158,54 +162,55 @@ func _check_lamps() -> void:
 	var shadowed := _world.lamps.filter(func(lamp: Light3D) -> bool: return lamp.shadow_enabled).size()
 	_check(lit > 0 and lit <= 8 and shadowed <= 2, "at night at most eight lamps are lit and two cast shadows")
 	_world.set_time_of_day("noon")
-	_check(_world.lamps.all(func(lamp: Light3D) -> bool: return lamp.light_energy == 0.0), "by day every lamp is off")
-	_check(_world.environment_target("night").fog != _world.environment_target("noon").fog, "the hotel's air turns indigo after dark")
+	_check(_world.lamps.all(func(lamp: OmniLight3D) -> bool: return _world.lamp_level(lamp) > 0.0 and lamp.light_color.g >= lamp.light_color.r),
+		"the ward's tubes burn at noon too, in one cold colour")
+	_check(_world.environment_target("night").fog != _world.environment_target("noon").fog, "the hotel's air closes in after dark")
 
 
 func _check_life() -> void:
 	var life: Life = _world._life
 	var nodes := _world.find_children("*", "Node", true, false).size()
 	var materials: int = _world.material_cache.size()
-	var greeter := Life.GHOSTS.map(func(spec: Dictionary) -> String: return spec.name).find("Greeter")
+	var greeter := Life.STAFF.map(func(spec: Dictionary) -> String: return spec.name).find("Greeter")
 	_place(Vector3(14.0, World.GROUND_Y, 1.1))
-	var before := life.ghost_position(greeter)
+	var before := life.staff_position(greeter)
 	await _frames(40)
-	_check(life.ghost_position(greeter).distance_to(before) > 0.05, "the ghosts drift about")
-	# The curious greeter floats over to the walker and waves.
-	var route: Vector3 = Life._path(Life.GHOSTS[greeter], _world.time)
+	_check(life.staff_position(greeter).distance_to(before) > 0.05, "the machines keep to their rounds")
+	# The greeter pulls over to the walker and raises its arm.
+	var route: Vector3 = Life._path(Life.STAFF[greeter], _world.time)
 	var meet := Vector3(clampf(route.x - 1.6, -15.5, 15.5), World.GROUND_Y, 1.1)
 	_place(meet)
 	for wait in 8:
 		await _frames(30)
-		if life.is_waving(greeter): break
-	var near := life.ghost_position(greeter)
-	_check(life.is_waving(greeter) and Vector2(near.x - meet.x, near.z - meet.z).length() < Life.REACH, "a curious ghost floats to the walker and waves")
-	# The bell pops the receptionist up.
-	var desk := life.ghost_position(0)
+		if life.is_checking(greeter): break
+	var near := life.staff_position(greeter)
+	_check(life.is_checking(greeter) and Vector2(near.x - meet.x, near.z - meet.z).length() < Life.REACH, "a ward unit pulls up beside the walker")
+	# The bell sends the clerk up behind the bars.
+	var desk := life.staff_position(0)
 	_world.ring_bell()
 	await _frames(12)
-	_check(life.ghost_position(0).y > desk.y + 0.2 and life.is_waving(0), "ringing the bell brings the receptionist up to wave")
-	# The page walls rustle beside the walker.
+	_check(life.staff_position(0).y > desk.y + 0.2 and life.is_checking(0), "ringing the bell raises the clerk")
+	# The ward screens stir beside the walker.
 	_place(Vector3(-3.4, World.GROUND_Y, -7.0))
 	await _frames(30)
-	_check(life.page_strength() > 0.06, "the page walls rustle as the walker passes between them")
+	_check(life.page_strength() > 0.06, "the ward screens stir as the walker passes between them")
 	_place(Vector3(-13.0, World.GROUND_Y, 4.0))
 	await _frames(70)
-	_check(life.page_strength() < 0.05, "the pages settle when nobody is near")
+	_check(life.page_strength() < 0.05, "the screens settle when nobody is near")
 	_check(_world.browse_lost().contains("翻到") and _world.fluff_dream().contains("枕頭"), "the lost room and the dream bed answer the walker")
-	# Reduced motion: one still frame, nothing moves even beside a curious ghost.
+	# Reduced motion: one still frame, nothing moves even beside a curious machine.
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(4)
 	var held: Array[Vector3] = []
-	for index in Life.GHOSTS.size(): held.append(life.ghost_position(index))
-	var sheet: Vector3 = _world.get_node("HotelFloatingSheet").position
+	for index in Life.STAFF.size(): held.append(life.staff_position(index))
+	var sheet: Vector3 = _world.get_node("HotelBreathingSheet").scale
 	var pages: ShaderMaterial = _world._scenery.pages
-	_check(pages.get_shader_parameter("motion") == 0.0, "reduced motion steadies the page walls")
+	_check(pages.get_shader_parameter("motion") == 0.0, "reduced motion steadies the ward screens")
 	_place(meet)
 	await _frames(30)
 	var still := true
-	for index in Life.GHOSTS.size(): still = still and life.ghost_position(index) == held[index]
-	_check(still and _world.get_node("HotelFloatingSheet").position == sheet and not life.is_waving(greeter), "nothing moves under reduced motion")
+	for index in Life.STAFF.size(): still = still and life.staff_position(index) == held[index]
+	_check(still and _world.get_node("HotelBreathingSheet").scale == sheet and not life.is_checking(greeter), "nothing moves under reduced motion")
 	_world.apply_settings({"reduced_motion": false})
 	for phase: String in ["dusk", "night", "dawn", "noon"]:
 		_world.set_time_of_day(phase)
@@ -214,6 +219,28 @@ func _check_life() -> void:
 		"the living hotel reuses its nodes and materials through motion settings and time of day")
 	_place(World.ENTRY)
 	await _frames(10)
+
+
+## Each curio answers with short lines, moves something, and adds nothing to the scene.
+func _check_curios() -> void:
+	var nodes := _world.find_children("*", "Node", true, false).size()
+	var life: Life = _world._life
+	for kind: String in CURIOS:
+		var point: Dictionary = _world._point_by_id("hotel:curio:" + kind)
+		_check(not point.is_empty() and str(point.get("label", "")).length() <= 16, kind + " has a short prompt")
+		if point.is_empty(): continue
+		var first: String = (point.act as Callable).call()
+		var second: String = (point.act as Callable).call()
+		_check(first != second and first.length() <= 24 and second.length() <= 24, kind + " answers with short lines that change")
+	await _frames(14)
+	_check(life._meter.scale.x > 0.5 and life._door.rotation.y < -0.5 and life._cup.visible and _world._scenery.pods.get_shader_parameter("knock") > 0.0,
+		"the meter, the locker, the cup and the hands behind the glass all answer")
+	_world.apply_settings({"reduced_motion": true})
+	await _frames(4)
+	_check(life._door.rotation.y == 0.0 and not life._cup.visible and _world.find_children("*", "Node", true, false).size() == nodes,
+		"reduced motion puts every moved part back and nothing was created")
+	_world.apply_settings({"reduced_motion": false})
+	await _frames(2)
 
 
 ## Every interaction point and every kept site's playing spot can be reached on
@@ -269,14 +296,14 @@ func _check_reach() -> void:
 func _check_map() -> void:
 	var snapshot := _world.map_snapshot()
 	_check(snapshot.region == "hotel" and snapshot.areas.size() == 8 and snapshot.signs.size() == 4 and snapshot.sites.size() == 12
-		and snapshot.points.size() == _world.points.size(), "the floor plan lists the rooms, signposts, stand sites and points")
+		and snapshot.points.size() == _world.points.size() - CURIOS.size(), "the floor plan lists the rooms, signposts, stand sites and points")
 	for area: Dictionary in snapshot.areas:
 		_check(World.BOUNDS.encloses(area.rect), "the plan keeps %s inside the hotel" % area.id)
 	var map := MapPanel.new()
 	map.setup(snapshot)
 	root.add_child(map)
 	var locations := map.find_child("HotelMapLocations", true, false)
-	_check(map.find_child("HotelMapTerrain", true, false) != null and locations != null and locations.get_child_count() == _world.points.size()
+	_check(map.find_child("HotelMapTerrain", true, false) != null and locations != null and locations.get_child_count() == snapshot.points.size()
 		and map.snapshot.player == _world.player.position, "map shows all locations and the real player")
 	snapshot.areas[0].label = "missing"
 	_check(_world.map_snapshot().areas[0].label == "櫃檯大廳", "map snapshot is detached from world data")

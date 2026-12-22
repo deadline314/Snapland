@@ -106,7 +106,7 @@ const SITES := {
 		"arrival": Vector3(-9, 0.2, -11.6),
 		"gate": Vector3(-9, -24.6, 180),
 		"cutouts": [],
-		"ground": Color("#9a8fc0"), "ground_strength": 0.55,
+		"ground": Color("#5b6963"), "ground_strength": 0.65,
 	},
 	# The south end of the east breakwater: a cloud bridge runs down from the
 	# coastal loop to a plaza of floating walkways over a sea of cloud.
