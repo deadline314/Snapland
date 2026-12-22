@@ -3,6 +3,7 @@ extends SceneTree
 ## game without touching rules, and must stay calm without a display.
 
 const Atmosphere = preload("res://game/ui/minigame_atmosphere.gd")
+const SideJobs = preload("res://game/core/side_jobs.gd")
 const Feel = preload("res://game/ui/minigame_feel.gd")
 const Session = preload("res://game/minigames/session.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
@@ -92,6 +93,7 @@ func _feel_rules() -> void:
 	var known := {}
 	for zone: String in GameCatalog.DATA_PATHS:
 		for game: Dictionary in GameCatalog.definitions(zone): known[str(game.mode)] = true
+	for job: Dictionary in SideJobs.all(): known[str(job.mode)] = true
 	for mode: String in table.get("modes", {}):
 		_check(known.has(mode), "tuned mode '%s' exists" % mode)
 
