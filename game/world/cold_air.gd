@@ -52,7 +52,7 @@ const REGIONS := {
 	},
 	"toy": {
 		"day": {"sky": Color("#6e6d66"), "fog": Color("#7b786c"), "fog_density": 0.0044, "ambient": Color("#97958a"), "sun": Color("#ece3c8"), "sun_energy": 1.75, "shadow_tint": Color("#2f3430"), "saturation": 0.90},
-		"night": {"fog": Color("#2a1d12"), "sky": Color("#120d0a"), "ambient": Color("#66564c")},
+		"night": {"fog": Color("#2a1d12"), "sky": Color("#120d0a"), "ambient": Color("#8b7869")},
 	},
 	"garden": {
 		"day": {"sky": Color("#2c4038"), "fog": Color("#3c5348"), "fog_density": 0.005, "ambient": Color("#789a88"), "ambient_energy": 0.76, "sun": Color("#cfe0c4"), "sun_energy": 1.38, "shadow_tint": Color("#0f3a30"), "saturation": 1.07, "glow": 0.2},

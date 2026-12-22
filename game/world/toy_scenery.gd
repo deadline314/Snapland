@@ -776,12 +776,14 @@ func _build_paint_shop() -> void:
 ## Eight budgeted lamps: work lights over the walks, and the fire itself.
 func _build_lights() -> void:
 	var cool := Color("#dfe6e2")
-	cold.work_lamp(Vector3(2.75, _ground_y, 9.25), 2.9, cool, PI, 7.5)
+	# Both sides of the haul road, clear of the stalls: a lamp nearer the yard
+	# would stand across a stall's name.
+	cold.work_lamp(Vector3(-3.1, DIRT_Y, 12.6), 3.0, cool, PI * 0.5, 10.0)
+	cold.work_lamp(Vector3(3.2, DIRT_Y, 13.4), 3.0, cool, -PI * 0.5, 10.0)
 	cold.work_lamp(Vector3(-4.2, _ground_y, -0.6), 3.0, cool, PI * 0.25, 7.5)
 	cold.work_lamp(Vector3(4.55, _ground_y, -3.9), 3.0, cool, -PI * 0.5, 7.0)
 	cold.work_lamp(Vector3(-9.1, _ground_y, 4.55), 2.9, cool, PI * 0.5, 7.0)
-	# The furnace, the arch, the great eye and the presses throw their own light.
+	# The furnace, the arch and the great eye throw their own light.
 	kit.lamp_light(FURNACE_AT + Vector3(0, 2.3, 1.9), 8.5, Color("#ff7a30"), 1.5)
 	kit.lamp_light(Vector3(9.6, 1.3, -3.0), 5.5, Color("#ff7a30"), 1.0)
 	kit.lamp_light(great_eye.origin + Vector3(-0.4, 0.6, 2.2), 7.5, Color("#ffc850"), 1.1)
-	kit.lamp_light(Vector3(-9.2, 2.7, -0.7), 6.0, Color("#ffcf7a"), 0.8)
