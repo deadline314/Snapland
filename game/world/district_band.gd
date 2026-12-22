@@ -57,10 +57,10 @@ const BANDS := {
 		"edges": [Vector4(-12, 28, 14, 28)],
 	},
 	"circus": {
-		"density": 0.4, "props": [["light_pole", 3.0, 0.15], ["pennant_stake", 3.0, 0.0], ["ticket_sign", 1.0, 0.35], ["wagon", 0.9, 0.55]],
-		"colors": [Color("#c8463c"), Color("#f2c14e"), Color("#2f8f8a"), Color("#f4e6c8"), Color("#7a3d6e")],
-		"tiles": [Color("#d9bf86"), Color("#cfae74"), Color("#b8884e"), Color("#e2c996")],
-		"lamps": 1,
+		# Cameras and cardboard people start watching the lawn before the tent is in sight.
+		"density": 0.4, "props": [["eye_post", 3.0, 0.15], ["cardboard", 3.0, 0.0], ["ticket_sign", 1.0, 0.35], ["wagon", 0.7, 0.55]],
+		"colors": [Color("#7c342d"), Color("#8a7a58"), Color("#4d565c"), Color("#b9b09c"), Color("#3f3a3c")],
+		"tiles": [Color("#6a6460"), Color("#5b5654"), Color("#77706a"), Color("#6e4a42")],
 	},
 	"nightmarket": {
 		"density": 0.42, "props": [["lantern_post", 3.0, 0.0], ["puddle", 2.5, 0.0], ["slate_patch", 2.5, 0.2], ["vending_cart", 1.0, 0.5]],
@@ -90,11 +90,11 @@ const BANDS := {
 		"tiles": [Color("#c9bfa8"), Color("#b8ae98"), Color("#d4cbb5"), Color("#a9bccb")],
 	},
 	"cinema": {
-		# Film cans roll out of the lot onto the lagoon's banks; little
-		# clapperboards on stakes and floor spotlights point the way to the pier.
-		"density": 0.5, "props": [["film_can", 3.0, 0.0], ["clapper_post", 2.5, 0.0], ["ticket_sign", 1.2, 0.25], ["spot_lamp", 1.6, 0.2]],
-		"colors": [Color("#a8243a"), Color("#e8b54f"), Color("#2a2238"), Color("#fff1d6"), Color("#7fc4f2")],
-		"tiles": [Color("#d8c39f"), Color("#cdb48a"), Color("#e2cfa8"), Color("#a8243a")],
+		# Struck props wash up on the banks: film cans, cardboard visitors and lamps
+		# nobody turned off point the way to the pier.
+		"density": 0.5, "props": [["film_can", 3.0, 0.0], ["cardboard", 2.5, 0.0], ["eye_post", 1.2, 0.25], ["spot_lamp", 1.6, 0.2]],
+		"colors": [Color("#2f5fb8"), Color("#c08a45"), Color("#23262c"), Color("#c9c2b0"), Color("#5f7d9c")],
+		"tiles": [Color("#7d8288"), Color("#696e74"), Color("#8f918f"), Color("#4a5a74")],
 		"beach": true,
 	},
 	"theatre": {
@@ -124,10 +124,10 @@ const RADIUS := {
 	"crates": 0.85, "rope_coil": 0.45, "net_poles": 1.2, "dinghy": 1.4,
 	"luggage": 0.6, "umbrella_stand": 0.35, "paper_crane": 0.4, "number_post": 0.4,
 	"cloud_puff": 0.7, "windsock": 0.4, "kite_stake": 0.5,
-	"film_can": 0.45, "clapper_post": 0.4, "spot_lamp": 0.45,
+	"film_can": 0.45, "clapper_post": 0.4, "spot_lamp": 0.45, "eye_post": 0.4, "cardboard": 0.45,
 }
 ## Kinds that face the camera (signs, wheels, lattices) turn only a little.
-const FACING := ["pinwheel", "windup_key", "ticket_sign", "wagon", "vending_cart", "trellis", "net_poles", "pennant_stake", "dinghy", "number_post", "paper_crane", "kite_stake", "clapper_post"]
+const FACING := ["pinwheel", "windup_key", "ticket_sign", "wagon", "vending_cart", "trellis", "net_poles", "pennant_stake", "dinghy", "number_post", "paper_crane", "kite_stake", "clapper_post", "eye_post", "cardboard"]
 ## Kinds that lie flat: no contact shadow, no grass at the foot.
 const FLAT := ["puddle", "slate_patch"]
 ## Kinds big enough to walk into: they get an invisible obstacle.
@@ -1048,6 +1048,34 @@ func _clapper_post(h: PackedFloat32Array, pal: Array) -> Array[Vector3]:
 	return []
 
 ## A floor spotlight on a short tripod, its lens glowing after dark.
+## A recognition camera on a pole, its red eye lit.
+func _eye_post(h: PackedFloat32Array, _pal: Array) -> Array[Vector3]:
+	props.box(Vector3(0, 0.08, 0), Vector3(0.32, 0.16, 0.32), DARK)
+	props.tube(Vector3(0, 1.1, 0), 0.05, 0.04, 2.0, Color("#4a5257"), 6)
+	props.box(Vector3(0, 1.0, 0.08), Vector3(0.18, 0.26, 0.1), Color("#5d666b"))
+	var aim := Basis(Vector3.UP, h[0] * 1.6 - 0.8) * Basis(Vector3.RIGHT, 0.35)
+	var head := Vector3(0, 2.16, 0)
+	props.box(head, Vector3(0.24, 0.22, 0.46), Color("#59636a"), aim)
+	props.box(head + aim * Vector3(0, 0.13, 0.05), Vector3(0.3, 0.03, 0.58), Color("#6d777c"), aim)
+	props.tube(head + aim * Vector3(0, 0, 0.27), 0.08, 0.08, 0.1, DARK, 8, aim * Basis(Vector3.RIGHT, PI * 0.5))
+	glow.box(head + aim * Vector3(0.07, 0.07, 0.24), Vector3(0.05, 0.05, 0.02), Color("#ff3b30"), aim)
+	return []
+
+## A visitor cut from board on a wooden foot; some have gone over.
+func _cardboard(h: PackedFloat32Array, pal: Array) -> Array[Vector3]:
+	var fallen := h[1] > 0.66
+	var stand := Basis(Vector3.RIGHT, -1.45) if fallen else Basis(Vector3.RIGHT, -0.06)
+	var at := Vector3(0, 0.06, 0) if fallen else Vector3.ZERO
+	var coat: Color = pal[int(h[0] * 4.99)]
+	props.box(at + stand * Vector3(0, 0.04, 0), Vector3(0.5, 0.08, 0.3), WOOD, stand)
+	for side: float in [-1.0, 1.0]:
+		props.box(at + stand * Vector3(side * 0.1, 0.42, 0), Vector3(0.16, 0.72, 0.03), coat.darkened(0.45), stand)
+	props.box(at + stand * Vector3(0, 1.02, 0), Vector3(0.5, 0.56, 0.03), coat, stand)
+	props.tube(at + stand * Vector3(0, 1.48, 0), 0.16, 0.16, 0.03, Color("#c4bcaa"), 10, stand * Basis(Vector3.RIGHT, PI * 0.5))
+	props.box(at + stand * Vector3(0, 1.48, 0.02), Vector3(0.2, 0.022, 0.012), DARK, stand)
+	props.box(at + stand * Vector3(0, 1.48, 0.02), Vector3(0.022, 0.2, 0.012), DARK, stand)
+	return []
+
 func _spot_lamp(h: PackedFloat32Array, pal: Array) -> Array[Vector3]:
 	for leg in 3:
 		var angle := TAU * float(leg) / 3.0

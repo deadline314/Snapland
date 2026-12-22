@@ -248,17 +248,17 @@ const REGIONS := {
 	"circus": {
 		"clouds": 0.7,
 		"particles": [
-			{"kind": "pollen", "phases": ["dawn", "noon"], "amount": 30, "box": Vector3(11.0, 1.8, 9.0)},
-			{"kind": "dust", "phases": ["dusk", "night"], "amount": 40, "box": Vector3(11.0, 1.8, 9.0)},
-			{"kind": "sparkle", "phases": ALWAYS, "amount": 14, "box": Vector3(10.0, 1.2, 8.0)},
-			# Confetti keeps falling over the ring, and the calliope lets off steam.
-			{"kind": "confetti", "phases": ALWAYS, "amount": 26, "at": Vector3(0.0, 6.0, -8.8)},
-			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(-6.5, 3.45, 8.25), "box": Vector3(0.9, 0.05, 0.1)},
+			# Ash from a fire seven years out still comes down, thickest over the ring.
+			{"kind": "ash", "phases": ALWAYS, "amount": 44, "box": Vector3(13.0, 1.8, 11.0)},
+			{"kind": "ash", "phases": ALWAYS, "amount": 26, "at": Vector3(0.0, 5.6, -8.8), "box": Vector3(3.0, 1.2, 2.6)},
+			# The organ was refitted as a siren and leaks at every pipe.
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(-6.7, 2.7, 8.4), "box": Vector3(0.9, 0.05, 0.1)},
+			{"kind": "ember", "phases": ["dusk", "night"], "amount": 8, "at": Vector3(5.2, 6.4, -14.8), "box": Vector3(0.3, 0.1, 0.3)},
 		],
 		"critters": [
 			{"kind": "dove", "count": 3, "at": Vector3(8.4, 0, 2.5), "spread": 0.8},
 			{"kind": "moth", "count": 3, "at": Vector3(7.1, 0, -0.5), "spread": 1.2, "height": 1.7, "phases": ALWAYS},
-			{"kind": "butterfly", "count": 2, "at": Vector3(-6.1, 0, 10.9), "spread": 0.5, "height": 1.1},
+			{"kind": "moth", "count": 2, "at": Vector3(-4.6, 0, 6.1), "spread": 0.7, "height": 2.4, "phases": ALWAYS},
 		],
 	},
 	"toy": {
@@ -323,9 +323,9 @@ const REGIONS := {
 	"cinema": {
 		"clouds": 0.55,
 		"particles": [
-			# Dust motes in the sun over the lot; after dark, glitter from the premiere.
-			{"kind": "pollen", "phases": ["dawn", "noon"], "amount": 18, "box": Vector3(16.0, 2.0, 12.0)},
-			{"kind": "sparkle", "phases": ["dusk", "night"], "amount": 28, "box": Vector3(16.0, 2.6, 12.0)},
+			# Dust in the lamp beams, and hot air off the made-up sun.
+			{"kind": "dust", "phases": ALWAYS, "amount": 36, "box": Vector3(16.0, 2.0, 12.0)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(7.4, 8.4, -13.2), "box": Vector3(1.0, 0.1, 0.1)},
 		],
 		"critters": [
 			{"kind": "gull", "count": 3, "at": Vector3(0, 0, 0), "spread": 12.0, "height": 4.8},

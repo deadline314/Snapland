@@ -1,12 +1,14 @@
 extends "res://game/world/park_world.gd"
-## Mirror Circus: a camp in a woodland clearing with a cut-away big top, a hall of
-## funhouse mirrors and a shadow theatre. This script owns what the player can do
-## here (the five floors, every interaction point, the reversible shadow projection
-## and the welcome photo); circus_scenery builds the place and circus_life animates it.
+## Mirror Circus: a burnt big top the company turned into a training ground for its
+## recognition cameras. This script owns what the player can do here (the five
+## floors, every interaction point, the reversible shadow projection and the welcome
+## photo); circus_scenery builds the place, circus_life moves it and circus_curios
+## keeps the things that answer.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/circus_scenery.gd")
 const Life := preload("res://game/world/circus_life.gd")
+const Curios := preload("res://game/world/circus_curios.gd")
 const ProjectionScript = preload("res://game/world/circus_projection.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const GROUND_Y := 0.20
@@ -28,13 +30,13 @@ const REFLECTION_POINT := Vector3(-10.90, GROUND_Y, 4.85)
 const RIFT_GATE := Vector3(12.95, 0.14, 1.55)
 const RIFT_POINT := Vector3(11.55, GROUND_Y, 2.35)
 const BOUNDS := Rect2(-12.25, -12.0, 24.5, 21.5)
-## `tile` is a surface from the shared material atlas; -1 is the ring's sawdust.
+## `surface` is a cold-kit material, `metres` its repeat.
 const AREAS: Array[Dictionary] = [
-	{"id": "entry", "label": "馬戲團入口", "rect": Rect2(-4, 4.8, 8, 4.7), "tile": 4, "tint": Color("#f0dfc0")},
-	{"id": "mirrors", "label": "鏡廊", "rect": Rect2(-12.25, -5.2, 8.25, 11.10), "tile": 4, "tint": Color("#cdbfe6")},
-	{"id": "auditorium", "label": "觀眾席", "rect": Rect2(-4, -5.2, 8, 10.0), "tile": 1, "tint": Color("#e6cfaa")},
-	{"id": "shadow", "label": "影子台", "rect": Rect2(4, -5.2, 8.25, 11.10), "tile": 1, "tint": Color("#caa7b4")},
-	{"id": "mats", "label": "砲彈安全墊", "rect": Rect2(-8.8, -12.0, 17.6, 6.8), "tile": -1, "tint": Color("#dcbd88")},
+	{"id": "entry", "label": "馬戲團入口", "rect": Rect2(-4, 4.8, 8, 4.7), "surface": "asphalt", "metres": 4.0, "tint": Color("#8b8f90")},
+	{"id": "mirrors", "label": "鏡廊", "rect": Rect2(-12.25, -5.2, 8.25, 11.10), "surface": "tile", "metres": 3.0, "tint": Color("#5f686c")},
+	{"id": "auditorium", "label": "觀眾席", "rect": Rect2(-4, -5.2, 8, 10.0), "surface": "planks", "metres": 3.4, "tint": Color("#6a5f58")},
+	{"id": "shadow", "label": "影子台", "rect": Rect2(4, -5.2, 8.25, 11.10), "surface": "plates", "metres": 4.0, "tint": Color("#6b767b")},
+	{"id": "mats", "label": "砲彈安全墊", "rect": Rect2(-8.8, -12.0, 17.6, 6.8), "surface": "concrete", "metres": 5.0, "tint": Color("#6f7375")},
 ]
 ## Empty pitches kept for the district's next games. Each is where a stand goes;
 ## its interaction point belongs PITCH_REACH further south, which leaves the usual
@@ -46,30 +48,30 @@ const PITCHES: Array[Vector3] = [
 	Vector3(6.4, GROUND_Y, 2.4), Vector3(10.6, GROUND_Y, 3.6), Vector3(3.3, GROUND_Y, 6.25),
 ]
 const PITCH_REACH := 1.65
-## Delivered games that took a pitch: the cabinet replaces the pitch's mat and the
-## interaction point sits PITCH_REACH south of it. `topper` names the little act
-## on the canopy (circus_scenery.gd).
+## Delivered games that took a pitch: a training console stands on the pitch and the
+## interaction point sits PITCH_REACH south of it. `body` is its strip of colour.
 const PITCH_GAMES: Array[Dictionary] = [
-	{"pitch": 9, "id": "game-052", "title": "接飛碟", "prompt": "接飛碟 · 飛碟到圈裡就按", "body": Color("#b8553f"), "shape": "oval", "topper": "plates"},
-	{"pitch": 1, "id": "game-055", "title": "人肉砲彈", "prompt": "人肉砲彈 · 按住蓄力放開發射", "body": Color("#3f6f8a"), "shape": "arch", "topper": "cannon"},
-	{"pitch": 5, "id": "game-057", "title": "走鋼索", "prompt": "走鋼索 · 左右撐住平衡", "body": Color("#6f8a3f"), "shape": "oval", "topper": "wire"},
-	{"pitch": 7, "id": "game-060", "title": "謝幕回旋", "prompt": "謝幕回旋 · 跟著鼓聲轉圈", "body": Color("#8a3a5a"), "shape": "arch", "topper": "ribbon"},
-	{"pitch": 0, "id": "game-059", "title": "影偶搭梯", "prompt": "影偶搭梯 · 擺出一樣的手影", "body": Color("#5a4a3a"), "shape": "oval", "topper": "shadow"},
-	{"pitch": 3, "id": "game-058", "title": "觀眾席波浪", "prompt": "觀眾席波浪 · 人浪到了就起立", "body": Color("#7a5a3a"), "shape": "arch", "topper": "wave"},
-	{"pitch": 4, "id": "game-056", "title": "折鏡迷箱", "prompt": "折鏡迷箱 · 轉鏡子打氣球", "body": Color("#3f6a7a"), "shape": "oval", "topper": "mirror"},
-	{"pitch": 6, "id": "game-054", "title": "追光躲步", "prompt": "追光躲步 · 跟著光跳舞", "body": Color("#5a3a6a"), "shape": "arch", "topper": "spot"},
-	{"pitch": 2, "id": "game-053", "title": "帽中套物", "prompt": "帽中套物 · 按住拉、放手收", "body": Color("#3f4f7a"), "shape": "oval", "topper": "hat"},
-	{"pitch": 8, "id": "game-051", "title": "舞台換景", "prompt": "舞台換景 · 喊哪景放哪片", "body": Color("#7a3f6a"), "shape": "arch", "topper": "scenery"},
+	{"pitch": 9, "id": "game-052", "title": "接飛碟", "prompt": "接飛碟 · 飛碟到圈裡就按", "body": Color("#b8553f")},
+	{"pitch": 1, "id": "game-055", "title": "人肉砲彈", "prompt": "人肉砲彈 · 按住蓄力放開發射", "body": Color("#3f6f8a")},
+	{"pitch": 5, "id": "game-057", "title": "走鋼索", "prompt": "走鋼索 · 左右撐住平衡", "body": Color("#6f8a3f")},
+	{"pitch": 7, "id": "game-060", "title": "謝幕回旋", "prompt": "謝幕回旋 · 跟著鼓聲轉圈", "body": Color("#8a3a5a")},
+	{"pitch": 0, "id": "game-059", "title": "影偶搭梯", "prompt": "影偶搭梯 · 擺出一樣的手影", "body": Color("#5a4a3a")},
+	{"pitch": 3, "id": "game-058", "title": "觀眾席波浪", "prompt": "觀眾席波浪 · 人浪到了就起立", "body": Color("#7a5a3a")},
+	{"pitch": 4, "id": "game-056", "title": "折鏡迷箱", "prompt": "折鏡迷箱 · 轉鏡子打氣球", "body": Color("#3f6a7a")},
+	{"pitch": 6, "id": "game-054", "title": "追光躲步", "prompt": "追光躲步 · 跟著光跳舞", "body": Color("#5a3a6a")},
+	{"pitch": 2, "id": "game-053", "title": "帽中套物", "prompt": "帽中套物 · 按住拉、放手收", "body": Color("#3f4f7a")},
+	{"pitch": 8, "id": "game-051", "title": "舞台換景", "prompt": "舞台換景 · 喊哪景放哪片", "body": Color("#7a3f6a")},
 ]
 const VELVET := Color("#723e51")
 const POOL_SPECS := [
-	{"position": Vector3(-8.35, 2.75, -1.30), "color": Color("#b4d9f2"), "radius": 6.4},
-	{"position": Vector3(7.15, 2.64, -0.48), "color": Color("#ffd2a0"), "radius": 6.2},
+	{"position": Vector3(-8.35, 2.75, -1.30), "color": Color("#c4dcee"), "radius": 6.4},
+	{"position": Vector3(7.95, 2.3, -1.9), "color": Color("#d6e6f0"), "radius": 6.2},
 ]
 
 var _kit: Kit
 var _scenery: Scenery
 var _life: Life
+var _curios: Curios
 var _projection: ProjectionScript
 var _pools: Array[OmniLight3D] = []
 var _lamp_plaque: Label3D
@@ -98,6 +100,11 @@ func _build_region_geometry() -> void:
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
+	_curios = Curios.new(self, _kit, _scenery.cold, Curios.LINES)
+	_curios.setup(_scenery, _life)
+	_curios.build()
+	await build_pause()
+	_scenery.commit()
 	_kit.finish()
 	_life.hold_still()
 	# Everything the welcome photo would catch in front of its two subjects.
@@ -319,7 +326,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if not blocked and _projection.is_moving():
 		_projection.advance(delta)
-	_life.track_walker()
+	_life.track_walker(delta)
 	if reduced_motion:
 		_life.hold_still()
 	elif not blocked:
@@ -333,14 +340,14 @@ func apply_settings(settings: Dictionary) -> void:
 
 
 ## After dark the lamps carry the light, so they burn brighter than on the open island (ART-70).
-func lamp_level(_lamp: Light3D) -> float:
-	return lamp_energy_for_phase * (1.45 if night else 1.0)
+func lamp_level(lamp: Light3D) -> float:
+	return lamp_energy_for_phase * (1.45 if night else 1.0) * float(lamp.get_meta(&"strength", 1.0))
 
 func set_time_of_day(phase_id: Variant) -> void:
 	super.set_time_of_day(phase_id)
 	var evening := active_time_phase in ["dusk", "night"]
 	for pool in _pools:
-		pool.light_energy = 1.02 if evening else 0.36
+		pool.light_energy = 0.92 if evening else 0.34
 	if _scenery != null:
 		_scenery.apply_time_of_day(lamp_energy_for_phase, air_target.sky)
 		_life.apply_time_of_day(lamp_energy_for_phase)
@@ -353,6 +360,8 @@ func map_snapshot() -> Dictionary:
 		areas.append({"id": area.id, "label": area.label, "rect": area.rect})
 	var stops: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var at: Vector3 = player_spot() if is_instance_valid(player) else ENTRY
 	return {"bounds": BOUNDS, "land": land, "areas": areas, "points": stops, "player": at, "area": _area_at_position(at), "region": "circus"}

@@ -94,7 +94,7 @@ const SITES := {
 		"arrival": Vector3(0, 0.2, 7.8),
 		"gate": Vector3(0, 29.0, 0),
 		"cutouts": [],
-		"ground": Color("#b39a6a"), "ground_strength": 0.42,
+		"ground": Color("#5d5753"), "ground_strength": 0.7,
 	},
 	# The south end of the west breakwater: a causeway runs down from the coastal
 	# loop to the hotel's front door; its rooms open south toward the sea.
@@ -131,7 +131,7 @@ const SITES := {
 		"arrival": Vector3(2.6, 0.2, -11.0),
 		"gate": Vector3(2.6, -21.6, 180),
 		"cutouts": [],
-		"ground": Color("#d6b98a"), "ground_strength": 0.45,
+		"ground": Color("#5a6067"), "ground_strength": 0.62,
 	},
 	# The optional final zone: an islet in the west bay, reached by a bridge
 	# from the bay's inner point. The theatre itself lies far below the claim.

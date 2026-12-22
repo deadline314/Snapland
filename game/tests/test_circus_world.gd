@@ -5,8 +5,10 @@ const MapPanel = preload("res://game/ui/harbor_map_panel.gd")
 const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const Scenery = preload("res://game/world/circus_scenery.gd")
 const Life = preload("res://game/world/circus_life.gd")
-const LANDMARKS := ["CircusMeadow", "CircusYard", "CircusCanvas", "CircusEntranceArch", "CircusRing", "CircusPaddedLanding",
-	"CircusMirrors", "CircusMarqueeBulbs", "CircusStringLights", "CircusTrapeze", "CircusHoop0", "CircusBalloons", "CircusSpot0", "CircusSpot2"]
+const Curios = preload("res://game/world/circus_curios.gd")
+const LANDMARKS := ["CircusMeadow", "CircusYard", "CircusTrack", "CircusCanvas", "CircusSignTower", "CircusRing", "CircusTurntable",
+	"CircusMirrors", "CircusMonitors", "CircusRingMarkers", "CircusWarningLights", "CircusCrowd_bust", "CircusCrowd_standee",
+	"CircusHungDummies", "CircusCameras", "CircusCameraEyes", "CircusRingmaster", "CircusGateBar", "CircusSpot0", "CircusSpot2"]
 ## The follow camera shows this much ground around the player; scenery must reach 12 m further.
 const VIEW_REACH := 19.2 + 12.0
 const MOVE := ["move_left", "move_right", "move_up", "move_down"]
@@ -30,10 +32,12 @@ func _run() -> void:
 	_check(_world.coastal_play == null and _world.npc_activity == null, "the camp does not inherit Welcome activities")
 	_check_landmarks()
 	await _check_life()
+	await _check_curios()
+	await _check_gate()
 	_check(_world.current_area == "馬戲團入口" and _world.player.is_on_floor(), "spawn lands on the physical entry")
 	var initial_map: Dictionary = _world.map_snapshot()
-	# Eight fixed points plus the 鏡背舞台 gate's, and one per game.
-	_check(initial_map.areas.size() == 5 and initial_map.points.size() == 9 + World.PITCH_GAMES.size()
+	# Eight fixed points plus the 鏡背舞台 gate's and one per game; the things that answer stay off the map.
+	_check(initial_map.areas.size() == 5 and initial_map.points.size() == 9 + World.PITCH_GAMES.size() and _world.points.size() == initial_map.points.size() + Curios.LINES.size()
 		and _world._safe_footing(World.RIFT_POINT) and _world._area_at_position(World.RIFT_POINT) == "影子台"
 		and _world._point_by_id("circus:story").get("position") == World.STORY_POINT,
 		"five physical areas and the on-duty welcome station appear in the floor plan")
@@ -78,7 +82,7 @@ func _run() -> void:
 	root.add_child(map)
 	var locations := map.find_child("CircusMapLocations", true, false)
 	_check(map.find_child("CircusMapTerrain", true, false) != null
-		and locations != null and locations.get_child_count() == _world.points.size()
+		and locations != null and locations.get_child_count() == initial_map.points.size()
 		and map.snapshot.player == _world.player.position, "map shows all locations and the real player")
 	snapshot.areas[0].label = "missing"
 	_check(_world.map_snapshot().areas[0].label == "馬戲團入口", "map snapshot is detached from world data")
@@ -118,6 +122,8 @@ func _check_landmarks() -> void:
 		shapes[mirror[1]] = true
 	_check(_world._scenery.glass.count == Scenery.WALL_MIRRORS.size() + Scenery.HALL_MIRRORS.size() and _world._scenery.glass.count >= 7
 		and shapes.size() >= 3, "the gallery has at least seven reflecting mirrors in three or more shapes")
+	var late := (Scenery.WALL_MIRRORS + Scenery.HALL_MIRRORS).filter(func(mirror: Array) -> bool: return (mirror[-1] as Color).a == 0.0)
+	_check(late.size() == 1, "exactly one pane answers late")
 	var bends := {}
 	for mirror: Array in Scenery.WALL_MIRRORS:
 		bends[mirror[4]] = true
@@ -130,7 +136,7 @@ func _check_landmarks() -> void:
 		var entry: Vector3 = World.PITCHES[stand.pitch] + Vector3(0, 0, World.PITCH_REACH)
 		_check(not taken.has(stand.pitch) and _world._point_by_id(stand.id).get("position") == entry and _world._safe_footing(entry)
 			and _world.get_node_or_null("CircusCabinet_" + str(stand.title)) != null,
-			"%s has its cabinet on pitch %d and a reachable point in front of it" % [stand.id, stand.pitch])
+			"%s has its console on pitch %d and a reachable point in front of it" % [stand.id, stand.pitch])
 		taken[stand.pitch] = stand.id
 	for index in range(World.PITCHES.size()):
 		var pitch: Vector3 = World.PITCHES[index]
@@ -171,29 +177,36 @@ func _check_life() -> void:
 	var materials: int = _world.material_cache.size()
 	var rest: Array[Vector3] = [life.rest_target(0), life.rest_target(1), life.rest_target(2)]
 	await _frames(30)
-	_check(not is_zero_approx(life.trapeze_angle()), "the trapeze swings")
-	_check(life.spot_target(0).distance_to(rest[0]) > 0.02 and not life.in_ring and is_zero_approx(life.drum_roll),
-		"the stage spots sweep the empty ring and the drum is quiet")
+	_check(not is_zero_approx(life.hung_angle()), "the dummies sway in their harness")
+	_check(life.spot_target(0).distance_to(rest[0]) > 0.02 and not life.in_ring and is_zero_approx(life.ringmaster.lock),
+		"the tracking spots sweep the empty ring and the ringmaster has nobody to look at")
 	_check(_world._scenery.chase_bulbs.get_shader_parameter("motion") == 1.0 and float(_world._scenery.chase_bulbs.get_shader_parameter("chase")) > 0.0
 		and cloth.get_shader_parameter("motion") == 1.0 and mirror.get_shader_parameter("motion") == 1.0,
-		"marquee bulbs chase, canvas stirs and the mirrors glint")
+		"ring markers chase, the last cloth stirs and the mirrors glint")
 	_check(mirror.get_shader_parameter("walker") == _world.player.global_position and mirror.get_shader_parameter("walker_sprite") == _world.avatar.texture,
 		"the mirrors reflect the sprite of the walker where the walker stands")
-	# Stepping into the ring: every spot finds the walker and the drum rolls.
+	# Stepping into the ring: every spot finds the walker and the ringmaster locks on.
 	_place(World.MATS + Vector3(0.8, 0, 0.6))
 	await _frames(90)
-	var found := life.in_ring and life.drum_roll > 0.95
+	var found: bool = life.in_ring and life.ringmaster.lock > 0.95
 	for index in range(3):
 		found = found and Vector2(life.spot_target(index).x - _world.player.position.x, life.spot_target(index).z - _world.player.position.z).length() < 0.25
-	_check(found, "in the ring the spots follow the walker and the drum rolls")
+	_check(found, "in the ring the spots follow the walker and the ringmaster locks on")
 	_place(World.REFLECTION_POINT)
 	await _frames(90)
-	_check(not life.in_ring and is_zero_approx(life.drum_roll) and life.spot_target(0).distance_to(_world.player.position) > 5.0,
-		"leaving the ring releases the spots and stops the drum")
-	var tie: Vector3 = Life.BALLOONS[3][0]
-	var away := Vector2(tie.x - World.REFLECTION_POINT.x, tie.z - World.REFLECTION_POINT.z).normalized()
-	_check(life.balloon_lean(3).length() > 0.2 and life.balloon_lean(3).normalized().dot(away) > 0.95 and life.balloon_lean(0).is_zero_approx(),
-		"the balloons beside the walker lean away while distant bunches hang straight")
+	_check(not life.in_ring and is_zero_approx(life.ringmaster.lock) and life.spot_target(0).distance_to(_world.player.position) > 5.0,
+		"leaving the ring releases the spots and the ringmaster")
+	var near := _watching()
+	_check(near.size() >= 2 and near.all(func(index: int) -> bool: return _camera_error(index) < 0.12),
+		"cameras within reach turn to the walker")
+	var trail: Variant = mirror.get_shader_parameter("late_walker")
+	_place(World.REFLECTION_POINT + Vector3(0.6, 0, -1.2))
+	await _frames(4)
+	_check(trail is Vector3 and mirror.get_shader_parameter("late_walker") == trail, "the slow pane still shows where the walker was")
+	await _frames(90)
+	_check(mirror.get_shader_parameter("late_walker") == _world.player.global_position, "and catches up once the walker stops")
+	_place(World.REFLECTION_POINT)
+	await _frames(20)
 	_check(mirror.get_shader_parameter("walker") == _world.player.global_position, "the reflection follows the walker to the mirror hall")
 	# Reduced motion: one still pose, but the mirrors still show where the walker is.
 	_place(World.MATS)
@@ -202,24 +215,76 @@ func _check_life() -> void:
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(4)
 	var held: Array[Vector3] = [life.spot_target(0), life.spot_target(1), life.spot_target(2)]
-	_check(held == rest and is_zero_approx(life.trapeze_angle()) and is_zero_approx(life.drum_roll) and not life.in_ring
-		and life.balloon_lean(3).is_zero_approx(), "reduced motion parks the spots, trapeze, drum and balloons")
+	_check(held == rest and is_zero_approx(life.hung_angle()) and is_zero_approx(life.ringmaster.lock) and not life.in_ring,
+		"reduced motion parks the spots, the dummies and the ringmaster")
+	var parked := _yaws()
 	_check(_world._scenery.chase_bulbs.get_shader_parameter("motion") == 0.0 and _world._scenery.shimmer_bulbs.get_shader_parameter("motion") == 0.0
 		and cloth.get_shader_parameter("motion") == 0.0 and mirror.get_shader_parameter("motion") == 0.0,
 		"reduced motion steadies the bulbs, the canvas and the mirror glints")
 	_place(World.REFLECTION_POINT)
 	await _frames(30)
 	var still: Array[Vector3] = [life.spot_target(0), life.spot_target(1), life.spot_target(2)]
-	_check(still == held and life.balloon_lean(3).is_zero_approx() and is_zero_approx(life.trapeze_angle()),
+	_check(still == held and _yaws() == parked and is_zero_approx(life.hung_angle()),
 		"nothing moves under reduced motion, even beside the walker")
 	_check(mirror.get_shader_parameter("walker") == _world.player.global_position, "a still mirror keeps reflecting the walker")
 	_world.apply_settings({"reduced_motion": false})
-	await _frames(20)
-	_check(not is_zero_approx(life.trapeze_angle()) and life.balloon_lean(3).length() > 0.05, "motion resumes when the setting is cleared")
+	await _frames(90)
+	_check(not is_zero_approx(life.hung_angle()) and _watching().all(func(index: int) -> bool: return _camera_error(index) < 0.12),
+		"motion resumes when the setting is cleared")
 	_check(_world.find_children("*", "Node", true, false).size() == nodes and _world.material_cache.size() == materials,
 		"the living scenery reuses its nodes and materials")
 	_place(World.ENTRY)
 	await _frames(10)
+
+
+## Cameras that have the walker in reach, and how far each looks past them.
+func _watching() -> Array:
+	return range(Life.CAMERAS.size()).filter(func(index: int) -> bool:
+		var foot: Vector3 = Life.CAMERAS[index][0]
+		return Vector2(foot.x - _world.player.position.x, foot.z - _world.player.position.z).length() < Life.CAMERA_REACH - 0.5)
+
+
+func _camera_error(index: int) -> float:
+	var foot: Vector3 = Life.CAMERAS[index][0]
+	var away := _world.player.position - foot
+	return absf(angle_difference(_world._life.camera_yaw(index), atan2(away.x, away.z)))
+
+
+func _yaws() -> Array:
+	return range(Life.CAMERAS.size()).map(func(index: int) -> float: return _world._life.camera_yaw(index))
+
+
+## Every thing that answers can be stood at, keeps its distance from the other
+## points and gives a short line each time without adding anything to the world.
+func _check_curios() -> void:
+	var nodes := _world.find_children("*", "Node", true, false).size()
+	for kind: String in Curios.LINES:
+		var point := _world._point_by_id("circus:curio:" + kind)
+		_check(not point.is_empty() and _world._safe_footing(point.position), "%s can be stood at" % kind)
+		if point.is_empty(): continue
+		for other: Dictionary in _world.points:
+			_check(other.id == point.id or Vector2(other.position.x - point.position.x, other.position.z - point.position.z).length() >= 1.5,
+				"%s keeps clear of %s" % [kind, other.id])
+		var lines := {}
+		for turn in Curios.LINES[kind].size():
+			var line: String = (point.act as Callable).call()
+			_check(line.length() > 3 and line.length() <= 24, "%s answers in one short line" % kind)
+			lines[line] = true
+		_check(lines.size() == Curios.LINES[kind].size(), "%s has more than one answer" % kind)
+	await _frames(6)
+	_check(_world.find_children("*", "Node", true, false).size() == nodes, "answering builds nothing new")
+
+
+## The frame over the road reads everyone who walks through and never finds them.
+func _check_gate() -> void:
+	var life: Life = _world._life
+	_check(life.gate_state == "idle", "the gate waits")
+	life._run_gate(0.1, Scenery.SCAN_GATE)
+	_check(life.gate_state == "scan", "walking through starts a scan")
+	life._run_gate(1.0, Scenery.SCAN_GATE)
+	_check(life.gate_state == "miss" and _world._scenery.gate_label.text == "查無此人", "the gate has no file on the walker")
+	life._run_gate(3.0, World.ENTRY)
+	_check(life.gate_state == "idle", "the gate resets behind them")
 
 
 func _check_projection() -> void:
@@ -231,7 +296,7 @@ func _check_projection() -> void:
 	var mesh_count_before := _world.mesh_count
 	_check(stencil.mesh == shadow.mesh and shadow.scale.x > 1.4, "projection reuses a triangulated physical cutout at its projected scale")
 	_check(_world.projection_side() == 0 and initial.x > World.SHADOW_STAGE.x and not _world.projection_is_moving(),
-		"left lamp casts the moon to the right")
+		"left lamp casts the figure to the right")
 	var dim_before := _world.sun.light_energy
 	_world.set_time_of_day("night")
 	_check(_world.sun.light_energy != dim_before and _world.projection_shadow_center() == initial,
