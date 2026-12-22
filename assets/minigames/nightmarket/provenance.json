@@ -1,0 +1,138 @@
+{
+ "model": "Qwen-Image",
+ "tool": "tools/art/qwen.py, tools/art/pack_nightmarket.py",
+ "pictures": {
+  "folk": {
+   "prompt": "Sprite sheet of six different black market regulars standing in a single row, full body, front three-quarter view: 1 an old granny with an eyepatch and a rain poncho holding a wallet, 2 a huge fat butcher with a bloodless apron and a mechanical forearm, 3 a skinny man in a gas mask and long coat, 4 a tired office clerk with a briefcase on his head as rain cover, 5 a tattooed gangster in an open floral shirt and sunglasses, 6 a small hooded kid with round goggles. Crisp pixel art game sprite sheet with dark outline and hard cel shading, dark low-saturation clothing colours, faint magenta rim light on one side, realistic proportions about four heads tall, everything fully visible, wide empty gaps between them, plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 1501,
+   "reference": []
+  },
+  "folk_side": {
+   "prompt": "Sprite sheet of five different black market pedestrians in a single row, full body, exact side view, all walking to the left, mid-stride: 1 a coughing man in a gas mask hunched over, 2 an old granny in a rain poncho with a shopping bag, 3 a tired office clerk in a wet suit, 4 a gangster in an open floral shirt and sunglasses, 5 a hooded courier with a backpack. Crisp pixel art game sprite sheet with dark outline and hard cel shading, dark low-saturation clothing colours, faint magenta rim light on one side, realistic proportions about four heads tall, everything fully visible, wide empty gaps between them, plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 1502,
+   "reference": []
+  },
+  "inspector": {
+   "prompt": "Sprite sheet of the same single character in four poses in a single row, full body, exact side view facing left: a strict market inspector in a long glossy yellow raincoat, peaked cap, white rubber boots, clipboard and a flashlight. Pose 1 walking, pose 2 bending forward and shining the flashlight, pose 3 furious, pointing with one arm, mouth open, pose 4 in disguise with a big brown coat over the raincoat, fake moustache and a black umbrella, but the white rubber boots still visible. Crisp pixel art game sprite sheet with dark outline and hard cel shading, dark low-saturation clothing colours, faint magenta rim light on one side, realistic proportions about four heads tall, everything fully visible, wide empty gaps between them, plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 1503,
+   "reference": []
+  },
+  "brawl": {
+   "prompt": "Sprite sheet of four fighting men in a single row, full body, comic brawl in a noodle shop: 1 a big bald man in an undershirt throwing a huge straight punch to the left, 2 a man in a wet suit swinging a wooden stool over his head, 3 two men in a headlock rolled into one ball, 4 a man flying horizontally through the air with arms and legs spread and a shocked face. Crisp pixel art game sprite sheet with dark outline and hard cel shading, dark low-saturation clothing colours, faint magenta rim light on one side, realistic proportions about four heads tall, everything fully visible, wide empty gaps between them, plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 1504,
+   "reference": []
+  },
+  "cat": {
+   "prompt": "Sprite sheet of the same mean one-eyed grey alley cat in five poses in a single row, side view facing left: 1 sitting and staring, 2 sneaking low, 3 reaching far forward with one long paw, 4 running away with a meat skewer in its mouth, 5 curled up asleep. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1505,
+   "reference": []
+  },
+  "thug": {
+   "prompt": "A coin gambler sits at the far end of a table, upper body only from the waist up, front view, both hands on the table. A broad gangster with a shaved head, gold tooth, open floral shirt, one glowing magenta mechanical eye, smug grin. Single subject, centered. Crisp pixel art game sprite sheet with dark outline and hard cel shading, dark low-saturation clothing colours, faint magenta rim light on one side, realistic proportions about four heads tall, everything fully visible, wide empty gaps between them, plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 1506,
+   "reference": []
+  },
+  "thug_mad": {
+   "prompt": "Same character, same clothes, same colours, same pixel art style, same size and position. He is now furious: mouth wide open shouting, teeth clenched, veins on the forehead, both fists slammed on the table. Plain flat light grey background, no shadow, no text.",
+   "seed": 1507,
+   "reference": [
+    "thug.png"
+   ]
+  },
+  "carts": {
+   "prompt": "Sprite sheet of three different market push carts with their drivers in a single row, exact side view, all pushing to the left: 1 a tiny old granny with an eyepatch pushing an enormous cart piled high with flattened cardboard and bottles, 2 a tattooed gangster pushing a chrome fruit cart with melons, 3 a drunk man leaning on a wobbling cart with beer kegs. Crisp pixel art game sprite sheet with dark outline and hard cel shading, dark low-saturation clothing colours, faint magenta rim light on one side, realistic proportions about four heads tall, everything fully visible, wide empty gaps between them, plain flat light grey background, no ground shadow, no text, no letters.",
+   "seed": 1508,
+   "reference": []
+  },
+  "mycart": {
+   "prompt": "A small black market food cart with a striped torn awning, a steaming soup pot, hanging ladles and a red paper lantern, seen in exact side view, two wheels, a push handle on the left side. Single object, centered. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1509,
+   "reference": []
+  },
+  "food": {
+   "prompt": "Sprite sheet with two rows of four grilled street food skewers on vertical bamboo sticks, top view. First row raw and pale: whole squid, three meat balls, corn cob, mechanical-looking fish. Second row the same four skewers grilled to glossy golden brown with grill marks. Sticks point straight down. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1510,
+   "reference": []
+  },
+  "goods": {
+   "prompt": "Sprite sheet of eight small smuggled goods in two rows of four, seen from above: a round respirator filter, a computer chip, a camera lens, a glass pill bottle, a stack of blank ID photos with a clip, a brass gear, a roll of film, a cockroach. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1511,
+   "reference": []
+  },
+  "umbrellas": {
+   "prompt": "Sprite sheet of six open umbrellas seen exactly from above, straight top-down view, perfectly round, two rows of three: 1 transparent vinyl umbrella, 2 plain black umbrella, 3 dark red oiled-paper umbrella with bamboo ribs, 4 patched grey umbrella with tape, 5 magenta umbrella, 6 broken teal umbrella with a bent rib. Rain drops on the fabric. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1512,
+   "reference": []
+  },
+  "pack": {
+   "prompt": "Sprite sheet of eight pieces of market stall equipment, exact front view, two rows of four: 1 a tall blue gas cylinder, 2 a large steel soup pot with lid, 3 a square plastic crate with bottles, 4 a square electric box fan, 5 a long wooden bench, 6 a wooden folding chair seen from the side forming an L shape, 7 a red paper lantern, 8 a big rolled striped awning. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1513,
+   "reference": []
+  },
+  "rooftop": {
+   "prompt": "Sprite sheet of six rooftop props in a single row, front view: 1 an unlit paper lantern hanging from an iron hook, 2 the same paper lantern glowing warm orange, 3 a clothes line with a giant pair of patterned granny underpants, 4 a water tank on steel legs, 5 a satellite dish, 6 a rooftop air conditioner with a cat sleeping on it. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1514,
+   "reference": []
+  },
+  "bowls": {
+   "prompt": "Sprite sheet of six objects in a single row, side view: 1 a bowl of beef noodle soup with chopsticks and steam, 2 a round wooden serving tray, 3 a stack of three takeout noodle boxes tied with string, 4 a broken soup bowl with noodles spilling out, 5 a wooden stool, 6 a flying wok. Crisp pixel art game sprite sheet with dark outline and hard cel shading, low-saturation grimy colours, cold rim light, wide empty gaps between the objects, every object fully visible, plain flat light grey background, no shadow on the background, no text, no letters.",
+   "seed": 1515,
+   "reference": []
+  },
+  "street": {
+   "prompt": "Long flat side view of an endless black market street front at night, strictly orthographic, no perspective: closed roller shutters, narrow doorways with bead curtains, small lit windows, vertical neon tubes and blank vertical sign boxes, air conditioners, cables, crates, gas cylinders, posters without text. The wall fills the upper three quarters, the lower quarter is an empty wet asphalt pavement with magenta reflections. No awnings. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1601,
+   "reference": []
+  },
+  "grill": {
+   "prompt": "First person view of a cook behind a street barbecue stall at night: a long rectangular charcoal grill with a plain steel grate and red glowing coals fills the lower half of the picture, seen from slightly above, empty grate. Behind it a narrow counter and the rainy black market street with blurred magenta neon and dark silhouettes of buildings. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1602,
+   "reference": []
+  },
+  "table": {
+   "prompt": "First person view along a long narrow wet stainless steel table standing outdoors in a black market alley at night, the table runs from the bottom edge of the picture away to the far end in the middle of the picture, perfectly empty and flat, faint scratches and rain drops, a drain gutter at the far edge. Dark alley with one magenta neon tube and a hanging lamp above the far end. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1603,
+   "reference": []
+  },
+  "maze": {
+   "prompt": "Top-down orthographic view of the empty ground of a narrow black market square at night: worn wet stone tiles, drain grates, puddles with magenta and cyan neon reflections, cigarette ends, tape marks. Only flat ground, no objects, no buildings. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1604,
+   "reference": []
+  },
+  "shopfront": {
+   "prompt": "Straight front view of a small black market stall on a wet street at night: in the centre a big empty blank sign box above a counter with a half-open roller shutter, dark interior with shelves, cables, a hanging bulb, a stool. A wide empty wet pavement in front of it across the whole lower third. Dark shutters left and right. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1605,
+   "reference": []
+  },
+  "griddle": {
+   "prompt": "Top-down view straight from above of a street pancake stall: one huge round black iron griddle fills almost the whole picture, empty, clean, oily and faintly glowing with heat at the rim. In the corners of the picture parts of the wooden counter with a batter bowl, a spatula, a cup with ladles, spring onions. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1606,
+   "reference": []
+  },
+  "plaza": {
+   "prompt": "Top-down orthographic view of a wide empty city crossing at night in the rain: black wet asphalt with a worn zebra crossing, manhole covers, long magenta and violet neon reflections and thin puddles, a strip of pavement along the left edge and along the right edge. Only flat ground, no objects. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1607,
+   "reference": []
+  },
+  "noodle": {
+   "prompt": "Wide side view of the inside of a cramped noodle shop at night, theatre stage composition: an empty wooden floor across the lower third, on the far left a steaming kitchen hatch, on the far right a wooden table with a lamp, at the back shelves with bowls, stools, a fogged window with magenta neon outside. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1608,
+   "reference": []
+  },
+  "alley": {
+   "prompt": "Side view of a very narrow back alley between two buildings at night, theatre stage composition, long flat wet ground across the lower third, at the back a wall of pipes, air conditioners, shuttered windows, one magenta neon tube, cables, dripping gutters. No awnings, nothing on the ground. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1609,
+   "reference": []
+  },
+  "sugar": {
+   "prompt": "Top-down view straight from above of a sugar painter's work bench: one large pale polished marble slab fills the middle of the picture, empty and clean. Around it on dark wood: a small copper pot with amber syrup, a ladle, bamboo sticks, a spatula, a candle lamp giving warm light from the upper left. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1610,
+   "reference": []
+  },
+  "loading": {
+   "prompt": "Straight side view of a back alley loading spot at night: an empty flat concrete ground, at the back a brick wall with pipes, a metal door with a red lamp, bundled cables, a rolled down shutter, puddles with magenta reflections. The middle of the picture is dark and empty. Detailed HD-2D pixel art, crisp visible pixels, hard cel shading, low-saturation blue-black and violet-grey palette with magenta neon as the only strong colour and a little cold cyan, always night, heavy rain, wet reflections, volumetric haze, bleak realistic cyberpunk black market mood. No text, no letters, no people.",
+   "seed": 1611,
+   "reference": []
+  }
+ }
+}

@@ -145,7 +145,9 @@ func set_state(state: Dictionary) -> void:
 		if bool(state.get("practice", false)):
 			_result_status.text = "練習，不記分\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
 		else:
-			_result_status.text = ("普通、小惡魔都拿到了" if devil else "普通拍貼拿到了") + "\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
+			# An arcade round below bronze earns no sticker at all.
+			var empty := bool(_details.get("arcade", false)) and int(_details.get("medal", 0)) < 1
+			_result_status.text = ("普通、小惡魔都拿到了" if devil else ("還沒拿到拍貼" if empty else "普通拍貼拿到了")) + "\n" + str(_details.get("label", "得分")) + "　" + str(state.get("score", 0))
 		_result_status.add_theme_color_override("font_color", MINT if won else PAPER)
 	if bool(state.get("reduced_motion", false)):
 		_feedback.modulate.a = 1.0

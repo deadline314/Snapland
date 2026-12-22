@@ -2597,42 +2597,6 @@ func _show_game_rules(id: String) -> void:
 	elif definition.mode == "bubble_lift":
 		notes[3].text = "泡籃離過台，玩到結束就有普通拍貼。三桶都到才算過。"
 		notes[4].text = "輔助：泡破了會慢慢降。按 R 叫搭檔跟著踩。"
-	elif definition.mode == "stall_loadout":
-		notes[3].text = "放過攤具，玩到結束就有普通拍貼。五件固定、兩條帶子扣好才能交車。"
-		notes[4].text = "輔助：不計時。轉、托、扣帶還是你來。"
-	elif definition.mode == "sugar_lantern":
-		notes[3].text = "接過糖線，玩到結束就有普通拍貼。燈獸整隻提起來才算過。"
-		notes[4].text = "線裂了就回熱再接。輔助：回熱還能補糖。"
-	elif definition.mode == "cart_passing":
-		notes[3].text = "移過一台車，玩到結束就有普通拍貼。三台都卸完才算過。"
-		notes[4].text = "輔助：不限時，能退一步。"
-	elif definition.mode == "soup_tray":
-		notes[3].text = "端過湯，玩到結束就有普通拍貼。三碗都送到才算過。"
-		notes[4].text = "輔助：湯比較不晃。灑了按 R 重端這碗。"
-	elif definition.mode == "umbrella_lights":
-		notes[3].text = "傘接過光，玩到結束就有普通拍貼。四片亮才算過。"
-		notes[4].text = "輔助：角度寬。按 F 改成一格一格轉。"
-	elif definition.mode == "pancake_fold":
-		notes[3].text = "倒過麵糊，玩到結束就有普通拍貼。餡包好才算過。"
-		notes[4].text = "輔助：斜紋是太薄的地方，而且不會焦。"
-	elif definition.mode == "banner_cart":
-		notes[3].text = "車推動過，玩到結束就有普通拍貼。三幅送到才算過。"
-		notes[4].text = "輔助：標出屋檐高度。有人就先煞車。"
-	elif definition.mode == "scent_trail":
-		notes[3].text = "聞到過一次，玩到結束就有普通拍貼。三攤找齊才算過。"
-		notes[4].text = "輔助：角度寬。聞到淡的就按 R，標出下個路口。"
-	elif definition.mode == "coin_bank_shot":
-		notes[3].text = "投過一枚，玩到結束就有普通拍貼。三孔都進才算過。"
-		notes[4].text = "輔助：看得到前段走向，沒進能補一枚。R 調斜板。"
-	elif definition.mode == "lantern_crossing":
-		notes[3].text = "運過燈，玩到結束就有普通拍貼。四盞掛上才算過。"
-		notes[4].text = "輔助：燈比較不晃。H 固定另一端。"
-	elif definition.mode == "skewer_grill":
-		notes[3].text = "烤過一串，玩到結束就有普通拍貼。三串四面都熟才算過。"
-		notes[4].text = "輔助：慢一點焦，快焦時提醒一次。R 叫人翻你指的那串。"
-	elif definition.mode == "rain_courier":
-		notes[3].text = "送過一段路，玩到結束就有普通拍貼。三份送到才算過。"
-		notes[4].text = "輔助：時間多，餐涼得慢，雨棚缺口會自動撐傘。"
 	elif definition.mode == "sugar_draw":
 		notes[3].text = "拉出過糖絲，玩到結束就有普通拍貼。三段都成才算過。"
 		notes[4].text = "輔助：粗細判定寬，斷了不用重來。R 切到安全溫度。"

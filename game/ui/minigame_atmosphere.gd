@@ -28,6 +28,8 @@ const THEMES := {
 	"cinema": {"shadow": Color("#14182b"), "light": Color("#ffe6bd"), "keep": 0.46, "exposure": 0.86, "contrast": 1.28, "mote": Color("#ffe0a3"), "shaft": Color("#ffc46b"), "drift": Vector2(-4.0, -6.0), "count": 16},
 	"theatre": {"shadow": Color("#22090d"), "light": Color("#ffc9b8"), "keep": 0.42, "exposure": 0.82, "contrast": 1.3, "mote": Color("#ff6a55"), "shaft": Color("#ff3b30"), "drift": Vector2(-3.0, -8.0), "count": 14},
 	"island": {"shadow": Color("#0f1b26"), "light": Color("#fff4e4"), "keep": 0.9, "exposure": 1.0, "contrast": 1.04, "mote": Color("#c7d8dc"), "shaft": Color("#9fc4c9"), "drift": Vector2(-18.0, 40.0), "count": 16},
+	# The rebuilt night market paintings are dark already; this keeps their neon and adds rain.
+	"blackmarket": {"shadow": Color("#191436"), "light": Color("#ffe3f2"), "keep": 0.94, "exposure": 1.22, "contrast": 1.02, "mote": Color("#ff8fd0"), "shaft": Color("#ff3fae"), "drift": Vector2(-30.0, 130.0), "count": 20},
 	# Side jobs are painted dark and cold already, so the air only adds dust and light.
 	"job": {"shadow": Color("#1c2f3c"), "light": Color("#fff1dc"), "keep": 0.95, "exposure": 1.3, "contrast": 1.0, "mote": Color("#c7d8dc"), "shaft": Color("#8fb8c4"), "drift": Vector2(-9.0, 12.0), "count": 14},
 }

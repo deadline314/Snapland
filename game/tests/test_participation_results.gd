@@ -1,8 +1,6 @@
 extends SceneTree
 
 const Session = preload("res://game/minigames/session.gd")
-const SugarLanternView = preload("res://game/minigames/sugar_lantern_view.gd")
-const Umbrella = preload("res://game/minigames/umbrella_lights_model.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Chocolate = preload("res://game/tests/test_chocolate_etching_session.gd")
 const Cotton = preload("res://game/tests/test_cotton_wind_session.gd")
@@ -60,18 +58,6 @@ func _run() -> void:
 			session._process(0.1)
 			move_tray.pressed = false
 			session._unhandled_input(move_tray)
-		if definition.mode == "stall_loadout": _place_initial_load(session)
-		if definition.mode == "sugar_lantern": _join_initial_sugar_strand(session)
-		if definition.mode == "cart_passing": _push_initial_cart(session)
-		if definition.mode == "soup_tray": _carry_initial_soup(session)
-		if definition.mode == "umbrella_lights": _expose_first_umbrella_petal(session)
-		if definition.mode == "pancake_fold": _place_pancake_batter(session)
-		if definition.mode == "banner_cart": _push_banner_cart(session)
-		if definition.mode == "scent_trail": _sample_initial_wake(session)
-		if definition.mode == "coin_bank_shot": _launch_coin(session)
-		if definition.mode == "lantern_crossing": _start_lantern_move(session)
-		if definition.mode == "skewer_grill": _start_skewer_heat(session)
-		if definition.mode == "rain_courier": _walk_with_courier(session)
 		# Arcade games award by medal: one press takes part but stays under the bronze line.
 		var arcade := bool(definition.get("arcade", false))
 		if arcade: _press_arcade_button_once(session)
@@ -130,44 +116,8 @@ func _run() -> void:
 			for tick in 310:
 				if session.ended: break
 				session._process(0.25)
-		elif definition.mode == "stall_loadout":
-			_place_initial_load(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "sugar_lantern":
-			_join_initial_sugar_strand(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "cart_passing":
-			_push_initial_cart(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "soup_tray":
-			_carry_initial_soup(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "umbrella_lights":
-			_expose_first_umbrella_petal(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "pancake_fold":
-			_place_pancake_batter(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "banner_cart":
-			_push_banner_cart(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "scent_trail":
-			_sample_initial_wake(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "coin_bank_shot":
-			_launch_coin(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "lantern_crossing":
-			_start_lantern_move(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "skewer_grill":
-			_start_skewer_heat(session)
-			_advance_driver_to_result(session)
-		elif definition.mode == "rain_courier":
-			_walk_with_courier(session)
-			_advance_driver_to_result(session)
 		elif session.active_driver != null: session._driver_state["ordinary_eligible"] = true
-		if definition.mode not in ["cotton_wind", "bean_seesaw", "ice_slide", "filling_press", "paper_glide", "bubble_lift", "sugar_draw", "rain_courier", "skewer_grill", "lantern_crossing", "coin_bank_shot", "scent_trail", "banner_cart", "pancake_fold", "umbrella_lights", "soup_tray", "cart_passing", "sugar_lantern", "stall_loadout"]: session._finish(false)
+		if definition.mode not in ["cotton_wind", "bean_seesaw", "ice_slide", "filling_press", "paper_glide", "bubble_lift", "sugar_draw"]: session._finish(false)
 		_check(results.size() == before_practice + 1 and results.back().has("ordinary_eligible")
 			and not results.back().ordinary_eligible and results.back().practice, definition.id + " practice excluded explicitly")
 		session.set_practice_mode(false)
@@ -188,17 +138,17 @@ func _run() -> void:
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and results.back().has("ordinary_eligible")
 		and not results.back().ordinary_eligible and not results.back().success and not results.back().practice,
-		"inactive formal courier expires without ordinary eligibility")
+		"standing in the rain earns no card")
 	before_idle = results.size()
 	session.start("game-038")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"inactive grill does not count as actual cooking")
+		"watching the skewers burn earns no card")
 	before_idle = results.size()
 	session.start("game-039")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"inactive trolley does not count as loaded travel")
+		"sitting on the roof earns no card")
 	before_idle = results.size()
 	session.start("game-040")
 	_advance_driver_to_result(session)
@@ -208,12 +158,12 @@ func _run() -> void:
 	session.start("game-041")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"waiting in the scent court does not count as taking a sample")
+		"standing in the dark market earns no card")
 	before_idle = results.size()
 	session.start("game-042")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"waiting by the banner cart does not count as movement")
+		"never turning the sign earns no card")
 	before_idle = results.size()
 	session.start("game-043")
 	_advance_driver_to_result(session)
@@ -223,7 +173,7 @@ func _run() -> void:
 	session.start("game-044")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"waiting under the moving lamp does not count as deliberate exposure")
+		"waiting on the kerb earns no card")
 	before_idle = results.size()
 	session.start("game-045")
 	_advance_driver_to_result(session)
@@ -233,17 +183,17 @@ func _run() -> void:
 	session.start("game-046")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"waiting by the cars does not count as legal movement")
+		"letting every cart pass earns no card")
 	before_idle = results.size()
 	session.start("game-047")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"waiting at an empty copper plate does not count as joining sugar")
+		"letting the syrup run off earns no card")
 	before_idle = results.size()
 	session.start("game-048")
 	_advance_driver_to_result(session)
 	_check(results.size() == before_idle + 1 and not results.back().ordinary_eligible and not results.back().success,
-		"waiting beside an empty deck does not count as loading")
+		"letting things fall in by themselves earns no card")
 	session.free()
 	for failure in failures: push_error("FAIL: " + failure)
 	if failures.is_empty(): print("PASS: every delivered participation result, practice, cancellation and driver eligibility")
@@ -263,157 +213,6 @@ func _advance_driver_to_result(session: Session) -> void:
 		if session.ended:
 			break
 		session._process(0.1)
-
-func _walk_with_courier(session: Session) -> void:
-	# Real route selection, pickup, and movement establish participation without delivering a box.
-	var key := InputEventKey.new()
-	for code in [KEY_RIGHT, KEY_E]:
-		key.keycode = code
-		key.pressed = true
-		session._unhandled_input(key)
-		key.pressed = false
-		session._unhandled_input(key)
-	key.keycode = KEY_UP
-	key.pressed = true
-	session._unhandled_input(key)
-	for tick in 22:
-		session._process(0.1)
-	key.pressed = false
-	session._unhandled_input(key)
-
-func _start_skewer_heat(session: Session) -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_W
-	key.pressed = true
-	session._unhandled_input(key)
-	key.pressed = false
-	session._unhandled_input(key)
-
-
-func _start_lantern_move(session: Session) -> void:
-	var state: Dictionary = session.active_driver.snapshot()
-	var left_to_right: bool = state.source.x < state.target.x
-	var high_side := KEY_A if left_to_right else KEY_D
-	var low_side := KEY_D if left_to_right else KEY_A
-	var key := InputEventKey.new()
-	for code in [KEY_E, high_side, KEY_W, KEY_W, KEY_W, KEY_W, low_side, KEY_S, KEY_SPACE]:
-		key.keycode = code
-		key.pressed = true
-		session._unhandled_input(key)
-		key.pressed = false
-		session._unhandled_input(key)
-
-
-func _place_initial_load(session: Session) -> void:
-	for pressed in [true, false]:
-		var key := InputEventKey.new()
-		key.physical_keycode = KEY_E
-		key.pressed = pressed
-		session.active_driver.handle_input(key, Vector2.ZERO)
-
-
-func _join_initial_sugar_strand(session: Session) -> void:
-	var driver: RefCounted = session.active_driver
-	var pegs: PackedVector2Array = driver.snapshot().pegs
-	for peg in [0, 1]:
-		var finger := InputEventScreenTouch.new()
-		finger.index = peg
-		finger.pressed = true
-		driver.handle_input(finger, SugarLanternView.PEG_AREA.position + pegs[peg] * SugarLanternView.PEG_AREA.size)
-
-
-func _push_initial_cart(session: Session) -> void:
-	var key := InputEventKey.new()
-	# At least one direction is legal on the first vehicle in each layout.
-	for code in [KEY_LEFT, KEY_RIGHT]:
-		key.keycode = code
-		key.pressed = true
-		session._unhandled_input(key)
-		key.pressed = false
-		session._unhandled_input(key)
-		session._process(0.2)
-
-
-func _carry_initial_soup(session: Session) -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_W
-	key.pressed = true
-	session._unhandled_input(key)
-	for tick in 5:
-		session._process(0.1)
-	key.pressed = false
-	session._unhandled_input(key)
-
-
-func _expose_first_umbrella_petal(session: Session) -> void:
-	# Follow the real moving guide with held inputs for exactly the first phase.
-	var held := 0.0
-	for tick in 250:
-		var state: Dictionary = session.active_driver.snapshot()
-		if state.phase_index != 0 or state.ended:
-			break
-		var feed := 0.0
-		if state.live or state.seconds_to_sweep <= 4.0 * Umbrella.TICK + 0.00001:
-			feed = rad_to_deg(float(state.beam_end - state.beam_start)) / float(state.sweep_seconds)
-		var error := rad_to_deg(angle_difference(state.angle, state.guide_heading))
-		var velocity := rad_to_deg(state.velocity)
-		var desired := clampf(feed + 8.0 * error, -96.0, 96.0)
-		var steering := signf(desired - velocity) if absf(desired - velocity) > 3.8 else 0.0
-		if absf(feed) < 4.0 and absf(error) <= 1.3 and absf(velocity) <= 8.0:
-			steering = 0.0
-		if held != steering:
-			if held != 0.0:
-				_umbrella_turn_key(session, held, false)
-			if steering != 0.0:
-				_umbrella_turn_key(session, steering, true)
-			held = steering
-		session._process(Umbrella.TICK)
-	if held != 0.0:
-		_umbrella_turn_key(session, held, false)
-
-
-func _umbrella_turn_key(session: Session, direction: float, pressed: bool) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = KEY_A if direction < 0.0 else KEY_D
-	event.pressed = pressed
-	session._unhandled_input(event)
-
-
-func _place_pancake_batter(session: Session) -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_SPACE
-	for pressed in [true, false]:
-		key.pressed = pressed
-		session._unhandled_input(key)
-
-
-func _push_banner_cart(session: Session) -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_W
-	key.pressed = true
-	session._unhandled_input(key)
-	for tick in 10:
-		session._process(0.1)
-	key.pressed = false
-	session._unhandled_input(key)
-
-
-func _sample_initial_wake(session: Session) -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_SPACE
-	for pressed in [true, false]:
-		key.pressed = pressed
-		session._unhandled_input(key)
-
-
-func _launch_coin(session: Session) -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_SPACE
-	key.pressed = true
-	session._unhandled_input(key)
-	key.pressed = false
-	session._unhandled_input(key)
-
 
 func _check(ok: bool, message: String) -> void:
 	if not ok: failures.append(message)
