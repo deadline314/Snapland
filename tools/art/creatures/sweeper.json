@@ -1,5 +1,6 @@
 {
  "id": "sweeper",
+ "bust": {"box": [330, 160, 512]},
  "height_m": 1.95,
  "cell": [340, 256],
  "columns": 6,

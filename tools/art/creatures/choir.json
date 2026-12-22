@@ -1,5 +1,6 @@
 {
  "id": "choir",
+ "bust": {"box": [225, 150, 560]},
  "height_m": 1.95,
  "cell": [340, 256],
  "columns": 6,

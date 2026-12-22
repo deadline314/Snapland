@@ -1,5 +1,6 @@
 {
  "id": "porter",
+ "bust": {"box": [395, 120, 288]},
  "height_m": 2.3,
  "cell": [408, 256],
  "columns": 5,

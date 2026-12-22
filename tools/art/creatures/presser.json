@@ -1,5 +1,6 @@
 {
  "id": "presser",
+ "bust": {"box": [330, 60, 480]},
  "height_m": 2.7,
  "cell": [384, 320],
  "columns": 5,

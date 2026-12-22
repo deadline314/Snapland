@@ -1,5 +1,6 @@
 {
  "id": "nurse",
+ "bust": {"box": [345, 40, 341]},
  "height_m": 2.0,
  "cell": [340, 256],
  "columns": 6,
@@ -9,7 +10,7 @@
  "master": "nurse",
  "feet": [488, 934],
  "pictures": {
-  "nurse": {"shadow": [[870, 990]], "keep": [[[472, 125], [540, 125], [567, 164], [567, 210], [554, 257], [529, 266], [502, 258], [475, 246], [442, 235], [423, 206], [423, 156], [446, 129]], [[413, 351], [438, 354], [421, 414], [397, 414]], [[335, 398], [386, 414], [382, 438], [336, 417]], [[414, 306], [449, 305], [449, 338], [415, 342]], [[548, 369], [571, 368], [588, 408], [571, 414]], [[461, 282], [526, 282], [523, 314], [505, 300], [485, 315]], [[581, 479], [634, 468], [663, 591], [608, 598]]], "prompt": "Edit this robot attendant so it is clearly a broken machine and not a living woman: the head is a glossy white porcelain doll head with painted closed eyes, one large missing shard on the cheek and temple showing dark gears and a dim green light, visible ball joints at neck, elbows and wrists, arms of cracked porcelain and steel. The cap is plain without any cross or symbol, dirty, with a small dead lamp on top. The dress is an old stained grey-green hotel attendant uniform, torn hem showing the rusty iron pedestal. The syringe arm is bigger, as long as her torso, thick glass and steel. IV drip pole with sickly green bag stays. Same pixel art style, single creature, full body visible, feet visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 231, "edit_of": "nurse_m1"}
+  "nurse": {"shadow": [[870, 990]], "keep": [[[472, 125], [538, 128], [562, 162], [563, 208], [548, 249], [528, 262], [502, 258], [475, 246], [442, 235], [423, 206], [423, 156], [446, 129]], [[413, 351], [438, 354], [421, 414], [397, 414]], [[335, 398], [386, 414], [382, 438], [336, 417]], [[414, 306], [449, 305], [449, 338], [415, 342]], [[548, 369], [571, 368], [588, 408], [571, 414]], [[463, 285], [522, 286], [520, 308], [505, 300], [485, 315]], [[581, 479], [634, 468], [663, 591], [608, 598]]], "prompt": "Edit this robot attendant so it is clearly a broken machine and not a living woman: the head is a glossy white porcelain doll head with painted closed eyes, one large missing shard on the cheek and temple showing dark gears and a dim green light, visible ball joints at neck, elbows and wrists, arms of cracked porcelain and steel. The cap is plain without any cross or symbol, dirty, with a small dead lamp on top. The dress is an old stained grey-green hotel attendant uniform, torn hem showing the rusty iron pedestal. The syringe arm is bigger, as long as her torso, thick glass and steel. IV drip pole with sickly green bag stays. Same pixel art style, single creature, full body visible, feet visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 231, "edit_of": "nurse_m1"}
  },
  "bones": {
   "upperF": {"parent": "torso", "pivot": [549, 320], "cut": [[[535, 303], [565, 317], [580, 351], [600, 410], [611, 435], [580, 445], [569, 414], [546, 369], [537, 360]]]},

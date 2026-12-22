@@ -1,5 +1,6 @@
 {
  "id": "director",
+ "bust": {"box": [540, 70, 330]},
  "height_m": 2.7,
  "cell": [384, 320],
  "columns": 5,

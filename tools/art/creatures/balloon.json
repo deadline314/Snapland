@@ -1,5 +1,6 @@
 {
  "id": "balloon",
+ "bust": {"box": [250, 40, 512]},
  "height_m": 2.2,
  "cell": [340, 256],
  "columns": 6,

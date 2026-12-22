@@ -1,5 +1,6 @@
 {
  "id": "registrar",
+ "bust": {"box": [370, 30, 341]},
  "height_m": 2.9,
  "cell": [384, 320],
  "columns": 5,

@@ -1,5 +1,6 @@
 {
  "id": "swan",
+ "bust": {"box": [480, 90, 384]},
  "height_m": 2.2,
  "cell": [340, 256],
  "columns": 6,

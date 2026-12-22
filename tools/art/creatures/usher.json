@@ -1,5 +1,6 @@
 {
  "id": "usher",
+ "bust": {"box": [370, 10, 384]},
  "height_m": 2.0,
  "cell": [340, 256],
  "columns": 6,

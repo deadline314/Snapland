@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Cuts portraits out of the painted masters.
+
+    python tools/art/portraits.py
+
+Creatures: every tools/art/creatures/<id>.json with a "bust" ({"box": [x, y, side]}
+in master pixels) gives assets/combat/portraits/<id>.webp, 512 x 512, facing right.
+People: tools/art/people.json gives assets/characters/portraits/<id>_<mood>.webp,
+384 x 384, and portraits.json. Hard alpha, no background, made for nearest sampling.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_sheet import ROOT, Sheet, compact  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+CREATURES, PEOPLE = ROOT / "assets/combat/portraits", ROOT / "assets/characters/portraits"
+
+
+def crop(picture: np.ndarray, box: list, side: int) -> Image.Image:
+    x, y, size = box
+    part = Image.fromarray(picture).crop((x, y, x + size, y + size)).resize((side, side), Image.Resampling.NEAREST)
+    data = np.array(part)
+    data[..., 3] = (data[..., 3] > 127) * 255
+    # Specks the crop cut loose from the figure.
+    pieces, count = ndimage.label(data[..., 3] > 0)
+    size = ndimage.sum_labels(np.ones_like(pieces), pieces, np.arange(count + 1))
+    data[(size[pieces] < side * side * 0.0006) & (pieces > 0)] = 0
+    data[data[..., 3] == 0] = 0
+    return Image.fromarray(data)
+
+
+def save(image: Image.Image, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path, lossless=True, quality=100, method=6)
+    print(path.relative_to(ROOT).as_posix())
+
+
+def main() -> int:
+    for path in sorted((HERE / "creatures").glob("*.json")):
+        creature = json.loads(path.read_text(encoding="utf-8"))
+        if "bust" in creature:
+            name = creature["bust"].get("picture", creature["master"])
+            save(crop(Sheet._picture(name, creature["pictures"][name]), creature["bust"]["box"], 512), CREATURES / f"{creature['id']}.webp")
+    if (HERE / "people.json").is_file():
+        people = json.loads((HERE / "people.json").read_text(encoding="utf-8"))
+        listing = {}
+        for person, info in people.items():
+            for mood, art in info["moods"].items():
+                save(crop(Sheet._picture(f"people/{person}_{mood}", {**info.get("cut", {}), **art}), art.get("box", info["box"]), 384), PEOPLE / f"{person}_{mood}.webp")
+            listing[person] = {"name": info["name"], "moods": {mood: f"{person}_{mood}.webp" for mood in info["moods"]}}
+        (PEOPLE / "portraits.json").write_text(compact({"size": 384, "faces": "right", "people": listing}), encoding="utf-8", newline="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
