@@ -214,7 +214,9 @@ func _ended(outcome: Dictionary) -> void:
 	results = Results.new()
 	results.calm = _quick()
 	main.ui.add_child(results)
-	results.build(outcome, report, Progress.refit, _title(), _board)
+	var lost := not bool(outcome.cleared)
+	results.build(outcome, report, Progress.refit, _title(), _board or lost, lost and not Progress.settings.get("combat_half_damage", false))
+	results.eased.connect(func(on: bool) -> void: Progress.set_setting("combat_half_damage", on))
 	results.leave.connect(_leave.bind(outcome))
 	results.again.connect(_again)
 

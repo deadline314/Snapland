@@ -3,7 +3,7 @@ const RenderQuality = preload("res://game/world/render_quality.gd")
 ## Compact, single-page settings with fixed category navigation.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
-const CombatInput = preload("res://game/combat/combat_input.gd")
+const KeysRow = preload("res://game/ui/combat_keys_row.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 var host: Node
 var body: VBoxContainer
@@ -118,12 +118,11 @@ func _fill_combat() -> void:
 	content.add_child(Paper.label(_t("settings.combat.hint"),16,Paper.TEAL))
 	_add_toggle("combat_intro",_t("settings.combat_intro"))
 	content.add_child(Paper.section_title(_t("settings.combat.keys"),Paper.TEAL))
-	CombatInput.ensure()
-	var row := HBoxContainer.new()
-	row.name="CombatKeys"
-	row.add_theme_constant_override("separation",18)
+	var row := KeysRow.new()
 	content.add_child(row)
-	for verb in ["light","heavy","dodge","shutter"]: row.add_child(Paper.label("%s　%s" % [_t("combat."+verb),CombatInput.label(verb)],18))
+	var note := Paper.label(_t("settings.combat.keys.hint"),16,Paper.TEAL)
+	content.add_child(note)
+	row.build(note)
 
 func _fill_controls() -> void:
 	_heading("settings.controls.title")

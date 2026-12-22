@@ -45,6 +45,7 @@ const DEFAULT_APPEARANCE := {
 	"hair": "windswept", "hair_color": "ink", "face": "curious",
 }
 const RefitLedger = preload("res://game/combat/refit_ledger.gd")
+const CombatInput = preload("res://game/combat/combat_input.gd")
 const DEFAULT_EQUIPPED := {"outfit": "outfit-tide", "hat": "hat-none"}
 const DEFAULT_SETTINGS := {
 	"master_volume": 0.7,
@@ -66,6 +67,7 @@ const DEFAULT_SETTINGS := {
 	"combat_long_warning": false,
 	"combat_auto_combo": false,
 	"combat_intro": true,
+	"combat_keys": {},
 }
 const WELCOME_GAME_IDS := [
 	"game-001", "game-002", "game-003", "game-004", "game-005", "game-006",
@@ -1030,6 +1032,8 @@ func save_progress() -> bool:
 			valid = typeof(value) == TYPE_STRING and TimeOfDay.phase_ids().has(value)
 		elif typeof(default_value) == TYPE_BOOL:
 			valid = typeof(value) == TYPE_BOOL
+		elif key == "combat_keys":
+			valid = value is Dictionary and value == CombatInput.clean(value)
 		else:
 			valid = typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(value))
 			if valid:
@@ -1151,6 +1155,11 @@ func set_setting(key: String, value: Variant) -> void:
 			push_warning("Invalid setting 'locale'; using zh_TW.")
 			value = "zh_TW"
 		settings[key] = value
+		_apply_setting(key)
+		changed.emit()
+		return
+	if key == "combat_keys":
+		settings[key] = CombatInput.clean(value)
 		_apply_setting(key)
 		changed.emit()
 		return
@@ -1318,6 +1327,11 @@ func _validated_payload(payload: Dictionary, path: String) -> Dictionary:
 					value = "rounded"
 					safe_settings[key] = value
 				valid = typeof(value) == TYPE_STRING and ["rounded", "readable"].has(value)
+			if str(key) == "combat_keys":
+				# A damaged layout falls back to the standard keys.
+				value = CombatInput.clean(value)
+				safe_settings[key] = value
+				valid = true
 			if str(key) == "graphics_quality":
 				valid = typeof(value) == TYPE_STRING and RenderQuality.LEVELS.has(value)
 			if typeof(default_value) in [TYPE_INT, TYPE_FLOAT]:
@@ -1595,6 +1609,8 @@ func _apply_loaded_setting(key: String, value: Variant) -> void:
 		settings[key] = value if typeof(value) == TYPE_STRING and _released_locales().has(str(value)) else "zh_TW"
 	elif key == "font_style":
 		settings[key] = value if typeof(value) == TYPE_STRING and ["rounded", "readable"].has(value) else "rounded"
+	elif key == "combat_keys":
+		settings[key] = CombatInput.clean(value)
 	elif key == "graphics_quality":
 		settings[key] = RenderQuality.normalize(value)
 	elif typeof(default_value) == TYPE_BOOL:
@@ -1614,6 +1630,7 @@ func _valid_quest_step(value: Variant) -> bool:
 func _apply_setting(key: String) -> void:
 	if key == "locale" and is_instance_valid(get_node_or_null("/root/Localization")):
 		get_node("/root/Localization").set_locale(str(settings.get("locale", "zh_TW")))
+	if key == "combat_keys": CombatInput.use(settings.combat_keys)
 	# AudioDirector combines master and channel gains on each player. Keep the
 	# global Master bus at unity so master_volume is applied exactly once.
 	if key == "fullscreen" and DisplayServer.get_name() != "headless":
@@ -1628,6 +1645,7 @@ func _reset_memory() -> void:
 	achievements = {}
 	quests = {}
 	settings = DEFAULT_SETTINGS.duplicate(true)
+	_apply_setting("combat_keys")
 	visited = {}
 	intro_seen = false
 	prologue_seen = false

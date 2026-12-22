@@ -56,6 +56,26 @@
       "text": "Combat keys",
       "source": "戰鬥按鍵"
     },
+    "settings.combat.keys.hint": {
+      "text": "Pick a slot, then press a key. Duplicates swap.",
+      "source": "點一格，再按要用的鍵。重複會互換。"
+    },
+    "settings.combat.keys.change": {
+      "text": "Click, then press a key",
+      "source": "點一下，再按新的鍵"
+    },
+    "settings.combat.keys.wait": {
+      "text": "Press a key",
+      "source": "按一個鍵"
+    },
+    "settings.combat.keys.taken": {
+      "text": "That key is reserved. Try another.",
+      "source": "這個鍵留給移動或系統，換一個。"
+    },
+    "settings.combat.keys.reset": {
+      "text": "Reset",
+      "source": "還原"
+    },
     "combat.light": {
       "text": "Light",
       "source": "輕攻擊"

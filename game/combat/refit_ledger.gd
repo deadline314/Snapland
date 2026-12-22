@@ -208,7 +208,9 @@ static func boss_due(ledger: Dictionary, region: String) -> String:
 ## Parts lost with a fight wait where it happened, one bag at a time.
 static func drop(ledger: Dictionary, parts: int, at: Vector3) -> void:
 	if parts <= 0: return
-	ledger.dropped = mini(MOST, parts)
+	# Losing again on the same spot adds to the pile already lying there.
+	var lying := int(ledger.dropped) if dropped_spot(ledger).distance_to(at) < 1.0 else 0
+	ledger.dropped = mini(MOST, lying + parts)
 	ledger.dropped_at = [at.x, at.y, at.z]
 
 

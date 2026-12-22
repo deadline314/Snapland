@@ -291,6 +291,25 @@ func _check_input() -> void:
 			if event is InputEventJoypadButton: pads += 1
 		check(pads >= 1, "%s is on the gamepad" % action)
 		check(Pad.label(Pad.VERBS[action]) != "?", "%s has a key name" % action)
+	var keys := Pad.rebound({}, "light", KEY_F)
+	Pad.use(keys)
+	check(_verb_of(KEY_F) == "light" and _verb_of(KEY_J).is_empty() and Pad.label("light") == "F", "a moved key works and is named")
+	keys = Pad.rebound(keys, "heavy", KEY_F)
+	check(keys.light == KEY_K and keys.heavy == KEY_F, "a taken key is swapped")
+	Pad.use(Pad.rebound({}, "light", KEY_SPACE))
+	check(_verb_of(KEY_SPACE) == "light" and _verb_of(KEY_SHIFT) == "dodge", "a spare key gives way")
+	check(not Pad.allowed(KEY_W) and not Pad.allowed(KEY_ESCAPE), "walking and pausing keep their keys")
+	for broken: Variant in [null, 3, {"light": KEY_J}, {"light": KEY_J, "heavy": KEY_J, "dodge": KEY_L, "shutter": KEY_I}, {"light": KEY_W, "heavy": KEY_K, "dodge": KEY_L, "shutter": KEY_I}]:
+		check(Pad.clean(broken).is_empty(), "a damaged layout is dropped: %s" % str(broken))
+	Pad.use({})
+	check(_verb_of(KEY_J) == "light", "the standard layout comes back")
+
+
+func _verb_of(code: Key) -> String:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	return Pad.verb(event)
 
 
 ## Every loop at the bench has to show the thing it is selling.

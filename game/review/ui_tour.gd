@@ -11,7 +11,7 @@ var options := {"screens": "", "text": "1.0", "still": "0", "region": "", "night
 var main: Node
 var out := ""
 
-const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm"]
+const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm"]
 
 
 func _ready() -> void:
@@ -173,6 +173,18 @@ func _settings_tab(tab: String) -> void:
 	main._show_settings()
 	await _frames(3)
 	(main.overlay.find_child("SettingsTab_" + tab, true, false) as Button).pressed.emit()
+
+func _open_settings_combat() -> void:
+	await _settings_tab("combat")
+	(main.overlay.find_child("Key_heavy", true, false) as Button).pressed.emit()
+
+## The card after a lost fight, on its own.
+func _open_defeat() -> void:
+	var card := preload("res://game/combat/combat_results.gd").new()
+	card.calm = true
+	card.theme = preload("res://game/ui/paper_ui.gd").theme()
+	main.ui.add_child(card)
+	card.build({"cleared": false, "seconds": 41.6, "max_combo": 17, "hits_taken": 9, "dropped_parts": 4, "names": []}, {"parts": 0, "film": 1}, Progress.refit, "倒影大道．第三班", true, true)
 
 func _open_settings_play() -> void:
 	await _settings_tab("play")

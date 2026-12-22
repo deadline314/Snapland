@@ -5,6 +5,8 @@ extends Control
 
 signal leave
 signal again
+## The player asked for half damage from here on.
+signal eased(on: bool)
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
@@ -22,6 +24,7 @@ var ledger: Dictionary = {}
 var calm := false
 var _age := 0.0
 var _bar: HBoxContainer
+var _ease: CheckButton
 
 
 func _init() -> void:
@@ -31,7 +34,7 @@ func _init() -> void:
 
 
 ## `may_retry` shows the second button (rematches, contracts and lost fights).
-func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: String, may_retry: bool) -> void:
+func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: String, may_retry: bool, may_ease := false) -> void:
 	outcome = result
 	report = gained
 	ledger = saved
@@ -44,6 +47,15 @@ func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: Str
 	if may_retry:
 		var retry := Paper.button("再打一次", func() -> void: again.emit(), _bar)
 		retry.custom_minimum_size.x = 190
+		if not result.cleared: go = retry
+	if may_ease:
+		_ease = CheckButton.new()
+		_ease.name = "HalfDamage"
+		_ease.text = "受傷減半"
+		_ease.tooltip_text = "不影響評價和零件"
+		_ease.custom_minimum_size = Vector2(190, 44)
+		_ease.toggled.connect(func(on: bool) -> void: eased.emit(on))
+		add_child(_ease)
 	resized.connect(_place)
 	_place()
 	go.grab_focus.call_deferred()
@@ -53,6 +65,9 @@ func _place() -> void:
 	var unit := size.y / 720.0
 	_bar.scale = Vector2.ONE * unit
 	_bar.position = Vector2(size.x * 0.5 + 6.0 * unit, 560.0 * unit)
+	if _ease != null:
+		_ease.scale = _bar.scale
+		_ease.position = Vector2(size.x * 0.5 - 336.0 * unit, 412.0 * unit)
 
 
 func _process(delta: float) -> void:
