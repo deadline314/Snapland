@@ -1,0 +1,55 @@
+extends RefCounted
+## The eighteen refits. Each changes what a button does; none is a bare number.
+## parts/film: price. need: the refit before it on the same line.
+## with: refits that make it better, shown at the bench.
+## demo: the looping script the bench plays (see combat_demo.gd).
+
+const SLOTS := 3
+const LINES := [
+	{"id": "blade", "name": "刃", "hint": "近戰"},
+	{"id": "shadow", "name": "影", "hint": "移動"},
+	{"id": "lens", "name": "鏡", "hint": "相機"},
+]
+const ORDER := {
+	"blade": ["sweep", "rechase", "batter", "scrapburst", "tempo", "powercut"],
+	"shadow": ["twostep", "afterimage", "counter", "slipstream", "wallkick", "lightless"],
+	"lens": ["spread", "latent", "return", "fixative", "longroll", "allflash"],
+}
+const TABLE := {
+	"sweep": {"name": "橫掃", "line": "blade", "parts": 3, "film": 0, "verb": "輕三", "text": "第三下掃一整圈，背後也打得到。", "with": ["tempo", "scrapburst"]},
+	"rechase": {"name": "再追", "line": "blade", "parts": 5, "film": 0, "verb": "空中 重", "text": "砸地後對方彈起來，再按輕追第二次。", "with": ["tempo", "slipstream"]},
+	"batter": {"name": "回擊棒", "line": "blade", "parts": 8, "film": 0, "verb": "蓄力", "text": "蓄力重擊把飛過來的東西打回去。", "with": ["counter", "return"]},
+	"scrapburst": {"name": "拆解炸開", "line": "blade", "parts": 11, "film": 0, "verb": "拆解", "text": "拆完會炸，旁邊的也算在內。", "with": ["counter", "sweep"]},
+	"tempo": {"name": "超轉", "line": "blade", "parts": 14, "film": 0, "verb": "輕", "text": "連段到 15，輕攻擊加快，直到斷掉。", "with": ["sweep", "rechase"]},
+	"powercut": {"name": "斷電", "line": "blade", "parts": 18, "film": 2, "verb": "輕＋重", "text": "電量滿時按輕＋重，全場失衡。", "with": ["scrapburst", "tempo"], "ultimate": true},
+	"twostep": {"name": "兩步", "line": "shadow", "parts": 2, "film": 1, "verb": "閃避", "text": "閃避可以連按兩次。", "with": ["afterimage", "slipstream"]},
+	"afterimage": {"name": "殘影", "line": "shadow", "parts": 3, "film": 2, "verb": "閃避", "text": "閃過敵人身上會留下殘影，他們會去打它。", "with": ["twostep", "latent"]},
+	"counter": {"name": "還手", "line": "shadow", "parts": 5, "film": 2, "verb": "完美閃避", "text": "剛好閃過，下一擊一定打到失衡。", "with": ["scrapburst", "fixative"]},
+	"slipstream": {"name": "不落地", "line": "shadow", "parts": 7, "film": 3, "verb": "衝刺斬", "text": "衝刺斬打中，閃避立刻回來。", "with": ["twostep", "tempo"]},
+	"wallkick": {"name": "蹬牆", "line": "shadow", "parts": 8, "film": 3, "verb": "牆邊 閃避", "text": "往牆上閃會蹬回來，踢飛路上的人。", "with": ["rechase", "sweep"]},
+	"lightless": {"name": "無光", "line": "shadow", "parts": 11, "film": 5, "verb": "輕＋重", "text": "電量滿時按輕＋重，關燈四秒，只有你看得見。", "with": ["slipstream", "counter"], "ultimate": true},
+	"spread": {"name": "廣角", "line": "lens", "parts": 0, "film": 2, "verb": "完美曝光", "text": "定格會傳給旁邊的敵人。", "with": ["latent", "sweep"]},
+	"latent": {"name": "潛影", "line": "lens", "parts": 0, "film": 3, "verb": "完美曝光", "text": "定格中受的傷先記帳，解除時一次還。", "with": ["spread", "batter"]},
+	"return": {"name": "翻拍", "line": "lens", "parts": 0, "film": 5, "verb": "快門", "text": "拍到飛行物會收進相機，直接丟回去。", "with": ["longroll", "batter"]},
+	"fixative": {"name": "定影", "line": "lens", "parts": 1, "film": 6, "verb": "存證", "text": "存證回復體力。", "with": ["counter", "longroll"]},
+	"longroll": {"name": "長捲", "line": "lens", "parts": 2, "film": 8, "verb": "快門", "text": "多兩格底片，進場就是滿的。", "with": ["return", "spread"]},
+	"allflash": {"name": "全島快門", "line": "lens", "parts": 3, "film": 11, "verb": "輕＋重", "text": "電量滿時按輕＋重，全場定格。", "with": ["latent", "longroll"], "ultimate": true},
+}
+
+
+static func has(id: String) -> bool:
+	return TABLE.has(id)
+
+
+## The refit that has to be owned first, or "" for the first of a line.
+static func need(id: String) -> String:
+	var row: Array = ORDER[TABLE[id].line]
+	var index := row.find(id)
+	return str(row[index - 1]) if index > 0 else ""
+
+
+static func total_cost() -> Vector2i:
+	var sum := Vector2i.ZERO
+	for id: String in TABLE:
+		sum += Vector2i(int(TABLE[id].parts), int(TABLE[id].film))
+	return sum
