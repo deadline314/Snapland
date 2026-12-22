@@ -61,10 +61,11 @@ class CombatSheets(unittest.TestCase):
 
     def test_portraits_are_there_and_cut_out(self) -> None:
         people = json.loads((PEOPLE / "portraits.json").read_text(encoding="utf-8"))
-        self.assertEqual({"ticket", "imp", "announcer", "tangyi", "lulu", "mumu"}, set(people["people"]))
+        cast = {"ticket", "imp", "announcer", "tangyi", "lulu", "mumu"}
+        self.assertLessEqual(cast, set(people["people"]))
         wanted = [(SHEETS / "portraits" / f"{name}.webp", 512) for name in CAST if name != "hero_night"]
-        for info in people["people"].values():
-            self.assertEqual({"neutral", "sharp", "crack"}, set(info["moods"]))
+        for person, info in people["people"].items():
+            self.assertLessEqual({"neutral", "sharp", "crack"} if person in cast else {"neutral"}, set(info["moods"]))
             wanted += [(PEOPLE / picture, people["size"]) for picture in info["moods"].values()]
         for path, side in wanted:
             with self.subTest(path.name):

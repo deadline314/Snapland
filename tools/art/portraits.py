@@ -6,7 +6,7 @@
 Creatures: every tools/art/creatures/<id>.json with a "bust" ({"box": [x, y, side]}
 in master pixels) gives assets/combat/portraits/<id>.webp, 512 x 512, facing right.
 People: tools/art/people.json gives assets/characters/portraits/<id>_<mood>.webp,
-384 x 384, and portraits.json. Hard alpha, no background, made for nearest sampling.
+384 x 384, and portraits.json. Two people may share one master ("picture"). Hard alpha, no background, made for nearest sampling.
 """
 from __future__ import annotations
 
@@ -54,6 +54,14 @@ def crop(picture: np.ndarray, box: list, side: int, hair: bool = False, keep: li
     return Image.fromarray(data)
 
 
+def fewer(image: Image.Image, colours: int) -> Image.Image:
+    """The same picture in a small palette, about half the bytes."""
+    data = np.array(image)
+    data[..., :3] = np.asarray(image.convert("RGB").quantize(colours, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB"))
+    data[data[..., 3] == 0] = 0
+    return Image.fromarray(data)
+
+
 def save(image: Image.Image, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, lossless=True, quality=100, method=6)
@@ -74,7 +82,8 @@ def main() -> int:
             for mood, art in info["moods"].items():
                 if wanted and person not in wanted:
                     continue
-                save(crop(Sheet._picture(f"people/{person}_{mood}", {**info.get("cut", {}), **art}), art.get("box", info["box"]), 384, hair=True, keep=art.get("keep", [])), PEOPLE / f"{person}_{mood}.webp")
+                face = crop(Sheet._picture("people/" + art.get("picture", f"{person}_{mood}"), {**info.get("cut", {}), **art}), art.get("box", info["box"]), 384, hair=True, keep=art.get("keep", []))
+                save(fewer(face, art["colours"]) if "colours" in art else face, PEOPLE / f"{person}_{mood}.webp")
             listing[person] = {"name": info["name"], "moods": {mood: f"{person}_{mood}.webp" for mood in info["moods"]}}
         (PEOPLE / "portraits.json").write_text(compact({"size": 384, "faces": "right", "people": listing}), encoding="utf-8", newline="\n")
     return 0

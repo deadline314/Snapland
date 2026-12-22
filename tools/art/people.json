@@ -568,5 +568,503 @@
     "prompt": "Edit image 1: exactly the same person, same framing, same clothes, same lighting, same pixel art style. Only the facial expression changes: the porcelain face is split by wide cracks glowing dark red, a shard missing on the cheek showing black machinery and a small old photograph inside, one eye dark, smile frozen. Plain flat light grey background, no text."
    }
   }
+ },
+ "yubo": {
+  "name": "余伯",
+  "box": [
+   46,
+   74,
+   691
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_yubo_aheshao",
+    "colours": 128,
+    "seed": 900,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A seventy-five year old lighthouse keeper, tall, thin and stooped, long yellowed white beard, wide black oilskin sou'wester hat, very long dark green oilskin coat down to the ankles, a ring of brass keys, a dented storm lantern on his belt. Expression: stern, watery eyes under the hat brim. Right half: the person from image 2. A sturdy fifty-five year old Taiwanese oyster farm woman, conical bamboo hat tied under the chin with a faded flower cloth that covers her neck and cheeks, long checked arm sleeves, thick black rubber apron, green rubber boots, a short oyster knife. Expression: suspicious sideways look. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "aheshao": {
+  "name": "阿蚵嫂",
+  "box": [
+   883,
+   92,
+   568
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_yubo_aheshao",
+    "colours": 128,
+    "seed": 900,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A seventy-five year old lighthouse keeper, tall, thin and stooped, long yellowed white beard, wide black oilskin sou'wester hat, very long dark green oilskin coat down to the ankles, a ring of brass keys, a dented storm lantern on his belt. Expression: stern, watery eyes under the hat brim. Right half: the person from image 2. A sturdy fifty-five year old Taiwanese oyster farm woman, conical bamboo hat tied under the chin with a faded flower cloth that covers her neck and cheeks, long checked arm sleeves, thick black rubber apron, green rubber boots, a short oyster knife. Expression: suspicious sideways look. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "laozhong": {
+  "name": "老鍾",
+  "box": [
+   138,
+   18,
+   584
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_laozhong_adou",
+    "colours": 128,
+    "seed": 901,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A broad-shouldered sixty year old ship captain without a ship, short white hair and white stubble, broken nose, heavy navy pea coat with missing buttons, thick grey roll-neck sweater, a big roll of patched sailcloth tied across his back, sailmaker's leather palm on his right hand. Expression: grim, jaw set, staring straight at you. Right half: the person from image 2. A lanky twenty-two year old candy factory boiler hand with thin arms, white paper work cap gone grey, round heat goggles pushed up on the forehead, pale stained coverall with the sleeves tied up, enormous orange rubber gloves up to the elbows, a long steel thermometer in the chest pocket. Expression: exhausted, half-lidded eyes. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "adou": {
+  "name": "阿豆",
+  "box": [
+   876,
+   34,
+   507
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_laozhong_adou",
+    "colours": 128,
+    "seed": 901,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A broad-shouldered sixty year old ship captain without a ship, short white hair and white stubble, broken nose, heavy navy pea coat with missing buttons, thick grey roll-neck sweater, a big roll of patched sailcloth tied across his back, sailmaker's leather palm on his right hand. Expression: grim, jaw set, staring straight at you. Right half: the person from image 2. A lanky twenty-two year old candy factory boiler hand with thin arms, white paper work cap gone grey, round heat goggles pushed up on the forehead, pale stained coverall with the sleeves tied up, enormous orange rubber gloves up to the elbows, a long steel thermometer in the chest pocket. Expression: exhausted, half-lidded eyes. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "xiaoan": {
+  "name": "小安",
+  "box": [
+   192,
+   18,
+   507
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_xiaoan_along",
+    "colours": 128,
+    "seed": 902,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A small quick twenty-eight year old courier woman, short black wet hair, clear yellowed plastic rain cape over a dark blue work jacket, on her back a tall wooden pack frame loaded with tied parcels rising high above her head, knee pads, wet boots, a bundle of letters. Expression: alert, rain on her face, lips closed. Right half: the person from image 2. A gaunt forty-five year old night market grill cook, greasy black hair with a towel tied around the head, unshaven, open short sleeve shirt over a grey undershirt, long burnt canvas apron, plastic sandals with socks, tongs stuck in the apron, an unlit bent cigarette in the mouth. Expression: empty stare, bent unlit cigarette in the corner of the mouth. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "along": {
+  "name": "阿龍",
+  "box": [
+   845,
+   46,
+   507
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_xiaoan_along",
+    "colours": 128,
+    "seed": 902,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A small quick twenty-eight year old courier woman, short black wet hair, clear yellowed plastic rain cape over a dark blue work jacket, on her back a tall wooden pack frame loaded with tied parcels rising high above her head, knee pads, wet boots, a bundle of letters. Expression: alert, rain on her face, lips closed. Right half: the person from image 2. A gaunt forty-five year old night market grill cook, greasy black hair with a towel tied around the head, unshaven, open short sleeve shirt over a grey undershirt, long burnt canvas apron, plastic sandals with socks, tongs stuck in the apron, an unlit bent cigarette in the mouth. Expression: empty stare, bent unlit cigarette in the corner of the mouth. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters.",
+    "keep": [
+     [
+      [
+       1193,
+       346
+      ],
+      [
+       1252,
+       374
+      ],
+      [
+       1250,
+       389
+      ],
+      [
+       1190,
+       360
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "jinbo": {
+  "name": "金伯",
+  "box": [
+   115,
+   77,
+   614
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_jinbo_laohuo",
+    "colours": 128,
+    "seed": 903,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A very fat round seventy year old pawnbroker, bald with thin grey side hair, a brass jeweller's loupe strapped over one eye, dark maroon padded silk vest over a cream shirt, a row of many wristwatches up one whole forearm, gold tooth, a heavy ring of tags and keys, black cloth shoes. Expression: sly small smile that does not reach the eyes. Right half: the person from image 2. A very tall gaunt sixty-five year old mirror grinder, long grey hair tied back, hollow cheeks, small round black glasses, long grey leather apron over a black shirt, silver dust on hands and sleeves, a folded polishing cloth on the shoulder. Expression: unreadable, a pale reflection in the black glasses. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "laohuo": {
+  "name": "老霍",
+  "box": [
+   829,
+   23,
+   614
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_jinbo_laohuo",
+    "colours": 128,
+    "seed": 903,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A very fat round seventy year old pawnbroker, bald with thin grey side hair, a brass jeweller's loupe strapped over one eye, dark maroon padded silk vest over a cream shirt, a row of many wristwatches up one whole forearm, gold tooth, a heavy ring of tags and keys, black cloth shoes. Expression: sly small smile that does not reach the eyes. Right half: the person from image 2. A very tall gaunt sixty-five year old mirror grinder, long grey hair tied back, hollow cheeks, small round black glasses, long grey leather apron over a black shirt, silver dust on hands and sleeves, a folded polishing cloth on the shoulder. Expression: unreadable, a pale reflection in the black glasses. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "yanzi": {
+  "name": "燕子",
+  "box": [
+   31,
+   52,
+   685
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_yanzi_atu",
+    "colours": 128,
+    "seed": 904,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A lean wiry thirty year old woman trapeze artist, black hair in a tight high ponytail, faded dark red padded training jacket zipped to the neck, long grey training trousers, her left leg below the knee is a bare worn steel spring prosthesis ending in a flat curved black running blade with no foot and no shoe on it, her other foot always in a heavy laced brown work boot, wrists bandaged, chalk bag on the belt. Expression: hard, proud, dark rings under the eyes. Right half: the person from image 2. A forty year old circus clown who does the odd jobs, smeared half washed-off white face paint with a grey unshaven chin showing, faded red ball nose hanging on a string around his neck, tiny crushed bowler hat, very wide patched checked trousers with braces, enormous flat clown shoes, a big ball of twine on the belt. Expression: smeared clown paint, tired and deadpan. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "atu": {
+  "name": "阿土",
+  "box": [
+   806,
+   46,
+   696
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_yanzi_atu",
+    "colours": 128,
+    "seed": 904,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A lean wiry thirty year old woman trapeze artist, black hair in a tight high ponytail, faded dark red padded training jacket zipped to the neck, long grey training trousers, her left leg below the knee is a bare worn steel spring prosthesis ending in a flat curved black running blade with no foot and no shoe on it, her other foot always in a heavy laced brown work boot, wrists bandaged, chalk bag on the belt. Expression: hard, proud, dark rings under the eyes. Right half: the person from image 2. A forty year old circus clown who does the odd jobs, smeared half washed-off white face paint with a grey unshaven chin showing, faded red ball nose hanging on a string around his neck, tiny crushed bowler hat, very wide patched checked trousers with braces, enormous flat clown shoes, a big ball of twine on the belt. Expression: smeared clown paint, tired and deadpan. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters.",
+    "keep": [
+     [
+      [
+       1165,
+       240
+      ],
+      [
+       1200,
+       205
+      ],
+      [
+       1290,
+       205
+      ],
+      [
+       1318,
+       250
+      ],
+      [
+       1318,
+       370
+      ],
+      [
+       1275,
+       430
+      ],
+      [
+       1240,
+       500
+      ],
+      [
+       1210,
+       500
+      ],
+      [
+       1175,
+       420
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "achui": {
+  "name": "阿鎚",
+  "box": [
+   123,
+   34,
+   568
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_achui_shunzi",
+    "colours": 128,
+    "seed": 905,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A squat broad fifty year old toy factory mechanic, shaved head, thick grey moustache, welding mask pushed up on top of the head, oily brown overalls, his right arm is a heavy old machine arm of steel plates and pistons, a steel brace with big screws around the left knee, a tool belt full of wrenches. Expression: gruff, welding mask pushed up on the head, oil on the cheek. Right half: the person from image 2. A thin stiff forty-five year old railway conductor, old dark blue railway uniform one size too big with worn brass buttons, tall peaked cap, white gloves gone grey, whistle on a cord, pocket watch on a chain, a rolled red signal flag under the arm. Expression: stiff, pressed lips, nervous eyes. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "shunzi": {
+  "name": "順子",
+  "box": [
+   860,
+   34,
+   522
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_achui_shunzi",
+    "colours": 128,
+    "seed": 905,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A squat broad fifty year old toy factory mechanic, shaved head, thick grey moustache, welding mask pushed up on top of the head, oily brown overalls, his right arm is a heavy old machine arm of steel plates and pistons, a steel brace with big screws around the left knee, a tool belt full of wrenches. Expression: gruff, welding mask pushed up on the head, oil on the cheek. Right half: the person from image 2. A thin stiff forty-five year old railway conductor, old dark blue railway uniform one size too big with worn brass buttons, tall peaked cap, white gloves gone grey, whistle on a cord, pocket watch on a chain, a rolled red signal flag under the arm. Expression: stiff, pressed lips, nervous eyes. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "banzai": {
+  "name": "板仔",
+  "box": [
+   38,
+   74,
+   676
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_banzai_ashuai",
+    "colours": 128,
+    "seed": 906,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A short stout forty year old film set clapper man, flat cap worn backwards, big headset with a microphone, black crew vest with rolls of coloured tape hanging from it, stop watch around the neck, a folding stool strapped to his back, a large black and white film clapperboard with no writing. Expression: impatient. Right half: the person from image 2. A battered thirty-six year old stuntman, neck brace, one arm in a sling, plasters on the face, old scratched motorcycle helmet hanging at the hip, padded brown jacket with foam showing at the torn elbows, knee pads, one leg in a dirty plaster cast, one wooden crutch under the arm. Expression: sore, plasters, crooked grin. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "ashuai": {
+  "name": "阿摔",
+  "box": [
+   822,
+   69,
+   676
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_banzai_ashuai",
+    "colours": 128,
+    "seed": 906,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A short stout forty year old film set clapper man, flat cap worn backwards, big headset with a microphone, black crew vest with rolls of coloured tape hanging from it, stop watch around the neck, a folding stool strapped to his back, a large black and white film clapperboard with no writing. Expression: impatient. Right half: the person from image 2. A battered thirty-six year old stuntman, neck brace, one arm in a sling, plasters on the face, old scratched motorcycle helmet hanging at the hip, padded brown jacket with foam showing at the torn elbows, knee pads, one leg in a dirty plaster cast, one wooden crutch under the arm. Expression: sore, plasters, crooked grin. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "xiaozhu": {
+  "name": "小竹",
+  "box": [
+   61,
+   34,
+   684
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_xiaozhu_mijie",
+    "colours": 128,
+    "seed": 907,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A slim twenty-four year old greenhouse gardener woman, very wide frayed straw hat, two short black braids, waterproof bib trousers up to the chest over a grey long sleeve shirt, tall rubber boots, a bunch of spring onions tied to the belt, garden shears. Expression: honest worried eyes under the straw hat. Right half: the person from image 2. A thin forty-five year old beekeeper woman, wide hat with a dark net veil thrown back over the shoulders, old off-white bee suit yellowed and patched, thick gauntlets, hollow cheeks, a tin bee smoker. Expression: hollow cheeks, calm, veil thrown back. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "mijie": {
+  "name": "蜜姊",
+  "box": [
+   837,
+   46,
+   676
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_xiaozhu_mijie",
+    "colours": 128,
+    "seed": 907,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A slim twenty-four year old greenhouse gardener woman, very wide frayed straw hat, two short black braids, waterproof bib trousers up to the chest over a grey long sleeve shirt, tall rubber boots, a bunch of spring onions tied to the belt, garden shears. Expression: honest worried eyes under the straw hat. Right half: the person from image 2. A thin forty-five year old beekeeper woman, wide hat with a dark net veil thrown back over the shoulders, old off-white bee suit yellowed and patched, thick gauntlets, hollow cheeks, a tin bee smoker. Expression: hollow cheeks, calm, veil thrown back. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "atai": {
+  "name": "阿苔",
+  "box": [
+   6,
+   31,
+   707
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_atai_afu",
+    "colours": 128,
+    "seed": 908,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A heavy-set thirty-five year old greenhouse night watchman, long hooded dark green coat with real moss growing on the shoulders, large old breathing mask with two round filters hanging open under the chin, two small dented air bottles on his back with hoses, dark rings under the eyes, a big square hand lamp. Expression: pale, coughing look, open breathing mask under the chin. Right half: the person from image 2. A sixty year old hotel bellhop with perfect manners, small and thin, faded bottle green hotel uniform with tarnished buttons in two rows, small round pillbox cap with a chin strap, white pencil moustache, a huge ring of old room keys at the hip. Expression: perfectly polite empty smile. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "afu": {
+  "name": "阿福",
+  "box": [
+   906,
+   34,
+   538
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_atai_afu",
+    "colours": 128,
+    "seed": 908,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A heavy-set thirty-five year old greenhouse night watchman, long hooded dark green coat with real moss growing on the shoulders, large old breathing mask with two round filters hanging open under the chin, two small dented air bottles on his back with hoses, dark rings under the eyes, a big square hand lamp. Expression: pale, coughing look, open breathing mask under the chin. Right half: the person from image 2. A sixty year old hotel bellhop with perfect manners, small and thin, faded bottle green hotel uniform with tarnished buttons in two rows, small round pillbox cap with a chin strap, white pencil moustache, a huge ring of old room keys at the hip. Expression: perfectly polite empty smile. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "chunyi": {
+  "name": "春姨",
+  "box": [
+   138,
+   77,
+   492
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_chunyi_gaozai",
+    "colours": 128,
+    "seed": 909,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A strong bent sixty-two year old hotel laundry woman, grey hair in a bun under a white cloth cap, pale grey-green maid work dress with a long apron, rolled sleeves, red cracked hands, rubber clogs, clothes pegs clipped along the apron. Expression: kind but worn out, wary. Right half: the person from image 2. A very tall lean thirty-eight year old ferris wheel mechanic, yellow hard hat with a head lamp, long orange-grey wind jacket, full climbing harness with many carabiners and a thick coil of rope across the chest, long gloves, one very long wrench. Expression: squinting, wind-burned face, head lamp on the hard hat. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters.",
+    "keep": [
+     [
+      [
+       284,
+       168
+      ],
+      [
+       300,
+       142
+      ],
+      [
+       330,
+       120
+      ],
+      [
+       362,
+       109
+      ],
+      [
+       430,
+       111
+      ],
+      [
+       464,
+       130
+      ],
+      [
+       468,
+       155
+      ],
+      [
+       400,
+       170
+      ],
+      [
+       310,
+       212
+      ],
+      [
+       286,
+       190
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "gaozai": {
+  "name": "高仔",
+  "box": [
+   914,
+   8,
+   538
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_chunyi_gaozai",
+    "colours": 128,
+    "seed": 909,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A strong bent sixty-two year old hotel laundry woman, grey hair in a bun under a white cloth cap, pale grey-green maid work dress with a long apron, rolled sleeves, red cracked hands, rubber clogs, clothes pegs clipped along the apron. Expression: kind but worn out, wary. Right half: the person from image 2. A very tall lean thirty-eight year old ferris wheel mechanic, yellow hard hat with a head lamp, long orange-grey wind jacket, full climbing harness with many carabiners and a thick coil of rope across the chest, long gloves, one very long wrench. Expression: squinting, wind-burned face, head lamp on the hard hat. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
+ },
+ "apiao": {
+  "name": "阿飄",
+  "box": [
+   108,
+   200,
+   507
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_apiao_xiaomi",
+    "colours": 128,
+    "seed": 910,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A skinny pale fifty year old balloon man, extremely thick bottle-bottom glasses, wild thin hair blown sideways, very long ragged grey scarf blown sideways, thin patched blue coat, a rope tied around his waist, holding the string of one big sagging patched dull orange balloon that floats just above his head. Expression: huge eyes behind bottle-bottom glasses. Right half: the person from image 2. A twenty-five year old photographer woman, short bleached hair with dark roots, puffy oversized dark teal wind jacket with the collar up over the chin, fingerless gloves, cargo trousers, an old camera with a very long heavy telephoto lens, film canisters on the shoulder strap. Expression: sharp curious look over the high collar. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters.",
+    "erase": [
+     [
+      380,
+      0,
+      620,
+      232
+     ],
+     [
+      416,
+      228,
+      470,
+      256
+     ],
+     [
+      462,
+      232,
+      620,
+      345
+     ]
+    ]
+   }
+  }
+ },
+ "xiaomi": {
+  "name": "小米",
+  "box": [
+   852,
+   54,
+   645
+  ],
+  "cut": {},
+  "moods": {
+   "neutral": {
+    "picture": "residents_apiao_xiaomi",
+    "colours": 128,
+    "seed": 910,
+    "prompt": "A picture with two large conversation portrait busts side by side for a serious cyberpunk HD-2D role playing game. Left half: the person from image 1. A skinny pale fifty year old balloon man, extremely thick bottle-bottom glasses, wild thin hair blown sideways, very long ragged grey scarf blown sideways, thin patched blue coat, a rope tied around his waist, holding the string of one big sagging patched dull orange balloon that floats just above his head. Expression: huge eyes behind bottle-bottom glasses. Right half: the person from image 2. A twenty-five year old photographer woman, short bleached hair with dark roots, puffy oversized dark teal wind jacket with the collar up over the chin, fingerless gloves, cargo trousers, an old camera with a very long heavy telephoto lens, film canisters on the shoulder strap. Expression: sharp curious look over the high collar. Each one is shown once, head, shoulders and upper chest only, very large, the head fills the upper half of the picture height, chest cut off by the bottom edge, three-quarter view, both facing right. Keep the same hair, headwear, clothes and colours as in images 1 and 2, but paint realistic adult human proportions with a normal sized head, not chibi. Worn adult faces, wrinkles, dirt, scratches, tired eyes. High quality painterly pixel art with visible square pixels, crisp dark navy outline, hard cold side light from the left, teal shadows, muted colours. A wide empty gap between the two people. Plain flat light grey background, no frames, no dividing line, no text, no letters."
+   }
+  }
  }
 }
