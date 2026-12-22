@@ -39,56 +39,56 @@ const STANDS := {
 	],
 	"garden": [
 		{"id": "game-073", "title": "螢火蟲長曝光", "prompt": "螢火蟲長曝光 · 忍住別按",
-			"stand": Vector3(-9.6, 0.2, 5.6), "point": Vector3(-8.5, 0.2, 6.9), "prop": "camera", "paint": Color("#38534e")},
+			"stand": Vector3(-9.6, 0.2, 5.6), "point": Vector3(-8.5, 0.2, 6.9), "prop": "camera", "paint": Color("#6b887a")},
 		{"id": "game-074", "title": "露珠牽橋", "prompt": "露珠牽橋 · 傾斜葉子滾露珠",
-			"stand": Vector3(-6.6, 0.2, 6.2), "point": Vector3(-5.5, 0.2, 7.5), "prop": "dew", "paint": Color("#4f7f5a")},
+			"stand": Vector3(-6.6, 0.2, 6.2), "point": Vector3(-5.5, 0.2, 7.5), "prop": "dew", "paint": Color("#5d816e")},
 		{"id": "game-075", "title": "藤蔓編路", "prompt": "藤蔓編路 · 引導藤蔓穿棚架",
-			"stand": Vector3(8.2, 0.2, -10.6), "point": Vector3(7.1, 0.2, -9.3), "prop": "vine", "paint": Color("#5a7a3a")},
+			"stand": Vector3(8.2, 0.2, -10.6), "point": Vector3(7.1, 0.2, -9.3), "prop": "vine", "paint": Color("#72856a")},
 		{"id": "game-076", "title": "蒲公英落郵", "prompt": "蒲公英落郵 · 按住往上飄去投信",
-			"stand": Vector3(-7.0, 0.2, -6.6), "point": Vector3(-5.6, 0.2, -5.4), "prop": "post", "paint": Color("#b5553c")},
+			"stand": Vector3(-7.0, 0.2, -6.6), "point": Vector3(-5.6, 0.2, -5.4), "prop": "post", "paint": Color("#808c81")},
 		{"id": "game-077", "title": "睡蓮踏浪", "prompt": "睡蓮踏浪 · 踩葉過池",
-			"stand": Vector3(-2.6, 0.2, -7.7), "point": Vector3(-1.55, 0.2, -6.35), "prop": "lily", "paint": Color("#3f6f5a")},
+			"stand": Vector3(-2.6, 0.2, -7.7), "point": Vector3(-1.55, 0.2, -6.35), "prop": "lily", "paint": Color("#5a7d72")},
 		{"id": "game-078", "title": "蜂巢調音", "prompt": "蜂巢調音 · 繞到後面趕蜂回巢",
-			"stand": Vector3(5.95, 1.12, -7.1), "point": Vector3(6.1, 1.12, -5.8), "prop": "bee", "paint": Color("#b07a2a")},
+			"stand": Vector3(5.95, 1.12, -7.1), "point": Vector3(6.1, 1.12, -5.8), "prop": "bee", "paint": Color("#858969")},
 		{"id": "game-079", "title": "蘑菇撐傘", "prompt": "蘑菇撐傘 · 替幼苗接雨",
-			"stand": Vector3(7.0, 0.2, 6.0), "point": Vector3(5.85, 0.2, 7.35), "prop": "mushroom", "paint": Color("#8a4a3a")},
+			"stand": Vector3(7.0, 0.2, 6.0), "point": Vector3(5.85, 0.2, 7.35), "prop": "mushroom", "paint": Color("#797c6e")},
 		{"id": "game-080", "title": "螢火蟲對暗號", "prompt": "螢火蟲對暗號 · 照閃光按回去",
-			"stand": Vector3(1.85, 0.2, -7.7), "point": Vector3(1.55, 0.2, -6.35), "prop": "code", "paint": Color("#3a3f5c")},
+			"stand": Vector3(1.85, 0.2, -7.7), "point": Vector3(1.55, 0.2, -6.35), "prop": "code", "paint": Color("#5d6f71")},
 		{"id": "game-081", "title": "根系蓄水", "prompt": "根系蓄水 · 按住澆到刻線",
-			"stand": Vector3(8.45, 0.86, -3.1), "point": Vector3(7.75, 0.86, -1.95), "prop": "roots", "paint": Color("#4f7f6a")},
+			"stand": Vector3(8.45, 0.86, -3.1), "point": Vector3(7.75, 0.86, -1.95), "prop": "roots", "paint": Color("#63897c")},
 		{"id": "game-082", "title": "葉舟搬家", "prompt": "葉舟搬家 · 左右划槳載螞蟻",
-			"stand": Vector3(8.45, 1.12, -7.0), "point": Vector3(8.1, 1.12, -5.6), "prop": "leafboat", "paint": Color("#3f7f8a")},
+			"stand": Vector3(8.45, 1.12, -7.0), "point": Vector3(8.1, 1.12, -5.6), "prop": "leafboat", "paint": Color("#5e7e81")},
 		{"id": "game-083", "title": "花粉拓印", "prompt": "花粉拓印 · 看準時機蓋印章",
-			"stand": Vector3(-9.6, 0.2, -10.0), "point": Vector3(-8.3, 0.2, -8.9), "prop": "stamp", "paint": Color("#a8486a")},
+			"stand": Vector3(-9.6, 0.2, -10.0), "point": Vector3(-8.3, 0.2, -8.9), "prop": "stamp", "paint": Color("#817a74")},
 		{"id": "game-084", "title": "溫室通風", "prompt": "溫室通風 · 吹走落葉",
-			"stand": Vector3(-5.0, 0.2, -10.55), "point": Vector3(-4.05, 0.2, -9.25), "prop": "leaf_blower", "paint": Color("#37795b")},
+			"stand": Vector3(-5.0, 0.2, -10.55), "point": Vector3(-4.05, 0.2, -9.25), "prop": "leaf_blower", "paint": Color("#5d846e")},
 	],
 	# Hotel stands use the kept sites in hotel_world.STAND_SITES (stand and point copied).
 	"hotel": [
 		{"id": "game-085", "title": "折頁走廊", "prompt": "折頁走廊 · 書頁闔上時跳起來",
-			"stand": Vector3(-3.6, 0.2, 4.6), "point": Vector3(-2.65, 0.2, 5.95), "prop": "book", "paint": Color("#5b3f74")},
+			"stand": Vector3(-3.6, 0.2, 4.6), "point": Vector3(-2.65, 0.2, 5.95), "prop": "book", "paint": Color("#6f8a7e")},
 		{"id": "game-086", "title": "被單滑梯", "prompt": "被單滑梯 · 左右傾身撿枕頭",
-			"stand": Vector3(10.8, 0.2, 3.6), "point": Vector3(11.75, 0.2, 4.95), "prop": "slide", "paint": Color("#7a5aa8")},
+			"stand": Vector3(10.8, 0.2, 3.6), "point": Vector3(11.75, 0.2, 4.95), "prop": "slide", "paint": Color("#84978d")},
 		{"id": "game-087", "title": "回聲鑰匙", "prompt": "回聲鑰匙 · 缺口對準時轉鑰匙",
-			"stand": Vector3(-14.6, 0.2, 4.4), "point": Vector3(-13.65, 0.2, 5.75), "prop": "lock", "paint": Color("#6a4058")},
+			"stand": Vector3(-14.6, 0.2, 4.4), "point": Vector3(-13.65, 0.2, 5.75), "prop": "lock", "paint": Color("#667a72")},
 		{"id": "game-088", "title": "夢泡搬運", "prompt": "夢泡搬運 · 頂著泡泡慢慢走",
-			"stand": Vector3(14.8, 0.2, 3.6), "point": Vector3(15.75, 0.2, 4.95), "prop": "bubble", "paint": Color("#4f6f9a")},
+			"stand": Vector3(14.8, 0.2, 3.6), "point": Vector3(15.75, 0.2, 4.95), "prop": "bubble", "paint": Color("#7c9794")},
 		{"id": "game-089", "title": "鬼影擦窗", "prompt": "鬼影擦窗 · 把小鬼擦出來",
-			"stand": Vector3(3.6, 0.2, 3.4), "point": Vector3(4.55, 0.2, 4.75), "prop": "window", "paint": Color("#4f8f86")},
+			"stand": Vector3(3.6, 0.2, 3.4), "point": Vector3(4.55, 0.2, 4.75), "prop": "window", "paint": Color("#72978c")},
 		{"id": "game-090", "title": "電梯借重", "prompt": "電梯借重 · 剎車停在樓層",
-			"stand": Vector3(-11.0, 0.2, 5.6), "point": Vector3(-10.05, 0.2, 6.95), "prop": "lift", "paint": Color("#8a6030")},
+			"stand": Vector3(-11.0, 0.2, 5.6), "point": Vector3(-10.05, 0.2, 6.95), "prop": "lift", "paint": Color("#85897e")},
 		{"id": "game-091", "title": "枕頭靜步", "prompt": "枕頭靜步 · 打呼時才能走",
-			"stand": Vector3(12.8, 0.2, 7.0), "point": Vector3(13.75, 0.2, 8.35), "prop": "sleeper", "paint": Color("#c0485e")},
+			"stand": Vector3(12.8, 0.2, 7.0), "point": Vector3(13.75, 0.2, 8.35), "prop": "sleeper", "paint": Color("#8c7e72")},
 		{"id": "game-092", "title": "窗簾星圖", "prompt": "窗簾星圖 · 數真的羊",
-			"stand": Vector3(7.4, 0.2, 3.4), "point": Vector3(8.35, 0.2, 4.75), "prop": "sheep", "paint": Color("#3e4380")},
+			"stand": Vector3(7.4, 0.2, 3.4), "point": Vector3(8.35, 0.2, 4.75), "prop": "sheep", "paint": Color("#667a89")},
 		{"id": "game-093", "title": "床底尋聲", "prompt": "床底尋聲 · 夾回拖鞋",
-			"stand": Vector3(0.4, 0.2, 4.6), "point": Vector3(1.35, 0.2, 5.95), "prop": "slipper_seek", "paint": Color("#885979")},
+			"stand": Vector3(0.4, 0.2, 4.6), "point": Vector3(1.35, 0.2, 5.95), "prop": "slipper_seek", "paint": Color("#818184")},
 		{"id": "game-094", "title": "茶杯慢舞", "prompt": "茶杯慢舞 · 轉動茶杯",
-			"stand": Vector3(-7.4, 0.2, 4.4), "point": Vector3(-6.45, 0.2, 5.75), "prop": "teacup_waltz", "paint": Color("#437f92")},
+			"stand": Vector3(-7.4, 0.2, 4.4), "point": Vector3(-6.45, 0.2, 5.75), "prop": "teacup_waltz", "paint": Color("#65898f")},
 		{"id": "game-095", "title": "失物伸縮櫃", "prompt": "失物伸縮櫃 · 配對失物",
-			"stand": Vector3(5.5, 0.2, 6.8), "point": Vector3(6.45, 0.2, 8.15), "prop": "lost_drawers", "paint": Color("#8d5440")},
+			"stand": Vector3(5.5, 0.2, 6.8), "point": Vector3(6.45, 0.2, 8.15), "prop": "lost_drawers", "paint": Color("#8c8174")},
 		{"id": "game-096", "title": "晚安拍枕", "prompt": "晚安拍枕 · 丟枕頭",
-			"stand": Vector3(-1.6, 0.2, 8.2), "point": Vector3(-0.65, 0.2, 9.55), "prop": "pillow_toss", "paint": Color("#614883")},
+			"stand": Vector3(-1.6, 0.2, 8.2), "point": Vector3(-0.65, 0.2, 9.55), "prop": "pillow_toss", "paint": Color("#788191")},
 	],
 	# Sky stands use the kept sites in sky_world.STAND_SITES (stand and point copied).
 	"sky": [
@@ -179,6 +179,7 @@ static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 		var sculpt := Kit.Sculpt.new()
 		sculpt.frame = Transform3D(Basis.IDENTITY, at)
 		if region == "cinema": _studio_case(sculpt, row.paint)
+		elif region in STATION_REGIONS: _station(sculpt, row.paint)
 		else: _booth(sculpt, row.paint)
 		if kit != null:
 			if region != "cinema": _premiere_trim(sculpt, row.paint)
@@ -252,7 +253,7 @@ static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 			"slide": _slide_prop(sculpt)
 			"cloudhop": _cloudhop_prop(sculpt)
 			"paperwing": _paper_wing_prop(sculpt)
-		var stand: MeshInstance3D = world._mesh(sculpt.mesh(), Vector3.ZERO, world._vertex_color_material("arcade-stand"))
+		var stand: MeshInstance3D = world._mesh(sculpt.mesh(), Vector3.ZERO, _finish(world, region))
 		stand.name = "ArcadeStand_" + str(row.id)
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
@@ -270,6 +271,45 @@ static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		title.outline_modulate = DARK
 		world._point(str(row.id), str(row.prompt), row.point)
+
+
+## Regions that wheel their machines in on ward trolleys instead of painted booths.
+const STATION_REGIONS := ["garden", "hotel"]
+
+
+## Machines under dead tubes and plant light lose their fairground colours.
+static func _finish(world: Node3D, region: String) -> StandardMaterial3D:
+	var shared: StandardMaterial3D = world._vertex_color_material("arcade-stand")
+	if region not in STATION_REGIONS: return shared
+	var key := "arcade-station"
+	if not world.material_cache.has(key):
+		var made := shared.duplicate() as StandardMaterial3D
+		made.albedo_color = Color("#dfe9e4")
+		world.material_cache[key] = made
+	return world.material_cache[key]
+
+
+## Steel trolley with the booth's exact footprint: castors, scratched panel, worktop,
+## two drip poles and an unlit sign box.
+static func _station(sculpt: Kit.Sculpt, paint: Color) -> void:
+	var steel := Color("#7d8a85")
+	var iron := Color("#2a3431")
+	for end: float in [-0.6, 0.6]:
+		for side: float in [-0.36, 0.36]: sculpt.tube(Vector3(end, 0.07, side), 0.07, 0.07, 0.06, Color("#141918"), 8, Basis(Vector3.BACK, PI * 0.5))
+	sculpt.box(Vector3(0, 0.17, 0), Vector3(1.44, 0.07, 0.94), iron)
+	sculpt.box(Vector3(0, 0.54, 0), Vector3(1.32, 0.68, 0.8), paint)
+	sculpt.box(Vector3(0, 0.60, 0.405), Vector3(1.16, 0.44, 0.02), paint.darkened(0.28))
+	for bay in 3: sculpt.box(Vector3(-0.39 + 0.39 * bay, 0.60, 0.42), Vector3(0.34, 0.36, 0.02), paint.lightened(0.07))
+	for bay in 3: sculpt.box(Vector3(-0.39 + 0.39 * bay, 0.72, 0.435), Vector3(0.14, 0.025, 0.02), steel)
+	sculpt.box(Vector3(0, 0.26, 0.41), Vector3(1.3, 0.05, 0.02), Color("#6e3a22"))
+	sculpt.box(Vector3(0, 0.92, 0), Vector3(1.44, 0.07, 0.94), Color("#9aa8a2"))
+	sculpt.box(Vector3(0, 0.885, 0.475), Vector3(1.44, 0.10, 0.02), steel.darkened(0.3))
+	for side: float in [-1.0, 1.0]:
+		sculpt.tube(Vector3(side * 0.64, 1.5, -0.34), 0.03, 0.03, 1.14, steel, 7)
+		sculpt.box(Vector3(side * 0.78, 0.78, 0), Vector3(0.03, 0.03, 0.6), steel)
+	sculpt.box(Vector3(0, 2.16, -0.3), Vector3(1.9, 0.44, 0.12), Color("#18211e"))
+	for edge: float in [-0.235, 0.235]: sculpt.box(Vector3(0, 2.16 + edge, -0.29), Vector3(1.94, 0.035, 0.16), steel.darkened(0.25))
+	for side: float in [-0.96, 0.96]: sculpt.box(Vector3(side, 2.16, -0.29), Vector3(0.035, 0.50, 0.16), steel.darkened(0.25))
 
 
 ## The booth every arcade stand shares: plinth, striped counter, two posts and a sign board.

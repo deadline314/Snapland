@@ -70,9 +70,10 @@ const BANDS := {
 		"lamps": 1, "hang": "tree_lanterns",
 	},
 	"garden": {
-		"density": 0.45, "props": [["pots", 3.0, 0.0], ["moss_stone", 3.0, 0.0], ["trellis", 1.5, 0.35], ["watering_can", 1.0, 0.25]],
-		"colors": [Color("#b8643f"), Color("#5f7f45"), Color("#e48fb0"), Color("#f2efe2"), Color("#5b8a6e")],
-		"tiles": [Color("#8d8f80"), Color("#7d8572"), Color("#9a9a88"), Color("#6f7d5e")],
+		# The numbered pots do not stop at the gate, nor does the pipework that fed the place.
+		"density": 0.45, "props": [["pots", 3.5, 0.0], ["pipe", 2.0, 0.0], ["moss_stone", 1.5, 0.0], ["watering_can", 0.8, 0.25]],
+		"colors": [Color("#6d4a38"), Color("#1f3d2a"), Color("#4dffb8"), Color("#69756e"), Color("#4f6558")],
+		"tiles": [Color("#5d6a62"), Color("#4c5850"), Color("#6d7871"), Color("#3f4a43")],
 		"edges": [Vector4(-9, 25, 9, 25)],
 	},
 	"hotel": {

@@ -10,8 +10,10 @@ const SceneStandards = preload("res://game/world/scene_standards.gd")
 const DRAW_BUDGET := 800
 ## How far the fixed camera sees past the player along the ground, plus the 12 m the standards ask for.
 const VIEW_MARGIN := Vector2(18.7, 19.2) + Vector2(12.0, 12.0)
-const LANDMARKS := ["GardenDoorway", "GardenGlazing", "GardenClearGlazing", "GardenLilyPond", "GardenRills", "GardenWetlandWater",
-	"GardenWeatherVane", "GardenWhirligig", "GardenFrogs", "GardenDrips", "GardenNightGlow", "GardenSunbeams", "GardenSunRack/GardenSunShaft"]
+const LANDMARKS := ["GardenDoorway", "GardenGlazing", "GardenClearGlazing", "GardenTankSpill", "GardenTankGlass", "GardenTankPods", "GardenRills", "GardenWetlandWater",
+	"GardenRoofTurbine", "GardenPaddle", "GardenIntakeFan", "GardenFrogs", "GardenDrips", "GardenBud", "GardenNightGlow", "GardenDripBags",
+	"GardenEscapee", "GardenBreachArm", "Scenery_numbered-pots", "Scenery_stalks", "Scenery_rack-sprigs", "GardenSunRack/GardenSunShaft"]
+const CURIOS := ["garden:curio:tank", "garden:curio:pots", "garden:curio:filter", "garden:curio:valve", "garden:curio:drip", "garden:curio:gauge"]
 const MOVES := ["move_left", "move_right", "move_up", "move_down"]
 
 var _world: World
@@ -43,6 +45,7 @@ func _run() -> void:
 	await _check_louvers()
 	await _reach([Vector2(0, 4.65), Vector2(-7.2, 4.65), Vector2(-7.2, 0.05)], "garden:wetland", "濕地床")
 	await _check_life()
+	await _check_curios()
 	await _check_recovery("move_left", "wetland edge", World.GROUND_Y)
 	await _check_terraces()
 	_check_roof(false)
@@ -81,10 +84,10 @@ func _check_roof(shown: bool) -> void:
 	var scenery = _world._scenery
 	var iron := _world.get_node("GardenRoof") as MeshInstance3D
 	var clear := _world.get_node("GardenClearGlazing") as MeshInstance3D
-	_check(iron.visible == shown and _world.get_node("GardenWeatherVane").visible == shown
+	_check(iron.visible == shown and _world.get_node("GardenRoofTurbine").visible == shown
 		and is_equal_approx(clear.material_override.get_shader_parameter("roof_opacity"), float(shown)),
-		"roof at %s expected %s, iron %s, vane %s, glass %s" % [_world.player_spot(), shown, iron.visible,
-		_world.get_node("GardenWeatherVane").visible, clear.material_override.get_shader_parameter("roof_opacity")])
+		"roof at %s expected %s, iron %s, turbine %s, glass %s" % [_world.player_spot(), shown, iron.visible,
+		_world.get_node("GardenRoofTurbine").visible, clear.material_override.get_shader_parameter("roof_opacity")])
 	_check(clear.visible and _world.get_node("GardenGlazing").visible, "the greenhouse keeps its glazed walls")
 	var left := _world.player_spot()
 	var parked := iron.mesh
@@ -129,9 +132,10 @@ func _check_arcade_stands() -> void:
 
 func _check_budget() -> void:
 	var locals := _world.find_children("*", "OmniLight3D", true, false)
-	_check(locals.size() == 2 and locals.all(func(light: OmniLight3D) -> bool: return not light.shadow_enabled),
-		"the light experiment and bud court use only two shadowless local fills")
-	_check(_world.lamps.is_empty(), "lanterns glow without adding lights to the lamp budget")
+	_check(locals.size() == _world.lamps.size() + 1 and _world.steady_lights == 1 and locals.all(func(light: OmniLight3D) -> bool: return not light.shadow_enabled or _world.lamps.has(light)),
+		"the phytolamp is the only light outside the region's budget")
+	_check(_world.lamps.size() >= 6 and _world.lamps.all(func(lamp: OmniLight3D) -> bool: return lamp.light_color.g > lamp.light_color.r and lamp.light_color.g > lamp.light_color.b and _world.lamp_level(lamp) > 0.0),
+		"the plants light the place, in their own colour, even at noon")
 	var batches := _world.find_children("*", "MultiMeshInstance3D", true, false).size()
 	var meshes := _world.find_children("*", "MeshInstance3D", true, false).size() + batches
 	var nodes := _world.find_children("*", "", true, false).size() + 1
@@ -151,22 +155,25 @@ func _check_budget() -> void:
 	_check(ground.encloses(World.BOUNDS.grow_individual(VIEW_MARGIN.x, VIEW_MARGIN.y, VIEW_MARGIN.x, VIEW_MARGIN.y))
 		and absf(_world.ground_surface_y(Vector3(20, 0, 20)) - apron.position.y) < 0.001 and apron.position.y < World.GROUND_Y - 0.02,
 		"natural ground runs past everything the camera can show from any reachable spot")
-	var west := _world.get_node_or_null("GardenCanopyWest") as Sprite3D
-	var east := _world.get_node_or_null("GardenCanopyEast") as Sprite3D
-	if _canopy_is_exterior(west) and _canopy_is_exterior(east):
-		var west_crop := west.texture as AtlasTexture
-		var east_crop := east.texture as AtlasTexture
-		_check(west_crop.atlas == east_crop.atlas and west_crop.region != east_crop.region,
-			"the two shadowless exterior silhouettes use different regions of one atlas")
-	else:
-		_check(false, "both atlas silhouettes are mounted without collision beyond the walking boundary")
+	_check_pots()
+	var trunk := _world.get_node_or_null("GardenEscapee") as MeshInstance3D
+	if trunk != null:
+		var bounds := trunk.global_transform * trunk.get_aabb()
+		_check(bounds.end.y > 6.5 and trunk.position.z < World.BOUNDS.position.y - 2.0 and trunk.get_child_count() == 0,
+			"the escaped specimen towers over the glass without collision, beyond the walking boundary")
 
-func _canopy_is_exterior(canopy: Sprite3D) -> bool:
-	if canopy == null or not canopy.texture is AtlasTexture:
-		return false
-	return not World.BOUNDS.has_point(Vector2(canopy.position.x, canopy.position.z)) \
-		and canopy.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
-		and canopy.get_child_count() == 0
+
+## 312 pots, one of them empty, all of them outside the lines people walk.
+func _check_pots() -> void:
+	var pots := (_world.get_node("Scenery_numbered-pots") as MultiMeshInstance3D).multimesh
+	var seedlings := (_world.get_node("Scenery_numbered-seedlings") as MultiMeshInstance3D).multimesh
+	_check(pots.instance_count == 312 and seedlings.instance_count < 312, "312 numbered pots stand outside, and not all of them grew: %d, %d" % [pots.instance_count, seedlings.instance_count])
+	var clear := true
+	# Headless rendering keeps no instance transforms, so read what the kit placed.
+	for placed: Transform3D in _world._kit._batches["numbered-pots"].transforms:
+		var at := placed.origin
+		clear = clear and absf(at.x) > 3.0 and at.z > World.BOUNDS.end.y
+	_check(clear, "no pot stands on the path or the floor plan")
 
 
 func _check_louvers() -> void:
@@ -210,10 +217,9 @@ func _check_louvers() -> void:
 		"reduced cycling restores the exact west arrangement while the park sun keeps its direction")
 	var day_emission: float = _world._buds.emission_energy_multiplier
 	_world.set_time_of_day("night")
-	_check(_world._buds.emission_energy_multiplier > day_emission and _world._water.get_shader_parameter("reduced_motion")
-		and _world.material_cache["garden:rill-water"].get_shader_parameter("reduced_motion")
-		and _world.material_cache["garden:pond-water"].get_shader_parameter("reduced_motion"),
-		"night buds respond to actual time of day and every reduced water surface stays static")
+	_check(_world._buds.emission_energy_multiplier > day_emission and _world._scenery.waters.size() == 3
+		and _world._scenery.waters.all(func(water: ShaderMaterial) -> bool: return water.get_shader_parameter("reduced_motion")),
+		"the bud responds to actual time of day and every reduced water surface stays static")
 
 
 ## The lit bed is the only one in flower, and the light shaft's foot stands on it.
@@ -227,23 +233,23 @@ func _sun_level_reads(rack: Node3D, lit: int) -> bool:
 ## Ambient motion and the frogs, which leap from whoever walks up the boardwalk.
 ## The louver check leaves reduced motion on, so stillness is measured first.
 func _check_life() -> void:
-	var vane := _world.get_node("GardenWeatherVane") as Node3D
-	var whirligig := _world.get_node("GardenWhirligig") as Node3D
+	var turbine := _world.get_node("GardenRoofTurbine") as Node3D
+	var paddle := _world.get_node("GardenPaddle") as Node3D
 	var near: Array[int] = []
 	for index in _world.frog_count():
 		if _flat_distance(_world.frog_home(index), _world.player.position) < 2.5:
 			near.append(index)
 	_check(_world.frog_count() >= 5 and near.size() >= 2, "frogs sit within reach of the boardwalk stop")
-	var still_vane := vane.rotation.y
-	var still_spin := whirligig.rotation.z
+	var still_roof := turbine.rotation.y
+	var still_spin := paddle.rotation.x
 	var nodes := _world.find_children("*", "", true, false).size()
 	var materials: int = _world.material_cache.size()
 	await _frames(40)
-	_check(vane.rotation.y == still_vane and whirligig.rotation.z == still_spin and near.all(_world.frog_is_out),
-		"reduced motion holds the weather vane, the whirligig and every frog still")
+	_check(turbine.rotation.y == still_roof and paddle.rotation.x == still_spin and near.all(_world.frog_is_out),
+		"reduced motion holds the roof turbine, the paddle wheel and every toad still")
 	_world.apply_settings({"reduced_motion": false})
 	await _frames(50)
-	_check(vane.rotation.y != still_vane and whirligig.rotation.z != still_spin, "the weather vane and whirligig turn again with motion on")
+	_check(turbine.rotation.y != still_roof and paddle.rotation.x != still_spin, "the roof turbine and paddle wheel turn again with motion on")
 	_check(not near.any(_world.frog_is_out), "frogs beside the walker leap into the water")
 	var far: Array[int] = []
 	for index in _world.frog_count():
@@ -251,14 +257,37 @@ func _check_life() -> void:
 			far.append(index)
 	_check(far.size() >= 3 and far.all(_world.frog_is_out), "frogs out of reach keep their lily pads")
 	_world.blocked = true
-	var frozen := vane.rotation.y
+	var frozen := turbine.rotation.y
 	await _frames(20)
-	_check(vane.rotation.y == frozen, "a blocked world pauses the garden's motion")
+	_check(turbine.rotation.y == frozen, "a blocked world pauses the garden's motion")
 	_world.blocked = false
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(3)
 	_check(near.all(_world.frog_is_out) and _world.find_children("*", "", true, false).size() == nodes
 		and _world.material_cache.size() == materials, "reduced motion returns the frogs at once and nothing is created by any of it")
+
+
+## Each curio answers with a short line, moves something, and adds nothing to the scene.
+func _check_curios() -> void:
+	var nodes := _world.find_children("*", "", true, false).size()
+	_world.apply_settings({"reduced_motion": false})
+	for id: String in CURIOS:
+		var point: Dictionary = _world._point_by_id(id)
+		_check(not point.is_empty() and str(point.get("label", "")).length() <= 16, id + " has a short prompt")
+		if point.is_empty(): continue
+		_check(_world._safe_standing(point.position) or point.position.z > World.BOUNDS.end.y, id + " is answered from safe ground")
+		var first: String = (point.act as Callable).call()
+		var second: String = (point.act as Callable).call()
+		_check(first != second and first.length() <= 24 and second.length() <= 24, id + " answers with short lines that change")
+	await _frames(12)
+	var life = _world._life
+	_check(_world._scenery.tank_glass.get_shader_parameter("knock") > 0.0 and _world._scenery.floors[0].get_shader_parameter("surge") > 0.0
+		and _world._water.get_shader_parameter("surge") > 0.0 and life._bags.scale != Vector3.ONE and life._slip.position != life._slip_home(),
+		"the tank, the strands, the raceway, the drip and the loan slip all react")
+	_world.apply_settings({"reduced_motion": true})
+	await _frames(3)
+	_check(life._bags.scale == Vector3.ONE and life._slip.position == life._slip_home() and _world.find_children("*", "", true, false).size() == nodes,
+		"reduced motion puts every moved part back and nothing was created")
 
 
 func _flat_distance(a: Vector3, b: Vector3) -> float:
@@ -279,6 +308,10 @@ func _check_terraces() -> void:
 		"garden:rift", "夜芽庭")
 	await _reach([Vector2(0, -9.55)],
 		"garden:buds", "夜芽庭")
+	_world.apply_settings({"reduced_motion": false})
+	await _frames(150)
+	_check(_world._life.bud_open() > 0.6, "the bud opens for whoever stands in front of it")
+	_world.apply_settings({"reduced_motion": true})
 	_check(_world.safe_reset_count() == before and absf(_foot_height(_world.player.position.y) - World.GROUND_Y) < 0.08,
 		"wide eastern bypass reaches the north court along the actual ground without recovery")
 
@@ -309,6 +342,7 @@ func _check_map() -> void:
 		and snapshot.player == _world.player.position and snapshot.area == "夜芽庭" and locations != null
 		and locations.get_child_count() == snapshot.points.size() and status != null and status.text.contains("西植床")
 		and map.find_child("GardenMapTerrain", true, false) != null, "map reports its four physical rooms, local light, traveler, and all actual locations")
+	_check(snapshot.points.all(func(stop: Dictionary) -> bool: return not str(stop.id).contains(":curio:")), "curios stay off the map")
 	var water_only := Vector2(-10, 0)
 	_check(snapshot.water.has_point(water_only) and not snapshot.land.any(func(rect: Rect2) -> bool: return rect.has_point(water_only))
 		and snapshot.boardwalk.has_point(Vector2(-7.2, 0.05)) and snapshot.terraces[1].has_point(Vector2(7.13, -6.15))

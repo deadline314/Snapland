@@ -1,13 +1,13 @@
 extends Node3D
-## The physical angle of the blades is the source of the bed illumination and map pin.
-## The lit bed shows it four ways: barred light on the soil and the floor, a dusty
-## shaft from the blades, glowing leaves, and flowers that open only in the light.
+## The phytolamp rack over the three culture trays. The physical angle of its blades
+## is the source of the tray illumination and map pin. The lit tray shows it four
+## ways: barred light on the medium and the floor, a dusty shaft from the blades,
+## glowing leaves, and flowers that open only under the lamp.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Props := preload("res://game/world/garden_props.gd")
 const Pattern = preload("res://game/world/garden_sun_pattern.gdshader")
 const Shaft = preload("res://game/world/garden_light_shaft.gdshader")
-const Paving = preload("res://game/world/garden_paving.gdshader")
 const Plant = preload("res://game/world/garden_plant.gdshader")
 const BED_X := [-2.75, 0.0, 2.75]
 const BED_Z := 1.15
@@ -15,12 +15,10 @@ const BED_SURFACE_Y := 0.49
 const THROW := 3.2
 const TRANSITION := 0.36
 const LABELS := ["西植床 · 菱葉", "中植床 · 圓葉", "東植床 · 扇葉"]
-const GLASS_IRON := Color("#344742")
-const RIM := Color("#8ba99b")
-const WARM_BRASS := Color("#c4a474")
+const GLASS_IRON := Color("#26312e")
+const RIM := Color("#7d9389")
+const PLATE := Color("#6d7a77")
 const BLADE_Y := 2.52
-const BRICK_STYLE := 3
-const ROCK_STYLE := 5
 
 var detent := 0
 var angle := 0.0
@@ -100,7 +98,7 @@ func set_light_gain(gain: float) -> void:
 		_sync_illumination()
 
 
-## Sunlight by day, moonlight at night.
+## The lamps burn paler by day, when they compete with the sky.
 func set_light_color(color: Color) -> void:
 	_pattern.set_shader_parameter("light_color", color)
 	_spill.set_shader_parameter("light_color", color)
@@ -149,10 +147,13 @@ func _build_window() -> void:
 		frame.box(Vector3(side * 1.49, 0.27, -0.16), Vector3(0.26, 0.14, 0.28), GLASS_IRON.lightened(0.12))
 		frame.box(Vector3(side * 1.49, 2.56, 0.47), Vector3(0.12, 0.16, 1.44), GLASS_IRON)
 		frame.box(Vector3(side * 1.3, 2.25, -0.16), Vector3(0.5, 0.06, 0.08), GLASS_IRON.lightened(0.1), Basis(Vector3.BACK, side * -0.8))
-		frame.tube(Vector3(side * 1.49, 2.72, -0.16), 0.09, 0.0, 0.2, WARM_BRASS, 5)
-		frame.tube(Vector3(side * 1.49, 2.7, 1.16), 0.07, 0.0, 0.16, WARM_BRASS, 5)
+		frame.tube(Vector3(side * 1.49, 2.72, -0.16), 0.09, 0.0, 0.2, PLATE, 5)
+		frame.tube(Vector3(side * 1.49, 2.7, 1.16), 0.07, 0.0, 0.16, PLATE, 5)
 	frame.box(Vector3(0, 2.54, -0.24), Vector3(3.10, 0.20, 0.17), GLASS_IRON)
-	frame.box(Vector3(0, 2.54, 1.20), Vector3(3.10, 0.15, 0.12), RIM.darkened(0.25))
+	frame.box(Vector3(0, 2.54, 1.20), Vector3(3.10, 0.15, 0.12), RIM.darkened(0.45))
+	# Ballast boxes and the feed cable, taped along the beam.
+	for box: float in [-0.95, 0.1, 0.8]: frame.box(Vector3(box, 2.74, -0.24), Vector3(0.46, 0.2, 0.26), GLASS_IRON.lightened(0.08))
+	for loop in 6: frame.ribbon(Vector3(-1.4 + 0.47 * float(loop), 2.66, 1.24), Vector3(-0.93 + 0.47 * float(loop), 2.58 + 0.08 * float(loop % 2), 1.24), 0.04, Props.RUBBER)
 	var gantry := _mesh(frame.mesh(), Vector3.ZERO, _vertex_paint())
 	gantry.name = "GardenSunGantry"
 	gantry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -168,12 +169,15 @@ func _build_window() -> void:
 	_pattern.shader = Pattern
 	_patch = _mesh(rays, Vector3(0, BED_SURFACE_Y + 0.012, BED_Z), _pattern)
 	_patch.name = "GardenSunPatch"
+	var origin := to_global(Vector3(0, 0, BED_Z))
+	_pattern.set_shader_parameter("bed_origin", Vector2(origin.x, origin.z))
 	# The same bars spill past the bed onto the paving; the pool rides with the patch.
 	var pool := PlaneMesh.new()
 	pool.size = Vector2(4.2, 3.4)
 	_spill = ShaderMaterial.new()
 	_spill.shader = Pattern
 	_spill.set_shader_parameter("spill", true)
+	_spill.set_shader_parameter("bed_origin", Vector2(origin.x, origin.z))
 	var spill := _mesh(pool, Vector3(0, 0.215 - (BED_SURFACE_Y + 0.012), 0.25), _spill)
 	remove_child(spill)
 	_patch.add_child(spill)
@@ -200,25 +204,25 @@ func _build_window() -> void:
 
 
 func _build_beds() -> void:
-	var rim := _textured(Color("#a9674c"), BRICK_STYLE)
-	var soil := _textured(Color("#4d4032"), ROCK_STYLE)
+	var rim := _textured("panel", Color("#566b61"))
+	var soil := _textured("concrete", Color("#1b1f1a"))
 	var trim := Kit.Sculpt.new()
-	var tones := [Color("#5b916b"), Color("#7e9f62"), Color("#658a7d")]
-	var heads := [Color("#f6e27a"), Color("#f2a7b8"), Color("#b79be0")]
+	var tones := [Color("#2c5a3c"), Color("#3c5f38"), Color("#2b5548")]
+	var heads := [Color("#4dffb8"), Color("#a6ffdc"), Color("#2fd9a0")]
 	for index in BED_X.size():
 		var at := Vector3(BED_X[index], 0, BED_Z)
 		var plant := _vertex_paint()
 		plant.emission_enabled = true
-		plant.emission = Color("#b7d36d")
+		plant.emission = Color("#2f9c74")
 		_plants.append(plant)
 		_box(at + Vector3(0, 0.319, 0), Vector3(2.18, 0.238, 1.33), rim, true)
 		_box(at + Vector3(0, BED_SURFACE_Y - 0.031, 0), Vector3(1.97, 0.062, 1.13), soil)
-		# Stone coping and an enamel nameplate on the brick.
+		# Steel rim and an enamel nameplate on the tray.
 		for edge: float in [-1.0, 1.0]:
-			trim.box(at + Vector3(0, 0.455, edge * 0.63), Vector3(2.26, 0.05, 0.12), Props.STONE)
-			trim.box(at + Vector3(edge * 1.07, 0.455, 0), Vector3(0.12, 0.05, 1.38), Props.STONE.lightened(0.06))
-		trim.box(at + Vector3(0, 0.352, 0.687), Vector3(0.94, 0.21, 0.045), Color("#2b453d"))
-		trim.box(at + Vector3(0, 0.352, 0.69), Vector3(1.0, 0.25, 0.03), WARM_BRASS)
+			trim.box(at + Vector3(0, 0.455, edge * 0.63), Vector3(2.26, 0.05, 0.12), PLATE)
+			trim.box(at + Vector3(edge * 1.07, 0.455, 0), Vector3(0.12, 0.05, 1.38), PLATE.lightened(0.06))
+		trim.box(at + Vector3(0, 0.352, 0.687), Vector3(0.94, 0.21, 0.045), Color("#1b2723"))
+		trim.box(at + Vector3(0, 0.352, 0.69), Vector3(1.0, 0.25, 0.03), PLATE)
 		_label(LABELS[index].get_slice(" · ", 1), at + Vector3(0, 0.356, 0.714), 14)
 		_batch_bed(at, index, _leaf_mesh(index, tones[index]), plant, heads[index])
 	_mesh(trim.mesh(), Vector3.ZERO, _vertex_paint()).name = "GardenBedTrim"
@@ -266,6 +270,7 @@ func _batch_bed(at: Vector3, bed: int, leaf_mesh: Mesh, plant: StandardMaterial3
 	add_child(crop)
 	var opening := ShaderMaterial.new()
 	opening.shader = Plant
+	opening.set_shader_parameter("glow", 1.0)
 	opening.set_shader_parameter("flex", 0.05)
 	_blooms.append(opening)
 	var heads := MultiMeshInstance3D.new()
@@ -278,7 +283,7 @@ func _batch_bed(at: Vector3, bed: int, leaf_mesh: Mesh, plant: StandardMaterial3
 
 func _build_console() -> void:
 	var iron := _paint(GLASS_IRON)
-	var brass := _paint(WARM_BRASS)
+	var brass := _paint(PLATE)
 	_box(Vector3(0, 0.462, 2.70), Vector3(0.42, 0.524, 0.32), iron, true)
 	_box(Vector3(0, 0.75, 2.70), Vector3(0.73, 0.10, 0.45), iron)
 	_lever = _box(Vector3(0, 0.924, 2.67), Vector3(0.095, 0.34, 0.091), brass)
@@ -314,12 +319,13 @@ func _vertex_paint() -> StandardMaterial3D:
 	return material
 
 
-func _textured(tint: Color, style: int) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = Paving
-	material.set_shader_parameter("finish_tone", tint)
-	material.set_shader_parameter("finish_style", style)
-	return material
+## A cold surface of this rack's own colour; the shared ones take theirs per instance.
+func _textured(kind: String, tint: Color) -> Material:
+	var shared: Material = get_parent()._scenery.cold.material(kind)
+	if not shared is ShaderMaterial: return shared
+	var made := shared.duplicate() as ShaderMaterial
+	made.set_shader_parameter("tint", tint)
+	return made
 
 
 func _mesh(shape: Mesh, at: Vector3, material: Material) -> MeshInstance3D:

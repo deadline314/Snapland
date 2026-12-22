@@ -57,6 +57,12 @@ const PARTICLE_KINDS := {
 		"direction": Vector3.UP, "spread": 180.0, "force": Vector3(0.0, 0.015, 0.0),
 		"box": Vector3(15.0, 0.9, 10.0), "lift": 1.1, "ramp": "blink",
 	},
+	# What the greenhouse plants breathe out; it never settles.
+	"spore": {
+		"glyph": "glow", "color": Color(0.30, 1.0, 0.72), "additive": true, "energy": 1.7, "scale": 0.7, "life": 9.0, "speed": Vector2(0.06, 0.22),
+		"direction": Vector3.UP, "spread": 150.0, "force": Vector3(0.02, 0.012, 0.0),
+		"box": Vector3(15.0, 1.4, 10.0), "lift": 1.4, "ramp": "blink",
+	},
 	"steam": {
 		"glyph": "puff", "color": Color(0.93, 0.95, 1.0, 0.32), "life": 3.2, "speed": Vector2(0.35, 0.6), "scale": 2.4,
 		"direction": Vector3.UP, "spread": 12.0, "force": Vector3(0.07, 0.05, 0.0),
@@ -281,16 +287,21 @@ const REGIONS := {
 		],
 	},
 	"garden": {
-		"clouds": 0.55,
+		"clouds": 0.35,
 		"particles": [
-			{"kind": "pollen", "phases": ["dawn", "noon"], "amount": 44, "box": Vector3(11.0, 1.4, 9.5)},
-			{"kind": "dust", "phases": ["dusk"], "amount": 36, "box": Vector3(11.0, 1.4, 9.5)},
-			{"kind": "firefly", "phases": ["night"], "amount": 40, "box": Vector3(11.0, 0.9, 9.5)},
+			{"kind": "spore", "phases": ALWAYS, "amount": 54, "box": Vector3(11.0, 1.4, 9.5)},
+			{"kind": "ash", "phases": DAY, "amount": 18, "box": Vector3(11.0, 1.6, 9.5)},
+			# The bells shed over the court; the tank and the air plant sweat.
+			{"kind": "spore", "phases": ALWAYS, "amount": 14, "at": Vector3(-3.4, 2.2, -10.9), "box": Vector3(1.8, 0.4, 0.4)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 10, "at": Vector3(0.0, 4.2, -3.4), "box": Vector3(0.7, 0.05, 0.6)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-10.7, 0.2, -0.6), "box": Vector3(0.9, 0.05, 0.2)},
+			{"kind": "steam", "phases": ALWAYS, "amount": 8, "at": Vector3(-15.6, 3.5, -2.6), "box": Vector3(1.2, 0.05, 0.5)},
 		],
 		"critters": [
-			{"kind": "butterfly", "count": 4, "at": Vector3(0.0, 0, 1.4), "spread": 2.0},
-			{"kind": "butterfly", "count": 2, "at": Vector3(0.0, 0, -9.4), "spread": 2.4},
-			{"kind": "sparrow", "count": 3, "at": Vector3(-3.0, 0, 5.6), "spread": 0.8},
+			# Whatever still flies in here goes for the lamps.
+			{"kind": "moth", "count": 3, "at": Vector3(0.0, 0, 1.9), "spread": 1.1, "height": 2.1, "phases": ALWAYS},
+			{"kind": "moth", "count": 2, "at": Vector3(0.0, 0, -9.9), "spread": 1.0, "height": 2.2, "phases": ALWAYS},
+			{"kind": "moth", "count": 3, "at": Vector3(7.4, 0, 14.0), "spread": 2.0, "height": 1.0, "phases": ALWAYS},
 		],
 	},
 	"hotel": {

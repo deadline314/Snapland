@@ -1,18 +1,24 @@
 extends RefCounted
-## Everything in the moss-light greenhouse that stands still: the woodland floor, the
-## iron-and-glass house, its water, furniture and planting. Built once through the
-## scenery kit; it keeps only the parts that the time of day changes.
+## The medicinal greenhouse after the plants took it: dirty glasshouse, cracked
+## containment tank, algae raceway, 312 numbered pots nobody admits to watering,
+## and the specimen that left through the north wall. Built once through the
+## scenery kit; garden_life moves the few parts that still move.
+##
+## One colour is lit, and it is the plants': tank, raceway, strands in the floor,
+## seedlings, bells. What people built is iron, enamel and dead glass.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
+const ColdKit := preload("res://game/world/cold_kit.gd")
 const Props := preload("res://game/world/garden_props.gd")
-const Paving := preload("res://game/world/garden_paving.gdshader")
-const Ground := preload("res://game/world/garden_ground.gdshader")
+const Floor := preload("res://game/world/garden_floor.gdshader")
 const Glass := preload("res://game/world/garden_glass.gdshader")
 const Water := preload("res://game/world/garden_water.gdshader")
 const Plant := preload("res://game/world/garden_plant.gdshader")
-const Shaft := preload("res://game/world/garden_light_shaft.gdshader")
-const CANOPY_ART := "res://assets/world/garden-canopy-foliage.webp"
-enum Style { PAVERS, BOARDS, PLAIN, BRICK, HEDGE, ROCK }
+const Tank := preload("res://game/world/garden_tank.gdshader")
+const SOIL_ART := preload("res://assets/world/dead-ground-v1.png")
+const ACCENT := Props.ACCENT
+## What the plants throw on their surroundings: the accent, thinned so faces keep their colour.
+const PLANT_LIGHT := Color("#8dffd2")
 const TERRAIN_Y := 0.12
 const WATER_Y := -0.06
 ## Outer face of the walls, which stand just outside the walkable floor.
@@ -30,132 +36,186 @@ const FULL_ARCHES: Array[float] = [-11.95, -7.6, -3.3]
 const STUB_ARCHES: Array[float] = [1.0, 5.3, 9.6]
 const STUB_REACH := 9.4
 const DOOR_HALF := 3.0
-const POND := Vector3(0.0, 0.2, -3.4)
-const POND_RADIUS := 1.3
-const POND_SURFACE := 0.58
-const ISLET := Vector3(-10.7, 0.1, -2.2)
 const RIDGE_END := Vector3(0, RIDGE, -3.3)
-const WHIRLIGIG := Vector3(-8.7, TERRAIN_Y + 1.5, 15.2)
-## Garden path to the welcome avenue (x, z).
-const PATH: Array[Vector2] = [Vector2(0, 9.6), Vector2(0.2, 13.0), Vector2(1.4, 17.5), Vector2(0.2, 22.0), Vector2(-1.8, 27.0), Vector2(-0.6, 34.0), Vector2(0, 52.0)]
-## Hedged flower beds either side of the path.
-const PARTERRES: Array[Rect2] = [Rect2(-10.2, 12.4, 7.6, 4.2), Rect2(2.9, 12.4, 7.6, 4.2)]
-## Hanging baskets: hook x, y, z.
-const BASKETS: Array[Vector3] = [
-	Vector3(-11.3, 3.0, -7.6), Vector3(-11.3, 3.0, -3.3), Vector3(-11.3, 3.0, 1.0), Vector3(-11.3, 3.0, 5.3),
-	Vector3(11.3, 3.0, -7.6), Vector3(11.3, 3.0, -3.3), Vector3(11.3, 3.0, 1.0), Vector3(11.3, 3.0, 5.3),
-	Vector3(-8.75, 3.1, -11.45), Vector3(-1.75, 3.1, -11.45), Vector3(1.75, 3.1, -11.45), Vector3(8.75, 3.1, -11.45),
+## The containment tank in the middle of the floor.
+const TANK := Vector3(0.0, 0.2, -3.4)
+const TANK_RADIUS := 1.12
+const TANK_FOOT := 0.72
+const TANK_HEIGHT := 3.1
+const PADDLE := Vector3(-10.75, 0.42, -1.6)
+const FAN := Vector3(-15.6, 1.75, -1.72)
+const BUD := Vector3(0.0, 0.32, -11.05)
+const BENCH := Vector3(-9.9, 0.2, -11.25)
+const DRIP_STAND := Vector3(-6.75, 0.2, -9.95)
+const GAUGE := Vector3(-11.8, 1.5, -6.1)
+const LOCKER := Vector3(10.4, 0.2, 8.95)
+const VALVE := Vector3(-4.0, 0.2, 3.95)
+## Where the specimen broke out: bay of the north wall, and its trunk outside.
+const BREACH_BAY := 2
+const TRUNK := Vector3(-3.6, TERRAIN_Y, -15.3)
+## The pots: 13 x 12 on each side of the path, 312 in all.
+const POT_COLUMNS := 13
+const POT_ROWS := 12
+const POT_STEP := 0.62
+const POT_FIELDS: Array[Vector2] = [Vector2(-11.35, 11.2), Vector2(3.9, 11.2)]
+const EMPTY_POT := 87
+const DEAD_POTS := [5, 19, 31, 46, 58, 73, 104, 118, 139, 151, 170, 188, 203, 219, 226, 247, 262, 280, 299, 307]
+## Tall stalks outside the walls: x, z, scale, yaw.
+const STALKS := [
+	[-14.0, 8.4, 1.15, 0.4], [-16.9, 7.0, 1.45, 2.2], [-13.6, -9.6, 1.35, 1.1], [-17.4, -13.8, 1.7, 0.2], [-12.4, -15.6, 1.5, 2.9], [-8.6, -16.6, 1.25, 1.7],
+	[1.8, -14.6, 1.2, 0.9], [4.6, -16.8, 1.55, 2.4], [8.4, -14.9, 1.3, 0.3], [12.2, -16.2, 1.65, 1.9], [16.6, -13.0, 1.5, 0.7], [14.2, -9.9, 1.15, 2.8],
+	[14.3, 8.6, 1.2, 1.4], [17.3, 10.6, 1.5, 0.1], [13.9, 18.9, 1.25, 2.0], [-13.8, 18.4, 1.3, 0.8], [-16.8, 21.0, 1.55, 2.7], [16.6, 21.4, 1.4, 1.2],
 ]
-## Trees the player sees up close cast their own silhouettes: kind, x, z, height.
-const NEAR_TREES := [
-	["oak", -16.6, -6.4, 5.3], ["pine", -16.0, 3.6, 4.7], ["ginkgo", 16.4, -9.2, 5.0], ["oak", 17.0, 1.8, 5.5],
-	["pine", 16.2, 12.6, 4.6], ["oak", -14.6, 20.2, 5.6], ["ginkgo", 13.4, 21.4, 5.2], ["pine", -15.4, 12.4, 4.4],
-	["oak", -6.5, -17.2, 6.0], ["pine", 4.0, -16.6, 5.4], ["oak", 12.5, -16.9, 5.8],
+## Undergrowth, indoors and out: x, y, z, scale. Clear of every walked line.
+const FRONDS := [
+	[-11.6, 0.2, 9.0, 0.9], [-10.9, 0.2, 9.1, 0.7], [-4.7, 0.2, 9.1, 0.8], [4.6, 0.2, 9.1, 0.8], [11.6, 0.2, 5.2, 0.8], [-11.5, 0.2, -5.0, 0.8], [-4.6, 0.2, -7.4, 0.6],
+	[4.55, 0.2, -5.0, 0.55], [4.6, 0.2, -0.4, 0.55], [4.6, 0.2, 2.6, 0.5], [9.75, 0.2, 1.0, 0.5], [9.75, 0.2, -6.9, 0.55], [11.4, 0.2, -10.9, 1.0], [10.4, 0.2, -11.3, 0.8], [-1.7, 0.2, -11.4, 0.7], [1.6, 0.2, -11.5, 0.75],
+	[-13.3, 0.12, 0.6, 1.2], [-13.4, 0.12, 4.8, 1.0], [-13.2, 0.12, -6.4, 1.3], [13.3, 0.12, -7.6, 1.2], [13.2, 0.12, 1.2, 1.0], [13.4, 0.12, 6.6, 1.2],
+	[-12.6, 0.12, 10.6, 1.1], [12.7, 0.12, 10.8, 1.1], [-3.2, 0.12, 19.6, 0.9], [3.4, 0.12, 19.8, 0.9], [-9.8, 0.12, 20.4, 1.2], [10.6, 0.12, 20.2, 1.2], [-6.4, 0.12, 22.6, 1.0], [6.9, 0.12, 22.9, 1.0],
+	[-6.2, 0.12, -13.2, 1.3], [-0.6, 0.12, -13.0, 1.2], [6.4, 0.12, -13.1, 1.3], [10.6, 0.12, -13.4, 1.2], [-10.4, 0.12, -13.3, 1.3],
 ]
-## Shrubs and planters near the walls: kind, x, z, height.
-const NEAR_PLANTS := [
-	["shrub", -14.4, -2.3, 1.3], ["shrub", -14.4, 5.4, 1.2], ["shrub", 14.4, -2.3, 1.3], ["shrub", 14.4, 5.4, 1.25],
-	["shrub", -15.9, 9.6, 1.2], ["shrub", 16.0, 9.4, 1.2], ["shrub", -13.9, -12.6, 1.3], ["shrub", 13.8, -12.4, 1.3],
-	["planter", -6.4, 14.5, 1.6], ["planter", 6.7, 14.5, 1.6],
+const BROADS := [
+	[-11.4, 0.2, 7.9, 0.9], [11.5, 0.2, 7.6, 0.9], [11.3, 0.2, -9.9, 1.05], [-11.4, 0.2, -7.2, 0.9], [-4.75, 0.2, -4.9, 0.7], [4.7, 0.2, -2.0, 0.6], [2.6, 0.2, -11.2, 0.8],
+	[-13.7, 0.12, -11.6, 1.4], [13.6, 0.12, -11.9, 1.4], [-13.9, 0.12, 2.8, 1.2], [13.8, 0.12, 3.4, 1.0], [-13.0, 0.12, 13.6, 1.1], [13.0, 0.12, 14.6, 1.1], [-2.0, 0.12, -14.0, 1.4], [-5.6, 0.12, -14.4, 1.5], [3.0, 0.12, -13.6, 1.2],
 ]
-const LAMPS: Array[Vector3] = [Vector3(-2.3, TERRAIN_Y, 18.6), Vector3(3.6, TERRAIN_Y, 24.0), Vector3(-13.2, TERRAIN_Y, 16.6), Vector3(13.0, TERRAIN_Y, 17.2)]
+const FUNGI := [
+	[-4.5, 0.24, 9.2], [-11.2, 0.2, 3.95], [-4.5, 0.2, -4.95], [1.75, 0.2, -4.5], [-1.8, 0.2, -4.7], [4.55, 0.2, 3.4], [9.6, 0.2, 2.6], [9.6, 0.2, -2.4], [9.55, 0.2, -5.5], [4.8, 0.2, -6.7],
+	[-3.3, 0.2, -11.45], [3.4, 0.2, -11.5], [7.6, 0.2, 9.1], [-8.3, 0.2, 9.15], [11.7, 0.2, -4.6], [-11.75, 0.2, 5.4], [-1.55, 0.2, -1.75], [1.6, 0.2, -1.95], [-2.8, 0.2, -10.1], [2.55, 0.2, 9.1],
+]
+## Vines hanging off the walls and stub arches: x, y, z, scale.
+const VINES := [
+	[-11.95, 3.3, -9.8, 1.0], [-11.95, 3.35, -8.6, 1.3], [-11.95, 3.3, -5.4, 0.9], [-11.95, 3.3, -4.2, 1.2], [-11.95, 3.3, -0.6, 1.1], [-11.95, 3.35, 2.4, 1.3], [-11.95, 3.3, 3.6, 0.9], [-11.95, 3.3, 6.7, 1.2],
+	[11.95, 3.3, -9.6, 1.2], [11.95, 3.35, -6.2, 1.0], [11.95, 3.3, -5.0, 1.3], [11.95, 3.3, -1.0, 1.0], [11.95, 3.35, 2.1, 1.3], [11.95, 3.3, 6.6, 1.1], [11.95, 3.3, 7.5, 0.8],
+	[-10.6, 4.1, -11.7, 1.2], [-9.2, 4.6, -11.7, 0.9], [-7.6, 4.9, -11.7, 1.4], [-6.3, 5.0, -11.7, 1.0], [-0.9, 5.7, -11.7, 1.3], [0.9, 5.7, -11.7, 1.6], [2.5, 5.5, -11.7, 1.1], [4.3, 5.2, -11.7, 1.4], [6.4, 5.0, -11.7, 1.0], [8.2, 4.6, -11.7, 1.5], [10.3, 4.1, -11.7, 1.1],
+	[-9.5, 4.9, 1.0, 0.8], [9.5, 4.9, 1.0, 0.9], [-9.5, 4.9, 5.3, 0.7],
+]
 
 var world: Node3D
 var kit: Kit
+var cold: ColdKit
+## Tubes, pods and glass of the tank: outside the reveal group that hides its bulk.
+var tank_lights: ColdKit
 ## Pieces in front of the regional portrait camera; the world hides them for the photo.
 var story_front: Array[Node3D] = []
 var doorway: MeshInstance3D
 var vane: MeshInstance3D
-var whirligig: MeshInstance3D
 var wetland_water: ShaderMaterial
-var lily_pads: Kit.Batch
-var night_glow := Kit.Sculpt.new()
+## Every water surface, so settings and time of day reach them all.
+var waters: Array[ShaderMaterial] = []
+var dishes: Kit.Batch
+var tank_glass: ShaderMaterial
+var floors: Array[ShaderMaterial] = []
+var plants: Array[ShaderMaterial] = []
+var bag_hook := Vector3.ZERO
+var gauge_pivot := Vector3.ZERO
 var _glazing: ShaderMaterial
 var _clear_glazing: ShaderMaterial
 var _roof: MeshInstance3D
 var _iron: StandardMaterial3D
 var _clear_iron: StandardMaterial3D
 var _last_opacity := 1.0
-var _shafts: ShaderMaterial
-var _shaded: Array[ShaderMaterial] = []
+var _haze: Array[ShaderMaterial] = []
 
 
 func _init(owner: Node3D, scenery_kit: Kit) -> void:
 	world = owner
 	kit = scenery_kit
+	cold = ColdKit.new(kit)
 
 
 func build() -> void:
 	_build_terrain()
-	await world.build_pause()
 	_build_house()
 	await world.build_pause()
 	_build_doorway()
+	_build_raceway()
 	await world.build_pause()
-	_build_water()
+	_build_tank()
 	await world.build_pause()
-	_build_furniture()
+	_build_bud_court()
+	_build_racks()
 	await world.build_pause()
-	_build_indoor_planting()
+	_build_clutter()
 	await world.build_pause()
+	_build_growth()
+	await world.build_pause()
+	_build_pots()
+	await world.build_pause()
+	_build_escapee()
+	await world.build_pause()
+	_build_plant_yard()
 	_build_forecourt()
 	await world.build_pause()
-	_build_woodland()
-	await world.build_pause()
-	_build_light()
-	await world.build_pause()
-	var glow: MeshInstance3D = world._mesh(night_glow.mesh(), Vector3.ZERO, world._buds)
-	glow.name = "GardenNightGlow"
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_build_lights()
 
 
-## Lanterns, glazing, light shafts and leaf shade follow the time of day.
+## The plants light the place at every hour; after dark they are all there is.
 func apply_time_of_day(phase: String, lamp_level: float) -> void:
-	var evening := phase in ["dusk", "night"]
-	kit.set_glow(lamp_level * 2.6)
-	_glazing.set_shader_parameter("glass_light", {"dawn": Color("#e7cdb4"), "noon": Color("#c8dcc0"), "dusk": Color("#d59c7c"), "night": Color("#5c7f97")}[phase])
-	_glazing.set_shader_parameter("glass_dark", {"dawn": Color("#8f9c86"), "noon": Color("#7d9479"), "dusk": Color("#5a6a70"), "night": Color("#27405a")}[phase])
-	_clear_glazing.set_shader_parameter("glass_light", {"dawn": Color("#ffe6cf"), "noon": Color("#eaf6e6"), "dusk": Color("#ffc59c"), "night": Color("#8fb4d6")}[phase])
-	_clear_glazing.set_shader_parameter("glass_dark", {"dawn": Color("#c9b9a5"), "noon": Color("#b5cdb4"), "dusk": Color("#a98a86"), "night": Color("#46627f")}[phase])
-	_shafts.set_shader_parameter("intensity", {"dawn": 0.34, "noon": 0.3, "dusk": 0.3, "night": 0.1}[phase])
-	_shafts.set_shader_parameter("shaft_color", {"dawn": Color("#ffd9b0"), "noon": Color("#fff0c0"), "dusk": Color("#ffb070"), "night": Color("#9ec8ff")}[phase])
-	for material in _shaded:
-		material.set_shader_parameter("leaf_shade", (0.35 if evening else 1.0) * float(material.get_meta("shade", 0.0)))
+	var dark := clampf(lamp_level / 0.82, 0.0, 1.0)
+	kit.set_glow(lamp_level * 2.4)
+	cold.set_night(lamp_level)
+	tank_lights.set_night(lamp_level)
+	for lit in floors: lit.set_shader_parameter("glow", lerpf(0.55, 1.15, dark))
+	for lit in plants: lit.set_shader_parameter("glow", lerpf(0.55, 1.25, dark))
+	for lit in waters: lit.set_shader_parameter("glow", lerpf(0.45, 0.95, dark))
+	tank_glass.set_shader_parameter("glow", lerpf(0.75, 1.5, dark))
+	for lit in _haze: lit.set_shader_parameter("strength", lerpf(0.10, 0.18, dark))
+	_glazing.set_shader_parameter("glow", lerpf(0.35, 1.0, dark))
+	_clear_glazing.set_shader_parameter("glow", lerpf(0.25, 0.7, dark))
+	var sky: Color = {"dawn": Color("#6b8276"), "noon": Color("#6d8c7b"), "dusk": Color("#5f7067"), "night": Color("#1f3a34")}[phase]
+	for lit: ShaderMaterial in [_glazing, _clear_glazing]:
+		lit.set_shader_parameter("glass_light", sky)
+		lit.set_shader_parameter("glass_dark", sky.darkened(0.82))
 
 
-func surface(key: String, tint: Color, style: Style, moss := 0.3, shade := 0.0, tile := Vector2(1.3, 0.84)) -> ShaderMaterial:
+## Level ground of the laboratory. `soil` is how far the slab has broken down,
+## `strands` how much of the specimen shows through it.
+func surface(key: String, art: String, tint: Color, moss := 0.4, soil := 0.0, strands := 1.0) -> ShaderMaterial:
 	var cache_key := "garden:" + key
 	if world.material_cache.has(cache_key): return world.material_cache[cache_key]
-	var material := ShaderMaterial.new()
-	material.shader = Paving
-	material.set_shader_parameter("finish_tone", tint)
-	material.set_shader_parameter("finish_style", style)
-	material.set_shader_parameter("moss", moss)
-	material.set_shader_parameter("tile_size", tile)
-	material.set_meta("shade", shade)
-	if shade > 0.0: _shaded.append(material)
-	world.material_cache[cache_key] = material
-	return material
+	var row: Array = ColdKit.SURFACES[art]
+	var made := _moving(Floor, cache_key)
+	made.set_shader_parameter("surface_art", load("res://assets/world/cold/%s.png" % row[0]))
+	made.set_shader_parameter("soil_art", SOIL_ART)
+	made.set_shader_parameter("metres", row[1])
+	made.set_shader_parameter("surface_roughness", row[2])
+	made.set_shader_parameter("metal", row[3])
+	made.set_shader_parameter("tint", tint)
+	made.set_shader_parameter("moss", moss)
+	made.set_shader_parameter("soil", soil)
+	made.set_shader_parameter("strands", strands)
+	var heart: Vector3 = world.to_global(TANK)
+	made.set_shader_parameter("heart", Vector2(heart.x, heart.z))
+	floors.append(made)
+	return made
 
 
 ## Batched plant surface: `flex` is how far it bends, `fold` makes it shy of the walker.
-func plant(key: String, flex: float, fold := 0.0) -> ShaderMaterial:
+func plant(key: String, flex: float, fold := 0.0, notice := 2.6) -> ShaderMaterial:
 	var cache_key := "garden-plant:" + key
 	if world.material_cache.has(cache_key): return world.material_cache[cache_key]
-	var material := ShaderMaterial.new()
-	material.shader = Plant
-	material.set_shader_parameter("flex", flex)
-	material.set_shader_parameter("fold", fold)
-	world.material_cache[cache_key] = material
-	return material
+	var made := ShaderMaterial.new()
+	made.shader = Plant
+	made.set_shader_parameter("flex", flex)
+	made.set_shader_parameter("fold", fold)
+	made.set_shader_parameter("notice", notice)
+	world.material_cache[cache_key] = made
+	plants.append(made)
+	return made
 
 
-func brick() -> ShaderMaterial:
-	return surface("brick", Color("#b06a4c"), Style.BRICK, 0.5)
+func _moving(shader: Shader, key: String) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = shader
+	world.material_cache[key] = made
+	world.component_motion.register_shader(made)
+	return made
 
 
-func coping() -> ShaderMaterial:
-	return surface("coping", Color("#b9b6a0"), Style.ROCK, 0.35)
+func _shadowless(made: MeshInstance3D, label: String) -> MeshInstance3D:
+	made.name = label
+	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return made
 
 
 ## Depth of every side-wall column, north to south.
@@ -171,6 +231,8 @@ static func arch_y(x: float) -> float:
 	return EAVE + (RIDGE - EAVE) * sqrt(maxf(0.0, 1.0 - pow(x / WALL_X, 2.0)))
 
 
+# --- Ground -------------------------------------------------------------------------
+
 static func _terrain_quad(tool: SurfaceTool, rect: Rect2) -> void:
 	var corners: Array[Vector2] = [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
 	for index: int in [0, 1, 2, 0, 2, 3]:
@@ -179,7 +241,7 @@ static func _terrain_quad(tool: SurfaceTool, rect: Rect2) -> void:
 
 
 func _build_terrain() -> void:
-	# One ring of ground around the house; it runs well past what the camera can see.
+	# One ring of broken yard around the house; it runs well past what the camera can see.
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var reach: Rect2 = world.dress_rect(Rect2(-58, -54, 116, 110))
@@ -187,126 +249,133 @@ func _build_terrain() -> void:
 	_terrain_quad(tool, Rect2(reach.position.x, HOUSE.end.y, reach.size.x, reach.end.y - HOUSE.end.y))
 	_terrain_quad(tool, Rect2(reach.position.x, HOUSE.position.y, HOUSE.position.x - reach.position.x, HOUSE.size.y))
 	_terrain_quad(tool, Rect2(HOUSE.end.x, HOUSE.position.y, reach.end.x - HOUSE.end.x, HOUSE.size.y))
-	var floor_material := ShaderMaterial.new()
-	floor_material.shader = Ground
-	floor_material.set_shader_parameter("clearing", Vector4(0.0, 1.5, 15.5, 15.5))
-	var path := PackedVector2Array(PATH)
-	path.resize(8)
-	floor_material.set_shader_parameter("path_points", path)
-	floor_material.set_shader_parameter("path_count", PATH.size())
-	floor_material.set_meta("shade", 0.75)
-	_shaded.append(floor_material)
-	world.material_cache["garden:woodland-floor"] = floor_material
-	var ground: MeshInstance3D = world._mesh(tool.commit(), Vector3(0, TERRAIN_Y, 0), floor_material)
-	ground.name = "GardenContinuousApron"
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shadowless(world._mesh(tool.commit(), Vector3(0, TERRAIN_Y, 0), surface("yard", "concrete", Color("#6f7a72"), 0.75, 0.52, 0.7)), "GardenContinuousApron")
+	# The way in is the one strip still swept, by whoever comes to water.
+	cold.slab("concrete", Vector3(-0.2, TERRAIN_Y - 0.04, 17.4), Vector3(4.6, 0.1, 15.4), Color("#7c867f"))
+	for side: float in [-2.6, 2.2]:
+		for post in 5: kit.detail.box(Vector3(side, 0.18, 11.0 + 3.2 * float(post)), Vector3(0.16, 0.14, 2.5), Color("#59635d").darkened(0.12 * float(post % 2)))
 
+
+# --- The house ------------------------------------------------------------------------
 
 func _build_house() -> void:
-	var walls := kit.surface(brick())
-	var caps := kit.surface(coping())
 	var detail := kit.detail
 	var roof := Kit.Sculpt.new()
 	var depth := HOUSE.size.y
 	var middle_z := HOUSE.get_center().y
-	# Brick plinths reach below the pool so no gap opens under them.
-	walls.add(Vector3(0, PLINTH * 0.5 - 0.15, NORTH_Z), Vector3(HOUSE.size.x, PLINTH + 0.3, 0.5))
-	caps.add(Vector3(0, PLINTH + 0.04, NORTH_Z), Vector3(HOUSE.size.x + 0.12, 0.08, 0.64))
+	var wall := Color("#69756e")
+	# Concrete plinths reach below the raceway so no gap opens under them.
+	cold.slab("concrete", Vector3(0, PLINTH * 0.5 - 0.15, NORTH_Z), Vector3(HOUSE.size.x, PLINTH + 0.3, 0.5), wall)
+	cold.slab("plates", Vector3(0, PLINTH + 0.04, NORTH_Z), Vector3(HOUSE.size.x + 0.12, 0.08, 0.64), Color("#5d6a66"))
 	for side: float in [-1.0, 1.0]:
-		walls.add(Vector3(side * WALL_X, PLINTH * 0.5 - 0.15, middle_z), Vector3(0.5, PLINTH + 0.3, depth))
-		caps.add(Vector3(side * WALL_X, PLINTH + 0.04, middle_z), Vector3(0.64, 0.08, depth + 0.12))
-		# The front wall is only knee high, so the garden stays open to view.
+		cold.slab("concrete", Vector3(side * WALL_X, PLINTH * 0.5 - 0.15, middle_z), Vector3(0.5, PLINTH + 0.3, depth), wall)
+		cold.slab("plates", Vector3(side * WALL_X, PLINTH + 0.04, middle_z), Vector3(0.64, 0.08, depth + 0.12), Color("#5d6a66"))
+		# The front wall is only knee high, so the greenhouse stays open to view.
 		var front := (WALL_X + 0.25 + DOOR_HALF + 0.3) * 0.5
-		walls.add(Vector3(side * front, 0.2, SOUTH_Z), Vector3(WALL_X + 0.25 - DOOR_HALF - 0.3, 0.7, 0.5))
-		caps.add(Vector3(side * front, 0.59, SOUTH_Z), Vector3(WALL_X + 0.25 - DOOR_HALF - 0.3, 0.08, 0.64))
-		detail.box(Vector3(side * front, 0.7, SOUTH_Z), Vector3(WALL_X - DOOR_HALF - 0.6, 0.04, 0.04), Props.IRON)
-		for spike in range(12):
-			var x := side * (DOOR_HALF + 0.9 + 0.72 * float(spike))
-			detail.box(Vector3(x, 0.72, SOUTH_Z), Vector3(0.04, 0.2, 0.04), Props.IRON)
-			detail.tube(Vector3(x, 0.86, SOUTH_Z), 0.04, 0.0, 0.1, Props.BRASS, 4)
-		# Side walls: a column under every arch, a transom and the eaves beam.
+		cold.slab("concrete", Vector3(side * front, 0.2, SOUTH_Z), Vector3(WALL_X + 0.25 - DOOR_HALF - 0.3, 0.7, 0.5), wall)
+		cold.slab("plates", Vector3(side * front, 0.59, SOUTH_Z), Vector3(WALL_X + 0.25 - DOOR_HALF - 0.3, 0.08, 0.6), Color("#5d6a66"))
+		# Stumps of the front glazing: sawn mullions and teeth of glass.
+		for stump in 7:
+			var x := side * (DOOR_HALF + 1.0 + 1.35 * float(stump))
+			var tall := 0.16 + 0.34 * Props.scatter(float(stump) * 3.3 + side)
+			detail.box(Vector3(x, 0.63 + tall * 0.5, SOUTH_Z), Vector3(0.07, tall, 0.09), Props.IRON, Basis(Vector3.BACK, 0.25 * (Props.scatter(float(stump) + side * 5.0) - 0.5)))
+			for tooth in 3:
+				var at := Vector3(x + 0.22 + 0.3 * float(tooth), 0.63, SOUTH_Z)
+				detail.sheet(at, at + Vector3(0.22, 0, 0), at + Vector3(0.08, 0.10 + 0.20 * Props.scatter(float(stump * 3 + tooth)), 0), Color("#7f968c"))
 		for z: float in _columns():
-			detail.box(Vector3(side * WALL_X, (PLINTH + EAVE) * 0.5, z), Vector3(0.16, EAVE - PLINTH, 0.16), Props.IRON)
-			detail.box(Vector3(side * WALL_X, EAVE - 0.06, z), Vector3(0.26, 0.12, 0.26), Props.BRASS)
-			detail.box(Vector3(side * WALL_X, PLINTH + 0.14, z), Vector3(0.24, 0.12, 0.24), Props.IRON_LIGHT)
+			detail.box(Vector3(side * WALL_X, (PLINTH + EAVE) * 0.5, z), Vector3(0.18, EAVE - PLINTH, 0.18), Props.IRON)
+			detail.box(Vector3(side * WALL_X, EAVE - 0.06, z), Vector3(0.3, 0.14, 0.3), Props.IRON_LIGHT)
+			detail.box(Vector3(side * WALL_X, PLINTH + 0.14, z), Vector3(0.28, 0.14, 0.28), ColdKit.RUST)
 		detail.box(Vector3(side * WALL_X, TRANSOM, middle_z - 0.12), Vector3(0.08, 0.08, SOUTH_Z - NORTH_Z), Props.IRON)
-		detail.box(Vector3(side * WALL_X, EAVE + 0.06, middle_z - 0.12), Vector3(0.18, 0.14, SOUTH_Z - NORTH_Z + 0.3), Props.IRON)
-		# Purlins tie the arches together; the outer one runs the whole length.
+		detail.box(Vector3(side * WALL_X, EAVE + 0.06, middle_z - 0.12), Vector3(0.2, 0.16, SOUTH_Z - NORTH_Z + 0.3), Props.IRON)
+		# Mist line under the eaves, still bracketed, no longer fed.
+		cold.pipe([Vector3(side * 11.9, 3.05, NORTH_Z + 0.4), Vector3(side * 11.9, 3.05, -1.4), Vector3(side * 11.9, 3.05, SOUTH_Z - 0.5)], 0.055, Props.STEEL)
 		roof.box(Vector3(side * STUB_REACH, arch_y(STUB_REACH) + 0.02, middle_z - 0.12), Vector3(0.1, 0.1, SOUTH_Z - NORTH_Z), Props.IRON_LIGHT)
 		roof.box(Vector3(side * 5.0, arch_y(5.0) + 0.02, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.1, 0.1, FULL_ARCHES[2] - FULL_ARCHES[0]), Props.IRON_LIGHT)
 		for z: float in STUB_ARCHES:
 			_arch(roof, z, side * WALL_X, side * STUB_REACH)
-			roof.tube(Vector3(side * STUB_REACH, arch_y(STUB_REACH) - 0.14, z), 0.07, 0.0, 0.2, Props.BRASS, 5)
+			# Where the arch was cut, its end hangs.
+			roof.box(Vector3(side * (STUB_REACH - 0.18), arch_y(STUB_REACH) - 0.22, z), Vector3(0.12, 0.62, 0.13), ColdKit.RUST, Basis(Vector3.BACK, side * 0.5))
 	for z: float in FULL_ARCHES:
 		_arch(detail if z == FULL_ARCHES.front() else roof, z, -WALL_X, WALL_X)
-	# Ridge beam with a brass cresting and the weather vane's mast at its open end.
-	roof.box(Vector3(0, RIDGE + 0.04, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.16, 0.16, FULL_ARCHES[2] - FULL_ARCHES[0] + 0.2), Props.IRON)
-	for crest in range(12):
-		roof.tube(Vector3(0, RIDGE + 0.22, FULL_ARCHES[0] + 0.4 + 0.72 * float(crest)), 0.07, 0.0, 0.22, Props.BRASS, 4)
-	roof.tube(RIDGE_END + Vector3(0, 0.55, 0), 0.05, 0.04, 1.0, Props.IRON, 6)
-	roof.tube(RIDGE_END + Vector3(0, 0.6, 0), 0.12, 0.12, 0.1, Props.BRASS, 8)
-	for arm in range(2):
-		roof.box(RIDGE_END + Vector3(0, 0.85, 0), Vector3(0.7, 0.04, 0.04), Props.IRON, Basis(Vector3.UP, PI * 0.5 * float(arm)))
-	# North wall: seven bays of glazing up into the gable.
-	var painted := SurfaceTool.new()
-	painted.begin(Mesh.PRIMITIVE_TRIANGLES)
-	detail.box(Vector3(0, TRANSOM, NORTH_Z), Vector3(WALL_X * 2.0, 0.08, 0.1), Props.IRON)
-	detail.box(Vector3(0, EAVE, NORTH_Z), Vector3(WALL_X * 2.0, 0.1, 0.12), Props.IRON)
-	for bay in range(8):
-		var x := -WALL_X + 3.5 * float(bay)
-		var top := arch_y(x)
-		detail.box(Vector3(x, (PLINTH + top) * 0.5, NORTH_Z), Vector3(0.14, top - PLINTH, 0.14), Props.IRON)
-		if bay == 7: break
-		var from := x + 0.09
-		var to := x + 3.41
-		for half in range(2):
-			# Two lights per bay, split by a thin glazing bar.
-			var left := lerpf(from, to, 0.5 * float(half)) + 0.03
-			var right := lerpf(from, to, 0.5 * float(half + 1)) - 0.03
-			_pane(painted, Vector3(left, PLINTH + 0.1, NORTH_Z), Vector3(right, PLINTH + 0.1, NORTH_Z), Vector3(right, TRANSOM - 0.05, NORTH_Z), Vector3(left, TRANSOM - 0.05, NORTH_Z))
-			_pane(painted, Vector3(left, TRANSOM + 0.05, NORTH_Z), Vector3(right, TRANSOM + 0.05, NORTH_Z), Vector3(right, EAVE - 0.06, NORTH_Z), Vector3(left, EAVE - 0.06, NORTH_Z))
-			_pane(painted, Vector3(left, EAVE + 0.06, NORTH_Z), Vector3(right, EAVE + 0.06, NORTH_Z), Vector3(right, maxf(EAVE + 0.08, arch_y(right) - 0.08), NORTH_Z), Vector3(left, maxf(EAVE + 0.08, arch_y(left) - 0.08), NORTH_Z))
-		detail.box(Vector3(x + 1.75, (PLINTH + EAVE) * 0.5, NORTH_Z), Vector3(0.05, EAVE - PLINTH, 0.06), Props.IRON_LIGHT)
-	_glazing = ShaderMaterial.new()
-	_glazing.shader = Glass
-	_glazing.set_shader_parameter("clarity", 0.42)
-	world.material_cache["garden:glazing"] = _glazing
-	var back: MeshInstance3D = world._mesh(painted.commit(), Vector3.ZERO, _glazing)
-	back.name = "GardenGlazing"
-	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	roof.box(Vector3(0, RIDGE + 0.04, (FULL_ARCHES[0] + FULL_ARCHES[2]) * 0.5), Vector3(0.18, 0.18, FULL_ARCHES[2] - FULL_ARCHES[0] + 0.2), Props.IRON)
+	roof.box(RIDGE_END + Vector3(0, 0.16, 0), Vector3(0.8, 0.22, 0.8), Props.IRON_LIGHT)
+	_build_glazing(roof)
 	_iron = world._vertex_color_material("scenery-detail")
 	_clear_iron = _iron.duplicate()
 	_clear_iron.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# Clear panes: both side walls and the roof over the north end.
+	_roof = world._mesh(roof.mesh(), Vector3.ZERO, _iron)
+	_roof.name = "GardenRoof"
+
+
+func _build_glazing(roof: Kit.Sculpt) -> void:
+	var detail := kit.detail
+	# North wall: seven bays of glazing up into the gable. One of them is gone.
+	var back := SurfaceTool.new()
+	back.begin(Mesh.PRIMITIVE_TRIANGLES)
+	back.set_uv2(Vector2.ZERO)
+	for bay in 8:
+		var x := -WALL_X + 3.5 * float(bay)
+		var top := arch_y(x)
+		var burst := bay == BREACH_BAY or bay == BREACH_BAY + 1
+		# Mullions beside the breach lean away from what came through.
+		detail.box(Vector3(x, (PLINTH + top) * 0.5, NORTH_Z), Vector3(0.14, top - PLINTH, 0.14), Props.IRON, Basis(Vector3.BACK, (0.07 if bay == BREACH_BAY else -0.07) if burst else 0.0))
+		if bay == 7: break
+		if bay != BREACH_BAY:
+			for rail: float in [TRANSOM, EAVE]: detail.box(Vector3(x + 1.75, rail, NORTH_Z), Vector3(3.5, 0.09, 0.11), Props.IRON)
+			detail.box(Vector3(x + 1.75, (PLINTH + EAVE) * 0.5, NORTH_Z), Vector3(0.05, EAVE - PLINTH, 0.06), Props.IRON_LIGHT)
+		for half in 2:
+			var left := x + 0.12 + 1.66 * float(half)
+			var right := left + 1.6
+			if bay == BREACH_BAY:
+				# Only teeth along the sill and the arch.
+				for tooth in 6:
+					var at := Vector3(left + 0.27 * float(tooth), PLINTH + 0.08, NORTH_Z)
+					detail.sheet(at, at + Vector3(0.25, 0, 0), at + Vector3(0.1, 0.16 + 0.42 * Props.scatter(float(tooth) + 7.0 * float(half)), 0.04), Color("#6d857a"))
+				continue
+			_pane(back, Vector3(left, PLINTH + 0.1, NORTH_Z), Vector3(right, PLINTH + 0.1, NORTH_Z), Vector3(right, TRANSOM - 0.05, NORTH_Z), Vector3(left, TRANSOM - 0.05, NORTH_Z))
+			_pane(back, Vector3(left, TRANSOM + 0.05, NORTH_Z), Vector3(right, TRANSOM + 0.05, NORTH_Z), Vector3(right, EAVE - 0.06, NORTH_Z), Vector3(left, EAVE - 0.06, NORTH_Z))
+			_pane(back, Vector3(left, EAVE + 0.06, NORTH_Z), Vector3(right, EAVE + 0.06, NORTH_Z), Vector3(right, maxf(EAVE + 0.08, arch_y(right) - 0.08), NORTH_Z), Vector3(left, maxf(EAVE + 0.08, arch_y(left) - 0.08), NORTH_Z))
+	# Torn frame of the missing bay, bent outward.
+	var bent := -WALL_X + 3.5 * float(BREACH_BAY)
+	for piece: Array in [[0.2, 2.3, 0.9, -0.5, 0.5], [2.9, 2.2, 1.0, 0.6, 0.35], [0.4, 3.5, 1.3, 0.25, -0.3], [2.7, 3.6, 1.1, -0.3, -0.4]]:
+		detail.box(Vector3(bent + float(piece[0]), float(piece[1]), NORTH_Z - 0.28), Vector3(float(piece[2]), 0.08, 0.1), ColdKit.RUST, Basis.from_euler(Vector3(0, float(piece[4]), float(piece[3]))))
+	_glazing = _glass("garden:glazing", 0.0)
+	_shadowless(world._mesh(back.commit(), Vector3.ZERO, _glazing, false), "GardenGlazing")
+	# Thin panes: both side walls and the roof over the north end.
 	var clear := SurfaceTool.new()
 	clear.begin(Mesh.PRIMITIVE_TRIANGLES)
 	clear.set_uv2(Vector2.ZERO)
 	var columns := _columns()
 	for side: float in [-1.0, 1.0]:
 		var x := side * WALL_X
-		for index in range(columns.size() - 1):
-			var from := columns[index] + 0.1
-			var to := columns[index + 1] - 0.1
-			_pane(clear, Vector3(x, PLINTH + 0.1, to), Vector3(x, PLINTH + 0.1, from), Vector3(x, TRANSOM - 0.05, from), Vector3(x, TRANSOM - 0.05, to))
-			_pane(clear, Vector3(x, TRANSOM + 0.05, to), Vector3(x, TRANSOM + 0.05, from), Vector3(x, EAVE - 0.06, from), Vector3(x, EAVE - 0.06, to))
+		for index in columns.size() - 1:
+			for half in 2:
+				var from := lerpf(columns[index], columns[index + 1], 0.5 * float(half)) + 0.1
+				var to := lerpf(columns[index], columns[index + 1], 0.5 * float(half + 1)) - 0.08
+				_pane(clear, Vector3(x, PLINTH + 0.1, to), Vector3(x, PLINTH + 0.1, from), Vector3(x, TRANSOM - 0.05, from), Vector3(x, TRANSOM - 0.05, to))
+				_pane(clear, Vector3(x, TRANSOM + 0.05, to), Vector3(x, TRANSOM + 0.05, from), Vector3(x, EAVE - 0.06, from), Vector3(x, EAVE - 0.06, to))
 	clear.set_uv2(Vector2.RIGHT)
-	for bay in range(FULL_ARCHES.size() - 1):
-		for step in range(10):
+	for bay in FULL_ARCHES.size() - 1:
+		for step in 10:
 			var from_x := -WALL_X + 2.45 * float(step) + 0.06
 			var to_x := -WALL_X + 2.45 * float(step + 1) - 0.06
+			roof.box(Vector3(from_x - 0.06, arch_y(from_x - 0.06) + 0.02, (FULL_ARCHES[bay] + FULL_ARCHES[bay + 1]) * 0.5), Vector3(0.05, 0.05, FULL_ARCHES[bay + 1] - FULL_ARCHES[bay]), Props.IRON_LIGHT)
+			# Whole roof lights have come down over the breach.
+			if bay == 0 and step in [2, 3, 4]: continue
 			_pane(clear, Vector3(from_x, arch_y(from_x), FULL_ARCHES[bay + 1] - 0.08), Vector3(to_x, arch_y(to_x), FULL_ARCHES[bay + 1] - 0.08),
 				Vector3(to_x, arch_y(to_x), FULL_ARCHES[bay] + 0.08), Vector3(from_x, arch_y(from_x), FULL_ARCHES[bay] + 0.08))
-			roof.box(Vector3(from_x - 0.06, arch_y(from_x - 0.06) + 0.02, (FULL_ARCHES[bay] + FULL_ARCHES[bay + 1]) * 0.5), Vector3(0.04, 0.04, FULL_ARCHES[bay + 1] - FULL_ARCHES[bay]), Props.IRON_LIGHT)
-	_roof = world._mesh(roof.mesh(), Vector3.ZERO, _iron)
-	_roof.name = "GardenRoof"
-	_clear_glazing = ShaderMaterial.new()
-	_clear_glazing.shader = Glass
-	_clear_glazing.set_shader_parameter("clarity", 1.0)
+	_clear_glazing = _glass("garden:clear-glazing", 1.0)
 	_clear_glazing.set_shader_parameter("roof_opacity", _last_opacity)
-	world.material_cache["garden:clear-glazing"] = _clear_glazing
-	var panes: MeshInstance3D = world._mesh(clear.commit(), Vector3.ZERO, _clear_glazing)
-	panes.name = "GardenClearGlazing"
-	panes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shadowless(world._mesh(clear.commit(), Vector3.ZERO, _clear_glazing, false), "GardenClearGlazing")
+
+
+func _glass(key: String, clarity: float) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = Glass
+	made.set_shader_parameter("clarity", clarity)
+	world.material_cache[key] = made
+	return made
 
 
 ## The roof and the side walls share one glazing batch. UV2.x flags only
@@ -334,483 +403,536 @@ func reveal_court(spot: Vector3) -> void:
 		vane.material_override = iron
 
 
-## One glass pane; corners run bottom-left, bottom-right, top-right, top-left.
+## One glass pane; corners run bottom-left, bottom-right, top-right, top-left. Its
+## colour carries a seed, so no two panes are dirty or broken the same way.
 static func _pane(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	var corners: Array[Vector3] = [a, b, c, d]
 	var uvs: Array[Vector2] = [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+	var seed_value := Props.scatter(a.x * 1.7 + a.y * 5.3 + a.z * 3.1)
 	for index: int in [0, 3, 2, 0, 2, 1]:
 		tool.set_uv(uvs[index])
+		tool.set_color(Color(seed_value, seed_value, seed_value))
 		tool.add_vertex(corners[index])
 
 
 ## Iron rib following the roof arch at depth `z` between two x positions.
 func _arch(frame: Kit.Sculpt, z: float, from_x: float, to_x: float) -> void:
 	var steps := maxi(3, int(absf(to_x - from_x) / 0.9))
-	for step in range(steps):
+	for step in steps:
 		var a_x := lerpf(from_x, to_x, float(step) / float(steps))
 		var b_x := lerpf(from_x, to_x, float(step + 1) / float(steps))
 		var a := Vector3(a_x, arch_y(a_x), z)
 		var b := Vector3(b_x, arch_y(b_x), z)
 		var span := b - a
-		frame.box((a + b) * 0.5, Vector3(span.length() + 0.05, 0.13, 0.15), Props.IRON, Basis(Vector3.BACK, atan2(span.y, span.x)))
+		frame.box((a + b) * 0.5, Vector3(span.length() + 0.05, 0.14, 0.16), Props.IRON, Basis(Vector3.BACK, atan2(span.y, span.x)))
 
 
 func _build_doorway() -> void:
-	# Its own mesh, because the portrait camera stands just outside this door.
+	# Its own mesh, because the portrait camera stands just outside this door: a
+	# decontamination frame with its strip curtain torn off.
 	var gate := Kit.Sculpt.new()
-	var brick_tone := Color("#b06a4c")
 	for side: float in [-1.0, 1.0]:
 		var pier := Vector3(side * (DOOR_HALF + 0.3), 0, SOUTH_Z)
-		gate.box(pier + Vector3(0, 1.2, 0), Vector3(0.66, 2.4, 0.66), brick_tone)
-		for course in range(6):
-			gate.box(pier + Vector3(0, 0.3 + 0.38 * float(course), 0), Vector3(0.69, 0.035, 0.69), Color("#c9b9a0") if course % 2 == 0 else brick_tone.darkened(0.2))
-		gate.box(pier + Vector3(0, 2.46, 0), Vector3(0.86, 0.12, 0.86), Props.STONE)
-		gate.tube(pier + Vector3(0, 2.66, 0), 0.2, 0.26, 0.28, Props.STONE.lightened(0.08), 8)
-		gate.tube(pier + Vector3(0, 2.9, 0), 0.24, 0.02, 0.24, Props.STONE, 8)
-		# The doors stand open into the forecourt.
-		var leaf := Basis(Vector3.UP, side * -1.15)
-		var hinge := Vector3(side * DOOR_HALF, 0, SOUTH_Z + 0.2)
-		for rail: float in [0.3, 1.25, 2.2]:
-			gate.box(hinge + leaf * Vector3(-side * 0.8, rail, 0), Vector3(1.6, 0.08, 0.06), Props.IRON, leaf)
-		for stile in range(4):
-			gate.box(hinge + leaf * Vector3(-side * 0.53 * float(stile), 1.25, 0), Vector3(0.06 if stile % 3 == 0 else 0.035, 1.9, 0.05), Props.IRON, leaf)
-		gate.box(hinge + leaf * Vector3(-side * 0.8, 0.72, 0), Vector3(1.5, 0.76, 0.03), Props.IRON_LIGHT, leaf)
-	# The name board stands on the west wall, clear of anyone walking through the door.
-	var board := Vector3(-5.7, 1.62, SOUTH_Z)
-	for side: float in [-1.0, 1.0]:
-		gate.box(board + Vector3(side * 1.1, -0.5, 0), Vector3(0.07, 1.1, 0.07), Props.IRON)
-		gate.tube(board + Vector3(side * 1.1, 0.12, 0), 0.06, 0.0, 0.16, Props.BRASS, 5)
-		gate.box(board + Vector3(0, side * 0.26, 0.01), Vector3(2.5, 0.05, 0.1), Props.BRASS)
-	gate.box(board, Vector3(2.4, 0.48, 0.07), Props.IRON.darkened(0.15))
+		gate.box(pier + Vector3(0, 0.75, 0), Vector3(0.6, 1.5, 0.6), Color("#59645e"))
+		gate.box(pier + Vector3(0, 1.52, 0), Vector3(0.7, 0.08, 0.7), Props.IRON_LIGHT)
+		for band in 3: gate.box(pier + Vector3(0, 0.35 + 0.42 * float(band), 0.305), Vector3(0.6, 0.14, 0.012), ColdKit.HAZARD.darkened(0.35 + 0.1 * float(band)))
+		gate.box(pier + Vector3(0, 1.62, 0.1), Vector3(0.26, 0.16, 0.2), Props.RUBBER)
+		# Spray nozzles that no longer spray, and what is left of the strip curtain.
+		for nozzle in 3: gate.tube(pier + Vector3(-side * 0.36, 0.5 + 0.36 * float(nozzle), 0), 0.035, 0.05, 0.12, Props.STEEL, 6, Basis(Vector3.BACK, side * PI * 0.5))
+		for strip in 4: gate.box(pier + Vector3(-side * (0.42 + 0.17 * float(strip)), 0.05 + 0.02 * float(strip % 2), 0.2 + 0.1 * float(strip)), Vector3(0.15, 0.02, 0.9), Color("#5f7a6e"), Basis(Vector3.UP, 0.3 * side * float(strip)))
 	doorway = world._mesh(gate.mesh(), Vector3.ZERO, world._vertex_color_material("scenery-detail"))
 	doorway.name = "GardenDoorway"
 	story_front.append(doorway)
-	var nameplate: Label3D = world._local_label("苔光溫室", board + Vector3(0, 0, 0.2), 24, Color("#f5e9b8"))
-	nameplate.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	# Stone threshold between the two piers.
-	kit.surface(coping()).add(Vector3(0, 0.1, SOUTH_Z), Vector3(DOOR_HALF * 2.0, 0.2, 0.5))
+	for side: float in [-1.0, 1.0]: cold.led(Vector3(side * (DOOR_HALF + 0.3), 1.62, SOUTH_Z + 0.215), Vector3(0.16, 0.07, 0.02), ACCENT if side < 0.0 else Color("#2a6b52"), Basis.IDENTITY, 0.5)
+	cold.slab("grate", Vector3(0, 0.1, SOUTH_Z), Vector3(DOOR_HALF * 2.0, 0.2, 0.5), Color("#7c8a84"))
+	# The name board leans on the front wall, well clear of the door.
+	cold.sign_board(Vector3(-6.2, 1.05, SOUTH_Z + 0.32), "苔光溫室 藥植試驗所", Vector2(3.0, 0.42), Color("#1b2723"), Color("#b8d6c4"))
+	for post: float in [-1.2, 1.2]: kit.detail.box(Vector3(-6.2 + post, 0.6, SOUTH_Z + 0.28), Vector3(0.06, 0.9, 0.06), Props.IRON)
 
 
-func _build_water() -> void:
-	wetland_water = ShaderMaterial.new()
-	wetland_water.shader = Water
-	world.material_cache["garden:wetland-water"] = wetland_water
+# --- Raceway -----------------------------------------------------------------------------
+
+func _water(key: String, settings: Dictionary) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = Water
+	for name: String in settings: made.set_shader_parameter(name, settings[name])
+	world.material_cache[key] = made
+	waters.append(made)
+	return made
+
+
+func _build_raceway() -> void:
+	wetland_water = _water("garden:wetland-water", {})
 	var pool: Rect2 = world.WETLAND_WATER
+	var middle := pool.get_center()
 	var plane := PlaneMesh.new()
 	plane.size = pool.size
-	var surface_mesh: MeshInstance3D = world._mesh(plane, Vector3(pool.get_center().x, WATER_Y, pool.get_center().y), wetland_water)
-	surface_mesh.name = "GardenWetlandWater"
-	surface_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var caps := kit.surface(coping())
-	caps.add(Vector3(pool.get_center().x, 0.215, pool.end.y + 0.14), Vector3(pool.size.x, 0.05, 0.3))
-	caps.add(Vector3(pool.get_center().x, 0.215, pool.position.y - 0.14), Vector3(pool.size.x, 0.05, 0.3))
-	caps.add(Vector3(pool.end.x + 0.14, 0.215, pool.get_center().y), Vector3(0.3, 0.05, pool.size.y + 0.56))
-	var boardwalk: Rect2 = world.BOARDWALK
+	_shadowless(world._mesh(plane, Vector3(middle.x, WATER_Y, middle.y), wetland_water, false), "GardenWetlandWater")
+	var rim := Color("#5d6a66")
+	cold.slab("plates", Vector3(middle.x, 0.2, pool.end.y + 0.14), Vector3(pool.size.x, 0.08, 0.3), rim)
+	cold.slab("plates", Vector3(middle.x, 0.2, pool.position.y - 0.14), Vector3(pool.size.x, 0.08, 0.3), rim)
+	cold.slab("plates", Vector3(pool.end.x + 0.14, 0.2, middle.y), Vector3(0.3, 0.08, pool.size.y + 0.56), rim)
+	var walk: Rect2 = world.BOARDWALK
 	for side: float in [-1.0, 1.0]:
-		var edge := boardwalk.get_center().x + side * (boardwalk.size.x * 0.5 - 0.06)
-		kit.detail.box(Vector3(edge, 0.24, boardwalk.get_center().y), Vector3(0.12, 0.08, boardwalk.size.y), Props.WOOD_DARK)
-		for post in range(5):
-			var z := boardwalk.position.y + 0.3 + (boardwalk.size.y - 0.6) * float(post) / 4.0
-			kit.piles().add(Vector3(edge + side * 0.05, 0.14, z), Vector3(0.2, 0.74, 0.2))
-			kit.detail.tube(Vector3(edge + side * 0.05, 0.54, z), 0.12, 0.12, 0.05, Props.BRASS, 8)
-	# Lily pads, lotus and reeds; pads keep clear of the boardwalk.
-	var pads := kit.batch("lily-pads", Props.lily_pad_mesh(), world._vertex_color_material("scenery-detail"))
-	lily_pads = pads
-	var lotus := kit.batch("lotus", Props.lotus_mesh(), world._vertex_color_material("scenery-detail"))
-	var reeds := kit.batch("reeds", Props.reed_mesh(), plant("reeds", 0.05))
-	for index in range(34):
+		var edge := walk.get_center().x + side * (walk.size.x * 0.5 - 0.05)
+		kit.detail.box(Vector3(edge, 0.2, walk.get_center().y), Vector3(0.1, 0.16, walk.size.y), Props.IRON_LIGHT)
+		for dash in 9:
+			if dash in [3, 6]: continue
+			kit.detail.box(Vector3(edge, 0.285, walk.position.y + 0.5 + 0.92 * float(dash)), Vector3(0.1, 0.012, 0.55), ColdKit.HAZARD.darkened(0.25))
+		for post in 5: kit.detail.tube(Vector3(edge, -0.1, walk.position.y + 0.4 + (walk.size.y - 0.8) * float(post) / 4.0), 0.07, 0.07, 0.5, Props.IRON, 6)
+	# Baffle down the west lane, so the paddle drives the pool round it.
+	cold.slab("panel", Vector3(-9.0, 0.02, 1.7), Vector3(0.08, 0.34, 3.4), Color("#6f7d77"))
+	# Bearings of the paddle wheel, its motor, and the lamps under the surface.
+	for side: float in [-1.0, 1.0]:
+		cold.slab("concrete", PADDLE + Vector3(side * 1.16, -0.22, 0), Vector3(0.2, 0.52, 0.6), Color("#6b756f"))
+		kit.detail.tube(PADDLE + Vector3(side * 1.16, 0.0, 0), 0.13, 0.13, 0.24, Props.IRON_LIGHT, 8, Basis(Vector3.BACK, PI * 0.5))
+	kit.detail.box(PADDLE + Vector3(1.24, 0.24, -0.1), Vector3(0.3, 0.3, 0.42), Color("#4a5a50"))
+	for lamp: Vector2 in [Vector2(-11.6, 2.9), Vector2(-11.6, -3.6), Vector2(-4.6, 2.6), Vector2(-4.6, -3.7)]:
+		kit.detail.box(Vector3(lamp.x, 0.05, lamp.y), Vector3(0.34, 0.2, 0.5), Props.RUBBER)
+		cold.led(Vector3(lamp.x, 0.165, lamp.y), Vector3(0.24, 0.03, 0.38), ACCENT)
+	# Culture dishes. Toads have taken the larger ones (garden_life seats them).
+	dishes = kit.batch("culture-dishes", Props.dish_mesh(), plant("dishes", 0.0))
+	for index in 24:
 		var west := index % 3 != 0
-		var x := lerpf(-11.6, -9.0, Props.scatter(float(index) * 1.3)) if west else lerpf(-5.4, -4.6, Props.scatter(float(index) * 1.3))
-		var z := lerpf(pool.position.y + 0.5, pool.end.y - 0.5, Props.scatter(float(index) * 2.9 + 4.0))
-		if Vector2(x, z).distance_to(Vector2(ISLET.x, ISLET.z)) < 1.3: continue
-		var size := 0.55 + 0.5 * Props.scatter(float(index) * 5.1)
-		pads.add(Vector3(x, WATER_Y + 0.012, z), Vector3(size, 1.0, size), Basis(Vector3.UP, float(index) * 1.7), Color("#6fae6c").lerp(Color("#3f8a5a"), Props.scatter(float(index))))
-		if index % 5 == 1:
-			lotus.add(Vector3(x, WATER_Y + 0.02, z), Vector3.ONE * (1.1 + 0.4 * Props.scatter(float(index))), Basis(Vector3.UP, float(index)), Props.BLOOMS[0] if index % 2 == 0 else Props.BLOOMS[2])
-	for index in range(16):
-		var along := Props.scatter(float(index) * 3.3)
-		var at := Vector3(-11.75 + 0.5 * Props.scatter(float(index) * 7.7), WATER_Y, lerpf(pool.position.y + 0.3, pool.end.y - 0.3, along))
-		if index % 4 == 3: at = Vector3(lerpf(-11.4, -9.2, along), WATER_Y, pool.position.y + 0.35)
-		reeds.add(at, Vector3.ONE * (0.9 + 0.5 * Props.scatter(float(index))), Basis(Vector3.UP, float(index)))
-	# A mossy islet with a stone lantern, reached by stepping stones nobody walks on.
-	kit.mound(Rect2(ISLET.x - 0.55, ISLET.z - 0.55, 1.1, 1.1), ISLET.y, 0.3, 0.5, surface("moss-bank", Color("#6f8f4a"), Style.ROCK, 0.85), 2.2)
-	Props.stone_lantern(kit, ISLET + Vector3(0.1, -0.02, -0.1))
-	var stones := kit.batch("flagstones", Props.flagstone_mesh(), world._vertex_color_material("scenery-detail"))
-	for index in range(3):
-		stones.add(Vector3(-9.05 - 0.42 * float(index), WATER_Y - 0.02, -1.85 - 0.1 * float(index)), Vector3(0.8, 1.6, 0.7), Basis(Vector3.UP, float(index) * 1.9), Color("#a9ab98").darkened(0.08 * float(index % 2)))
-	# Round lily pond with a fountain; rills feed it from the terraces and drain to the wetland.
-	var pond_top := Vector3(POND.x, POND_SURFACE, POND.z)
-	kit.detail.tube(POND + Vector3(0, 0.17, 0), POND_RADIUS + 0.34, POND_RADIUS + 0.28, 0.34, Props.STONE_DARK, 16)
-	for block in range(16):
-		var around := Basis(Vector3.UP, TAU * float(block) / 16.0)
-		kit.detail.box(POND + around * Vector3(POND_RADIUS + 0.14, 0.44, 0), Vector3(0.3, 0.22, 0.6), Props.STONE if block % 2 == 0 else Props.STONE.lightened(0.09), around)
-		if block % 3 == 0:
-			kit.detail.box(POND + around * Vector3(POND_RADIUS + 0.2, 0.57, 0.1), Vector3(0.22, 0.05, 0.3), Props.MOSS, around)
-	var basin := ShaderMaterial.new()
-	basin.shader = Water
-	basin.set_shader_parameter("bank", 0.0)
-	basin.set_shader_parameter("shallow_color", Color("#3f8a80"))
-	world.material_cache["garden:pond-water"] = basin
-	var disc := CylinderMesh.new()
-	disc.top_radius = POND_RADIUS + 0.02
-	disc.bottom_radius = POND_RADIUS + 0.02
-	disc.height = 0.02
-	disc.radial_segments = 16
-	var pond_surface: MeshInstance3D = world._mesh(disc, pond_top, basin)
-	pond_surface.name = "GardenLilyPond"
-	pond_surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	Props.fountain(kit, pond_top - Vector3(0, 0.3, 0))
-	for index in range(7):
-		var around := Basis(Vector3.UP, 0.9 * float(index) + 0.3)
-		var at := pond_top + around * Vector3(0.75 + 0.3 * Props.scatter(float(index)), 0.02, 0)
-		pads.add(at, Vector3.ONE * (0.42 + 0.2 * Props.scatter(float(index) * 3.0)), around, Color("#6fae6c"))
-		if index % 3 == 0: lotus.add(at + Vector3(0, 0.01, 0), Vector3.ONE * 0.9, around, Props.BLOOMS[0])
-	kit.blocker(POND + Vector3(0, 0.8, 0), Vector3(2.9, 1.6, 2.9))
-	var channel := ShaderMaterial.new()
-	channel.shader = Water
-	channel.set_shader_parameter("channel_flow", 0.55)
-	channel.set_shader_parameter("shallow_color", Color("#5aa79a"))
-	world.material_cache["garden:rill-water"] = channel
-	var rills := SurfaceTool.new()
-	rills.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Water runs west: from the terrace spout, through the pond, into the wetland bed.
-	for run: Vector2 in [Vector2(5.1, POND.x + POND_RADIUS + 0.3), Vector2(POND.x - POND_RADIUS - 0.3, -4.2)]:
-		var corners: Array[Vector3] = [Vector3(run.x, 0.212, POND.z - 0.17), Vector3(run.y, 0.212, POND.z - 0.17), Vector3(run.y, 0.212, POND.z + 0.17), Vector3(run.x, 0.212, POND.z + 0.17)]
+		var x := lerpf(-11.6, -9.3, Props.scatter(float(index) * 1.3)) if west else lerpf(-5.5, -4.6, Props.scatter(float(index) * 1.3))
+		var z := lerpf(pool.position.y + 0.4, pool.end.y - 0.4, Props.scatter(float(index) * 2.9))
+		if west and absf(z - PADDLE.z) < 1.1: continue
+		var size := 0.42 + 0.4 * Props.scatter(float(index) * 5.1)
+		dishes.add(Vector3(x, WATER_Y + 0.0, z), Vector3(size, 1.0, size), Basis(Vector3.UP, float(index) * 1.7))
+	# Feed manifold on the south edge: three tanks of concentrate, one valve left turning.
+	for tank in 3:
+		var at := Vector3(-11.45 + 0.62 * float(tank), 0.2, 4.15)
+		cold.drum("panel", at + Vector3(0, 0.42, 0), 0.52, 0.84, [Color("#6f8578"), Color("#55655c"), Color("#6f8578")][tank])
+		kit.detail.tube(at + Vector3(0, 0.88, 0), 0.12, 0.09, 0.1, Props.RUBBER, 7)
+	kit.blocker(Vector3(-10.83, 0.9, 4.15), Vector3(1.8, 1.4, 0.55))
+	cold.pipe([VALVE + Vector3(0.1, 0.05, 0), VALVE + Vector3(0.1, 0.66, 0), VALVE + Vector3(-0.32, 0.66, -0.2), VALVE + Vector3(-0.32, 0.0, -0.6)], 0.06, Props.STEEL)
+	# Overflow drain across the floor: tank to raceway, rack sump to tank.
+	var channel := _water("garden:rill-water", {"channel_flow": 0.4})
+	var drains := SurfaceTool.new()
+	drains.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for run: Vector2 in [Vector2(5.1, TANK.x + 1.5), Vector2(TANK.x - 1.5, -4.2)]:
+		var corners: Array[Vector3] = [Vector3(run.x, 0.211, TANK.z - 0.17), Vector3(run.y, 0.211, TANK.z - 0.17), Vector3(run.y, 0.211, TANK.z + 0.17), Vector3(run.x, 0.211, TANK.z + 0.17)]
 		var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(run.x - run.y, 0), Vector2(run.x - run.y, 1), Vector2(0, 1)]
 		for index: int in [0, 1, 2, 0, 2, 3]:
-			rills.set_normal(Vector3.UP)
-			rills.set_uv(uvs[index])
-			rills.add_vertex(corners[index])
-		for side: float in [-1.0, 1.0]:
-			caps.add(Vector3((run.x + run.y) * 0.5, 0.213, POND.z + side * 0.24), Vector3(run.x - run.y, 0.03, 0.14))
-	var rill: MeshInstance3D = world._mesh(rills.commit(), Vector3.ZERO, channel)
-	rill.name = "GardenRills"
-	rill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	kit.detail.box(Vector3(5.08, 0.62, POND.z), Vector3(0.14, 0.5, 0.5), Props.STONE)
-	kit.detail.tube(Vector3(4.96, 0.62, POND.z), 0.06, 0.05, 0.2, Props.BRASS, 6, Basis(Vector3.BACK, PI * 0.5))
-	kit.detail.box(Vector3(4.86, 0.42, POND.z), Vector3(0.05, 0.4, 0.07), Color("#8fd3c8"))
+			drains.set_normal(Vector3.UP)
+			drains.set_uv(uvs[index])
+			drains.add_vertex(corners[index])
+		for bar in int((run.x - run.y) / 0.16): kit.detail.box(Vector3(run.y + 0.08 + 0.16 * float(bar), 0.214, TANK.z), Vector3(0.035, 0.02, 0.36), Props.IRON)
+		for side: float in [-1.0, 1.0]: kit.detail.box(Vector3((run.x + run.y) * 0.5, 0.213, TANK.z + side * 0.21), Vector3(run.x - run.y, 0.03, 0.07), Props.IRON_LIGHT)
+	_shadowless(world._mesh(drains.commit(), Vector3.ZERO, channel, false), "GardenRills")
 
 
-## Signboard on two stakes; the label floats in front of it.
-func _stake_sign(text: String, at: Vector3, width: float) -> void:
-	for side: float in [-1.0, 1.0]:
-		kit.detail.box(Vector3(at.x + side * (width * 0.5 - 0.1), (at.y + world.GROUND_Y) * 0.5, at.z - 0.04), Vector3(0.06, at.y - world.GROUND_Y + 0.3, 0.06), Props.WOOD_DARK)
-	kit.detail.box(at, Vector3(width, 0.36, 0.07), Props.IRON.darkened(0.1))
-	kit.detail.box(at + Vector3(0, -0.2, 0.01), Vector3(width + 0.06, 0.04, 0.09), Props.BRASS)
-	kit.detail.box(at + Vector3(0, 0.2, 0.01), Vector3(width + 0.06, 0.04, 0.09), Props.BRASS)
-	# Keep the type parallel to the board even when the camera orbits.
-	var label: Label3D = world._local_label(text, at + Vector3(0, 0.015, 0.072), 22, Color("#f5e9b8"))
-	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	label.outline_size = 1
+# --- The tank ------------------------------------------------------------------------------
+
+func _build_tank() -> void:
+	var blocker: StaticBody3D = world._district_occlusion_blocker(world, "GardenTankOcclusion")
+	world.occlusion_controller.begin_building()
+	var solid := ColdKit.new(Kit.new(world))
+	_tank_structure(solid)
+	solid.kit.commit()
+	world.get_node("SceneryDetail").name = "GardenTankTrim"
+	world.occlusion_controller.finish_building(blocker)
+	kit.blocker(TANK + Vector3(0, 0.8, 0), Vector3(2.9, 1.6, 2.9))
+	# Spill held by the bund.
+	var pool := _water("garden:pond-water", {"bank": 0.0})
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.5
+	disc.bottom_radius = 1.5
+	disc.height = 0.02
+	disc.radial_segments = 20
+	_shadowless(world._mesh(disc, TANK + Vector3(0, 0.16, 0), pool, false), "GardenTankSpill")
+	tank_glass = _moving(Tank, "garden:tank-glass")
+	tank_glass.set_shader_parameter("fill_height", 2.15)
+	_shadowless(world._mesh(ColdKit._turned([Vector2(TANK_RADIUS, 0.0), Vector2(TANK_RADIUS, TANK_HEIGHT)], 26, Color.WHITE), TANK + Vector3(0, TANK_FOOT, 0), tank_glass, false), "GardenTankGlass")
+	tank_lights = ColdKit.new(Kit.new(world))
+	for band: Vector3 in [Vector3(0, TANK_FOOT + 0.02, 0), Vector3(0, TANK_FOOT + TANK_HEIGHT, 0)]:
+		for part in 14:
+			if part in [4, 9]: continue
+			var out := Basis(Vector3.UP, TAU * float(part) / 14.0)
+			tank_lights.led(TANK + band + out * Vector3(0, 0, TANK_RADIUS + 0.10), Vector3(0.40, 0.035, 0.03), ACCENT, out, 0.55 if part == 2 else 1.0)
+	tank_lights.kit.commit()
+	# Pods on the limbs that found the way out through the lid.
+	var pods := Kit.Sculpt.new()
+	for limb: Array in [[Vector3(-1.55, 3.55, 0.75), 0.62], [Vector3(1.75, 3.75, 0.45), 0.72], [Vector3(-0.75, 3.35, 1.45), 0.44], [Vector3(1.15, 4.5, -0.7), 0.55], [Vector3(-1.35, 4.65, -0.5), 0.5], [Vector3(0.62, 3.2, 1.55), 0.36]]:
+		Props.bell(pods, limb[0], limb[1])
+	_shadowless(world._mesh(pods.mesh(), TANK, plant("tank-pods", 0.0015, 0.0, 5.0), false), "GardenTankPods")
 
 
-func _build_furniture() -> void:
+func _tank_structure(solid: ColdKit) -> void:
+	var trim := solid.kit.detail
+	solid.drum("concrete", TANK + Vector3(0, 0.10, 0), 3.2, 0.2, Color("#66716b"))
+	solid.drum("panel", TANK + Vector3(0, 0.44, 0), 2.62, 0.56, Color("#6b7f74"))
+	solid.drum("plates", TANK + Vector3(0, TANK_FOOT - 0.02, 0), 2.46, 0.1, Props.STEEL)
+	solid.drum("plates", TANK + Vector3(0, TANK_FOOT + TANK_HEIGHT + 0.06, 0), 2.46, 0.16, Props.STEEL)
+	for strut in 6:
+		var out := Basis(Vector3.UP, TAU * float(strut) / 6.0 + 0.52)
+		trim.box(TANK + out * Vector3(0, TANK_FOOT + TANK_HEIGHT * 0.5, TANK_RADIUS + 0.09), Vector3(0.09, TANK_HEIGHT, 0.07), Props.IRON, out)
+		trim.box(TANK + out * Vector3(0, 0.34, 1.36), Vector3(0.3, 0.36, 0.14), Props.IRON_LIGHT, out)
+	# The lid was a pressure dome. Its two halves still hang off the hinge ring.
+	for half: float in [-1.0, 1.0]:
+		var lean := Basis(Vector3.BACK, half * -1.05)
+		trim.tube(TANK + Vector3(half * 1.32, TANK_FOOT + TANK_HEIGHT + 0.42, -0.1), 0.62, 0.40, 0.14, Props.STEEL.darkened(0.2), 9, lean)
+	# What is folded up in there: roots round a pale husk with too many ribs.
+	for root in 7:
+		var turn := Basis(Vector3.UP, TAU * float(root) / 7.0)
+		var points := Props.curve([turn * Vector3(0.55, 0.78, 0.0), turn * Vector3(0.88, 1.5, 0.2), turn * Vector3(0.42, 2.35, 0.36), turn * Vector3(0.52, 3.2, -0.1), turn * Vector3(0.30, 4.0, 0.0)], 3)
+		for index in points.size(): points[index] += TANK
+		Props.limb(trim, points, 0.12, 0.075, Props.BARK if root % 2 == 0 else Props.ROOT, 6)
+	trim.ball(TANK + Vector3(0.02, 1.75, 0.1), 0.52, Color("#77806a"), Color("#5f6a55"), 10, 6, 1.45)
+	for rib in 6: trim.tube(TANK + Vector3(0.0, 1.25 + 0.17 * float(rib), 0.22), 0.44, 0.44, 0.035, Color("#8f9880"), 10, Basis(Vector3.RIGHT, 0.24))
+	trim.ball(TANK + Vector3(0.12, 2.62, 0.2), 0.27, Color("#77806a"), Color.TRANSPARENT, 9, 6)
+	# Limbs over the rim, and roots that ran down the outside into the floor.
+	for limb: Array in [
+		[Vector3(-0.35, 3.9, 0.1), Vector3(-0.95, 4.55, 0.4), Vector3(-1.55, 4.1, 0.75), Vector3(-1.55, 3.58, 0.75)],
+		[Vector3(0.35, 3.9, 0.1), Vector3(1.0, 4.7, 0.25), Vector3(1.75, 4.35, 0.45), Vector3(1.75, 3.78, 0.45)],
+		[Vector3(-0.1, 3.9, 0.35), Vector3(-0.45, 4.3, 1.0), Vector3(-0.75, 3.9, 1.45), Vector3(-0.75, 3.38, 1.45)],
+		[Vector3(0.2, 3.9, 0.35), Vector3(0.4, 4.15, 1.1), Vector3(0.62, 3.7, 1.55), Vector3(0.62, 3.22, 1.55)],
+		[Vector3(0.2, 3.9, -0.2), Vector3(0.7, 5.0, -0.5), Vector3(1.15, 5.1, -0.7), Vector3(1.15, 4.52, -0.7)],
+		[Vector3(-0.2, 3.9, -0.2), Vector3(-0.8, 5.1, -0.4), Vector3(-1.35, 5.2, -0.5), Vector3(-1.35, 4.68, -0.5)],
+	]:
+		var points := Props.curve([limb[0], limb[1], limb[2], limb[3]], 4)
+		for index in points.size(): points[index] += TANK
+		Props.limb(trim, points, 0.11, 0.03, Props.BARK, 6)
+	for root in 9:
+		var turn := Basis(Vector3.UP, TAU * float(root) / 9.0 + 0.2)
+		var long := 2.2 + 0.9 * Props.scatter(float(root) * 3.1)
+		var points := Props.curve([turn * Vector3(1.16, 1.3 + 1.4 * Props.scatter(float(root)), 0.1), turn * Vector3(1.30, 0.62, 0.0), turn * Vector3(1.55, 0.06, 0.12), turn * Vector3(long, 0.0, 0.3 * (Props.scatter(float(root) * 7.0) - 0.5))], 3)
+		for index in points.size(): points[index] += TANK
+		Props.limb(trim, points, 0.085, 0.02, Props.BARK if root % 3 != 0 else Props.ROOT, 5)
+	# Level gauge, number plate and a stool someone sits on to watch it.
+	trim.box(TANK + Vector3(-0.62, 0.46, 1.28), Vector3(0.62, 0.34, 0.06), Props.IRON, Basis(Vector3.UP, -0.45))
+
+
+# --- North court -------------------------------------------------------------------------------
+
+func _build_bud_court() -> void:
 	var detail := kit.detail
-	# Brass inlays mark where each interaction happens.
+	Props.harvest_bench(cold, BENCH, 0.0)
+	kit.blocker(BENCH + Vector3(0, 0.8, 0), Vector3(3.0, 1.6, 0.9))
+	bag_hook = Props.drip_stand(cold, DRIP_STAND)
+	kit.blocker(DRIP_STAND + Vector3(0, 0.8, 0), Vector3(0.4, 1.6, 0.4))
+	# The line from the bags runs along the floor and into the bud.
+	cold.cable(DRIP_STAND + Vector3(0.1, 1.2, 0.05), DRIP_STAND + Vector3(0.7, 0.03, -0.35), 0.1, 0.022, Color("#3a7a62"))
+	cold.cable(DRIP_STAND + Vector3(0.7, 0.03, -0.35), BUD + Vector3(-0.5, -0.05, 0.3), 0.01, 0.022, Color("#3a7a62"))
+	# Raised troughs, still planted. Bays stay open for the camera, the court and the curtain.
+	for span: Vector2 in [Vector2(-3.75, -1.90), Vector2(4.73, 7.05)]:
+		var width := span.y - span.x
+		var bed := Vector3((span.x + span.y) * 0.5, 0, -10.95)
+		cold.slab("panel", bed + Vector3(0, 0.44, 0), Vector3(width, 0.48, 1.0), Color("#6b7f74"))
+		cold.slab("planks", bed + Vector3(0, 0.67, 0), Vector3(width - 0.16, 0.06, 0.84), Color("#221f19"))
+		kit.blocker(bed + Vector3(0, 0.9, 0), Vector3(width, 1.5, 1.0))
+	# Bench of soil under the closed bud: somebody built it a bed.
+	cold.drum("concrete", BUD + Vector3(0, -0.04, 0), 1.9, 0.2, Color("#66716b"))
+	kit.detail.tube(BUD + Vector3(0, 0.08, 0), 0.86, 0.78, 0.08, Props.SOIL, 12)
+	kit.blocker(BUD + Vector3(0, 0.7, -0.05), Vector3(1.5, 1.6, 1.0))
+	cold.sign_board(Vector3(1.75, 1.0, -11.35), "夜芽庭 編號 313", Vector2(1.5, 0.34), Color("#1b2723"), Color("#b8d6c4"))
+	detail.box(Vector3(1.75, 0.6, -11.4), Vector3(0.06, 0.8, 0.06), Props.IRON)
+	# Glass from the breach, swept into a heap and left.
+	for shard in 34:
+		var at := Vector3(lerpf(-5.6, -1.4, Props.scatter(float(shard) * 1.9)), 0.215, lerpf(-11.5, -10.0, Props.scatter(float(shard) * 4.7)))
+		var turn := Basis(Vector3.UP, float(shard) * 1.3)
+		detail.sheet(at, at + turn * Vector3(0.2, 0.01, 0.03), at + turn * Vector3(0.07, 0.05, 0.17), Color("#87a094").darkened(0.3 * Props.scatter(float(shard))))
+
+
+# --- East racks -----------------------------------------------------------------------------------
+
+func _build_racks() -> void:
+	var detail := kit.detail
+	var sprigs := kit.batch("rack-sprigs", Props.sprig_mesh(), plant("sprigs", 0.05, 0.4))
+	# Three frames of white growing tube against the east wall, stepped back as they rise.
+	for frame: Vector2 in [Vector2(-8.6, -5.4), Vector2(-4.8, -1.2), Vector2(-0.6, 3.4)]:
+		var long := frame.y - frame.x
+		var middle := (frame.x + frame.y) * 0.5
+		for end: float in [frame.x, middle, frame.y]:
+			detail.box(Vector3(11.75, 1.25, end), Vector3(0.07, 2.1, 0.07), Props.IRON_LIGHT)
+			detail.box(Vector3(11.5, 0.6, end), Vector3(0.07, 1.0, 0.07), Props.IRON_LIGHT, Basis(Vector3.BACK, 0.42))
+		for shelf in 4:
+			var at := Vector3(11.36 + 0.13 * float(shelf), 0.55 + 0.48 * float(shelf), middle)
+			var ruined := shelf == 2 and frame.x < -8.0
+			detail.tube(at, 0.085, 0.085, long, Color("#7f8f86").darkened(0.08 * float(shelf % 2)), 7, Basis(Vector3.RIGHT, PI * 0.5 + (0.13 if ruined else 0.0)))
+			cold.led(at + Vector3(0.14, 0.30, 0), Vector3(0.03, 0.03, long * 0.94), Color("#7dffd0") if shelf != 1 else Color("#1d5a45"), Basis.IDENTITY, 0.5 if shelf == 3 else 1.0)
+			if ruined: continue
+			for plug in int(long / 0.42):
+				if Props.scatter(float(plug) * 2.1 + float(shelf) + middle) < 0.14: continue
+				sprigs.add(at + Vector3(-0.03, 0.06, -long * 0.5 + 0.22 + 0.42 * float(plug)), Vector3.ONE * (0.8 + 0.5 * Props.scatter(float(plug * 7 + shelf))), Basis(Vector3.UP, float(plug)))
+		kit.blocker(Vector3(11.72, 1.0, middle), Vector3(0.7, 1.7, long + 0.1))
+	# Pump cabinet that feeds them, and hose down to the drain.
+	cold.slab("panel", Vector3(4.72, 0.72, -3.4), Vector3(0.7, 1.05, 0.62), Color("#6b7f74"))
+	kit.blocker(Vector3(4.72, 0.9, -3.4), Vector3(0.7, 1.5, 0.62))
+	detail.box(Vector3(4.72, 0.9, -3.08), Vector3(0.5, 0.34, 0.03), Props.IRON)
+	cold.led(Vector3(4.60, 0.95, -3.06), Vector3(0.10, 0.05, 0.02), ACCENT, Basis.IDENTITY, 0.4)
+	cold.led(Vector3(4.78, 0.95, -3.06), Vector3(0.10, 0.05, 0.02), Color("#235c48"))
+	cold.pipe([Vector3(4.36, 0.5, -3.4), Vector3(4.05, 0.5, -3.4), Vector3(4.05, 0.24, -3.4)], 0.055, Props.STEEL)
+
+
+# --- Small things ------------------------------------------------------------------------------------
+
+func _build_clutter() -> void:
+	var detail := kit.detail
+	# Worn hazard corners mark where each interaction happens.
 	for spot: Vector3 in [world.ENTRY, world.SWITCH, world.WETLAND, world.VINE, world.BUDS]:
 		for side: float in [-1.0, 1.0]:
-			detail.box(spot + Vector3(0.42 * side, 0.02, 0), Vector3(0.07, 0.04, 0.56), Props.BRASS)
+			detail.box(spot + Vector3(0.46 * side, 0.008, 0), Vector3(0.06, 0.012, 0.6), ColdKit.HAZARD.darkened(0.3))
 	for x: float in [-3.93, 3.93]:
-		detail.box(Vector3(x, world.GROUND_Y + 0.008, 1.18), Vector3(0.08, 0.02, 15.2), Props.BRASS.darkened(0.1))
-	_stake_sign("濕地床", Vector3(-10.31, 0.92, 4.16), 1.5)
-	_stake_sign("藤蔓層", Vector3(9.93, 1.19, -5.16), 1.42)
-	_stake_sign("夜芽庭", Vector3(0, 1.13, -10.74), 1.57)
-	# Potting corner against the north wall, with the rain barrel under the downpipe.
-	Props.potting_table(kit, Vector3(-9.6, 0.2, -11.15), 0.0)
-	Props.rain_barrel(kit, Vector3(-11.3, 0.2, -11.05))
-	detail.tube(Vector3(-11.75, 2.2, -11.45), 0.06, 0.06, 2.5, Props.IRON_LIGHT, 6)
-	detail.box(Vector3(-11.55, 1.0, -11.3), Vector3(0.4, 0.08, 0.08), Props.IRON_LIGHT, Basis(Vector3.UP, 0.6))
-	Props.watering_can(detail, Vector3(-8.2, 0.2, -11.0), 0.5)
-	Props.watering_can(detail, Vector3(-10.85, 0.2, -10.3), -0.9, Color("#6fa39a"))
-	kit.blocker(Vector3(-10.1, 1.0, -11.15), Vector3(3.6, 1.6, 0.9))
-	# Staging benches of pots and seed trays in the south corners.
-	Props.staging(kit, Vector3(-8.2, 0.2, 8.9), 0.0, 3.6, 1.0)
-	kit.blocker(Vector3(-8.2, 1.0, 8.95), Vector3(3.7, 1.6, 0.7))
-	Props.staging(kit, Vector3(-11.5, 0.2, 6.4), PI * 0.5, 2.6, 5.0)
-	kit.blocker(Vector3(-11.5, 1.0, 6.4), Vector3(0.75, 1.6, 2.7))
-	Props.staging(kit, Vector3(8.0, 0.2, 8.9), 0.0, 3.2, 9.0)
-	kit.blocker(Vector3(8.0, 1.0, 8.95), Vector3(3.3, 1.6, 0.7))
-	Props.garden_seat(kit, Vector3(11.45, 0.2, 7.3), -PI * 0.5)
-	kit.blocker(Vector3(11.5, 1.0, 7.3), Vector3(0.8, 1.6, 1.7))
-	Props.watering_can(detail, Vector3(5.9, 0.2, 8.8), 2.4)
-	# Large pots frame the door and line the terrace ramp.
-	for side: float in [-1.0, 1.0]:
-		Props.pot(detail, Vector3(side * 3.75, 0.2, 8.95), 0.62, 0)
-		Props.pot(detail, Vector3(side * 3.7, 0.2, -7.3), 0.5, 2, Props.BLOOMS[3])
-	var slot := 0
-	for z: float in [3.16, 1.55, -0.43, -2.53, -5.53, -6.89]:
-		for x: float in [5.03, 9.38]:
-			Props.pot(detail, Vector3(x, 0.2, z), 0.4 + 0.08 * float(slot % 2), slot, Props.BLOOMS[slot % Props.BLOOMS.size()])
-			slot += 1
-	# Sundial in the shady north-west bay.
-	Props.sundial(kit, Vector3(-10.2, 0.2, -6.3))
-	kit.blocker(Vector3(-10.2, 1.0, -6.3), Vector3(1.0, 1.6, 1.0))
-	Props.wheelbarrow(kit, Vector3(-14.6, TERRAIN_Y, 7.4), 0.5)
-	# Leave bays for the camera stand, night court and curtain.
-	for span: Vector2 in [Vector2(-7.24, -6.23), Vector2(-3.75, -1.90), Vector2(4.73, 7.05)]:
-		var width := span.y - span.x
-		var bed := Vector3((span.x + span.y) * 0.5, 0, -10.83)
-		kit.surface(brick()).add(bed + Vector3(0, 0.42, 0), Vector3(width, 0.44, 1.25))
-		kit.surface(coping()).add(bed + Vector3(0, 0.66, 0), Vector3(width + 0.12, 0.06, 1.37))
-		kit.surface(surface("soil", Color("#4f3f2e"), Style.ROCK, 0.25)).add(bed + Vector3(0, 0.68, 0), Vector3(width - 0.25, 0.05, 1.0))
-		kit.blocker(bed + Vector3(0, 1.0, 0), Vector3(width, 1.6, 1.25))
-		var count := maxi(1, floori(width / 0.57))
-		for index in count:
-			var stem := bed + Vector3((index + 0.5) * width / count - width * 0.5, 0.7, 0.1 * float(index % 2) - 0.05)
-			var tall := 0.3 + 0.16 * float(index % 3)
-			detail.box(stem + Vector3(0, tall * 0.5, 0), Vector3(0.05, tall, 0.05), Props.LEAF_DARK)
-			for blade in range(4):
-				var around := Basis(Vector3.UP, 1.57 * float(blade) + float(index))
-				Props.leaf(detail, stem, stem + around * Vector3(0.3, 0.16, 0), 0.2, Props.LEAF if blade % 2 == 0 else Props.LEAF_DARK)
-			night_glow.tube(stem + Vector3(0, tall + 0.13, 0), 0.07, 0.15, 0.2, Color("#bfeecd"), 6)
-			night_glow.tube(stem + Vector3(0, tall + 0.29, 0), 0.15, 0.03, 0.14, Color("#e6fbe0"), 6)
+		for dash in 18:
+			if Props.scatter(float(dash) * 3.1 + x) < 0.3: continue
+			detail.box(Vector3(x, world.GROUND_Y + 0.004, -7.2 + 0.9 * float(dash)), Vector3(0.08, 0.01, 0.55), Color("#7e8d84"))
+	cold.sign_board(Vector3(-10.75, 1.12, 4.42), "濕地床 藻池", Vector2(1.2, 0.3), Color("#1b2723"), Color("#b8d6c4"))
+	cold.sign_board(Vector3(9.93, 1.05, -5.16), "藤蔓層", Vector2(0.9, 0.3), Color("#1b2723"), Color("#b8d6c4"))
+	detail.box(Vector3(9.93, 0.62, -5.2), Vector3(0.06, 0.84, 0.06), Props.IRON)
+	# South-west corner: culture benches. South-east: the filter locker.
+	for bench: Array in [[Vector3(-8.0, 0.2, 9.0), 0.0, 3.2], [Vector3(-11.55, 0.2, 6.5), PI * 0.5, 2.4]]:
+		var at: Vector3 = bench[0]
+		var turn := Basis(Vector3.UP, float(bench[1]))
+		var long: float = bench[2]
+		cold.slab("plates", at + Vector3(0, 0.72, 0), Vector3(long, 0.06, 0.62), Props.STEEL, float(bench[1]))
+		for end: float in [-0.46, 0.46]: detail.box(at + turn * Vector3(end * long, 0.36, 0), Vector3(0.08, 0.72, 0.5), Props.IRON, turn)
+		for flask in 9:
+			var spot := at + turn * Vector3(long * (-0.44 + 0.11 * float(flask)), 0.75, 0.14 * (float(flask % 3) - 1.0))
+			var tall := 0.14 + 0.13 * Props.scatter(float(flask) * 2.7 + long)
+			detail.tube(spot + Vector3(0, tall * 0.5, 0), 0.085, 0.035, tall, Color("#28443a"), 7)
+			detail.tube(spot + Vector3(0, tall + 0.03, 0), 0.032, 0.036, 0.07, Color("#5d776b"), 6)
+			if flask % 3 != 1: cold.led(spot + Vector3(0, 0.035, 0), Vector3(0.13, 0.05, 0.13), ACCENT if flask % 2 == 0 else Color("#2c8f6b"))
+		kit.blocker(at + Vector3(0, 0.8, 0), Vector3(long + 0.1, 1.6, 0.66), float(bench[1]))
+	_build_locker()
+	# Oxygen gauge on the west wall. The needle belongs to garden_life.
+	detail.box(GAUGE + Vector3(-0.06, 0, 0), Vector3(0.12, 0.9, 1.5), Props.IRON)
+	cold.slab("panel", GAUGE + Vector3(0.18, -0.62, 0), Vector3(0.5, 0.9, 1.3), Color("#6b7f74"))
+	kit.blocker(GAUGE + Vector3(0.18, -0.5, 0), Vector3(0.5, 1.6, 1.3))
+	gauge_pivot = GAUGE + Vector3(0.30, 0.34, 0.46)
+	detail.box(GAUGE + Vector3(0.22, 0.34, 0), Vector3(1.0, 0.86, 0.9), Props.IRON)
+	detail.tube(gauge_pivot, 0.36, 0.36, 0.04, Props.PAPER, 18, Basis(Vector3.RIGHT, PI * 0.5))
+	for tick in 9:
+		var turn := Basis(Vector3.BACK, 2.0 - 0.5 * float(tick))
+		detail.box(gauge_pivot + turn * Vector3(0, 0.30, 0.03), Vector3(0.02, 0.07, 0.01), Props.RUBBER if tick < 7 else ColdKit.RUST, turn)
+	cold.sign_board(GAUGE + Vector3(0.24, -0.26, 0.68), "供氧 892 人份", Vector2(1.0, 0.24), Color("#1b2723"), Color("#b8d6c4"))
+	Props.coat_hooks(detail, Vector3(3.55, 0.2, 9.15), PI)
+	# Drums, crates, a tipped trolley, hose: nobody finished the shift.
+	cold.barrel(Vector3(-11.3, 0.2, 5.0), Color("#4f6558"))
+	cold.barrel(Vector3(5.1, 0.2, 9.0), Color("#4f6558"))
+	cold.barrel(Vector3(5.75, 0.2, 8.95), Color("#6b7f74"), true, 0.5)
+	cold.crate(Vector3(11.5, 0.2, 4.35), 0.62, Color("#59645a"), 0.2)
+	cold.crate(Vector3(4.65, 0.2, 5.0), 0.45, Color("#59645a"), 0.5)
+	cold.crate(Vector3(-4.8, 0.2, -6.9), 0.5, Color("#59645a"), 0.35)
+	cold.vent(Vector3(-3.9, 0.2, -11.6), 0.0, 0.7, Color("#6b7f74"))
+	cold.cable(Vector3(-11.9, 2.9, -7.6), Vector3(-9.4, 4.9, 1.0), 0.8, 0.035)
+	cold.cable(Vector3(11.9, 2.9, 5.3), Vector3(9.4, 4.9, 1.0), 0.6, 0.035)
+	for hose: Array in [[Vector3(-3.4, 0.23, 6.9), Vector3(-4.0, 0.23, 8.8)], [Vector3(-3.4, 0.23, 6.9), Vector3(-2.7, 0.23, 7.9)], [Vector3(-2.7, 0.23, 7.9), Vector3(-3.6, 0.23, 9.2)]]:
+		cold.cable(hose[0], hose[1], 0.0, 0.06, Color("#3d5a4c"))
+	cold.stencil("藥植 07", Vector3(3.0, 0.2, -1.2), 0.42, Color("#8ea096"))
+	cold.stencil("勿踏根", Vector3(-2.9, 0.2, -5.6), 0.38, Color("#8ea096"))
+	cold.stencil("892", Vector3(-9.8, 0.2, -5.6), 0.6, Color("#8ea096"))
+	# Specimen labels stuck in the floor joints, papers off a clipboard.
+	for sheet in 16:
+		var at := Vector3(lerpf(-3.7, 3.7, Props.scatter(float(sheet) * 2.3)), 0.212, lerpf(-7.2, 8.8, Props.scatter(float(sheet) * 5.9)))
+		detail.box(at, Vector3(0.17, 0.006, 0.24), Props.PAPER.darkened(0.1 + 0.4 * Props.scatter(float(sheet))), Basis(Vector3.UP, float(sheet) * 2.1))
 
 
-func _build_indoor_planting() -> void:
+func _build_locker() -> void:
+	# Used filters hang by number. Hook 39 is empty but for a slip of paper.
 	var detail := kit.detail
-	var baskets := kit.batch("baskets", Props.basket_mesh(), plant("hanging", 0.09))
-	for index in range(BASKETS.size()):
-		var hook := BASKETS[index]
-		baskets.add(hook, Vector3.ONE * 1.25, Basis(Vector3.UP, float(index) * 1.3), Props.BLOOMS[index % Props.BLOOMS.size()].lerp(Color.WHITE, 0.35))
-		if absf(hook.x) > 10.0:
-			detail.box(Vector3(signf(hook.x) * 11.8, hook.y + 0.04, hook.z), Vector3(1.0, 0.05, 0.05), Props.IRON)
-			detail.box(Vector3(signf(hook.x) * 11.9, hook.y - 0.22, hook.z), Vector3(0.7, 0.04, 0.04), Props.IRON_LIGHT, Basis(Vector3.BACK, signf(hook.x) * 0.75))
-		else:
-			detail.box(hook + Vector3(0, 0.04, -0.25), Vector3(0.05, 0.05, 0.6), Props.IRON)
-	# Trellis panels in the north corners and vines trailing from every transom.
-	var vines := kit.batch("vines", Props.vine_mesh(), plant("vines", 0.05))
-	for side: float in [-1.0, 1.0]:
-		Props.trellis(detail, Vector3(side * 11.7, 0.2, NORTH_Z + 0.32), Vector3(side * 7.9, 0.2, NORTH_Z + 0.32), 3.0, Props.WOOD)
-	for index in range(46):
-		var x := -11.6 + 23.2 * Props.scatter(float(index) * 1.9)
-		var corner := absf(x) > 7.9
-		var top := 3.2 if corner else (EAVE if index % 2 == 0 else TRANSOM)
-		vines.add(Vector3(x, top - 0.1 * Props.scatter(float(index)), NORTH_Z + (0.4 if corner else 0.12)), Vector3.ONE * (1.0 + 0.5 * Props.scatter(float(index) * 4.0)), Basis(Vector3.UP, float(index)))
-	for side: float in [-1.0, 1.0]:
-		for index in range(18):
-			var z := lerpf(NORTH_Z + 0.5, SOUTH_Z - 0.6, Props.scatter(float(index) * 2.7 + side))
-			vines.add(Vector3(side * (WALL_X - 0.14), TRANSOM if index % 3 != 0 else EAVE, z), Vector3.ONE * (0.9 + 0.6 * Props.scatter(float(index) * 5.0)), Basis(Vector3.UP, PI * 0.5 + float(index)))
-		for z: float in STUB_ARCHES:
-			for strand in range(3):
-				vines.add(Vector3(side * (STUB_REACH + 0.5 * float(strand)), arch_y(STUB_REACH + 0.5 * float(strand)) - 0.05, z), Vector3.ONE * (1.1 + 0.3 * float(strand)), Basis(Vector3.UP, float(strand)))
-	# Touch-me-nots ring the pond and stand by the door; ferns fill the shade.
-	var shy := kit.batch("touch-me-not", Props.fern_mesh(), plant("touch-me-not", 0.03, 1.0))
-	for index in range(14):
-		var around := Basis(Vector3.UP, TAU * float(index) / 14.0 + 0.2)
-		shy.add(POND + around * Vector3(POND_RADIUS + 0.62, 0.02, 0), Vector3.ONE * (0.75 + 0.25 * Props.scatter(float(index))), around)
-	for at: Vector3 in [Vector3(-3.3, 0.2, 9.0), Vector3(3.25, 0.2, 9.05), Vector3(-9.5, 0.2, -5.8), Vector3(-10.9, 0.2, -6.7), Vector3(-10.4, 0.2, -5.6)]:
-		shy.add(at, Vector3.ONE * 0.9, Basis(Vector3.UP, at.x))
-	var ferns := kit.batch("ferns", Props.fern_mesh(), plant("ferns", 0.04))
-	for index in range(26):
-		var at := Vector3(lerpf(-11.7, -4.6, Props.scatter(float(index) * 1.7)), 0.2, lerpf(-7.7, -7.0, Props.scatter(float(index) * 3.1)))
-		if index % 3 == 0: at = Vector3(-11.6 + 0.4 * Props.scatter(float(index)), 0.2, lerpf(-7.6, -4.9, Props.scatter(float(index) * 2.3)))
-		if index % 3 == 1: at = Vector3(lerpf(9.6, 11.7, Props.scatter(float(index) * 2.1)), 0.2, lerpf(-7.7, -7.2, Props.scatter(float(index))))
-		ferns.add(at, Vector3.ONE * (0.8 + 0.7 * Props.scatter(float(index) * 5.0)), Basis(Vector3.UP, float(index)))
-	ferns.add(ISLET + Vector3(-0.3, 0, 0.3), Vector3.ONE * 1.1)
-	# Toadstools in the damp corners, and glowing moss where the light never reaches.
-	var toadstools := kit.batch("toadstools", Props.toadstool_mesh(), world._vertex_color_material("scenery-detail"))
-	for index in range(18):
-		var home := Vector3(-11.3, 0.2, -5.2) if index % 2 == 0 else Vector3(-11.2, 0.2, 4.4)
-		if index % 5 == 4: home = Vector3(11.3, 0.2, -7.5)
-		var at := home + Vector3(1.4 * Props.scatter(float(index) * 2.3), 0, 0.9 * Props.scatter(float(index) * 4.1) - 0.45)
-		toadstools.add(at, Vector3.ONE * (0.8 + 0.9 * Props.scatter(float(index))), Basis(Vector3.UP, float(index)), Color("#d9573f") if index % 3 != 0 else Color("#e8c27a"))
-	for index in range(40):
-		var at := Vector3(-11.8 + 0.5 * Props.scatter(float(index) * 1.1), 0.21, lerpf(-11.4, 9.0, Props.scatter(float(index) * 3.7)))
-		if index % 4 == 1: at = Vector3(11.8 - 0.5 * Props.scatter(float(index) * 1.1), 0.21, lerpf(-11.4, 5.8, Props.scatter(float(index) * 3.7)))
-		if index % 4 == 2: at = Vector3(lerpf(-11.5, 11.5, Props.scatter(float(index) * 2.9)), 0.21, -11.55 + 0.3 * Props.scatter(float(index)))
-		if index % 4 == 3: at = POND + Basis(Vector3.UP, float(index)) * Vector3(POND_RADIUS + 0.38, 0.01, 0)
-		if world.WETLAND_WATER.has_point(Vector2(at.x, at.z)): at.y = WATER_Y + 0.02
-		var size := 0.12 + 0.2 * Props.scatter(float(index) * 6.1)
-		night_glow.tube(at, size, size * 0.5, 0.05, Color("#6fd08a") if index % 3 != 0 else Color("#5fc4cc"), 6)
-	for index in range(9):
-		var at := Vector3(-11.2 + 1.2 * Props.scatter(float(index) * 2.0), 0.2, -5.4 + 1.0 * Props.scatter(float(index) * 5.0))
-		night_glow.tube(at + Vector3(0, 0.07, 0), 0.025, 0.02, 0.14, Color("#d8f0e0"), 4)
-		night_glow.tube(at + Vector3(0, 0.17, 0), 0.1, 0.02, 0.09, Color("#6fd6e4"), 6)
+	cold.slab("panel", LOCKER + Vector3(0, 0.95, 0.16), Vector3(2.5, 1.9, 0.24), Color("#5a6a61"))
+	kit.blocker(LOCKER + Vector3(0, 0.95, 0.1), Vector3(2.5, 1.9, 0.5))
+	for slot in 40:
+		var at := LOCKER + Vector3(-1.08 + 0.24 * float(slot % 10), 1.62 - 0.40 * float(slot / 10), 0.0)
+		detail.box(at + Vector3(0, 0.11, 0.0), Vector3(0.03, 0.03, 0.1), Props.STEEL)
+		if slot == 38:
+			detail.box(at + Vector3(0, -0.02, -0.02), Vector3(0.15, 0.2, 0.01), Props.PAPER)
+			continue
+		if slot > 38: continue
+		detail.tube(at + Vector3(0, -0.04, -0.02), 0.085, 0.085, 0.13, Color("#46534b").darkened(0.35 * Props.scatter(float(slot) * 1.9)), 8, Basis(Vector3.RIGHT, PI * 0.5))
+		detail.tube(at + Vector3(0, -0.04, -0.09), 0.055, 0.055, 0.02, Color("#1c1d18"), 7, Basis(Vector3.RIGHT, PI * 0.5))
+
+
+# --- Growth ----------------------------------------------------------------------------------------------
+
+func _build_growth() -> void:
+	var fronds := kit.batch("fronds", Props.frond_mesh(), plant("fronds", 0.07, 0.25))
+	var broads := kit.batch("broads", Props.broad_mesh(), plant("broads", 0.05))
+	var fungi := kit.batch("fungi", Props.fungus_mesh(), plant("fungi", 0.0))
+	var stalks := kit.batch("stalks", Props.stalk_mesh(), plant("stalks", 0.012, 0.0, 4.0))
+	var vines := kit.batch("vines", Props.vine_mesh(), plant("vines", 0.022))
+	for row: Array in FRONDS: fronds.add(Vector3(row[0], row[1], row[2]), Vector3.ONE * float(row[3]), Basis(Vector3.UP, float(row[0]) * 1.7))
+	for row: Array in BROADS:
+		broads.add(Vector3(row[0], row[1], row[2]), Vector3.ONE * float(row[3]), Basis(Vector3.UP, float(row[2]) * 1.3))
+		kit.contact(Vector3(row[0], row[1], row[2]), 1.3 * float(row[3]), 1.0 * float(row[3]))
+	for row: Array in FUNGI: fungi.add(Vector3(row[0], row[1], row[2]), Vector3.ONE * (0.9 + 0.7 * Props.scatter(float(row[0]))), Basis(Vector3.UP, float(row[2])))
+	for row: Array in STALKS:
+		if not world.in_dress_reach(Vector2(float(row[0]), float(row[1]))): continue
+		stalks.add(Vector3(row[0], TERRAIN_Y, row[1]), Vector3.ONE * float(row[2]), Basis(Vector3.UP, float(row[3])))
+		kit.contact(Vector3(row[0], TERRAIN_Y, row[1]), 1.2 * float(row[2]), 0.9 * float(row[2]))
+	for row: Array in VINES: vines.add(Vector3(row[0], row[1], row[2]), Vector3(1.0, float(row[3]), 1.0), Basis(Vector3.UP, float(row[2]) * 2.1 + float(row[0])))
+	# Troughs of the north court, planted twice over.
+	for row: Array in [[-3.3, 0.55], [-2.75, 0.7], [-2.2, 0.5], [5.1, 0.6], [5.7, 0.75], [6.35, 0.6], [6.8, 0.5]]:
+		fronds.add(Vector3(float(row[0]), 0.7, -10.95), Vector3.ONE * float(row[1]), Basis(Vector3.UP, float(row[0])))
+
+
+## 312 pots in two fields. Someone waters every one of them; no one says who.
+func _build_pots() -> void:
+	var pots := kit.batch("numbered-pots", Props.pot_mesh(), world._vertex_color_material("scenery-detail"))
+	var seedlings := kit.batch("numbered-seedlings", Props.seedling_mesh(), plant("seedlings", 0.35, 0.0, 2.8))
+	var clay: Array[Color] = [Color("#6d4a38"), Color("#7b5644"), Color("#5a4034"), Color("#69716a"), Color("#8b8f80"), Color("#3f4a45")]
+	var number := 0
+	for field in POT_FIELDS:
+		for row in POT_ROWS:
+			for column in POT_COLUMNS:
+				var jitter := Vector2(Props.scatter(float(number) * 1.31) - 0.5, Props.scatter(float(number) * 2.77) - 0.5) * 0.13
+				var at := Vector3(field.x + POT_STEP * float(column) + jitter.x, TERRAIN_Y, field.y + POT_STEP * float(row) + jitter.y)
+				var size := 0.92 + 0.28 * Props.scatter(float(number) * 3.9)
+				var fallen := number % 71 == 40
+				var turn := Basis(Vector3.UP, float(number) * 2.4)
+				if fallen: turn = turn * Basis(Vector3.BACK, 1.45)
+				pots.add(at + Vector3(0, 0.13 if fallen else 0.0, 0), Vector3.ONE * size, turn, clay[int(Props.scatter(float(number) * 6.1) * 5.99)])
+				if number != EMPTY_POT and not fallen:
+					var dead := number in DEAD_POTS
+					seedlings.add(at + Vector3(0, 0.22 * size, 0), Vector3.ONE * size * (0.7 + 0.75 * Props.scatter(float(number) * 4.7)), turn * Basis(Vector3.BACK, 0.9 if dead else 0.0), Color(0.75, 0.6, 0.45, 0.5) if dead else Color.WHITE)
+				number += 1
+		# Duckboards between the rows, and a stake with the running number.
+		for row in [3, 7]: kit.detail.box(Vector3(field.x + 3.7, TERRAIN_Y + 0.02, field.y + POT_STEP * (float(row) + 0.5)), Vector3(8.2, 0.03, 0.12), Color("#3a4039"))
+	for plate: Array in [["001–156", Vector3(-3.35, 0.42, 11.1)], ["157–312", Vector3(3.45, 0.42, 11.1)]]:
+		cold.sign_board(plate[1], plate[0], Vector2(0.72, 0.22), Color("#1b2723"), Color("#b8d6c4"))
+		kit.detail.box((plate[1] as Vector3) - Vector3(0, 0.2, 0.04), Vector3(0.05, 0.4, 0.05), Props.IRON)
+	var cans: Array[Color] = [Color("#5f7f8a"), Color("#8b8f80"), Color("#7a5a44"), Color("#4f6558"), Color("#a08a4a"), Color("#59595f"), Color("#7f4a44")]
+	for can in cans.size(): Props.watering_can(kit.detail, Vector3([-2.95, -3.25, 2.75, 3.1, -2.9, 2.8, 3.15][can], TERRAIN_Y, [12.4, 15.3, 13.2, 16.6, 18.3, 18.9, 11.9][can]), float(can) * 1.9, cans[can], 0.9 + 0.12 * float(can % 3))
+
+
+## The specimen that left: a trunk of braided roots through the north wall,
+## as thick as a doorway, still wearing the ring it was clamped with.
+func _build_escapee() -> void:
+	var growth := Kit.Sculpt.new()
+	for strand in 7:
+		var turn := Basis(Vector3.UP, TAU * float(strand) / 7.0)
+		var knots: Array[Vector3] = [turn * Vector3(1.55, -0.1, 0.0), turn * Vector3(0.75, 0.9, 0.3), turn * Vector3(0.45, 2.1, 0.45), turn * Vector3(0.55, 3.5, -0.2), turn * Vector3(0.38, 4.9, 0.25), Vector3(0.35, 6.2, 0.1) + turn * Vector3(0.12, 0, 0)]
+		Props.limb(growth, Props.curve(knots, 4), 0.42 - 0.03 * float(strand % 3), 0.16, Props.BARK if strand % 2 == 0 else Props.ROOT.darkened(0.25), 7)
+		# A lit seam follows every other strand.
+		if strand % 2 == 0:
+			var seam := Props.curve(knots, 4)
+			for index in seam.size() - 1: growth.ribbon(seam[index] + turn * Vector3(0.18, 0, 0.18) + Vector3(0, 0, 0.26), seam[index + 1] + turn * Vector3(0.16, 0, 0.16) + Vector3(0, 0, 0.24), 0.06, Props.LIT)
+	# Crown: over the wall and back in through the missing roof lights, holding bells
+	# the size of a person above the court.
+	var crown := [
+		[Vector3(0.1, 5.4, 0.3), Vector3(-1.7, 7.3, 2.6), Vector3(-2.7, 5.3, 4.3), 1.7], [Vector3(0.2, 5.8, 0.3), Vector3(-0.5, 7.9, 3.0), Vector3(-0.8, 5.9, 4.8), 2.0],
+		[Vector3(0.4, 5.6, 0.3), Vector3(1.0, 7.7, 2.6), Vector3(1.5, 5.7, 4.4), 1.6], [Vector3(0.4, 5.0, 0.2), Vector3(2.4, 7.2, 1.8), Vector3(3.3, 5.8, 3.9), 1.9],
+		[Vector3(0.4, 5.9, 0.0), Vector3(3.4, 7.7, 0.7), Vector3(5.6, 6.9, 1.4), 1.9], [Vector3(0.1, 5.2, 0.2), Vector3(-3.6, 7.0, 0.6), Vector3(-5.6, 6.2, 1.2), 1.8],
+	]
+	for limb: Array in crown:
+		var tip: Vector3 = limb[2]
+		Props.limb(growth, Props.curve([limb[0], limb[1], tip, tip - Vector3(0, 0.25, 0)], 5), 0.2, 0.05, Props.BARK, 6)
+		Props.bell(growth, tip - Vector3(0, 0.25, 0), limb[3], Basis(Vector3.BACK, signf(tip.x) * 0.10))
+	for blade in 11:
+		var turn := Basis(Vector3.UP, 0.62 * float(blade) + 0.3)
+		var root := Vector3(0.2, 1.9 + 0.38 * float(blade), 0.1) + turn * Vector3(0.4, 0, 0)
+		var knee := root + turn * Vector3(1.0, 0.55, 0)
+		Props.leaf(growth, root, knee, 0.62, Props.LEAF)
+		Props.leaf(growth, knee - turn * Vector3(0.14, 0.06, 0), knee + turn * Vector3(1.0, -0.75, 0), 0.6, Props.LEAF_DARK if blade % 2 == 0 else Props.LEAF_LIGHT)
+	_named_growth(growth, TRUNK, "GardenEscapee", 0.0011)
+	# The arm that broke the wall reaches in over the court.
+	var arm := Kit.Sculpt.new()
+	for finger: Array in [
+		[Vector3(0, 1.2, 0), Vector3(0.2, 2.5, 1.6), Vector3(0.1, 2.9, 3.4), Vector3(-0.4, 2.7, 4.6), 0.30, 0.8],
+		[Vector3(0.2, 1.6, 0.2), Vector3(0.8, 3.0, 1.8), Vector3(1.3, 3.4, 3.4), Vector3(1.9, 3.0, 4.5), 0.24, 0.65],
+		[Vector3(-0.1, 2.0, 0.2), Vector3(-0.5, 3.4, 1.8), Vector3(-1.0, 3.6, 3.2), Vector3(-1.6, 3.1, 4.3), 0.2, 0.55],
+	]:
+		Props.limb(arm, Props.curve([finger[0], finger[1], finger[2], finger[3]], 5), finger[4], 0.05, Props.BARK, 7)
+		Props.bell(arm, finger[3], finger[5])
+	for sucker in 5:
+		var from := Vector3(-0.8 + 0.4 * float(sucker), 1.0, 2.8)
+		Props.limb(arm, Props.curve([from, from + Vector3(0.05, 0.2, 0.7), from + Vector3(0.1 * float(sucker - 2), -0.55, 1.0), from + Vector3(0.22 * float(sucker - 2), -0.85, 1.7)], 3), 0.09, 0.02, Props.ROOT.darkened(0.3), 5)
+	_named_growth(arm, TRUNK, "GardenBreachArm", 0.0)
+	# The clamp ring, sheared off its bolts and carried up with the trunk.
+	for part in 12:
+		if part in [2, 3]: continue
+		var out := Basis(Vector3.UP, TAU * float(part) / 12.0)
+		kit.detail.box(TRUNK + Vector3(0.15, 3.35 + 0.05 * float(part % 6), 0) + out * Vector3(0, 0, 1.0), Vector3(0.56, 0.26, 0.1), Props.STEEL if part % 5 != 0 else ColdKit.RUST, out)
+	kit.contact(TRUNK, 4.4, 3.4)
+	cold.rubble(TRUNK + Vector3(1.9, 0, 1.7), 1.1, 11, Color("#6d7871"))
+	cold.rubble(TRUNK + Vector3(-1.8, 0, 1.9), 0.9, 8, Color("#6d7871"))
+
+
+func _named_growth(sculpt: Kit.Sculpt, at: Vector3, label: String, flex: float) -> void:
+	var made: MeshInstance3D = world._mesh(sculpt.mesh(), at, plant(label, flex, 0.0, 9.0), false)
+	made.name = label
+
+
+# --- Outside -------------------------------------------------------------------------------------------------
+
+func _build_plant_yard() -> void:
+	var detail := kit.detail
+	var body := Color("#64776c")
+	# West: the air plant. One intake still turns; the other has been grown over.
+	cold.slab("panel", Vector3(-15.6, 1.72, -3.4), Vector3(3.3, 3.2, 3.2), body)
+	cold.slab("concrete", Vector3(-15.6, 0.16, -3.2), Vector3(3.9, 0.2, 4.2), Color("#69756e"))
+	detail.tube(FAN - Vector3(0, 0, 0.06), 1.3, 1.3, 0.12, Props.RUBBER, 20, Basis(Vector3.RIGHT, PI * 0.5))
+	for rib in 20:
+		var turn := Basis(Vector3.BACK, TAU * float(rib) / 20.0)
+		detail.box(FAN + turn * Vector3(0, 1.26, 0.12), Vector3(0.42, 0.10, 0.34), Props.IRON_LIGHT, turn)
+	for bar in 2: detail.box(FAN + Vector3(0, 0, 0.27), Vector3(2.5, 0.05, 0.04), Props.IRON, Basis(Vector3.BACK, PI * 0.5 * float(bar) + 0.3))
+	cold.led(Vector3(-14.35, 0.62, -1.76), Vector3(0.14, 0.14, 0.03), ACCENT, Basis.IDENTITY, 0.45)
+	cold.sign_board(Vector3(-15.6, 3.12, -1.74), "供氧 892 人份", Vector2(2.4, 0.36), Color("#1b2723"), Color("#b8d6c4"))
+	cold.slab("panel", Vector3(-16.0, 1.25, 4.6), Vector3(2.8, 2.3, 2.4), body.darkened(0.25))
+	detail.tube(Vector3(-16.0, 1.3, 5.82), 0.9, 0.9, 0.08, Props.RUBBER, 16, Basis(Vector3.RIGHT, PI * 0.5))
+	cold.pipe([Vector3(-15.6, 3.3, -4.2), Vector3(-15.6, 4.3, -4.2), Vector3(-12.6, 4.3, -4.2), Vector3(-12.2, 3.2, -4.2)], 0.34, Props.STEEL)
+	cold.drum("corrugated", Vector3(-17.6, 3.6, -8.6), 1.1, 7.0, Color("#5a6660"))
+	for hoop: float in [2.2, 4.4, 6.6]: detail.tube(Vector3(-17.6, hoop, -8.6), 0.6, 0.6, 0.12, ColdKit.RUST, 12)
+	cold.ladder(Vector3(-17.0, TERRAIN_Y, -8.05), 6.4, 0.0)
+	# East: nutrient tanks. The strips are their sight glasses; none is above half.
+	for tank: Array in [[15.5, -6.4, 2.6, 4.6, 0.42], [15.2, -2.4, 2.2, 3.8, 0.16], [16.4, 5.4, 2.6, 4.2, 0.3]]:
+		var at := Vector3(float(tank[0]), TERRAIN_Y, float(tank[1]))
+		var wide: float = tank[2]
+		var tall: float = tank[3]
+		cold.drum("panel", at + Vector3(0, 0.4 + tall * 0.5, 0), wide, tall, body)
+		cold.dome("panel", at + Vector3(0, 0.4 + tall, 0), wide, 0.5, body.darkened(0.1))
+		cold.drum("concrete", at + Vector3(0, 0.2, 0), wide + 0.4, 0.4, Color("#69756e"))
+		detail.box(at + Vector3(-0.2, 0.5 + tall * 0.5, wide * 0.5 + 0.02), Vector3(0.24, tall * 0.8, 0.08), Props.RUBBER)
+		var level := tall * 0.76 * float(tank[4])
+		cold.led(at + Vector3(-0.2, 0.52 + tall * 0.12 + level * 0.5, wide * 0.5 + 0.07), Vector3(0.12, level, 0.03), ACCENT)
+		cold.ladder(at + Vector3(wide * 0.3, 0.3, wide * 0.44), tall, 0.5)
+	cold.pipe([Vector3(15.5, 0.8, -5.0), Vector3(15.3, 0.8, -3.6)], 0.14, Props.STEEL)
+	cold.pipe([Vector3(14.3, 2.6, -6.4), Vector3(13.1, 2.6, -6.4), Vector3(12.4, 2.6, -6.4)], 0.16, Props.STEEL)
+	cold.pipe([Vector3(14.2, 1.9, -2.4), Vector3(13.1, 1.9, -2.4), Vector3(12.4, 1.9, -2.4)], 0.12, Props.STEEL)
+	# Perimeter fence, pushed flat where the trunk came down on it.
+	cold.fence(Vector3(-18.4, TERRAIN_Y, -18.4), Vector3(-7.4, TERRAIN_Y, -18.4), 2.2, Props.STEEL, false)
+	cold.fence(Vector3(0.6, TERRAIN_Y, -18.4), Vector3(18.4, TERRAIN_Y, -18.4), 2.2, Props.STEEL, false)
+	for rail in 7: detail.box(Vector3(-6.8 + 1.1 * float(rail), 0.22, -18.0 - 0.1 * float(rail % 2)), Vector3(1.0, 0.05, 0.05), Props.STEEL, Basis.from_euler(Vector3(0.1, 0.3 * float(rail % 3) - 0.3, 0.1)))
 
 
 func _build_forecourt() -> void:
 	var detail := kit.detail
-	var hedge := kit.surface(surface("hedge", Color("#3f7446"), Style.HEDGE))
-	var flowers := kit.batch("flowers", Props.flower_mesh(), plant("flowers", 0.06))
-	var stones := kit.batch("flagstones", Props.flagstone_mesh(), world._vertex_color_material("scenery-detail"))
-	# Flagstones follow the path out to the welcome avenue, two abreast and uneven.
-	for segment in range(PATH.size() - 1):
-		var from := PATH[segment]
-		var to := PATH[segment + 1]
-		var steps := int(from.distance_to(to) / 0.85)
-		for step in range(steps):
-			for lane: float in [-1.0, 1.0]:
-				var seed_value := float(segment) * 31.0 + float(step) * 2.0 + lane
-				var across := (to - from).normalized().orthogonal() * lane * (0.42 + 0.14 * Props.scatter(seed_value))
-				var at := from.lerp(to, (float(step) + 0.5 + 0.3 * lane * Props.scatter(seed_value + 5.0)) / float(steps)) + across
-				if not world.in_dress_reach(at): continue
-				var tone := 0.82 + 0.16 * Props.scatter(seed_value + 9.0)
-				stones.add(Vector3(at.x, TERRAIN_Y - 0.02, at.y), Vector3(0.9 + 0.3 * Props.scatter(seed_value + 2.0), 1.0, 0.8 + 0.25 * Props.scatter(seed_value + 3.0)), Basis(Vector3.UP, seed_value), Color(tone * 0.6, tone * 0.62, tone * 0.54))
-	# A paved apron in front of the door.
-	for index in range(26):
-		var at := Vector3(-4.6 + 9.2 * Props.scatter(float(index) * 1.9), TERRAIN_Y - 0.02, 10.2 + 1.9 * Props.scatter(float(index) * 4.3))
-		if absf(at.x) < 1.1: continue
-		var tone := 0.8 + 0.18 * Props.scatter(float(index))
-		stones.add(at, Vector3(1.0, 1.0, 0.9), Basis(Vector3.UP, float(index)), Color(tone * 0.6, tone * 0.62, tone * 0.54))
-	for index in range(PARTERRES.size()):
-		var bed := PARTERRES[index]
-		var center := bed.get_center()
-		# Clipped hedge on all four sides, with taller corner blocks.
-		for edge: float in [-1.0, 1.0]:
-			hedge.add(Vector3(center.x, TERRAIN_Y + 0.3, center.y + edge * (bed.size.y * 0.5 - 0.25)), Vector3(bed.size.x, 0.6, 0.5))
-			hedge.add(Vector3(center.x + edge * (bed.size.x * 0.5 - 0.25), TERRAIN_Y + 0.3, center.y), Vector3(0.5, 0.6, bed.size.y - 1.0))
-			for corner: float in [-1.0, 1.0]:
-				var at := Vector3(center.x + edge * (bed.size.x * 0.5 - 0.3), TERRAIN_Y, center.y + corner * (bed.size.y * 0.5 - 0.3))
-				hedge.add(at + Vector3(0, 0.45, 0), Vector3(0.72, 0.9, 0.72))
-				detail.tube(at + Vector3(0, 1.05, 0), 0.34, 0.1, 0.34, Color("#4c8650"), 6)
-		kit.surface(surface("soil", Color("#4f3f2e"), Style.ROCK, 0.25)).add(Vector3(center.x, TERRAIN_Y + 0.03, center.y), Vector3(bed.size.x - 1.0, 0.06, bed.size.y - 1.0))
-		for flower in range(70):
-			var seed_value := float(index) * 100.0 + float(flower)
-			var at := Vector3(lerpf(bed.position.x + 0.7, bed.end.x - 0.7, Props.scatter(seed_value * 1.3)), TERRAIN_Y + 0.06, lerpf(bed.position.y + 0.7, bed.end.y - 0.7, Props.scatter(seed_value * 2.9)))
-			if Vector2(at.x, at.z).distance_to(center) < 0.9: continue
-			# Drifts of one colour read better than confetti.
-			var drift := int(floor((at.x - bed.position.x) / 1.6 + (at.z - bed.position.y) / 2.2))
-			flowers.add(at, Vector3.ONE * (1.1 + 0.6 * Props.scatter(seed_value)), Basis(Vector3.UP, seed_value), Props.BLOOMS[posmod(drift + index, Props.BLOOMS.size())])
-	# Loose flowers and ferns along the foot of the walls.
-	var ferns := kit.batch("ferns", Props.fern_mesh(), plant("ferns", 0.04))
-	for index in range(120):
-		var seed_value := float(index) * 1.37
-		var lap := Props.scatter(seed_value) * 4.0
-		var along := Props.scatter(seed_value * 3.1)
-		var out := 0.5 + 1.6 * Props.scatter(seed_value * 5.3)
-		var at := Vector3(lerpf(HOUSE.position.x, HOUSE.end.x, along), TERRAIN_Y, HOUSE.position.y - out)
-		if lap >= 3.0: at = Vector3(lerpf(HOUSE.position.x, HOUSE.end.x, along), TERRAIN_Y, HOUSE.end.y + out)
-		elif lap >= 2.0: at = Vector3(HOUSE.end.x + out, TERRAIN_Y, lerpf(HOUSE.position.y, HOUSE.end.y, along))
-		elif lap >= 1.0: at = Vector3(HOUSE.position.x - out, TERRAIN_Y, lerpf(HOUSE.position.y, HOUSE.end.y, along))
-		if absf(at.x) < DOOR_HALF + 1.6 and at.z > 0.0: continue
-		if index % 3 == 0:
-			flowers.add(at, Vector3.ONE * (1.1 + 0.5 * Props.scatter(seed_value)), Basis(Vector3.UP, seed_value), Props.BLOOMS[index % Props.BLOOMS.size()])
-		else:
-			ferns.add(at, Vector3.ONE * (0.9 + 0.9 * Props.scatter(seed_value * 7.0)), Basis(Vector3.UP, seed_value))
-	# Ferns, wild flowers and toadstools gather in drifts across the clearing.
-	var toadstools := kit.batch("toadstools", Props.toadstool_mesh(), world._vertex_color_material("scenery-detail"))
-	for index in range(420):
-		var seed_value := float(index) * 0.731
-		var spot := Vector2(lerpf(-21.0, 21.0, Props.scatter(seed_value)), lerpf(-20.0, 26.0, Props.scatter(seed_value * 3.7 + 1.0)))
-		var drift := sin(spot.x * 0.55 + 1.3) * sin(spot.y * 0.47) + 0.5 * sin(spot.x * 1.3 - spot.y * 0.9)
-		if drift < 0.25 or HOUSE.grow(0.4).has_point(spot) or _on_path(spot, 1.2) or _in_parterre(spot): continue
-		var at := Vector3(spot.x, TERRAIN_Y, spot.y)
-		match index % 7:
-			0, 1: flowers.add(at, Vector3.ONE * (1.0 + 0.6 * Props.scatter(seed_value * 5.0)), Basis(Vector3.UP, seed_value), Props.BLOOMS[int(drift * 9.0) % Props.BLOOMS.size()])
-			2: toadstools.add(at, Vector3.ONE * (0.9 + 0.9 * Props.scatter(seed_value * 2.0)), Basis(Vector3.UP, seed_value), Color("#d9573f") if index % 2 == 0 else Color("#e8c27a"))
-			_: ferns.add(at, Vector3.ONE * (0.8 + 1.0 * Props.scatter(seed_value * 9.0)), Basis(Vector3.UP, seed_value))
-	# Whirligig on a stake in the west bed.
-	detail.box(WHIRLIGIG + Vector3(0, -0.72, -0.06), Vector3(0.05, 1.5, 0.05), Props.WOOD_DARK)
-	# Hedges screen the side walls; mossy boulders sit at their ends.
-	for side: float in [-1.0, 1.0]:
-		for run: Vector2 in [Vector2(-10.8, -3.2), Vector2(-1.4, 4.6), Vector2(6.2, 9.0)]:
-			hedge.add(Vector3(side * 14.4, TERRAIN_Y + 0.4, (run.x + run.y) * 0.5), Vector3(0.8, 0.8, run.y - run.x))
-			hedge.add(Vector3(side * 14.4, TERRAIN_Y + 0.9, (run.x + run.y) * 0.5), Vector3(0.56, 0.22, run.y - run.x - 0.3))
-	var boulders := kit.batch("boulders", kit.unit_boulder, surface("boulder", Color("#8f9486"), Style.ROCK, 0.7))
-	for index in range(30):
-		var seed_value := float(index) * 2.71
-		var at := Vector3(lerpf(-30.0, 30.0, Props.scatter(seed_value)), TERRAIN_Y + 0.1, lerpf(-28.0, 30.0, Props.scatter(seed_value * 3.3)))
-		if HOUSE.grow(1.2).has_point(Vector2(at.x, at.z)) or _on_path(Vector2(at.x, at.z), 1.8) or _in_parterre(Vector2(at.x, at.z)): continue
-		var size := 0.5 + 0.9 * Props.scatter(seed_value * 5.0)
-		boulders.add(at, Vector3(size * 1.3, size * 0.8, size), Basis(Vector3.UP, seed_value))
-	for lamp in LAMPS:
-		if kit.billboard("lamp", lamp, Kit.LAMP_HEIGHT) != null:
-			kit.glow.box(kit.billboard_point(lamp, Kit.LAMP_HEIGHT, -0.105 * Kit.LAMP_HEIGHT, 0.2 * Kit.LAMP_HEIGHT), Vector3(0.2, 0.27, 0.06), Kit.WARM_GLOW, kit.view_basis)
-	for plant_spot: Array in NEAR_PLANTS:
-		kit.billboard(str(plant_spot[0]), Vector3(float(plant_spot[1]), TERRAIN_Y, float(plant_spot[2])), float(plant_spot[3]))
-	# Painted fern clumps flank the door and soften the corners.
-	var art := load(CANOPY_ART) as Texture2D if ResourceLoader.exists(CANOPY_ART) else null
-	if art == null or art.get_width() != art.get_height() * 2:
-		push_warning("Garden fern art is missing; the door is flanked by batched ferns only.")
-		return
-	# They stand beyond the corners so nobody inside is hidden behind them.
-	_fern_clump(art, Vector3(-14.0, TERRAIN_Y, 11.7), 2.5, 0, "GardenCanopyWest")
-	_fern_clump(art, Vector3(14.2, TERRAIN_Y, 11.9), 2.5, 1, "GardenCanopyEast")
-	_fern_clump(art, Vector3(-15.6, TERRAIN_Y, -12.4), 2.4, 1, "GardenFernWest")
-	_fern_clump(art, Vector3(15.6, TERRAIN_Y, -11.6), 2.3, 0, "GardenFernEast")
-	_fern_clump(art, Vector3(-4.4, TERRAIN_Y, 17.6), 2.0, 1, "GardenFernPath")
-	_fern_clump(art, Vector3(5.6, TERRAIN_Y, 19.8), 2.2, 0, "GardenFernBend")
+	# A field station that came to bring the specimen back. Its door is open.
+	cold.container(Vector3(-15.6, TERRAIN_Y, 12.6), 4.0, Color("#6d8176"), 0.12, false)
+	cold.sign_board(Vector3(-15.35, 1.75, 13.98), "回收小組 三號", Vector2(1.7, 0.3), Color("#1b2723"), Color("#b8d6c4"), 0.12)
+	cold.barrier(Vector3(-13.4, TERRAIN_Y, 15.8), 1.8, 0.5, true)
+	cold.barrier(Vector3(-15.6, TERRAIN_Y, 17.0), 1.8, -0.2, true)
+	cold.tape(Vector3(-13.0, TERRAIN_Y, 15.4), Vector3(-12.3, TERRAIN_Y, 11.0), 0.9)
+	# Spent filters, tipped out by the sack.
+	for filter in 46:
+		var angle := 2.4 * float(filter)
+		var far := 1.7 * sqrt(Props.scatter(float(filter) * 1.7))
+		var at := Vector3(15.6 + cos(angle) * far, TERRAIN_Y + 0.12 + 0.75 * maxf(0.0, 1.0 - far / 1.5), 15.2 + sin(angle) * far * 0.8)
+		detail.tube(at, 0.17, 0.17, 0.2, Color("#4c5a51").darkened(0.45 * Props.scatter(float(filter) * 3.3)), 8, Basis.from_euler(Vector3(float(filter) * 1.1, angle, 0.7)))
+	kit.contact(Vector3(15.6, TERRAIN_Y, 15.2), 4.2, 3.4)
+	cold.barrel(Vector3(13.4, TERRAIN_Y, 17.2), Color("#4f6558"), true, 0.8)
+	cold.barrel(Vector3(-12.4, TERRAIN_Y, 20.0), Color("#4f6558"))
+	cold.crate(Vector3(12.9, TERRAIN_Y, 12.3), 0.7, Color("#59645a"), 0.3)
+	# Standpipe and hoses: every pot is within reach of the water.
+	cold.pipe([Vector3(2.75, TERRAIN_Y, 10.4), Vector3(2.75, 1.05, 10.4), Vector3(3.05, 1.05, 10.4)], 0.05, Props.STEEL)
+	for run: Array in [[Vector3(3.05, 0.95, 10.4), Vector3(3.4, 0.15, 12.4)], [Vector3(3.4, 0.15, 12.4), Vector3(3.2, 0.15, 15.8)], [Vector3(3.2, 0.15, 15.8), Vector3(-2.8, 0.18, 16.6)], [Vector3(-2.8, 0.18, 16.6), Vector3(-3.2, 0.15, 13.8)]]:
+		cold.cable(run[0], run[1], 0.0, 0.055, Color("#3d5a4c"))
+	cold.drip(Vector3(3.05, 1.0, 10.4), 0.8)
+	cold.stencil("312", Vector3(-0.2, TERRAIN_Y + 0.02, 20.6), 0.9, Color("#8ea096"))
+	for puddle: Array in [[-1.2, 13.4, 0.7], [0.8, 16.2, 0.5], [-1.6, 18.8, 0.6]]:
+		cold.reflection(Vector3(float(puddle[0]), TERRAIN_Y + 0.012, float(puddle[1])), 0.7, ACCENT, 0.7, 0.18)
 
 
-## Painted fern clump standing on `ground`; `half` picks one of the two paintings.
-func _fern_clump(art: Texture2D, ground: Vector3, height: float, half: int, label: String) -> void:
-	var pixels := art.get_height()
-	var tile := AtlasTexture.new()
-	tile.atlas = art
-	tile.region = Rect2(pixels * half, 0, pixels, pixels)
-	tile.filter_clip = true
-	var clump := Sprite3D.new()
-	clump.name = label
-	clump.texture = tile
-	clump.pixel_size = height / float(pixels)
-	# The painting has an empty margin below the lowest fronds.
-	clump.position = ground + Vector3(0, height * 0.44, 0)
-	clump.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	clump.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	clump.shaded = true
-	clump.modulate = Color(0.88, 0.91, 0.84)
-	clump.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	clump.alpha_scissor_threshold = 0.61
-	clump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	world.add_child(clump)
-	world._foliage_contact_transforms.append(Transform3D(Basis().scaled(Vector3(height * 0.7, 1.0, height * 0.3)), ground + Vector3(0, 0.012, 0.1)))
-
-
-func _on_path(point: Vector2, margin: float) -> bool:
-	for segment in range(PATH.size() - 1):
-		var from := PATH[segment]
-		var along := PATH[segment + 1] - from
-		if point.distance_to(from + along * clampf((point - from).dot(along) / along.length_squared(), 0.0, 1.0)) < margin: return true
-	return false
-
-
-func _in_parterre(point: Vector2) -> bool:
-	for bed in PARTERRES:
-		if bed.grow(0.8).has_point(point): return true
-	return false
-
-
-func _build_woodland() -> void:
-	for tree: Array in NEAR_TREES:
-		if not world.in_dress_reach(Vector2(float(tree[1]), float(tree[2]))): continue
-		kit.billboard(str(tree[0]), Vector3(float(tree[1]), TERRAIN_Y, float(tree[2])), float(tree[3]))
-	# The wood beyond: a jittered grid, thinned around the clearing, the forecourt
-	# and the path, so the same trees stand there on every visit.
-	const SPACING := 4.3
-	var clearing := HOUSE.grow_individual(6.5, 7.5, 6.5, 0.0)
-	var forecourt := Rect2(-13.0, HOUSE.end.y, 26.0, 13.5)
-	for row in range(26):
-		for column in range(27):
-			var seed_value := float(row) * 57.0 + float(column) * 13.0
-			var at := Vector2(-56.0 + SPACING * (float(column) + 0.8 * Props.scatter(seed_value)), -53.0 + SPACING * (float(row) + 0.8 * Props.scatter(seed_value + 1.0)))
-			if clearing.has_point(at) or forecourt.has_point(at) or _on_path(at, 3.4) or not world.dresses(at): continue
-			var near_edge := clearing.grow(3.5).has_point(at) or forecourt.grow(3.0).has_point(at)
-			var pick := Props.scatter(seed_value + 2.0)
-			var ground := Vector3(at.x, TERRAIN_Y, at.y)
-			if near_edge and pick < 0.45:
-				kit.grove("shrub", ground, 1.1 + 0.5 * Props.scatter(seed_value + 3.0))
-			else:
-				var kind := "oak" if pick < 0.56 else ("pine" if pick < 0.93 else "ginkgo")
-				kit.grove(kind, ground, 4.4 + 1.9 * Props.scatter(seed_value + 4.0))
-
-
-func _build_light() -> void:
-	# Sunbeams slant through the roof over the north end; dust drifts in them.
-	_shafts = ShaderMaterial.new()
-	_shafts.shader = Shaft
-	world.material_cache["garden:shafts"] = _shafts
-	world.component_motion.register_shader(_shafts)
-	var beams := SurfaceTool.new()
-	beams.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for beam: Array in [[-6.4, -8.6, 1.5], [1.2, -9.4, 1.9], [7.6, -8.2, 1.4], [-2.6, -5.4, 1.2]]:
-		var foot := Vector3(float(beam[0]), 0.25, float(beam[1]))
-		var source := foot + Vector3(-1.6, 5.0, -2.3)
-		var half: float = beam[2] * 0.5
-		var corners: Array[Vector3] = [source + Vector3(-half * 0.7, 0, 0), source + Vector3(half * 0.7, 0, 0), foot + Vector3(half, 0, 0), foot + Vector3(-half, 0, 0)]
-		var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-		for index: int in [0, 1, 2, 0, 2, 3]:
-			beams.set_uv(uvs[index])
-			beams.add_vertex(corners[index])
-	var shafts: MeshInstance3D = world._mesh(beams.commit(), Vector3.ZERO, _shafts)
-	shafts.name = "GardenSunbeams"
-	shafts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _build_lights() -> void:
+	# Each stands where something glows: tank, raceway, racks, bud, pots, benches.
+	for lamp: Array in [
+		[TANK + Vector3(0, 1.9, 2.1), 7.5, 1.25], [Vector3(-9.4, 0.9, 0.9), 6.5, 1.0], [Vector3(10.4, 1.8, -2.6), 6.5, 0.9],
+		[BUD + Vector3(0, 1.5, 1.2), 6.5, 1.05], [Vector3(-7.4, 1.5, 14.2), 8.0, 1.0], [Vector3(7.4, 1.5, 14.2), 8.0, 1.0],
+		[Vector3(-7.8, 1.7, 7.2), 5.5, 0.8], [Vector3(7.8, 1.9, 6.8), 5.5, 0.8],
+	]: kit.lamp_light(lamp[0], lamp[1], PLANT_LIGHT, lamp[2])
+	for sheet: Array in [[Vector3(-8.2, 0.9, 1.8), Vector2(8.0, 2.0)], [Vector3(0, 1.4, -10.9), Vector2(12.0, 3.0)], [Vector3(-7.2, 0.7, 18.4), Vector2(9.0, 1.6)], [Vector3(7.4, 0.7, 18.4), Vector2(9.0, 1.6)]]:
+		var mist := cold.haze(sheet[0], sheet[1], Color("#3c8f74"), 0.14, Vector2(0.015, 0.03))
+		if not _haze.has(mist.material_override): _haze.append(mist.material_override)
+	# What little day there is comes down through the hole over the breach.
+	cold.light_cone(Vector3(-4.6, 5.6, -11.2), Vector3(-3.4, 0.25, -9.4), 1.5, Color("#c9e8d8"), 0.10)

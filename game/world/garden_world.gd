@@ -1,12 +1,13 @@
 extends "res://game/world/park_world.gd"
 
-## Moss-light greenhouse: an iron-and-glass house in a wooded clearing. This script
-## owns what the player can do here (the floor plan, the louvred sunlight, safe
-## footing, the regional portrait, every interaction point); garden_scenery builds
-## the place and garden_life animates it.
+## Moss-light greenhouse: a medicinal-plant laboratory its plants have taken over.
+## This script owns what the player can do here (the floor plan, the phytolamp rack,
+## safe footing, the regional portrait, every interaction point); garden_scenery
+## builds the place and garden_life animates it.
 const Kit = preload("res://game/world/scenery_kit.gd")
 const Scenery = preload("res://game/world/garden_scenery.gd")
 const Life = preload("res://game/world/garden_life.gd")
+const Cold = preload("res://game/world/cold_kit.gd")
 const Louvers = preload("res://game/world/garden_louvers.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Marquee = preload("res://game/world/rift_marquee.gd")
@@ -43,8 +44,8 @@ const AREAS: Array[Dictionary] = [
 	{"id": "vine", "label": "藤蔓層", "rect": VINE_FLOOR},
 	{"id": "buds", "label": "夜芽庭", "rect": BUD_COURT},
 ]
-const IRON := Color("#38534e")
-const IVORY := Color("#c1ad88")
+const IRON := Color("#26312e")
+const IVORY := Color("#8d9b91")
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, -0.30), Vector2(0.30, 0.30)]
 
 var _kit: Kit
@@ -53,7 +54,6 @@ var _life: Life
 var _louvers: Louvers
 var _water: ShaderMaterial
 var _buds: StandardMaterial3D
-var _bud_pool: OmniLight3D
 var _last_safe := ENTRY
 var _recoveries := 0
 var _foyer_sign: Array[MeshInstance3D] = []
@@ -70,12 +70,12 @@ var _story_hidden_features: Array[Node3D] = []
 
 
 func _build_region_geometry() -> void:
-	# One glowing surface for night buds, moss and mushrooms; it brightens after dusk.
+	# One glowing surface for what sweats light: the bud's core and its drip line. It brightens after dusk.
 	_buds = StandardMaterial3D.new()
 	_buds.vertex_color_use_as_albedo = true
 	_buds.roughness = 0.7
 	_buds.emission_enabled = true
-	_buds.emission = Color("#4fe08c")
+	_buds.emission = Color("#4dffb8")
 	material_cache["garden:night-glow"] = _buds
 	_kit = Kit.new(self)
 	_scenery = Scenery.new(self, _kit)
@@ -87,54 +87,61 @@ func _build_region_geometry() -> void:
 	_louvers = Louvers.new()
 	_louvers.name = "GardenSunRack"
 	add_child(_louvers)
-	_bud_pool = OmniLight3D.new()
-	_bud_pool.name = "GardenBudPool"
-	_bud_pool.position = Vector3(0.26, 2.04, -10.53)
-	_bud_pool.light_color = Color("#bedfab")
-	_bud_pool.omni_range = 5.25
-	_bud_pool.shadow_enabled = false
-	add_child(_bud_pool)
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
-	Marquee.place(_kit, "garden", Vector3(3.38, GROUND_Y, -9.25), Color("#7a518b"), Color("#236c6b"))
+	Marquee.place(_kit, "garden", Vector3(3.38, GROUND_Y, -9.25), Color("#1d3a30"), Color("#31584b"))
 	_kit.finish()
+	for lamp in lamps: lamp.set_meta(&"level", true)
+	# The rack's own lamp burns at every hour, outside the shared lamp list.
+	steady_lights = 1
 	_coordinate_lighting()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("garden:louvers", "日照窗 · 轉動百葉", SWITCH)
+	_point("garden:louvers", "日照窗 · 轉動植栽燈", SWITCH)
 	_point("garden:wetland", "濕地床 · 小竹在澆花", WETLAND)
 	_point("garden:vine", "藤蔓層 · 蜜姊在餵蜂", VINE)
 	_point("garden:buds", "夜芽庭 · 阿苔值夜", BUDS)
 	_npc(STORY_HOST, IRON, RegionalVisit.host_name(RegionalVisit.GARDEN))
 	_point(RegionalVisit.GARDEN_POINT, "溫室迎賓 · 和票票合照", STORY_POINT)
 	ArcadeStands.build(self, "garden")
+	_build_curios()
 	current_area = _area_at_position(ENTRY)
 
 
-## The walkable floors keep their plan; each room has its own stone and moss.
+## Six things to poke at. Each returns a line for the notice and stirs the place.
+func _build_curios() -> void:
+	add_curio("garden:curio:tank", "敲標本槽", Vector3(1.95, GROUND_Y, -2.35), _life.knock_tank, "guard_break")
+	add_curio("garden:curio:pots", "數一次花盆", Vector3(-1.85, Scenery.TERRAIN_Y, 13.4), _life.count_pots, "game_touch")
+	add_curio("garden:curio:filter", "取下第三十九格", Vector3(10.4, GROUND_Y, 7.95), _life.take_filter, "ui_deny")
+	add_curio("garden:curio:valve", "開營養閥", Vector3(-4.35, GROUND_Y, 4.5), _life.open_feed, "dodge")
+	add_curio("garden:curio:drip", "捏點滴袋", Vector3(-6.45, GROUND_Y, -9.2), _life.squeeze_bag, "game_touch")
+	add_curio("garden:curio:gauge", "敲供氧表", Vector3(-10.55, GROUND_Y, -5.75), _life.tap_gauge, "hit_heavy")
+
+
+## The walkable floors keep their plan: lab tile in the middle, bare concrete on
+## the service side, steel over the raceway and up the ramp.
 func _build_floors() -> void:
-	_floor(SUN_FLOOR, 0.31, "GardenSunFloor", _scenery.surface("sun-floor", Color("#b59a68"), Scenery.Style.PAVERS, 0.35, 0.45))
-	_floor(VINE_FLOOR, 0.31, "GardenVineFloor", _scenery.surface("vine-floor", Color("#7d8d74"), Scenery.Style.PAVERS, 0.6, 0.8, Vector2(0.9, 0.9)))
-	_floor(BUD_COURT, 0.31, "GardenBudFloor", _scenery.surface("bud-floor", Color("#6f807c"), Scenery.Style.PAVERS, 0.55, 0.9, Vector2(1.1, 0.7)))
-	var bridge := _scenery.surface("bridge-floor", Color("#868f78"), Scenery.Style.PAVERS, 0.85, 0.8, Vector2(0.8, 0.8))
-	_floor(WEST_SOUTH, 0.31, "GardenSouthBridge", bridge)
-	_floor(WEST_NORTH, 0.31, "GardenNorthBridge", bridge)
-	var boards := _scenery.surface("boards", Color("#94713f"), Scenery.Style.BOARDS, 0.0, 0.6, Vector2(1.92, 0.31))
-	_floor(BOARDWALK, 0.25, "GardenWetlandBoardwalk", boards)
-	var deck := _scenery.surface("deck", Color("#a17f4c"), Scenery.Style.BOARDS, 0.0, 0.7, Vector2(1.92, 0.31))
+	_floor(SUN_FLOOR, 0.31, "GardenSunFloor", _scenery.surface("sun-floor", "tile", Color("#8d9c93"), 0.45, 0.10))
+	_floor(VINE_FLOOR, 0.31, "GardenVineFloor", _scenery.surface("vine-floor", "concrete", Color("#76837b"), 0.55, 0.26))
+	_floor(BUD_COURT, 0.31, "GardenBudFloor", _scenery.surface("bud-floor", "tile", Color("#75867c"), 0.75, 0.30))
+	var service := _scenery.surface("service-floor", "concrete", Color("#76837b"), 0.6, 0.20)
+	_floor(WEST_SOUTH, 0.31, "GardenSouthBridge", service)
+	_floor(WEST_NORTH, 0.31, "GardenNorthBridge", service)
+	_floor(BOARDWALK, 0.25, "GardenWetlandBoardwalk", _scenery.surface("catwalk", "grate", Color("#4c5a54"), 0.15, 0.0, 0.0))
+	var deck := _scenery.surface("deck", "plates", Color("#79867f"), 0.35, 0.0, 0.0)
 	_slope(RAMP, GROUND_Y, LOWER_Y, "GardenLeafRamp", deck)
 	_floor(LOWER, 0.40, "GardenLowerLeafDeck", deck, LOWER_Y)
 	_slope(LINK, LOWER_Y, UPPER_Y, "GardenUpperLink", deck)
 	_floor(UPPER, 0.44, "GardenUpperLeafDeck", deck, UPPER_Y)
-	# Brick piers carry the two leaf decks; a brass nosing marks each edge.
+	# Concrete piers carry the two decks; worn yellow nosing marks each edge.
 	for rect: Rect2 in [LOWER, UPPER]:
 		var height := LOWER_Y if rect == LOWER else UPPER_Y
 		var center := rect.get_center()
 		for offset: float in [-1.4, 1.4]:
-			_kit.surface(_scenery.brick()).add(Vector3(center.x + offset, (height - 0.4 + GROUND_Y) * 0.5, center.y), Vector3(0.5, height - 0.4 - GROUND_Y, rect.size.y * 0.8))
-		for x: float in [rect.position.x + 0.07, rect.end.x - 0.07]:
-			_kit.detail.box(Vector3(x, height + 0.02, center.y), Vector3(0.1, 0.05, rect.size.y), Scenery.Props.BRASS)
-	_kit.detail.box(Vector3(7.20, UPPER_Y + 0.02, UPPER.position.y + 0.06), Vector3(4.09, 0.05, 0.12), Scenery.Props.BRASS)
+			_scenery.cold.slab("concrete", Vector3(center.x + offset, (height - 0.4 + GROUND_Y) * 0.5, center.y), Vector3(0.5, height - 0.4 - GROUND_Y, rect.size.y * 0.8), Color("#69756e"))
+		for x: float in [rect.position.x + 0.05, rect.end.x - 0.05]:
+			_kit.detail.box(Vector3(x, height + 0.006, center.y), Vector3(0.09, 0.02, rect.size.y), Cold.HAZARD.darkened(0.3))
+	_kit.detail.box(Vector3(7.20, UPPER_Y + 0.006, UPPER.position.y + 0.06), Vector3(4.09, 0.02, 0.10), Cold.HAZARD.darkened(0.3))
 
 
 func _floor(rect: Rect2, depth: float, label: String, finish: Material, top := GROUND_Y) -> void:
@@ -407,7 +414,7 @@ func _process(delta: float) -> void:
 		_life.animate(delta)
 
 
-## Frogs on the wetland bed, for the map and for checks: how many, and whether one is on its pad.
+## Toads on the culture dishes, for the map and for checks: how many, and whether one is on its pad.
 func frog_count() -> int:
 	return Life.FROGS.size()
 
@@ -427,8 +434,7 @@ func apply_settings(settings: Dictionary) -> void:
 	if reduced_motion and louver_is_moving():
 		_louvers.settle()
 	_louvers.set_motion(not reduced_motion)
-	for key: String in ["garden:wetland-water", "garden:pond-water", "garden:rill-water"]:
-		material_cache[key].set_shader_parameter("reduced_motion", reduced_motion)
+	for water in _scenery.waters: water.set_shader_parameter("reduced_motion", reduced_motion)
 
 
 func set_time_of_day(phase_id: Variant) -> void:
@@ -436,29 +442,31 @@ func set_time_of_day(phase_id: Variant) -> void:
 	_coordinate_lighting()
 
 
-const HAZE := {"dawn": Color("#93a48c"), "noon": Color("#849e8a"), "dusk": Color("#5f6c66"), "night": Color("#22363f")}
-const AMBIENT := {"dawn": Color("#f1ddc6"), "noon": Color("#e6ead2"), "dusk": Color("#d9b8a2"), "night": Color("#8a9aa8")}
-const AMBIENT_ENERGY := {"dawn": 0.5, "noon": 0.52, "dusk": 0.48, "night": 0.38}
+## The plants never go out: their light holds a floor by day and carries the night.
+func lamp_level(lamp: Light3D) -> float:
+	return maxf(0.30, lamp_energy_for_phase * 1.5) * float(lamp.get_meta(&"strength", 1.0))
 
-## Louvre light, night buds and lanterns follow the time of day.
+
+## The rack, the bud and every glowing surface follow the time of day.
 func _coordinate_lighting() -> void:
 	var evening := active_time_phase in ["dusk", "night"]
 	if not is_instance_valid(_louvers):
 		return
-	_louvers.set_light_gain(0.50 if evening else 0.68)
-	_louvers.set_light_color({"dawn": Color("#ffd9a0"), "noon": Color("#ffd161"), "dusk": Color("#ffb060"), "night": Color("#b4d2ff")}[active_time_phase])
-	_buds.emission_energy_multiplier = {"dawn": 0.2, "noon": 0.1, "dusk": 0.9, "night": 2.0}[active_time_phase]
-	_bud_pool.light_energy = 0.68 if evening else 0.26
+	_louvers.set_light_gain(0.62 if evening else 0.72)
+	_louvers.set_light_color({"dawn": Color("#b9ffe2"), "noon": Color("#c9ffe8"), "dusk": Color("#86ffd0"), "night": Color("#62f7be")}[active_time_phase])
+	_buds.emission_energy_multiplier = {"dawn": 0.9, "noon": 0.7, "dusk": 1.3, "night": 1.9}[active_time_phase]
 	_scenery.apply_time_of_day(active_time_phase, lamp_energy_for_phase)
 
 
 func map_snapshot() -> Dictionary:
 	var stops: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var at := player_spot() if is_instance_valid(player) else ENTRY
 	var lit := illuminated_bed()
 	return {"region": "garden", "bounds": BOUNDS, "land": LAND.duplicate(), "areas": AREAS.duplicate(true),
 		"points": stops, "player": at, "area": _area_at_position(at), "water": WETLAND_WATER, "boardwalk": BOARDWALK,
 		"ramp": RAMP, "terraces": [LOWER, UPPER], "upper_link": LINK, "beds": _louvers.bed_centers(),
-		"light_center": sun_patch_center(), "lit_bed": lit, "light_label": Louvers.LABELS[lit] if lit >= 0 else "光斑移動中"}
+		"light_center": sun_patch_center(), "lit_bed": lit, "light_label": Louvers.LABELS[lit] if lit >= 0 else "植栽燈移動中"}
