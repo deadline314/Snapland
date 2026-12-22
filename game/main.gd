@@ -2571,35 +2571,12 @@ func _show_game_rules(id: String) -> void:
 		{"kind":"goal","definition":definition},
 		{"kind":"instructions","text":str(definition.get("instructions","照畫面上的按。"))},
 		{"text":"小惡魔："+str(definition.get("devil_hint","條件看現場。")),"color":Paper.TEAL},
-		{"text":("動過手、玩到結束就有普通拍貼，輸贏都算。放著不動沒有。" if definition.mode in ["sugar_bridge","cookie_mold","syrup_flood","jelly_trampoline","chocolate_etching"] else "玩到結束就有普通拍貼，輸贏都算。")+"小惡魔照上面的條件，或直接補拍。","color":Paper.INK},
+		{"text":"玩到結束就有普通拍貼，輸贏都算。小惡魔照上面的條件，或直接補拍。","color":Paper.INK},
 		{"text":"輔助：時間或判定變寬，普通拍貼照給。練習不記分。","color":Paper.TEAL},
 	]
 	if bool(definition.get("arcade",false)):
 		notes[3].text = "銅牌就有普通拍貼。沒牌就沒有，馬上能再玩。"
 		notes[4].text = "輔助：慢一點、寬一點。小惡魔要不開輔助拿金牌。"
-	elif definition.mode == "cotton_wind":
-		notes[3].text = "收過絲、移過棒、轉過棒，玩到結束就有普通拍貼。逾時也算。"
-		notes[4].text = "輔助：風小，判定寬。按 R 叫搭檔拿另一支棒，你那支還是自己來。"
-		notes.append({"text":"哪邊薄就轉哪邊。左右移棒，三段一樣重才會過。","color":Paper.INK})
-		notes.append({"text":"達標一段 100 分，三段均勻加 100。斷了接回再加 100，失誤扣 20。","color":Paper.TEAL})
-	elif definition.mode == "bean_seesaw":
-		notes[3].text = "移過踏板、開過兩邊料斗，玩到結束就有普通拍貼。兩盤同時到位可按 F 收工。"
-		notes[4].text = "輔助：秤盤變寬，時間差放寬。按 R 叫搭檔扶板子。"
-	elif definition.mode == "ice_slide":
-		notes[3].text = "推過冰糖，玩到結束就有普通拍貼。逾時也算。"
-		notes[4].text = "輔助：不會融，能退一步。按 R 看它會停哪。"
-	elif definition.mode == "filling_press":
-		notes[3].text = "兩側都壓過，玩到結束就有普通拍貼。三層封好才算過。"
-		notes[4].text = "輔助：點一下壓住，再點一下放開。搭檔幫壓右邊。"
-	elif definition.mode == "paper_glide":
-		notes[3].text = "紙機飛出去過，玩到結束就有普通拍貼。穿兩扇窗再落籃才算過。"
-		notes[4].text = "輔助：看得到前段軌跡，飛一半能收回。按 R 叫搭檔摺另一翼。"
-	elif definition.mode == "bubble_lift":
-		notes[3].text = "泡籃離過台，玩到結束就有普通拍貼。三桶都到才算過。"
-		notes[4].text = "輔助：泡破了會慢慢降。按 R 叫搭檔跟著踩。"
-	elif definition.mode == "sugar_draw":
-		notes[3].text = "拉出過糖絲，玩到結束就有普通拍貼。三段都成才算過。"
-		notes[4].text = "輔助：粗細判定寬，斷了不用重來。R 切到安全溫度。"
 	_content_pager(objective_card,"GameRulesExtraDetails",notes,_render_game_rules_page,1,entry_stamp)
 	var row := HFlowContainer.new()
 	row.name="GameRulesActions"

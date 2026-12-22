@@ -338,7 +338,7 @@ func _session_finds_arcade_games() -> void:
 	for definition: Dictionary in arcade:
 		session.start(definition.id)
 		var driver: RefCounted = session.active_driver
-		_check(driver is Base and not Session.DRIVERS.has(definition.mode), definition.id + " is found by its file name without a driver table row")
+		_check(driver is Base, definition.id + " is found by its file name")
 		if not driver is Base:
 			continue
 		_check(driver.variants.size() >= 2 and driver.thresholds.size() == 3 and driver.thresholds[0] > 0

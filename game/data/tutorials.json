@@ -796,432 +796,324 @@
     {
       "id": "game-025",
       "title": "拉糖過料",
-      "goal": "拉糖帶搭橋，送三顆球過去。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "先用糖帶彈中料斗，再用同一條送球。",
+      "goal": "收齊料球，盪過料口。",
+      "ordinary": "銅牌 220 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1300 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "bridge",
-          "title": "搭橋",
+          "id": "swing",
+          "title": "抓住就盪",
           "image": "res://assets/ui/tutorials/game-025-step-01.png",
-          "alt": "示範畫面：搭橋",
-          "goal": "長橋一次一球，短橋撐得多。",
-          "input": "拖端點到支點放手，F 固定，Enter 上料。",
-          "success": "滾到右岸才算。"
+          "alt": "人掛在糖繩上盪過熱槽",
+          "goal": "按住黏上鉤子，盪到前面放開。",
+          "input": "Space、E 或手把 A：按住抓，放開飛。",
+          "success": "料球碰到就收，最多抱八顆。"
         },
         {
-          "id": "sling",
-          "title": "先彈再搭",
+          "id": "sink",
+          "title": "過料口才算錢",
           "image": "res://assets/ui/tutorials/game-025-step-02.png",
-          "alt": "糖帶一端固定",
-          "goal": "拉開糖帶，在空處放手彈料斗。",
-          "input": "Tab 換端，Space 抓放，方向鍵移。",
-          "success": "彈中後把同一條搭成橋。"
-        },
-        {
-          "id": "recovery",
-          "title": "重搭",
-          "image": "res://assets/ui/tutorials/game-025-step-03.png",
-          "alt": "三顆運料球送達後",
-          "goal": "斷了就收回來。",
-          "input": "X 收回糖帶，R 請人扶一端。",
-          "success": "三球都到過關，落球扣 20。"
+          "alt": "掉進糖漿，被吊上來變成棒棒糖",
+          "goal": "抱著料球穿過亮燈的料口。",
+          "input": "早一點放手比較低，晚一點比較高。",
+          "success": "一次交越多越值錢。掉下去全沒。"
         }
       ]
     },
     {
       "id": "game-026",
       "title": "脫模計件",
-      "goal": "敲鬆模具，接住六塊餅。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "第六塊雙層餅靠翻轉甩下來並接住。",
+      "goal": "踢飛鐵模，翻滿圈再落平。",
+      "ordinary": "銅牌 260 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1250 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "loosen",
-          "title": "換角敲",
+          "id": "kick",
+          "title": "踩下去，按住翻",
           "image": "res://assets/ui/tutorials/game-026-step-01.png",
-          "alt": "示範畫面：換角敲",
-          "goal": "同一角別重敲，會裂。",
-          "input": "A、D 翻模，Tab 換角，Space 蓄力敲。",
-          "success": "有縫就是鬆了。"
+          "alt": "鐵模在半空翻轉",
+          "goal": "踩一下桿，鐵模飛起來。",
+          "input": "Space、E 或手把 A：踩桿，空中按住會翻。",
+          "success": "箭頭朝上落地才算。"
         },
         {
-          "id": "catch",
-          "title": "移盤接",
+          "id": "bite",
+          "title": "別貪最後一圈",
           "image": "res://assets/ui/tutorials/game-026-step-02.png",
-          "alt": "雙層齒輪餅實際離模飛行",
-          "goal": "開口朝下，盤子先到。",
-          "input": "←→ 或拖盤，R 請人扶盤。",
-          "success": "整塊落盤才算。"
-        },
-        {
-          "id": "result",
-          "title": "重做",
-          "image": "res://assets/ui/tutorials/game-026-step-03.png",
-          "alt": "示範畫面：重做",
-          "goal": "裂了或漏了，重來一塊。",
-          "input": "X 重做，已接的保留。",
-          "success": "六塊過關，失手扣 20。"
+          "alt": "模具咬住頭",
+          "goal": "三圈比三次一圈多很多。",
+          "input": "快落地時放開，讓它穩住。",
+          "success": "歪著落地會咬人。"
         }
       ]
     },
     {
       "id": "game-027",
       "title": "分流毒糖漿",
-      "goal": "把三缸糖漿裝到刻線，關閥。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "中管用冷糖塞住旁路，再裝滿三缸。",
+      "goal": "把爆開的管子焊起來。",
+      "ordinary": "銅牌 220 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1000 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "heat",
-          "title": "換管加熱",
+          "id": "weld",
+          "title": "跑到漏點，按住焊",
           "image": "res://assets/ui/tutorials/game-027-step-01.png",
-          "alt": "外管正在加熱快流",
-          "goal": "熱的流得快，熱源只有一個。",
-          "input": "Tab 換管，Space 開關閥，H 搬熱源。",
-          "success": "冷的會堵住，有時是好事。"
+          "alt": "在管架上焊漏點",
+          "goal": "哪裡冒粉紅色就去哪裡。",
+          "input": "方向鍵、WASD 或左搖桿：跑、爬梯。Space、E 或手把 A：按住焊。",
+          "success": "大漏口值小漏口的六倍。"
         },
         {
-          "id": "close",
-          "title": "到線關閥",
+          "id": "flood",
+          "title": "別讓它淹滿",
           "image": "res://assets/ui/tutorials/game-027-step-02.png",
-          "alt": "三缸實際液面在90%至100%刻線帶",
-          "goal": "九成到滿都算，溢出重裝。",
-          "input": "R 請人盯一缸，C 停流。",
-          "success": "三缸到線、三閥全關過關。"
-        },
-        {
-          "id": "recover",
-          "title": "冷塞",
-          "image": "res://assets/ui/tutorials/game-027-step-03.png",
-          "alt": "實體冷糖塞已完成",
-          "goal": "中管別加熱，流滿 12 單位。",
-          "input": "F 切旁路，X 排空失手的缸。",
-          "success": "溢一次扣 20，時間不補。"
+          "alt": "地板塌掉，人停在半空",
+          "goal": "左邊的表到頂，地板就塌。",
+          "input": "先堵最大的，漲得最快。",
+          "success": "熊會敲壞一整排。"
         }
       ]
     },
     {
       "id": "game-028",
       "title": "果凍彈料",
-      "goal": "用果凍床把三顆果實彈上台。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "碰到側鈴的那顆要送上高台。",
+      "goal": "用果凍撞下釘子和料罐。",
+      "ordinary": "銅牌 480 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1250 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "charge",
-          "title": "壓床再放",
+          "id": "shot",
+          "title": "瞄準再射",
           "image": "res://assets/ui/tutorials/game-028-step-01.png",
-          "alt": "真實果凍支撐已下壓",
-          "goal": "按住蓄力，至少 0.15 秒。",
-          "input": "A、D 移床，Q、E 斜壓，Space 蓄力。",
-          "success": "放開才會彈。"
+          "alt": "果凍沿著虛線飛出",
+          "goal": "虛線是前半段的路。",
+          "input": "左右鍵：瞄準。Space、E 或手把 A：射。",
+          "success": "連撞五下，分數開始加倍。"
         },
         {
-          "id": "deliver",
-          "title": "彈上高台",
+          "id": "jump",
+          "title": "空中能再彈一次",
           "image": "res://assets/ui/tutorials/game-028-step-02.png",
-          "alt": "第三顆真實下降落台",
-          "goal": "每顆重量不同，力道要改。",
-          "input": "從上面落到台面才算。",
-          "success": "連三顆過關，失手扣 20。"
-        },
-        {
-          "id": "recover",
-          "title": "碰鈴",
-          "image": "res://assets/ui/tutorials/game-028-step-03.png",
-          "alt": "已送2/3",
-          "goal": "先擦側鈴，再送同一顆。",
-          "input": "R 請人接，X 重來這顆。",
-          "success": "那顆上台才算數。"
+          "alt": "果凍彈回來糊在臉上",
+          "goal": "快掉下去時再按一次。",
+          "input": "掉進移動的料斗也算接住。",
+          "success": "一顆都沒撞到會彈回臉上。"
         }
       ]
     },
     {
       "id": "game-029",
       "title": "刻一把齒輪",
-      "goal": "切出三個齒輪，讓出口轉一圈。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "用剩料多切一輪，四輪一起帶動。",
+      "goal": "沿虛線刻完一片齒輪。",
+      "ordinary": "銅牌 320 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（2600 分），給小惡魔拍貼。",
       "steps": [
         {
           "id": "trace",
-          "title": "切板",
+          "title": "針不會停",
           "image": "res://assets/ui/tutorials/game-029-step-01.png",
-          "alt": "工藝板顯示一筆已提交的淺熱線",
-          "goal": "線要繞一圈、切到底。",
-          "input": "方向鍵走，Q、E 深淺，Space 切，F 折料。",
-          "success": "切斷就能折下來。"
+          "alt": "熱針沿著虛線刻",
+          "goal": "只管轉向，它自己會走。",
+          "input": "方向鍵、WASD 或左搖桿：針往那邊轉。",
+          "success": "一刀到底另外加 90。"
         },
         {
-          "id": "mesh",
-          "title": "裝齒輪",
+          "id": "heat",
+          "title": "加熱快跑",
           "image": "res://assets/ui/tutorials/game-029-step-02.png",
-          "alt": "三片實際切出的齒輪已接入輸入和出口",
-          "goal": "頭尾對軸，中間挑大小。",
-          "input": "M 換試裝，Tab 換輪，F 放。",
-          "success": "咬得到才會轉。"
-        },
-        {
-          "id": "idler",
-          "title": "試轉",
-          "image": "res://assets/ui/tutorials/game-029-step-03.png",
-          "alt": "剩料折出的第4輪位於三個主輪之間",
-          "goal": "按住看出口轉不轉。",
-          "input": "按住 Space。X 退一步扣 20。",
-          "success": "出口轉滿一圈過關。"
+          "alt": "刻壞的齒輪被兔子吃掉",
+          "goal": "加熱時快一倍，分數也加倍。",
+          "input": "Space、E 或手把 A：按住加熱。",
+          "success": "板溫滿了會融，離線太久會裂。"
         }
       ]
     },
     {
       "id": "game-030",
       "title": "捲工業棉糖",
-      "goal": "轉棒捲糖，三段一樣粗。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "糖絲快斷時，用另一段接回去。",
+      "goal": "滾大棉球，把廠裡東西黏走。",
+      "ordinary": "銅牌 240 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1650 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "collect",
-          "title": "邊轉邊移",
+          "id": "roll",
+          "title": "先黏小的",
           "image": "res://assets/ui/tutorials/game-030-step-01.png",
-          "alt": "旋糖工作台的右段較厚",
-          "goal": "近的收得厚，遠的細。",
-          "input": "WASD 移棒，Q 逆轉，E 順轉。",
-          "success": "三段都要有糖。"
+          "alt": "棉球黏著滿滿的零件",
+          "goal": "綠圈的黏得走。",
+          "input": "方向鍵、WASD 或左搖桿：滾。",
+          "success": "球越大，能黏的越大。"
         },
         {
-          "id": "uniform",
-          "title": "捲勻再交",
+          "id": "bear",
+          "title": "紅圈的會撞散",
           "image": "res://assets/ui/tutorials/game-030-step-02.png",
-          "alt": "棉糖三段都已均勻",
-          "goal": "薄的那段多停一下。",
-          "input": "F 確認，R 請人在旁邊收絲。",
-          "success": "三段重量接近過關，早按扣 20。"
-        },
-        {
-          "id": "rejoin",
-          "title": "接斷絲",
-          "image": "res://assets/ui/tutorials/game-030-step-03.png",
-          "alt": "細絲一端仍連在棒上",
-          "goal": "顯示「將斷」時移過去碰。",
-          "input": "棒子別停，繼續轉。",
-          "success": "接回次數加一。"
+          "alt": "比球大的木箱把棉球撞散",
+          "goal": "比球大的東西先繞開。",
+          "input": "球夠大，連熊都能黏走。",
+          "success": "被熊踩到，棉會掉一大塊。"
         }
       ]
     },
     {
       "id": "game-031",
       "title": "兩秤同落",
-      "goal": "讓兩顆豆同時落進秤盤。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "同步後，用右端把輕豆彈進側槽。",
+      "goal": "兩手各顧一盤，接豆子。",
+      "ordinary": "銅牌 260 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1700 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "pedal",
-          "title": "找平衡",
+          "id": "pans",
+          "title": "一鍵管一盤",
           "image": "res://assets/ui/tutorials/game-031-step-01.png",
-          "alt": "踏板回到中央",
-          "goal": "踏板往哪邊，哪邊低。",
-          "input": "A、D 移踏板，Q、E 放豆。",
-          "success": "重豆會壓下去。"
+          "alt": "兩個盤子接住糖豆",
+          "goal": "豆子落在哪邊，盤子就換到哪邊。",
+          "input": "左鍵：左盤換邊。右鍵：右盤換邊。",
+          "success": "兩盤同時接到，加 40。"
         },
         {
-          "id": "pair",
-          "title": "一起落盤",
+          "id": "iron",
+          "title": "秤砣別接",
           "image": "res://assets/ui/tutorials/game-031-step-02.png",
-          "alt": "兩個秤盤各有重量讀數",
-          "goal": "差 0.43 秒內算同步。",
-          "input": "R 請人扶板，F 結算。",
-          "success": "兩盤同步過關。"
-        },
-        {
-          "id": "rebound",
-          "title": "彈輕豆",
-          "image": "res://assets/ui/tutorials/game-031-step-03.png",
-          "alt": "同步落盤已完成",
-          "goal": "踏板移到最右，放右邊的輕豆。",
-          "input": "豆一上板就按 Home。",
-          "success": "輕豆飛進側槽。"
+          "alt": "秤砣砸穿盤子",
+          "goal": "鐵做的都躲開。",
+          "input": "看到紅光就換邊。",
+          "success": "後半段秤砣會包糖紙。"
         }
       ]
     },
     {
       "id": "game-032",
       "title": "推冰開鎖",
-      "goal": "推冰糖，照順序碰四個模座。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "用一塊冰糖擋住另一塊。",
+      "goal": "推冰塊壓扁警衛，撞開鎖。",
+      "ordinary": "銅牌 240 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1800 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "slide",
-          "title": "推之前先看",
+          "id": "push",
+          "title": "走到冰旁邊推",
           "image": "res://assets/ui/tutorials/game-032-step-01.png",
-          "alt": "冰面上有兩塊冰糖、四個模座與暖格",
-          "goal": "一推就滑到底，撞到才停。",
-          "input": "方向鍵推，Q 換塊，R 看停點。",
-          "success": "碰到暖格會停，久了會融。"
+          "alt": "冰塊滑出去壓扁警衛",
+          "goal": "虛點是它會滑到的地方。",
+          "input": "方向鍵、WASD 或左搖桿：走。Space、E 或手把 A：推。",
+          "success": "一塊壓兩台 200，三台 420。"
         },
         {
-          "id": "stopper",
-          "title": "放擋片",
+          "id": "freeze",
+          "title": "別讓警衛碰到",
           "image": "res://assets/ui/tutorials/game-032-step-02.png",
-          "alt": "粉紅擋片放在第一個模座旁一格",
-          "goal": "想停哪，擋片放它下一格。",
-          "input": "F 選格，Enter 放，X 收。",
-          "success": "停在亮的模座就算。"
-        },
-        {
-          "id": "brake",
-          "title": "互擋",
-          "image": "res://assets/ui/tutorials/game-032-step-03.png",
-          "alt": "兩塊冰糖在同一列相鄰",
-          "goal": "讓滑動的那塊撞上另一塊。",
-          "input": "先收掉擋路的擋片。",
-          "success": "四座碰完過關。"
+          "alt": "人凍成冰柱滑去撞牆",
+          "goal": "等兩台排成一線再推。",
+          "input": "牆邊的鎖用冰塊撞就開。",
+          "success": "被碰到會結冰。"
         }
       ]
     },
     {
       "id": "game-033",
       "title": "三層壓餅",
-      "goal": "照節拍壓三層夾心餅。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "至少一層用回彈把夾心推回中間。",
+      "goal": "引沖床壓中餅堆。",
+      "ordinary": "銅牌 300 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（2300 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "wait",
-          "title": "到線再壓",
+          "id": "bait",
+          "title": "站進餅堆",
           "image": "res://assets/ui/tutorials/game-033-step-01.png",
-          "alt": "烘焙台上兩側模具尚未移動",
-          "goal": "空拍別動。",
-          "input": "A、D 壓兩側，Space 一起壓。",
-          "success": "壓中會寫「保持」。"
+          "alt": "沖床的影子跟著人",
+          "goal": "影子跟著你走。",
+          "input": "方向鍵、WASD 或左搖桿：走。",
+          "success": "壓到越多片，分數跳得越快。"
         },
         {
-          "id": "release",
-          "title": "薄一拍厚兩拍",
+          "id": "run",
+          "title": "紅框一閃就跑",
           "image": "res://assets/ui/tutorials/game-033-step-02.png",
-          "alt": "兩側模具夾住餅乾",
-          "goal": "放開線到了就鬆手。",
-          "input": "輔助改成點兩下，R 請人壓右邊。",
-          "success": "太早太晚都會溢餡。"
-        },
-        {
-          "id": "rebound",
-          "title": "推回中間",
-          "image": "res://assets/ui/tutorials/game-033-step-03.png",
-          "alt": "一層成功封口",
-          "goal": "餡偏哪邊，就輕點哪邊。",
-          "input": "回彈線到時點單側。",
-          "success": "三層封完過關。"
+          "alt": "人被壓成薄片",
+          "goal": "紅框出現後，馬上離開。",
+          "input": "往最近的一邊跑。",
+          "success": "沒跑掉，你就是夾心。"
         }
       ]
     },
     {
       "id": "game-034",
       "title": "紙機偷渡",
-      "goal": "射紙飛機，過兩道風窗進籃。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "過窗後用翼尖擦鈴，再進籃。",
+      "goal": "一桌傳一桌，傳出窗外。",
+      "ordinary": "銅牌 260 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1500 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "fold",
-          "title": "摺翼投出",
+          "id": "pass",
+          "title": "按方向就傳",
           "image": "res://assets/ui/tutorials/game-034-step-01.png",
-          "alt": "試飛台的摺翼圖顯示寬翼和左右摺痕",
-          "goal": "寬翼慢掉，窄翼快。",
-          "input": "1、2 選型，A、D 摺翼，W、S 力道，Space 投。",
-          "success": "兩翼都摺好才能投。"
+          "alt": "紙機在桌子間傳",
+          "goal": "往右一路傳到窗邊。",
+          "input": "方向鍵、WASD 或左搖桿：傳給隔壁。",
+          "success": "傳出窗外 130 分。"
         },
         {
-          "id": "windows",
-          "title": "過風窗",
+          "id": "light",
+          "title": "躲開燈",
           "image": "res://assets/ui/tutorials/game-034-step-02.png",
-          "alt": "紙機靠近第一窗",
-          "goal": "翼尖都要在洞裡。",
-          "input": "飛行中按 A、D 轉。",
-          "success": "過了窗會變綠。"
-        },
-        {
-          "id": "bell",
-          "title": "進籃",
-          "image": "res://assets/ui/tutorials/game-034-step-03.png",
-          "alt": "兩窗已通過",
-          "goal": "過窗後馬上對籃口。",
-          "input": "擦到粉色鈴會變慢。",
-          "success": "進籃過關。"
+          "alt": "領班抓到紙機，工人嚇壞了",
+          "goal": "領班的燈照到就沒收。",
+          "input": "按住 Space、E 或手把 A 再傳，跳過一桌。",
+          "success": "拿太久會被吃掉。紅章的會告狀。"
         }
       ]
     },
     {
       "id": "game-035",
       "title": "泵氣升降梯",
-      "goal": "用泡泡把三桶料送上接收台。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "一顆大泡載兩桶，分開送到兩台。",
+      "goal": "把每台升降梯裝到剛好。",
+      "ordinary": "銅牌 300 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（2200 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "pump",
-          "title": "吹泡",
+          "id": "fit",
+          "title": "看還差多少",
           "image": "res://assets/ui/tutorials/game-035-step-01.png",
-          "alt": "裝載台有載桶的泡籃",
-          "goal": "越重的桶要越大的泡。",
-          "input": "1、2 選幾桶，E 裝，A、D 踩泵。",
-          "success": "泵到綠帶就停。"
+          "alt": "桶子放進升降梯",
+          "goal": "梯子上寫還差幾公斤。",
+          "input": "左、上、右：放進那一台。",
+          "success": "剛好滿載才會走，才算錢。"
         },
         {
-          "id": "heat",
-          "title": "過熱槽",
+          "id": "over",
+          "title": "超重就斷",
           "image": "res://assets/ui/tutorials/game-035-step-02.png",
-          "alt": "乘籃正通過熱槽",
-          "goal": "熱會讓泡變薄，等它降溫。",
-          "input": "Space 放籃，Q 排氣。",
-          "success": "進接收台高度就算到。"
-        },
-        {
-          "id": "fork",
-          "title": "分泡",
-          "image": "res://assets/ui/tutorials/game-035-step-03.png",
-          "alt": "大泡已在紫色分流區內分成兩泡",
-          "goal": "到紫色段再分。",
-          "input": "按 F。",
-          "success": "三桶送完過關。"
+          "alt": "鋼索斷掉，人停在半空",
+          "goal": "多一公斤都不行。",
+          "input": "沒地方放就按下，倒掉。",
+          "success": "倒掉最多三次，送走一台補一次。"
         }
       ]
     },
     {
       "id": "game-036",
       "title": "抽一條糖絲",
-      "goal": "拉三段粗細剛好的糖絲。",
-      "ordinary": "動過手再結算，輸了也給普通拍貼。",
-      "bonus": "把兩倍長的細絲對折成一段。",
+      "goal": "拖著糖絲，圈住機器人。",
+      "ordinary": "銅牌 220 分，給普通拍貼。",
+      "bonus": "不開輔助拿金牌（1300 分），給小惡魔拍貼。",
       "steps": [
         {
-          "id": "pull",
-          "title": "拉快拉慢",
+          "id": "loop",
+          "title": "跑一圈",
           "image": "res://assets/ui/tutorials/game-036-step-01.png",
-          "alt": "抽絲台把目標絲徑和長度排成三段",
-          "goal": "慢的粗，快的細。",
-          "input": "A、S、D 三種速度，W 加熱。",
-          "success": "粗細對了會變綠。"
+          "alt": "糖絲圈住機器人",
+          "goal": "身後會拖一條糖絲。",
+          "input": "方向鍵、WASD 或左搖桿：跑，碰到自己的絲就收。",
+          "success": "圈到四台，抵九台單抓的。"
         },
         {
-          "id": "cut",
-          "title": "收段",
+          "id": "saw",
+          "title": "紅的會剪線",
           "image": "res://assets/ui/tutorials/game-036-step-02.png",
-          "alt": "前一段已固定",
-          "goal": "到長度就收。",
-          "input": "Space 收，X 退掉重拉。",
-          "success": "三段收完過關。"
-        },
-        {
-          "id": "fold",
-          "title": "對折",
-          "image": "res://assets/ui/tutorials/game-036-step-03.png",
-          "alt": "過細段拉到兩倍",
-          "goal": "拉到兩倍長，變細就折。",
-          "input": "亮「可回折」時按 F。",
-          "success": "兩股併成一股。"
+          "alt": "人被糖絲捆成線軸",
+          "goal": "先把紅鋸子圈起來。",
+          "input": "線尾的金點最好碰。",
+          "success": "撞到機器人會捆到自己。"
         }
       ]
     },

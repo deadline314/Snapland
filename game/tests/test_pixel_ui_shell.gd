@@ -599,6 +599,11 @@ func _check_rules_callbacks() -> void:
 			_rules_action("輔助挑戰" if assisted else "開始遊玩").grab_focus()
 			await _rules_key(KEY_ENTER)
 			await _frames(3)
+			if bool(_main._definition(id).get("arcade",false)):
+				# An arcade round teaches itself in its first three seconds, so it starts at once.
+				_check(_main.session!=null and _main.session.game_id==id and _main.session.assisted==assisted,"rules formal/assist starts an arcade round without a lesson in between")
+				_main._cancel_game(false)
+				continue
 			_check(is_instance_valid(_main.tutorial_panel) and _main.tutorial_target==id and _main.tutorial_origin=="first_entry" and _main.tutorial_assist==assisted,"rules formal/assist preserves first-entry tutorial prerequisite")
 			_main._tutorial_close()
 			Progress.tutorial_seen_games.append(id)

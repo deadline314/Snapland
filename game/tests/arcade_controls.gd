@@ -39,9 +39,9 @@ func tap(game, id: StringName = &"action") -> void:
 	button(game, id, false)
 
 
-func steer(game, offset: float, tolerance := 3.0) -> void:
-	button(game, &"left", offset < -tolerance)
-	button(game, &"right", offset > tolerance)
+func steer(game, offset: float, tolerance := 3.0, less: StringName = &"left", more: StringName = &"right") -> void:
+	button(game, less, offset < -tolerance)
+	button(game, more, offset > tolerance)
 
 
 func play(_game) -> void:

@@ -522,13 +522,6 @@ func _category_prompt() -> String:
 func _game_entry(game: Dictionary, identity: Dictionary, devil: bool) -> Dictionary:
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
 	var instructions := ("條件："+str(game.devil_hint)) if devil else "玩到結束就有，輸贏都算。"
-	if not devil and game.mode in ["sugar_bridge","cookie_mold","syrup_flood","jelly_trampoline","chocolate_etching","cotton_wind"]: instructions="動過手、玩到結束就有。"
-	if not devil and game.mode == "bean_seesaw": instructions="移過踏板、開過兩邊料斗，玩到結束就有。"
-	if not devil and game.mode == "ice_slide": instructions="推過冰糖，玩到結束就有。"
-	if not devil and game.mode == "filling_press": instructions="兩側都壓過，玩到結束就有。"
-	if not devil and game.mode == "paper_glide": instructions="紙機飛出去過，玩到結束就有。"
-	if not devil and game.mode == "bubble_lift": instructions="泡籃離過台，玩到結束就有。"
-	if not devil and game.mode == "sugar_draw": instructions="拉出過糖絲，玩到結束就有。"
 	if not devil and bool(game.get("arcade",false)): instructions="拿到銅牌就有。"
 	instructions += "｜%s · %s · %s" % [RegionRoutes.title(identity.zone),game.name,photo_id]
 	if _progress.photos.has(photo_id):

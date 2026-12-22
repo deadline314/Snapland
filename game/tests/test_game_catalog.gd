@@ -186,7 +186,7 @@ func _run() -> void:
 	var sheep_count := {"id":"game-092", "mode":"sheep_count", "zone":"hotel", "local_index":8, "photo_id":"photo-hotel-game-8", "devil_photo_id":"photo-hotel-devil-8", "achievement_id":"ACH_GAME_092"}
 	_check(catalog.identity("game-092") == sheep_count and catalog.identity("sheep_count") == sheep_count and hotel[7].name == "數羊領藥" and hotel[7].arcade == true,
 		"hotel slot 8 keeps its own global number and the arcade flow flag")
-	_check(all_games.filter(func(row: Dictionary) -> bool: return row.has("arcade") and row.zone not in ["harbor", "nightmarket", "circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]).is_empty(), "earlier games keep their own flow")
+	_check(all_games.filter(func(row: Dictionary) -> bool: return row.has("arcade") and row.zone not in ["candy", "harbor", "nightmarket", "circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]).is_empty(), "earlier games keep their own flow")
 	_check(harbor[0].name == "浪縫運貨" and harbor[0].arcade == true and harbor[0].ordinary == "運貨到碼頭，拿到銅牌" and harbor[0].devil == "不開輔助運貨拿到金牌", "harbor row uses the approved concise copy")
 	var expected := {"id": "game-013", "mode": "rowing_cargo", "zone": "harbor", "local_index": 1, "photo_id": "photo-harbor-game-1", "devil_photo_id": "photo-harbor-devil-1", "achievement_id": "ACH_GAME_013"}
 	_check(catalog.identity("game-013") == expected and catalog.identity("rowing_cargo") == expected, "global and mode lookup produce the same regional identity")

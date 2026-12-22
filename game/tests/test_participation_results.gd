@@ -2,14 +2,6 @@ extends SceneTree
 
 const Session = preload("res://game/minigames/session.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
-const Chocolate = preload("res://game/tests/test_chocolate_etching_session.gd")
-const Cotton = preload("res://game/tests/test_cotton_wind_session.gd")
-const Seesaw = preload("res://game/tests/test_bean_seesaw.gd")
-const Ice = preload("res://game/tests/test_ice_slide.gd")
-const Filling = preload("res://game/tests/test_filling_press.gd")
-const Glide = preload("res://game/tests/test_paper_glide.gd")
-const Lift = preload("res://game/tests/test_bubble_lift.gd")
-const Draw = preload("res://game/tests/test_sugar_draw.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -27,37 +19,6 @@ func _run() -> void:
 	for definition: Dictionary in Catalog.all_definitions():
 		var before_formal := results.size()
 		session.start(definition.id)
-		if definition.mode == "jelly_trampoline":
-			preload("res://game/tests/test_jelly_trampoline_session.gd").launch(session, 0.15)
-		if definition.mode == "chocolate_etching": Chocolate.cut_line(session)
-		if definition.mode == "cotton_wind": Cotton.participate(session)
-		if definition.mode == "bean_seesaw": Seesaw.participate_without_pair(session)
-		if definition.mode == "ice_slide": Ice.participate(session)
-		if definition.mode == "filling_press": Filling.participate(session)
-		if definition.mode == "paper_glide": Glide.participate(session)
-		if definition.mode == "bubble_lift": Lift.participate(session)
-		if definition.mode == "sugar_draw": Draw.participate(session)
-		if definition.mode == "sugar_bridge":
-			var load_ball := InputEventKey.new()
-			load_ball.keycode = KEY_ENTER
-			load_ball.pressed = true
-			session._unhandled_input(load_ball)
-			load_ball.pressed = false
-			session._unhandled_input(load_ball)
-		if definition.mode == "syrup_flood":
-			var valve := InputEventKey.new()
-			valve.keycode = KEY_SPACE
-			for pressed in [true,false,true,false]:
-				valve.pressed = pressed
-				session._unhandled_input(valve)
-		if definition.mode == "cookie_mold":
-			var move_tray := InputEventKey.new()
-			move_tray.keycode = KEY_RIGHT
-			move_tray.pressed = true
-			session._unhandled_input(move_tray)
-			session._process(0.1)
-			move_tray.pressed = false
-			session._unhandled_input(move_tray)
 		# Arcade games award by medal: one press takes part but stays under the bronze line.
 		var arcade := bool(definition.get("arcade", false))
 		if arcade: _press_arcade_button_once(session)
@@ -69,55 +30,13 @@ func _run() -> void:
 			and not results.back().success and not results.back().devil,
 			definition.id + (" below bronze stays honest and earns no card" if arcade else " natural false stays honest and ordinary eligible"))
 		var result_count := results.size()
-		if definition.mode in ["cotton_wind", "bean_seesaw", "ice_slide", "filling_press", "paper_glide", "bubble_lift", "sugar_draw"]: session._process(0.25)
-		else: session._finish(true, true)
+		session._finish(true, true)
 		_check(results.size() == result_count, "natural finish emits once")
 		var before_practice := results.size()
 		session.start(definition.id)
 		session.set_practice_mode(true)
-		if definition.mode == "jelly_trampoline":
-			preload("res://game/tests/test_jelly_trampoline_session.gd").launch(session, 0.15)
-			preload("res://game/tests/test_jelly_trampoline_session.gd").advance(session, 61.0)
-		elif definition.mode == "chocolate_etching":
-			Chocolate.cut_line(session)
-			Chocolate.advance(session, 241.0)
-		elif definition.mode == "cotton_wind":
-			Cotton.participate(session)
-			Cotton.advance(session, 121.0)
-		elif definition.mode == "bean_seesaw":
-			Seesaw.participate_without_pair(session)
-			Seesaw.advance(session, 76.0)
-		elif definition.mode == "ice_slide":
-			Ice.participate(session)
-			for tick in 362:
-				session._process(0.25)
-		elif definition.mode == "filling_press":
-			Filling.participate(session)
-			for tick in 310:
-				session._process(0.25)
-		elif definition.mode == "paper_glide":
-			Glide.participate(session)
-			for tick in 310:
-				session._process(0.25)
-		elif definition.mode == "bubble_lift":
-			Lift.participate(session)
-			for tick in 340:
-				session._process(0.25)
-		elif definition.mode == "sugar_draw":
-			Draw.participate(session)
-			for tick in 360:
-				session._process(0.25)
-		elif definition.mode == "syrup_flood":
-			var practice_valve := InputEventKey.new()
-			practice_valve.keycode = KEY_SPACE
-			for pressed in [true,false,true,false]:
-				practice_valve.pressed = pressed
-				session._unhandled_input(practice_valve)
-			for tick in 310:
-				if session.ended: break
-				session._process(0.25)
-		elif session.active_driver != null: session._driver_state["ordinary_eligible"] = true
-		if definition.mode not in ["cotton_wind", "bean_seesaw", "ice_slide", "filling_press", "paper_glide", "bubble_lift", "sugar_draw"]: session._finish(false)
+		if session.active_driver != null: session._driver_state["ordinary_eligible"] = true
+		session._finish(false)
 		_check(results.size() == before_practice + 1 and results.back().has("ordinary_eligible")
 			and not results.back().ordinary_eligible and results.back().practice, definition.id + " practice excluded explicitly")
 		session.set_practice_mode(false)
@@ -125,9 +44,7 @@ func _run() -> void:
 		result_count = results.size()
 		var cancel_count := cancelled.size()
 		session._leave_from_hud()
-		if definition.mode == "cotton_wind": Cotton.advance(session, 121.0)
-		elif definition.mode == "bean_seesaw": Seesaw.advance(session, 76.0)
-		else: session._finish(false)
+		session._finish(false)
 		_check(results.size() == result_count and cancelled.size() == cancel_count + 1, definition.id + " cancellation is separate")
 	session.start("game-013")
 	session._driver_state["ordinary_eligible"] = false

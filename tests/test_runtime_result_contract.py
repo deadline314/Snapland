@@ -256,57 +256,21 @@ RETAKE_SUITES = {
     "retake native fixture tests": ("test_retake_native_fixture.gd", "PASS: retake native fixture adjacent helper, isolated packaging and real resources"),
 }
 
-SUGAR_SUITES = {
-    "sugar model tests": ("test_sugar_bridge.gd", "Sugar bridge: 63 checks, 0 failures"),
-    "sugar driver tests": ("test_sugar_bridge_driver.gd", "Sugar bridge driver: 51 checks, 0 failures"),
-    "sugar view tests": ("test_sugar_bridge_view.gd", "Sugar bridge view: 55 checks, 0 failures"),
-    "sugar Session tests": ("test_sugar_bridge_session.gd", "Sugar bridge Session: 21 checks, 0 failures"),
-    "sugar Main tests": ("test_sugar_bridge_main.tscn", "PASS: sugar Main candy entry, tutorial, real results, fixed rewards, selected retake originals and reload"),
+CANDY_SUITES = {
+    "sugar rope tests": ("test_sugar_bridge.gd", "PASS: sugar rope swing, armful, hopper pay, dunk, variants, medals, keyboard and pad rounds"),
+    "cookie flip tests": ("test_cookie_mold.gd", "PASS: mould flip turns, level landing, bite, variants, medals, keyboard and pad rounds"),
+    "syrup leak tests": ("test_syrup_flood.gd", "PASS: leaking gantry ladders, welding, flood, variants, medals, keyboard and pad rounds"),
+    "jelly tower tests": ("test_jelly_trampoline.gd", "PASS: jelly tower shots, one jump, chains, variants, medals, keyboard and pad rounds"),
+    "chocolate gear tests": ("test_chocolate_etching.gd", "PASS: gear engraving outline, heat, cracks, variants, medals, keyboard and pad rounds"),
+    "cotton ball tests": ("test_cotton_wind.gd", "PASS: wool ball growth, bumps, bear, variants, medals, keyboard and pad rounds"),
+    "bean seesaw tests": ("test_bean_seesaw.gd", "PASS: two pans pairs, iron weights, variants, medals, keyboard and pad rounds"),
+    "ice slide tests": ("test_ice_slide.gd", "PASS: ice blocks chains, padlocks, freezing, variants, medals, keyboard and pad rounds"),
+    "filling press tests": ("test_filling_press.gd", "PASS: bait the press stamps, flattening, variants, medals, keyboard and pad rounds"),
+    "paper glide tests": ("test_paper_glide.gd", "PASS: paper plane throws, foreman sight, snitch, variants, medals, keyboard and pad rounds"),
+    "bubble lift tests": ("test_bubble_lift.gd", "PASS: exact load lifts, plunge, tipping, variants, medals, keyboard and pad rounds"),
+    "sugar draw tests": ("test_sugar_draw.gd", "PASS: sugar lasso loops, saws, wound up, variants, medals, keyboard and pad rounds"),
 }
-
-
-COOKIE_SUITES = {
-    "cookie model tests": ("test_cookie_mold.gd", "Cookie mold tests: 1209 checks, 0 failures"),
-    "cookie driver tests": ("test_cookie_mold_driver.gd", "Cookie mold driver: 34 checks, 0 failures"),
-    "cookie view tests": ("test_cookie_mold_view.gd", "Cookie mold view: 176 checks, 0 failures"),
-    "cookie Session tests": ("test_cookie_mold_session.gd", "Cookie mold Session: 21 checks, 0 failures"),
-    "cookie Main tests": ("test_cookie_mold_main.tscn", "PASS: cookie Main factory entry, six real catches, fixed rewards, selected retake originals and reload"),
-}
-SYRUP_SUITES = {
-    "syrup model tests": ("test_syrup_flood.gd", "Syrup flood tests: 308 checks, 0 failures"),
-    "syrup driver tests": ("test_syrup_flood_driver.gd", "Syrup flood driver: 96 checks, 0 failures"),
-    "syrup view tests": ("test_syrup_flood_view.gd", "Syrup flood view: 105 checks, 0 failures"),
-    "syrup Session tests": ("test_syrup_flood_session.gd", "Syrup flood Session: 46 checks, 0 failures"),
-    "syrup Main tests": ("test_syrup_flood_main.tscn", "PASS: syrup Main factory entry, three real filled closed tanks, fixed rewards, selected retake originals and reload"),
-}
-CHOCOLATE_SUITES = {
-    "chocolate model tests": ("test_chocolate_etching.gd", "Chocolate etching tests: 217 checks, 0 failures"),
-    "chocolate driver tests": ("test_chocolate_etching_driver.gd", "Chocolate etching driver: 92 checks, 0 failures"),
-    "chocolate view tests": ("test_chocolate_etching_view.gd", "Chocolate etching view: 33 checks, 0 failures"),
-    "chocolate Session tests": ("test_chocolate_etching_session.gd", "Chocolate etching Session: 55 checks, 0 failures"),
-    "chocolate Main tests": ("test_chocolate_etching_main.tscn", "PASS: chocolate Main factory entrance, three-wheel and leftover idler results, fixed rewards, selected PNG I/O and reload"),
-}
-JELLY_SUITES = {
-    "jelly model tests": ("test_jelly_trampoline.gd", "Jelly trampoline tests: 215 checks, 0 failures"),
-    "jelly driver tests": ("test_jelly_trampoline_driver.gd", "Jelly trampoline driver: 78 checks, 0 failures"),
-    "jelly view tests": ("test_jelly_trampoline_view.gd", "Jelly trampoline view: 94 checks, 0 failures"),
-    "jelly Session tests": ("test_jelly_trampoline_session.gd", "Jelly trampoline Session: 52 checks, 0 failures"),
-    "jelly Main tests": ("test_jelly_trampoline_main.tscn", "PASS: jelly Main factory entry, three real deliveries and same-fruit bell, fixed rewards, selected retake originals and reload"),
-}
-COTTON_SUITES = {
-    "bean seesaw gameplay tests": ("test_bean_seesaw.gd", "Bean seesaw gameplay: 38 checks, 0 failures"),
-    "sugar draw gameplay tests": ("test_sugar_draw.gd", "PASS: sugar draw heat, measured strands, fold and collection"),
-    "bubble lift gameplay tests": ("test_bubble_lift.gd", "PASS: bubble lift cargo, heat windows, split delivery and collection"),
-    "paper glide gameplay tests": ("test_paper_glide.gd", "PASS: paper glide folding, moving windows, wingtip braking and collection"),
-    "filling press gameplay tests": ("test_filling_press.gd", "PASS: filling press timing, rebound, controls and results"),
-    "ice slide gameplay tests": ("test_ice_slide.gd", "PASS: ice slide routes, input, melt, undo and Session results"),
-    "cotton model tests": ("test_cotton_wind.gd", "Cotton wind model: 99 checks, 0 failures"),
-    "cotton driver tests": ("test_cotton_wind_driver.gd", "Cotton wind driver: 62 checks, 0 failures"),
-    "cotton view tests": ("test_cotton_wind_view.gd", "Cotton wind view: 7 checks, 0 failures"),
-    "cotton Session tests": ("test_cotton_wind_session.gd", "Cotton wind Session: 98 checks, 0 failures"),
-    "cotton Main tests": ("test_cotton_wind_main.tscn", "Cotton wind Main: 70 checks, 0 failures"),
-}
-DRIVER_SUITES = SUGAR_SUITES | COOKIE_SUITES | SYRUP_SUITES | JELLY_SUITES | CHOCOLATE_SUITES | COTTON_SUITES
+DRIVER_SUITES = CANDY_SUITES
 
 
 class RegionalDriverRunnerTests(unittest.TestCase):
@@ -336,7 +300,7 @@ class RegionalDriverRunnerTests(unittest.TestCase):
                     self.assertIsNotNone(result_error(label, result(marker + "\n" + diagnostic)))
                     self.assertIsNotNone(result_error(label, result(marker, diagnostic)))
                 self.assertIsNotNone(result_error(label, result(marker, code=1)))
-                if label in COTTON_SUITES:
+                if label.startswith(("cotton ", "bean seesaw ", "ice slide ", "filling press ", "paper glide ", "bubble lift ", "sugar draw ")):
                     self.assertIsNotNone(result_error(label, result(marker + "\n" + marker)), "duplicate completion is invalid")
                     self.assertIsNotNone(result_error(label, result(marker, "WARNING: ObjectDB instances leaked at exit")))
                     self.assertIsNotNone(result_error(label, result(marker, "WARNING: objects still in use")))

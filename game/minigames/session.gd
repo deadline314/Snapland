@@ -36,7 +36,6 @@ const MinigameFeelScript = preload("res://game/ui/minigame_feel.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
 const ArcadeScripts = preload("res://game/core/arcade_scripts.gd")
-const DRIVERS := {"sugar_draw": preload("res://game/minigames/sugar_draw_driver.gd"), "bubble_lift": preload("res://game/minigames/bubble_lift_driver.gd"), "paper_glide": preload("res://game/minigames/paper_glide_driver.gd"), "filling_press": preload("res://game/minigames/filling_press_driver.gd"), "ice_slide": preload("res://game/minigames/ice_slide_driver.gd"), "bean_seesaw": preload("res://game/minigames/bean_seesaw_driver.gd"), "cotton_wind": preload("res://game/minigames/cotton_wind_driver.gd"), "chocolate_etching": preload("res://game/minigames/chocolate_etching_driver.gd"), "jelly_trampoline": preload("res://game/minigames/jelly_trampoline_driver.gd"), "syrup_flood": preload("res://game/minigames/syrup_flood_driver.gd"), "cookie_mold": preload("res://game/minigames/cookie_mold_driver.gd"), "sugar_bridge": preload("res://game/minigames/sugar_bridge_driver.gd")}
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const FountainJumpViewScript = preload("res://game/minigames/fountain_jump_view.gd")
 const FountainJumpModelScript = preload("res://game/minigames/fountain_jump_model.gd")
@@ -308,9 +307,7 @@ func start(id: String, assisted_mode: bool = false) -> void:
 	if not item.is_empty():
 		game_id = str(item.id)
 		mode = str(item.mode)
-		if DRIVERS.has(mode):
-			active_driver = DRIVERS[mode].new()
-		elif bool(item.get("arcade", false)):
+		if bool(item.get("arcade", false)):
 			var arcade_script := ArcadeScripts.resolve(mode)
 			if arcade_script == null:
 				push_warning("Arcade game %s has no driver script." % game_id)
