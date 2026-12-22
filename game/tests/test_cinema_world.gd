@@ -1,7 +1,7 @@
 extends SceneTree
 ## The Starlight Cinema standing alone: its four areas and their landmarks,
 ## floors at several heights joined by slopes with no jump anywhere, a step off
-## a sandbar caught and set back, the twelve kept stand sites, every
+## a block caught and set back, the twelve kept stand sites, every
 ## interaction point reached on foot, the show (film, beam, searchlights,
 ## flashes, crane, rewinding flat, doors), lamps within budget and a truthful plan.
 
@@ -11,8 +11,9 @@ const Life = preload("res://game/world/cinema_life.gd")
 const MapPanel = preload("res://game/ui/harbor_map_panel.gd")
 const SaveGuard = preload("res://game/core/test_save_guard.gd")
 const SceneStandards = preload("res://game/world/scene_standards.gd")
+const Curios = preload("res://game/world/cinema_curios.gd")
 const Registry = preload("res://game/world/field/field_registry.gd")
-const LANDMARKS := ["CinemaLagoon", "CinemaSandbar0", "CinemaStructure", "CinemaFloor", "CinemaScreen", "CinemaProjectorBeam",
+const LANDMARKS := ["CinemaLagoon", "CinemaBlock0", "CinemaSkyCloth", "CinemaSun", "CinemaBlueSweep", "CinemaMonitors", "CinemaCameras", "CinemaModelWheel", "CinemaStructure", "CinemaFloor", "CinemaScreen", "CinemaProjectorBeam",
 	"CinemaSearchlight0", "CinemaSearchlight1", "CinemaProjectorReel0", "CinemaProjectorReel1", "CinemaCraneArm", "CinemaRewindFlat",
 	"CinemaDoor0", "CinemaDoor1", "CinemaFlashes", "CinemaSplash", "CinemaMarquee", "CinemaPierSign"]
 ## The follow camera shows this much ground around the player; the water must reach 12 m further.
@@ -49,6 +50,7 @@ func _run() -> void:
 	_check_sites()
 	_check_lamps()
 	await _check_life()
+	await _check_curios()
 	_check_reach()
 	await _reach([Vector2(6.0, -9.3)] + _route("plaza", "premiere") + [Vector2(World.CARPET_POINT.x, World.CARPET_POINT.z)], "cinema:carpet", "紅毯", 1.0)
 	await _reach(_route("premiere", "plaza") + [Vector2(0.0, -10.2), Vector2(-9.4, -9.6)] + _route("front", "tier1") + _route("tier1", "tier2")
@@ -77,7 +79,7 @@ func _check_landmarks() -> void:
 	var lagoon := _world.get_node_or_null("CinemaLagoon") as MeshInstance3D
 	_check(lagoon != null and (lagoon.mesh as PlaneMesh).size.x >= World.BOUNDS.size.x + 2.0 * VIEW_REACH
 		and (lagoon.mesh as PlaneMesh).size.y >= World.BOUNDS.size.y + 2.0 * VIEW_REACH and lagoon.position.y < World.SAND_Y - 0.3,
-		"standing alone, water runs past everything the camera can show, below every sandbar")
+		"standing alone, water runs past everything the camera can show, below every block")
 	for area: Dictionary in World.AREAS:
 		var post := _world.get_node_or_null("CinemaSignpost_" + String(area.id)) as Label3D
 		_check(post != null and post.text == area.label, "%s has its signpost" % area.label)
@@ -187,7 +189,7 @@ func _check_sites() -> void:
 	_check(open.size() == 12 - World.ArcadeStands.rows("cinema").size(), "a site shows its tag until a game stands on it")
 	_check(_world._scenery.site_tags.size() == open.size() and _world._scenery.site_tags.all(func(tag: Label3D) -> bool: return tag.text == "準備中"),
 		"every empty site wears a 準備中 tag")
-	_check(_world.points.size() == 6 + World.ArcadeStands.rows("cinema").size(), "empty sites are not interactive")
+	_check(_world.points.size() == 6 + Curios.LINES.size() + World.ArcadeStands.rows("cinema").size(), "empty sites are not interactive")
 
 
 func _check_lamps() -> void:
@@ -225,7 +227,7 @@ func _check_life() -> void:
 	_check(life.reel_angle() != reel, "the projector's reels turn")
 	_check(life.searchlight_tilt(0) != sweep, "the searchlights sweep")
 	_check(not is_equal_approx(life.crane_yaw(), crane), "the camera crane drifts over the stage")
-	_check(popped > 0, "paparazzi flashes pop along the carpet")
+	_check(popped > 0, "the flash rigs fire along the carpet")
 	# The carpet sets every flash off and swings the doors open.
 	_check(_world.walk_carpet().contains("閃光燈"), "the red carpet answers a walk")
 	var opened := 0.0
@@ -258,6 +260,8 @@ func _check_life() -> void:
 	# Reduced motion: one still frame.
 	_world.apply_settings({"reduced_motion": true})
 	await _frames(4)
+	# Physics may run several steps between drawn frames on a busy machine; the pose is taken on a drawn one.
+	for drawn in 3: await process_frame
 	reel = life.reel_angle()
 	sweep = life.searchlight_tilt(1)
 	crane = life.crane_yaw()
@@ -274,6 +278,38 @@ func _check_life() -> void:
 	await _frames(20)
 	_check(_world.find_children("*", "Node", true, false).size() == nodes and _world.material_cache.size() == materials,
 		"the living lot reuses its nodes and materials through motion settings and time of day")
+
+
+## The studio's own equipment answers a touch, never twice the same in a row, and
+## the sun goes out and comes back.
+func _check_curios() -> void:
+	for kind: String in Curios.LINES:
+		var point := _world._point_by_id("cinema:curio:" + kind)
+		_check(not point.is_empty() and point.has("act") and _world._safe_footing(point.position), "%s can be used from a safe spot" % kind)
+		if point.is_empty(): continue
+		for other: Dictionary in _world.points:
+			_check(other.id == point.id or Vector2(other.position.x - point.position.x, other.position.z - point.position.z).length() >= 1.5,
+				"%s keeps clear of %s" % [kind, other.id])
+		var lines := {}
+		for turn in Curios.LINES[kind].size():
+			var line: String = (point.act as Callable).call()
+			_check(line.length() > 3 and line.length() <= 24, "%s answers in one short line" % kind)
+			lines[line] = true
+		_check(lines.size() == Curios.LINES[kind].size(), "%s has more than one answer" % kind)
+	var life: Life = _world._life
+	life.cut_sun(1.0)
+	_check(life.sun_lamps_lit() == 0 and not _world._scenery.sun_light.visible, "the switch takes the sun out")
+	await _frames(90)
+	_check(life.sun_lamps_lit() == Scenery.sun_lens_poses().size() and _world._scenery.sun_light.visible, "the sun strikes again by itself")
+	# Someone in front of the wall is looked for and counted; the cameras turn to them.
+	_place(Vector3(-9.4, World.GROUND_Y, -10.4))
+	await _frames(60)
+	_check(float(life.film.get_shader_parameter("alone")) > 0.9 and _world._scenery.tally.text == "不在冊 1", "the wall finds nobody on file")
+	var at: Vector2 = Scenery.CAMERAS[0]
+	_check(absf(angle_difference(life.camera_yaw(0), atan2(-9.4 - at.x, -10.4 - at.y))) < 0.1, "a studio camera turns to whoever stands there")
+	_place(World.ENTRY)
+	await _frames(60)
+	_check(float(life.film.get_shader_parameter("alone")) < 0.1 and _world._scenery.tally.text != "不在冊 1", "the wall goes back to the tape")
 
 
 ## A step off any floor is caught: the walker stays on the floor it stood on,
@@ -359,14 +395,14 @@ func _check_reach() -> void:
 func _check_map() -> void:
 	var snapshot := _world.map_snapshot()
 	_check(snapshot.region == "cinema" and snapshot.areas.size() == World.PADS.size() and snapshot.links.size() == World.LINKS.size() and snapshot.sites.size() == 12
-		and snapshot.points.size() == _world.points.size(), "the plan lists the floors, slopes, stand sites and points")
+		and snapshot.points.size() == _world.points.size() - Curios.LINES.size(), "the plan lists the floors, slopes, stand sites and points")
 	for area: Dictionary in snapshot.areas:
 		_check(World.BOUNDS.encloses(area.rect), "the plan keeps %s inside the lot" % area.id)
 	var map := MapPanel.new()
 	map.setup(snapshot)
 	root.add_child(map)
 	var locations := map.find_child("CinemaMapLocations", true, false)
-	_check(map.find_child("CinemaMapTerrain", true, false) != null and locations != null and locations.get_child_count() == _world.points.size()
+	_check(map.find_child("CinemaMapTerrain", true, false) != null and locations != null and locations.get_child_count() == snapshot.points.size()
 		and map.snapshot.player == _world.player.position, "map shows all locations and the real player")
 	snapshot.areas[0].label = "missing"
 	_check(_world.map_snapshot().areas[0].label == "紅毯", "map snapshot is detached from world data")

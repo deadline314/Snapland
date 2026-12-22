@@ -178,9 +178,10 @@ static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 		var at: Vector3 = row.stand
 		var sculpt := Kit.Sculpt.new()
 		sculpt.frame = Transform3D(Basis.IDENTITY, at)
-		_booth(sculpt, row.paint)
+		if region == "cinema": _studio_case(sculpt, row.paint)
+		else: _booth(sculpt, row.paint)
 		if kit != null:
-			_premiere_trim(sculpt, row.paint)
+			if region != "cinema": _premiere_trim(sculpt, row.paint)
 			kit.contact(at, 2.28, 1.55)
 		match str(row.prop):
 			"windup": _windup_prop(sculpt)
@@ -282,6 +283,30 @@ static func _booth(sculpt: Kit.Sculpt, paint: Color) -> void:
 		sculpt.box(Vector3(side * 0.62, 1.5, -0.34), Vector3(0.1, 1.1, 0.1), TIMBER)
 	sculpt.box(Vector3(0, 2.16, -0.3), Vector3(1.9, 0.44, 0.1), DARK)
 	sculpt.box(Vector3(0, 1.92, -0.25), Vector3(1.9, 0.05, 0.05), BRASS)
+
+
+## The same booth in the studio: a flight case on wheels with a lit slate for a
+## sign. The game's own props stay on it, dimmed so that only the studio's lamps
+## and blue cloth carry colour.
+static func _studio_case(sculpt: Kit.Sculpt, paint: Color) -> void:
+	const CASE := Color("#2b3137")
+	const EDGE := Color("#7d868c")
+	const BLACK := Color("#14171a")
+	const TUNGSTEN := Color(1.0, 0.72, 0.38, 0.5)
+	for side: float in [-1.0, 1.0]:
+		for depth: float in [-0.36, 0.36]: sculpt.ball(Vector3(side * 0.56, 0.08, depth), 0.08, BLACK, Color.TRANSPARENT, 6, 3)
+	sculpt.box(Vector3(0, 0.54, 0), Vector3(1.34, 0.76, 0.86), CASE)
+	for height: float in [0.18, 0.66, 0.91]: sculpt.box(Vector3(0, height, 0), Vector3(1.38, 0.045, 0.90), EDGE)
+	for side: float in [-1.0, 1.0]:
+		for depth: float in [-0.43, 0.43]: sculpt.box(Vector3(side * 0.67, 0.54, depth), Vector3(0.06, 0.78, 0.06), EDGE)
+		sculpt.box(Vector3(side * 0.3, 0.42, 0.44), Vector3(0.2, 0.05, 0.03), BLACK)
+	# A strip of gaffer tape in the game's colour, so regulars can tell the cases apart.
+	sculpt.box(Vector3(0, 0.79, 0.436), Vector3(1.26, 0.12, 0.012), Color.from_hsv(paint.h, paint.s * 0.6, paint.v * 0.72))
+	sculpt.box(Vector3(0, 0.95, 0), Vector3(1.42, 0.05, 0.94), BLACK)
+	for side: float in [-1.0, 1.0]: sculpt.tube(Vector3(side * 0.66, 1.52, -0.34), 0.035, 0.035, 1.16, EDGE, 6)
+	sculpt.box(Vector3(0, 2.16, -0.3), Vector3(1.96, 0.5, 0.1), BLACK)
+	for edge: float in [-0.22, 0.22]: sculpt.box(Vector3(0, 2.16 + edge, -0.24), Vector3(1.88, 0.025, 0.02), TUNGSTEN)
+	sculpt.grade = Vector2(0.5, 0.72)
 
 
 ## Two gold rails, brass rivets and lacquered corners. Merge all trim

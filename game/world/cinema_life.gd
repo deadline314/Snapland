@@ -1,16 +1,16 @@
 extends RefCounted
-## Everything in the Starlight Cinema that moves: the film on the big screen
-## and the projector's dusty beam (a new reel brings up the countdown leader),
-## the projector's turning reels, two searchlights sweeping the night sky from
-## the premiere palace, the paparazzi's flashes popping along the red carpet
-## (a walk down it sets them all off and swings the gold doors open), the
-## camera crane drifting over the sound stage (a call of "action" sends it
-## swooping and flares the studio lamps), the castle flat that topples and
-## rewinds, and the splash that catches a step off a sandbar. Built once;
-## nothing here is saved, and the reduced-motion pose is one still frame.
+## Everything in the Starlight Cinema that moves: the tape on the big screen and
+## the light thrown onto it, the tape machine's reels, seventeen lamps that pass
+## for a sun, cameras that turn after whoever walks by, flash rigs firing along
+## the carpet (a walk down it sets them all off and opens the doors onto a wall),
+## the crane over the blue stage, the flat that falls and rewinds, a wind machine
+## and a model wheel. Built once; nothing here is saved, and the reduced-motion
+## pose is one still frame.
 
 const Scenery := preload("res://game/world/cinema_scenery.gd")
 const Kit := preload("res://game/world/scenery_kit.gd")
+const Rig := preload("res://game/world/circus_props.gd")
+const Props := preload("res://game/world/cinema_props.gd")
 const FILM := preload("res://game/world/cinema_film.gdshader")
 const BEAM := preload("res://game/world/cinema_beam.gdshader")
 const SEARCHLIGHT_LENGTH := 26.0
@@ -22,6 +22,13 @@ const ACTION_SECONDS := 3.2
 const CARPET_SECONDS := 3.0
 const CATCH_SECONDS := 0.7
 const CRANE_REACH := 3.4
+## How close the cameras notice someone, and how fast they turn (radians a second).
+const CAMERA_REACH := 8.5
+const CAMERA_TURN := 1.9
+const SUN_ON := Color(1.0, 0.80, 0.52)
+const SUN_OFF := Color(0.10, 0.09, 0.09)
+## Under the screen while each tape plays: what it claims, and who it counts.
+const CAPTIONS := [["直播　12:00　晴", "在冊 全員"], ["直播　12:00　晴", "接縫 第 3 秒"], ["請稍候", "訊號測試"], ["七年前　23:07", "除名 312"]]
 
 var world: Node3D
 var scenery: Scenery
@@ -36,8 +43,22 @@ var crane: Node3D
 var rewind_flat: Node3D
 var doors: Array[Node3D] = []
 var splash: MeshInstance3D
+var wheel: MeshInstance3D
+var fan: MeshInstance3D
+var _sun: MultiMesh
+var _sun_poses: Array[Transform3D] = []
+var _sun_dark := 0.0
+var _sun_lit := -1
+var _cameras: MultiMesh
+var _camera_rest := PackedFloat32Array()
+var _camera_yaw := PackedFloat32Array()
+var _gust := 0.0
+var _fan_speed := 0.0
+var _alone := 0.0
+var _counted := false
+var _reel := 0
 var _flashes: MultiMesh
-## Every bulb the flashes can pop: the paparazzi's guns, then the two studio lamps.
+## Every bulb the flashes can pop: the rigs by the carpet, then the two studio lamps.
 var _flash_spots: Array[Vector3] = []
 var _flash_left := PackedFloat32Array()
 var _flash_wait := PackedFloat32Array()
@@ -64,6 +85,9 @@ func build() -> void:
 	_build_doors()
 	_build_flashes()
 	_build_splash()
+	_build_sun()
+	_build_cameras()
+	_build_small_motors()
 
 # --- Screen and beams ---------------------------------------------------------------
 
@@ -72,6 +96,7 @@ func _build_screen() -> void:
 	if film == null:
 		film = ShaderMaterial.new()
 		film.shader = FILM
+		film.set_shader_parameter("feeds", load("res://assets/world/broadcast-feeds.png"))
 		world.material_cache["cinema:film"] = film
 		world.component_motion.register_shader(film)
 	var quad := QuadMesh.new()
@@ -81,10 +106,10 @@ func _build_screen() -> void:
 	screen.name = "CinemaScreen"
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-## The projector's throw, a frustum from the lens to the picture, and two
-## searchlight cones that stand on the palace roof.
+## The machine's throw, from its lens to the picture, and two searchlight cones
+## on the back of the palace.
 func _build_beams() -> void:
-	beam_material = _beam_material("cinema:beam", Color(1.0, 0.94, 0.78), 0.8)
+	beam_material = _beam_material("cinema:beam", Color(0.78, 0.88, 1.0), 0.8)
 	var base: Vector3 = world.SCREEN
 	var half := Scenery.SCREEN_WIDTH * 0.5
 	var low := base.y + Scenery.SCREEN_BOTTOM
@@ -97,7 +122,7 @@ func _build_beams() -> void:
 	beam = world._mesh(_beam_mesh(near, far), Vector3.ZERO, beam_material)
 	beam.name = "CinemaProjectorBeam"
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	search_material = _beam_material("cinema:search", Color(0.86, 0.92, 1.0), 0.55)
+	search_material = _beam_material("cinema:search", Color(1.0, 0.86, 0.66), 0.55)
 	var ring_near := PackedVector3Array()
 	var ring_far := PackedVector3Array()
 	for index in 12:
@@ -112,7 +137,7 @@ func _build_beams() -> void:
 		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		searchlights.append(light)
 		var head := Kit.Sculpt.new()
-		head.tube(Vector3(0, 0.1, 0), 0.34, 0.28, 0.5, Color("#3a3640"), 10)
+		head.tube(Vector3(0, 0.1, 0), 0.34, 0.28, 0.5, Props.BLACK, 10)
 		head.tube(Vector3(0, 0.37, 0), 0.3, 0.3, 0.05, Color(1.0, 0.96, 0.84, 0.5), 10)
 		_child_mesh(light, head.mesh(), world._vertex_color_material("scenery-detail")).name = "SearchlightHead"
 
@@ -153,14 +178,14 @@ static func _beam_mesh(near: PackedVector3Array, far: PackedVector3Array) -> Arr
 ## Two reels on top of the projector, turning in film-strip time.
 func _build_projector_reels() -> void:
 	var reel := Kit.Sculpt.new()
-	reel.tube(Vector3.ZERO, 0.34, 0.34, 0.05, Color("#9aa1ab"), 16, Basis(Vector3.RIGHT, PI * 0.5))
+	reel.tube(Vector3.ZERO, 0.34, 0.34, 0.05, Color("#8b949a"), 16, Basis(Vector3.RIGHT, PI * 0.5))
 	for hole in 4:
 		var angle := TAU * float(hole) / 4.0
-		reel.box(Vector3(cos(angle), sin(angle), 0) * 0.17 + Vector3(0, 0, 0.03), Vector3(0.1, 0.24, 0.02), Color("#3a3640"), Basis(Vector3.BACK, angle + PI * 0.5))
-	reel.tube(Vector3(0, 0, 0.03), 0.06, 0.06, 0.04, Color("#e8b54f"), 8, Basis(Vector3.RIGHT, PI * 0.5))
+		reel.box(Vector3(cos(angle), sin(angle), 0) * 0.17 + Vector3(0, 0, 0.03), Vector3(0.1, 0.24, 0.02), Props.BLACK, Basis(Vector3.BACK, angle + PI * 0.5))
+	reel.tube(Vector3(0, 0, 0.03), 0.06, 0.06, 0.04, Props.TALLY, 8, Basis(Vector3.RIGHT, PI * 0.5))
 	var shape := reel.mesh()
 	var at: Vector3 = world.PROJECTOR
-	for offset: Vector3 in [Vector3(-0.32, 1.78, 0.0), Vector3(0.36, 1.72, 0.0)]:
+	for offset: Vector3 in [Vector3(-0.35, 1.66, 0.05), Vector3(0.35, 1.66, 0.05)]:
 		var spinning: MeshInstance3D = world._mesh(shape, at + offset, world._vertex_color_material("scenery-detail"))
 		spinning.name = "CinemaProjectorReel%d" % reels.size()
 		reels.append(spinning)
@@ -175,19 +200,19 @@ func _build_crane() -> void:
 	crane.position = world.CRANE + Vector3(0, 1.7, 0)
 	world.add_child(crane)
 	var s := Kit.Sculpt.new()
-	s.box(Vector3(CRANE_REACH * 0.5 - 0.6, 0, 0), Vector3(CRANE_REACH + 1.2, 0.12, 0.14), Color("#4b4552"))
-	s.box(Vector3(CRANE_REACH * 0.5 - 0.6, 0.22, 0), Vector3(CRANE_REACH + 0.9, 0.06, 0.08), Color("#6d7380"))
+	s.box(Vector3(CRANE_REACH * 0.5 - 0.6, 0, 0), Vector3(CRANE_REACH + 1.2, 0.12, 0.14), Props.IRON)
+	s.box(Vector3(CRANE_REACH * 0.5 - 0.6, 0.22, 0), Vector3(CRANE_REACH + 0.9, 0.06, 0.08), Props.STEEL)
 	for strut in 8:
 		var x := -0.4 + float(strut) * (CRANE_REACH + 0.2) / 7.0
-		s.box(Vector3(x, 0.11, 0), Vector3(0.04, 0.26, 0.06), Color("#6d7380"), Basis(Vector3.BACK, 0.6 if strut % 2 == 0 else -0.6))
+		s.box(Vector3(x, 0.11, 0), Vector3(0.04, 0.26, 0.06), Props.STEEL, Basis(Vector3.BACK, 0.6 if strut % 2 == 0 else -0.6))
 	for weight in 3:
-		s.box(Vector3(-0.95 - float(weight) * 0.16, -0.12, 0), Vector3(0.14, 0.42, 0.36), Color("#e8b54f") if weight == 1 else Color("#3a3640"))
+		s.box(Vector3(-0.95 - float(weight) * 0.16, -0.12, 0), Vector3(0.14, 0.42, 0.36), Color("#a87f2c") if weight == 1 else Color("#24292d"))
 	var tip := Vector3(CRANE_REACH, -0.2, 0)
-	s.box(tip + Vector3(0, -0.08, 0), Vector3(0.08, 0.3, 0.08), Color("#3a3640"))
-	s.box(tip + Vector3(0, -0.36, 0), Vector3(0.52, 0.34, 0.3), Color("#2e2a33"))
-	s.tube(tip + Vector3(0.36, -0.36, 0), 0.12, 0.15, 0.24, Color("#41455a"), 8, Basis(Vector3.BACK, PI * 0.5))
+	s.box(tip + Vector3(0, -0.08, 0), Vector3(0.08, 0.3, 0.08), Props.BLACK)
+	s.box(tip + Vector3(0, -0.36, 0), Vector3(0.52, 0.34, 0.3), Props.BLACK)
+	s.tube(tip + Vector3(0.36, -0.36, 0), 0.12, 0.15, 0.24, Props.CHROMA_DIM, 8, Basis(Vector3.BACK, PI * 0.5))
 	for reel: float in [-0.1, 0.16]:
-		s.tube(tip + Vector3(reel, -0.06, 0), 0.13, 0.13, 0.05, Color("#9aa1ab"), 12, Basis(Vector3.RIGHT, PI * 0.5))
+		s.tube(tip + Vector3(reel, -0.06, 0), 0.13, 0.13, 0.05, Props.STEEL, 12, Basis(Vector3.RIGHT, PI * 0.5))
 	s.ball(tip + Vector3(-0.12, -0.24, 0.17), 0.04, Color(1.0, 0.25, 0.2, 0.5), Color.TRANSPARENT, 6, 3)
 	_child_mesh(crane, s.mesh(), world.material_cache["cinema:painted"]).name = "CraneBoom"
 
@@ -203,15 +228,15 @@ func _build_rewind_flat() -> void:
 	scenery.castle.place("castle", Vector3.ZERO, 4.7, 3.0, 0.0, false, false)
 	scenery.castle.finish(rewind_flat, "CastleFace")
 
-## The palace's gold double doors, hinged at their outer edges.
+## The palace's double doors: painted plywood, hinged at their outer edges.
 func _build_doors() -> void:
 	var at: Vector3 = world.DOORS
 	var s := Kit.Sculpt.new()
-	s.box(Vector3(0.43, 1.22, 0), Vector3(0.86, 2.44, 0.08), Color("#77243e"))
+	s.box(Vector3(0.43, 1.22, 0), Vector3(0.86, 2.44, 0.08), Props.PLY.darkened(0.25))
 	for panel in 3:
-		s.box(Vector3(0.43, 0.45 + float(panel) * 0.75, 0.05), Vector3(0.6, 0.55, 0.02), Color("#b53832"))
-	s.box(Vector3(0.79, 1.25, 0.075), Vector3(0.035, 2.35, 0.02), Color("#e6a543"))
-	s.ball(Vector3(0.74, 1.2, 0.08), 0.05, Color("#fff1d6"), Color.TRANSPARENT, 6, 3)
+		s.box(Vector3(0.43, 0.45 + float(panel) * 0.75, 0.05), Vector3(0.6, 0.55, 0.02), Color("#7a2a2c"))
+	s.box(Vector3(0.79, 1.25, 0.075), Vector3(0.035, 2.35, 0.02), Color("#a98a4c"))
+	s.ball(Vector3(0.74, 1.2, 0.08), 0.05, Color("#cfc9b8"), Color.TRANSPARENT, 6, 3)
 	var leaf := s.mesh()
 	for side: float in [-1.0, 1.0]:
 		var hinge := Node3D.new()
@@ -233,7 +258,7 @@ func _child_mesh(parent: Node3D, shape: Mesh, material: Material) -> MeshInstanc
 
 # --- Flashes and splash ------------------------------------------------------------
 
-## One batch of bright bulbs that pop: the paparazzi's flash guns and the
+## One batch of bright bulbs that pop: the flash rigs and the
 ## studio lamps' faces.
 func _build_flashes() -> void:
 	_flash_spots.assign(scenery.flash_spots)
@@ -265,7 +290,7 @@ func _build_flashes() -> void:
 	for index in _flash_spots.size():
 		_flash_wait[index] = 0.8 + _rng.randf() * 4.0 if index < scenery.flash_spots.size() else INF
 
-## A ring of white water where a step off a sandbar is caught.
+## A ring of white water where a step off a block is caught.
 func _build_splash() -> void:
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.32
@@ -284,6 +309,125 @@ func _build_splash() -> void:
 	splash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	splash.visible = false
 
+# --- Sun, cameras and motors ----------------------------------------------------------
+
+## The lenses of the sun, one instance each, so they can fail and strike one by one.
+func _build_sun() -> void:
+	_sun_poses = Scenery.sun_lens_poses()
+	var lens := CylinderMesh.new()
+	lens.top_radius = 0.29
+	lens.bottom_radius = 0.29
+	lens.height = 0.05
+	lens.radial_segments = 14
+	lens.rings = 1
+	var material: StandardMaterial3D = world.material_cache.get("cinema:sun")
+	if material == null:
+		material = StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.vertex_color_use_as_albedo = true
+		material.albedo_color = Color(1.5, 1.5, 1.5)
+		world.material_cache["cinema:sun"] = material
+	var transforms: Array[Transform3D] = []
+	var tints: Array[Color] = []
+	for pose in _sun_poses:
+		transforms.append(Transform3D(pose.basis * Basis(Vector3.RIGHT, PI * 0.5), pose.origin))
+		tints.append(SUN_ON)
+	var batch: MultiMeshInstance3D = world._multi_mesh(lens, Vector3.ZERO, transforms, tints, material)
+	batch.name = "CinemaSun"
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sun = batch.multimesh
+	_light_sun(_sun_poses.size())
+
+
+## The first `count` lamps burn; the rest are dark.
+func _light_sun(count: int) -> void:
+	if count == _sun_lit: return
+	_sun_lit = count
+	for index in _sun_poses.size(): _sun.set_instance_color(index, SUN_ON if index < count else SUN_OFF)
+	var share := float(count) / _sun_poses.size()
+	scenery.sky.set_shader_parameter("sun_level", share)
+	scenery.sun_light.visible = share > 0.5
+	scenery.sun_cone.visible = share > 0.5
+
+
+## Cuts the sun for `seconds`; it strikes again lamp by lamp.
+func cut_sun(seconds: float) -> void:
+	_sun_dark = seconds
+	_light_sun(0)
+	if world.reduced_motion: scenery.sun_cone.create_tween().tween_callback(_light_sun.bind(_sun_poses.size())).set_delay(seconds)
+
+
+func sun_lamps_lit() -> int:
+	return _sun_lit
+
+
+func _build_cameras() -> void:
+	var transforms: Array[Transform3D] = []
+	var tints: Array[Color] = []
+	for at in scenery.camera_heads:
+		# At rest the ones by the wall film the wall, the others film the premiere.
+		var goal: Vector3 = world.SCREEN if at.x < -3.0 else world.DOORS
+		if at.z > 0.0: goal = Vector3(11.5, 0, 0)
+		var yaw := atan2(goal.x - at.x, goal.z - at.z)
+		_camera_rest.append(yaw)
+		_camera_yaw.append(yaw)
+		transforms.append(Transform3D(Basis(Vector3.UP, yaw), at))
+		tints.append(Color.WHITE)
+	var batch: MultiMeshInstance3D = world._multi_mesh(Props.camera_mesh(), Vector3.ZERO, transforms, tints, world._vertex_color_material("scenery-detail"))
+	batch.name = "CinemaCameras"
+	_cameras = batch.multimesh
+
+
+func camera_yaw(index: int) -> float:
+	return _camera_yaw[index]
+
+
+func _build_small_motors() -> void:
+	var paint: Material = world._vertex_color_material("scenery-detail")
+	wheel = world._mesh(Props.model_wheel_mesh(), Scenery.MODEL + Vector3(0.56, 1.24, -0.3), paint)
+	wheel.name = "CinemaModelWheel"
+	Rig.line(scenery.kit.detail, wheel.position + Vector3(-0.2, -0.4, -0.05), wheel.position + Vector3(0, 0, -0.05), Props.STEEL, 0.03)
+	Rig.line(scenery.kit.detail, wheel.position + Vector3(0.2, -0.4, -0.05), wheel.position + Vector3(0, 0, -0.05), Props.STEEL, 0.03)
+	var hub := Props.wind_machine(scenery.cold, Vector3(-7.85, world.GROUND_Y, 10.98), PI)
+	fan = world._mesh(Props.fan_mesh(), hub.origin, paint)
+	fan.basis = hub.basis
+	fan.name = "CinemaWindBlades"
+	scenery.kit.blocker(Vector3(-7.85, world.GROUND_Y + 1.0, 11.0), Vector3(1.4, 2.0, 0.8))
+
+
+## The wind machine runs up, and slows down by itself.
+func blow(seconds: float) -> void:
+	_gust = seconds
+
+
+## Turns the cameras toward the walker and lets the wall look for them.
+func _watch(delta: float) -> void:
+	if not is_instance_valid(world.player): return
+	var feet: Vector3 = world.player_spot()
+	for index in _camera_yaw.size():
+		var at := scenery.camera_heads[index]
+		var away := Vector2(feet.x - at.x, feet.z - at.z)
+		var goal := atan2(away.x, away.y) if away.length() < CAMERA_REACH else _camera_rest[index]
+		var turned := rotate_toward(_camera_yaw[index], goal, CAMERA_TURN * delta)
+		if is_equal_approx(turned, _camera_yaw[index]): continue
+		_camera_yaw[index] = turned
+		_cameras.set_instance_transform(index, Transform3D(Basis(Vector3.UP, turned), at))
+	var front := feet.z < -8.6 and feet.x < -3.6 and feet.x > -15.4
+	var seen := move_toward(_alone, float(front), delta * 2.0)
+	if seen != _alone:
+		_alone = seen
+		film.set_shader_parameter("alone", _alone)
+	if front != _counted:
+		_counted = front
+		_write_caption()
+
+
+func _write_caption() -> void:
+	scenery.caption.text = CAPTIONS[_reel][0]
+	scenery.tally.text = "不在冊 1" if _counted else CAPTIONS[_reel][1]
+	scenery.tally.modulate = Props.TALLY if _counted else Color("#ffd9a0")
+
+
 # --- Running the show --------------------------------------------------------------
 
 ## Reduced motion: pose once, then leave everything alone.
@@ -297,6 +441,10 @@ func hold_still() -> void:
 	_flash_left.fill(0.0)
 	splash.visible = false
 	film.set_shader_parameter("leader", 0.0)
+	if _sun_dark > 0.0: _light_sun(_sun_poses.size())
+	_sun_dark = 0.0
+	_gust = 0.0
+	_fan_speed = 0.0
 	_pose(0.0, true)
 	_posed_still = true
 
@@ -319,10 +467,21 @@ func animate(delta: float) -> void:
 		var age := 1.0 - _catch
 		splash.scale = Vector3(0.5 + age * 1.6, 1.0, 0.5 + age * 1.6)
 		splash.visible = _catch > 0.0
+	if _sun_dark > 0.0:
+		_sun_dark = maxf(_sun_dark - delta, 0.0)
+		# The last second and a half: ballasts strike in turn.
+		_light_sun(clampi(int((1.0 - _sun_dark / 1.5) * _sun_poses.size()), 0, _sun_poses.size()) if _sun_dark > 0.0 else _sun_poses.size())
+	_gust = maxf(_gust - delta, 0.0)
+	_fan_speed = move_toward(_fan_speed, 26.0 if _gust > 0.0 else 1.1, delta * 14.0)
+	fan.rotate_object_local(Vector3.BACK, _fan_speed * delta)
+	wheel.rotate_z(-0.5 * delta)
+	_watch(delta)
 	_pose(world.time, false)
 
 func change_reel(index: int) -> void:
 	film.set_shader_parameter("reel", index)
+	_reel = index
+	_write_caption()
 	_leader = 0.0 if world.reduced_motion else 1.0
 
 func flash_carpet() -> void:
@@ -339,7 +498,7 @@ func call_action() -> void:
 	for index in range(scenery.flash_spots.size(), _flash_spots.size()):
 		_flash_left[index] = 0.5
 
-## A step over a sandbar's edge: a ring of white water where the foot was caught.
+## A step over a block's edge: a ring of white water where the foot was caught.
 func catch_step(at: Vector3) -> void:
 	if _catch > 0.3 or world.reduced_motion: return
 	_catch = 1.0
@@ -349,8 +508,8 @@ func catch_step(at: Vector3) -> void:
 
 ## The screen glows brighter, and the beams show, as the light goes.
 func apply_time_of_day(lamp_level: float, _phase: String) -> void:
-	film.set_shader_parameter("brightness", lerpf(0.62, 1.18, lamp_level))
-	beam_material.set_shader_parameter("strength", lerpf(0.05, 0.3, lamp_level))
+	film.set_shader_parameter("brightness", lerpf(0.78, 1.22, lamp_level))
+	beam_material.set_shader_parameter("strength", lerpf(0.02, 0.12, lamp_level))
 	search_material.set_shader_parameter("strength", lamp_level * 0.32)
 	for light in searchlights:
 		light.visible = lamp_level > 0.05
@@ -411,5 +570,5 @@ func _pose(time: float, still: bool) -> void:
 		var left: float = _flash_left[index]
 		var size := 0.0
 		if not still and left > 0.0:
-			size = (0.55 + left * 2.4) if index < scenery.flash_spots.size() else 0.5
+			size = (0.22 + left * 1.6) if index < scenery.flash_spots.size() else 0.5
 		_flashes.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * size), _flash_spots[index]))

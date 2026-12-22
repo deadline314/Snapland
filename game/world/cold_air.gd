@@ -47,8 +47,8 @@ const REGIONS := {
 		"night": {"sky": Color("#070914"), "fog": Color("#17162a"), "ambient": Color("#505a84"), "ambient_energy": 1.16, "sun_energy": 0.59, "glow": 0.46},
 	},
 	"circus": {
-		"day": {"sky": Color("#3f3a3c"), "fog": Color("#4c4341"), "fog_density": 0.0036, "ambient": Color("#80777a"), "ambient_energy": 0.61, "sun": Color("#e9e4dc"), "sun_energy": 1.46, "shadow_tint": Color("#2b1c22"), "saturation": 0.93, "contrast": 1.22, "vignette": 0.55},
-		"night": {"sky": Color("#0a080a"), "fog": Color("#17100f"), "ambient": Color("#594f5e")},
+		"day": {"sky": Color("#3f3a3c"), "fog": Color("#4c4341"), "fog_density": 0.0036, "ambient": Color("#80777a"), "ambient_energy": 0.74, "sun": Color("#e9e4dc"), "sun_energy": 1.46, "shadow_tint": Color("#2b1c22"), "saturation": 0.93, "contrast": 1.22, "vignette": 0.55},
+		"night": {"sky": Color("#0a080a"), "fog": Color("#17100f"), "ambient": Color("#746d78"), "ambient_energy": 0.98, "sun": Color("#b7c4d6"), "sun_energy": 0.5, "vignette": 0.44},
 	},
 	"toy": {
 		"day": {"sky": Color("#6e6d66"), "fog": Color("#7b786c"), "fog_density": 0.0044, "ambient": Color("#97958a"), "sun": Color("#ece3c8"), "sun_energy": 1.75, "shadow_tint": Color("#2f3430"), "saturation": 0.90},
@@ -68,8 +68,10 @@ const REGIONS := {
 		"dusk": {"sky": Color("#c47a4e"), "fog": Color("#cf8a5c"), "sun": Color("#ff8a3c"), "sun_energy": 2.18, "ambient": Color("#96899c")},
 	},
 	"cinema": {
-		"day": {"sky": Color("#45505f"), "fog": Color("#525b66"), "ambient": Color("#8490a4"), "ambient_energy": 0.68, "sun": Color("#ffe3b8"), "sun_energy": 1.81, "shadow_tint": Color("#1a2a4a"), "saturation": 0.97, "contrast": 1.2},
-		"night": {"sky": Color("#070a12"), "fog": Color("#111827"), "ambient": Color("#49597c")},
+		"day": {"sky": Color("#45505f"), "fog": Color("#525b66"), "ambient": Color("#94a0b4"), "ambient_energy": 0.98, "sun": Color("#ffe3b8"), "sun_energy": 2.0, "shadow_tint": Color("#1a2a4a"), "saturation": 0.97, "contrast": 1.2},
+		"dawn": {"ambient_energy": 0.84},
+		"dusk": {"ambient": Color("#84839a"), "ambient_energy": 0.82},
+		"night": {"sky": Color("#070a12"), "fog": Color("#111827"), "ambient": Color("#6a7ca4"), "ambient_energy": 1.0, "sun": Color("#a9bfe6"), "sun_energy": 0.5, "vignette": 0.44},
 	},
 	"theatre": {
 		"day": {"sky": Color("#2a2023"), "fog": Color("#37272a"), "fog_density": 0.005, "ambient": Color("#7a6468"), "ambient_energy": 0.61, "sun": Color("#e8cfc6"), "sun_energy": 1.23, "shadow_tint": Color("#3a0f16"), "light_tint": Color("#fff0ea"), "saturation": 0.93, "contrast": 1.24, "vignette": 0.55, "glow": 0.24},

@@ -1,28 +1,30 @@
 extends "res://game/world/park_world.gd"
-## Starlight Cinema (星光影城): a film lot built on sandbars in the lagoon,
-## reached from the sand spit by a boardwalk pier. The pier lands on the red
-## carpet plaza, whose carpet climbs a ramp to the premiere palace; west of it
-## the open-air screening house steps up in tiers of seats to the projector
-## deck, whose stair drops to the backlot street of painted flats; the lane
-## south from the plaza leads to the raised sound stage and its camera crane,
-## and a lighting gantry runs from the stage back to the premiere terrace.
-## Every rise is a slope, so no jump is ever needed; a step off a sandbar is
+## Starlight Cinema (星光影城): the studio where the park's livestream is made,
+## on concrete blocks in the lagoon, reached by a grated pier. The pier lands on
+## the plaza, whose blue carpet climbs a ramp to a premiere that is only a front;
+## west of it a control room steps up in tiers of desks to the tape machine's
+## deck, whose stair drops to the street of painted flats; the lane south from
+## the plaza leads to the raised blue stage and its camera crane, and a lighting
+## gantry runs from the stage back to the premiere terrace.
+## Every rise is a slope, so no jump is ever needed; a step off a block is
 ## caught and set back. This script owns what the walker can do (floors and
 ## their heights, the interaction points, the twelve kept stand sites);
-## cinema_scenery builds the place and cinema_life runs the show.
+## cinema_scenery builds the place, cinema_life runs the show and cinema_curios
+## holds the equipment people can touch.
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const Scenery := preload("res://game/world/cinema_scenery.gd")
 const Life := preload("res://game/world/cinema_life.gd")
+const Curios := preload("res://game/world/cinema_curios.gd")
 const Marquee = preload("res://game/world/rift_marquee.gd")
 const ArcadeStands := preload("res://game/world/arcade_stands.gd")
 const StandSites := preload("res://game/world/stand_sites.gd")
 const GROUND_Y := 0.20
 ## Island lawn height, beyond the claim.
 const LAWN_Y := 0.055
-## The lagoon between the sandbars (the island's own sea level).
+## The lagoon between the blocks (the island's own sea level).
 const WATER_Y := -0.42
-## The top of the sandbars under the walkways.
+## The top of the blocks under the walkways.
 const SAND_Y := 0.12
 ## On the plaza at the foot of the pier, where fast travel and the free return stand.
 const ENTRY := Vector3(2.6, GROUND_Y, -11.0)
@@ -47,8 +49,8 @@ const PADS: Array[Dictionary] = [
 	{"id": "stage", "area": "stage", "rect": Rect2(9.0, 0.0, 8.2, 10.4), "y": 1.10, "top": "stage"},
 ]
 ## Slopes between two floors: straight from `a` (inside `from`) toward `b`
-## (inside `to`), trimmed to the floors' edges. `kind`: "carpet" (the red
-## carpet ramp), "tiers" (a full-width rise drawn as steps), "stair",
+## (inside `to`), trimmed to the floors' edges. `kind`: "carpet" (the
+## premiere ramp), "tiers" (a full-width rise drawn as steps), "stair",
 ## "ramp" or "gantry" (the lighting gantry, nearly level).
 const LINKS: Array[Dictionary] = [
 	{"from": "plaza", "to": "premiere", "width": 2.6, "kind": "carpet", "a": Vector2(4.0, -9.3), "b": Vector2(14.8, -9.3)},
@@ -89,13 +91,14 @@ const STAND_SITES: Array[Dictionary] = [
 ]
 const LINK_OVERLAP := 0.6
 const FOOTPRINT: Array[Vector2] = [Vector2(-0.30, -0.30), Vector2(0.30, -0.30), Vector2(-0.30, 0.30), Vector2(0.30, 0.30)]
-const REELS := ["今晚放映：員工形象片 第 14 版", "今晚放映：本日事故精選", "今晚放映：停電夜（已下架）", "今晚放映：露露第 4021 次微笑"]
+const REELS := ["今晚放映：正午廣場 第 2557 版", "今晚放映：本日事故精選", "今晚放映：彩條，請稍候", "今晚放映：停電夜（已下架）"]
 
 static var _links: Array[Dictionary] = []
 
 var _kit: Kit
 var _scenery: Scenery
 var _life: Life
+var _curios: Curios
 var _last_safe := ENTRY
 var _recoveries := 0
 var _reel := 0
@@ -114,13 +117,17 @@ func _build_region_geometry() -> void:
 	_life = Life.new(self, _scenery)
 	_life.build()
 	await build_pause()
-	Marquee.place(_kit, "cinema", Vector3(0.38, GROUND_Y, -6.33), Color("#b73958"), Color("#43305c"))
+	_curios = Curios.new(self, _kit, _scenery.cold, Curios.LINES)
+	_curios.setup(_life)
+	_curios.build()
+	_scenery.commit()
+	Marquee.place(_kit, "cinema", Vector3(0.38, GROUND_Y, -6.33), Color("#1c3f8f"), Color("#23282d"))
 	_kit.finish()
 	_kit.set_water_level(WATER_Y)
 	_life.hold_still()
 	_point("region:welcome", "返回迎賓大道 · 免費", ENTRY)
-	_point("cinema:carpet", "紅毯 · 走一回星光大道", CARPET_POINT)
-	_point("cinema:projector", "放映館 · 換一卷片", PROJECTOR_POINT)
+	_point("cinema:carpet", "紅毯 · 走到門口", CARPET_POINT)
+	_point("cinema:projector", "放映館 · 換一卷帶子", PROJECTOR_POINT)
 	_point("cinema:flats", "布景街 · 推倒布景", FLATS_POINT)
 	_point("cinema:crane", "攝影台 · 開麥拉", CRANE_POINT)
 	current_area = _area_at_position(ENTRY)
@@ -288,13 +295,13 @@ func safe_reset_count() -> int:
 
 # --- What the areas do ---------------------------------------------------------
 
-## The red carpet: every flash along it pops at once.
+## The premiere: every flash along the carpet fires at once and the doors open.
 func walk_carpet() -> String:
 	_life.flash_carpet()
 	return "閃光燈全亮。拍一次算一次工，沒算你的。"
 
 
-## A fresh reel: the film on the big screen changes.
+## Another tape: the broadcast on the big screen changes.
 func change_reel() -> String:
 	_reel = (_reel + 1) % REELS.size()
 	_life.change_reel(_reel)
@@ -326,6 +333,12 @@ func _process(delta: float) -> void:
 		_life.animate(delta)
 
 
+## After dark the studio's own lamps are all there is, so they burn harder than on
+## the open island.
+func lamp_level(lamp: Light3D) -> float:
+	return lamp_energy_for_phase * (2.6 if night else 1.4) * float(lamp.get_meta(&"strength", 1.0))
+
+
 func set_time_of_day(phase_id: Variant) -> void:
 	super.set_time_of_day(phase_id)
 	if _scenery != null: _scenery.apply_time_of_day(lamp_energy_for_phase)
@@ -342,6 +355,8 @@ func map_snapshot() -> Dictionary:
 		paths.append({"a": link.a, "b": link.b, "width": link.width, "kind": link.kind})
 	var stops: Array[Dictionary] = []
 	for point in points:
+		# The map lists places to go; curios are for people who look around.
+		if str(point.id).contains(":curio:"): continue
 		stops.append({"id": point.id, "label": point.label, "position": point.position})
 	var at: Vector3 = player_spot() if is_instance_valid(player) else ENTRY
 	return {"bounds": BOUNDS, "land": land, "areas": areas, "links": paths, "points": stops,
