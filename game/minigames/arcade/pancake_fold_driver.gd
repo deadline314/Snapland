@@ -111,8 +111,11 @@ func _crossing(from: Vector2, to: Vector2) -> int:
 func _close(from: int) -> void:
 	var ring := PackedVector2Array()
 	for index in range(from, trail.size()): ring.append(trail[index].at)
+	if ring.size() < 5 or area(ring) < SMALL:
+		# A wobble only loses the wobble, never the ring being drawn.
+		trail.resize(from + 1)
+		return
 	trail.clear()
-	if ring.size() < 5 or area(ring) < SMALL: return
 	for roach in roaches:
 		if Geometry2D.is_point_in_polygon(roach.at, ring):
 			walk_from = _middle(ring)

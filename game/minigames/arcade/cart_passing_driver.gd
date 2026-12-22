@@ -22,7 +22,7 @@ const DRIVERS := {
 const WIN := 20
 const BRAVE := 60
 const DODGE := 10
-const REPAIR := 60
+const REPAIR := 100
 const CLOSE := 100
 
 var kind := "clerk"
