@@ -23,7 +23,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 from puppet import Puppet, about, move, turn
@@ -40,7 +40,7 @@ def background(rgb: np.ndarray) -> np.ndarray:
     return np.median(edge, axis=0)
 
 
-def cut_out(rgb: np.ndarray, tolerance: float = 26.0, shadow: np.ndarray | None = None) -> np.ndarray:
+def cut_out(rgb: np.ndarray, tolerance: float = 26.0, shadow: np.ndarray | None = None, tinted: float = 9.0) -> np.ndarray:
     """Solid mask of everything that is not paper, ground shadow or halo."""
     data = rgb.astype(np.float32)
     paper = background(data)
@@ -62,12 +62,12 @@ def cut_out(rgb: np.ndarray, tolerance: float = 26.0, shadow: np.ndarray | None 
         light = data.mean(axis=2)
         tint = np.abs((data - light[..., None]) - (paper - paper.mean())).max(axis=2)
         rough = ndimage.maximum_filter(light, 5) - ndimage.minimum_filter(light, 5)
-        flat = ndimage.binary_opening((tint < 9) & (light > 80) & (rough < 14) & shadow, iterations=2)
+        flat = ndimage.binary_opening((tint < tinted) & (light > 70) & (rough < 14) & shadow, iterations=2)
         pieces, count = ndimage.label(flat & ~open_paper)
         reach = ndimage.binary_dilation(open_paper, iterations=6)
         touching = np.unique(pieces[reach & (pieces > 0)])
         gone = np.isin(pieces, touching) & (pieces > 0)
-        open_paper |= ndimage.binary_dilation(gone, iterations=5) & (tint < 14) & (light > 70)
+        open_paper |= ndimage.binary_dilation(gone, iterations=5) & (tint < tinted + 5) & (light > 60)
     solid = ~open_paper
     solid = ndimage.binary_opening(solid, iterations=1)
     # Pale crumbs of paper left outside the ink line.
@@ -136,7 +136,12 @@ class Sheet:
         band = np.zeros(rgb.shape[:2], bool)
         for top, bottom in info.get("shadow", []):
             band[top:bottom] = True
-        solid = cut_out(rgb, info.get("tolerance", 26.0), band)
+        solid = cut_out(rgb, info.get("tolerance", 26.0), band, info.get("shadow_tint", 9.0))
+        if "keep" in info:  # paper-white paint inside a creature
+            board = Image.new("L", (rgb.shape[1], rgb.shape[0]))
+            for polygon in info["keep"]:
+                ImageDraw.Draw(board).polygon([tuple(p) for p in polygon], fill=255)
+            solid |= np.asarray(board) > 0
         for x0, y0, x1, y1 in info.get("erase", []):
             solid[y0:y1, x0:x1] = False
         return np.dstack([rgb, (solid * 255).astype(np.uint8)])

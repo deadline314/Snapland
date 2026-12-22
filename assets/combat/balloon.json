@@ -1,0 +1,21 @@
+{
+ "id": "balloon",
+ "cell": [340, 256],
+ "columns": 6,
+ "feet": [165, 244],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19]
+ },
+ "height_m": 2.2,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"balloon": {"prompt": "Pixel art game enemy sprite. A theme park cat-head foil balloon seven years old, half deflated, sagging and wrinkled to one side, silver foil dulled and dirty, black mould stains, patched with packing tape, painted cartoon smile now drooping and torn, one painted eye peeled off showing a dark hole. Hanging under it on short steel cables: a heavy black surveillance camera pod with one long telescopic lens glowing red, a thin gun barrel beside the lens, two small rotor fans on side arms. Torn ribbons and loose wires trail below. It hovers in the air: absolutely no legs, no feet, nothing touches the ground. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, single creature, full body visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 221}}}
+}

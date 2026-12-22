@@ -1,0 +1,21 @@
+{
+ "id": "porter",
+ "cell": [408, 256],
+ "columns": 5,
+ "feet": [196, 243],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "attack": [8, 9, 10],
+  "attack2": [11, 12, 13],
+  "hurt": [14],
+  "stagger": [15, 16],
+  "down": [17, 18],
+  "launch": [19]
+ },
+ "height_m": 2.3,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"porter": {"prompt": "Edit this robot porter to be a hunched menacing giant: the back is bent forward, the head hangs low in front of the chest and its scanner strip glows cold white, shoulders are huge riveted steel yokes, the arms are longer and thicker with hydraulic pistons, and there are no hands: each forearm IS a giant battered leather suitcase bolted to the elbow, slightly open like a jaw with a row of bent steel zipper teeth. Torn dark red waistcoat, porter cap, old luggage tags stay. Thicker rusted legs, feet planted wide. Same pixel art style, single creature, full body visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 222, "edit_of": "porter_m1"}}}
+}

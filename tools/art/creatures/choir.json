@@ -1,0 +1,62 @@
+{
+ "id": "choir",
+ "height_m": 1.95,
+ "cell": [340, 256],
+ "columns": 6,
+ "foot": [160, 243],
+ "scale": 0.258,
+ "colours": 52,
+ "master": "choir",
+ "feet": [510, 893],
+ "pictures": {
+  "choir": {"shadow": [[860, 935]], "shadow_tint": 16, "erase": [[0, 894, 1024, 1024]], "prompt": "A broken theme park animatronic choir machine: three small bear heads of different height on bent metal necks growing from one low walking chassis with four short iron legs, mouths wide open singing with little speaker cones inside, matted dirty brown fur torn to show steel skull, one head missing an eye, small choir ruffs yellowed around the necks, one old brass horn speaker on the back, tangled wires. Pixel art game sprite, single character, full body, feet fully visible, facing right in side three-quarter view, centred on a plain flat light grey background. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, high detail 2D fighting game sprite. No text, no shadow on ground, no other objects.", "seed": 203}
+ },
+ "bones": {
+  "wheel1": {"parent": "cart", "pivot": [287, 857], "cut": [[[250, 820], [324, 820], [324, 895], [250, 895]]]},
+  "wheel4": {"parent": "cart", "pivot": [738, 857], "cut": [[[700, 820], [776, 820], [776, 895], [700, 895]]]},
+  "cart": {"pivot": [510, 860], "cut": [[[240, 775], [770, 775], [780, 900], [230, 900]]], "less": [[[252, 828], [322, 828], [322, 896], [252, 896]], [[704, 828], [774, 828], [774, 896], [704, 896]]]},
+  "neck1": {"parent": "cart", "pivot": [335, 775], "tip": [300, 400], "slices": 12, "cut": [[[232, 400], [370, 400], [370, 640], [430, 700], [436, 790], [285, 792], [272, 700], [222, 560]]]},
+  "jaw1": {"parent": "head1", "pivot": [378, 316], "cut": [[[366, 314], [385, 321], [408, 318], [426, 312], [434, 322], [424, 342], [404, 356], [382, 352], [366, 336]]]},
+  "head1": {"parent": "neck1", "pivot": [300, 398], "cut": [[[225, 160], [441, 160], [440, 290], [424, 312], [385, 322], [364, 314], [364, 338], [382, 354], [375, 412], [225, 410]]]},
+  "neck2": {"parent": "cart", "pivot": [480, 780], "tip": [475, 435], "slices": 12, "cut": [[[425, 430], [520, 430], [520, 640], [570, 690], [612, 770], [612, 792], [446, 792], [430, 700], [392, 560]]]},
+  "jaw2": {"parent": "head2", "pivot": [546, 360], "cut": [[[534, 340], [570, 374], [608, 348], [628, 358], [612, 402], [560, 404], [534, 380]]]},
+  "head2": {"parent": "neck2", "pivot": [475, 432], "cut": [[[452, 215], [600, 215], [640, 270], [640, 330], [610, 346], [570, 372], [536, 342], [536, 382], [560, 404], [550, 445], [430, 440], [422, 340], [448, 322]]]},
+  "neck3": {"parent": "cart", "pivot": [660, 780], "tip": [668, 505], "slices": 12, "cut": [[[628, 496], [700, 496], [702, 690], [738, 770], [738, 795], [608, 795], [604, 700], [616, 600]]]},
+  "jaw3": {"parent": "head3", "pivot": [690, 408], "cut": [[[682, 392], [715, 424], [752, 398], [768, 408], [752, 442], [700, 444], [682, 424]]]},
+  "head3": {"parent": "neck3", "pivot": [668, 500], "cut": [[[620, 275], [775, 275], [778, 400], [752, 394], [715, 420], [686, 392], [684, 424], [702, 446], [706, 512], [640, 512], [574, 524], [568, 448], [622, 440]]]}
+ },
+ "lights": {"e1": {"bone": "head1", "at": [376, 219], "radius": 9, "colour": [255, 196, 72]}, "e2": {"bone": "head2", "at": [536, 272], "radius": 11, "colour": [255, 196, 72]}, "e3": {"bone": "head3", "at": [668, 298], "radius": 11, "colour": [255, 196, 72]}},
+ "frames": {
+  "idle0": {"neck1": {"bend": 0}, "head1": {"r": 0}, "jaw1": {"r": 8}, "neck2": {"bend": 0}, "head2": {"r": 0}, "jaw2": {"r": 18}, "neck3": {"bend": 0}, "head3": {"r": 0}, "jaw3": {"r": 4}},
+  "idle1": {"neck1": {"bend": 6, "sy": 0.985}, "head1": {"r": -6}, "jaw1": {"r": 22}, "neck2": {"bend": -5}, "head2": {"r": 5}, "jaw2": {"r": 4}, "neck3": {"bend": 7, "sy": 0.98}, "head3": {"r": -5}, "jaw3": {"r": 18}},
+  "mv0": {"neck1": {"bend": 10}, "head1": {"r": -4}, "jaw1": {"r": 16}, "neck2": {"bend": 16}, "head2": {"r": -10}, "jaw2": {"r": 4}, "neck3": {"bend": 8}, "head3": {"r": -2}, "jaw3": {"r": 14}, "cart": {"r": -1.5}, "wheel1": {"r": 0}, "wheel4": {"r": 0}},
+  "mv1": {"neck1": {"bend": 20}, "head1": {"r": -12}, "jaw1": {"r": 6}, "neck2": {"bend": 8}, "head2": {"r": -2}, "jaw2": {"r": 20}, "neck3": {"bend": 20}, "head3": {"r": -14}, "jaw3": {"r": 4}, "cart": {"r": 0, "y": 5}, "wheel1": {"r": -24}, "wheel4": {"r": -24}},
+  "mv2": {"neck1": {"bend": 8}, "head1": {"r": 0}, "jaw1": {"r": 20}, "neck2": {"bend": 20}, "head2": {"r": -14}, "jaw2": {"r": 8}, "neck3": {"bend": 10}, "head3": {"r": -4}, "jaw3": {"r": 18}, "cart": {"r": 1.5}, "wheel1": {"r": -48}, "wheel4": {"r": -48}},
+  "mv3": {"neck1": {"bend": 18}, "head1": {"r": -10}, "jaw1": {"r": 10}, "neck2": {"bend": 10}, "head2": {"r": -6}, "jaw2": {"r": 16}, "neck3": {"bend": 18}, "head3": {"r": -8}, "jaw3": {"r": 8}, "cart": {"r": 0, "y": 5}, "wheel1": {"r": -68}, "wheel4": {"r": -68}},
+  "tel0": {"neck1": {"bend": 34, "sy": 0.86}, "head1": {"r": -44}, "jaw1": {"r": 34}, "neck2": {"bend": 30, "sy": 0.86}, "head2": {"r": -42}, "jaw2": {"r": 36}, "neck3": {"bend": 34, "sy": 0.84}, "head3": {"r": -42}, "jaw3": {"r": 34}, "lit": {"e1": 0.4, "e2": 0.4, "e3": 0.4}},
+  "tel1": {"neck1": {"bend": 58, "sy": 0.76}, "head1": {"r": -74}, "jaw1": {"r": 38}, "neck2": {"bend": 52, "sy": 0.76}, "head2": {"r": -70}, "jaw2": {"r": 38}, "neck3": {"bend": 56, "sy": 0.74}, "head3": {"r": -70}, "jaw3": {"r": 36}, "cart": {"r": 3}, "lit": {"e1": 1, "e2": 1, "e3": 1}},
+  "at0": {"neck1": {"bend": -26, "sy": 1.12}, "head1": {"r": 14}, "jaw1": {"r": -14}, "neck2": {"bend": -30, "sy": 1.12}, "head2": {"r": 16}, "jaw2": {"r": -12}, "neck3": {"bend": -30, "sy": 1.14}, "head3": {"r": 18}, "jaw3": {"r": -14}, "cart": {"r": -3}, "lit": {"e1": 1, "e2": 1, "e3": 1}},
+  "at1": {"neck1": {"bend": -62, "sy": 1.26}, "head1": {"r": 50}, "jaw1": {"r": -26}, "neck2": {"bend": -64, "sy": 1.22}, "head2": {"r": 50}, "jaw2": {"r": -24}, "neck3": {"bend": -66, "sy": 1.24}, "head3": {"r": 52}, "jaw3": {"r": -24}, "cart": {"r": -5}, "lit": {"e1": 0.7, "e2": 0.7, "e3": 0.7}},
+  "at2": {"neck1": {"bend": -46}, "head1": {"r": -8}, "jaw1": {"r": 6}, "neck2": {"bend": -38}, "head2": {"r": -14}, "jaw2": {"r": 14}, "neck3": {"bend": -50}, "head3": {"r": -10}, "jaw3": {"r": 4}, "cart": {"r": -2}},
+  "b0": {"neck1": {"bend": 70, "sy": 0.95}, "head1": {"r": -58}, "jaw1": {"r": 20}, "neck2": {"bend": 14}, "head2": {"r": 16}, "jaw2": {"r": 14}, "neck3": {"bend": 20}, "head3": {"r": 10}, "jaw3": {"r": 10}, "cart": {"r": 4}, "lit": {"e1": 1}},
+  "b1": {"neck1": {"bend": -66, "sy": 1.6, "r": -22}, "head1": {"r": 82}, "jaw1": {"r": -22}, "neck2": {"bend": -24}, "head2": {"r": -8}, "jaw2": {"r": 20}, "neck3": {"bend": -18}, "head3": {"r": -6}, "jaw3": {"r": 12}, "cart": {"r": -6}, "order": ["wheel1", "wheel4", "cart", "neck2", "jaw2", "head2", "neck3", "jaw3", "head3", "neck1", "jaw1", "head1"], "lit": {"e1": 0.8}},
+  "b2": {"neck1": {"bend": -86, "sy": 1.14, "r": -8}, "head1": {"r": 34}, "jaw1": {"r": 14}, "neck2": {"bend": -10}, "head2": {"r": 0}, "jaw2": {"r": 14}, "neck3": {"bend": -10}, "head3": {"r": 0}, "jaw3": {"r": 8}, "cart": {"r": -2}, "order": ["wheel1", "wheel4", "cart", "neck2", "jaw2", "head2", "neck3", "jaw3", "head3", "neck1", "jaw1", "head1"]},
+  "hu": {"neck1": {"bend": 56}, "head1": {"r": 20}, "jaw1": {"r": -20}, "neck2": {"bend": 36}, "head2": {"r": 40}, "jaw2": {"r": -26}, "neck3": {"bend": 64}, "head3": {"r": -16}, "jaw3": {"r": -10}, "cart": {"r": 9, "x": 50}},
+  "st0": {"neck1": {"bend": -128, "sy": 0.86}, "head1": {"r": -34}, "jaw1": {"r": -6}, "neck2": {"bend": -118, "sy": 0.86}, "head2": {"r": -40}, "jaw2": {"r": 0}, "neck3": {"bend": -132, "sy": 0.9}, "head3": {"r": -30}, "jaw3": {"r": -8}, "lit": {"e1": 0, "e2": 0, "e3": 0}},
+  "st1": {"neck1": {"bend": -138, "sy": 0.84}, "head1": {"r": -26}, "jaw1": {"r": -14}, "neck2": {"bend": -126, "sy": 0.84}, "head2": {"r": -34}, "jaw2": {"r": -6}, "neck3": {"bend": -140, "sy": 0.88}, "head3": {"r": -24}, "jaw3": {"r": -12}, "cart": {"y": -2}, "lit": {"e1": 0, "e2": 0, "e3": 0}},
+  "dn0": {"neck1": {"bend": 40}, "head1": {"r": 30}, "jaw1": {"r": -20}, "neck2": {"bend": -30}, "head2": {"r": -20}, "jaw2": {"r": -16}, "neck3": {"bend": 60}, "head3": {"r": 30}, "jaw3": {"r": -12}, "cart": {"r": 48, "x": 150, "y": 112}, "lit": {"e1": 0.2, "e2": 0, "e3": 0}},
+  "dn1": {"neck1": {"bend": -46, "sy": 0.8}, "head1": {"r": -20}, "jaw1": {"r": -18}, "neck2": {"bend": -16, "sy": 0.86}, "head2": {"r": 24}, "jaw2": {"r": -10}, "neck3": {"bend": -30, "sy": 0.9}, "head3": {"r": 10}, "jaw3": {"r": -16}, "cart": {"r": 84, "x": 215, "y": 122}, "lit": {"e1": 0, "e2": 0, "e3": 0}},
+  "la": {"neck1": {"bend": 40}, "head1": {"r": 20}, "jaw1": {"r": -20}, "neck2": {"bend": 66}, "head2": {"r": 30}, "jaw2": {"r": -24}, "neck3": {"bend": 30}, "head3": {"r": 40}, "jaw3": {"r": -16}, "cart": {"r": 34, "y": 120, "x": 180}}
+ },
+ "poses": {
+  "idle": ["idle0", "idle1"],
+  "move": ["mv0", "mv1", "mv2", "mv3"],
+  "telegraph": ["tel0", "tel1"],
+  "attack": ["at0", "at1", "at2"],
+  "attack2": ["b0", "b1", "b2"],
+  "hurt": ["hu"],
+  "stagger": ["st0", "st1"],
+  "down": ["dn0", "dn1"],
+  "launch": ["la"]
+ }
+}

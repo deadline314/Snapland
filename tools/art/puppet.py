@@ -134,7 +134,7 @@ class Puppet:
         """Transforms from master pixels to posed master pixels: (part, its children)."""
         own: dict[str, np.ndarray] = self._figure(pose) if "body" in self.spec and "hip" in pose else {}
         passed: dict[str, np.ndarray] = {}
-        root = self._local(pose.get("all", {}), self.spec["feet"])
+        root = self._local(pose.get("all", {}), self.spec.get("centre", self.spec["feet"]))
         parts = {}
 
         def place(name: str) -> None:
@@ -238,6 +238,9 @@ class Puppet:
         for name in order:
             if name in hidden or self.layers[name] is None:
                 continue
+            for link in self.spec.get("links", []):
+                if link["before"] == name and link.get("name") not in pose.get("hide", []):
+                    self._link(out, link, passed, view, scale)
             layer, corner = self.layers[name]
             bend = self._change(pose, name).get("bend", 0)
             if bend and "tip" in self.bones[name]:
@@ -250,6 +253,19 @@ class Puppet:
                 if info["bone"] == name:
                     self._light(out, info, pose.get("lit", {}).get(light), view @ passed[name], scale)
         return out
+
+    @staticmethod
+    def _link(out: np.ndarray, link: dict, passed: dict, view: np.ndarray, scale: float) -> None:
+        """A cable or piston rod between points of two bones, sagging by "slack"."""
+        ends = [(view @ passed[bone] @ [x, y, 1])[:2] for bone, x, y in (link["from"], link["to"])]
+        middle = (ends[0] + ends[1]) / 2 + (0, 2 * link.get("slack", 0) * scale)
+        t = np.linspace(0, 1, 9)[:, None]
+        curve = np.round((1 - t) ** 2 * ends[0] + 2 * t * (1 - t) * middle + t ** 2 * ends[1]).astype(np.int32)
+        board = np.ascontiguousarray(out)
+        for ink, thick in ((INK, link["width"] + 9), (link["colour"], link["width"])):
+            cv2.polylines(board, [curve], False, (*[float(c) for c in ink], 255.0), max(1, round(thick * scale)))
+        if board is not out:
+            out[:] = board
 
     def _slice(self, name: str, layer: np.ndarray, corner, start: float, end: float) -> np.ndarray:
         bone = self.bones[name]

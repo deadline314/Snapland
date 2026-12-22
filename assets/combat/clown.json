@@ -1,0 +1,22 @@
+{
+ "id": "clown",
+ "cell": [340, 256],
+ "columns": 6,
+ "feet": [160, 243],
+ "pixels_per_metre": 96,
+ "faces": "right",
+ "poses": {
+  "idle": [0, 1],
+  "move": [2, 3, 4, 5],
+  "telegraph": [6, 7],
+  "feint": [6, 8],
+  "attack": [9, 10, 11],
+  "attack2": [12, 13, 14],
+  "hurt": [15],
+  "stagger": [16, 17],
+  "down": [18, 19],
+  "launch": [20]
+ },
+ "height_m": 1.95,
+ "source": {"model": "Qwen Image 2.1 (local)", "pictures": {"clown": {"prompt": "A theme park mirror maze clown android: thin, long limbed, body suit half black and half dirty white, broken shards of mirror covering chest and shoulders like armour, smooth oval mirror face with one painted black smile and no eyes, ragged ruff collar, two long curved mirror shard blades in hands, one leg bent in a sly dancing crouch. Pixel art game sprite, single character, full body, feet fully visible, facing right in side three-quarter view, centred on a plain flat light grey background. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, high detail 2D fighting game sprite. No text, no shadow on ground, no other objects.", "seed": 206}}}
+}

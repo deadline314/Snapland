@@ -1,0 +1,59 @@
+{
+ "id": "balloon",
+ "height_m": 2.2,
+ "cell": [340, 256],
+ "columns": 6,
+ "foot": [165, 244],
+ "scale": 0.216,
+ "colours": 52,
+ "master": "balloon",
+ "feet": [505, 1062],
+ "centre": [505, 560],
+ "pictures": {
+  "balloon": {"keep": [[[377, 85], [463, 131], [583, 143], [657, 113], [665, 193], [690, 270], [690, 343], [650, 423], [577, 470], [510, 490], [410, 457], [323, 370], [320, 270], [353, 170]]], "prompt": "Pixel art game enemy sprite. A theme park cat-head foil balloon seven years old, half deflated, sagging and wrinkled to one side, silver foil dulled and dirty, black mould stains, patched with packing tape, painted cartoon smile now drooping and torn, one painted eye peeled off showing a dark hole. Hanging under it on short steel cables: a heavy black surveillance camera pod with one long telescopic lens glowing red, a thin gun barrel beside the lens, two small rotor fans on side arms. Torn ribbons and loose wires trail below. It hovers in the air: absolutely no legs, no feet, nothing touches the ground. Crisp dark outline, visible square pixels, hard cel shading with cold teal shadows, limited palette, single creature, full body visible, facing right in side three-quarter view, centred on a plain flat light grey background, no ground shadow, no text.", "seed": 221}
+ },
+ "bones": {
+  "rib1": {"parent": "pod", "pivot": [418, 745], "tip": [412, 872], "slices": 8, "cut": [[[398, 742], [432, 742], [432, 880], [398, 880]]]},
+  "rib2": {"parent": "pod", "pivot": [448, 745], "tip": [455, 930], "slices": 10, "cut": [[[434, 745], [470, 745], [475, 940], [430, 940]]]},
+  "rib3": {"parent": "pod", "pivot": [535, 795], "tip": [545, 838], "slices": 5, "cut": [[[512, 800], [552, 800], [552, 842], [520, 842]]]},
+  "barrel": {"parent": "pod", "pivot": [600, 745], "tip": [690, 780], "cut": [[[604, 738], [640, 742], [692, 768], [684, 794], [598, 764]]]},
+  "pod": {"pivot": [505, 590], "cut": [[[325, 575], [400, 600], [420, 583], [590, 583], [665, 620], [640, 700], [625, 735], [615, 760], [565, 800], [520, 802], [395, 755], [330, 730]]]},
+  "balloon": {"pivot": [505, 488], "tip": [505, 95], "slices": 12, "cut": [[[300, 50], [720, 50], [720, 420], [600, 470], [560, 480], [560, 535], [470, 535], [470, 490], [390, 470], [300, 400]]], "less": [[[425, 478], [450, 478], [450, 540], [425, 540]], [[560, 478], [590, 478], [590, 540], [560, 540]]]}
+ },
+ "order": ["rib1", "rib2", "rib3", "balloon", "barrel", "pod"],
+ "links": [{"name": "c0", "before": "pod", "from": ["balloon", 437, 480], "to": ["pod", 437, 592], "width": 5, "colour": [92, 104, 112]}, {"name": "c1", "before": "pod", "from": ["balloon", 506, 520], "to": ["pod", 506, 592], "width": 5, "colour": [92, 104, 112]}, {"name": "c2", "before": "pod", "from": ["balloon", 572, 480], "to": ["pod", 571, 592], "width": 5, "colour": [92, 104, 112]}],
+ "lights": {"lens": {"bone": "pod", "at": [578, 738], "radius": 22, "colour": [255, 40, 36]}, "muzzle": {"bone": "barrel", "at": [690, 780], "radius": 26, "colour": [255, 206, 120]}},
+ "frames": {
+  "idle0": {},
+  "idle1": {"balloon": {"y": 7, "sy": 0.985, "r": -1.5}, "pod": {"y": -4, "r": 2}, "rib1": {"bend": 10}, "rib2": {"bend": -14}, "rib3": {"bend": 8}},
+  "mv0": {"all": {"r": -7}, "balloon": {"r": -5, "sy": 0.98}, "pod": {"r": 8}, "rib1": {"bend": -28}, "rib2": {"bend": -34}, "rib3": {"bend": -20}},
+  "mv1": {"all": {"r": -8, "y": 14}, "balloon": {"r": -7, "sy": 1.02}, "pod": {"r": 11, "y": -6}, "rib1": {"bend": -40}, "rib2": {"bend": -50}, "rib3": {"bend": -30}},
+  "mv2": {"all": {"r": -7, "y": 4}, "balloon": {"r": -3}, "pod": {"r": 6, "y": 2}, "rib1": {"bend": -34}, "rib2": {"bend": -20}, "rib3": {"bend": -20}},
+  "mv3": {"all": {"r": -6, "y": -10}, "balloon": {"r": -2, "sy": 0.97}, "pod": {"r": 4, "y": 6}, "rib1": {"bend": -14}, "rib2": {"bend": -24}, "rib3": {"bend": -8}},
+  "tel0": {"all": {"r": 5, "x": -14}, "balloon": {"sx": 1.07, "sy": 1.08, "r": 6}, "pod": {"r": -6, "y": 14}, "barrel": {"x": 6, "y": -3}, "lit": {"lens": 0.55}, "rib1": {"bend": 14}, "rib2": {"bend": 18}, "rib3": {"bend": 10}},
+  "tel1": {"all": {"r": 9, "x": -26, "y": 8}, "balloon": {"sx": 1.15, "sy": 1.13, "r": 9}, "pod": {"r": 8, "y": 22}, "barrel": {"x": 22, "y": -9}, "lit": {"lens": 1}, "rib1": {"bend": 24}, "rib2": {"bend": 30}, "rib3": {"bend": 16}},
+  "at0": {"all": {"r": 15, "x": -44}, "balloon": {"sx": 1.1, "sy": 0.84, "r": 13}, "pod": {"r": 16, "x": -18, "y": 18}, "barrel": {"x": -26, "y": 12}, "lit": {"lens": 0.9, "muzzle": 1}, "rib1": {"bend": 44}, "rib2": {"bend": 54}, "rib3": {"bend": 40}},
+  "at1": {"all": {"r": 9, "x": -34}, "balloon": {"sx": 0.95, "sy": 1.03, "r": 20, "bend": 8}, "pod": {"r": -4, "y": -4}, "barrel": {"x": -14, "y": 6}, "lit": {"lens": 0.3}, "rib1": {"bend": 20}, "rib2": {"bend": 40}, "rib3": {"bend": 20}},
+  "at2": {"all": {"r": -4, "x": -10, "y": -6}, "balloon": {"sy": 0.94, "r": -5}, "pod": {"r": -10, "y": -10}, "lit": {"lens": 0}, "rib1": {"bend": -20}, "rib2": {"bend": -10}, "rib3": {"bend": -8}},
+  "b0": {"all": {"r": 26, "x": -30, "y": 36}, "balloon": {"sx": 0.95, "sy": 1.08, "r": 10, "bend": 16}, "pod": {"r": 26, "y": 20}, "lit": {"lens": 0.8}, "rib1": {"bend": -40}, "rib2": {"bend": -30}, "rib3": {"bend": -10}},
+  "b1": {"all": {"r": -52, "x": 56, "y": -74}, "balloon": {"sx": 1.06, "sy": 0.95, "bend": -14}, "pod": {"r": 26, "x": -20, "y": -14}, "lit": {"lens": 0.6}, "rib1": {"bend": 70}, "rib2": {"bend": 86}, "rib3": {"bend": 40}},
+  "b2": {"all": {"r": -22, "x": 36, "y": -40}, "balloon": {"sx": 1.14, "sy": 0.8, "bend": 22}, "pod": {"r": -26, "x": 16}, "rib1": {"bend": -34}, "rib2": {"bend": -50}, "rib3": {"bend": -20}},
+  "hu": {"all": {"r": 20, "x": -16, "y": 0}, "balloon": {"sx": 0.86, "sy": 0.96, "r": 16, "bend": 34}, "pod": {"r": -30, "x": 18}, "lit": {"lens": 0.15}, "rib1": {"bend": -50}, "rib2": {"bend": -64}, "rib3": {"bend": -30}},
+  "st0": {"hide": ["c2"], "all": {"y": -120, "x": -6}, "balloon": {"sx": 0.92, "sy": 0.66, "r": -10, "bend": -62}, "pod": {"r": -13}, "lit": {"lens": 0}, "rib1": {"bend": 10}, "rib2": {"bend": 24}, "rib3": {"bend": 0}},
+  "st1": {"hide": ["c2"], "all": {"y": -138, "x": -4}, "balloon": {"sx": 0.95, "sy": 0.6, "r": -16, "bend": -82}, "pod": {"r": -17, "y": -4}, "lit": {"lens": 0.12}, "rib1": {"bend": -8}, "rib2": {"bend": 40}, "rib3": {"bend": 0}},
+  "dn0": {"hide": ["c0"], "all": {"y": -110, "r": 10, "x": 70}, "balloon": {"sx": 0.7, "sy": 0.62, "r": 36, "bend": 95}, "pod": {"r": 34, "y": -10}, "lit": {"lens": 0}, "rib1": {"bend": -50}, "rib2": {"bend": -70}, "rib3": {"bend": -30}},
+  "dn1": {"all": {"y": -215, "x": -40}, "balloon": {"sx": 0.42, "sy": 0.86, "r": -84, "bend": -26, "y": -120, "x": -40}, "pod": {"r": 14}, "lit": {"lens": 0}, "rib1": {"r": -80}, "rib2": {"r": -88, "bend": 20}, "rib3": {"r": 70}, "hide": ["c0", "c1", "c2"], "order": ["balloon", "rib1", "rib2", "rib3", "barrel", "pod"]},
+  "la": {"all": {"r": 140, "y": 60, "x": 50}, "balloon": {"sx": 0.9, "sy": 0.95, "bend": -30}, "pod": {"r": 26, "y": -14}, "lit": {"lens": 0}, "rib1": {"bend": -60}, "rib2": {"bend": -80}, "rib3": {"bend": -40}}
+ },
+ "poses": {
+  "idle": ["idle0", "idle1"],
+  "move": ["mv0", "mv1", "mv2", "mv3"],
+  "telegraph": ["tel0", "tel1"],
+  "attack": ["at0", "at1", "at2"],
+  "attack2": ["b0", "b1", "b2"],
+  "hurt": ["hu"],
+  "stagger": ["st0", "st1"],
+  "down": ["dn0", "dn1"],
+  "launch": ["la"]
+ }
+}
