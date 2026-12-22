@@ -3974,7 +3974,7 @@ func _adapt_open_menu() -> void:
 	var menu_shell := overlay.find_child("AdaptiveMenuShell",true,false) as VBoxContainer
 	if menu_shell!=null: menu_shell.add_theme_constant_override("separation",4 if compact else 8)
 	var eyebrow := overlay.find_child("AdaptiveMenuEyebrow",true,false) as Label
-	if eyebrow!=null: eyebrow.visible=not compact
+	if eyebrow!=null: eyebrow.visible=not (compact or tall_text)
 	var title_label := overlay.find_child("AdaptiveMenuTitle",true,false) as Label
 	if title_label!=null and compact:
 		title_label.add_theme_font_size_override("font_size",ceili(22.0*Paper.text_scale()/scale_factor))
@@ -3992,15 +3992,16 @@ func _adapt_pause(scale_factor: float, compact: bool, tall_text: bool) -> void:
 	var board := overlay.find_child("PauseCardBoard",true,false) as GridContainer
 	var stack := overlay.find_child("PauseActionGrid",true,false) as GridContainer
 	if board==null or stack==null: return
-	board.columns=2 if compact else 1
+	# A tall script (Arabic) trades rows for columns.
+	board.columns=(4 if compact else 2) if tall_text else (2 if compact else 1)
 	# Large text already fills the plate; the air between the rows goes first.
-	var tight := compact or Paper.text_scale()>1.1
+	var tight := compact or tall_text or Paper.text_scale()>1.1
 	(board.get_parent() as VBoxContainer).add_theme_constant_override("separation",8 if tight else 18)
-	stack.columns=2 if compact or tall_text else 3
+	stack.columns=2 if compact and not tall_text else 3
 	stack.add_theme_constant_override("v_separation",2 if compact else 4 if tight else 8)
 	for button in board.get_children():
 		button.custom_minimum_size.y=(50.0 if tight else 56.0)/scale_factor
-		button.add_theme_font_size_override("font_size",ceili((24.0 if compact else 36.0)/scale_factor))
+		button.add_theme_font_size_override("font_size",ceili((24.0 if compact or tall_text else 36.0)/scale_factor))
 	var key_height := 0.0
 	for button in stack.get_children():
 		button.custom_minimum_size.y=(44.0 if compact else 46.0)/scale_factor
@@ -4008,7 +4009,7 @@ func _adapt_pause(scale_factor: float, compact: bool, tall_text: bool) -> void:
 	# Large text grows the small keys; the big lines stay at least as tall.
 	for button in board.get_children(): button.custom_minimum_size.y=maxf(button.custom_minimum_size.y,key_height)
 	(overlay.find_child("PauseIslandStatus",true,false) as Control).visible=not (compact and tall_text)
-	(overlay.find_child("PauseCollectionStatus",true,false) as Control).visible=not compact
+	(overlay.find_child("PauseCollectionStatus",true,false) as Control).visible=not (compact or tall_text)
 	(overlay.find_child("PauseSavedStatus",true,false) as Control).visible=not (compact and tall_text)
 	var portrait_height := 120.0 if compact else (170.0 if tall_text else 220.0)
 	(overlay.find_child("PausePlayerPortrait",true,false) as Control).custom_minimum_size=Vector2(portrait_height*0.8,portrait_height)/scale_factor
