@@ -96,7 +96,7 @@ func _test_three_deliveries_finish_cleanly() -> void:
 		assert(session.balloon_delivery_index == i + 1)
 	assert(results.size() == 1 and results[0].success and results[0].devil)
 	assert(session.count == 3 and session.twist.paid > 0 and session.score == 450 + session.twist.paid)
-	assert(results[0].score_summary.rows.size() == 3)
+	assert(results[0].score_summary.rows.size() == 4)
 	for index in 3:
 		assert(results[0].score_summary.rows[index].key == "mailbag_%d" % (index + 1))
 		assert(results[0].score_summary.rows[index].amount == 150)
@@ -215,7 +215,7 @@ func _test_hazard_ledger_and_assisted_qualification() -> void:
 			if session.ended: break
 	assert(session.won and session.score == 450 + session.twist.paid)
 	assert(session.score_summary().qualification_text.contains("輔助回合不取得"))
-	assert(session.score_summary().rows.size() == 4)
+	assert(session.score_summary().rows.size() == 5)
 	session.set_practice_mode(true)
 	assert(not session.score_summary().has("qualification_text"))
 	session.queue_free()
