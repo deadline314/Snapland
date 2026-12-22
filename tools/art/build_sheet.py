@@ -77,6 +77,13 @@ def cut_out(rgb: np.ndarray, tolerance: float = 26.0, shadow: np.ndarray | None 
     return ndimage.binary_erosion(solid, iterations=1)
 
 
+def inside(polygons: list, shape: tuple[int, int]) -> np.ndarray:
+    board = Image.new("L", (shape[1], shape[0]))
+    for polygon in polygons:
+        ImageDraw.Draw(board).polygon([tuple(p) for p in polygon], fill=255)
+    return np.asarray(board) > 0
+
+
 def lab(rgb: np.ndarray) -> np.ndarray:
     linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
     xyz = linear @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]]) / np.array([0.9505, 1.0, 1.089])
@@ -138,10 +145,10 @@ class Sheet:
             band[top:bottom] = True
         solid = cut_out(rgb, info.get("tolerance", 26.0), band, info.get("shadow_tint", 9.0))
         if "keep" in info:  # paper-white paint inside a creature
-            board = Image.new("L", (rgb.shape[1], rgb.shape[0]))
-            for polygon in info["keep"]:
-                ImageDraw.Draw(board).polygon([tuple(p) for p in polygon], fill=255)
-            solid |= np.asarray(board) > 0
+            solid |= inside(info["keep"], solid.shape)
+        if "holes" in info:  # pale tears the paper shows through
+            pale = ndimage.binary_dilation(rgb.min(axis=2) > 165, iterations=2)
+            solid &= ~(inside(info["holes"], solid.shape) & pale)
         for x0, y0, x1, y1 in info.get("erase", []):
             solid[y0:y1, x0:x1] = False
         return np.dstack([rgb, (solid * 255).astype(np.uint8)])
