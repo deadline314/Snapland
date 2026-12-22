@@ -14,6 +14,7 @@ uniform bool unrolled = false;
 uniform float surface_roughness = 0.86;
 uniform float metal = 0.0;
 uniform float wear = 0.8;
+uniform float rusting = 1.0;
 
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -45,7 +46,7 @@ void fragment() {
 	vec3 albedo = texture(surface_art, at / metres).rgb * tint.rgb * COLOR.rgb * 1.9;
 	float roughness = surface_roughness;
 	float specular = 0.25;
-	apply_decay(albedo, roughness, specular, world_position, facing, wear);
+	apply_decay_on(albedo, roughness, specular, world_position, facing, wear, rusting);
 	ALBEDO = albedo * backdrop;
 	// Wet steel shines but never mirrors the sun into one white patch.
 	ROUGHNESS = max(roughness, 0.36);

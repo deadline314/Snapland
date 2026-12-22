@@ -1,8 +1,10 @@
 extends RefCounted
-## The coastal loop: its six stops, rock ridges and offshore islets. What stands at
+## The coastal loop: its six stops, breaker heaps and offshore islets. What stands at
 ## a stop is coastal_landmarks.gd; the trail itself is an IslandLayout path.
 
 const IslandLayout = preload("res://game/world/island_layout.gd")
+const SceneryKit = preload("res://game/world/scenery_kit.gd")
+const ColdKit = preload("res://game/world/cold_kit.gd")
 const Landmarks = preload("res://game/world/coastal_landmarks.gd")
 ## Six landmarks on the coastal loop. Where each plaque and landmark stands is
 ## IslandLayout.COAST_STOPS; this table holds what the visitor reads.
@@ -16,9 +18,9 @@ const STOPS := [
 ]
 ## Offshore rocks that give the open sea a horizon: x, z.
 const ISLETS := [Vector2(-74,-216), Vector2(-38,-176), Vector2(-14,-240), Vector2(40,-240), Vector2(98,-234), Vector2(128,-160), Vector2(-100,-98)]
-const RIDGE_VARIANTS := 2
-## The faceted meshes are costly to generate; every Welcome world shares them.
-static var _ridge_shapes: Array[ArrayMesh] = []
+const HEAP_VARIANTS := 2
+## The heaps are costly to generate; every Welcome world shares them.
+static var _heaps: Array[ArrayMesh] = []
 
 ## The stop behind an interaction id, with its plaque "position" filled in.
 static func description(id: String) -> Dictionary:
@@ -46,75 +48,52 @@ static func build(world: Node3D) -> void:
 		world._local_label(str(record.name), p + Vector3(0, 1.2, -1.9), 20)
 
 static func _build_rocks(world: Node3D) -> void:
-	# Separate ridges interrupt long views across the lawns without sealing a path.
-	# A few shared shapes, turned and stretched per site, stand in for unique meshes.
-	for variant in RIDGE_VARIANTS:
-		var height := 3.2 + float(variant) * 1.5
-		if _ridge_shapes.size() > variant: continue
-		var profile: Array[Vector2] = [Vector2(0,0),Vector2(3.1,0),Vector2(3.4,0.35),Vector2(2.8,height*0.45),Vector2(3.1,height*0.57),Vector2(1.7,height),Vector2(0,height+0.12)]
-		_ridge_shapes.append(_profile_mesh(profile,9,variant,true,height))
-	var shapes := _ridge_shapes
+	# Heaps of cast wave breakers interrupt long views without sealing a path. They
+	# were poured for a sea wall that was never finished. A few shared heaps, turned
+	# per site, stand in for unique meshes.
+	while _heaps.size() < HEAP_VARIANTS: _heaps.append(_heap_mesh(_heaps.size()))
+	var concrete := ColdKit.new(SceneryKit.new(world)).material("concrete")
 	for index in IslandLayout.RIDGES.size():
 		var site: Vector2 = IslandLayout.RIDGES[index]
-		var p := Vector3(site.x,0,site.y)
-		var variant := index % RIDGE_VARIANTS
 		world.occlusion_controller.begin_building()
-		var rock: MeshInstance3D = world._mesh(shapes[variant],p,world._vertex_color_material("coastal-mineral"))
-		rock.scale = Vector3(1.0,1.0,1.2+fposmod(float(index)*0.33,0.6))
-		rock.rotation.y = float(index)*0.9
-		rock.name = "CoastalRidge%02d" % index
-		rock.create_convex_collision()
-		world.occlusion_controller.finish_building(rock.get_child(0) as StaticBody3D)
+		var heap: MeshInstance3D = world._mesh(_heaps[index % HEAP_VARIANTS],Vector3(site.x,0,site.y),concrete)
+		heap.rotation.y = float(index)*0.9
+		heap.name = "CoastalRidge%02d" % index
+		heap.create_convex_collision()
+		world.occlusion_controller.finish_building(heap.get_child(0) as StaticBody3D)
 	# Far islets create a horizon beyond the playable shoreline.
 	for index in ISLETS.size():
 		var p := Vector3(ISLETS[index].x, -0.3, ISLETS[index].y)
 		var profile: Array[Vector2] = [Vector2(0,0),Vector2(5.0,0),Vector2(4.0,1.4),Vector2(1.8,3.6),Vector2(0,3.9)]
-		world._mesh(_profile_mesh(profile,7,index+31),p,world._mat(Color("#6f8b83")))
+		world._mesh(_profile_mesh(profile,7,index+31),p,world._finish(Color("#5d6a6c"), Vector3(9, 4, 9)))
 
-## `mineral` lathes weathered stone: an uneven outline, a damp dark foot and
-## lighter shoulders under a mossy top. A `cap_height` of zero or more adds a
-## low grass cap at that height in the same mesh, so a ridge is one draw (ART-71).
-static func _profile_mesh(profile: Array[Vector2], sides: int, seed_value := 0, mineral := false, cap_height := -1.0) -> ArrayMesh:
+## Four-legged breakers in three layers, each resting on the ones below.
+static func _heap_mesh(variant: int) -> ArrayMesh:
+	var sculpt := SceneryKit.Sculpt.new()
+	for layer: Array in [[7, 2.35, 0.75], [4, 1.35, 1.95], [1 + variant, 0.35, 3.1]]:
+		var count: int = layer[0]
+		for index in count:
+			var seed_value := fposmod(sin(float(index * 17 + count * 31 + variant * 57)) * 43758.5453, 1.0)
+			var around := TAU * (float(index) + seed_value * 0.35) / float(count)
+			var center := Vector3(cos(around) * float(layer[1]), float(layer[2]) + (seed_value - 0.5) * 0.3, sin(around) * float(layer[1]) * 1.25)
+			var lean := Basis.from_euler(Vector3(seed_value * 2.4, float(index) * 1.7 + variant, seed_value * 1.3))
+			var shade := Color("#8d918d").darkened(seed_value * 0.28)
+			for leg: Vector3 in [Vector3(0, 1, 0), Vector3(0.943, -0.333, 0), Vector3(-0.471, -0.333, 0.816), Vector3(-0.471, -0.333, -0.816)]:
+				var way := lean * leg
+				sculpt.tube(center + way * 0.48, 0.44, 0.29, 0.96, shade, 9, ColdKit._along(way))
+	return sculpt.mesh()
+
+## A faceted cone of rock with a slightly uneven outline, for the far islets.
+static func _profile_mesh(profile: Array[Vector2], sides: int, seed_value: int) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_lathe_into(tool, profile, sides, seed_value, mineral)
-	if cap_height >= 0.0:
-		var cap: Array[Vector2] = [Vector2(0,cap_height),Vector2(1.95,cap_height),Vector2(1.7,cap_height+0.24),Vector2(0,cap_height+0.26)]
-		_lathe_into(tool, cap, sides, seed_value + 5, false, Color("#4b5148"))
-	tool.generate_normals()
-	return tool.commit()
-
-static func _lathe_into(tool: SurfaceTool, profile: Array[Vector2], sides: int, seed_value: int, mineral: bool, tint := Color.WHITE) -> void:
-	var top := profile[profile.size()-1].y
 	for row in range(profile.size()-1):
 		for side in sides:
 			var points: Array[Vector3] = []
 			for pair in [Vector2i(row,side),Vector2i(row,side+1),Vector2i(row+1,side),Vector2i(row+1,side+1)]:
 				var angle := TAU*float(pair.y)/float(sides)
-				var shape := 1.0 + sin(float(pair.y%sides)*2.7+float(seed_value))*0.055
-				if mineral and pair.x > 0 and pair.x < profile.size()-1:
-					# Bulges and notches per ring, so the outline reads as rock, not a prism.
-					shape += (fposmod(sin(float(pair.x*13+(pair.y%sides)*7+seed_value*3))*43758.5453,1.0)-0.5)*0.34
-				points.append(Vector3(cos(angle)*profile[pair.x].x*shape,profile[pair.x].y,sin(angle)*profile[pair.x].x*shape))
-			var divisions := 8 if mineral else 1
-			for x in divisions:
-				for y in divisions:
-					var patch: Array[Vector3] = []
-					for uv in [Vector2(x,y),Vector2(x+1,y),Vector2(x,y+1),Vector2(x+1,y+1)]:
-						var across: float = float(uv.x)/float(divisions)
-						patch.append(points[0].lerp(points[1],across).lerp(points[2].lerp(points[3],across),uv.y/float(divisions)))
-					var center := (patch[0]+patch[3])*0.5
-					var pigment := tint
-					if mineral:
-						var grain := sin(float(x*73+y*179+side*31+seed_value*17))*0.035
-						var stratum := sin(center.y*8.5+sin(center.x*1.9)*0.6)*0.045
-						var facet := (fposmod(sin(float(row*29+side*11+seed_value))*43758.5453,1.0)-0.5)*0.14
-						var rise := clampf(center.y/maxf(top,0.01),0.0,1.0)
-						pigment = Color("#4a5a4f").lerp(Color("#8a9580"),rise)*(0.9+grain+stratum+facet)
-						if rise > 0.82: pigment = pigment.lerp(Color("#565c4d"),(rise-0.82)*3.0)
-					for triangle in [Vector3i(0,1,2),Vector3i(1,3,2)]:
-						for vertex in [triangle.x,triangle.y,triangle.z]:
-							# The vertex-colour materials read colours as linear.
-							tool.set_color(pigment.srgb_to_linear())
-							tool.set_uv(Vector2(atan2(patch[vertex].z,patch[vertex].x)/TAU,patch[vertex].y*0.35))
-							tool.add_vertex(patch[vertex])
+				var reach := profile[pair.x].x*(1.0 + sin(float(pair.y%sides)*2.7+float(seed_value))*0.055)
+				points.append(Vector3(cos(angle)*reach,profile[pair.x].y,sin(angle)*reach))
+			for vertex: int in [0,1,2,1,3,2]: tool.add_vertex(points[vertex])
+	tool.generate_normals()
+	return tool.commit()

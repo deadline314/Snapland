@@ -1,8 +1,12 @@
 extends RefCounted
-## The moored ferry 晚風號: a clinker-built hull with a raked stem, plank deck,
-## boarded cabin under a gabled roof, funnel, railings, bunting and a stern
-## lantern. Everything is created once; the hull's heave, roll and pennants are
+## The moored ferry 晚風號: an old island shuttle that still makes one trip in. A
+## clinker hull rusted at the waterline, steel cabin, funnel, radar mast, tannoy,
+## a string of deck lights and a stern lamp. Everything is created once; the hull's heave, roll and pennants are
 ## registered ambient components, so they stop under reduced motion.
+
+const Kit := preload("res://game/world/scenery_kit.gd")
+const ColdKit := preload("res://game/world/cold_kit.gd")
+const Showroom := preload("res://game/world/showroom.gd")
 
 const CENTER := Vector3(5.5, 0.0, 25.0)
 const DECK_Y := 1.0
@@ -16,19 +20,19 @@ const STAGE_ANCHOR := Vector3(5.5, 1.04, 22.65)
 ## Hull footprint kept from the former ferry so dockside collision is unchanged.
 const COLLISION_SIZE := Vector3(5.0, 0.8, 8.0)
 
-const HULL_BOTTOM := Color("#6f3f37")
-const HULL_BOOT := Color("#d2694f")
-const HULL_PAINT := Color("#2c6f6d")
-const HULL_PAINT_DEEP := Color("#235b5c")
-const HULL_SHEER := Color("#ecdcb6")
-const TIMBER := Color("#8a6844")
-const TRIM := Color("#f1e3c0")
-const DECK_WOOD := Color("#9a7149")
-const CABIN_BOARD := Color("#e6d2a8")
-const ROPE := Color("#ddcba0")
-const GLASS := Color("#2f5364")
-const WINDOW_GLOW := Color("#ffcf87")
-const BRASS := Color("#d2a55c")
+const HULL_BOTTOM := Color("#4c2a24")
+const HULL_BOOT := Color("#8a3b2b")
+const HULL_PAINT := Color("#22323d")
+const HULL_PAINT_DEEP := Color("#1a2731")
+const HULL_SHEER := Color("#b4b9b6")
+const TIMBER := Color("#5b666a")
+const TRIM := Color("#a3abab")
+const DECK_WOOD := Color("#6b6660")
+const CABIN_BOARD := Color("#b9beba")
+const ROPE := Color("#8f8c7c")
+const GLASS := Color("#22343c")
+const WINDOW_GLOW := Color("#cfe9ff")
+const BRASS := Color("#7f888b")
 const CABIN_SIZE := Vector3(2.9, 1.5, 3.9)
 const CABIN_ORIGIN := Vector3(0.0, DECK_Y, 0.5)
 const ROOF_RISE := 0.72
@@ -62,7 +66,8 @@ static func build(world: Node3D) -> void:
 	_build_funnel(world, body)
 	_build_rails(world, body)
 	_build_fittings(world, body)
-	_build_bunting(world, body)
+	_build_deck_lights(world, body)
+	_build_mast(world, body)
 	_build_lamp(world, body)
 	world.component_motion.register_component(ferry, "water", 0.37)
 	world.component_motion.register_component(body, "cloth", 0.81)
@@ -169,8 +174,8 @@ static func _build_hull(world: Node3D, body: Node3D) -> void:
 static func _build_cabin(world: Node3D, body: Node3D) -> void:
 	var size := CABIN_SIZE
 	var origin := CENTER + CABIN_ORIGIN
-	var boards: Material = world._wood_material(CABIN_BOARD)
-	# Four boarded walls; the end walls are turned so their seams stay upright.
+	var boards: Material = Showroom.enamel(world, CABIN_BOARD)
+	# Four plated walls round the seats.
 	for side: float in [-1.0, 1.0]:
 		var wall: MeshInstance3D = world._box(origin + Vector3(side * (size.x * 0.5 - 0.05), size.y * 0.5, 0), Vector3(0.1, size.y, size.z), CABIN_BOARD)
 		wall.material_override = boards
@@ -183,7 +188,7 @@ static func _build_cabin(world: Node3D, body: Node3D) -> void:
 	var roof_span := size.x + ROOF_OVERHANG * 2.0
 	var roof_mesh := PrismMesh.new()
 	roof_mesh.size = Vector3(roof_span, ROOF_RISE, size.z + ROOF_OVERHANG * 2.0)
-	var roof: MeshInstance3D = world._mesh(roof_mesh, origin + Vector3(0, size.y + ROOF_RISE * 0.5, 0), world._coastal_surface(3, 1.5))
+	var roof: MeshInstance3D = world._mesh(roof_mesh, origin + Vector3(0, size.y + ROOF_RISE * 0.5, 0), Showroom.enamel(world, Color("#566167")))
 	roof.name = "FerryRoof"
 	roof.reparent(body)
 	# Trim: sills, eaves, barge boards, ridge, corner posts, frames and the aft door.
@@ -251,7 +256,7 @@ static func _build_funnel(world: Node3D, body: Node3D) -> void:
 		var piece: MeshInstance3D = world._cylinder(Vector3.ZERO, float(part.radius), float(part.height), part.color, float(part.top))
 		piece.reparent(funnel, false)
 		piece.position = Vector3(0, float(part.y), 0)
-	# Riveted plate, tinted to the boot-stripe red.
+	# Riveted plate in the same red as the waterline.
 	(funnel.get_child(0) as MeshInstance3D).material_override = world._coastal_surface(7, 0.9, Color(1.5, 0.82, 0.62))
 
 static func _build_rails(world: Node3D, body: Node3D) -> void:
@@ -334,35 +339,53 @@ static func _build_fittings(world: Node3D, body: Node3D) -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	label.reparent(body)
 
-static func _build_bunting(world: Node3D, body: Node3D) -> void:
-	# Two pennant lines dress the ferry from the funnel to the jackstaff and stern.
+static func _build_deck_lights(world: Node3D, body: Node3D) -> void:
+	# One cable of work lights from the funnel to the jackstaff and the stern.
 	var funnel_top := CABIN_ORIGIN + Vector3(0, CABIN_SIZE.y + ROOF_RISE + 1.28, 0.74)
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE
-	var flag_mesh := PrismMesh.new()
-	flag_mesh.size = Vector3(0.42, 0.4, 0.03)
-	var flag_colors: Array[Color] = [world.CORAL, world.GOLD, world.CREAM, HULL_PAINT]
-	var flag_index := 0
+	var cables := Kit.Sculpt.new()
+	var bulbs := Kit.Sculpt.new()
 	for run: Array in [[_at(0.0, 0.0, 3.5, 1.0), 8], [Vector3(0, _sheer(1.0) + 0.5, STERN_Z), 4]]:
 		var far_end: Vector3 = run[0]
-		var placed := _beam_between(funnel_top, far_end, 0.025)
-		var line: MeshInstance3D = world._mesh(cube, CENTER, world._mat(Color("#6e563c")))
-		line.transform = Transform3D(placed.basis, CENTER + placed.origin)
-		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		line.reparent(body)
-		for index in range(int(run[1])):
+		cables.tube((funnel_top + far_end) * 0.5, 0.014, 0.014, funnel_top.distance_to(far_end), ColdKit.DARK, 5, ColdKit._along(far_end - funnel_top))
+		for index in int(run[1]):
 			var along := (float(index) + 0.75) / (float(run[1]) + 0.5)
-			var hang := CENTER + funnel_top.lerp(far_end, along) + Vector3(0, -0.22, 0)
-			# Seen from the prologue camera, pennants forward of the traveller would
-			# hang across their face; that stretch of the line stays bare.
-			if hang.z < STAGE_ANCHOR.z - 0.4: continue
-			var flag: MeshInstance3D = world._mesh(flag_mesh, hang, world._mat(flag_colors[flag_index % flag_colors.size()]))
-			# Point down, facing along the hull so both cameras see the pennant.
-			flag.rotation.z = PI
-			flag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			flag.reparent(body)
-			world.component_motion.register_component(flag, "flag", float(flag_index) * 0.6)
-			flag_index += 1
+			var hang := funnel_top.lerp(far_end, along) + Vector3(0, -0.12, 0)
+			# Forward of the traveller a lamp would hang across their face in the prologue.
+			if hang.z + CENTER.z < STAGE_ANCHOR.z - 0.4: continue
+			cables.tube(hang + Vector3(0, 0.05, 0), 0.05, 0.03, 0.08, ColdKit.STEEL, 6)
+			bulbs.ball(hang + Vector3(0, -0.04, 0), 0.055, Color.WHITE)
+	_add(world, body, cables, world._vertex_color_material("ferry-fittings"), "FerryCables")
+	_add(world, body, bulbs, ColdKit.light_material(Color("#ffd9a0"), 2.2), "FerryDeckLights")
+
+
+static func _build_mast(world: Node3D, body: Node3D) -> void:
+	var gear := Kit.Sculpt.new()
+	var foot := CABIN_ORIGIN + Vector3(0, CABIN_SIZE.y + ROOF_RISE - 0.1, -1.35)
+	gear.tube(foot + Vector3(0, 0.75, 0), 0.06, 0.04, 1.5, ColdKit.STEEL, 8)
+	gear.box(foot + Vector3(0, 1.5, 0), Vector3(1.05, 0.13, 0.12), Color("#c6c9c3"), Basis(Vector3.UP, 0.4))
+	gear.box(foot + Vector3(0, 1.1, 0), Vector3(0.7, 0.04, 0.04), ColdKit.STEEL)
+	# The tannoy that reads the arrivals their rules.
+	gear.tube(foot + Vector3(-0.32, 0.95, -0.12), 0.05, 0.17, 0.3, Color("#8f979a"), 12, Basis(Vector3.RIGHT, -PI * 0.5))
+	# Rust runs where the scuppers drain.
+	for index in 6:
+		var t := 0.34 + index * 0.1
+		for side: float in [-1.0, 1.0]:
+			var length := 0.32 + (index * 5 % 3) * 0.13
+			gear.box(_at(t, _beam(t) + 0.045, 0.95 - length * 0.5, side), Vector3(0.012, length, 0.07 + (index % 2) * 0.05), Color("#6b3a28"))
+	# Crates and drums that came over with the passengers.
+	gear.box(Vector3(-1.2, DECK_Y + 0.28, 3.2), Vector3(0.8, 0.55, 0.6), Color("#6d6a58"), Basis(Vector3.UP, 0.2))
+	gear.box(Vector3(-1.2, DECK_Y + 0.57, 3.2), Vector3(0.84, 0.05, 0.64), ColdKit.HAZARD.darkened(0.2), Basis(Vector3.UP, 0.2))
+	_add(world, body, gear, world._vertex_color_material("ferry-fittings"), "FerryGear")
+	var lamps := Kit.Sculpt.new()
+	lamps.ball(foot + Vector3(0, 1.68, 0), 0.07, Color.WHITE)
+	_add(world, body, lamps, ColdKit.light_material(Color("#ff4030"), 2.6), "FerryMastLight")
+
+
+static func _add(world: Node3D, body: Node3D, sculpt: Kit.Sculpt, material: Material, title: String) -> void:
+	var part: MeshInstance3D = world._mesh(sculpt.mesh(), CENTER, material)
+	part.name = title
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part.reparent(body)
 
 static func _build_lamp(world: Node3D, body: Node3D) -> void:
 	# The stern lantern hangs under the aft gable. Its light joins the world's
@@ -373,7 +396,7 @@ static func _build_lamp(world: Node3D, body: Node3D) -> void:
 	bracket.reparent(body)
 	var shade: MeshInstance3D = world._box(spot, Vector3(0.24, 0.3, 0.24), WINDOW_GLOW)
 	shade.name = "FerryLantern"
-	shade.material_override = world._mat(Color("#ffd68b"), true)
+	shade.material_override = ColdKit.light_material(Color("#ffd9a0"), 2.2)
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shade.reparent(body)
 	var cap: MeshInstance3D = world._cone(spot + Vector3(0, 0.21, 0), TIMBER)
@@ -383,7 +406,7 @@ static func _build_lamp(world: Node3D, body: Node3D) -> void:
 	var light := OmniLight3D.new()
 	light.name = "FerryLanternLight"
 	light.position = spot + Vector3(0, -0.1, 0.25)
-	light.light_color = Color("#ffc276")
+	light.light_color = Color("#ffd9a0")
 	light.omni_range = 5.5
 	light.light_energy = 0.0
 	world.add_child(light)

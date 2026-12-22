@@ -69,7 +69,7 @@ void fragment() {
 	vec3 worn_albedo = ALBEDO;
 	float worn_roughness = ROUGHNESS;
 	float worn_specular = SPECULAR;
-	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, vec3(0.0, 1.0, 0.0), 0.9);
+	apply_decay_on(worn_albedo, worn_roughness, worn_specular, world_position, vec3(0.0, 1.0, 0.0), 0.9, 0.0);
 	ALBEDO = worn_albedo;
 	ROUGHNESS = worn_roughness;
 	SPECULAR = worn_specular;

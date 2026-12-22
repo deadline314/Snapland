@@ -51,7 +51,8 @@ void fragment() {
 	vec3 worn_albedo = ALBEDO;
 	float worn_roughness = ROUGHNESS;
 	float worn_specular = SPECULAR;
-	apply_decay(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear);
+	// Tile 7 of the atlas is riveted plate; the rest is stone, timber and roofing.
+	apply_decay_on(worn_albedo, worn_roughness, worn_specular, world_position, world_normal, wear, tile_index == 7 ? 1.0 : 0.12);
 	ALBEDO = worn_albedo;
 	ROUGHNESS = worn_roughness;
 	SPECULAR = worn_specular;

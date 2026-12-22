@@ -25,7 +25,9 @@ vec2 decay_plane(vec3 position, vec3 normal) {
 }
 
 // Lays wear over a painted colour. Tops collect damp, walls run with rust.
-void apply_decay(inout vec3 albedo, inout float roughness, inout float specular, vec3 position, vec3 normal, float strength) {
+// `rusting` is how much of the surface is iron: 1 for plate, near 0 for stone,
+// which only shows a run where something bolted to it bled.
+void apply_decay_on(inout vec3 albedo, inout float roughness, inout float specular, vec3 position, vec3 normal, float strength, float rusting) {
 	float worn = decay_at(position.xz) * strength;
 	if (worn <= 0.01) { return; }
 	vec2 plane = decay_plane(position, normal);
@@ -37,7 +39,7 @@ void apply_decay(inout vec3 albedo, inout float roughness, inout float specular,
 	albedo = mix(albedo, vec3(grey) * vec3(0.94, 1.0, 1.02), worn * 0.36);
 	float damp = smoothstep(0.42, 0.78, broad.g * 0.65 + near.g * 0.45);
 	albedo = mix(albedo, albedo * 0.42 + DAMP * 0.35, damp * worn * 0.85);
-	float rust = smoothstep(0.64, 0.92, near.b * 0.7 + broad.b * 0.5) * mix(1.0, 0.35, top);
+	float rust = smoothstep(0.64, 0.92, near.b * 0.7 + broad.b * 0.5) * mix(1.0, 0.35, top) * rusting;
 	albedo = mix(albedo, RUST * (0.7 + near.g * 0.9), rust * worn * 0.8);
 	albedo *= 1.0 - near.r * worn * 0.62;
 	// Standing water on level ground.
@@ -45,4 +47,8 @@ void apply_decay(inout vec3 albedo, inout float roughness, inout float specular,
 	roughness = mix(roughness, 0.12, pool);
 	specular = mix(specular, 0.42, pool);
 	albedo *= 1.0 - pool * 0.5;
+}
+
+void apply_decay(inout vec3 albedo, inout float roughness, inout float specular, vec3 position, vec3 normal, float strength) {
+	apply_decay_on(albedo, roughness, specular, position, normal, strength, 1.0);
 }

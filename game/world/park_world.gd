@@ -1775,50 +1775,34 @@ func _arch(pos: Vector3, title: String, wide := 5.0) -> void:
 	Showroom.portal(self, pos, title, wide)
 
 func _build_dock() -> void:
-	var dock_base := _box(WELCOME_DOCK_CENTER,WELCOME_DOCK_SIZE,Color("#8d6d4c"))
-	dock_base.material_override = _coastal_surface(1,1.7)
-	# Planks and their nails are two batched draws, not eighty-one nodes.
-	var planks: Array[Transform3D] = []
-	var nails: Array[Transform3D] = []
-	for i in range(27):
-		planks.append(Transform3D(Basis().scaled(Vector3(4.92,0.08,0.35)),Vector3(0,0.18,15+i*0.45)))
-		for side in [-1,1]:
-			nails.append(Transform3D(Basis().scaled(Vector3(0.07,0.025,0.07)),Vector3(side*2.18,0.25,15+i*0.45)))
-	var plank_colors: Array[Color] = []
-	plank_colors.resize(planks.size())
-	plank_colors.fill(Color.WHITE)
-	_multi_mesh(BoxMesh.new(),Vector3.ZERO,planks,plank_colors,_wood_material(Color("#9a7149"))).name = "DockPlanks"
-	var nail_colors: Array[Color] = []
-	nail_colors.resize(nails.size())
-	nail_colors.fill(Color("#d2b47d"))
-	var nail_mesh := CylinderMesh.new()
-	nail_mesh.radial_segments = 8
-	nail_mesh.height = 1.0
-	var dock_nails := _multi_mesh(nail_mesh,Vector3.ZERO,nails,nail_colors,_vertex_color_material("dock-nails", 0.9, true))
-	dock_nails.name = "DockNails"
-	dock_nails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side in [-1,1]:
-		for i in range(5):
-			var z := 16.0+i*2.7
-			_cylinder(Vector3(side*2.5,0.6,z),0.12,1.4,Color("#665d45"))
-			if i<4:
-				var rope := _box(Vector3(side*2.5,1.12,z+1.35),Vector3(0.07,0.08,2.7),Color("#ddcba0"))
-				rope.rotation.x = 0.08
-				if i % 2 == 0: _lantern(Vector3(side*2.5,1.45,z+1.35))
+	# The plaza's own pier: kept clean, because cameras meet every boat.
+	var dock_base := _box(WELCOME_DOCK_CENTER,WELCOME_DOCK_SIZE,Color("#59646a"))
+	dock_base.material_override = Showroom.enamel(self, Color("#59646a"))
+	var solid := ColdKit.new(SceneryKit.new(self))
+	var lit := ColdKit.new(SceneryKit.new(self))
+	var trim := solid.kit.detail
+	solid.slab("plates", Vector3(0, 0.185, 21), Vector3(4.92, 0.07, 12.9), Color("#a9b2b4"))
+	solid.slab("grate", Vector3(0, 0.224, 21), Vector3(1.5, 0.012, 12.9), Color("#7f8a8e"))
+	for side: float in [-1.0, 1.0]:
+		trim.box(Vector3(side * 2.3, 0.232, 21), Vector3(0.16, 0.02, 12.9), ColdKit.HAZARD)
+		lit.led(Vector3(side * 2.47, 0.12, 21), Vector3(0.05, 0.05, 12.6), Color("#9fe8ff"))
+		for index in 5:
+			var z := 16.0 + index * 2.7
+			solid.drum("panel", Vector3(side * 2.62, 0.1, z), 0.42, 1.5, Color("#6b767b"))
+			trim.tube(Vector3(side * 2.5, 0.72, z), 0.075, 0.06, 1.0, Color("#c4cacb"), 10)
+			lit.led(Vector3(side * 2.5, 1.2, z), Vector3(0.09, 0.06, 0.09), Color("#ffd08a"))
+			if index < 4: solid.cable(Vector3(side * 2.5, 1.1, z), Vector3(side * 2.5, 1.1, z + 2.7), 0.14, 0.03, ColdKit.STEEL)
+			if index % 2 == 0: _street_light(Vector3(side * 2.5, 1.45, z + 0.4), 4.6)
+	# Where a boat's passengers queue to be counted.
+	trim.box(Vector3(-1.75, 0.75, 19.6), Vector3(0.42, 1.05, 0.34), Color("#c4cacb"))
+	trim.box(Vector3(-1.75, 1.32, 19.66), Vector3(0.5, 0.34, 0.08), ColdKit.DARK, Basis(Vector3.RIGHT, -0.4))
+	lit.led(Vector3(-1.75, 1.34, 19.72), Vector3(0.38, 0.2, 0.02), Color("#9fe8ff"), Basis(Vector3.RIGHT, -0.4))
+	solid.kit.commit()
+	lit.kit.commit()
 	_arch(Vector3(0,0,13.8),"SNAPLAND",5.5)
-	_box(Vector3(0,0.22,14.4),Vector3(6.6,0.18,0.28),Color("#d7bc8d"))
-	for side in [-1,1]:
-		_cylinder(Vector3(side*3.15,1.5,15.2),0.09,3.0,Color("#755b40"))
-		var pennant := _box(Vector3(side*3.15,2.65,15.5),Vector3(0.8,0.65,0.06),CORAL if side<0 else GOLD)
-		pennant.rotation.z = -0.15*side
-	# A string of tiny warm bulbs frames the arrival arch after dusk.
-	for i in range(9):
-		var x := -2.8 + i * 0.7
-		_box(Vector3(x,3.75,13.65),Vector3(0.035,0.3,0.035),Color("#6e563c"))
-		_lantern(Vector3(x,3.55,13.65))
 	WelcomeFerry.build(self)
 	_point("arrival","重播上島導覽",Vector3(0,0,24))
-	_local_label("碼頭  /  海風從這裡開始",Vector3(-4,1,19),24)
+	_local_label("碼頭",Vector3(-4,1,19),24)
 
 func _build_plaza() -> void:
 	# Tiered fountain anchors the main area's visual silhouette.

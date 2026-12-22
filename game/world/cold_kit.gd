@@ -32,6 +32,9 @@ const SURFACES := {
 	"asphalt": ["asphalt", 5.0, 0.7, 0.0], "plates": ["plates", 4.0, 0.45, 0.4],
 }
 
+## Kinds with no iron in them: they stain and crack, but do not rust.
+const STONE := ["concrete", "asphalt", "brick", "tile", "planks"]
+
 var kit: Kit
 var world: Node3D
 ## Light cones and lit fog, faded together by set_night().
@@ -66,6 +69,7 @@ func material(kind: String, unrolled := false) -> Material:
 	made.set_shader_parameter("surface_roughness", row[2])
 	made.set_shader_parameter("metal", row[3])
 	made.set_shader_parameter("unrolled", unrolled)
+	made.set_shader_parameter("rusting", 0.12 if kind in STONE else 1.0)
 	# The painted tiles already carry their own wear.
 	made.set_shader_parameter("wear", 0.45)
 	world.material_cache[key] = made
