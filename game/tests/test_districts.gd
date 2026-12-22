@@ -16,11 +16,11 @@ const SceneryKit = preload("res://game/world/scenery_kit.gd")
 const DEFAULT_BUDGET := {"nodes": 450, "drawn": 320, "casters": 160, "vertices": 270000}
 const DISTRICT_BUDGETS := {
 	"harbor": {"nodes": 345, "drawn": 245, "casters": 125, "vertices": 190000},
-	"candy": {"nodes": 240, "drawn": 190, "casters": 110, "vertices": 266000},
+	"candy": {"nodes": 251, "drawn": 196, "casters": 110, "vertices": 266000},
 	"garden": {"nodes": 425, "drawn": 315, "casters": 155, "vertices": 213000},
 	"nightmarket": {"nodes": 425, "drawn": 305, "casters": 135, "vertices": 270000},
-	"toy": {"nodes": 355, "drawn": 257, "casters": 140, "vertices": 196000},
-	"circus": {"nodes": 415, "drawn": 270, "casters": 145, "vertices": 181000},
+	"toy": {"nodes": 366, "drawn": 263, "casters": 140, "vertices": 196000},
+	"circus": {"nodes": 431, "drawn": 270, "casters": 145, "vertices": 181000},
 }
 const GRID := 0.5
 const REACH := 2.0

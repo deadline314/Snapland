@@ -72,6 +72,7 @@ const WorldAmbienceScript = preload("res://game/world/world_ambience.gd")
 const AmbienceProfiles = preload("res://game/world/ambience_profiles.gd")
 const Cast = preload("res://game/world/cast_proportions.gd")
 const StoryCostume = preload("res://game/world/npc_costume.gd")
+const ResidentsScript = preload("res://game/world/residents.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
 const ActorShadowSilhouette = preload("res://game/world/actor_shadow_silhouette.gd")
 const AvatarHairRig = preload("res://game/world/avatar_hair_rig.gd")
@@ -277,6 +278,8 @@ var courts: Node3D
 var island_attractions: Node
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
+## Whoever lives and works in this world; see residents.gd.
+var residents: ResidentsScript
 ## Raises only the avatar's picture (a hop); the body, shadow and footing stay put.
 var avatar_visual_lift := 0.0
 ## Embedded mode (see the district notes at the top of this file).
@@ -343,6 +346,7 @@ func _ready() -> void:
 	ambience.configure(self, _ambience_profile())
 	print("[park_world] scenery meshes: %d, nodes: %d" % [mesh_count, find_children("*", "Node", true, false).size()+1])
 	set_time_of_day(TimeOfDayScript.DEFAULT_PHASE)
+	_settle_residents(AmbienceProfiles.region_for(self))
 
 
 func _build_region_geometry() -> void:
@@ -413,7 +417,14 @@ func _ready_embedded() -> void:
 func finish_district_interactions() -> void:
 	if is_instance_valid(embedded_in.field_games): embedded_in.field_games.add_district(self)
 	component_motion.finish_registration()
+	_settle_residents(district)
 	if build_in_steps: longest_step_usec = maxi(longest_step_usec, Time.get_ticks_usec() - _step_started_usec)
+
+## The people of a region, placed once its floors can be asked for their height.
+func _settle_residents(region: String) -> void:
+	residents = ResidentsScript.new()
+	add_child(residents)
+	residents.settle(self, "coast" if region == "welcome" else region)
 
 ## Embedded and built over several frames (see DistrictHost): wait for the next
 ## frame so no single frame does too much. Otherwise returns at once.
@@ -3686,6 +3697,7 @@ func _apply_motion_setting() -> void:
 	if fountain_water != null: fountain_water.set_shader_parameter("motion", water_motion)
 	if is_instance_valid(component_motion): component_motion.set_reduced_motion(reduced_motion)
 	if is_instance_valid(npc_activity): npc_activity.set_reduced_motion(reduced_motion)
+	if is_instance_valid(residents): residents.set_reduced_motion(reduced_motion)
 	if is_instance_valid(ambience): ambience.set_reduced_motion(reduced_motion)
 
 ## Apply a picture-quality level once; repeated settings refreshes cost nothing.

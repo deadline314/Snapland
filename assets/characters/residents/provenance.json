@@ -1,0 +1,255 @@
+{
+ "model": "Qwen Image 2.1 (local, tools/art/qwen.py), 20 steps, resolution 1088, one proportion board of the existing cast as reference",
+ "date": "2026-12-23",
+ "prompt": "Image 1 shows the body proportions, size, places and drawing style of the characters in this game. Remove those four characters and draw one completely different person instead, four times, in EXACTLY the same body proportions, size, style and places as in image 1: huge head, more than one third of the whole height, short compact body, short legs, big hands, big shoes. Nothing of their clothes, hair or caps stays. The new person: {who} The SAME new person four times, side by side, same clothes, same colours, same size. From left to right: 1) {a} 2) {b} 3) {c} 4) standing still, arms down, looking warily at the viewer. In every drawing the body is in three-quarter view facing right. Although the proportions are super-deformed, the person is clearly a worn adult: small tired eyes with visible eyelids, wrinkles, serious closed mouth, nothing cute, no smile. High quality pixel art with visible square pixels, thick dark navy outline like image 1, cold muted colours, everything dirty, patched and faded. Plain flat light grey background, no ground, no shadow on the ground, no text, no letters, no frame.",
+ "making": "One sheet a person: three moments of work and one look up, cut and toned by tools/art/pack_residents.py. Faces for the dialogue: tools/art/people.json.",
+ "inspection": "Every sheet was looked at before packing; sheets with changing limbs, clothes or tools were painted again.",
+ "people": {
+  "yubo": {
+   "picture": "c_yubo",
+   "seed": 700,
+   "who": "A seventy-five year old lighthouse keeper, tall, thin and stooped, long yellowed white beard, wide black oilskin sou'wester hat, very long dark green oilskin coat down to the ankles, a ring of brass keys, a dented storm lantern on his belt.",
+   "poses": [
+    "bent over a thick round glass lens held in one arm, wiping it with a grey rag.",
+    "holding the storm lantern up high in one hand and squinting far away under his hat.",
+    "leaning with both hands on a long wooden boat hook, eyes closed, dozing on his feet."
+   ],
+   "touched_up": "beard desaturated from yellow to stained ivory"
+  },
+  "aheshao": {
+   "picture": "c_aheshao",
+   "seed": 701,
+   "who": "A sturdy fifty-five year old Taiwanese oyster farm woman, conical bamboo hat tied under the chin with a faded flower cloth that covers her neck and cheeks, long checked arm sleeves, thick black rubber apron, green rubber boots, a short oyster knife.",
+   "poses": [
+    "bent forward, prying an oyster open with the short knife over a dented metal bucket held on her hip.",
+    "hauling a heavy hanging string of crusted oyster shells over her shoulder with both hands.",
+    "eating quickly from a steel lunch box with chopsticks, cheeks full, glancing sideways."
+   ]
+  },
+  "laozhong": {
+   "picture": "c_laozhong",
+   "seed": 702,
+   "who": "A broad-shouldered sixty year old ship captain without a ship, short white hair and white stubble, broken nose, heavy navy pea coat with missing buttons, thick grey roll-neck sweater, a big roll of patched sailcloth tied across his back, sailmaker's leather palm on his right hand.",
+   "poses": [
+    "sewing a large hanging piece of patched cream sailcloth with a long steel needle and thick thread, the needle hand pulled up high.",
+    "looking far away through old battered binoculars.",
+    "writing sums in a small worn ledger with a stub of pencil, frowning."
+   ]
+  },
+  "tangyi": {
+   "picture": "c_tangyi",
+   "seed": 703,
+   "who": "A tough strong fifty-five year old factory forewoman, curly brown hair tied under a faded coral red headscarf with small white flowers, dark green work dress down to the shins, thick stained rubber apron, rolled up cream sleeves, burn scars on the forearms, industrial respirator pushed down under her chin, heavy boots, pink syrup stains.",
+   "poses": [
+    "stirring with a very long wooden paddle taller than herself, held in both hands, the blade down by her feet.",
+    "holding a steaming tin bowl in one hand and pouring thick pink syrup into it from a big ladle.",
+    "one hand on her hip, pointing down angrily with the ladle, scolding, mouth open."
+   ]
+  },
+  "adou": {
+   "picture": "c_adou",
+   "seed": 704,
+   "who": "A lanky twenty-two year old candy factory boiler hand with thin arms, white paper work cap gone grey, round heat goggles pushed up on the forehead, pale stained coverall with the sleeves tied up, enormous orange rubber gloves up to the elbows, a long steel thermometer in the chest pocket.",
+   "poses": [
+    "tasting a drop from a long spoon and pulling a disgusted face.",
+    "holding the long thermometer up close to his eyes to read it.",
+    "yawning with a hand over his mouth, shoulders hanging, dead tired."
+   ]
+  },
+  "xiaoan": {
+   "picture": "c_xiaoan",
+   "seed": 705,
+   "who": "A small quick twenty-eight year old courier woman, short black wet hair, clear yellowed plastic rain cape over a dark blue work jacket, on her back a tall wooden pack frame loaded with tied parcels rising high above her head, knee pads, wet boots, a bundle of letters.",
+   "poses": [
+    "sorting a fan of old letters in both hands, reading an address.",
+    "writing on a clipboard propped on her forearm.",
+    "bent forward with both hands on the shoulder straps, shifting the heavy load higher."
+   ]
+  },
+  "along": {
+   "picture": "c_along",
+   "seed": 706,
+   "who": "A gaunt forty-five year old night market grill cook, greasy black hair with a towel tied around the head, unshaven, open short sleeve shirt over a grey undershirt, long burnt canvas apron, plastic sandals with socks, tongs stuck in the apron, an unlit bent cigarette in the mouth.",
+   "poses": [
+    "slouching with his weight on one leg, one hand in the apron pocket, the other holding the dead cigarette near his mouth, staring at nothing.",
+    "fanning with a ragged round palm leaf fan in one hand, turning his face away from smoke, holding a bunch of skewers in the other hand.",
+    "flicking an empty lighter in front of the cigarette, hand cupped, no flame."
+   ],
+   "crumbs": 500,
+   "touched_up": "loose smoke left out; his cigarette is dead"
+  },
+  "jinbo": {
+   "picture": "c_jinbo",
+   "seed": 707,
+   "who": "A very fat round seventy year old pawnbroker, bald with thin grey side hair, a brass jeweller's loupe strapped over one eye, dark maroon padded silk vest over a cream shirt, a row of many wristwatches up one whole forearm, gold tooth, a heavy ring of tags and keys, black cloth shoes.",
+   "poses": [
+    "holding a tiny gold ring up to the loupe between finger and thumb, inspecting it.",
+    "flicking the beads of a wooden abacus held against his belly.",
+    "counting a thick wad of old banknotes with a wet thumb, small smile."
+   ]
+  },
+  "laohuo": {
+   "picture": "c_laohuo",
+   "seed": 708,
+   "who": "A very tall gaunt sixty-five year old mirror grinder, long grey hair tied back, hollow cheeks, small round black glasses, long grey leather apron over a black shirt, silver dust on hands and sleeves, a folded polishing cloth on the shoulder.",
+   "poses": [
+    "holding a large round mirror disc against his chest with one arm and polishing it with slow circles with the other hand.",
+    "holding the round mirror up in front of his face with both hands, looking into it closely.",
+    "black glasses pushed up, rubbing his tired eyes with thumb and finger, the mirror under his arm."
+   ]
+  },
+  "yanzi": {
+   "picture": "c_yanzi",
+   "seed": 731,
+   "who": "A lean wiry thirty year old woman trapeze artist, black hair in a tight high ponytail, faded dark red padded training jacket zipped to the neck, long grey training trousers, her left leg below the knee is a bare worn steel spring prosthesis ending in a flat curved black running blade with no foot and no shoe on it, her other foot always in a heavy laced brown work boot, wrists bandaged, chalk bag on the belt.",
+   "poses": [
+    "rubbing white chalk between her hands, chalk dust in the air.",
+    "winding a long strip of bandage around her wrist, pulling it tight with her teeth.",
+    "balancing on the steel leg with the other knee pulled up to her chest, arms around the knee, perfectly still."
+   ],
+   "glow": true
+  },
+  "atu": {
+   "picture": "c_atu",
+   "seed": 710,
+   "who": "A forty year old circus clown who does the odd jobs, smeared half washed-off white face paint with a grey unshaven chin showing, faded red ball nose hanging on a string around his neck, tiny crushed bowler hat, very wide patched checked trousers with braces, enormous flat clown shoes, a big ball of twine on the belt.",
+   "poses": [
+    "sewing a thick torn blue gym mat held under one arm with a big curved needle.",
+    "stuffing handfuls of old paper ticket stubs into a canvas sack.",
+    "eating instant noodles from a paper cup with a plastic fork, hunched over it."
+   ]
+  },
+  "achui": {
+   "picture": "c_achui2",
+   "seed": 760,
+   "who": "A squat broad fifty year old toy factory mechanic, shaved head, thick grey moustache, welding mask pushed up on top of the head, oily brown overalls, THE SAME MACHINE ARM IN ALL FOUR DRAWINGS: the arm nearest to the viewer is a heavy old machine arm of dark steel plates and pistons from the shoulder to the steel fingers, never a skin arm, sleeve torn off at that shoulder, a steel brace with big screws around the left knee, a tool belt full of wrenches.",
+   "poses": [
+    "welding: mask down over the face, holding a welding torch in front of him with a small bright blue-white spark at the tip.",
+    "bent down tightening a screw in his own steel knee brace with a big wrench.",
+    "mask up, holding one small screw up to the light between two metal fingers, one eye closed."
+   ],
+   "glow": true
+  },
+  "shunzi": {
+   "picture": "c_shunzi",
+   "seed": 712,
+   "who": "A thin stiff forty-five year old railway conductor, old dark blue railway uniform one size too big with worn brass buttons, tall peaked cap, white gloves gone grey, whistle on a cord, pocket watch on a chain, a rolled red signal flag under the arm.",
+   "poses": [
+    "raising a small red signal flag straight up, whistle in his mouth.",
+    "looking down at the open pocket watch in his palm.",
+    "counting on the fingers of one hand, stopping, lips pressed together, looking away."
+   ]
+  },
+  "lulu": {
+   "picture": "c_lulu2",
+   "seed": 762,
+   "who": "A cool thirty-three year old studio camerawoman, long wavy lilac hair in two thick loose braids, dark green beret with a small orange star pin, worn ochre work jacket covered with crew passes, teal work overalls, throat microphone, light meter around her neck, a heavy shoulder video camera.",
+   "poses": [
+    "carrying the heavy video camera on her shoulder, lens pointing to the RIGHT edge of the picture, the same way she faces, one eye at the eyepiece.",
+    "holding both hands up in front of her face, making a picture frame with thumbs and fingers.",
+    "reading the small light meter held in one hand at arm's length, bored."
+   ]
+  },
+  "banzai": {
+   "picture": "c_banzai",
+   "seed": 722,
+   "who": "A short stout forty year old film set clapper man, flat cap worn backwards, big headset with a microphone, black crew vest with rolls of coloured tape hanging from it, stop watch around the neck, a folding stool strapped to his back, a large black and white film clapperboard with no writing.",
+   "poses": [
+    "holding the clapperboard open in front of him with both hands, about to snap it shut.",
+    "looking at the stop watch in his palm, mouth moving, counting.",
+    "scribbling on a clipboard with a pencil, the clapperboard clamped under his arm."
+   ]
+  },
+  "ashuai": {
+   "picture": "c_ashuai3",
+   "seed": 771,
+   "who": "A battered thirty-six year old MAN, a stuntman past his best years, thick stubble beard, crooked broken nose, deep lines beside the mouth, receding short brown hair, broad shoulders, LONG dark work trousers down to the shoe, THE SAME INJURIES IN ALL FOUR DRAWINGS, also in the last one: thick white neck brace, plasters on the face, his front trouser leg slit open over a big dirty white plaster cast from knee to toes, one wooden crutch under the arm, padded brown jacket with foam showing at the torn elbows, a scratched white motorcycle helmet hanging at the hip.",
+   "poses": [
+    "leaning heavily on the crutch, rubbing his neck.",
+    "practising a deep stage bow on the crutch, free arm spread out.",
+    "sticking a new plaster on his own chin with one hand, wincing."
+   ]
+  },
+  "xiaozhu": {
+   "picture": "c_xiaozhu",
+   "seed": 713,
+   "who": "A slim twenty-four year old greenhouse gardener woman, very wide frayed straw hat, two short black braids, waterproof bib trousers up to the chest over a grey long sleeve shirt, tall rubber boots, a bunch of spring onions tied to the belt, garden shears.",
+   "poses": [
+    "watering with a big dented metal watering can held in both hands, tipped forward, a thin trickle.",
+    "crouching slightly and clipping with the garden shears in front of her.",
+    "pointing with one finger and counting, lips moving, watering can hanging in the other hand."
+   ]
+  },
+  "mijie": {
+   "picture": "c_mijie",
+   "seed": 714,
+   "who": "A thin forty-five year old beekeeper woman, wide hat with a dark net veil thrown back over the shoulders, old off-white bee suit yellowed and patched, thick gauntlets, hollow cheeks, a tin bee smoker.",
+   "poses": [
+    "squeezing the tin bee smoker with one hand, a small puff of grey smoke from the nozzle.",
+    "lifting a wooden honeycomb frame with both hands and looking at it, two or three bees on it.",
+    "drinking from a small tin cup held in both gloves, eyes closed."
+   ]
+  },
+  "atai": {
+   "picture": "c_atai",
+   "seed": 715,
+   "who": "A heavy-set thirty-five year old greenhouse night watchman, long hooded dark green coat with real moss growing on the shoulders, large old breathing mask with two round filters hanging open under the chin, two small dented air bottles on his back with hoses, dark rings under the eyes, a big square hand lamp.",
+   "poses": [
+    "bent forward coughing hard into his fist, the other hand on his chest.",
+    "tapping a small round pressure gauge on the mask hose with one finger, worried.",
+    "holding the mask over nose and mouth with one hand, the square lamp with a pale green light in the other hand."
+   ]
+  },
+  "afu": {
+   "picture": "c_afu",
+   "seed": 716,
+   "who": "A sixty year old hotel bellhop with perfect manners, small and thin, faded bottle green hotel uniform with tarnished buttons in two rows, small round pillbox cap with a chin strap, white pencil moustache, a huge ring of old room keys at the hip.",
+   "poses": [
+    "bowing politely with one hand on his chest.",
+    "searching through the huge key ring held up in both hands, key by key.",
+    "polishing a small brass desk bell with his sleeve, holding it close."
+   ]
+  },
+  "chunyi": {
+   "picture": "c_chunyi",
+   "seed": 717,
+   "who": "A strong bent sixty-two year old hotel laundry woman, grey hair in a bun under a white cloth cap, pale grey-green maid work dress with a long apron, rolled sleeves, red cracked hands, rubber clogs, clothes pegs clipped along the apron.",
+   "poses": [
+    "folding a big white bed sheet held up in front of her with both arms wide.",
+    "carrying a towering pile of folded laundry in both arms, higher than her head, peeking around it.",
+    "secretly pushing a few banknotes under a small white pillow held against her belly, glancing back."
+   ]
+  },
+  "gaozai": {
+   "picture": "c_gaozai",
+   "seed": 718,
+   "who": "A very tall lean thirty-eight year old ferris wheel mechanic, yellow hard hat with a head lamp, long orange-grey wind jacket, full climbing harness with many carabiners and a thick coil of rope across the chest, long gloves, one very long wrench.",
+   "poses": [
+    "tightening something above his head with the long wrench, both arms stretched up.",
+    "one ear pressed against the end of the long wrench held upright like a listening rod, eyes closed.",
+    "bent over with a hand shading his eyes, searching the ground for a lost screw."
+   ]
+  },
+  "apiao": {
+   "picture": "c_apiao",
+   "seed": 719,
+   "who": "A skinny pale fifty year old balloon man, extremely thick bottle-bottom glasses, wild thin hair blown sideways, very long ragged grey scarf blown sideways, thin patched blue coat, a rope tied around his waist, holding the string of one big sagging patched dull orange balloon that floats just above his head.",
+   "poses": [
+    "holding the balloon string with both hands wound around the wrists, leaning back against its pull.",
+    "pressing a patch onto the big balloon which he hugs with one arm.",
+    "taking off the thick glasses and wiping them on the scarf, squinting, the balloon string between his teeth."
+   ],
+   "trim": 0
+  },
+  "xiaomi": {
+   "picture": "c_xiaomi",
+   "seed": 720,
+   "who": "A twenty-five year old photographer woman, short bleached hair with dark roots, puffy oversized dark teal wind jacket with the collar up over the chin, fingerless gloves, cargo trousers, an old camera with a very long heavy telephoto lens, film canisters on the shoulder strap.",
+   "poses": [
+    "aiming the camera with the very long lens slightly upwards, one eye shut.",
+    "holding a strip of negatives up to the light with both hands and studying it.",
+    "kneeling on one knee and cleaning the big lens with a small brush."
+   ]
+  }
+ }
+}

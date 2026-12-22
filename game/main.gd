@@ -53,6 +53,8 @@ const BoatPrologueStage = preload("res://game/story/boat_prologue_stage.gd")
 const StageCues = preload("res://game/story/stage_cues.gd")
 const ScriptPages = preload("res://game/story/script_pages.gd")
 const STAGE_ACTOR_BY_SPEAKER := {"票票": "ticket", "小角": "imp", "阿浪": "announcer", "主角": "player", "怪盜": "thief"}
+## Anyone else is looked up by name among the people who live here.
+const RESIDENT_ACTOR := "resident:"
 var world: Node3D
 var world_region := "welcome"
 var changing_region := false
@@ -1655,7 +1657,13 @@ func _start_dialogue(lines: Array, done: Callable, cancelled: Callable = Callabl
 	world.set_dialogue_hold(true)
 	world.blocked=true
 	if not partner.is_empty() and world_region == "welcome": encounter.arrange(world, partner)
+	_residents_listen(dialogue.map(func(line: Dictionary) -> String: return str(line.get("speaker", ""))))
 	_render_dialogue()
+
+## Whoever is part of the conversation puts the work down until it ends.
+func _residents_listen(names: Array) -> void:
+	var place := region_world() if is_instance_valid(world) else null
+	if is_instance_valid(place) and is_instance_valid(place.get("residents")): place.residents.listen(names)
 
 func _render_dialogue() -> void:
 	if dialogue_index>=dialogue.size():
@@ -1677,7 +1685,7 @@ func _render_dialogue() -> void:
 	if line.has("text_key"):
 		var text_args: Dictionary = line.get("text_args", {})
 		dialogue_text=Localization.text(str(line.text_key), text_args)
-	var actor_id := str(line.get("actor",STAGE_ACTOR_BY_SPEAKER.get(speaker,"")))
+	var actor_id := str(line.get("actor",STAGE_ACTOR_BY_SPEAKER.get(speaker,RESIDENT_ACTOR+speaker)))
 	dialogue_panel.reduced_motion=bool(Progress.settings.get("reduced_motion",false))
 	dialogue_panel.show_line(speaker,dialogue_text,dialogue_index,dialogue_index==dialogue.size()-1,_dialogue_side(actor_id),_dialogue_mood(line))
 	if line.has("speaker_key"):
@@ -1742,6 +1750,8 @@ func _stage_actor(id: String, _action := "") -> Node3D:
 	if id=="player": return world.get("avatar") as Node3D
 	if id=="thief": return thief.sprite if is_instance_valid(thief) and thief.visible else null
 	var place := region_world()
+	if id.begins_with(RESIDENT_ACTOR):
+		return place.residents.figure_of(id.trim_prefix(RESIDENT_ACTOR)) if is_instance_valid(place) and is_instance_valid(place.get("residents")) else null
 	if not is_instance_valid(place) or not place.has_method("story_actor"): return null
 	return place.story_actor(id)
 
@@ -1805,6 +1815,7 @@ func _finish_dialogue(cancelled: bool = false) -> void:
 	modal_kind=""
 	if is_instance_valid(world):
 		world.set_dialogue_hold(false)
+		_residents_listen([])
 		world.blocked=session!=null
 	if is_instance_valid(hud): hud.show()
 	if cancelled:
@@ -1834,6 +1845,7 @@ func _dialogue_panel_exiting(panel: Control) -> void:
 		modal_kind=""
 		if is_instance_valid(world):
 			world.set_dialogue_hold(false)
+			_residents_listen([])
 			world.blocked=session!=null
 		if is_instance_valid(hud): hud.show()
 
