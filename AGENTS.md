@@ -16,6 +16,7 @@
 - 物品使用Steam相容固定定義；離線收藏與可交易經濟分開。
 - 新增或修改場景、道具、貼圖與影子前先讀 `design/runtime/scene-building-standards.md`，交付前跑 `python tools/run_game_tests.py --only "scene standards tests"`；違規數只能減少。
 - 小遊戲場景裡的道具不得用單色方塊、直條或圓形代替，光束與液體用著色器或手繪影格；規則見場景規範 3.1，交付前跑 `python tools/check_flat_props.py` 並看過遊玩、失誤與最忙亂的畫面。
+- 寫或改任何玩家看得到的文字前，先讀 `design/07-cold-park/story-bible.md` 的「說話標準」：照台灣人平常講話的方式把話說完整，不省字、不文謅謅。
 - 新小遊戲先過 `design/00-principles/simple-fun-minigames.md` 的稽核十問：單一動詞、短回合、失敗好笑，不做多按鈕面板與長教學。
 
 ## 驗證命令
