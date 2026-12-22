@@ -5,25 +5,24 @@ const MUSIC_PATHS := {
 	"game": "res://assets/audio/cc0/game.ogg",
 	"harbor": "res://assets/audio/cc0/harbor.ogg",
 }
-const SFX_PATHS := {
-	"ui_click": "res://assets/audio/ui_click.wav",
-	"photo_shutter": "res://assets/audio/photo_shutter.wav",
-	"quest_complete": "res://assets/audio/quest_complete.wav",
-	"soft_error": "res://assets/audio/soft_error.wav",
-	"game_hit": "res://assets/audio/cc0/game_hit.wav",
-}
+const REWARD_PATH := "res://assets/audio/quest_complete.wav"
+## Words the rest of the game already uses, and the sound each one means now.
 const SFX_ALIASES := {
-	"ui_click": "ui_click",
-	"interact": "ui_click",
-	"tap": "ui_click",
-	"photo_shutter": "photo_shutter",
-	"shutter": "photo_shutter",
-	"quest_complete": "quest_complete",
+	"ui_click": "ui_confirm",
+	"interact": "ui_confirm",
+	"tap": "ui_confirm",
+	"soft_error": "ui_deny",
+	"photo_shutter": "photo_snap",
+	"shutter": "photo_snap",
+	"hit": "hit_light",
+	"miss": "game_miss",
 	"success": "quest_complete",
-	"soft_error": "soft_error",
-	"miss": "soft_error",
-	"hit": "game_hit",
 }
+## Feedback for games that have no sound set of their own.
+const SHARED_FEEDBACK := {"interact": "game_touch", "success": "game_score", "miss": "game_miss"}
+const Sounds = preload("res://game/audio/combat_audio.gd")
+const Bank = preload("res://game/audio/sound_bank.gd")
+const UiSounds = preload("res://game/audio/ui_sounds.gd")
 const AMBIENCE_PATH := "res://assets/audio/plaza_ambience.wav"
 ## Per-game music and feedback sounds. Missing or invalid entries fall back to the shared game set.
 const GAME_AUDIO_PROFILES_PATH := "res://game/data/game_audio.json"
@@ -49,6 +48,10 @@ const SETTING_KEYS := {
 var _music_players: Array[AudioStreamPlayer] = []
 var _ambience: AudioStreamPlayer
 var _sfx: AudioStreamPlayer
+## Pooled melee, camera and terminal voices. Combat scenes reach it with CombatAudio.of(self).
+var combat: Sounds
+var _duck_tween: Tween
+var _duck_gain := 1.0
 const Reward = preload("res://game/audio/reward_phrase.gd")
 var _reward: Reward
 var _notes: AudioStreamPlayer
@@ -100,6 +103,15 @@ func _ready() -> void:
 		_sfx.name = "SFXPlayer"
 		_sfx.max_polyphony = 4
 		add_child(_sfx)
+	if not is_instance_valid(combat):
+		combat = Sounds.new()
+		combat.name = "CombatAudio"
+		add_child(combat)
+		combat.duck_requested.connect(duck_music)
+		var buttons := UiSounds.new()
+		buttons.name = "UiSounds"
+		buttons.director = self
+		add_child(buttons)
 	if not is_instance_valid(_reward):
 		_reward = Reward.new()
 		add_child(_reward)
@@ -177,6 +189,9 @@ func _exit_tree() -> void:
 
 func shutdown() -> void:
 	_chimes.shutdown()
+	if combat: combat.shutdown()
+	if _duck_tween and _duck_tween.is_valid(): _duck_tween.kill()
+	_duck_gain = 1.0
 	if _reward: _reward.cancel()
 	_music_suppressed = false
 	if _fade_tween and _fade_tween.is_valid(): _fade_tween.kill()
@@ -332,12 +347,32 @@ func _set_ambience_scene_gain(value: float) -> void:
 	_ambience_scene_gain = clampf(value, 0.0, 1.0)
 	_set_ambience_volume()
 
+## `name` is an alias above or any id in sound_bank.gd.
 func play_sfx(name: String) -> void:
-	var asset_name: String = SFX_ALIASES.get(name, "")
-	if asset_name.is_empty():
+	var id: String = SFX_ALIASES.get(name, name)
+	if id == "quest_complete":
+		_play_sfx_path(id, REWARD_PATH)
+	elif Bank.rule(StringName(id)).is_empty():
 		push_warning("Unknown sound effect: %s" % name)
-		return
-	_play_sfx_path(asset_name, SFX_PATHS[asset_name])
+	else:
+		combat.play(StringName(id))
+
+## Dips the music under one loud moment: fast down, held, then eased back.
+func duck_music(floor_gain: float, hold: float, release: float) -> void:
+	if _duck_tween and _duck_tween.is_valid(): _duck_tween.kill()
+	_duck_tween = create_tween()
+	_duck_tween.tween_method(_set_duck_gain, _duck_gain, minf(clampf(floor_gain, 0.0, 1.0), _duck_gain), 0.03)
+	_duck_tween.tween_interval(hold)
+	_duck_tween.tween_method(_set_duck_gain, floor_gain, 1.0, release).set_trans(Tween.TRANS_SINE)
+	if _paused: _duck_tween.pause()
+
+func _set_duck_gain(value: float) -> void:
+	_duck_gain = value
+	_set_active_music_volume()
+
+## True while a minigame round owns the buttons on screen.
+func is_playing_round() -> bool:
+	return _active_context.begins_with("game") and not _paused
 
 func _play_sfx_path(asset_name: String, path: String) -> void:
 	if _paused or _settings.master * _settings.sfx <= 0.000001:
@@ -367,7 +402,7 @@ func play_gameplay_feedback(name: String) -> void:
 	if game_sfx.has(name) and ResourceLoader.exists(str(game_sfx[name])):
 		_play_sfx_path("game:%s:%s" % [active_game_profile_id(), name], str(game_sfx[name]))
 		return
-	play_sfx("hit" if name == "success" else name)
+	play_sfx(SHARED_FEEDBACK.get(name, name))
 
 func apply_settings(settings: Dictionary) -> void:
 	for name in ["master", "music", "sfx"]:
@@ -385,6 +420,7 @@ func apply_settings(settings: Dictionary) -> void:
 	if _notes:
 		_notes.volume_db = _sfx_volume_db()
 	_chimes.set_gain(_sfx_volume_db())
+	if combat: combat.set_gain(_sfx_volume_db())
 	if _dialogue_beep_player:
 		_dialogue_beep_player.volume_db = _sfx_volume_db() - 8.0
 		if _settings.master * _settings.sfx <= 0.000001: stop_dialogue_phrase()
@@ -456,6 +492,10 @@ static func _is_dialogue_beep_glyph(character: String) -> bool:
 func set_paused(paused: bool) -> void:
 	_paused = paused
 	_chimes.set_paused(paused)
+	if combat: combat.set_paused(paused)
+	if _duck_tween and _duck_tween.is_valid():
+		if paused: _duck_tween.pause()
+		else: _duck_tween.play()
 	if _reward: _reward.suspend(paused)
 	if _fade_tween and _fade_tween.is_valid():
 		if paused:
@@ -560,7 +600,7 @@ func _set_ambience_gain(value: float) -> void:
 
 func _update_music_level(index: int) -> void:
 	var level: float = _settings.master * _settings.music * _music_player_gains[index]
-	_music_players[index].volume_db = _linear_to_db(level * _music_scene_gain * _reward.music_gain())
+	_music_players[index].volume_db = _linear_to_db(level * _music_scene_gain * _duck_gain * _reward.music_gain())
 
 func _set_active_music_volume() -> void:
 	for index in range(_music_players.size()):

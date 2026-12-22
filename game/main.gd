@@ -710,6 +710,7 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	world.sync_activity_pause()
 	world.set_process(kind!="pause")
 	audio.set_paused(kind == "pause" or session != null)
+	if not was_open: audio.play_sfx("ui_open")
 	var market_menu := world_region=="nightmarket"
 	var collage := Collage.KINDS.has(kind)
 	var dim := ColorRect.new()
@@ -926,6 +927,7 @@ func _close() -> void:
 	var celebrate := celebrate_on_close and modal_kind=="result"
 	celebrate_on_close=false
 	if modal_kind=="result": _sticker_source=_result_photo_source()
+	if overlay.visible and modal_kind!="": audio.play_sfx("ui_back")
 	overlay.hide()
 	modal_kind=""
 	world.blocked=session!=null

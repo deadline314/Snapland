@@ -3,7 +3,7 @@ extends RefCounted
 
 static func capture(audio: Node) -> Array[WeakRef]:
 	var playbacks: Array[WeakRef] = []
-	for player in audio.get_children():
+	for player in audio.find_children("*", "", true, false):
 		if player is AudioStreamPlayer and player.has_stream_playback():
 			playbacks.append(weakref(player.get_stream_playback()))
 	return playbacks

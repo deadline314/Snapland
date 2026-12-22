@@ -323,7 +323,7 @@ func _test_fixed_collection_and_audio() -> void:
 	_check(main.audio._paused, "audio supports pause")
 	main.audio.set_paused(false)
 	main.audio.play_sfx("photo_shutter")
-	_check(main.audio._sfx.stream != null, "audio loads and plays a photo sound effect")
+	_check(main.audio.combat.active_voices() > 0, "audio loads and plays a photo sound effect")
 
 func _complete_quest(id: String) -> void:
 	var quest: Dictionary = main.story.quest_data(id)

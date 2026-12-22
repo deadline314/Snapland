@@ -110,35 +110,31 @@ func _initialize() -> void:
 	audio.set_paused(false)
 	assert(not audio._paused)
 
+	# Old names keep working and land on the shared pool; the result phrase keeps its own voice.
 	audio.play_sfx("interact")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/ui_click.wav")
+	assert(_sounding(audio.combat).has(&"ui_confirm"))
 	audio.play_sfx("success")
 	assert(audio._reward.stream.resource_path == "res://assets/audio/quest_complete.wav")
 	audio.play_sfx("miss")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/soft_error.wav")
 	audio.play_sfx("shutter")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/photo_shutter.wav")
-	assert(is_equal_approx(audio._sfx.volume_db, linear_to_db(0.8 * 0.5)))
-	# Mark the click as just played so the repeat-gate check never depends on machine speed.
-	audio._last_sfx_msec["ui_click"] = Time.get_ticks_msec()
-	var ui_click_time := int(audio._last_sfx_msec["ui_click"])
-	var current_sfx_stream: AudioStream = audio._sfx.stream
-	audio.play_sfx("ui_click")
-	assert(audio._sfx.stream == current_sfx_stream)
-	assert(int(audio._last_sfx_msec["ui_click"]) == ui_click_time)
-	await create_timer(float(AudioDirector.SFX_REPEAT_GATE_MSEC + 10) / 1000.0).timeout
-	audio.play_sfx("interact")
-	assert(int(audio._last_sfx_msec["ui_click"]) > ui_click_time)
+	var heard := _sounding(audio.combat)
+	assert(heard.has(&"game_miss") and heard.has(&"photo_snap"))
+	assert(is_equal_approx(audio.combat._gain_db, linear_to_db(0.8 * 0.5)))
 	audio.play_gameplay_feedback("success")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/cc0/game_hit.wav")
-	var last_sfx_stream: AudioStream = audio._sfx.stream
+	assert(_sounding(audio.combat).has(&"game_score"))
+	# Mute stops everything at once and refuses new voices.
 	audio.apply_settings({"master": 0.0, "sfx": 1.0})
-	audio.play_sfx("ui_click")
-	assert(audio._sfx.stream == last_sfx_stream)
+	assert(audio.combat.active_voices() == 0)
+	audio.play_sfx("shutter")
+	assert(audio.combat.active_voices() == 0)
 	audio.apply_settings({"master": 0.8, "sfx": 0.5})
+	# A paused game is silent, but its menu still answers.
 	audio.set_paused(true)
-	audio.play_sfx("ui_click")
-	assert(audio._sfx.stream == last_sfx_stream)
+	audio.play_sfx("hit")
+	assert(audio.combat.active_voices() == 0)
+	await create_timer(0.1).timeout
+	audio.play_sfx("ui_back")
+	assert(_sounding(audio.combat) == [&"ui_back"])
 	audio.set_paused(false)
 	for note in range(4):
 		audio.play_note(note)
@@ -176,18 +172,18 @@ func _initialize() -> void:
 	assert(audio._music_players[audio._active_music].stream.resource_path == "res://assets/audio/cc0/game.ogg")
 	await create_timer(float(AudioDirector.SFX_REPEAT_GATE_MSEC + 10) / 1000.0).timeout
 	audio.play_gameplay_feedback("success")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/cc0/game_hit.wav")
+	assert(_sounding(audio.combat).has(&"game_score"))
 	# Leaving the game clears its feedback set.
 	audio.play_context("game", "game-004")
 	audio.play_context("plaza")
 	assert(audio.active_game_profile_id().is_empty())
 	await create_timer(float(AudioDirector.SFX_REPEAT_GATE_MSEC + 10) / 1000.0).timeout
 	audio.play_gameplay_feedback("success")
-	assert(audio._sfx.stream.resource_path == "res://assets/audio/cc0/game_hit.wav")
+	assert(_sounding(audio.combat).has(&"game_score"))
 	# Malformed or out-of-tree routes are rejected instead of reaching the players.
 	var bad_path := "user://bad_game_audio.json"
 	var bad := FileAccess.open(bad_path, FileAccess.WRITE)
-	bad.store_string(JSON.stringify({"games": {"game-001": {"music": "res://game/main.gd", "sfx": {"success": "user://x.wav", "boom": "res://assets/audio/ui_click.wav", "miss": "res://assets/audio/soft_error.wav"}}, "game-002": "oops"}}))
+	bad.store_string(JSON.stringify({"games": {"game-001": {"music": "res://game/main.gd", "sfx": {"success": "user://x.wav", "boom": "res://assets/audio/sfx/ui_deny_1.wav", "miss": "res://assets/audio/sfx/game_miss_1.wav"}}, "game-002": "oops"}}))
 	bad.close()
 	var bad_profiles := AudioDirector.load_game_profiles(bad_path)
 	assert(bad_profiles.size() == 1)
@@ -231,3 +227,10 @@ func _initialize() -> void:
 	native_review.free()
 	print("PASS: audio runtime checks")
 	quit(0)
+
+
+static func _sounding(sounds: CombatAudio) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for voice in sounds._voices + sounds._terminal:
+		if voice.player.playing: ids.append(voice.id)
+	return ids

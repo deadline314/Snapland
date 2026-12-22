@@ -26,10 +26,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ROOT / "game/data/game_audio.json"
 SHARED_SET = {
-    "interact": "assets/audio/ui_click.wav",
-    "success": "assets/audio/cc0/game_hit.wav",
-    "miss": "assets/audio/soft_error.wav",
-    "shutter": "assets/audio/photo_shutter.wav",
+    "interact": "assets/audio/sfx/game_touch_1.wav",
+    "success": "assets/audio/sfx/game_score_1.wav",
+    "miss": "assets/audio/sfx/game_miss_1.wav",
+    "shutter": "assets/audio/sfx/photo_snap_1.wav",
     "result": "assets/audio/quest_complete.wav",
 }
 SILENCE_DB = -40.0

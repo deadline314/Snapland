@@ -25,7 +25,7 @@ func _initialize() -> void:
 	_check(phrase.playing and phrase.max_polyphony == 1, "one result voice")
 	audio.play_sfx("shutter")
 	await create_timer(0.17).timeout
-	_check(phrase.playing and audio._sfx.stream.resource_path == Director.SFX_PATHS.photo_shutter, "shutter and reward can coexist")
+	_check(phrase.playing and audio.combat.active_voices() > 0, "shutter and reward can coexist")
 	_check(is_equal_approx(music.volume_linear, normal * phrase.FLOOR), "music yields after attack")
 	_check(is_equal_approx(audio._ambience.volume_linear, waves), "waves retained")
 	audio.play_sfx("quest_complete")

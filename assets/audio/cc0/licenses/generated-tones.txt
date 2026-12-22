@@ -5,7 +5,8 @@ related or neighboring rights to the isolated synthesized audio outputs
 listed below under CC0 1.0 Universal:
 https://creativecommons.org/publicdomain/zero/1.0/
 
-Scope: note_0.wav through note_3.wav; the four speaker sine-wave beeps
+Scope: every file in assets/audio/sfx (rendered by tools/audio/build_sfx.py);
+note_0.wav through note_3.wav; the four speaker sine-wave beeps
 generated at runtime by game/audio/audio_director.gd; legacy WAV outputs
 of game/audio/generate_audio.py (harbor, plaza, game, plaza_ambience,
 ui_click, photo_shutter, quest_complete and soft_error).
