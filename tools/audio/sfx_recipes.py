@@ -445,6 +445,56 @@ def game_miss(v: int, rng: np.random.Generator) -> np.ndarray:
     return d.reverb(d.layer(0.34, (thump(130, 70, 0.14, 0.035), 0, 0), (slack, 0.004, -3), (relay(rng, 0.5), 0, -5), (clang(rng, 210, 0.2, 0.035, 7), 0.03, -14)), room(rng, 0.05, 3000), 0.12)
 
 
+# --- boots ---------------------------------------------------------------------
+# Heard more than anything else in the park, so they stay short, dull and low.
+
+def heel(rng: np.random.Generator, k: float, top: float = 150, tau: float = 0.016) -> np.ndarray:
+    return d.lowpass(thump(top * k, 74 * k, 0.09, tau, 0.012, 1.4), 1900)
+
+
+@sound("step_stone", 4, -30)
+def step_stone(v: int, rng: np.random.Generator) -> np.ndarray:
+    k = (1.0, 1.07, 0.94, 1.03)[v]
+    sole = crack(rng, 0.05, 800, 3600 * k, 0.009)
+    return d.layer(0.16, (heel(rng, k), 0, 0), (sole, 0.001, -7), (d.lowpass(crack(rng, 0.06, 600, 2600, 0.014), 3000), 0.034 + 0.004 * v, -12), (d.grains(0.14, 5, rng, 1800, 5200, 0.02, 0.004), 0, -17))
+
+
+@sound("step_dirt", 4, -31)
+def step_dirt(v: int, rng: np.random.Generator) -> np.ndarray:
+    k = (1.0, 0.93, 1.06, 0.97)[v]
+    crunch = d.bandpass(d.noise(0.13, rng), 700, 3400 * k) * d.decay(0.13, 0.026, 0.004) * (0.4 + 0.6 * (d.lowpass(np.abs(d.noise(0.13, rng)), 160) * 4))
+    return d.layer(0.2, (heel(rng, k, 118, 0.02), 0, 0), (crunch, 0.002, -4), (d.grains(0.18, 14, rng, 900, 4200, 0.01, 0.005), 0, -9))
+
+
+@sound("step_sand", 4, -33)
+def step_sand(v: int, rng: np.random.Generator) -> np.ndarray:
+    k = (1.0, 1.1, 0.92, 1.04)[v]
+    push = d.bandpass(d.noise(0.2, rng), 380, 2300 * k) * d.decay(0.2, 0.042, 0.014)
+    return d.layer(0.22, (heel(rng, k, 96, 0.024), 0, -4), (push, 0, 0), (d.highpass(push, 1500), 0.05, -9))
+
+
+@sound("step_metal", 4, -29.5)
+def step_metal(v: int, rng: np.random.Generator) -> np.ndarray:
+    k = (1.0, 1.09, 0.93, 1.04)[v]
+    ring = d.lowpass(clang(rng, 205 * k, 0.34, 0.055, 9, 0.75), 3200)
+    return d.layer(0.36, (heel(rng, k, 165), 0, 0), (ring, 0.001, -6), (click(rng, 2100, 0.002), 0, -10), (clang(rng, 610 * k, 0.12, 0.018, 5), 0.04, -19))
+
+
+@sound("step_wood", 4, -30)
+def step_wood(v: int, rng: np.random.Generator) -> np.ndarray:
+    k = (1.0, 1.08, 0.92, 1.04)[v]
+    board = d.modal(0.16, [(196 * k, 0.03, 1), (412 * k, 0.019, 0.5), (873 * k, 0.01, 0.28)], rng)
+    return d.layer(0.18, (heel(rng, k), 0, -2), (board, 0, 0), (crack(rng, 0.03, 900, 3000, 0.006), 0, -12))
+
+
+@sound("step_wet", 4, -28.5)
+def step_wet(v: int, rng: np.random.Generator) -> np.ndarray:
+    k = (1.0, 1.12, 0.9, 1.05)[v]
+    slap = d.moving_band(d.noise(0.26, rng), [(0, 700 * k), (0.03, 2500 * k), (0.26, 1100)], 1.3) * d.decay(0.26, 0.05, 0.003)
+    drops = [(d.osc(d.curve(0.05, [(0, hz), (0.05, hz * 1.7)], True), 0.05) * d.decay(0.05, 0.012, 0.002), at, -15) for hz, at in zip(rng.uniform(620, 1500, 4), rng.uniform(0.05, 0.19, 4))]
+    return d.layer(0.3, (heel(rng, k, 120), 0, -3), (slap, 0, 0), *drops)
+
+
 # --- terminal ------------------------------------------------------------------
 
 @sound("ui_move", 4, -33)

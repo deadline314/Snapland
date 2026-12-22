@@ -33,6 +33,8 @@ void fragment() {
 	}
 	vec4 ink = texture(current_pose, sample_uv);
 	if (ink.a < 0.5) {
+		// Under the soles the thing "in front" is only the ground being stood on.
+		if (fract(UV.y * frame_grid.y) > 0.94) discard;
 		// A slim amber line separates the hidden edge from a busy sign.
 		vec2 along = vec2(line.x, 0.0);
 		vec2 up = vec2(0.0, line.y);

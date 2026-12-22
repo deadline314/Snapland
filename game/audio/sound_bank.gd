@@ -46,6 +46,15 @@ const GAMES := {
 	&"game_score": {"takes": 3, "rank": 4, "gate": 40, "twin": 3, "bend": 0.0},
 	&"game_miss": {"takes": 2, "rank": 4, "gate": 60, "twin": 1, "bend": 0.3},
 }
+## The hero's boots: one id per ground, always the first to give up a voice.
+const STEPS := {
+	&"step_stone": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.8},
+	&"step_dirt": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.8},
+	&"step_sand": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.8},
+	&"step_metal": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.6},
+	&"step_wood": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.8},
+	&"step_wet": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.8},
+}
 ## Terminal sounds use their own two voices and keep working while the game is paused.
 const TERMINAL := {
 	&"ui_move": {"takes": 4, "rank": 1, "gate": 45, "twin": 1, "bend": 0.4},
@@ -61,6 +70,7 @@ const TERMINAL := {
 static func rule(id: StringName) -> Dictionary:
 	if COMBAT.has(id): return COMBAT[id]
 	if GAMES.has(id): return GAMES[id]
+	if STEPS.has(id): return STEPS[id]
 	if TERMINAL.has(id): return TERMINAL[id]
 	return LOOPS.get(id, {})
 

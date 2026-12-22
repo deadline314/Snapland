@@ -424,7 +424,8 @@ func _check_planting(world: Node) -> void:
 	var world_script: GDScript = world.get_script()
 	var trees := 0
 	var kinds := {}
-	for kind in ["oak", "ginkgo", "palm", "pine", "shrub", "planter"]:
+	var withered := 0
+	for kind in ["oak", "ginkgo", "palm", "pine", "shrub", "planter", "wild_oak", "wild_palm", "wild_pine", "wild_shrub"]:
 		if not world.foliage_textures.has(kind): continue
 		for sprite: Sprite3D in world.find_children("*", "Sprite3D", true, false):
 			# A district plants by its own plan (its quays and yards are not the island's shore).
@@ -432,11 +433,20 @@ func _check_planting(world: Node) -> void:
 			var height := sprite.pixel_size * sprite.texture.get_height()
 			var anchor := sprite.global_position - Vector3(0, height * 0.5, 0)
 			_check(IslandShape.distance_to_coast(Vector2(anchor.x, anchor.z)) >= 1.5, "%s at %s keeps 1.5 m back from the waterline" % [kind, anchor])
-			if kind in ["shrub", "planter"]: continue
+			if kind.begins_with("wild_"):
+				withered += 1
+				_check(world.footfalls._worn(anchor) > 0.0, "%s at %s stands past the maintained line" % [kind, anchor])
+			if kind in ["shrub", "planter", "wild_shrub"]: continue
 			trees += 1
 			kinds[kind] = int(kinds.get(kind, 0)) + 1
 			_check(world_script.tree_site_clear(anchor), "%s at %s stands on open lawn, off paths, courts and the beach" % [kind, anchor])
 	_check(trees >= 120 and trees <= 190, "groves and path-side trees cover the larger island without crowding it (%d trees)" % trees)
+	_check(withered >= 40, "nobody waters the trees outside the line (%d withered)" % withered)
+	# A withered tree still shows which grove it belonged to.
+	for kind: String in kinds.keys():
+		if not kind.begins_with("wild_"): continue
+		kinds[kind.trim_prefix("wild_")] = int(kinds.get(kind.trim_prefix("wild_"), 0)) + int(kinds[kind])
+		kinds.erase(kind)
 	_check(kinds.size() == 4, "each part of the island has its own canopy (%s)" % str(kinds))
 	_check(not world_script.tree_site_clear(Vector3(-2, 0, 22)) and not world_script.tree_site_clear(Vector3(0, 0, -30)) and not world_script.tree_site_clear(Vector3(-41, 0, -30))
 		and not world_script.tree_site_clear(Vector3(62, 0, -50)) and not world_script.tree_site_clear(Vector3(-15, 0, -48)) and world_script.tree_site_clear(Vector3(20, 0, -12.5)),

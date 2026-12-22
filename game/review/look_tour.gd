@@ -3,6 +3,7 @@ extends Node3D
 ## Arguments after `--`: `spots=harbor,toy,road:phone,-30:-66 phases=noon,night quality=high perf=1`.
 ## A spot may also name a place in a district's own metres and a view height:
 ## `spots=harbor@12/-4,harbor@0/0@30`.
+## `run=move_right` holds that key for 1.5 s before each picture.
 ## Writes one PNG per view and look.json (frame time, draws, primitives).
 
 const DistrictSites = preload("res://game/world/district_sites.gd")
@@ -10,7 +11,7 @@ const PLACES := {
 	"dock": Vector3(0, 0.3, 18.0), "plaza": Vector3(0, 0.3, 2.0), "avenue": Vector3(-6, 0.3, -40.0),
 }
 
-var options := {"spots": "", "phases": "noon", "quality": "high", "perf": "0"}
+var options := {"spots": "", "phases": "noon", "quality": "high", "perf": "0", "run": ""}
 var rows: Array = []
 
 
@@ -49,10 +50,15 @@ func _run() -> void:
 		for phase: String in options.phases.split(","):
 			world.set_time_of_day(phase)
 			for frame in 18: await get_tree().process_frame
+			if not options.run.is_empty():
+				world.place_player(at)
+				Input.action_press(options.run)
+				await get_tree().create_timer(1.5).timeout
 			await RenderingServer.frame_post_draw
 			var name := "%s-%s" % [wanted.replace("@", "_").replace("/", "_").replace(":", "_"), phase]
 			if options.perf == "1": await _measure(name)
 			get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
+			if not options.run.is_empty(): Input.action_release(options.run)
 	var file := FileAccess.open(out.path_join("look.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(rows, "\t"))
 	file.close()

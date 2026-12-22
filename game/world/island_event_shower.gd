@@ -273,6 +273,8 @@ func _set_wetness(amount: float) -> void:
 	if absf(amount - _wetness) < 0.002 and amount > 0.0: return
 	_wetness = amount
 	RenderingServer.global_shader_parameter_set(&"snapland_wetness", amount)
+	var steps: Variant = _world.get("footfalls") if is_instance_valid(_world) else null
+	if steps is Node: steps.rain = amount
 
 
 func wetness() -> float:

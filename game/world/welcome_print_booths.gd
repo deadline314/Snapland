@@ -99,7 +99,7 @@ static func _station(world: Node3D, at: Vector3, index: int, surfaces: Array[Sha
 	poster.name = "Souvenir"
 	poster.basis = tilt
 	poster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var title: Label3D = world._label(TITLES[index], at + PANEL + tilt * Vector3(0, 1.067, 0.101), 40, PAPER)
+	var title: Label3D = world._label(TITLES[index], at + PANEL + tilt * Vector3(0, 1.03, 0.101), 40, PAPER)
 	title.name = "StationName"
 	# The name is painted onto the case, so let the same visibility owner
 	# reveal or mask it. A second proximity gate would restore an empty sign.
@@ -176,5 +176,6 @@ static func _cabinet(s: Scenery.Sculpt, paint: Color, tilt: Basis) -> void:
 		for bolt in range(-2, 4):
 			var pin := PANEL + tilt * Vector3(side * 1.423, bolt * 0.34, 0.06)
 			s.ball(pin, 0.046, PAPER, Color.TRANSPARENT, 6, 3)
-	s.box(Vector3(0, 3.065, -0.27), Vector3(3.14, 0.14, 0.78), INK)
+	# The cap stops short of the lettering: the camera looks down over its front edge.
+	s.box(Vector3(0, 3.065, -0.41), Vector3(3.14, 0.14, 0.5), INK)
 	s.box(Vector3(0, 3.16, -0.27), Vector3(2.98, 0.08, 0.70), paint)

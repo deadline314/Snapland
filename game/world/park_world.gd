@@ -50,6 +50,7 @@ const RegionGate = preload("res://game/world/region_gate.gd")
 const AvenueCourts = preload("res://game/world/avenue_courts.gd")
 const Showroom = preload("res://game/world/showroom.gd")
 const ColdKit = preload("res://game/world/cold_kit.gd")
+const Footfalls = preload("res://game/world/footfalls.gd")
 const Outskirts = preload("res://game/world/outskirts.gd")
 const WelcomeFerry = preload("res://game/world/welcome_ferry.gd")
 const WATER = preload("res://game/world/water.gdshader")
@@ -142,6 +143,7 @@ var avatar_hair_motion_enabled := true
 var avatar_motion_rig
 var avatar_motion_available := false
 var avatar_run_requested := false
+var footfalls: Footfalls
 var avatar_appearance: Dictionary = {"skin":"warm","species":"human","gender":"neutral","hair":"windswept","hair_color":"ink","face":"curious"}
 var avatar_equipped: Dictionary = {"outfit":"outfit-tide","hat":"hat-none"}
 var avatar_action := ""
@@ -776,6 +778,9 @@ func _build_lighting() -> void:
 	sun.rotation_degrees = Vector3(-52, -145, 0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70.0
+	# The engine defaults push a two-metre figure's shadow a hand's width off its boots.
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 0.7
 	sun.light_color = Color("#f4e4c3")
 	sun.light_energy = 1.08
 	sun.light_cull_mask &= ~SCENERY_RENDER_LAYER
@@ -788,11 +793,12 @@ func _make_contact_shadow_material(for_shoes := false) -> StandardMaterial3D:
 	for y in range(32):
 		for x in range(32):
 			var p := (Vector2(x, y) + Vector2(0.5, 0.5) - Vector2(16.0, 16.0)) / 16.0
-			# Give the two shoes a broad penumbra with a soft edge. The
-			# narrower radial falloff is still used by trees and planters.
+			# Shoes sit in a dark core that joins them to the cast shadow, inside a
+			# broad soft edge. Trees and planters keep the plain radial falloff.
 			var edge := maxf(0.0, 1.0 - (p.length_squared() if for_shoes else p.length()))
-			var opacity := 0.46 if for_shoes else 0.34
-			image.set_pixel(x, y, Color(0.12, 0.19, 0.20, edge * edge * opacity))
+			var opacity := edge * edge * 0.34
+			if for_shoes: opacity = edge * edge * 0.5 + smoothstep(0.62, 0.1, p.length()) * 0.4
+			image.set_pixel(x, y, Color(0.05, 0.08, 0.09, opacity) if for_shoes else Color(0.12, 0.19, 0.20, opacity))
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -2708,6 +2714,9 @@ func _build_player() -> void:
 	avatar_ground_anchor=Node3D.new()
 	avatar_ground_anchor.name="BillboardGroundAnchor"
 	player.add_child(avatar_ground_anchor)
+	footfalls = Footfalls.new()
+	footfalls.reduced_motion = reduced_motion
+	add_child(footfalls)
 	avatar_ground_anchor.add_child(avatar)
 	avatar.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	avatar_contact_shadow=_add_contact_shadow(player,Vector3(0,0,0),Vector2(1.08,0.65))
@@ -3000,7 +3009,11 @@ func _physics_process(delta: float) -> void:
 		# A takeoff or turn pose is itself a step: the cycle waits for it, so the
 		# stride always resumes on the cel the pose was drawn to lead into.
 		if _avatar_departure_remaining <= 0.0 and _avatar_pivot_remaining <= 0.0:
+			var planted := planted_foot(walk_distance_phase)
 			walk_distance_phase = advance_walk_phase(walk_distance_phase, travelled, walk_stride_for(facing) * stride_reach(current_horizontal.length()))
+			if planted_foot(walk_distance_phase) != planted and player.is_on_floor():
+				var under := Vector3(player.global_position.x, ground_surface_y(player.global_position), player.global_position.z)
+				footfalls.land(under, horizontal_delta, inverse_lerp(AVATAR_WALK_SPEED * 0.6, AVATAR_RUN_SPEED, current_horizontal.length()))
 	if avatar_motion_available:
 		avatar_motion_rig.position.y=ground_surface_y(player.global_position)-player.global_position.y
 		camera.position=camera.position.lerp(player.position+CAMERA_OFFSET,minf(1,delta*7))
@@ -3311,6 +3324,10 @@ static func advance_walk_phase(phase: float, travelled: float, stride: float = W
 	return fposmod(phase + maxf(0.0, travelled) * WALK_STRIDE_DISTANCE / safe_stride, WALK_STRIDE_DISTANCE)
 
 ## Reads per-direction strides measured from the walk artwork by tools/walk_stride_calibration.py.
+## Which half of the stride carries the weight: it changes on the cel where a boot lands.
+static func planted_foot(phase: float) -> int:
+	return floori(fposmod(phase, WALK_STRIDE_DISTANCE) / WALK_STRIDE_DISTANCE * 2.0)
+
 static func load_walk_strides(path: String) -> Dictionary:
 	var strides := {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
@@ -3648,6 +3665,7 @@ func lamp_level(_lamp: Light3D) -> float:
 
 func apply_settings(settings: Dictionary) -> void:
 	reduced_motion=bool(settings.get("reduced_motion",false))
+	if is_instance_valid(footfalls): footfalls.reduced_motion = reduced_motion
 	if embedded_in != null:
 		_apply_motion_setting()
 		return
