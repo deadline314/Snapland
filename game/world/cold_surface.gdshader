@@ -42,7 +42,7 @@ void fragment() {
 		vec2 along = normalize(vec2(facing.z, -facing.x));
 		at = vec2(dot(world_position.xz, along), -world_position.y);
 	}
-	vec3 albedo = texture(surface_art, at / metres).rgb * tint.rgb * COLOR.rgb * 1.55;
+	vec3 albedo = texture(surface_art, at / metres).rgb * tint.rgb * COLOR.rgb * 1.9;
 	float roughness = surface_roughness;
 	float specular = 0.25;
 	apply_decay(albedo, roughness, specular, world_position, facing, wear);

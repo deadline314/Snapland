@@ -10,7 +10,8 @@ const DistrictSites = preload("res://game/world/district_sites.gd")
 
 ## Scene budget for the island itself, districts excluded (design/runtime/scene-building-standards.md).
 ## Raised from 2700 by MAIN-71: the tenth gate (the final theatre's) costs 41 nodes.
-const NODE_BUDGET := 2750
+## Raised to 3100 by ART-116: 24 things to press beside the roads, each with moving parts of its own.
+const NODE_BUDGET := 3100
 ## Nodes that exist only with a GPU (air particles, cloud shade, hair viewport
 ## parts); this headless count must leave room for them.
 const GPU_ONLY_NODES := 60

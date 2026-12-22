@@ -58,6 +58,8 @@ func material(kind: String, unrolled := false) -> Material:
 	made.set_shader_parameter("surface_roughness", row[2])
 	made.set_shader_parameter("metal", row[3])
 	made.set_shader_parameter("unrolled", unrolled)
+	# The painted tiles already carry their own wear.
+	made.set_shader_parameter("wear", 0.45)
 	world.material_cache[key] = made
 	return made
 
@@ -232,6 +234,12 @@ func neon(points: Array[Vector3], color: Color, radius := 0.035, buzz := 1.0) ->
 	for index in points.size() - 1:
 		var run := points[index + 1] - points[index]
 		tubes.add((points[index] + points[index + 1]) * 0.5, Vector3(radius * 2.0, run.length() + radius, radius * 2.0), _along(run), Color(color, buzz))
+
+
+## Small coloured indicator that burns day and night (lantern bodies in
+## `kit.glow` are always warm and only light after dark).
+func led(center: Vector3, size: Vector3, color: Color, turn := Basis.IDENTITY, buzz := 1.0) -> void:
+	_neon_batch().add(center, size, turn, Color(color, buzz))
 
 
 ## Rectangle of neon around a sign or door, facing `yaw`.

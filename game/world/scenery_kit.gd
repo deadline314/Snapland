@@ -144,6 +144,9 @@ var unit_box := BoxMesh.new()
 var unit_post := CylinderMesh.new()
 var unit_drum := CylinderMesh.new()
 var unit_boulder: Mesh
+## Set before the first blocker() when none of them has to move on its own.
+var share_body := false
+var _body: StaticBody3D
 var _batches: Dictionary = {}
 var _ground_materials: Array[ShaderMaterial] = []
 
@@ -209,6 +212,12 @@ func piles() -> Batch:
 ## contact shadows. Call once.
 func finish() -> void:
 	world._build_foliage_contact_shadows()
+	commit()
+
+
+## finish() without the billboards' contacts, for a world that builds from
+## several kits (one per sector, so what is far away is culled).
+func commit() -> void:
 	if not detail.is_empty():
 		world._mesh(detail.mesh(), Vector3.ZERO, world._vertex_color_material("scenery-detail")).name = "SceneryDetail"
 	if not glow.is_empty():
@@ -237,6 +246,7 @@ static func set_emission(target: GeometryInstance3D, energy: float) -> void:
 
 ## Invisible obstacle. Keep it taller than 1.2 m so floor probes that start inside it ignore it.
 func blocker(center: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D:
+	if share_body: return _shared_blocker(center, size, yaw)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -247,6 +257,19 @@ func blocker(center: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D:
 	body.rotation.y = yaw
 	world.add_child(body)
 	return body
+
+## Every blocker of this kit on one body: two nodes fewer for each of them.
+func _shared_blocker(center: Vector3, size: Vector3, yaw: float) -> StaticBody3D:
+	if _body == null:
+		_body = StaticBody3D.new()
+		_body.name = "SceneryBlockers"
+		world.add_child(_body)
+	var box := BoxShape3D.new()
+	box.size = size
+	var slot := _body.create_shape_owner(_body)
+	_body.shape_owner_set_transform(slot, Transform3D(Basis(Vector3.UP, yaw), center))
+	_body.shape_owner_add_shape(slot, box)
+	return _body
 
 ## Flat-topped bank with a sloping, slightly irregular skirt: sandbars, beaches, rock
 ## aprons. `rect` bounds the flat top; the node origin sits on the top so it can sink.
@@ -393,8 +416,10 @@ func lamp_post(ground: Vector3, reach := 6.5) -> void:
 	lamp_light(ground + Vector3(0, 2.15, 0.2), reach)
 
 ## One light in the region's lamp budget; pair it with a glowing body in `glow`.
-func lamp_light(at: Vector3, reach := 6.5, color := Color("#ffd79a")) -> OmniLight3D:
+## `strength` lifts it over a street lamp where it is the only light around.
+func lamp_light(at: Vector3, reach := 6.5, color := Color("#ffd79a"), strength := 1.0) -> OmniLight3D:
 	var light := OmniLight3D.new()
+	if strength != 1.0: light.set_meta(&"strength", strength)
 	light.position = at
 	light.light_color = color
 	light.omni_range = reach

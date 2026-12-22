@@ -46,6 +46,12 @@ const PARTICLE_KINDS := {
 		"direction": Vector3.UP, "spread": 180.0, "force": Vector3(0.02, 0.004, 0.0),
 		"box": Vector3(16.0, 1.6, 11.0), "lift": 1.9, "ramp": "fade",
 	},
+	# Flakes from stacks that never shut down.
+	"ash": {
+		"glyph": "dot", "color": Color(0.70, 0.73, 0.75, 0.55), "scale": 1.3, "life": 9.0, "speed": Vector2(0.10, 0.30),
+		"direction": Vector3(0.7, -1.0, 0.2), "spread": 24.0, "force": Vector3(0.03, -0.012, 0.0),
+		"box": Vector3(16.0, 1.6, 11.0), "lift": 3.4, "ramp": "fade",
+	},
 	"firefly": {
 		"glyph": "glow", "color": Color(0.80, 1.0, 0.42), "additive": true, "energy": 2.6, "life": 7.0, "speed": Vector2(0.12, 0.38),
 		"direction": Vector3.UP, "spread": 180.0, "force": Vector3(0.0, 0.015, 0.0),
@@ -147,10 +153,10 @@ const REGIONS := {
 	"welcome": {
 		"clouds": 1.0,
 		"particles": [
-			{"kind": "pollen", "phases": ["dawn", "noon"], "amount": 60},
-			{"kind": "petal", "phases": ["noon"], "amount": 20},
+			{"kind": "ash", "phases": ["dawn", "noon"], "amount": 46},
 			{"kind": "dust", "phases": ["dusk"], "amount": 70},
-			{"kind": "firefly", "phases": ["night"], "amount": 44},
+			{"kind": "ash", "phases": ["night"], "amount": 30},
+			{"kind": "firefly", "phases": ["night"], "amount": 9},
 		],
 		"critters": [
 			{"kind": "pigeon", "count": 6, "at": Vector3(4.1, 0, 5.4), "spread": 1.25},

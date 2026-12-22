@@ -67,6 +67,9 @@ void fragment() {
 		meadow = mix(meadow, tint.rgb * (0.40 + tone * 0.12 + blade * 0.05), clamp(amount, 0.0, 1.0));
 	}
 
+	// Watered on a budget: olive, never mint.
+	meadow *= vec3(0.96, 0.74, 0.62);
+
 	// Grass presses down in a small ring around the walker.
 	float pressed = walker_brush(cell, 0.9);
 	meadow *= 1.0 - pressed * 0.1;
@@ -93,9 +96,9 @@ void fragment() {
 		dead = mix(dead, vec3(0.105, 0.125, 0.085) * (0.7 + tone * 0.6), clover * 0.5 + blade * 0.35);
 		ALBEDO = mix(ALBEDO, dead, worn);
 		vec4 broad = texture(snapland_grime, world_position.xz * 0.031);
-		float pool = smoothstep(0.62, 0.70, broad.a) * worn;
+		float pool = standing_water(broad.a, worn);
 		ALBEDO *= 1.0 - 0.5 * pool;
-		ROUGHNESS = mix(ROUGHNESS, 0.08, pool);
-		SPECULAR = mix(SPECULAR, 0.5, pool);
+		ROUGHNESS = mix(ROUGHNESS, 0.12, pool);
+		SPECULAR = mix(SPECULAR, 0.42, pool);
 	}
 }

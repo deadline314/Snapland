@@ -1,6 +1,6 @@
 extends Node3D
 ## Rendering and cost survey of real play positions, not a claim of gameplay.
-## Arguments after `--`: `spots=harbor,toy phases=noon,night quality=high perf=1`.
+## Arguments after `--`: `spots=harbor,toy,road:phone,-30:-66 phases=noon,night quality=high perf=1`.
 ## Writes one PNG per view and look.json (frame time, draws, primitives).
 
 const DistrictSites = preload("res://game/world/district_sites.gd")
@@ -33,7 +33,7 @@ func _run() -> void:
 	world.apply_settings({"graphics_quality": options.quality})
 	var spots: Array = PLACES.keys() + DistrictSites.regions() if options.spots.is_empty() else Array(options.spots.split(","))
 	for spot: String in spots:
-		var at: Vector3 = PLACES[spot] if PLACES.has(spot) else DistrictSites.SITES[spot].at + DistrictSites.SITES[spot].arrival
+		var at := _place(world, spot)
 		if DistrictSites.SITES.has(spot): world.district_host.ensure(spot)
 		world.place_player(at)
 		world.settle_avatar()
@@ -42,7 +42,7 @@ func _run() -> void:
 			world.set_time_of_day(phase)
 			for frame in 18: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			var name := "%s-%s" % [spot, phase]
+			var name := "%s-%s" % [spot.replace(":", "_"), phase]
 			if options.perf == "1": await _measure(name)
 			get_viewport().get_texture().get_image().save_png(out.path_join(name + ".png"))
 	var file := FileAccess.open(out.path_join("look.json"), FileAccess.WRITE)
@@ -50,6 +50,15 @@ func _run() -> void:
 	file.close()
 	print("CAPTURED: look tour, %d views; acceptance requires image inspection" % (spots.size() * options.phases.split(",").size()))
 	get_tree().quit(0)
+
+
+## A named place, a region's arrival, an interactable's id or "x:z" in metres.
+func _place(world: Node3D, spot: String) -> Vector3:
+	if PLACES.has(spot): return PLACES[spot]
+	if DistrictSites.SITES.has(spot): return DistrictSites.SITES[spot].at + DistrictSites.SITES[spot].arrival
+	var point: Dictionary = world._point_by_id(spot)
+	if not point.is_empty(): return point.position + Vector3(0, 0.3, 0)
+	return Vector3(spot.get_slice(":", 0).to_float(), 0.4, spot.get_slice(":", 1).to_float())
 
 
 func _measure(name: String) -> void:

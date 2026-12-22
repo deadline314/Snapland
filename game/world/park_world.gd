@@ -45,6 +45,7 @@ const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const SIGN_TITLE := &"sign_title"
 const WelcomePrints = preload("res://game/world/welcome_print_booths.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
+const Outskirts = preload("res://game/world/outskirts.gd")
 const WelcomeFerry = preload("res://game/world/welcome_ferry.gd")
 const WATER = preload("res://game/world/water.gdshader")
 const WELCOME_BAY_WATER = preload("res://game/world/welcome_bay_water.gdshader")
@@ -264,6 +265,7 @@ var contact_shadows: Array[Dictionary] = []
 var actor_shadow_proxies: Array[Dictionary] = []
 var coastal_rotors: Array[Node3D] = []
 var coastal_play: Node3D
+var outskirts: Node3D
 var island_attractions: Node
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
@@ -345,6 +347,10 @@ func _build_region_geometry() -> void:
 	_build_gates()
 	_build_wayfinding()
 	CoastalCircuit.build(self)
+	outskirts = Outskirts.new()
+	outskirts.name = "Outskirts"
+	add_child(outskirts)
+	outskirts.build(self)
 	_build_foliage_contact_shadows()
 	story_landmarks = StoryLandmarksScript.new()
 	add_child(story_landmarks)
@@ -541,10 +547,24 @@ func set_event_air(air: Dictionary) -> void:
 
 ## Repaint the shared sky and sun from this world's target and whatever share of
 ## each district's target reaches the walker.
+## Leaving the maintained ground, the air turns with the paving underfoot.
+func _follow_upkeep() -> void:
+	if embedded_in != null or not district.is_empty() or not is_instance_valid(player): return
+	var away := Vector2(player.position.x, player.position.z).distance_to(IslandScenery.UPKEEP_CENTER)
+	var share := smoothstep(IslandScenery.WILD_RADIUS - 12.0, IslandScenery.WILD_RADIUS + 8.0, away)
+	if absf(share - _wild_share) < 0.01 and _wild_air.has(active_time_phase): return
+	_wild_share = share
+	if not _wild_air.has(active_time_phase): _wild_air[active_time_phase] = ColdAir.air("wilds", active_time_phase)
+	blend_air()
+
+var _wild_share := 0.0
+var _wild_air := {}
+
 func blend_air() -> void:
 	if air_target.is_empty(): return
+	var wild: Dictionary = _wild_air.get(active_time_phase, {})
 	for key: String in AIR_KEYS:
-		_air_blend[key] = air_target[key]
+		_air_blend[key] = air_target[key] if wild.is_empty() or _wild_share <= 0.0 else lerp(air_target[key], wild[key], _wild_share)
 	if is_instance_valid(district_host): district_host.blend_air(_air_blend, AIR_KEYS)
 	_write_air(_air_blend)
 
@@ -653,8 +673,12 @@ func _exit_tree() -> void:
 		occlusion_controller.release()
 
 func _load_foliage_atlas() -> void:
-	const ATLAS_PATH := "res://assets/world/tidal-foliage-v2.png"
-	const REGIONS_PATH := "res://assets/world/foliage-regions.json"
+	_load_foliage_file("res://assets/world/tidal-foliage-v2.png", "res://assets/world/foliage-regions.json")
+	# The withered set is optional: without it every tree simply stays in leaf.
+	if ResourceLoader.exists("res://assets/world/wild-foliage.png"):
+		_load_foliage_file("res://assets/world/wild-foliage.png", "res://assets/world/wild-foliage-regions.json")
+
+func _load_foliage_file(ATLAS_PATH: String, REGIONS_PATH: String) -> void:
 	if not ResourceLoader.exists(ATLAS_PATH):
 		_warn_foliage_once("atlas", "World foliage resource %s is unavailable; using procedural geometry fallback" % ATLAS_PATH)
 		return
@@ -1472,6 +1496,11 @@ func _tree(pos: Vector3, seed_value: int, site_checked := false) -> void:
 		key = "ginkgo"
 		tree_height = 4.3
 	tree_height *= 0.94 + fposmod(float(seed_value) * 0.137, 0.14)
+	# Past the upkeep line four trees in five are dead or dying.
+	var spot := Vector2(pos.x, pos.z)
+	if spot.distance_to(IslandScenery.UPKEEP_CENTER) > IslandScenery.WILD_RADIUS and seed_value % 5 != 4:
+		var withered := "wild_" + ("oak" if key == "ginkgo" else key)
+		if foliage_textures.has(withered): key = withered
 	if _foliage_has(key):
 		_foliage_sprite(key,pos,tree_height)
 		return
@@ -3385,6 +3414,7 @@ func _physics_process(delta: float) -> void:
 	_update_sprite_grounding()
 	_update_npc_name_labels()
 	if is_instance_valid(district_host): district_host.track(player.position, delta)
+	_follow_upkeep()
 	_frame_exploration(delta)
 	var area := _area_at_position(player.position)
 	if area!=current_area:
@@ -3864,6 +3894,7 @@ func set_time_of_day(phase_id: Variant) -> void:
 			lamp_energy_for_phase = 0.54
 		_wayfinding_trim.emission_energy_multiplier = float({"dawn": 0.18, "noon": 0.0, "dusk": 0.52, "night": 0.72}[active_time_phase])
 	if is_instance_valid(island_attractions): island_attractions.set_lamplight(lamp_energy_for_phase)
+	if is_instance_valid(outskirts): outskirts.set_lamplight(lamp_energy_for_phase)
 	if welcome_sea_material != null:
 		welcome_sea_material.set_shader_parameter("dock_glow", lamp_energy_for_phase)
 	if ferry_window_glow != null:
@@ -3944,7 +3975,7 @@ func _lamp_level(lamp: Light3D) -> float:
 	var keeper: Object = lamp.get_meta(&"district") if lamp.has_meta(&"district") else null
 	if is_instance_valid(keeper): return keeper.lamp_level(lamp)
 	# A lamp with a level of its own (one that burns whatever the hour) keeps it standing alone too.
-	return lamp_level(lamp) if lamp.has_meta(&"level") else lamp_energy_for_phase
+	return lamp_level(lamp) if lamp.has_meta(&"level") else lamp_energy_for_phase * float(lamp.get_meta(&"strength", 1.0))
 
 ## Lights an embedded district keeps burning outside the shared lamp list
 ## (light pools, a glow over beds); the host counts them once it is built.

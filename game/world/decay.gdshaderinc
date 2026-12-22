@@ -12,6 +12,12 @@ float decay_at(vec2 ground) {
 	return smoothstep(snapland_upkeep.z, snapland_upkeep.w, distance(ground, snapland_upkeep.xy));
 }
 
+// 1 where water stands. The shore is a hard edge: a roughness halfway between
+// wet and dry catches the sun as a white outline round every puddle.
+float standing_water(float hollow, float worn) {
+	return step(0.65, hollow * worn);
+}
+
 vec2 decay_plane(vec3 position, vec3 normal) {
 	vec3 facing = abs(normal);
 	if (facing.y >= facing.x && facing.y >= facing.z) { return position.xz; }
@@ -35,8 +41,8 @@ void apply_decay(inout vec3 albedo, inout float roughness, inout float specular,
 	albedo = mix(albedo, RUST * (0.7 + near.g * 0.9), rust * worn * 0.8);
 	albedo *= 1.0 - near.r * worn * 0.62;
 	// Standing water on level ground.
-	float pool = top * smoothstep(0.60, 0.70, broad.a) * worn;
-	roughness = mix(roughness, 0.09, pool);
-	specular = mix(specular, 0.5, pool);
-	albedo *= 1.0 - pool * 0.45;
+	float pool = step(0.985, normal.y) * standing_water(broad.a, worn);
+	roughness = mix(roughness, 0.12, pool);
+	specular = mix(specular, 0.42, pool);
+	albedo *= 1.0 - pool * 0.5;
 }

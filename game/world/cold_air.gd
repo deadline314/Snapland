@@ -25,6 +25,11 @@ const REGIONS := {
 		"dusk": {"sky": Color("#a86f63"), "fog": Color("#a87d70"), "ambient": Color("#a996a0"), "ambient_energy": 0.42, "sun": Color("#ff9d62"), "sun_energy": 1.2, "glow": 0.18},
 		"night": {"sky": Color("#121c2c"), "fog": Color("#1d2c3c"), "ambient": Color("#6483a3"), "ambient_energy": 0.38, "sun_energy": 0.36, "saturation": 1.0, "glow": 0.3},
 	},
+	# The island past the upkeep line, between the districts.
+	"wilds": {
+		"day": {"sky": Color("#65757d"), "fog": Color("#6d7b80"), "fog_density": 0.0034, "ambient": Color("#9fb0b6"), "ambient_energy": 0.86, "sun": Color("#efe6cf"), "sun_energy": 2.05, "saturation": 0.92, "shadow_tint": Color("#223c46")},
+		"night": {"sky": Color("#0a1018"), "fog": Color("#18242e"), "ambient": Color("#5d7a91"), "ambient_energy": 0.74, "sun_energy": 0.5, "glow": 0.4, "vignette": 0.44},
+	},
 	"harbor": {
 		"day": {"sky": Color("#59686c"), "fog": Color("#61706f"), "fog_density": 0.0048, "ambient": Color("#869a98"), "sun_energy": 1.46, "shadow_tint": Color("#1c3a3a"), "saturation": 0.90},
 	},

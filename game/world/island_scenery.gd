@@ -7,6 +7,9 @@ const IslandShape = preload("res://game/world/island_shape.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
 const SceneryKit = preload("res://game/world/scenery_kit.gd")
 
+## Beyond this distance from the plaza nothing is looked after.
+const UPKEEP_CENTER := Vector2(0, 2)
+const WILD_RADIUS := 47.0
 const SEA_SIZE := Vector2(480, 480)
 const SEA_Y := -0.42
 ## The flat beach stops this far inside the waterline, then slopes under the sea.
@@ -348,7 +351,13 @@ static func _build_meadows(world: Node3D) -> void:
 			var height := 0.26 + _hash(index * 11 + meadow_index * 5) * 0.2
 			var base := Vector3(spot.x, IslandLayout.LAWN_Y, spot.y)
 			blades.append(Transform3D(Basis().rotated(Vector3.UP, angle).rotated(Vector3.FORWARD, (_hash(index) - 0.5) * 0.3).scaled(Vector3(0.06, height, 0.05)), base + Vector3(0, height * 0.5, 0)))
-			blade_colors.append(Color("#547a58") if index % 2 == 0 else Color("#76905c"))
+			if spot.distance_to(UPKEEP_CENTER) > WILD_RADIUS:
+				# Nobody waters these: straw, seed heads and a rare survivor.
+				blades[-1] = blades[-1].scaled_local(Vector3(0.7, 1.7, 0.7))
+				blade_colors.append(Color("#6d6750") if index % 2 == 0 else Color("#565a48"))
+				if index % 17 != 0: continue
+			else:
+				blade_colors.append(Color("#547a58") if index % 2 == 0 else Color("#76905c"))
 			var bloom := 0.55 + _hash(index * 17 + meadow_index) * 0.5
 			flowers.append(Transform3D(Basis().scaled(Vector3(bloom, bloom * 0.55, bloom)), base + Vector3(0, height + 0.03, 0)))
 			flower_colors.append(palette[(index + meadow_index * 2 + int(_hash(index * 29) * 2.0)) % palette.size()])
