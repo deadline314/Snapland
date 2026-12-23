@@ -2,6 +2,7 @@ extends RefCounted
 ## The painted backdrop the 雲端遊樂場 (sky park) games share, with rags of smog
 ## drifting over it; `cloud_puff()` is a lit cloud those games stand things on.
 
+const StageSets = preload("res://game/minigames/arcade/stage_sets.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const PAINTED := preload("res://assets/minigames/kit/skypark.webp")
@@ -20,6 +21,7 @@ static func cloud_puff(size: Vector2i, salt := 0) -> ImageTexture:
 
 ## Lay the backdrop on `canvas` with its living sky; `now` is the driver clock.
 static func draw(canvas: CanvasItem, now: float, reduced_motion: bool) -> void:
+	if StageSets.draw(canvas, now, reduced_motion): return
 	canvas.draw_texture_rect(PAINTED, Rect2(0, 0, 1280, 720), false)
 	# Rags of smog drifting across the upper sky.
 	for drift in 3:

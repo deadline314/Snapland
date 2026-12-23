@@ -1,0 +1,182 @@
+{
+ "model": "Qwen Image 2.1 (local, tools/art/qwen.py)",
+ "date": "2026-12-24",
+ "packed_by": "tools/art/pack_sets.py",
+ "pictures": {
+  "circus-ring": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. Inside an old circus tent seen from the ring, tall faded red curtains tied back at both sides, empty dark benches rising behind, a net of ropes and one hanging lamp under the canvas roof, sawdust floor. Palette: coal black, faded dark red, tarnished brass, one cold white spotlight. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 600,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "circus-dressing": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. The dressing room behind an old circus, tall mirrors with bare bulbs along both sides, costume racks, hat boxes and travelling trunks stacked by the walls, a worn plank floor. Palette: coal black, faded dark red, tarnished brass, one cold white spotlight. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 601,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "circus-yard": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. Behind the circus at night, dark striped tents and two painted wooden wagons at the sides, a string of small bulbs across the top, a dim field with a wooden fence far away, packed dirt floor. Palette: coal black, faded dark red, tarnished brass, one cold white spotlight. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 602,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "circus-loft": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. High up under the circus canvas, wooden platforms with rope ladders at both sides, trapeze bars tied up near the top, seams of cold light in the canvas roof, darkness below, a plank catwalk along the bottom. Palette: coal black, faded dark red, tarnished brass, one cold white spotlight. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 603,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "toy-hall": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. An old clockwork toy factory hall, tall iron windows, big still gears on the wall at the left, shelves of unpainted wooden toy parts at the right, pipes along the top, a stone workshop floor. Palette: concrete grey, oil brown, worn cream, small touches of warning yellow, warm furnace glow. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 604,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "toy-shelves": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A toy storeroom at night, tall wooden shelves full of boxes, tin drums and wooden blocks at both sides, moonlight from one round window high in the middle, a wooden floor. Palette: concrete grey, oil brown, worn cream, small touches of warning yellow, warm furnace glow. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 605,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "toy-tower": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. Inside a clock tower, the back of a huge glowing clock face high in the middle, large brass gears and weights on chains at both sides, wooden beams across the top, a plank floor. Palette: concrete grey, oil brown, worn cream, small touches of warning yellow, warm furnace glow. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 606,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "toy-street": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A model town built from painted wooden blocks, tall narrow toy houses with little lit windows at both sides, paper hills behind, a painted evening backcloth, a wooden table top as the floor. Palette: concrete grey, oil brown, worn cream, small touches of warning yellow, warm furnace glow. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 607,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "garden-glass": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. Inside a tall overgrown greenhouse, iron window frames with dirty glass, vines and hanging pots along the top, clay pots and ferns at both sides, misty green light, a mossy brick wall and a stone floor. Palette: deep green, dirty glass, mossy brick brown, small glowing blue-green plants. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 608,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "garden-pond": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A dark indoor lily hall in a greenhouse, giant leaves and reeds at both sides, a glass dome above with soft moonlight, small glowing blue-green flowers near the edges, still dark water across the lower part. Palette: deep green, dirty glass, mossy brick brown, small glowing blue-green plants. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 609,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "garden-cellar": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A brick cellar for growing mushrooms, wooden racks with softly glowing blue-green mushrooms at both sides, roots hanging from the vaulted ceiling, a damp stone floor. Palette: deep green, dirty glass, mossy brick brown, small glowing blue-green plants. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 610,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "garden-shed": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A potting shed, a wall of small wooden seed drawers and tools at the left, a workbench with pots and glass jars at the right, a window full of leaves in the middle, a wooden floor. Palette: deep green, dirty glass, mossy brick brown, small glowing blue-green plants. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 611,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "hotel-corridor": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A long corridor of an old capsule hotel, round sleeping hatches in two rows along both sides, fluorescent tubes on the ceiling, green tiled walls, a shiny worn floor. Palette: hospital green, iron grey, cold pale blue light, one weak warm lamp. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 612,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "hotel-lobby": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. The lobby of an old quiet hotel at night, a reception desk with a wall of key hooks at the left, a staircase with iron rails at the right, tall windows with moonlight in the middle, a checkered tile floor. Palette: hospital green, iron grey, cold pale blue light, one weak warm lamp. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 613,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "hotel-dorm": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. An attic dormitory, small iron beds with folded blankets at both sides, sloping beams above, one big round window with the moon and clouds in the middle, a wooden floor. Palette: hospital green, iron grey, cold pale blue light, one weak warm lamp. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 614,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "hotel-laundry": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A hotel laundry room at night, round washing machines and white sheets hanging on lines at both sides, pipes along the ceiling, green tiled wall, a wet tiled floor. Palette: hospital green, iron grey, cold pale blue light, one weak warm lamp. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 615,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "sky-dusk": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. High above a sea of clouds at dusk, broken roller coaster track on tall supports far away at the left, cloud towers at the right, an orange glow on the horizon, a wooden pier deck along the bottom. Palette: cold grey blue, soft violet clouds, sunset orange light low on the horizon. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 616,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "sky-dock": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. A balloon dock above the clouds, moored striped hot air balloons far away at both sides, ropes and small lanterns, open pale sky in the middle, a plank deck along the bottom. Palette: cold grey blue, soft violet clouds, sunset orange light low on the horizon. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 617,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  },
+  "sky-isles": {
+   "prompt": "Pixel art background painting for a 2D arcade game, wide 16:9 view, straight on, hand painted with chunky clean visible pixels, dark navy outline, soft painted shading, rich detail near the left and right edges and along the top, a large calm open middle with low contrast so game pieces stay readable, a plain level floor across the lower quarter. Small floating rocky islands with wind bent trees far away at both sides, thin waterfalls falling into the clouds, wide open evening sky in the middle, soft clouds across the lower part. Palette: cold grey blue, soft violet clouds, sunset orange light low on the horizon. Quiet cinematic light, slightly run-down theme park behind the scenes. No people, no characters, no animals, no text, no letters, no signs with writing, no user interface, no frame, no border.",
+   "seed": 618,
+   "steps": 16,
+   "w": 1280,
+   "h": 720
+  }
+ },
+ "edits": {
+  "circus-dressing": {
+   "prompt": "Edit image 1. Remove the four small animals sitting on the floor completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. Make the whole picture a little brighter so the furniture in the dark can be seen. No characters, no animals, no toys on the floor, no text.",
+   "seed": 700,
+   "steps": 16
+  },
+  "circus-yard": {
+   "prompt": "Edit image 1. Remove all the small boxes, cans and little creatures lying in a row on the ground in the middle completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. Make the whole picture a little brighter so the furniture in the dark can be seen. No characters, no animals, no toys on the floor, no text.",
+   "seed": 701,
+   "steps": 16
+  },
+  "garden-pond": {
+   "prompt": "Edit image 1. Remove the row of tiny mushrooms and little creatures standing on the stone edge completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. Make the whole picture a little brighter so the furniture in the dark can be seen. No characters, no animals, no toys on the floor, no text.",
+   "seed": 702,
+   "steps": 16
+  },
+  "hotel-dorm": {
+   "prompt": "Edit image 1. Remove the floating toy figure left of the round window and the small white fluffy ball in front of the right bed completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. No characters, no animals, no toys on the floor, no text.",
+   "seed": 703,
+   "steps": 16
+  },
+  "sky-isles": {
+   "prompt": "Edit image 1. Remove the running creatures and the small blocks standing in a row on the grass completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. No characters, no animals, no toys on the floor, no text.",
+   "seed": 704,
+   "steps": 16
+  },
+  "toy-hall": {
+   "prompt": "Edit image 1. Remove the row of small wooden animals on the step in the middle and the wooden bits on the floor completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. No characters, no animals, no toys on the floor, no text.",
+   "seed": 705,
+   "steps": 16
+  },
+  "toy-street": {
+   "prompt": "Edit image 1. Remove all the small animals and stones on the table edge and the small creatures floating in the air completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. No characters, no animals, no toys on the floor, no text.",
+   "seed": 706,
+   "steps": 16
+  },
+  "toy-tower": {
+   "prompt": "Edit image 1. Remove the small animals and little blocks on the plank floor and the small orange creature hanging at the right completely and paint the empty background behind them: the bare floor and wall simply continue there. Nothing new is added. Everything else stays exactly the same: same place, same light, same pixel art style, same colours. No characters, no animals, no toys on the floor, no text.",
+   "seed": 707,
+   "steps": 16
+  }
+ }
+}

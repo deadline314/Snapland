@@ -13,9 +13,11 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 ## The shared minigame drawing kit; the helpers below are thin wrappers over it.
 const Props = preload("res://game/ui/pixel_props.gd")
+const StageSets = preload("res://game/minigames/arcade/stage_sets.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 ## Shared feedback-word lettering (two-tone outline, pop and squash).
 const Caption = preload("res://game/ui/caption_style.gd")
+const RoundDriver = preload("res://game/minigames/arcade/arcade_driver.gd")
 const DESIGN := Vector2(1280, 720)
 ## Dusky plum the circus sprites' shadows lean toward.
 const SPRITE_SHADE := Color(0.05, 0.02, 0.09)
@@ -49,6 +51,8 @@ const WORD_SECONDS := 0.95
 ## Screen pixels per texel of a baked sprite.
 const TEXEL := 4.0
 
+## True when the backdrop is one of the painted places with air in it.
+var _airy := false
 var state: Dictionary = {}
 var reduced_motion := false
 ## Driver clock in seconds; every animation is derived from it.
@@ -88,6 +92,7 @@ func _draw() -> void:
 	_display = Paper.display_font()
 	_digits = Paper.numeral_font()
 	_draw_backdrop()
+	if _airy: StageSets.air(self, now, reduced_motion)
 	_draw_scene()
 	draw_set_transform(Vector2.ZERO)
 	_draw_medal_strip()
@@ -117,7 +122,13 @@ func _draw_scene() -> void:
 ## Put a painted picture behind the pixel layer with smooth filtering, cropped
 ## to `region` and stretched over the canvas. Call once from `_ready()`.
 func use_backdrop_art(path: String, region: Rect2, tint := Color.WHITE) -> bool:
-	var art := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	var art := StageSets.of(self)
+	if art != null:
+		# A place of its own is already painted in its own light.
+		region = Rect2(Vector2.ZERO, art.get_size())
+		tint = Color(0.86, 0.86, 0.9)
+		_airy = true
+	elif ResourceLoader.exists(path): art = load(path) as Texture2D
 	if art == null:
 		push_warning("Arcade view: backdrop %s is missing; drawing a flat wall instead." % path)
 		return false
@@ -127,7 +138,7 @@ func use_backdrop_art(path: String, region: Rect2, tint := Color.WHITE) -> bool:
 	var picture := TextureRect.new()
 	picture.name = "BackdropArt"
 	picture.texture = crop
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if _airy else CanvasItem.TEXTURE_FILTER_LINEAR
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.size = DESIGN
 	picture.modulate = tint
@@ -322,6 +333,9 @@ func _draw_medal_strip() -> void:
 	var lines: Array = state.get("thresholds", [])
 	if lines.size() != 3:
 		return
+	if bool(state.get("endless", false)):
+		_draw_picture_goal()
+		return
 	var score := int(state.get("score", 0))
 	var full := float(lines[2]) * 1.12
 	var earned := int(state.get("medal", 0))
@@ -343,6 +357,27 @@ func _draw_medal_strip() -> void:
 		var lit := earned > index
 		Medal.paint(self, at + Vector2(0, 2), 2.0, index + 1, lit)
 		label(at + Vector2(34, -15), str(lines[index]), 16, Medal.FACES[index + 1] if lit else TERM_DIM, 1.0, 1.0, true, _digits)
+
+
+## An open-ended run: how far the score is from the running picture.
+## Flat: meter
+func _draw_picture_goal() -> void:
+	draw_rect(STRIP.grow(7.0), Color(TERM_PLATE, 0.92))
+	draw_rect(STRIP.grow(7.0), TERM_HAIR, false, 2.0)
+	var from := int(state.get("frame_from", 0))
+	var goal := int(state.get("frame_goal", 1))
+	var score := int(state.get("score", 0))
+	var done := score >= goal
+	var lamps := 46
+	var pitch := STRIP.size.x / lamps
+	var lit := int(clampf(float(score - from) / maxf(1.0, goal - from), 0.0, 1.0) * lamps + 0.001)
+	for index in lamps:
+		draw_rect(Rect2(STRIP.position.x + index * pitch + 1.0, STRIP.position.y, pitch - 3.0, STRIP.size.y), (MINT if done else TERM_AMBER) if index < lit else Color(TERM_HAIR, 0.75))
+	var note := "這一格拍得成" if done else "這一格還差 %d 分" % (goal - score)
+	var plate := Rect2(STRIP.get_center() + Vector2(-92, 13), Vector2(184, 28))
+	draw_rect(plate, Color(TERM_PLATE, 0.92))
+	draw_rect(plate, TERM_HAIR, false, 2.0)
+	label(STRIP.get_center() + Vector2(0, 26), note, 17, MINT if done else TERM_BONE)
 
 
 func _draw_hint() -> void:
@@ -442,9 +477,11 @@ func _draw_closing_card() -> void:
 	for row in 14:
 		draw_rect(Rect2(0, band.position.y + 10.0 + row * 16.0, 1280, 1), Color(TERM_HAIR, 0.45))
 	var centre := Vector2(640, 366)
-	_card_text(centre, 0.0, Vector2(-430, -72), "時間到", 24, TERM_DIM, 1.0, false)
+	var strip := bool(state.get("endless", false))
+	_card_text(centre, 0.0, Vector2(-430, -72), "拍成的格數" if strip else "時間到", 24, TERM_DIM, 1.0, false)
 	# The score counts up once the plate has shut.
-	var total := int(state.get("score", 0))
+	var total := int(state.get("strip_kept" if strip else "score", 0))
+	if strip: lines = RoundDriver.STRIP_GOALS
 	var shown := total
 	if not reduced_motion:
 		shown = roundi(total * smoothstep(0.2, 0.56, elapsed))
@@ -452,7 +489,7 @@ func _draw_closing_card() -> void:
 	_card_text(centre, 0.0, Vector2(-430, 0), str(shown), 92, TERM_BONE, 1.0 + tick, true, _digits)
 	# How far the next line was: the reason to go again.
 	if earned < 3:
-		_card_text(centre, 0.0, Vector2(-430, 78), "再 %d 分就有%s" % [maxi(1, int(lines[earned]) - total), Medal.NAMES[earned + 1]], 22, TERM_AMBER, 1.0, false)
+		_card_text(centre, 0.0, Vector2(-430, 78), ("再 %d 格就有%s" if strip else "再 %d 分就有%s") % [maxi(1, int(lines[earned]) - total), Medal.NAMES[earned + 1]], 22, TERM_AMBER, 1.0, false)
 	else:
 		_card_text(centre, 0.0, Vector2(-430, 78), "全部拿到了", 22, TERM_AMBER, 1.0, false)
 	# The medal drops in after a beat and squashes as it lands.

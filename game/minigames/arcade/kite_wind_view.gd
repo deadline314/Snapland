@@ -93,11 +93,20 @@ func _draw_window() -> void:
 	# A soft column of rising wind streaks where the wind blows.
 	var centre := _x(float(state.wind_x))
 	var half := float(state.get("window_half", 0.12)) * WIDE
-	for band in 4:
-		var spread := half * (1.0 - band * 0.22)
-		draw_rect(Rect2(centre - spread, TOP + 40.0, spread * 2.0, _y(0.86) - TOP - 40.0), Color(WHITE, 0.09))
-	for edge: float in [-1.0, 1.0]:
-		draw_line(Vector2(centre + edge * half, TOP + 40.0), Vector2(centre + edge * half, _y(0.86)), Color(WHITE, 0.45), 2.0)
+	# Lit air that thins out toward its sides, its top and its foot.
+	var across := [[-1.06, 0.0], [-0.8, 0.3], [0.0, 0.2], [0.8, 0.3], [1.06, 0.0]]
+	var tall := _y(0.86) - TOP - 40.0
+	var down := [[0.0, 0.0], [0.18, 1.0], [0.82, 1.0], [1.0, 0.0]]
+	for column in across.size() - 1:
+		for row in down.size() - 1:
+			var corners := PackedVector2Array()
+			var tones := PackedColorArray()
+			for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+				var side: Array = across[column + corner.x]
+				var level: Array = down[row + corner.y]
+				corners.append(Vector2(centre + half * float(side[0]), TOP + 40.0 + tall * float(level[0])))
+				tones.append(Color(WHITE, float(side[1]) * float(level[1])))
+			draw_polygon(corners, tones)
 	for streak in 10:
 		var lane := Pixels.noise(streak, 2, 9) * 2.0 - 1.0
 		var run := 0.5 if reduced_motion else fposmod(now * 0.9 + Pixels.noise(streak, 4, 9), 1.0)

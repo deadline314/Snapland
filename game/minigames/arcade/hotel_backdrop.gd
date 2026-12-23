@@ -10,6 +10,7 @@ extends RefCounted
 ## own floor and play objects on top. `ghost()` is the hotel's friendly ghost,
 ## for every hotel game to share.
 
+const StageSets = preload("res://game/minigames/arcade/stage_sets.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const SIZE := Vector2i(320, 180)
@@ -51,6 +52,7 @@ static func ghost(mood := "plain") -> ImageTexture:
 
 ## Lay the backdrop on `canvas` with its living light; `now` is the driver clock.
 static func draw(canvas: CanvasItem, now: float, reduced_motion: bool) -> void:
+	if StageSets.draw(canvas, now, reduced_motion): return
 	Props.stamp(canvas, texture(), Vector2.ZERO, TEXEL)
 	var still := reduced_motion
 	# Moonbeams slanting in from both windows onto the floor.

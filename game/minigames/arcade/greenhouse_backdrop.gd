@@ -8,6 +8,7 @@ extends RefCounted
 ## down with slow sun shafts and drifting dust; reduced motion stills both.
 ## A game draws its own bench or floor and its play objects on top.
 
+const StageSets = preload("res://game/minigames/arcade/stage_sets.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const SIZE := Vector2i(320, 180)
@@ -40,6 +41,7 @@ static func texture() -> ImageTexture:
 ## Lay the backdrop on `canvas` with its sun shafts and dust; `now` is the
 ## driver clock.
 static func draw(canvas: CanvasItem, now: float, reduced_motion: bool) -> void:
+	if StageSets.draw(canvas, now, reduced_motion): return
 	Props.stamp(canvas, texture(), Vector2.ZERO, TEXEL)
 	for shaft in 3:
 		var x := 250.0 + shaft * 340.0
