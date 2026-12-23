@@ -1,0 +1,27 @@
+{
+	"model": "Qwen Image 2.1 (local)",
+	"packed_by": "tools/art/pack_photo_props.py",
+	"pictures": {
+		"stand": {
+			"prompt": "Pixel art game prop: one small handmade photo stand seen straight from the front, a thin scrap-wood picture frame on two slim wooden legs with a crossbar, a tiny string of three warm bulbs along the top edge, a brass clip at the top centre, bits of coloured washi tape on the corners. The inside of the frame is one plain flat light grey empty rectangle, portrait format. Chunky clean pixels, dark navy outline, soft painted shading, cosy worn amusement park. Transparent background, isolated cut-out with an empty alpha channel behind it, no shadow on the ground, no text.",
+			"seed": 41,
+			"steps": 16,
+			"w": 768,
+			"h": 1024
+		},
+		"bubble_camera": {
+			"prompt": "Pixel art game icon: one small round cream paper speech bubble with a short tail pointing down at the bottom centre, holding a little red compact camera drawn in the middle. Chunky clean pixels, dark navy outline, simple soft shading. Transparent background, isolated cut-out with an empty alpha channel behind it, no text, no letters.",
+			"seed": 42,
+			"steps": 16,
+			"w": 768,
+			"h": 768
+		},
+		"bubble_heart": {
+			"prompt": "Pixel art game icon: one small round cream paper speech bubble with a short tail pointing down at the bottom centre, holding a little instant photo print with a pink heart on it drawn in the middle. Chunky clean pixels, dark navy outline, simple soft shading. Transparent background, isolated cut-out with an empty alpha channel behind it, no text, no letters.",
+			"seed": 43,
+			"steps": 16,
+			"w": 768,
+			"h": 768
+		}
+	}
+}

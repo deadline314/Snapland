@@ -7,6 +7,7 @@ signal finished(shots: Array)
 signal cue(sound: String)
 
 const LongLens := preload("res://game/world/long_lens.gd")
+const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const SHOT_SIZE := Vector2i(720, 900)
 const SHOTS := 4
@@ -45,6 +46,9 @@ var _names: Array[String] = []
 ## Who the picture is about; nothing may stand between them and the lens.
 var _sitters: Array[Vector3] = []
 var _solids: Dictionary = {}
+var _zone := ""
+## What somebody asked for and this picture already has.
+var _wish := ""
 var _framing := Transform3D.IDENTITY
 var _size := 0.0
 var _v_offset := 0.0
@@ -55,6 +59,7 @@ var _near := 0.5
 func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
 	name = "HandCamera"
 	world = owner_world
+	_zone = zone
 	begin({"name": "隨身相機", "tint": region_tint}, SHOTS)
 	left = 2.0
 	asks = "按方向鍵擺姿勢"
@@ -72,6 +77,7 @@ func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
 	world.show_walker(false)
 	_stand_in()
 	_call_together()
+	world.get_tree().call_group("wish_corners", "hush", true)
 	_open_shutter()
 	_find_side()
 	# The camera brings its own little lamp, brighter where the light is poor. It is on from the start, so frame and picture match.
@@ -92,6 +98,7 @@ func put_back() -> void:
 	if is_instance_valid(_lamp): _lamp.queue_free()
 	world.show_walker(true)
 	world.holding_camera = false
+	if world.is_inside_tree(): world.get_tree().call_group("wish_corners", "hush", false)
 	var lens: Camera3D = world.camera
 	if is_instance_valid(lens):
 		lens.global_transform = _framing
@@ -289,7 +296,7 @@ func advance(delta: float) -> void:
 		finished.emit(taken)
 		return
 	_point()
-	company()
+	_wish = Wishes.line(Wishes.closest(_save().wishes, {"who": company(), "zone": _zone, "phase": str(world.active_time_phase), "pose": pose, "source": "walk:" + _zone}))
 	if _busy > 0.0:
 		_busy -= delta
 		if _busy <= 0.0 and shots.size() >= SHOTS: _closing = true
@@ -394,6 +401,9 @@ func _draw() -> void:
 	draw_rect(Rect2(frame.end.x, frame.position.y, size.x - frame.end.x, frame.size.y), shade)
 	_corners(frame.grow(10.0 * (1.0 - enter)), Color(CREAM, enter))
 	if not _names.is_empty(): _shadowed(font, frame.position + Vector2(18, 36), "入鏡：" + "、".join(_names), 19, Color(CREAM, enter))
+	if not _wish.is_empty():
+		var wide := font.get_string_size(_wish, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+		_shadowed(font, Vector2((size.x - wide) * 0.5, frame.end.y + 36), _wish, 19, Color("#ffd87a", enter))
 	_strip(font, enter)
 	_poses(font, enter)
 	var pad := Prompts.pad

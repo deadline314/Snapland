@@ -8,6 +8,8 @@ const Stamps := preload("res://game/photo/stamp_book.gd")
 const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const PhotoPark := preload("res://game/photo/photo_park.gd")
+const Wishes := preload("res://game/photo/photo_wishes.gd")
+const Residents := preload("res://game/world/residents.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
 
 var _failures: Array[String] = []
@@ -26,6 +28,7 @@ func _run() -> void:
 	_check_store()
 	_check_stamps()
 	_check_rides()
+	_check_wishes()
 	Progress.reset_progress()
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
@@ -192,6 +195,7 @@ func _check_run() -> void:
 	machine.press("close")
 	await _frames(3)
 	await _hold_up(world)
+	await _grant(world)
 	_check(is_instance_valid(world.print_wall) and not world._point_by_id("booth:plaza").is_empty(), "the plaza has the sticker wall and its machine")
 	_main._show_album()
 	await _frames(4)
@@ -245,6 +249,56 @@ func _hold_up(world: Node3D) -> void:
 	machine.press("close")
 	await _frames(3)
 	_check(_main.modal_kind == "" and world.player.visible and not world.holding_camera, "and the walk goes on")
+
+
+## Everybody with a place of their own has one wish, and it can come true.
+func _check_wishes() -> void:
+	var posted := {}
+	for post: Dictionary in Residents.table().posts: posted[post.who] = true
+	_check(posted.size() == Wishes.table().size() and posted.keys().all(func(who: String) -> bool: return Wishes.table().has(who)), "everyone who lives here has a wish")
+	for who: String in Wishes.table():
+		var row: Dictionary = Wishes.table()[who]
+		_check(not row.ask.is_empty() and not row.thanks.is_empty() and not row.after.is_empty() and not row.need.is_empty(), who + " has something to say at every step")
+		for key: String in row.need:
+			_check(key in Wishes.NEEDS and not Wishes.words(key, row.need[key]).is_empty(), "%s's %s can be said and checked" % [who, key])
+			if key == "with": for other: String in row.need[key]: _check(posted.has(other), "%s asks for somebody who can be found" % who)
+		_check(not Wishes.fits(who, {}), who + " does not take an empty print")
+	var kept: Array = Store.valid_prints([{"frame": "a", "zone": "harbor", "title": "", "source": "walk:harbor", "who": ["laozhong", 4], "phase": "night", "stamps": [16.0, "x"], "light": 2.0, "pen": true}])
+	_check(kept[0].who == ["laozhong"] and kept[0].stamps == [16] and kept[0].light == 2 and kept[0].pen, "a print remembers what is in it and drops what is broken")
+	_check(Wishes.fits("yubo", kept[0]) and not Wishes.fits("aheshao", kept[0]), "a wish looks at who is there and when")
+	_check(Store.valid_wishes({"yubo": {"stage": 2.0, "frame": "a"}, "x": 4, "y": {"stage": 9}}) == {"yubo": {"stage": 2, "frame": "a"}}, "saved wishes are repaired")
+
+
+## Asked, waited for, given: the photo ends up beside them and the coins come once.
+func _grant(world: Node3D) -> void:
+	var who := "laozhong"
+	var spot := ""
+	for point: Dictionary in world.points:
+		if str(point.id).begins_with("wish:" + who): spot = str(point.id)
+	_check(not spot.is_empty() and _main.photo_park.handles(spot), "a resident can be spoken to where they stand")
+	_main.photo_park.activate(spot)
+	_check(_main.modal_kind == "dialogue" and int(Progress.wishes[who].stage) == Wishes.ASKED, "the first talk asks for a photo")
+	_main._cancel_dialogue()
+	await _frames(2)
+	_main.photo_park.activate(spot)
+	_check(int(Progress.wishes[who].stage) == Wishes.ASKED and str(_main.dialogue[1].text).contains("潮汐碼頭"), "without it they say again what they want")
+	_main._cancel_dialogue()
+	await _frames(2)
+	var draft := {"zone": "harbor", "source": "walk:harbor"}
+	_check(Wishes.line(Wishes.closest(Progress.wishes, draft)).begins_with("老鍾想要的"), "the machine names the wish a print comes close to")
+	_check(Progress.add_print({"frame": "x", "zone": "harbor", "title": "", "source": "walk:harbor", "pen": true}), "the wished print is in the album")
+	_check(_main.photo_park.prompt(spot).begins_with("把拍貼拿給"), "the prompt says there is something to give")
+	var had := Progress.coins
+	_main.photo_park.activate(spot)
+	_check(int(Progress.wishes[who].stage) == Wishes.DONE and Progress.coins == had + Wishes.COINS, "they take it and pay for it")
+	_main._cancel_dialogue()
+	await _frames(2)
+	_main.photo_park.activate(spot)
+	_main._cancel_dialogue()
+	await _frames(2)
+	_check(Progress.coins == had + Wishes.COINS and _main.modal_kind == "", "and only once")
+	var kept: Variant = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("SNAPLAND_SAVE_PATH")))
+	_check(kept is Dictionary and Store.valid_wishes(kept.get("wishes")) == Progress.wishes and str(Progress.wishes[who].frame) == "x", "the photo is still on its stand after a restart")
 
 
 func _cabinet(machine: Control) -> void:

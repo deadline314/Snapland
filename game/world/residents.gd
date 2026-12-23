@@ -77,6 +77,8 @@ func _stand(post: Dictionary) -> Figure:
 	figure.stand(self, person, post, sheet)
 	figure.set_meta("person", str(post.who))
 	figures.append(figure)
+	# Their corner knows the photo they would like. Looked up late: it reads this table.
+	load("res://game/photo/wish_corner.gd").attach(figure, str(post.who), figures.size())
 	return figure
 
 

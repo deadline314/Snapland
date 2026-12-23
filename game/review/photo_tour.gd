@@ -8,7 +8,7 @@ const MainScene := preload("res://game/main.tscn")
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 
-var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": ""}
+var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0"}
 var main: Node
 var out := ""
 var count := 0
@@ -80,6 +80,7 @@ func _hold_camera(spot: String) -> void:
 			world.place_player(figure.global_position + Vector3(1.1, 0.3, 0.5))
 			break
 	await _frames(60)
+	await _shoot("near-" + spot.replace(":", "-"))
 	if not main._raise_camera():
 		push_error("The camera would not come up at " + spot)
 		return
@@ -101,6 +102,13 @@ func _hold_camera(spot: String) -> void:
 	main.photo_park.machine.press("close")
 	await _frames(20)
 	await _shoot(name + "-after")
+	if options.give == "1":
+		var who := spot.get_slice(":", 1)
+		Progress.wishes[who] = {"stage": 2, "frame": out.path_join(name + "-photo.png")}
+		get_tree().call_group("wish_corners", "refresh")
+		world.place_player(world.player_spot() + Vector3(1.0, 0.1, 0.6))
+		await _frames(40)
+		await _shoot("gift-" + spot.replace(":", "-"))
 
 
 func _ride(id: String) -> void:

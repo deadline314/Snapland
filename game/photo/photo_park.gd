@@ -5,6 +5,7 @@ extends Node
 const Machine := preload("res://game/photo/sticker_machine.gd")
 const Rides := preload("res://game/rides/ride_catalog.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
+const Wishes := preload("res://game/photo/photo_wishes.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
 const GUESTS := "res://game/data/ride_guests.json"
@@ -61,7 +62,7 @@ func _settle() -> void:
 # --- What the walker does ---------------------------------------------------------
 
 func handles(id: String) -> bool:
-	return id.begins_with("ride:") or id.begins_with("booth:") or id.begins_with("lost:")
+	return id.begins_with("ride:") or id.begins_with("booth:") or id.begins_with("lost:") or id.begins_with("wish:")
 
 
 func prompt(id: String) -> String:
@@ -69,6 +70,7 @@ func prompt(id: String) -> String:
 	if id.begins_with("ride:"): return "搭" + str(Rides.ROWS[key].name)
 	if id.begins_with("booth:"): return "用拍貼機拍一組"
 	if id.begins_with("lost:"): return "和%s說話" % people().get(key, {}).get("name", "這個人")
+	if id.begins_with("wish:"): return ("把拍貼拿給%s" if _ready_for(key) else "和%s說話") % _name_of(key)
 	return ""
 
 
@@ -77,6 +79,7 @@ func activate(id: String) -> void:
 	if id.begins_with("ride:"): world.board_ride(key)
 	elif id.begins_with("booth:"): open_studio(str(Rides.ROWS.get(key, {"zone": "welcome"}).zone))
 	elif id.begins_with("lost:"): _talk(key)
+	elif id.begins_with("wish:"): _wish(key)
 
 
 func _talk(person: String) -> void:
@@ -87,6 +90,42 @@ func _talk(person: String) -> void:
 	var lines := []
 	for line: String in row.again if heard else row.talk: lines.append({"speaker": row.name, "text": line})
 	main._start_dialogue(lines, Callable())
+
+
+# --- What the residents would like ----------------------------------------------------
+
+func _name_of(person: String) -> String:
+	return str(Residents.table().people.get(person, {}).get("name", ""))
+
+
+func _ready_for(person: String) -> bool:
+	return int(Progress.wishes.get(person, {}).get("stage", 0)) == Wishes.ASKED and not Wishes.match_in(person, Progress.prints).is_empty()
+
+
+## First they ask, then they wait for exactly that photo, then it stands beside them.
+func _wish(person: String) -> void:
+	var row: Dictionary = Wishes.table().get(person, {})
+	if row.is_empty(): return
+	var stage := int(Progress.wishes.get(person, {}).get("stage", 0))
+	var said: Array = row.after
+	var news := ""
+	if stage == 0:
+		said = row.ask
+		Progress.note_wish(person, Wishes.ASKED)
+		news = "拍好以後用拍貼機印出來，再拿給%s。" % _name_of(person)
+	elif stage == Wishes.ASKED:
+		var found := Wishes.match_in(person, Progress.prints)
+		if found.is_empty():
+			var parts: Array = row.need.keys().map(func(key: String) -> String: return Wishes.words(key, row.need[key]))
+			said = ["照片還沒有好喔？沒關係，你慢慢來。", "我要的是這樣：" + "，".join(parts) + "。"]
+		elif Progress.note_wish(person, Wishes.DONE, str(found.frame), Wishes.COINS):
+			said = row.thanks
+			news = "%s把照片放在旁邊了。你拿到 %d 個代幣。" % [_name_of(person), Wishes.COINS]
+			_sound("quest_complete")
+	get_tree().call_group("wish_corners", "refresh")
+	var lines := said.map(func(text: String) -> Dictionary: return {"speaker": _name_of(person), "text": text})
+	main._start_dialogue(lines, func() -> void:
+		if not news.is_empty(): main._notice(news))
 
 
 # --- The player's own camera --------------------------------------------------------
@@ -176,6 +215,7 @@ func _open(config: Dictionary) -> void:
 
 
 func _printed(_record: Dictionary) -> void:
+	get_tree().call_group("wish_corners", "refresh")
 	if is_instance_valid(world.get("print_wall")): world.print_wall.refresh()
 	if _ride.is_empty() or Progress.ride_whole(_ride): return
 	Progress.note_ride(_ride, {"pasted": true, "guest": _haunted})

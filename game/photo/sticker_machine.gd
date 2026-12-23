@@ -25,6 +25,7 @@ const Sheet := preload("res://game/photo/print_sheet.gd")
 const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const Residents := preload("res://game/world/residents.gd")
+const Wishes := preload("res://game/photo/photo_wishes.gd")
 
 const STAGE := Vector2(1344, 756)
 ## The part of the painting that is the stage, in picture pixels.
@@ -378,10 +379,30 @@ func _print() -> void:
 			push_warning("Cannot save the sticker: " + path)
 			path = ""
 		_slip = ImageTexture.create_from_image(image)
-	record = {"frame": path, "zone": zone, "title": title, "source": source, "foil": foil, "guest": bool(shots[chosen].get("guest", false))}
+	record = {"frame": path, "title": title, "foil": foil, "guest": bool(shots[chosen].get("guest", false))}
+	record.merge(facts())
 	_busy = false
 	if Progress.prints.size() >= Store.MAX_PRINTS: _enter("swap")
 	else: _keep(-1)
+
+
+## What is in the picture and on the print so far: kept with it, and what the
+## residents' wishes look at.
+func facts() -> Dictionary:
+	var row := {"zone": zone, "source": source, "light": light, "pose": Poses.STUDIO[_pose], "who": [companion] if not companion.is_empty() else []}
+	if phase in ["pick", "deco", "swap", "done"] and not shots.is_empty():
+		var at := chosen if phase != "pick" or not _aimed.begins_with("shot") else int(_aimed.trim_prefix("shot"))
+		var shot: Dictionary = shots[clampi(at, 0, shots.size() - 1)]
+		row.pose = str(shot.get("pose", "plain"))
+		row.phase = str(shot.get("phase", ""))
+		row.who = shot.get("who", [shot.companion] if not str(shot.get("companion", "")).is_empty() else [])
+	if phase in ["deco", "swap", "done"]:
+		row.border = work.border
+		row.pen = not work.strokes.is_empty()
+		var used := {}
+		for stamp: Dictionary in work.stamps: used[int(stamp.id)] = true
+		row.stamps = used.keys()
+	return row
 
 
 ## The machine never decides which old sticker goes; the player does.
@@ -752,7 +773,9 @@ func _draw_hint() -> void:
 	elif pointed.begins_with("cloth:"): text = "%s的布景" % Stamps.ZONES[pointed.trim_prefix("cloth:")].name
 	elif pointed == "tool:fill": text = "不知道要貼什麼的話，機器會幫你貼。"
 	elif phase == "set": text = "去別的園區拍到拍貼，這裡就會多一塊布景。"
-	_words(text, HINT.position + Vector2(0, 47), 22, INK, HINT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var wish := Wishes.line(Wishes.closest(Progress.wishes, facts())) if phase in ["set", "pick", "deco"] else ""
+	if not wish.is_empty(): _words(wish, HINT.position + Vector2(0, 24), 18, Color("#8c1f4d"), HINT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_words(text, HINT.position + Vector2(0, 47 if wish.is_empty() else 52), 22 if wish.is_empty() else 19, INK, HINT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _tile(id: String, spot: Rect2, on: bool) -> void:

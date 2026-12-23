@@ -105,6 +105,8 @@ var fail_stickers: Dictionary = {}
 ## Stickers the player decorated, newest last, and what became of each ride (PrintStore).
 var prints: Array = []
 var rides: Dictionary = {}
+## Photos the residents asked for (PrintStore.valid_wishes).
+var wishes: Dictionary = {}
 ## Times the roaming thief was caught, 0 to THIEF_CATCH_GOAL.
 var thief_catches := 0
 ## Resident errands by region: the step being worked on (ResidentErrands);
@@ -547,6 +549,21 @@ func note_ride(id: String, change: Dictionary) -> bool:
 	rides[id] = row
 	if save_progress(): return true
 	rides = before
+	return false
+
+## Somebody told the player which photo they would like, or got it. The coins come
+## once, with the photo; nothing changes if the save fails.
+func note_wish(person: String, stage: int, frame := "", reward := 0) -> bool:
+	if stage <= int(wishes.get(person, {}).get("stage", 0)): return false
+	var before := wishes.duplicate(true)
+	var had := coins
+	wishes[person] = {"stage": stage, "frame": frame}
+	coins = mini(MAX_COINS, coins + reward)
+	if save_progress():
+		if reward > 0: changed.emit()
+		return true
+	wishes = before
+	coins = had
 	return false
 
 func ride_whole(id: String) -> bool:
@@ -1106,6 +1123,7 @@ func save_progress() -> bool:
 		"fail_stickers": fail_stickers,
 		"prints": prints,
 		"rides": rides,
+		"wishes": wishes,
 		"thief_catches": thief_catches,
 		"arrival_stamps": arrival_stamps,
 		"refit": refit,
@@ -1530,7 +1548,7 @@ func _apply_save(payload: Dictionary) -> void:
 	_loading = true
 	_reset_memory()
 	for key in payload:
-		if key not in ["version", "photos", "achievements", "quests", "settings", "visited", "intro_seen", "prologue_seen", "current_region", "platform_pending_achievements", "appearance", "equipped", "owned_clothes", "coins", "wardrobe_rewarded_games", "tutorial_seen_games", "attempted_games", "field_records", "daily_bonus", "fail_stickers", "prints", "rides", "player_position", "thief_catches", "errands", "arrival_stamps", "refit"]:
+		if key not in ["version", "photos", "achievements", "quests", "settings", "visited", "intro_seen", "prologue_seen", "current_region", "platform_pending_achievements", "appearance", "equipped", "owned_clothes", "coins", "wardrobe_rewarded_games", "tutorial_seen_games", "attempted_games", "field_records", "daily_bonus", "fail_stickers", "prints", "rides", "wishes", "player_position", "thief_catches", "errands", "arrival_stamps", "refit"]:
 			_extra_fields[key] = payload[key]
 	var loaded_photos: Variant = payload.get("photos", {})
 	if typeof(loaded_photos) == TYPE_DICTIONARY:
@@ -1620,6 +1638,7 @@ func _apply_save(payload: Dictionary) -> void:
 	fail_stickers = _validated_fail_stickers(payload.get("fail_stickers", {}))
 	prints = PrintStore.valid_prints(payload.get("prints", []))
 	rides = PrintStore.valid_rides(payload.get("rides", {}))
+	wishes = PrintStore.valid_wishes(payload.get("wishes", {}))
 	var loaded_catches: Variant = payload.get("thief_catches", 0)
 	if _valid_whole_number(loaded_catches, THIEF_CATCH_GOAL):
 		thief_catches = int(loaded_catches)
@@ -1705,6 +1724,7 @@ func _reset_memory() -> void:
 	fail_stickers = {}
 	prints = []
 	rides = {}
+	wishes = {}
 	thief_catches = 0
 	arrival_stamps = {}
 	refit = RefitLedger.fresh()
