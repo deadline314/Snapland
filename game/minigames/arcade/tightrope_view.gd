@@ -6,6 +6,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## the audience, and late on the wire bouncing. Every object is baked pixel art
 ## (arcade_pixels.gd) or a shared material, tinted to the tent's dusk.
 
+const Cast = preload("res://game/minigames/arcade/stage_cast.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 610.0
@@ -19,19 +20,15 @@ const TIMBER := Color("#8a5a3c")
 const MAST := Color("#b84a4a")
 const LEVEL_GLASS := Color("#9fd2b4")
 const LAMP := Color(1.0, 0.94, 0.9)
-const CLOWN_SIZE := Vector2i(24, 40)
-const CLOWN_ORIGIN := Vector2i(12, 39)
+const CLOWN_TALL := 156.0
 const POLE_HALF := 150.0
 const LEVEL := Rect2(470, 592, 340, 40)
-const MOODS: Array[String] = ["calm", "worried", "shock"]
 
 var _has_tent := false
-var _clowns: Dictionary = {}
 var _platform: ImageTexture
 var _pigeon: ImageTexture
 var _hat: ImageTexture
 var _weight: ImageTexture
-var _crowd: ImageTexture
 
 
 func _init() -> void:
@@ -41,8 +38,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.7, 0.64, 0.78))
-	for mood in MOODS:
-		_clowns[mood] = Pixels.bake_blocks("rope-clown|" + mood, CLOWN_SIZE, CLOWN_ORIGIN, _clown_blocks(mood))
 	_platform = Pixels.bake("rope-platform", Vector2i(30, 8), func(x: int, y: int) -> Color:
 		if y >= 5 and (x < 3 or x > 26):
 			return Pixels.CLEAR
@@ -53,7 +48,6 @@ func _ready() -> void:
 		[Rect2(-2, -1, 1, 1), Color("#e07b6a")], [Rect2(1, -1, 1, 1), Color("#e07b6a")]])
 	_hat = Pixels.bake_blocks("rope-hat", Vector2i(12, 8), Vector2i(6, 8), [
 		[Rect2(-6, -2, 12, 2), Color("#3b3550")], [Rect2(-3, -8, 6, 6), Color("#3b3550")], [Rect2(-3, -4, 6, 1), Color("#c9483d")]])
-	_crowd = Pixels.bake("rope-crowd", Vector2i(320, 22), Pixels.crowd)
 	_weight = Pixels.bake("rope-weight", Vector2i(7, 7), func(x: int, y: int) -> Color:
 		var offset := (Vector2(x, y) + Vector2(0.5, 0.5) - Vector2(3.5, 3.5)) / 3.5
 		return Pixels.rounded(BRASS, offset) if offset.length() <= 1.0 else Pixels.CLEAR)
@@ -70,8 +64,7 @@ func _draw_backdrop() -> void:
 
 
 func _draw_crowd() -> void:
-	var bob := 0.0 if reduced_motion else roundf(sin(now * 2.0) * 2.0)
-	stamp(_crowd, Vector2(0, DESIGN.y - 80.0 + bob), TEXEL, Color(0.55, 0.48, 0.6))
+	Cast.front_row(self, Color(0.3, 0.26, 0.36), 0.0 if reduced_motion else now)
 
 
 func _draw_scene() -> void:
@@ -159,12 +152,12 @@ func _draw_clown(phase: String, since: float) -> void:
 		feet.y -= absf(sin(now * 7.0)) * 3.0
 	# The pole tips with him and swings further toward the side being pushed.
 	var pole_tilt := lean * 0.7 + steer * 0.22
-	var hands := feet + Vector2(0, -24.0 * UNIT).rotated(lean)
+	# Where his painted gloves are; they cover the middle of the pole.
+	var hands := feet + (Vector2(0.17 * heading, -0.44) * CLOWN_TALL).rotated(lean)
 	_draw_pole(hands, pole_tilt)
-	draw_set_transform(feet, lean, Vector2(heading, 1.0) * stretch * UNIT)
-	stamp(_clowns[mood], -Vector2(CLOWN_ORIGIN), 1.0, LAMP)
+	draw_set_transform(feet, lean, Vector2(heading, 1.0) * stretch)
+	Cast.draw(self, "clown_" + mood, CLOWN_TALL, LAMP)
 	draw_set_transform(Vector2.ZERO)
-	_draw_pole_front(hands, pole_tilt)
 	if mood == "worried" and not reduced_motion:
 		for drop in 2:
 			var fall := fmod(now * 1.6 + drop * 0.5, 1.0)
@@ -203,22 +196,13 @@ func _draw_pole(hands: Vector2, tilt: float) -> void:
 			label(perch + Vector2(0, -52), "咕！", 18, CREAM)
 
 
-## His gloved hands go over the pole.
-func _draw_pole_front(hands: Vector2, tilt: float) -> void:
-	for side: float in [-1.0, 1.0]:
-		var at := hands + Vector2.from_angle(tilt) * 18.0 * side
-		draw_rect(Rect2(at - Vector2(8, 8), Vector2(16, 16)), INK)
-		draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 12)), Color("#f3ead9"))
-		draw_rect(Rect2(at - Vector2(6, 6), Vector2(12, 3)), Color.WHITE)
-
-
 ## He flipped: knees hooked over the wire, upside down, swinging, pole dropped.
 func _draw_hanging(feet: Vector2, lean: float, since: float) -> void:
 	var swing := 0.0 if reduced_motion else sin(since * 6.0) * 0.5 * exp(-since * 0.6)
 	var flip := clampf(since / 0.3, 0.0, 1.0) if not reduced_motion else 1.0
 	var angle := lean + (PI - absf(lean)) * signf(lean if lean != 0.0 else 1.0) * flip + swing
-	draw_set_transform(feet + Vector2(0, 6), angle, UNIT * Vector2.ONE)
-	stamp(_clowns["shock"], -Vector2(CLOWN_ORIGIN), 1.0, LAMP)
+	draw_set_transform(feet + Vector2(0, 6), angle)
+	Cast.draw(self, "clown_shock", CLOWN_TALL, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	# The pole falls to the floor and clatters.
 	var drop := 1.0 if reduced_motion else clampf(since / 0.6, 0.0, 1.0)
@@ -298,30 +282,3 @@ func _draw_level() -> void:
 	if absf(lean) > limit * 0.6:
 		var toward := "←" if lean > 0.0 else "→"
 		label(Vector2(LEVEL.end.x + 46.0, middle.y), toward, 34, ROSE, 0.9 + 0.1 * pulse(5.0))
-
-
-## The clown in texels around his feet (x right, y up is negative), facing right.
-static func _clown_blocks(mood: String) -> Array:
-	var suit := Color("#4fa89a")
-	var stripe := Color("#e9c46a")
-	var face := Color("#f4e6d8")
-	var hair := Color("#c9483d")
-	var ink := Color("#2b2440")
-	var blocks: Array = [
-		[Rect2(-4, -3, 4, 3), Color("#3b3550")], [Rect2(1, -3, 5, 3), Color("#3b3550")],
-		[Rect2(-3, -14, 3, 11), suit], [Rect2(1, -14, 3, 11), suit], [Rect2(-3, -10, 7, 2), stripe], [Rect2(-3, -6, 7, 1), stripe],
-		[Rect2(-6, -26, 12, 13), suit], [Rect2(-6, -22, 12, 2), stripe], [Rect2(-6, -17, 12, 2), stripe], [Rect2(-1, -26, 2, 4), stripe],
-		[Rect2(-7, -28, 14, 3), Color("#f3ead9")], [Rect2(-9, -25, 4, 3), suit], [Rect2(5, -25, 4, 3), suit],
-		[Rect2(-5, -37, 10, 9), face], [Rect2(-5, -37, 10, 1), face.lightened(0.3)],
-		[Rect2(-7, -38, 4, 4), hair], [Rect2(3, -38, 4, 4), hair], [Rect2(-3, -40, 6, 3), Color("#3b3550")], [Rect2(-2, -41, 4, 1), Color("#3b3550")],
-		[Rect2(3, -32, 3, 2), Color("#c9344a")],
-	]
-	match mood:
-		"worried":
-			blocks.append_array([[Rect2(-2, -35, 2, 3), Color.WHITE], [Rect2(2, -35, 2, 3), Color.WHITE], [Rect2(-1, -34, 1, 2), ink], [Rect2(3, -34, 1, 2), ink],
-				[Rect2(-2, -30, 4, 1), ink], [Rect2(-3, -36, 2, 1), ink], [Rect2(2, -36, 2, 1), ink]])
-		"shock":
-			blocks.append_array([[Rect2(-2, -35, 2, 2), ink], [Rect2(2, -35, 2, 2), ink], [Rect2(-1, -31, 3, 3), Color("#7a1f2f")]])
-		_:
-			blocks.append_array([[Rect2(-2, -34, 2, 2), ink], [Rect2(2, -34, 2, 2), ink], [Rect2(-2, -30, 5, 1), Color("#c9344a")], [Rect2(-2, -31, 1, 1), Color("#c9344a")], [Rect2(2, -31, 1, 1), Color("#c9344a")]])
-	return blocks

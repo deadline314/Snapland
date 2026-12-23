@@ -5,6 +5,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## wobbling tower of plates on the clown's bald head. Every object is baked
 ## pixel art (arcade_pixels.gd) tinted to the tent's warm lamplight.
 
+const Cast = preload("res://game/minigames/arcade/stage_cast.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 548.0
 const UNIT := 4.0
@@ -18,8 +19,6 @@ const RING_RADIUS := 84.0
 ## Flights never rise above this line, clear of the medal strip.
 const SKY_LIMIT := 196.0
 const WING_X := 104.0
-const CLOWN_SIZE := Vector2i(38, 48)
-const CLOWN_ORIGIN := Vector2i(19, 47)
 const WOOD := Color("#6b4658")
 const WOOD_DARK := Color("#3b2536")
 const DRAPE := Color("#6a2440")
@@ -33,10 +32,8 @@ const CHERRY := Color("#c9344a")
 ## Scene light: a touch of the tent's dusk on every sprite, as in the other circus games.
 const LAMP := Color(1.0, 0.94, 0.9)
 const WING_WIDTH := 112.0
-const MOODS: Array[String] = ["ready", "catch", "pie", "dizzy"]
 
 var _has_tent := false
-var _clowns: Dictionary = {}
 var _plate: ImageTexture
 var _plate_edge: ImageTexture
 var _pie: ImageTexture
@@ -53,8 +50,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.8, 0.74, 0.86))
-	for mood in MOODS:
-		_clowns[mood] = Pixels.bake_blocks("plate-clown|" + mood, CLOWN_SIZE, CLOWN_ORIGIN, _clown_blocks(mood))
 	_plate = Pixels.bake("plate-face", Vector2i(16, 16), _paint_plate)
 	_plate_edge = Pixels.bake("plate-edge", Vector2i(20, 5), _paint_plate_edge)
 	_pie = Pixels.bake("plate-pie", Vector2i(16, 16), _paint_pie)
@@ -154,8 +149,8 @@ func _draw_clown(mood: String, since: float) -> void:
 	# A slow breath keeps him alive between throws.
 	if look == "ready" and not reduced_motion:
 		stretch *= Vector2(1.0 - 0.015 * pulse(0.7), 1.0 + 0.015 * pulse(0.7))
-	draw_set_transform(feet, 0.0, stretch * UNIT)
-	stamp(_clowns[look], -Vector2(CLOWN_ORIGIN), 1.0, LAMP)
+	draw_set_transform(feet, 0.0, stretch)
+	Cast.draw(self, "clown_" + look, HEAD_UP * UNIT, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	if look == "dizzy":
 		# The top plate of the tower landed on his head and stays there like a hat.
@@ -374,53 +369,3 @@ func _paint_drum(x: int, y: int) -> Color:
 		return VELVET.darkened(0.5)
 	var stave := Color("#b8423f") if (x / 4) % 2 == 0 else Color("#efe0c2")
 	return Pixels.grainy(Pixels.rounded(stave, across), x, y, 0.07)
-
-
-## The clown in texels around his feet (x right, y up is negative), back to front.
-static func _clown_blocks(mood: String) -> Array:
-	var suit := Color("#e9c46a")
-	var suit_b := Color("#d9604f")
-	var pants := Color("#4f5f9f")
-	var face := Color("#f4e6d8")
-	var hair := Color("#e07b39")
-	var red := Color("#c9344a")
-	var glove := Color("#f3ead9")
-	var teal := Color("#4fa89a")
-	var blocks: Array = [
-		[Rect2(-12, -4, 10, 4), red], [Rect2(2, -4, 10, 4), red], [Rect2(-11, -4, 3, 1), red.lightened(0.3)], [Rect2(3, -4, 3, 1), red.lightened(0.3)],
-		[Rect2(-8, -16, 16, 12), pants], [Rect2(-9, -6, 18, 2), pants.darkened(0.25)], [Rect2(0, -15, 1, 9), pants.darkened(0.3)],
-		[Rect2(-6, -13, 2, 2), glove], [Rect2(3, -11, 2, 2), glove], [Rect2(-3, -9, 2, 2), glove],
-		[Rect2(-9, -29, 9, 14), suit], [Rect2(0, -29, 9, 14), suit_b], [Rect2(-9, -17, 18, 2), suit.darkened(0.35)],
-		[Rect2(-1, -26, 2, 2), red], [Rect2(-1, -22, 2, 2), teal],
-		[Rect2(-10, -31, 20, 3), glove], [Rect2(-10, -29, 2, 1), glove.darkened(0.2)], [Rect2(-4, -29, 2, 1), glove.darkened(0.2)], [Rect2(2, -29, 2, 1), glove.darkened(0.2)], [Rect2(8, -29, 2, 1), glove.darkened(0.2)],
-		[Rect2(-6, -41, 12, 10), face], [Rect2(-6, -41, 12, 1), face.lightened(0.3)],
-		[Rect2(-10, -39, 4, 5), hair], [Rect2(6, -39, 4, 5), hair], [Rect2(-9, -35, 2, 2), hair], [Rect2(7, -35, 2, 2), hair],
-		[Rect2(-1, -35, 3, 3), red], [Rect2(-1, -35, 1, 1), Color.WHITE],
-	]
-	match mood:
-		"catch":
-			blocks.append_array([[Rect2(-13, -38, 4, 10), suit], [Rect2(9, -38, 4, 10), suit_b],
-				[Rect2(-14, -42, 5, 4), glove], [Rect2(9, -42, 5, 4), glove],
-				[Rect2(-4, -38, 2, 2), Color("#2b2440")], [Rect2(2, -38, 2, 2), Color("#2b2440")],
-				[Rect2(-3, -32, 6, 2), red], [Rect2(-2, -31, 4, 1), Color("#7a1f2f")]])
-		"pie":
-			blocks.append_array([[Rect2(-16, -29, 7, 3), suit], [Rect2(9, -29, 7, 3), suit_b],
-				[Rect2(-19, -31, 4, 4), glove], [Rect2(15, -31, 4, 4), glove],
-				[Rect2(-7, -42, 14, 11), Color("#fff1cf")], [Rect2(-5, -31, 3, 2), Color("#fff1cf")], [Rect2(2, -31, 3, 3), Color("#fff1cf")],
-				[Rect2(-4, -40, 3, 2), Color("#f6dcaa")], [Rect2(-1, -44, 3, 3), red]])
-		"dizzy":
-			blocks.append_array([[Rect2(-12, -28, 3, 11), suit], [Rect2(9, -28, 3, 11), suit_b],
-				[Rect2(-13, -18, 4, 4), glove], [Rect2(9, -18, 4, 4), glove],
-				[Rect2(-5, -39, 1, 1), Color("#2b2440")], [Rect2(-3, -39, 1, 1), Color("#2b2440")], [Rect2(-4, -38, 1, 1), Color("#2b2440")],
-				[Rect2(-5, -37, 1, 1), Color("#2b2440")], [Rect2(-3, -37, 1, 1), Color("#2b2440")],
-				[Rect2(2, -39, 1, 1), Color("#2b2440")], [Rect2(4, -39, 1, 1), Color("#2b2440")], [Rect2(3, -38, 1, 1), Color("#2b2440")],
-				[Rect2(2, -37, 1, 1), Color("#2b2440")], [Rect2(4, -37, 1, 1), Color("#2b2440")],
-				[Rect2(-2, -32, 4, 2), Color("#7a1f2f")]])
-		_:
-			blocks.append_array([[Rect2(-13, -28, 4, 8), suit], [Rect2(9, -28, 4, 8), suit_b],
-				[Rect2(-12, -23, 7, 3), suit], [Rect2(5, -23, 7, 3), suit_b],
-				[Rect2(-6, -24, 4, 4), glove], [Rect2(2, -24, 4, 4), glove],
-				[Rect2(-4, -38, 2, 2), Color("#2b2440")], [Rect2(2, -38, 2, 2), Color("#2b2440")],
-				[Rect2(-4, -40, 2, 1), teal], [Rect2(2, -40, 2, 1), teal],
-				[Rect2(-4, -32, 8, 1), red], [Rect2(-4, -33, 1, 1), red], [Rect2(3, -33, 1, 1), red]])
-	return blocks

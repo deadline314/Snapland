@@ -9,6 +9,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## a tomato. Every object is baked pixel art (arcade_pixels.gd) or a shared
 ## material, tinted to the tent's dusk.
 
+const Cast = preload("res://game/minigames/arcade/stage_cast.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 552.0
 ## Where a hanging cloth fills the arch; its top runs up behind the valance.
@@ -33,17 +34,12 @@ const CLOTH_LIGHT := Color(0.86, 0.8, 0.9)
 const PAPER := Color("#f3e8cf")
 const DROP_SECONDS := 0.32
 const LIFT_SECONDS := 0.55
-const ACTOR_SIZE := Vector2i(26, 44)
-const ACTOR_ORIGIN := Vector2i(13, 43)
-const HOST_SIZE := Vector2i(30, 46)
-const HOST_ORIGIN := Vector2i(12, 45)
+const ACTOR_TALL := 176.0
+const HOST_TALL := 184.0
 const HOST_X := 214.0
 
 var _has_tent := false
 var _cloths: Dictionary = {}
-var _actors: Dictionary = {}
-var _hosts: Dictionary = {}
-var _crowd: ImageTexture
 var _tomato: ImageTexture
 
 
@@ -56,11 +52,6 @@ func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.7, 0.64, 0.78))
 	for scene: String in NAMES:
 		_cloths[scene] = Pixels.bake("scenery-cloth|" + scene, CLOTH_TEXELS, func(x: int, y: int) -> Color: return _paint_cloth(scene, x, y))
-	for look: String in ["proud", "tada", "shock", "sorry", "paper"]:
-		_actors[look] = Pixels.bake_blocks("scenery-actor|" + look, ACTOR_SIZE, ACTOR_ORIGIN, _actor_blocks(look))
-	for look: String in ["quiet", "talk", "sweat"]:
-		_hosts[look] = Pixels.bake_blocks("scenery-host|" + look, HOST_SIZE, HOST_ORIGIN, _host_blocks(look))
-	_crowd = Pixels.bake("scenery-crowd", Vector2i(320, 22), Pixels.crowd)
 	_tomato = Pixels.bake("scenery-tomato", Vector2i(7, 7), func(x: int, y: int) -> Color:
 		var offset := (Vector2(x, y) + Vector2(0.5, 0.5) - Vector2(3.5, 3.8)) / 3.4
 		if y == 0 and x == 3:
@@ -179,8 +170,8 @@ func _draw_actor(phase: String, since: float) -> void:
 		feet.y -= absf(sin(now * 5.0)) * 4.0
 	var stretch := squash(newest - DROP_SECONDS, 0.18) if look == "tada" else Vector2.ONE
 	ground_shadow(Vector2(x, FEET_Y + 4.0), Vector2(46, 9), 0.42)
-	draw_set_transform(feet, 0.0, Vector2(facing, 1.0) * stretch * TEXEL)
-	stamp(_actors[look], -Vector2(ACTOR_ORIGIN), 1.0, LAMP)
+	draw_set_transform(feet, 0.0, Vector2(facing, 1.0) * stretch)
+	Cast.draw(self, "king_" + look, ACTOR_TALL, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	if look == "tada" and not reduced_motion:
 		for spark in 4:
@@ -248,11 +239,11 @@ func _draw_paper_actor(out: float) -> void:
 	var rock := 0.0 if reduced_motion else 0.12 * sin(out * 9.0)
 	var feet := Vector2(x, FEET_Y)
 	ground_shadow(Vector2(x, FEET_Y + 4.0), Vector2(40.0 * wide + 6.0, 6), 0.35)
-	draw_set_transform(feet, rock, Vector2(wide * signf(turn if turn != 0.0 else 1.0), 1.0) * TEXEL)
+	draw_set_transform(feet, rock, Vector2(wide * signf(turn if turn != 0.0 else 1.0), 1.0))
 	# A white paper margin, then the flattened print of him.
 	for offset: Vector2 in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 1), Vector2(-1, -1), Vector2(1, -1)]:
-		stamp(_actors["paper"], -Vector2(ACTOR_ORIGIN) + offset, 1.0, Color(4, 4, 4))
-	stamp(_actors["paper"], -Vector2(ACTOR_ORIGIN), 1.0, LAMP)
+		Cast.draw(self, "king_print", ACTOR_TALL, Color.WHITE, offset * TEXEL)
+	Cast.draw(self, "king_proud", ACTOR_TALL, LAMP.lerp(PAPER, 0.4))
 	draw_set_transform(Vector2.ZERO)
 	if wide < 0.2:
 		draw_rect(Rect2(x - 2.0, FEET_Y - 44.0 * TEXEL, 4, 44.0 * TEXEL), PAPER.darkened(0.2))
@@ -280,8 +271,8 @@ func _draw_host() -> void:
 	if look == "talk" and not reduced_motion:
 		feet.y -= absf(sin(now * 14.0)) * 3.0
 	ground_shadow(Vector2(feet.x + 6.0, feet.y + 4.0), Vector2(48, 9), 0.42)
-	draw_set_transform(feet, 0.0, Vector2.ONE * TEXEL)
-	stamp(_hosts[look], -Vector2(HOST_ORIGIN), 1.0, LAMP)
+	draw_set_transform(feet)
+	Cast.draw(self, "host_" + look, HOST_TALL, LAMP)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -383,10 +374,7 @@ func _draw_rail() -> void:
 # --- Audience -----------------------------------------------------------------
 
 func _draw_crowd(phase: String, since: float) -> void:
-	var bob := 0.0 if reduced_motion else roundf(sin(now * 2.0) * 2.0)
-	if phase == "boo" and not reduced_motion:
-		bob = roundf(sin(now * 18.0) * 3.0)
-	stamp(_crowd, Vector2(0, DESIGN.y - 80.0 + bob), TEXEL, Color(0.55, 0.48, 0.6))
+	Cast.front_row(self, Color(0.3, 0.26, 0.36), 0.0 if reduced_motion else now * (9.0 if phase == "boo" else 1.0), 3.0 if phase == "boo" else 2.0)
 	if phase == "boo":
 		for jeer in 4:
 			var rise := 0.0 if reduced_motion else clampf(since / 0.5, 0.0, 1.0) * 24.0
@@ -517,80 +505,3 @@ static func _paint_sea(x: int, y: int) -> Array:
 	if glitter:
 		return [water.lerp(Color("#f2c88a"), 0.6), 0.5]
 	return [water, 0.8 if crest else -0.1]
-
-
-# --- Figures ------------------------------------------------------------------
-
-## The actor in texels around his feet (y up is negative), facing right: a ham
-## in a paper crown, ruff collar, red doublet and a midnight cape.
-static func _actor_blocks(look: String) -> Array:
-	var cape := Color("#34406e")
-	var doublet := Color("#b8463f")
-	var trim := Color("#e9b85c")
-	var tights := Color("#5a4a7a")
-	var skin := Color("#f0c8a0")
-	var ink := Color("#2b2440")
-	var ruff := Color("#f3ead9")
-	if look == "paper":
-		var faded: Array = _actor_blocks("proud")
-		for block: Array in faded:
-			block[1] = (block[1] as Color).lerp(PAPER, 0.4)
-		return faded
-	var arms_up := look == "tada"
-	var blocks: Array = [
-		[Rect2(-8, -30, 16, 22), cape], [Rect2(-9, -12, 18, 4), cape.darkened(0.2)],
-		[Rect2(-5, -3, 4, 3), Color("#4a3428")], [Rect2(1, -3, 5, 3), Color("#4a3428")],
-		[Rect2(-4, -14, 3, 11), tights], [Rect2(1, -14, 3, 11), tights],
-		[Rect2(-6, -28, 12, 15), doublet], [Rect2(-6, -16, 12, 2), trim], [Rect2(-1, -28, 2, 12), trim],
-		[Rect2(-7, -31, 14, 3), ruff], [Rect2(-6, -30, 2, 1), ruff.darkened(0.15)], [Rect2(0, -30, 2, 1), ruff.darkened(0.15)],
-		[Rect2(-5, -40, 10, 9), skin], [Rect2(-5, -40, 10, 1), skin.lightened(0.2)],
-		[Rect2(-6, -42, 12, 3), trim], [Rect2(-6, -44, 2, 2), trim], [Rect2(-1, -45, 2, 3), trim], [Rect2(4, -44, 2, 2), trim],
-		[Rect2(-1, -42, 2, 1), Color("#c9344a")],
-		[Rect2(-3, -34, 7, 1), Color("#5a3a2a")], [Rect2(-4, -33, 2, 1), Color("#5a3a2a")], [Rect2(3, -33, 2, 1), Color("#5a3a2a")],
-	]
-	if arms_up:
-		blocks.append_array([[Rect2(-10, -40, 3, 12), doublet], [Rect2(7, -40, 3, 12), doublet], [Rect2(-10, -43, 3, 3), skin], [Rect2(7, -43, 3, 3), skin]])
-	else:
-		blocks.append_array([[Rect2(-9, -28, 3, 11), doublet], [Rect2(6, -28, 3, 11), doublet], [Rect2(-9, -17, 3, 3), skin], [Rect2(6, -17, 3, 3), skin]])
-	match look:
-		"shock":
-			blocks.append_array([[Rect2(-3, -38, 2, 2), ink], [Rect2(2, -38, 2, 2), ink], [Rect2(-1, -33, 3, 2), Color("#7a1f2f")]])
-		"sorry":
-			blocks.append_array([[Rect2(-3, -37, 2, 1), ink], [Rect2(2, -37, 2, 1), ink], [Rect2(-4, -39, 2, 1), ink], [Rect2(3, -39, 2, 1), ink],
-				[Rect2(-1, -32, 3, 1), ink], [Rect2(6, -39, 1, 2), Color("#9fdcff")]])
-		_:
-			blocks.append_array([[Rect2(-3, -37, 2, 2), ink], [Rect2(2, -37, 2, 2), ink], [Rect2(-2, -32, 5, 1), Color("#c9344a")],
-				[Rect2(-4, -35, 2, 1), Color("#f08c8c")], [Rect2(3, -35, 2, 1), Color("#f08c8c")]])
-	return blocks
-
-
-## The ringmaster in texels around his feet, megaphone raised to the right.
-static func _host_blocks(look: String) -> Array:
-	var coat := Color("#a83a3a")
-	var gold := Color("#e9b85c")
-	var hat := Color("#2b2440")
-	var skin := Color("#f0c8a0")
-	var ink := Color("#2b2440")
-	var brass := Color("#c9953e")
-	var blocks: Array = [
-		[Rect2(-5, -3, 4, 3), Color("#2b2440")], [Rect2(1, -3, 4, 3), Color("#2b2440")],
-		[Rect2(-4, -15, 3, 12), Color("#f3ead9")], [Rect2(1, -15, 3, 12), Color("#f3ead9")],
-		[Rect2(-7, -30, 14, 17), coat], [Rect2(-7, -14, 4, 6), coat], [Rect2(3, -14, 4, 6), coat],
-		[Rect2(-2, -30, 4, 10), Color("#f3ead9")], [Rect2(-1, -28, 2, 1), gold], [Rect2(-1, -25, 2, 1), gold],
-		[Rect2(-7, -30, 14, 2), gold.darkened(0.2)],
-		[Rect2(-5, -39, 10, 9), skin], [Rect2(-5, -39, 10, 1), skin.lightened(0.2)],
-		[Rect2(-7, -40, 14, 2), hat], [Rect2(-5, -46, 10, 6), hat], [Rect2(-5, -42, 10, 1), Color("#c9344a")],
-		[Rect2(-3, -34, 7, 1), Color("#5a3a2a")], [Rect2(-5, -33, 3, 1), Color("#5a3a2a")], [Rect2(3, -33, 3, 1), Color("#5a3a2a")],
-		[Rect2(-9, -29, 3, 11), coat], [Rect2(-9, -18, 3, 3), skin],
-		# The arm and brass megaphone toward the stage.
-		[Rect2(6, -30, 4, 3), coat], [Rect2(8, -33, 3, 4), skin],
-		[Rect2(10, -35, 4, 6), brass], [Rect2(14, -36, 4, 8), brass], [Rect2(18, -38, 4, 12), brass], [Rect2(22, -39, 2, 14), brass.lightened(0.25)],
-	]
-	match look:
-		"talk":
-			blocks.append_array([[Rect2(-2, -37, 2, 2), ink], [Rect2(2, -37, 2, 2), ink], [Rect2(0, -32, 3, 2), Color("#7a1f2f")]])
-		"sweat":
-			blocks.append_array([[Rect2(-2, -37, 2, 1), ink], [Rect2(2, -37, 2, 1), ink], [Rect2(0, -32, 3, 1), ink], [Rect2(-6, -38, 1, 2), Color("#9fdcff")]])
-		_:
-			blocks.append_array([[Rect2(-2, -37, 2, 2), ink], [Rect2(2, -37, 2, 2), ink], [Rect2(-1, -32, 4, 1), Color("#c9344a")]])
-	return blocks

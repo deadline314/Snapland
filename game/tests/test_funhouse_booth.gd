@@ -30,7 +30,7 @@ func _run() -> void:
 
 func _declares_a_readable_part_set() -> void:
 	_check(Faces.PARTS.size() == Booth.REELS and Faces.OPTIONS >= 6, "three bands with at least six parts each")
-	var sheet: Image = Faces._paint_atlas()
+	var sheet: Image = Faces.atlas().get_image()
 	for reel in Booth.REELS:
 		var names: Dictionary = {}
 		var pictures: Dictionary = {}
@@ -41,8 +41,23 @@ func _declares_a_readable_part_set() -> void:
 			pictures[tile.get_data()] = true
 		_check(names.size() == Faces.OPTIONS * 2 and pictures.size() == Faces.OPTIONS * 2, "every part and decoy of band %d looks different" % reel)
 		for id in Faces.OPTIONS:
-			_check(Faces.PARTS[reel][id].color != Faces.PARTS[reel][id].decoy, "a decoy is the same shape in another colour")
+			_check(_changed(sheet, Rect2i(Faces.region(reel, id)), Rect2i(Faces.region(reel, id + Faces.OPTIONS))) > 0.2, "decoy %d of band %d is the same shape in a clearly different colour" % [id, reel])
 	_check(not sheet.get_region(Rect2i(Faces.head_region())).is_invisible(), "the head is painted")
+
+
+## Share of a part's pixels whose colour is far off in its decoy; 0 when the shapes differ.
+func _changed(sheet: Image, right: Rect2i, wrong: Rect2i) -> float:
+	var there := 0
+	var other := 0
+	for y in right.size.y:
+		for x in right.size.x:
+			var a := sheet.get_pixelv(right.position + Vector2i(x, y))
+			var b := sheet.get_pixelv(wrong.position + Vector2i(x, y))
+			if (a.a > 0.5) != (b.a > 0.5): return 0.0
+			if a.a <= 0.5: continue
+			there += 1
+			if Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length() > 0.3: other += 1
+	return other / float(maxi(1, there))
 
 
 func _stops_in_order_and_scores() -> void:

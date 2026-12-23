@@ -5,6 +5,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## a fan hung from the rigging. Every object is baked pixel art
 ## (arcade_pixels.gd) or a shared material, tinted to the tent's dusk.
 
+const Cast = preload("res://game/minigames/arcade/stage_cast.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 556.0
@@ -21,6 +22,7 @@ const SUIT := Color("#c9c3d6")
 const HELMET := Color("#c9483d")
 const SKIN := Color("#f4e6d8")
 const LAMP := Color(1.0, 0.94, 0.9)
+const CLOWN_TALL := 124.0
 const TROUGH_TOP := 540.0
 const TROUGH_BOTTOM := 632.0
 const NET_Y := 486.0
@@ -36,10 +38,6 @@ var _carriage: ImageTexture
 var _wheel: ImageTexture
 var _canvas: ImageTexture
 var _fan_cage: ImageTexture
-var _ball: ImageTexture
-var _sit: ImageTexture
-var _wet: ImageTexture
-var _legs: ImageTexture
 var _helmet: ImageTexture
 
 
@@ -55,24 +53,6 @@ func _ready() -> void:
 	_wheel = Pixels.bake("cannon-wheel", Vector2i(16, 16), _paint_wheel)
 	_canvas = Pixels.bake("cannon-canvas", Vector2i(34, 110), _paint_canvas)
 	_fan_cage = Pixels.bake("cannon-fan", Vector2i(26, 26), _paint_fan)
-	_ball = Pixels.bake_blocks("cannon-ball", Vector2i(18, 18), Vector2i(9, 9), [
-		[Rect2(-8, -6, 16, 13), SUIT], [Rect2(-8, 3, 16, 3), SUIT.darkened(0.2)], [Rect2(-2, -2, 4, 4), Color("#e9b85c")],
-		[Rect2(-6, -9, 12, 7), HELMET], [Rect2(-1, -9, 2, 7), CANVAS], [Rect2(-4, -4, 8, 2), Color("#4fa89a")],
-		[Rect2(-9, 1, 4, 4), CANVAS], [Rect2(5, 1, 4, 4), CANVAS], [Rect2(-5, 6, 4, 3), HELMET.darkened(0.2)], [Rect2(1, 6, 4, 3), HELMET.darkened(0.2)]])
-	_sit = Pixels.bake_blocks("cannon-sit", Vector2i(26, 26), Vector2i(13, 24), [
-		[Rect2(-9, -4, 7, 4), HELMET.darkened(0.2)], [Rect2(2, -4, 7, 4), HELMET.darkened(0.2)],
-		[Rect2(-6, -14, 12, 11), SUIT], [Rect2(-2, -11, 4, 4), Color("#e9b85c")],
-		[Rect2(-11, -22, 4, 10), SUIT], [Rect2(7, -22, 4, 10), SUIT], [Rect2(-12, -24, 4, 3), CANVAS], [Rect2(8, -24, 4, 3), CANVAS],
-		[Rect2(-5, -23, 10, 9), SKIN], [Rect2(-6, -25, 12, 5), HELMET], [Rect2(-1, -25, 2, 5), CANVAS],
-		[Rect2(-4, -19, 3, 2), Color("#2b2440")], [Rect2(1, -19, 3, 2), Color("#2b2440")], [Rect2(-1, -17, 2, 2), HELMET], [Rect2(-3, -15, 6, 1), HELMET.darkened(0.3)]])
-	_wet = Pixels.bake_blocks("cannon-wet", Vector2i(30, 16), Vector2i(15, 15), [
-		[Rect2(-14, -7, 6, 3), SUIT], [Rect2(8, -10, 6, 3), SUIT], [Rect2(-15, -9, 3, 3), CANVAS], [Rect2(12, -12, 3, 3), CANVAS],
-		[Rect2(-6, -6, 12, 6), SUIT], [Rect2(-5, -14, 10, 9), SKIN], [Rect2(-6, -16, 12, 5), HELMET], [Rect2(-1, -16, 2, 5), CANVAS],
-		[Rect2(-5, -11, 10, 3), Color("#4fa89a")], [Rect2(-4, -11, 3, 2), Color("#bfe6e8")], [Rect2(1, -11, 3, 2), Color("#bfe6e8")],
-		[Rect2(-2, -7, 4, 2), Color("#7a1f2f")]])
-	_legs = Pixels.bake_blocks("cannon-legs", Vector2i(14, 20), Vector2i(0, 10), [
-		[Rect2(0, -7, 10, 5), SUIT], [Rect2(0, 2, 10, 5), SUIT], [Rect2(4, -7, 2, 5), HELMET], [Rect2(4, 2, 2, 5), HELMET],
-		[Rect2(10, -9, 4, 6), HELMET.darkened(0.2)], [Rect2(10, 1, 4, 6), HELMET.darkened(0.2)]])
 	_helmet = Pixels.bake_blocks("cannon-helmet", Vector2i(12, 8), Vector2i(6, 8), [
 		[Rect2(-5, -8, 10, 5), HELMET], [Rect2(-1, -8, 2, 5), CANVAS], [Rect2(-4, -4, 8, 3), SKIN], [Rect2(-4, -4, 8, 1), Color("#4fa89a")]])
 
@@ -158,8 +138,8 @@ func _draw_net(phase: String, since: float) -> void:
 		var at := Vector2(centre + float(state.get("land_offset", 0.0)), NET_Y + sag * 0.8 - 6.0)
 		var hop := 0.0 if reduced_motion else -60.0 * exp(-since * 3.0) * absf(sin(since * 9.0))
 		var stretch := squash(since, 0.25, 0.4)
-		draw_set_transform(at + Vector2(0, hop), 0.0, stretch * TEXEL)
-		stamp(_sit, Vector2(-13, -24), 1.0, LAMP)
+		draw_set_transform(at + Vector2(0, hop), 0.0, stretch)
+		Cast.draw(self, "clown_catch", CLOWN_TALL, LAMP, Vector2(0, CLOWN_TALL * 0.26), 0.0, 0.8)
 		draw_set_transform(Vector2.ZERO)
 
 
@@ -294,8 +274,8 @@ func _draw_flight(since: float) -> void:
 	for trail in 4:
 		var behind := _shot_point(maxf(0.0, share - 0.04 * (trail + 1)))
 		draw_rect(Rect2(behind - Vector2(5, 5), Vector2(10, 10)), Color(1, 0.94, 0.8, 0.35 - trail * 0.08))
-	draw_set_transform(at, 0.0 if reduced_motion else now * 14.0, Vector2.ONE * TEXEL)
-	stamp(_ball, Vector2(-9, -9), 1.0, LAMP)
+	draw_set_transform(at, 0.0 if reduced_motion else now * 14.0)
+	Cast.draw(self, "clown_ball", CLOWN_TALL, LAMP, Vector2(0, 36))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -304,8 +284,8 @@ func _draw_splash(since: float) -> void:
 	var x := clampf(float(state.get("land_x", 600.0)), float(state.get("trough_x", 300.0)) + 40.0, _wall_x() - 40.0)
 	var surface := TROUGH_TOP + 10.0
 	var rise := 1.0 if reduced_motion else smoothstep(0.15, 0.6, since)
-	draw_set_transform(Vector2(x, surface + 10.0 + 24.0 * (1.0 - rise)), 0.0, Vector2.ONE * TEXEL)
-	stamp(_wet, Vector2(-15, -15), 1.0, LAMP)
+	draw_set_transform(Vector2(x, surface + 10.0 + 24.0 * (1.0 - rise)))
+	Cast.draw(self, "clown_shock", CLOWN_TALL, LAMP, Vector2(0, CLOWN_TALL * 0.42), 0.0, 0.62)
 	draw_set_transform(Vector2.ZERO)
 	if not reduced_motion and since < 0.9:
 		for drop in 12:
@@ -335,8 +315,8 @@ func _draw_stuck(since: float) -> void:
 	draw_colored_polygon(rim, CANVAS.darkened(0.1))
 	draw_colored_polygon(hole, INK)
 	var kick := 0.0 if reduced_motion else sin(since * 16.0) * 0.3
-	draw_set_transform(Vector2(x + 24.0, y), PI + kick, Vector2.ONE * 6.0)
-	stamp(_legs, Vector2(0, -10), 1.0, LAMP)
+	draw_set_transform(Vector2(x + 24.0, y), PI * 0.5 + kick)
+	Cast.draw(self, "clown_dizzy", CLOWN_TALL * 1.3, LAMP, Vector2(0, CLOWN_TALL * 0.4), 0.69)
 	draw_set_transform(Vector2.ZERO)
 	if since < 0.4 and not reduced_motion:
 		for bit in 6:

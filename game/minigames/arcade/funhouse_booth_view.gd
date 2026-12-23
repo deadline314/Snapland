@@ -231,8 +231,8 @@ func _draw_reflection() -> void:
 			if seen.size.x <= 0.0:
 				continue
 			var source := Faces.region(reel, int(band[posmod(index, band.size())]))
-			source.position.x += (seen.position.x - part.position.x) / UNIT
-			source.size.x = seen.size.x / UNIT
+			source.position.x += (seen.position.x - part.position.x) / UNIT * Faces.DETAIL
+			source.size.x = seen.size.x / UNIT * Faces.DETAIL
 			draw_texture_rect_region(sheet, seen, source)
 		if reel == stopped and not printing:
 			draw_rect(row_rect.grow(-2.0), Color(GOLD, 0.55 + 0.35 * pulse(2.2)), false, 4.0)

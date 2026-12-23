@@ -7,6 +7,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## Every object is baked pixel art (arcade_pixels.gd, arcade_hero.gd) or a
 ## shared material.
 
+const Cast = preload("res://game/minigames/arcade/stage_cast.gd")
 const TENT_ART := "res://assets/world/circus-tent.webp"
 const FLOOR_TOP := 430.0
 ## Tile rows from the back: top edge, height and tile width.
@@ -24,7 +25,6 @@ const TILE_TONES: Array[Color] = [Color("#5a3560"), Color("#34486a")]
 
 var _has_tent := false
 var _lamp: ImageTexture
-var _crowd: ImageTexture
 
 
 func _init() -> void:
@@ -35,7 +35,6 @@ func _init() -> void:
 func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.55, 0.5, 0.64))
 	_lamp = Pixels.bake("spot-lamp", Vector2i(14, 16), _paint_lamp)
-	_crowd = Pixels.bake("spot-crowd", Vector2i(320, 22), Pixels.crowd)
 
 
 func _draw_backdrop() -> void:
@@ -188,8 +187,7 @@ func _draw_hero(phase: String) -> void:
 # --- Audience and blackout ----------------------------------------------------------
 
 func _draw_crowd() -> void:
-	var bob := 0.0 if reduced_motion else roundf(sin(now * 2.0) * 2.0)
-	stamp(_crowd, Vector2(0, DESIGN.y - 76.0 + bob), TEXEL, Color(0.42, 0.36, 0.5))
+	Cast.front_row(self, Color(0.24, 0.2, 0.3), 0.0 if reduced_motion else now)
 
 
 ## Everything goes black; only the hero's two eyes blink where the head was.

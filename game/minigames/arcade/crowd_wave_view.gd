@@ -1,10 +1,12 @@
 extends "res://game/minigames/arcade/arcade_view.gd"
-## Picture for 人浪點名: three tiers of wooden bleachers fill the tent, packed
-## with spectators whose legs hide behind each bench's rail. A wave of them rises
-## with arms up as it sweeps across; the hero sits in the front row with a tub of
-## popcorn. Stand alone and every head turns to stare while the popcorn spills
-## over the bench. Every object is baked pixel art (arcade_pixels.gd,
-## arcade_hero.gd) or a shared material.
+## Picture for 人浪點名: three tiers of wooden bleachers fill the tent, and the
+## people in them are the island's own visitors (ART-137): whoever the stickers
+## have brought back sits there in colour, the rest are still dark shapes. A wave
+## of them rises for a pose as it sweeps across; the hero sits in the front row
+## with a tub of popcorn. Stand alone and every head turns to stare while the
+## popcorn spills over the bench.
+
+const Homecomers = preload("res://game/world/homecomers.gd")
 
 const TENT_ART := "res://assets/world/circus-tent.webp"
 ## Rows from the back: bench top, figure scale and seat spacing.
@@ -12,17 +14,15 @@ const BENCH_Y: Array[float] = [392.0, 516.0, 652.0]
 const ROW_SCALE: Array[float] = [3.2, 3.8, 4.4]
 const SPACING: Array[float] = [84.0, 100.0, 116.0]
 const WAVE_WIDTH := 150.0
-const LOOKS := 12
-const FIGURE := Vector2i(18, 30)
-const ORIGIN := Vector2i(9, 30)
 const LAMP := Color(0.92, 0.87, 0.95)
 const WOOD := Color("#7a5238")
-const SHIRTS: Array[Color] = [Color("#c9483d"), Color("#2f8a8c"), Color("#e9b85c"), Color("#7a4f9a"), Color("#4f7a3a"), Color("#e07a9a")]
-const HAIRS: Array[Color] = [Color("#3b2a20"), Color("#8a5a34"), Color("#2b2440"), Color("#c9a46a"), Color("#6a3a2a")]
-const SKINS: Array[Color] = [Color("#f0c8a0"), Color("#d9a07a"), Color("#a8704a"), Color("#f4d8b8")]
+## Screen pixels per sheet pixel for each step of ROW_SCALE.
+const PRINT := 0.2
+const AWAY := Color(0.5, 0.49, 0.72)
 
 var _has_tent := false
-var _figures: Dictionary = {}
+## Who sits where: "zone:number", with the pictures and whether they are back.
+var _fans: Array[Dictionary] = []
 var _tub: ImageTexture
 
 
@@ -33,9 +33,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.62, 0.56, 0.7))
-	for look in LOOKS:
-		for pose: String in ["sit", "up", "stare"]:
-			_figures["%d|%s" % [look, pose]] = Pixels.bake_blocks("wave-fan|%d|%s" % [look, pose], FIGURE, ORIGIN, _fan_blocks(look, pose))
+	_seat_fans()
 	_tub = Pixels.bake_blocks("wave-tub", Vector2i(12, 14), Vector2i(6, 14), [
 		[Rect2(-5, -10, 10, 10), Color("#f3ead9")], [Rect2(-5, -10, 2, 10), Color("#c9483d")], [Rect2(-1, -10, 2, 10), Color("#c9483d")], [Rect2(3, -10, 2, 10), Color("#c9483d")],
 		[Rect2(-6, -14, 12, 4), Color("#fff0c0")], [Rect2(-4, -15, 3, 2), Color("#fff6d8")], [Rect2(1, -15, 3, 2), Color("#f4e0a0")]])
@@ -44,7 +42,7 @@ func _ready() -> void:
 func _draw_backdrop() -> void:
 	if not _has_tent:
 		draw_rect(Rect2(Vector2.ZERO, DESIGN), Color("#2b1f3a"))
-	vignette(0.45)
+	vignette(0.25)
 
 
 func _draw_scene() -> void:
@@ -72,6 +70,32 @@ func _seats(row: int) -> Array[float]:
 	return seats
 
 
+## Everybody of the album, in an order that mixes the zones.
+func _seat_fans() -> void:
+	var progress := get_node_or_null("/root/Progress")
+	var people: Dictionary = Homecomers.table().people
+	for number in Homecomers.KINDS.size():
+		for zone: String in people:
+			var id := "%s:%d" % [zone, number]
+			var cells := {}
+			for cell: String in ["look", "pose", "own"]: cells[cell] = Homecomers.portrait(id, cell)
+			if (cells.look as Array).is_empty(): continue
+			_fans.append({"cells": cells, "back": progress == null or progress.photos.has(Homecomers.photo_of(id))})
+
+
+## One of them, soles at `feet`; the bench in front hides the legs of those who sit.
+func _draw_fan(index: int, pose: String, feet: Vector2, flip: float, scale_by: float, tint: Color) -> void:
+	if index >= _fans.size(): return
+	var fan := _fans[index]
+	var made: Array = fan.cells["pose" if pose == "up" else "look"]
+	var area: Rect2 = made[1]
+	var size := scale_by * PRINT
+	var sunk := 0.0 if pose == "up" else area.size.y * 0.3 * size
+	draw_set_transform(feet + Vector2(0, sunk + 26.0 * size), 0.0, Vector2(flip, 1.0) * size)
+	draw_texture_rect_region(made[0], Rect2(-float(made[2]), -area.size.y, area.size.x, area.size.y), area, tint if fan.back else AWAY)
+	draw_set_transform(Vector2.ZERO)
+
+
 ## How far the seat at `x` is standing, 0 seated to 1 up.
 func _lift(x: float) -> float:
 	var hero_x := float(state.get("hero_x", 640.0))
@@ -96,7 +120,6 @@ func _draw_row(row: int, phase: String) -> void:
 		if row == 2 and absf(x - hero_x) < 1.0:
 			continue
 		var seat := int(roundf(x / SPACING[row])) + row * 7
-		var look := posmod(seat * 7 + row * 5, LOOKS)
 		# Nobody sits exactly on the grid.
 		x += (Pixels.noise(seat, row, 3) - 0.5) * 12.0
 		var lift := 0.0 if phase == "alone" else _lift(x)
@@ -113,9 +136,7 @@ func _draw_row(row: int, phase: String) -> void:
 		var feet := Vector2(x, bench + lerpf(12.0 + Pixels.noise(seat, row, 5) * 2.0, -3.0, lift) * scale_by)
 		if not reduced_motion and pose == "sit":
 			feet.y += roundf(sin(now * 1.7 + seat) * 1.0)
-		draw_set_transform(feet, 0.0, Vector2(flip, 1.0) * scale_by)
-		stamp(_figures["%d|%s" % [look, pose]], -Vector2(ORIGIN), 1.0, tint)
-		draw_set_transform(Vector2.ZERO)
+		_draw_fan(posmod(seat * 37 + row * 61, maxi(1, _fans.size())), pose, feet, flip, scale_by, tint)
 
 
 ## A bleacher step: a plank seat with a lit lip whose rail hides the seated
@@ -125,7 +146,7 @@ func _draw_bench(row: int) -> void:
 	var top := BENCH_Y[row]
 	var riser_bottom := BENCH_Y[row + 1] if row < 2 else DESIGN.y
 	var tone := WOOD.darkened(0.1 * (2 - row))
-	panel(Rect2(-8, top + height, DESIGN.x + 16.0, maxf(0.0, riser_bottom - top - height)), "planks_v", tone.darkened(0.35), Pixels.CLEAR, 3.0, LAMP)
+	panel(Rect2(-8, top + height, DESIGN.x + 16.0, maxf(0.0, riser_bottom - top - height)), "planks_v", tone.darkened(0.62), Pixels.CLEAR, 3.0, LAMP)
 	for band in 3:
 		draw_rect(Rect2(0, top + height + band * 8.0, DESIGN.x, 8), Color(0.05, 0.02, 0.08, 0.3 - band * 0.09))
 	panel(Rect2(-8, top, DESIGN.x + 16.0, height), "planks", tone, Pixels.CLEAR, 2.0 + row * 0.5, LAMP)
@@ -189,55 +210,3 @@ func _draw_alone(since: float) -> void:
 			var at := Vector2(180.0 + dots * 300.0, BENCH_Y[dots % 2] - 120.0)
 			label(at, "……", 22, CREAM, 1.0, 0.85)
 		label(Vector2(feet.x + 210.0, BENCH_Y[2] - 160.0), "唧唧…", 22, CREAM, 1.0, 0.8)
-
-
-# --- Spectators ---------------------------------------------------------------------
-
-## A seated spectator in texels around their feet: legs, shirt, arms, head,
-## with one of several hair styles, hats, glasses and shirt patterns.
-static func _fan_blocks(look: int, pose: String) -> Array:
-	var shirt: Color = SHIRTS[look % SHIRTS.size()]
-	var hair: Color = HAIRS[(look * 3 + 1) % HAIRS.size()]
-	var skin: Color = SKINS[(look * 5 + 2) % SKINS.size()]
-	var trouser := Color("#3b3550") if look % 2 == 0 else Color("#4a3f30")
-	var ink := Color("#2b2440")
-	var blocks: Array = [
-		[Rect2(-4, -10, 3, 10), trouser], [Rect2(1, -10, 3, 10), trouser],
-		[Rect2(-5, -20, 10, 11), shirt], [Rect2(-5, -12, 10, 2), shirt.darkened(0.2)],
-	]
-	if look % 4 == 1:
-		blocks.append_array([[Rect2(-5, -18, 10, 1), shirt.lightened(0.45)], [Rect2(-5, -15, 10, 1), shirt.lightened(0.45)]])
-	elif look % 4 == 3:
-		blocks.append([Rect2(-1, -20, 2, 8), Color("#f3ead9")])
-	blocks.append_array([[Rect2(-4, -28, 8, 8), skin], [Rect2(-4, -28, 8, 1), skin.lightened(0.15)]])
-	match look % 4:
-		0:
-			blocks.append_array([[Rect2(-5, -30, 10, 3), hair], [Rect2(-5, -27, 2, 3), hair]])
-		1:
-			blocks.append_array([[Rect2(-5, -30, 10, 3), hair], [Rect2(-2, -33, 4, 3), hair], [Rect2(-5, -27, 1, 5), hair], [Rect2(4, -27, 1, 5), hair]])
-		2:
-			blocks.append_array([[Rect2(-5, -30, 10, 2), hair], [Rect2(-4, -32, 2, 2), hair], [Rect2(0, -32, 2, 2), hair], [Rect2(3, -31, 2, 1), hair]])
-		_:
-			blocks.append_array([[Rect2(-5, -30, 10, 3), hair], [Rect2(-6, -28, 2, 7), hair], [Rect2(4, -28, 2, 7), hair]])
-	match look % 6:
-		2:
-			blocks.append_array([[Rect2(-6, -31, 12, 2), Color("#c9483d")], [Rect2(-4, -34, 8, 3), Color("#c9483d")], [Rect2(-4, -32, 8, 1), Color("#f3ead9")]])
-		5:
-			blocks.append_array([[Rect2(-5, -31, 11, 2), Color("#3b3550")], [Rect2(1, -31, 6, 1), Color("#3b3550")]])
-	var specs := look % 5 == 4
-	match pose:
-		"up":
-			blocks.append_array([[Rect2(-8, -29, 3, 10), shirt], [Rect2(5, -29, 3, 10), shirt], [Rect2(-8, -31, 3, 2), skin], [Rect2(5, -31, 3, 2), skin],
-				[Rect2(-3, -25, 2, 2), ink], [Rect2(1, -25, 2, 2), ink], [Rect2(-2, -22, 4, 2), Color("#7a1f2f")]])
-		"stare":
-			# Head turned toward the hero: big round eyes looking the same way, mouth flat.
-			blocks.append_array([[Rect2(-7, -19, 3, 8), shirt], [Rect2(4, -19, 3, 8), shirt],
-				[Rect2(-2, -26, 3, 3), Color.WHITE], [Rect2(2, -26, 3, 3), Color.WHITE], [Rect2(0, -25, 1, 2), ink], [Rect2(4, -25, 1, 2), ink],
-				[Rect2(-2, -27, 3, 1), ink], [Rect2(2, -27, 3, 1), ink], [Rect2(0, -22, 3, 1), ink]])
-			specs = false
-		_:
-			blocks.append_array([[Rect2(-7, -19, 3, 8), shirt], [Rect2(4, -19, 3, 8), shirt], [Rect2(-7, -11, 3, 2), skin], [Rect2(4, -11, 3, 2), skin],
-				[Rect2(-3, -25, 2, 2), ink], [Rect2(1, -25, 2, 2), ink], [Rect2(-2, -22, 4, 1), Color("#c9344a")]])
-	if specs:
-		blocks.append_array([[Rect2(-4, -26, 3, 3), Color("#2b2440")], [Rect2(1, -26, 3, 3), Color("#2b2440")], [Rect2(-3, -25, 1, 1), Color("#9fd0e6")], [Rect2(2, -25, 1, 1), Color("#9fd0e6")]])
-	return blocks

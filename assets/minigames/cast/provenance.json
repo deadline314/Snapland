@@ -1,0 +1,67 @@
+{
+ "model": "Qwen Image 2.1 (local, tools/art/qwen.py)",
+ "date": "2026-12-24",
+ "packed_by": "tools/art/pack_cast.py",
+ "pictures": {
+  "clown_a": {
+   "prompt": "Image 1 shows the body proportions, size and drawing style of the characters in this game. Remove those characters and draw one completely different person instead, four times, side by side with wide empty gaps, in EXACTLY the same body proportions, size and style as in image 1: huge head, more than one third of the whole height, short compact body, short legs, big hands, big shoes. Nothing of their clothes, hair or caps stays. The new person: a cute cheerful young circus clown with the same round childlike face as the characters in image 1, ordinary warm skin without any white make-up, soft fluffy orange curls, a tiny teal cone party hat with a white pompom tilted on the hair, small round red nose, rosy cheeks, big friendly dark eyes, wide cream ruff, an oversized round mustard yellow romper with dark red patches and three teal pompoms, white gloves, big round dark red shoes. Funny and lovable, never scary. The SAME new person four times, same clothes, same colours, same size. From left to right: 1) front view, standing with bent arms, both open gloves ready in front of the belly, small smile. 2) front view, both arms stretched straight up above the head, open gloves, happy open mouth. 3) front view, arms spread to the sides, a round splat of whipped cream on the face with two blinking eyes looking out of it and a cherry on the nose. 4) front view, dizzy, arms hanging down, little spiral eyes, small wavy mouth, funny. High quality pixel art with visible square pixels, thick dark navy outline like image 1, faded theme park colours, slightly worn costume. Two arms and two legs in every drawing. Transparent background, isolated cut-out with an empty alpha channel behind it. No ground, no shadow, no text, no letters, no frame.",
+   "seed": 1240,
+   "w": 1536,
+   "h": 768
+  },
+  "clown_b": {
+   "prompt": "Image 1 shows the body proportions, size and drawing style of the characters in this game. Remove those characters and draw one completely different person instead, four times, side by side with wide empty gaps, in EXACTLY the same body proportions, size and style as in image 1: huge head, more than one third of the whole height, short compact body, short legs, big hands, big shoes. Nothing of their clothes, hair or caps stays. The new person: a cute cheerful young circus clown with the same round childlike face as the characters in image 1, ordinary warm skin without any white make-up, soft fluffy orange curls, a tiny teal cone party hat with a white pompom tilted on the hair, small round red nose, rosy cheeks, big friendly dark eyes, wide cream ruff, an oversized round mustard yellow romper with dark red patches and three teal pompoms, white gloves, big round dark red shoes. Funny and lovable, never scary. The SAME new person four times, same clothes, same colours, same size. From left to right: 1) side view walking carefully to the right, both hands together in front of the chest as if holding a pole that is not drawn, calm smile. 2) the same side view and the same hands, nervous, round eyes, tiny wavy mouth, one sweat drop. 3) side view to the right, standing straight, both arms thrown up, surprised, round eyes, small round open mouth, funny. 4) curled up into a tight round ball like a flying acrobat, wearing a small brown leather helmet with goggles, knees at the chest. High quality pixel art with visible square pixels, thick dark navy outline like image 1, faded theme park colours, slightly worn costume. Two arms and two legs in every drawing. Transparent background, isolated cut-out with an empty alpha channel behind it. No ground, no shadow, no text, no letters, no frame. Image 2 shows exactly the person to draw: copy the face, hair and costume from image 2.",
+   "seed": 1241,
+   "w": 1536,
+   "h": 768
+  },
+  "host": {
+   "prompt": "Image 1 shows the body proportions, size and drawing style of the characters in this game. Remove those characters and draw one completely different person instead, three times, side by side with wide empty gaps, in EXACTLY the same body proportions, size and style as in image 1: huge head, more than one third of the whole height, short compact body, short legs, big hands, big shoes. Nothing of their clothes, hair or caps stays. The new person: a circus announcer with a black top hat with a dark red band, curled brown moustache, long dark red tail coat with worn golden braid, cream waistcoat, white trousers, black boots. He always holds a brass megaphone in one hand. The SAME new person three times, same clothes, same colours, same size. From left to right: 1) three-quarter view facing right, megaphone lowered at the side, polite smile. 2) three-quarter view facing right, calling through the megaphone raised to the mouth. 3) three-quarter view facing right, megaphone lowered, embarrassed, sweat drops on the forehead, one hand at the collar. High quality pixel art with visible square pixels, thick dark navy outline like image 1, faded theme park colours, slightly worn costume. Two arms and two legs in every drawing. Transparent background, isolated cut-out with an empty alpha channel behind it. No ground, no shadow, no text, no letters, no frame.",
+   "seed": 1212,
+   "w": 1536,
+   "h": 768
+  },
+  "king": {
+   "prompt": "Image 1 shows the body proportions, size and drawing style of the characters in this game. Remove those characters and draw one completely different person instead, three times, side by side with wide empty gaps, in EXACTLY the same body proportions, size and style as in image 1: huge head, more than one third of the whole height, short compact body, short legs, big hands, big shoes. Nothing of their clothes, hair or caps stays. The new person: a stage actor playing a king, small golden paper crown, short brown beard, white ruff, faded red doublet with golden trim, dark blue cape, violet tights, brown shoes. The SAME new person three times, same clothes, same colours, same size. From left to right: 1) three-quarter view facing right, chest out, hands on the hips, proud smile. 2) front view, both arms thrown up in triumph, big smile. 3) front view, shoulders down, head hanging, sad ashamed face. High quality pixel art with visible square pixels, thick dark navy outline like image 1, faded theme park colours, slightly worn costume. Two arms and two legs in every drawing. Transparent background, isolated cut-out with an empty alpha channel behind it. No ground, no shadow, no text, no letters, no frame.",
+   "seed": 1213,
+   "w": 1536,
+   "h": 768
+  },
+  "host_b": {
+   "prompt": "Edit image 1. The man in the middle calls through the raised megaphone; remove the second megaphone that hangs at his hip, his other hand is an empty relaxed hand. Everything else stays exactly the same: same three figures, same faces, same places, same size, same pixel art style. Transparent background, isolated cut-out with an empty alpha channel behind it. No shadow, no text.",
+   "seed": 1214,
+   "w": 1536,
+   "h": 768
+  },
+  "king_b": {
+   "prompt": "Edit image 1. The man at the left and the man at the right also wear the same long dark blue cape as the man in the middle, hanging behind the shoulders down to the knees. Everything else stays exactly the same: same three figures, same faces, same places, same size, same pixel art style. Transparent background, isolated cut-out with an empty alpha channel behind it. No shadow, no text.",
+   "seed": 1215,
+   "w": 1536,
+   "h": 768
+  },
+  "head": {
+   "prompt": "One cute chibi head of a chubby little child seen straight from the front, a soft round head wider than tall like a steamed bun, very full round cheeks with two big round pink blush spots, tiny ears, warm light skin, very short neck and the small top of a teal sailor shirt with a white collar. No hair. The face is still blank: no eyes, no eyebrows, no nose, no mouth. Adorable chibi mascot style like a cute children's sticker sheet, soft rounded shapes, friendly and funny, never scary. High quality pixel art with visible square pixels, dark navy outline, gentle shading, soft slightly faded pastel colours. Transparent background, isolated cut-outs with an empty alpha channel behind them. No text, no letters, no frame, no shadow.",
+   "seed": 1230,
+   "w": 1024,
+   "h": 1024
+  },
+  "hair": {
+   "prompt": "Edit image 1. Take away the white paper behind the six wigs: the picture gets a fully transparent background, isolated cut-outs with an empty alpha channel behind and between them. Also take away every bit of skin, ears and the thin curved chin line below each wig, so that only the hair and the hat remain and the face opening is empty and transparent. The six wigs keep exactly the same shape, place, colours and pixel art style.",
+   "seed": 1251,
+   "w": 1536,
+   "h": 1024
+  },
+  "eyes": {
+   "prompt": "Six separate pairs of cute chibi eyes, seen straight from the front, every pair the same width with a wide space between the two eyes, in two columns and three rows with wide empty gaps. They float alone: no head, no skin, no face around them. First row: 1) two big glossy round dark brown puppy eyes, almost completely dark, each with two white sparkles, no white eyeball. 2) two happy closed eyes, thick simple upward arches like a laughing cat. Second row: 3) small round black toy sunglasses with a white shine. 4) two rounded chubby yellow stars. Third row: 5) big round teal glasses with two simple small round black dot eyes with a sparkle inside. 6) two chubby rounded pink hearts. Adorable chibi mascot style like a cute children's sticker sheet, soft rounded shapes, friendly and funny, never scary. High quality pixel art with visible square pixels, dark navy outline, gentle shading, soft slightly faded pastel colours. Transparent background, isolated cut-outs with an empty alpha channel behind them. No text, no letters, no frame, no shadow.",
+   "seed": 1232,
+   "w": 1280,
+   "h": 1024
+  },
+  "mouth": {
+   "prompt": "Six separate small cute chibi mouths, seen straight from the front, in two columns and three rows with very wide empty gaps. They float alone: no head, no skin, no face around them. No lips and no rows of teeth. First row: 1) small happy open D-shaped mouth, dark red inside with a round pink tongue. 2) tiny curved smile line with a small round pink tongue sticking out at one side, cheeky. Second row: 3) small fluffy brown curled moustache like two little croissants. 4) tiny red kissing mouth like a small cherry with one little pink heart beside it. Third row: 5) small cat smile shaped like the letter w with two tiny rounded white baby fangs. 6) round light blue baby pacifier with a ring. Adorable chibi mascot style like a cute children's sticker sheet, soft rounded shapes, friendly and funny, never scary. High quality pixel art with visible square pixels, dark navy outline, gentle shading, soft slightly faded pastel colours. Transparent background, isolated cut-outs with an empty alpha channel behind them. No text, no letters, no frame, no shadow.",
+   "seed": 1233,
+   "w": 1280,
+   "h": 1024
+  }
+ }
+}

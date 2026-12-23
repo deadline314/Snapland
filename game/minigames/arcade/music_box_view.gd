@@ -7,6 +7,7 @@ extends "res://game/minigames/arcade/arcade_view.gd"
 ## it bursts, a clown on a spring shoots out and boxes the island traveller
 ## (arcade_hero) on the nose. Baked pixel art in the backdrop's dusk palette.
 
+const Cast = preload("res://game/minigames/arcade/stage_cast.gd")
 const YARD_ART := "res://assets/world/toy-clockwork-yard.webp"
 const BENCH_TOP := 470.0
 const BOX := Rect2(236, 214, 704, 404)
@@ -16,7 +17,6 @@ const CYLINDER := Rect2(300, 262, 452, 190)
 const COMB_ANGLE := 0.9
 const TOP_ANGLE := -1.15
 const COMPARTMENT := Rect2(800, 300, 116, 150)
-const CLOWN := Vector2i(14, 14)
 const GLOVE := Vector2i(11, 9)
 const HERO_FEET := Vector2(1130, 664)
 const HERO_SCALE := 3.0
@@ -32,7 +32,6 @@ const DUSK := Color(1.0, 0.93, 0.86)
 
 var _has_art := false
 var _cylinder: ImageTexture
-var _clown: ImageTexture
 var _glove: ImageTexture
 
 
@@ -45,7 +44,6 @@ func _ready() -> void:
 	_has_art = use_backdrop_art(YARD_ART, Rect2(200, 0, 1157, 651), Color(0.56, 0.5, 0.56))
 	var size := Vector2i(int(CYLINDER.size.x / TEXEL), int(CYLINDER.size.y / TEXEL))
 	_cylinder = Pixels.bake("musicbox-cylinder", size, _paint_cylinder.bind(size))
-	_clown = Pixels.bake("musicbox-clown", CLOWN, _paint_clown)
 	_glove = Pixels.bake("musicbox-glove", GLOVE, func(x: int, y: int) -> Color:
 		var at := (Vector2(x + 0.5, y + 0.5) - Vector2(6.0, 4.5)) / Vector2(5.0, 4.4)
 		var thumb := (Vector2(x + 0.5, y + 0.5) - Vector2(2.0, 2.5)).length() < 1.8
@@ -228,15 +226,16 @@ func _draw_clown() -> void:
 	var start := Vector2(COMPARTMENT.get_center().x, COMPARTMENT.position.y)
 	var face := HERO_FEET + Vector2(-6, -36 * HERO_SCALE)
 	var reach := start.lerp(face, clampf(out, 0.0, 1.05))
+	var waist := reach + Vector2(-34.0, 16.0)
 	# A zigzag spring out of the box to the clown, glove first.
 	var spring := PackedVector2Array()
 	for coil in 13:
 		var t := coil / 12.0
 		var side := Vector2(0, 10.0 if coil % 2 == 0 else -10.0) if coil > 0 and coil < 12 else Vector2.ZERO
-		spring.append(start.lerp(reach, t) + side)
+		spring.append(start.lerp(waist, t) + side)
 	draw_polyline(spring, DARK, 6.0)
 	draw_polyline(spring, STEEL, 3.0)
-	stamp(_clown, reach - Vector2(CLOWN.x * 2.0 + 30.0, CLOWN.y * 2.0 + 20.0), TEXEL, DUSK)
+	Cast.draw(self, "clown_catch", 150.0, DUSK, reach + Vector2(-34.0, 78.0), 0.0, 0.62)
 	stamp(_glove, reach - Vector2(GLOVE.x * 2.0, GLOVE.y * 2.0), TEXEL, DUSK)
 	if out > 0.95 and popped < 1.0:
 		dust_puffs(face, popped - 0.2, 50.0)
@@ -298,22 +297,3 @@ func _paint_cylinder(x: int, y: int, size: Vector2i) -> Color:
 		light -= 0.7
 	var tone := Pixels.lit(BRASS, light, x, y)
 	return Pixels.grainy(tone, x, y, 0.04, 4)
-
-
-func _paint_clown(x: int, y: int) -> Color:
-	var at := Vector2(x + 0.5, y + 0.5)
-	# Tufts of red and teal hair, a white face, a round red nose and a grin.
-	var face := (at - Vector2(7.0, 8.0)) / Vector2(5.0, 5.2)
-	if face.length() > 1.0:
-		if y < 6 and (at - Vector2(3.0, 4.5)).length() < 3.0:
-			return Pixels.rounded(Color("#4f8f86"), (at - Vector2(3.0, 4.5)) / 3.0)
-		if y < 6 and (at - Vector2(11.0, 4.5)).length() < 3.0:
-			return Pixels.rounded(RED, (at - Vector2(11.0, 4.5)) / 3.0)
-		return Pixels.CLEAR
-	if (at - Vector2(7.0, 8.5)).length() < 1.6:
-		return Pixels.rounded(RED.lightened(0.1), (at - Vector2(7.0, 8.5)) / 1.6)
-	if y == 6 and (x == 4 or x == 9):
-		return DARK
-	if y == 11 and x >= 4 and x <= 9:
-		return RED.darkened(0.2)
-	return Pixels.rounded(Color("#f7f1e3"), face)
