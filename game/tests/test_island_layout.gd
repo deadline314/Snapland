@@ -5,7 +5,6 @@ const IslandShape = preload("res://game/world/island_shape.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
 const CoastalCircuit = preload("res://game/world/coastal_circuit.gd")
-const IslandMapPanel = preload("res://game/ui/island_map_panel.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 
 ## Scene budget for the island itself, districts excluded (design/runtime/scene-building-standards.md).
@@ -548,6 +547,16 @@ func _check_reachability(world: Node) -> void:
 		_check(_near(by_paving, columns, rows, spot - bounds.position, 3.2), "%s is reached by an unbroken paved way from the plaza" % point_id)
 		if point_id.begins_with("gate:") and not DistrictSites.has(point_id.trim_prefix("gate:")):
 			_check(IslandShape.distance_to_coast(spot) <= 16.0 and spot.length() >= 45.0, "%s stands at the island's edge, far from the plaza (%.0f m out, %.0f m from the water)" % [point_id, spot.length(), IslandShape.distance_to_coast(spot)])
+	# Every ride on the island proper: its gate is reached without crossing a district,
+	# whose own walls are only standing while the walker is near.
+	var outside := open.duplicate()
+	for index in outside.size():
+		if outside[index] == 1 and DistrictSites.claims(bounds.position + Vector2(index % columns, index / columns)): outside[index] = 0
+	var around := _flood(outside, columns, rows, start)
+	for ride_id: String in IslandLayout.RideCatalog.ROWS:
+		if float(IslandLayout.RideCatalog.ROWS[ride_id].radius) <= 0.0: continue
+		var gate: Vector3 = IslandLayout.RideCatalog.gate_point(ride_id)
+		_check(_near(around, columns, rows, Vector2(gate.x, gate.z) - bounds.position, 1.6), "%s can be walked to from the plaza" % ride_id)
 	# Counter-examples: open sea and a pond are never reached.
 	_check(not _near(reached, columns, rows, Vector2(-40, -178) - bounds.position, 1.5) and not _near(reached, columns, rows, Vector2(-41, -30) - bounds.position, 1.5), "the walk does not cross open water or a pond")
 	# The lookout deck is a ledge: the only way up is its ramp from the west.
@@ -645,7 +654,7 @@ func _nearest_open(cells: PackedByteArray, columns: int, rows: int, local: Vecto
 
 ## The travel map draws the real coastline and puts every marker inside it.
 func _check_map_chart(world: Node) -> void:
-	var chart: Control = IslandMapPanel.MapSurface.new()
+	var chart: Control = (load("res://game/ui/island_map_panel.gd") as GDScript).MapSurface.new()
 	chart.size = Vector2(900, 520)
 	chart.dock = world._point_by_id("arrival").get("position", Vector3.INF)
 	chart.arrange(1.0, 220.0, 170.0)
@@ -666,6 +675,8 @@ func _check_map_chart(world: Node) -> void:
 			_check(chart.walk_chart.has_point(marker) and not Geometry2D.is_point_in_polygon(marker, outline) and marker.y > frame.get_center().y, "the dock marker sits on the pier, south of the shore")
 		elif point.has("region"):
 			if not chart.district_plot(str(point.region)).grow(1.0).has_point(marker): misplaced += 1
+		elif IslandLayout.on_planks(Vector2(point.position.x, point.position.z)):
+			if not chart.walk_chart.has_point(marker): misplaced += 1
 		elif not Geometry2D.is_point_in_polygon(marker, outline):
 			misplaced += 1
 	_check(placed >= 44 and misplaced == 0, "every map marker falls inside the drawn island (%d of %d outside)" % [misplaced, placed])

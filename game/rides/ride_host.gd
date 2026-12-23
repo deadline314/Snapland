@@ -1,0 +1,400 @@
+extends Node3D
+## The park's rides as the walker meets them: builds each site when they come
+## near, runs one ride at a time with the player aboard, frames it, and lets the
+## four on-ride cameras take their pictures. What happens to the pictures is
+## the caller's business (run_finished); this node never touches saved progress
+## beyond being told which rides are whole (set_whole).
+signal ride_changed(active: bool)
+## `shots` are four {"image", "pose", "guest"} rows; empty when the player left early.
+signal run_finished(id: String, shots: Array)
+signal cue(sound: String)
+
+const Catalog := preload("res://game/rides/ride_catalog.gd")
+const Site := preload("res://game/rides/ride_site.gd")
+const Hud := preload("res://game/rides/ride_hud.gd")
+const Rig := preload("res://game/rides/ride_rig.gd")
+const Poses := preload("res://game/photo/pose_book.gd")
+const BUILD_RADIUS := 62.0
+const SLEEP_RADIUS := 58.0
+const LANDMARK_RADIUS := 95.0
+const SHOT_SIZE := Vector2i(480, 600)
+const UNSEEN_LAYER := 19
+## Seconds before a flash in which a pose counts.
+const POSE_WINDOW := 2.2
+## Metres in front of the rider that a photo keeps; anything nearer the lens is cut.
+const CLEAR := 1.9
+const HOLD_AFTER := 1.1
+## Metres at which a ride is loudest, and at which it is gone.
+const HEARD_CLOSE := 5.0
+const HEARD_FAR := 34.0
+
+var world: Node3D
+var sites: Dictionary = {}
+var whole: Dictionary = {}
+var guests_home: Dictionary = {}
+var active := ""
+var clock := 0.0
+var shots: Array = []
+var hud: Control
+var reduced_motion := false
+## Tests and photographs drive the clock by hand.
+var manual := false
+
+var _rider: Sprite3D
+var _guest: Sprite3D
+## Whoever this ride gave back now rides along, in plain sight.
+var _friend := false
+var _layer: CanvasLayer
+var _booth: SubViewport
+var _lens: Camera3D
+var _flash: OmniLight3D
+var _pose := ""
+var _next := 0
+## A flash is being exposed: the riders face its lens until the frame is drawn.
+var _developing := false
+var _held := 0.0
+var _saved := Vector3.ZERO
+var _framing := Transform3D.IDENTITY
+var _height := 0.0
+var _v_offset := 0.0
+var _focus_depth := 0.0
+var _aim := Vector3.ZERO
+var _wait := 0.0
+var _night := 1.0
+
+
+func configure(owner_world: Node3D) -> void:
+	world = owner_world
+	for id: String in Catalog.ROWS:
+		world._point("ride:" + id, "搭" + str(Catalog.ROWS[id].name), Catalog.gate_point(id) + Vector3(0, 0.02, 0))
+		world._point("booth:" + id, "拍貼機", Catalog.booth_point(id) + Vector3(0, 0.02, 0), 3.2)
+	# What can be seen from the first step stands before the picture opens.
+	if is_inside_tree(): ensure(world.player.global_position)
+
+
+## Build whatever is near `at` now, instead of one site per look round.
+func ensure(at: Vector3) -> void:
+	while _stream(at): pass
+
+
+func _stream(at: Vector3) -> bool:
+	for id: String in Catalog.ROWS:
+		var row: Dictionary = Catalog.ROWS[id]
+		var gap := Vector2(at.x, at.z).distance_to(row.at)
+		var landmark := bool(row.get("landmark", false))
+		if sites.has(id):
+			var site: Node3D = sites[id]
+			var near := gap < SLEEP_RADIUS or id == active
+			if site.awake != near: site.wake(near)
+			if landmark: site.visible = gap < LANDMARK_RADIUS
+		elif gap < (LANDMARK_RADIUS if landmark else BUILD_RADIUS):
+			_raise(id)
+			return true
+	return false
+
+
+func _raise(id: String) -> void:
+	var site: Node3D = Site.new()
+	add_child(site)
+	site.assemble(id)
+	sites[id] = site
+	site.settle()
+	site.set_whole(bool(whole.get(id, false)))
+	site.set_night(_night)
+	site.set_still(reduced_motion)
+	site.wake(true)
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(world): return
+	_wait -= delta
+	if _wait <= 0.0:
+		_wait = 0.35
+		_stream(world.player.global_position)
+	if active.is_empty() or manual: return
+	if bool(world.blocked):
+		end_ride()
+		return
+	advance(delta)
+
+
+# --- State the park tells it ----------------------------------------------------
+
+func set_whole(rides: Dictionary) -> void:
+	whole = rides.duplicate()
+	for id: String in sites: sites[id].set_whole(bool(whole.get(id, false)))
+
+
+func set_lamplight(share: float) -> void:
+	_night = clampf(0.25 + share * 0.75, 0.25, 1.0)
+	for id: String in sites: sites[id].set_night(_night)
+
+
+func set_reduced_motion(value: bool) -> void:
+	reduced_motion = value
+	for id: String in sites: sites[id].set_still(value)
+
+
+# --- A run ----------------------------------------------------------------------
+
+func is_riding() -> bool:
+	return not active.is_empty()
+
+
+func ride_elapsed() -> float:
+	return clock if is_riding() else 0.0
+
+
+## The ride to be heard from `at`: {"sound", "level", "power"}, level 0 when none is near.
+func heard(at: Vector3) -> Dictionary:
+	var best := {"sound": "", "level": 0.0, "power": 1.0}
+	for id: String in sites:
+		var row: Dictionary = Catalog.ROWS[id]
+		var level := 1.0 if id == active else 1.0 - smoothstep(HEARD_CLOSE, HEARD_FAR, Vector2(at.x, at.z).distance_to(row.at))
+		if level > float(best.level): best = {"sound": row.sound, "level": level, "power": 1.0 if bool(whole.get(id, false)) else 0.0}
+	return best
+
+
+func start_ride(id: String) -> bool:
+	if is_riding() or not Catalog.ROWS.has(id) or bool(world.blocked): return false
+	if world.player.global_position.distance_to(Catalog.gate_point(id)) > 4.0: return false
+	if not sites.has(id): _raise(id)
+	active = id
+	clock = 0.0
+	shots = []
+	_next = 0
+	_developing = false
+	_pose = ""
+	_held = 0.0
+	var site: Node3D = sites[id]
+	site.boarded = true
+	site.rig.pose(0.0)
+	_saved = world.player.position
+	var lens: Camera3D = world.camera
+	_framing = lens.transform
+	_height = lens.size
+	_v_offset = lens.v_offset
+	_focus_depth = lens.focus_depth
+	_rider = _figure(site.rig.seats[0])
+	Poses.dress(_rider, "sit", world.avatar_appearance, world.avatar_equipped)
+	_guest = _figure(site.rig.seats[int(Catalog.ROWS[id].get("guest", 1))])
+	Poses.dress_guest(_guest, id)
+	_friend = bool(guests_home.get(id, false))
+	_guest.visible = _friend
+	if _friend: _guest.modulate = Color.WHITE
+	_aim = Vector3.INF
+	_layer = CanvasLayer.new()
+	_layer.layer = 4
+	add_child(_layer)
+	hud = Hud.new()
+	_layer.add_child(hud)
+	hud.begin(Catalog.ROWS[id], site.rig.flashes().size())
+	_open_shutter()
+	_seat_player()
+	frame_rider()
+	ride_changed.emit(true)
+	cue.emit("select")
+	return true
+
+
+## One slice of the run. Everything visible follows from `clock`.
+func advance(delta: float) -> void:
+	var site: Node3D = sites[active]
+	clock += delta
+	var times: Array[float] = site.rig.flashes()
+	site.rig.pose(0.0 if reduced_motion else clock)
+	_seat_player()
+	if _held > 0.0:
+		_held -= delta
+		if _held <= 0.0:
+			_pose = ""
+			Poses.dress(_rider, "sit", world.avatar_appearance, world.avatar_equipped)
+	var left := times[_next] - clock if _next < times.size() else INF
+	hud.tick(left, _pose)
+	if left <= 0.0:
+		_fire(_next)
+		_next += 1
+	frame_rider()
+	if clock >= site.rig.seconds:
+		var taken := shots
+		var id := active
+		_leave()
+		run_finished.emit(id, taken)
+
+
+## A direction pressed just before a flash.
+func strike(pose: String) -> void:
+	if not is_riding() or _next >= 4 or _held > 0.0: return
+	var left: float = sites[active].rig.flashes()[_next] - clock
+	if left > POSE_WINDOW or _pose == pose: return
+	_pose = pose
+	Poses.dress(_rider, pose, world.avatar_appearance, world.avatar_equipped)
+	hud.posed(pose)
+	cue.emit("select")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_riding(): return
+	for pair: Array in [["move_up", "cheer"], ["move_left", "wave"], ["move_right", "camera"], ["move_down", "duck"]]:
+		if event.is_action_pressed(pair[0]):
+			strike(pair[1])
+			get_viewport().set_input_as_handled()
+			return
+
+
+## Before they are home the guest shows in one picture only, the third, when
+## nobody expects it.
+func _fire(shot: int) -> void:
+	var rig: Node3D = sites[active].rig
+	var pose := _pose if not _pose.is_empty() else "caught"
+	if _pose.is_empty(): Poses.dress(_rider, "caught", world.avatar_appearance, world.avatar_equipped)
+	_held = HOLD_AFTER
+	var haunted := shot == 2 and not _friend
+	_guest.visible = haunted or _friend
+	var view: Array[Vector3] = rig.photo_view(0, shot)
+	if haunted or _friend and shot in [1, 3]:
+		# Step back until both seats fit.
+		var other: Vector3 = rig.seats[int(Catalog.ROWS[active].get("guest", 1))].global_position + Vector3(0, 1.0, 0)
+		var middle := view[1].lerp(other, 0.5)
+		var away := (view[0] - view[1]).normalized()
+		view = [middle + away * (view[0].distance_to(view[1]) + view[1].distance_to(other) * 1.1), middle]
+	_lens.global_position = view[0]
+	_lens.look_at(view[1], rig.photo_up(0))
+	# Poles and strings of bulbs that whip past the lens stay out of the picture.
+	_lens.near = maxf(0.1, view[0].distance_to(view[1]) - CLEAR)
+	_flash.show()
+	_developing = true
+	for figure: Sprite3D in [_rider, _guest]:
+		if figure != null: Rig.face(figure, _lens)
+	var row := {"image": null, "pose": pose, "guest": haunted}
+	shots.append(row)
+	cue.emit("shutter")
+	if shot in [0, 2]: cue.emit("whoop")
+	hud.flash(shot)
+	if DisplayServer.get_name() == "headless":
+		_developing = false
+		_flash.hide()
+		return
+	if is_instance_valid(world.lens_finish): world.lens_finish.pull_focus(view[0].distance_to(view[1]))
+	_booth.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	_developing = false
+	if not is_instance_valid(_booth): return
+	_flash.hide()
+	row.image = _booth.get_texture().get_image()
+	if is_instance_valid(_guest) and not _friend: _guest.hide()
+	if is_instance_valid(hud): hud.develop(shot, ImageTexture.create_from_image(row.image), haunted)
+
+
+## Leave at any second; nothing is lost and nothing is printed.
+func end_ride() -> void:
+	if is_riding(): _leave()
+
+
+func _leave() -> void:
+	var site: Node3D = sites.get(active)
+	active = ""
+	for piece: Node in [_rider, _guest, _layer, _booth]:
+		if is_instance_valid(piece): piece.queue_free()
+	_rider = null
+	_guest = null
+	_layer = null
+	_booth = null
+	hud = null
+	if is_instance_valid(site):
+		site.boarded = false
+		site.clock = -site.REST
+		site.rig.pose(0.0)
+	if is_instance_valid(world):
+		world.player.velocity = Vector3.ZERO
+		world.player.position = _saved
+		world.show_walker(true)
+		var lens: Camera3D = world.camera
+		if is_instance_valid(lens):
+			lens.transform = _framing
+			lens.size = _height
+			lens.v_offset = _v_offset
+			lens.focus_depth = _focus_depth
+	ride_changed.emit(false)
+
+
+func _seat_player() -> void:
+	world.player.velocity = Vector3.ZERO
+	world.player.global_position = (sites[active].rig.seats[0] as Node3D).global_position
+	world.show_walker(false)
+
+
+## The ride from the side, far enough back to see what it does; the coaster and
+## anything else that travels keeps the train in the middle.
+func frame_rider() -> void:
+	if not is_riding(): return
+	var row: Dictionary = Catalog.ROWS[active]
+	var site: Node3D = sites[active]
+	var chest: Vector3 = (site.rig.seats[0] as Node3D).global_position + Vector3(0, 1.0, 0)
+	var still_aim: Vector3 = site.to_global(row.get("aim", Vector3(0, 3, 0)))
+	var wanted := chest if bool(row.get("follow", false)) else still_aim.lerp(chest, 0.35)
+	_aim = wanted if not _aim.is_finite() or reduced_motion else _aim.lerp(wanted, 0.12)
+	var lens: Camera3D = world.camera
+	# Lean in as the flash comes, ease out after it.
+	var times: Array[float] = site.rig.flashes()
+	var closeness := 0.0
+	for t: float in times: closeness = maxf(closeness, 1.0 - clampf(absf(clock - t + 0.15) / 1.6, 0.0, 1.0))
+	lens.size = float(row.height) * (1.0 if reduced_motion else lerpf(1.0, 0.72, smoothstep(0.0, 1.0, closeness)))
+	lens.v_offset = 0.0
+	var offset: Vector3 = world.CAMERA_OFFSET * 1.15
+	lens.focus_depth = offset.length()
+	lens.global_position = _aim + offset
+	lens.look_at(_aim, Vector3.UP)
+	if _developing: return
+	for figure: Sprite3D in [_rider, _guest]:
+		if is_instance_valid(figure): Rig.face(figure, lens)
+
+
+# --- Pieces ---------------------------------------------------------------------
+
+func _figure(seat: Node3D) -> Sprite3D:
+	var made := Sprite3D.new()
+	made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	made.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	seat.add_child(made)
+	return made
+
+
+## A second camera in the same world that renders one frame per flash.
+func _open_shutter() -> void:
+	_booth = SubViewport.new()
+	_booth.size = SHOT_SIZE
+	_booth.own_world_3d = false
+	_booth.world_3d = world.get_world_3d()
+	_booth.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_booth.msaa_3d = Viewport.MSAA_2X
+	add_child(_booth)
+	_lens = Camera3D.new()
+	_lens.fov = 40.0
+	_lens.near = 0.1
+	_lens.far = 160.0
+	_booth.add_child(_lens)
+	_lens.set_cull_mask_value(UNSEEN_LAYER, false)
+	for piece: Node3D in sites[active].rig.unseen:
+		for shape: VisualInstance3D in piece.find_children("*", "VisualInstance3D", true, false): shape.layers = 1 << (UNSEEN_LAYER - 1)
+	_lens.current = true
+	# A real flash: the car, the seat and whatever is near jump out of the dark.
+	_flash = OmniLight3D.new()
+	_flash.light_color = Color("#fff1dc")
+	_flash.light_energy = 3.4
+	_flash.omni_range = 22.0
+	_flash.omni_attenuation = 0.7
+	_flash.light_specular = 0.3
+	_flash.hide()
+	_lens.add_child(_flash)
+	var night: Environment = _booth.world_3d.environment
+	if night != null:
+		_lens.environment = night.duplicate()
+		_lens.environment.tonemap_exposure *= 1.5
+		# White paint this close to a flash would bloom over the faces.
+		_lens.environment.glow_intensity *= 0.35
+
+
+func _exit_tree() -> void:
+	if is_riding(): _leave()

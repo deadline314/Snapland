@@ -26,19 +26,22 @@ from score import loudness, master
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/audio/music"
 MANIFEST = OUT / "manifest.json"
-QUALITY = {"region": 3.0, "stem": 3.0, "game": 2.0, "bed": 1.0, "spot": 1.0}
-FOLDER = {"game": "games", "bed": "../ambience", "spot": "../ambience/spots"}
+QUALITY = {"region": 3.0, "stem": 3.0, "game": 2.0, "bed": 1.0, "spot": 1.0, "ride": 0.0}
+FOLDER = {"game": "games", "bed": "../ambience", "spot": "../ambience/spots", "ride": "../ambience/rides"}
 
 
 def catalogue() -> dict:
-    """cue -> (kind, writer). Ambience cues are named bed:harbor and spot:creak."""
+    """cue -> (kind, writer). Ambience cues are named bed:harbor, spot:creak and ride:wheel."""
     from ambience import BEDS, SPOTS, render_bed
     from music_combat import TRACKS as fights
     from music_games import TRACKS as games
     from music_regions import TRACKS as regions
+    from rides import RIDES, render_ride, whoop
     cues = {name: (kind, write) for kind, table in (("region", regions), ("stem", fights), ("game", games)) for name, write in table.items()}
     cues |= {f"bed:{name}": ("bed", lambda name=name: {"main": master(render_bed(name), -27, squeeze=1)}) for name in BEDS}
     cues |= {f"spot:{name}": ("spot", lambda name=name, make=make: {"main": distant(name, make)}) for name, make in SPOTS.items()}
+    cues |= {f"spot:whoop_{k}": ("spot", lambda k=k: {"main": distant(f"whoop_{k}", whoop)}) for k in (1, 2, 3)}
+    cues |= {f"ride:{name}": ("ride", lambda name=name: {"main": master(render_ride(name), -21)}) for name in RIDES}
     return cues
 
 

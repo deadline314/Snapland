@@ -6,6 +6,7 @@ extends RefCounted
 const IslandShape = preload("res://game/world/island_shape.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const FieldRegistry = preload("res://game/world/field/field_registry.gd")
+const RideCatalog = preload("res://game/rides/ride_catalog.gd")
 
 const PATH_TOP_Y := 0.18
 const LAWN_Y := 0.055
@@ -15,6 +16,12 @@ const STEM := Rect2(-4.5, -11.5, 9.0, 28.5)
 const PLAZA := Rect2(-12.5, -8.0, 25.0, 16.0)
 ## Planks a walker may stand on beyond the shore.
 const DOCK_WALK := Rect2(-2.05, 14.0, 4.1, 12.5)
+## The Long Pier: its own origin, and the rects of deck a walker may stand on.
+const PIER_AT := Vector2(22, 43)
+const PIER := [Rect2(15.0, 32.5, 17.4, 22.0), Rect2(23.7, 22.4, 4.6, 10.3)]
+const PIER_TOP_Y := 0.22
+## The sticker wall and the machine beside it, west of the plaza.
+const PRINT_WALL := Vector2(-18.4, -2.2)
 
 ## Curved walkways. Control points are smoothed into ribbons; "surface" is the look.
 const PATHS := [
@@ -38,7 +45,12 @@ const PATHS := [
 	{"id": "bench-pond", "width": 3.0, "surface": "trail", "points": [Vector2(6,-90), Vector2(-8,-90), Vector2(-20,-92), Vector2(-22,-100), Vector2(-12,-110)]},
 	{"id": "hotel", "width": 3.6, "surface": "paving", "points": [Vector2(-30,28.2), Vector2(-28.4,34), Vector2(-27.2,41), Vector2(-26.2,48), Vector2(-25.4,53.5), Vector2(-25,57.4)]},
 	{"id": "cinema", "width": 2.6, "surface": "boardwalk", "points": [Vector2(47,-134.5), Vector2(56,-134.2), Vector2(65,-136.5), Vector2(73,-137.6), Vector2(79,-139.8), Vector2(83.6,-140.6)]},
+	{"id": "pier", "width": 3.8, "surface": "boardwalk", "points": [Vector2(25.6,14.8), Vector2(26,18), Vector2(26,22.8)]},
 	{"id": "sky", "width": 3.6, "surface": "paving", "points": [Vector2(48.6,25.4), Vector2(47.6,31), Vector2(48.4,37), Vector2(47.8,41), Vector2(48,44)]},
+	# Round the back of the two southern districts, to the rides on their seaward tips.
+	{"id": "hotel-tip", "width": 2.6, "surface": "trail", "points": [Vector2(-25.8,51), Vector2(-32,56.5), Vector2(-36.4,65), Vector2(-36.9,79), Vector2(-35.4,92), Vector2(-29,101.6), Vector2(-20.5,106), Vector2(-14,107.2)]},
+	{"id": "sky-tip", "width": 2.6, "surface": "trail", "points": [Vector2(47.8,41), Vector2(54,46), Vector2(61,51.8), Vector2(69,56), Vector2(75,60), Vector2(76.6,68), Vector2(77,80), Vector2(75.8,91), Vector2(68.5,100.6), Vector2(61,104.2), Vector2(54,104.4)]},
+	{"id": "carousel", "width": 2.6, "surface": "trail", "points": [Vector2(75,-148), Vector2(84,-151.2), Vector2(93,-150.4), Vector2(102,-152.6), Vector2(108,-153.4), Vector2(113,-153)]},
 	{"id": "theatre", "width": 2.6, "surface": "boardwalk", "points": [Vector2(-64.2,-31.2), Vector2(-66.0,-31.8), Vector2(-67.8,-32)]},
 ]
 ## The coastal loop: a trail a few metres inland from the waterline. It leaves
@@ -232,6 +244,28 @@ static func gate_point(region: String) -> Vector3:
 static func stop_landmark(id: String) -> Vector3:
 	return (COAST_STOPS[id].position as Vector3) + (COAST_STOPS[id].outward as Vector3)
 
+## Decks over the water a walker may stand on: the dock and the pier.
+static func planks() -> Array:
+	return [DOCK_WALK] + PIER
+
+static func on_planks(point: Vector2) -> bool:
+	for deck: Rect2 in planks():
+		if deck.has_point(point): return true
+	return false
+
+static func on_pier(point: Vector2) -> bool:
+	for deck: Rect2 in PIER:
+		if deck.has_point(point): return true
+	return false
+
+## The nearest spot on any deck.
+static func nearest_plank(point: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for deck: Rect2 in planks():
+		var spot := point.clamp(deck.position, deck.end)
+		if best == Vector2.INF or spot.distance_squared_to(point) < best.distance_squared_to(point): best = spot
+	return best
+
 static func in_pond(point: Vector2, margin := 0.0) -> bool:
 	for pond: Vector3 in PONDS:
 		if point.distance_to(Vector2(pond.x, pond.y)) <= pond.z + margin: return true
@@ -252,6 +286,10 @@ static func keeps_clear(point: Vector2, margin := 0.0) -> bool:
 	if PLAZA.grow(4.0 + margin).has_point(point) or STEM.grow(1.5 + margin).has_point(point): return true
 	if Rect2(-14.5, 5.6, 10.5, 8.8).grow(margin).has_point(point): return true
 	if in_pond(point, 1.6 + margin): return true
+	if RideCatalog.claims(point, margin): return true
+	if Rect2(PRINT_WALL + Vector2(-3.4, -1.2), Vector2(9.2, 5.0)).grow(margin).has_point(point): return true
+	for deck: Rect2 in PIER:
+		if deck.grow(1.0 + margin).has_point(point): return true
 	for district: Dictionary in DISTRICTS.values():
 		if (district.footprint as Rect2).grow(1.5 + margin).has_point(point - (district.offset as Vector2)): return true
 	for entry: Dictionary in GAME_ENTRIES:

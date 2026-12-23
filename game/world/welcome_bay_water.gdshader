@@ -13,6 +13,9 @@ uniform vec2 sdf_origin;
 uniform vec2 sdf_inverse_size;
 uniform vec2 dock_center;
 uniform vec2 dock_half_size;
+// The long pier: its head and its neck, as centre and half size.
+uniform vec4 pier_head = vec4(0.0, 9000.0, 1.0, 1.0);
+uniform vec4 pier_neck = vec4(0.0, 9000.0, 1.0, 1.0);
 uniform float dock_glow = 0.0;
 uniform float motion = 1.0;
 
@@ -39,6 +42,10 @@ void fragment() {
 	vec2 p = floor(world_position * 5.0) * 0.2;
 	float shore = max(-inland(p), 0.0);
 	vec2 dock_delta = max(abs(world_position - dock_center) - dock_half_size, vec2(0.0));
+	vec2 head_delta = max(abs(world_position - pier_head.xy) - pier_head.zw, vec2(0.0));
+	vec2 neck_delta = max(abs(world_position - pier_neck.xy) - pier_neck.zw, vec2(0.0));
+	if (dot(neck_delta, neck_delta) < dot(head_delta, head_delta)) { head_delta = neck_delta; }
+	if (dot(head_delta, head_delta) < dot(dock_delta, dock_delta)) { dock_delta = head_delta; }
 	float dock = length(dock_delta);
 	float shelf = 1.0 - smoothstep(0.28, 4.15, shore);
 	float dock_shelf = 1.0 - smoothstep(0.18, 1.42, dock);

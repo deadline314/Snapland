@@ -16,9 +16,11 @@ AUDIO = ROOT / "assets/audio"
 MANIFEST = AUDIO / "music/manifest.json"
 BOOK = ROOT / "game/audio/music_book.gd"
 BED = ROOT / "game/audio/ambience_bed.gd"
+RIDES = ROOT / "game/rides/ride_catalog.gd"
+RIDE_BED = ROOT / "game/audio/ride_bed.gd"
 MAX_TOTAL_BYTES = 25_000_000
-LOUDNESS = {"region": (-21, -17), "stem": (-22, -16.5), "game": (-21, -18), "bed": (-28, -26), "spot": (-31, -24)}
-SECONDS = {"region": (60, 92), "stem": (55, 92), "game": (28, 50), "bed": (18, 40), "spot": (1, 12)}
+LOUDNESS = {"region": (-21, -17), "stem": (-22, -16.5), "game": (-21, -18), "bed": (-28, -26), "spot": (-31, -24), "ride": (-23, -19)}
+SECONDS = {"region": (60, 92), "stem": (55, 92), "game": (28, 50), "bed": (18, 40), "spot": (1, 12), "ride": (12, 22)}
 
 
 class AudioLoopTests(unittest.TestCase):
@@ -70,6 +72,8 @@ class AudioLoopTests(unittest.TestCase):
         routes |= {f"ambience/{name}.ogg" for name in re.findall(r'^\t"(\w+)": \{', places, re.M)}
         for group in re.findall(r'"(?:spots|worn)": \[([^\]]*)\]', places):
             routes |= {f"ambience/spots/{name}.ogg" for name in re.findall(r'"(\w+)"', group)}
+        routes |= {f"ambience/rides/{name}.ogg" for name in re.findall(r'"sound": "(\w+)"', RIDES.read_text(encoding="utf-8"))}
+        routes |= {f"ambience/spots/{name}.ogg" for name in re.findall(r'"(whoop_\d)"', RIDE_BED.read_text(encoding="utf-8"))}
         self.assertEqual(routes, set(self.files))
 
     def test_origin_is_recorded_and_listening_is_not_claimed(self) -> None:

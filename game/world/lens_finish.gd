@@ -9,6 +9,8 @@ const GRADE_KEYS := ["shadow_tint", "light_tint", "tint_strength", "contrast", "
 var finish: ShaderMaterial
 var _depth := -1.0
 var _height := -1.0
+## The frame a photograph borrowed the focus for.
+var _pulled := -1
 
 
 func _init() -> void:
@@ -41,10 +43,23 @@ func apply_quality(level: Dictionary) -> void:
 ## Follows whichever lens is live, so a story shot pulls focus to its own subject
 ## and a close shot has a shallower field than the walking view.
 func _process(_delta: float) -> void:
+	if _pulled == Engine.get_process_frames(): return
 	var lens := get_viewport().get_camera_3d() as LongLens
 	if lens == null or (lens.focus_depth == _depth and lens.size == _height): return
 	_depth = lens.focus_depth
 	_height = lens.size
-	finish.set_shader_parameter("focus_depth", _depth)
-	finish.set_shader_parameter("sharp_range", clampf(_height * 0.36, 1.4, 5.0))
-	finish.set_shader_parameter("blur_ramp", clampf(_height * 0.9, 5.0, 13.0))
+	_focus(_depth, clampf(_height * 0.36, 1.4, 5.0), clampf(_height * 0.9, 5.0, 13.0))
+
+
+## A photograph shares this pass: its lens stands close, so for one exposure the
+## focus belongs to whoever is in the picture.
+func pull_focus(depth: float) -> void:
+	_focus(depth, 2.4, 16.0)
+	_depth = -1.0
+	_pulled = Engine.get_process_frames()
+
+
+func _focus(depth: float, sharp: float, ramp: float) -> void:
+	finish.set_shader_parameter("focus_depth", depth)
+	finish.set_shader_parameter("sharp_range", sharp)
+	finish.set_shader_parameter("blur_ramp", ramp)

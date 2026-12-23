@@ -41,6 +41,7 @@ const CoastalCircuit = preload("res://game/world/coastal_circuit.gd")
 const CoastalPlay = preload("res://game/world/coastal_play.gd")
 const IslandShape = preload("res://game/world/island_shape.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
+const PrintWall = preload("res://game/photo/print_wall.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 ## Meta on a Label3D that is a sign's title; it prints in the display face (ART-75).
 const SIGN_TITLE := &"sign_title"
@@ -79,6 +80,8 @@ const AvatarHairRig = preload("res://game/world/avatar_hair_rig.gd")
 const TimeOfDayScript = preload("res://game/core/time_of_day.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const IslandAttractionsScript = preload("res://game/world/island_attractions.gd")
+const RideHostScript = preload("res://game/rides/ride_host.gd")
+const Pier = preload("res://game/world/pier.gd")
 const FieldGamesScript = preload("res://game/world/field/field_games.gd")
 const CoastalMaterialShader = preload("res://game/world/coastal_material.gdshader")
 const COASTAL_MATERIAL_ATLAS := "res://assets/world/coastal-materials-v1.png"
@@ -276,6 +279,10 @@ var outskirts: Node3D
 var showroom: Node3D
 var courts: Node3D
 var island_attractions: Node
+## The big rides and the pier's; the shell carousel keeps its own small script.
+var ride_host: Node3D
+var long_pier: Node3D
+var print_wall: Node3D
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
 ## Whoever lives and works in this world; see residents.gd.
@@ -503,7 +510,7 @@ func district_ground_y(spot: Vector3) -> float:
 
 ## True on island ground a walker may stand on, ignoring districts.
 func island_walkable(spot: Vector2) -> bool:
-	return IslandLayout.DOCK_WALK.has_point(spot) or (IslandShape.contains(spot, IslandShape.WALK_MARGIN) and not IslandLayout.in_pond(spot))
+	return IslandLayout.on_planks(spot) or (IslandShape.contains(spot, IslandShape.WALK_MARGIN) and not IslandLayout.in_pond(spot))
 
 ## True on open island lawn where a district may stand a transition-band prop.
 func band_site_clear(spot: Vector2) -> bool:
@@ -678,6 +685,10 @@ func _build_region_activities() -> void:
 	island_attractions.name = "IslandAttractions"
 	add_child(island_attractions)
 	island_attractions.configure(self, player, Vector3(-6.7, 0.26, 11.2))
+	ride_host = RideHostScript.new()
+	ride_host.name = "RideHost"
+	add_child(ride_host)
+	ride_host.configure(self)
 
 
 func _exit_tree() -> void:
@@ -685,8 +696,7 @@ func _exit_tree() -> void:
 		if is_instance_valid(npc_activity): npc_activity.release()
 		return
 	_stop_follow_interpolation()
-	if is_instance_valid(island_attractions):
-		island_attractions.end_ride()
+	_stop_rides()
 	if is_instance_valid(npc_activity):
 		npc_activity.release()
 	if is_instance_valid(occlusion_controller):
@@ -914,6 +924,8 @@ static func _ground_surface_y(world_position: Vector3) -> float:
 		return court
 	if absf(world_position.x) <= 2.46 and world_position.z >= 14.825 and world_position.z <= 26.975:
 		return 0.22
+	if IslandLayout.on_pier(spot):
+		return IslandLayout.PIER_TOP_Y
 	if IslandLayout.PLAZA.has_point(spot) or IslandLayout.STEM.has_point(spot) or IslandLayout.on_path(spot):
 		return IslandLayout.PATH_TOP_Y
 	return IslandLayout.LAWN_Y if IslandShape.on_lawn(spot) else IslandLayout.BEACH_TOP_Y
@@ -1404,6 +1416,10 @@ func _build_land() -> void:
 	_bind_shore(welcome_sea_material)
 	welcome_sea_material.set_shader_parameter("dock_center", Vector2(WELCOME_DOCK_CENTER.x, WELCOME_DOCK_CENTER.z))
 	welcome_sea_material.set_shader_parameter("dock_half_size", Vector2(WELCOME_DOCK_SIZE.x, WELCOME_DOCK_SIZE.z) * 0.5)
+	for deck: int in 2:
+		var planks: Rect2=IslandLayout.PIER[deck]
+		var half := planks.size*0.5
+		welcome_sea_material.set_shader_parameter("pier_neck" if deck==1 else "pier_head",Vector4(planks.get_center().x,planks.get_center().y,half.x,half.y))
 	IslandScenery.build_ground(self)
 	IslandScenery.build_planting(self)
 	# One low garden pocket per side keeps the promenade readable around guests.
@@ -1812,6 +1828,8 @@ func _build_dock() -> void:
 	lit.kit.commit()
 	_arch(Vector3(0,0,13.8),"SNAPLAND",5.5)
 	WelcomeFerry.build(self)
+	long_pier = Pier.build(self)
+	print_wall = PrintWall.raise(self)
 	_point("arrival","重聽報到那段",Vector3(0,0,24))
 	_local_label("碼頭  /  請出示編號",Vector3(-4,1,19),24)
 
@@ -2876,9 +2894,9 @@ func _constrain_player(_previous_position: Vector3) -> bool:
 	# The walker stays on the island or on the dock planks; whichever limit is
 	# nearer wins, so stepping off the dock's side never jumps back to the beach.
 	var spot := Vector2(player.position.x,player.position.z)
-	if not IslandLayout.DOCK_WALK.has_point(spot) and not IslandShape.contains(spot,IslandShape.WALK_MARGIN):
+	if not IslandLayout.on_planks(spot) and not IslandShape.contains(spot,IslandShape.WALK_MARGIN):
 		var ashore := IslandShape.clamp_inside(spot)
-		var on_planks := spot.clamp(IslandLayout.DOCK_WALK.position,IslandLayout.DOCK_WALK.end)
+		var on_planks := IslandLayout.nearest_plank(spot)
 		var kept := on_planks if spot.distance_squared_to(on_planks) < spot.distance_squared_to(ashore) else ashore
 		player.position.x=kept.x
 		player.position.z=kept.y
@@ -2963,6 +2981,10 @@ func _physics_process(delta: float) -> void:
 			end_ride()
 		else:
 			player.velocity=Vector3.ZERO
+			if _on_big_ride():
+				_set_ride_exit_interaction()
+				avatar_last_physics_position=player.global_position
+				return
 			island_attractions.frame_rider()
 			_update_sprite_grounding()
 			_update_npc_name_labels()
@@ -3161,7 +3183,7 @@ func _set_interaction_marker(candidate: Variant) -> void:
 		marker.show()
 
 func _set_ride_exit_interaction() -> void:
-	nearest={"id":"ride-tide","label":"下貝殼輪","position":player.global_position,"marker":null}
+	nearest={"id":"ride-tide","label":"下車" if _on_big_ride() else "下貝殼輪","position":player.global_position,"marker":null}
 	_set_interaction_marker(null)
 
 func _update_avatar_pivot(movement: Vector2, velocity: Vector2, delta: float, frame: int, frame_count: int) -> void:
@@ -3364,6 +3386,8 @@ static func walk_frame_for_phase(phase: float, frame_count: int = 8) -> int:
 	return clampi(floori(normalized_phase * float(safe_frame_count)), 0, safe_frame_count - 1)
 
 func interact() -> void:
+	# A press meant for a pose must not throw the rider off; the menu key leaves.
+	if _on_big_ride(): return
 	if is_riding():
 		end_ride()
 		return
@@ -3573,6 +3597,9 @@ func set_time_of_day(phase_id: Variant) -> void:
 			lamp_energy_for_phase = 0.54
 		_wayfinding_trim.emission_energy_multiplier = float({"dawn": 0.18, "noon": 0.0, "dusk": 0.52, "night": 0.72}[active_time_phase])
 	if is_instance_valid(island_attractions): island_attractions.set_lamplight(lamp_energy_for_phase)
+	if is_instance_valid(ride_host): ride_host.set_lamplight(lamp_energy_for_phase)
+	for lit: Node3D in [long_pier,print_wall]:
+		if is_instance_valid(lit): lit.set_night(clampf(0.25 + lamp_energy_for_phase * 0.75, 0.25, 1.0))
 	if is_instance_valid(outskirts): outskirts.set_lamplight(lamp_energy_for_phase)
 	if is_instance_valid(courts): courts.set_lamplight(lamp_energy_for_phase)
 	if welcome_sea_material != null:
@@ -3687,6 +3714,9 @@ func apply_settings(settings: Dictionary) -> void:
 	_apply_motion_setting()
 	if is_instance_valid(occlusion_controller): occlusion_controller.set_reduced_motion(reduced_motion)
 	if is_instance_valid(island_attractions): island_attractions.set_reduced_motion(reduced_motion)
+	if is_instance_valid(ride_host): ride_host.set_reduced_motion(reduced_motion)
+	for lit: Node3D in [long_pier,print_wall]:
+		if is_instance_valid(lit): lit.set_motion(not reduced_motion)
 	_apply_render_quality(RenderQuality.normalize(settings.get("graphics_quality", RenderQuality.DEFAULT_LEVEL)))
 
 ## Reduced motion for the moving things this world built itself.
@@ -3763,9 +3793,30 @@ func start_ride() -> bool:
 		_set_ride_exit_interaction()
 	return started
 
+## Board one of the big rides; its host seats, frames and photographs the player.
+func board_ride(id: String) -> bool:
+	if blocked or is_riding() or not is_instance_valid(ride_host): return false
+	_stop_follow_interpolation()
+	avatar_is_walking=false
+	avatar_action=""
+	avatar_action_remaining=0.0
+	if not ride_host.start_ride(id): return false
+	_set_ride_exit_interaction()
+	return true
+
+func _on_big_ride() -> bool:
+	return is_instance_valid(ride_host) and bool(ride_host.is_riding())
+
+func _stop_rides() -> void:
+	if is_instance_valid(island_attractions): island_attractions.end_ride()
+	if is_instance_valid(ride_host): ride_host.end_ride()
+
+## Show or hide the walker's own sprite and shadow while a ride has a stand-in.
+func show_walker(shown: bool) -> void:
+	player.visible=shown
+
 func end_ride() -> void:
-	if is_instance_valid(island_attractions):
-		island_attractions.end_ride()
+	_stop_rides()
 	if avatar_motion_available:
 		avatar_motion_rig.position.y=ground_surface_y(player.global_position)-player.global_position.y
 		avatar_motion_rig.cancel_motion()
@@ -3776,11 +3827,10 @@ func end_ride() -> void:
 	_refresh_avatar_texture(0)
 
 func is_riding() -> bool:
-	return is_instance_valid(island_attractions) and bool(island_attractions.is_riding())
+	return (is_instance_valid(island_attractions) and bool(island_attractions.is_riding())) or _on_big_ride()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(island_attractions):
-		island_attractions.end_ride()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: _stop_rides()
 
 func update_collection(photos: Dictionary) -> void:
 	for point in points:

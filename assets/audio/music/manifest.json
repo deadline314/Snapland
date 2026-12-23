@@ -95,6 +95,149 @@
     "level_step_db": 0.36
    }
   },
+  "ambience/rides/carousel.ogg": {
+   "sha256": "ac717c4cbad51e19874541a989f064e3163ca810e7988d36f407f8a9f935dd0e",
+   "bytes": 156376,
+   "kind": "ride",
+   "frames": 921600,
+   "lufs": -21.1,
+   "true_peak_db": -9.9,
+   "seam": {
+    "sample_jump": 0.01663,
+    "usual_step_p999": 0.03839,
+    "level_step_db": 9.52
+   }
+  },
+  "ambience/rides/coaster.ogg": {
+   "sha256": "3e6bfdfd30d5a0cf3762defff90b5bf4cd0ede8063a14d7aa4c328eda10cfbb7",
+   "bytes": 138272,
+   "kind": "ride",
+   "frames": 708588,
+   "lufs": -21.0,
+   "true_peak_db": -6.4,
+   "seam": {
+    "sample_jump": 0.05206,
+    "usual_step_p999": 0.09739,
+    "level_step_db": 6.2
+   }
+  },
+  "ambience/rides/cups.ogg": {
+   "sha256": "cd57c07becfc95f784d32f6cd06e9f41fbeb4073d70627eeb654450a84037c60",
+   "bytes": 75721,
+   "kind": "ride",
+   "frames": 589824,
+   "lufs": -21.1,
+   "true_peak_db": -8.8,
+   "seam": {
+    "sample_jump": 0.00943,
+    "usual_step_p999": 0.04228,
+    "level_step_db": 5.5
+   }
+  },
+  "ambience/rides/lift.ogg": {
+   "sha256": "dac8f428a32aa1eab0b859d6f9caf71af06870e43047befd6e592d560ae1867f",
+   "bytes": 109566,
+   "kind": "ride",
+   "frames": 864000,
+   "lufs": -21.1,
+   "true_peak_db": -7.7,
+   "seam": {
+    "sample_jump": 0.00124,
+    "usual_step_p999": 0.02749,
+    "level_step_db": 4.28
+   }
+  },
+  "ambience/rides/octopus.ogg": {
+   "sha256": "bd9da4dc2e6a1409c37b9f0c24ad3ba8dfc4738083e619bc42edf370d6a0e301",
+   "bytes": 100863,
+   "kind": "ride",
+   "frames": 663552,
+   "lufs": -21.0,
+   "true_peak_db": -10.2,
+   "seam": {
+    "sample_jump": 0.00671,
+    "usual_step_p999": 0.03708,
+    "level_step_db": 5.88
+   }
+  },
+  "ambience/rides/seeds.ogg": {
+   "sha256": "a7030001bc1bee88064e09415877d35a84cda461b4a5ab22d8d66d7bebdb4840",
+   "bytes": 111246,
+   "kind": "ride",
+   "frames": 663552,
+   "lufs": -21.2,
+   "true_peak_db": -10.2,
+   "seam": {
+    "sample_jump": 0.01621,
+    "usual_step_p999": 0.03426,
+    "level_step_db": 4.96
+   }
+  },
+  "ambience/rides/ship.ogg": {
+   "sha256": "756da26c2a910a578387a9b7586a807f462888b5122d1ecd8554b4b1c958b2c2",
+   "bytes": 104538,
+   "kind": "ride",
+   "frames": 663552,
+   "lufs": -21.1,
+   "true_peak_db": -6.9,
+   "seam": {
+    "sample_jump": 0.0164,
+    "usual_step_p999": 0.02544,
+    "level_step_db": 0.68
+   }
+  },
+  "ambience/rides/spring.ogg": {
+   "sha256": "3fa2c3a6317a0bae2a2ae5a2e64cd032b155fce438daf450ad00b8e9da1081d8",
+   "bytes": 109015,
+   "kind": "ride",
+   "frames": 708588,
+   "lufs": -21.1,
+   "true_peak_db": -5.5,
+   "seam": {
+    "sample_jump": 0.00261,
+    "usual_step_p999": 0.14056,
+    "level_step_db": 4.6
+   }
+  },
+  "ambience/rides/swing.ogg": {
+   "sha256": "36d6e7ef0923214864e8e55832be1bb632abb83abd870097c7418208a362e1f5",
+   "bytes": 111038,
+   "kind": "ride",
+   "frames": 663552,
+   "lufs": -21.1,
+   "true_peak_db": -9.6,
+   "seam": {
+    "sample_jump": 0.02749,
+    "usual_step_p999": 0.04136,
+    "level_step_db": 7.88
+   }
+  },
+  "ambience/rides/tram.ogg": {
+   "sha256": "2a044e93f88421a054def958cad6e97e2f4d9db5f58b35c3d64c1e12b74fda00",
+   "bytes": 146172,
+   "kind": "ride",
+   "frames": 759375,
+   "lufs": -21.1,
+   "true_peak_db": -7.5,
+   "seam": {
+    "sample_jump": 0.04931,
+    "usual_step_p999": 0.08333,
+    "level_step_db": 9.72
+   }
+  },
+  "ambience/rides/wheel.ogg": {
+   "sha256": "143ef8c5e4fc701d33c1b2d6359b25a268dcd4cd35d2c7656fe1114ac905c81b",
+   "bytes": 115768,
+   "kind": "ride",
+   "frames": 729000,
+   "lufs": -21.1,
+   "true_peak_db": -9.7,
+   "seam": {
+    "sample_jump": 0.0124,
+    "usual_step_p999": 0.02534,
+    "level_step_db": 6.47
+   }
+  },
   "ambience/sky.ogg": {
    "sha256": "785cf062360b841d6fd38eeaf7cb7f7c6eda6950bc26feda3eea2ff388376dad",
    "bytes": 217262,
@@ -211,6 +354,30 @@
    "frames": 92785,
    "lufs": -26.4,
    "true_peak_db": -7.0
+  },
+  "ambience/spots/whoop_1.ogg": {
+   "sha256": "9e0e433de5a4214d5b114d0e02fdf4a1cfaf00168c79e1debe9ac92ea6abcad6",
+   "bytes": 21968,
+   "kind": "spot",
+   "frames": 203741,
+   "lufs": -27.5,
+   "true_peak_db": -14.4
+  },
+  "ambience/spots/whoop_2.ogg": {
+   "sha256": "97cf0e96a6a91ebfe1fc05590e74d39f4588e771982ede264ccae25301eb27db",
+   "bytes": 22863,
+   "kind": "spot",
+   "frames": 203741,
+   "lufs": -27.2,
+   "true_peak_db": -12.7
+  },
+  "ambience/spots/whoop_3.ogg": {
+   "sha256": "29a739a544f6a989ea0daff4919ab0638cb8934a12d657f436fcbef25ab92d6e",
+   "bytes": 24147,
+   "kind": "spot",
+   "frames": 203741,
+   "lufs": -27.5,
+   "true_peak_db": -15.7
   },
   "ambience/theatre.ogg": {
    "sha256": "53ac523a4bfb5e1cdb6ee6a745296578c8803464668eeda8ab5a4d8659c0acd1",

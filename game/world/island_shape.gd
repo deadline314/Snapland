@@ -16,14 +16,14 @@ const DistrictSites = preload("res://game/world/district_sites.gd")
 ## DistrictSites) stand on the peninsulas and in the bay.
 const COAST_CONTROL := [
 	Vector2(0,19), Vector2(11,19.4), Vector2(20,22), Vector2(28,27),
-	Vector2(37,33), Vector2(40.5,40), Vector2(40.5,47), Vector2(37,52.5), Vector2(29,55.5), Vector2(25,62), Vector2(24.5,74), Vector2(25,86), Vector2(27.5,95), Vector2(35,100.5),
-	Vector2(48,103), Vector2(61,102), Vector2(73,99.5), Vector2(79,92), Vector2(80,80), Vector2(79.5,68), Vector2(78,58.5), Vector2(70,53.5), Vector2(61.5,48.5), Vector2(59.5,40), Vector2(62,30),
+	Vector2(37,33), Vector2(40.5,40), Vector2(40.5,47), Vector2(37,52.5), Vector2(29,55.5), Vector2(25,62), Vector2(24.5,74), Vector2(25,86), Vector2(27.5,95), Vector2(36,103.5),
+	Vector2(48,108.5), Vector2(61,108), Vector2(72,102.5), Vector2(79,92), Vector2(80,80), Vector2(79.5,68), Vector2(78,58.5), Vector2(70,53.5), Vector2(61.5,48.5), Vector2(59.5,40), Vector2(62,30),
 	Vector2(65,22.5), Vector2(67,11.5), Vector2(72.5,1.5),
 	Vector2(84,6), Vector2(92,16), Vector2(100,27), Vector2(112,33.5), Vector2(125,31.5), Vector2(138,33), Vector2(151,24), Vector2(158,10), Vector2(164,-4), Vector2(160,-19), Vector2(153,-30), Vector2(141,-35.5), Vector2(128,-32), Vector2(115,-35.5), Vector2(104,-32.5), Vector2(95,-34), Vector2(83.5,-33),
 	Vector2(74.5,-36), Vector2(67,-43.5), Vector2(65,-54.5), Vector2(70.5,-64.5),
-	Vector2(82,-67), Vector2(92,-65.5), Vector2(101,-58), Vector2(112,-55.5), Vector2(123,-48.5), Vector2(136,-52), Vector2(150,-47.5), Vector2(166,-52), Vector2(180,-61), Vector2(187,-74), Vector2(184.5,-88), Vector2(188,-101), Vector2(183,-114), Vector2(173,-123.5), Vector2(159,-125.5), Vector2(147,-131), Vector2(134,-126.5), Vector2(123,-128.5), Vector2(113,-124.5), Vector2(106,-116), Vector2(99,-105.5), Vector2(85.5,-97),
+	Vector2(82,-67), Vector2(92,-65.5), Vector2(101,-58), Vector2(112,-55.5), Vector2(123,-48.5), Vector2(138,-51.5), Vector2(152,-44.6), Vector2(167,-48), Vector2(180,-61), Vector2(187,-74), Vector2(184.5,-88), Vector2(188,-101), Vector2(183,-114), Vector2(173,-123.5), Vector2(159,-125.5), Vector2(147,-131), Vector2(134,-126.5), Vector2(123,-128.5), Vector2(113,-124.5), Vector2(106,-116), Vector2(99,-105.5), Vector2(85.5,-97),
 	Vector2(76,-101.5), Vector2(66.5,-106.5), Vector2(62.5,-119), Vector2(69,-130), Vector2(81,-131.2), Vector2(91,-131.6), Vector2(95.5,-132.4), Vector2(98.3,-134.8), Vector2(99,-139.5),
-	Vector2(98,-146), Vector2(108,-154), Vector2(113.5,-168), Vector2(115,-186), Vector2(113.5,-205), Vector2(104.5,-218), Vector2(88,-221.5), Vector2(72,-222), Vector2(58,-219), Vector2(49,-222.5),
+	Vector2(99,-144), Vector2(102.5,-147.6), Vector2(111,-149.4), Vector2(119.5,-152), Vector2(124,-160), Vector2(121,-172), Vector2(116,-183), Vector2(117,-196), Vector2(112,-208), Vector2(104.5,-218), Vector2(88,-221.5), Vector2(72,-222), Vector2(58,-219), Vector2(49,-222.5),
 	Vector2(34,-222.5), Vector2(18,-226), Vector2(2,-225), Vector2(-14,-222), Vector2(-27,-214), Vector2(-32,-200), Vector2(-33,-184), Vector2(-31.5,-168), Vector2(-28.5,-155), Vector2(-25,-146),
 	Vector2(-30,-141.5), Vector2(-40,-144), Vector2(-46,-153), Vector2(-47.5,-167), Vector2(-48,-183), Vector2(-54,-195), Vector2(-68,-200.5), Vector2(-86,-201.5), Vector2(-102,-199), Vector2(-114,-191),
 	Vector2(-119,-176), Vector2(-118,-158), Vector2(-113,-144), Vector2(-103,-134), Vector2(-91,-126), Vector2(-80,-112),
@@ -56,6 +56,7 @@ const AREAS := [
 	["東南岬", 88, -17, 11], ["西堤", -38, 33, 11], ["旅館堤道", -27, 50, 9], ["東堤", 50, 29, 11], ["雲端步橋", 49, 42, 8], ["燈塔岬", -96, -62, 12],
 ]
 const DOCK_AREA := "海風碼頭"
+const PIER_AREA := "長堤"
 const PLAZA_AREA := "中央廣場"
 const COAST_AREA := "海岸環線"
 const INLAND_AREA := "迎賓大道"
@@ -159,6 +160,7 @@ static func on_lawn(point: Vector2, margin := 0.0) -> bool:
 	return lawn_inset(point) >= margin
 
 static func area_at(point: Vector2) -> String:
+	if point.y > 29.0 and point.x > 14.0 and point.x < 34.0 or point.y > 22.0 and point.x > 22.0 and point.x < 30.0: return PIER_AREA
 	if absf(point.x) <= 16.0 and point.y > 12.0 and point.y < 30.0: return DOCK_AREA
 	if absf(point.x) <= 16.0 and absf(point.y) <= 12.0: return PLAZA_AREA
 	for area: Array in AREAS:
