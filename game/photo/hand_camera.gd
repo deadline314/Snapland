@@ -78,6 +78,7 @@ func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
 	_stand_in()
 	_call_together()
 	world.get_tree().call_group("wish_corners", "hush", true)
+	_visitors("gather", [_figure.global_position, (world._view_basis as Basis).x])
 	_open_shutter()
 	_find_side()
 	# The camera brings its own little lamp, brighter where the light is poor. It is on from the start, so frame and picture match.
@@ -94,6 +95,7 @@ func _exit_tree() -> void:
 func put_back() -> void:
 	if not is_instance_valid(world): return
 	for place in _places(): place.residents.listen([])
+	_visitors("release")
 	if is_instance_valid(_figure): _figure.queue_free()
 	if is_instance_valid(_lamp): _lamp.queue_free()
 	world.show_walker(true)
@@ -117,6 +119,11 @@ func _places() -> Array[Node3D]:
 	if is_instance_valid(host):
 		for region: String in host.districts: found.append(host.districts[region])
 	return found.filter(func(place: Node3D) -> bool: return is_instance_valid(place) and is_instance_valid(place.get("residents")))
+
+
+## The people who came back, where this world has them.
+func _visitors(call: StringName, with: Array = []) -> void:
+	if is_instance_valid(world.get("homecomers")): world.homecomers.callv(call, with)
 
 
 ## Everyone within `reach` metres of the player: [figure, distance], nearest first.
@@ -145,18 +152,27 @@ func _call_together() -> void:
 	_aim.y = _figure.global_position.y + 0.95
 
 
-## Residents whose face is inside the picture, by id.
+## Whose face is inside the picture, by id: residents, and "back:..." for somebody
+## who came back.
 func company() -> Array[String]:
 	var found: Array[String] = []
 	_names.clear()
 	for row: Array in _neighbours(NEARBY):
-		var face: Vector3 = row[0].global_position + Vector3(0, 1.1, 0)
-		if _lens.is_position_behind(face): continue
-		var at := _lens.unproject_position(face) / Vector2(SHOT_SIZE)
-		if not Rect2(0.04, 0.04, 0.92, 0.92).has_point(at): continue
+		if not _in_frame(row[0]): continue
 		found.append(str(row[0].get_meta("person", "")))
 		_names.append(row[0].shown_name)
+	if is_instance_valid(world.get("homecomers")):
+		for figure: Node3D in world.homecomers.figures:
+			if found.size() >= 8 or not _in_frame(figure): continue
+			found.append("back:" + str(figure.id))
+			_names.append(figure.shown_name)
 	return found
+
+
+func _in_frame(figure: Node3D) -> bool:
+	var face := figure.global_position + Vector3(0, 1.1, 0)
+	if _lens.is_position_behind(face): return false
+	return Rect2(0.04, 0.04, 0.92, 0.92).has_point(_lens.unproject_position(face) / Vector2(SHOT_SIZE))
 
 
 func _stand_in() -> void:
@@ -186,6 +202,7 @@ func strike(id: String) -> void:
 	Poses.dress(_figure, pose, world.avatar_appearance, world.avatar_equipped)
 	var paint := _figure.material_override as ShaderMaterial
 	paint.set_shader_parameter("texture_albedo", _figure.texture)
+	_visitors("answer")
 	cue.emit("select")
 
 

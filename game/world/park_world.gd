@@ -53,6 +53,8 @@ const AvenueCourts = preload("res://game/world/avenue_courts.gd")
 const Showroom = preload("res://game/world/showroom.gd")
 const ColdKit = preload("res://game/world/cold_kit.gd")
 const Footfalls = preload("res://game/world/footfalls.gd")
+const FountainJets = preload("res://game/world/fountain_jets.gd")
+const PropTouch = preload("res://game/world/prop_touch.gd")
 const Outskirts = preload("res://game/world/outskirts.gd")
 const WelcomeFerry = preload("res://game/world/welcome_ferry.gd")
 const WATER = preload("res://game/world/water.gdshader")
@@ -75,6 +77,7 @@ const AmbienceProfiles = preload("res://game/world/ambience_profiles.gd")
 const Cast = preload("res://game/world/cast_proportions.gd")
 const StoryCostume = preload("res://game/world/npc_costume.gd")
 const ResidentsScript = preload("res://game/world/residents.gd")
+const Homecomers = preload("res://game/world/homecomers.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
 const ActorShadowSilhouette = preload("res://game/world/actor_shadow_silhouette.gd")
 const AvatarHairRig = preload("res://game/world/avatar_hair_rig.gd")
@@ -149,6 +152,10 @@ var avatar_motion_rig
 var avatar_motion_available := false
 var avatar_run_requested := false
 var footfalls: Footfalls
+## What answers when somebody brushes past it; districts add theirs to the island's.
+var prop_touch: PropTouch
+## Lamp posts are one batch, whoever asks for them.
+var _lamp_kit: SceneryKit
 var avatar_appearance: Dictionary = {"skin":"warm","species":"human","gender":"neutral","hair":"windswept","hair_color":"ink","face":"curious"}
 var avatar_equipped: Dictionary = {"outfit":"outfit-tide","hat":"hat-none"}
 var avatar_action := ""
@@ -291,6 +298,8 @@ var print_wall: Node3D
 var field_games: Node3D
 ## Whoever lives and works in this world; see residents.gd.
 var residents: ResidentsScript
+## Who the stickers brought back; the island only. See homecomers.gd.
+var homecomers: Homecomers
 ## The player has their own camera up; it moves the lens until it comes down.
 var holding_camera := false
 ## Raises only the avatar's picture (a hop); the body, shadow and footing stay put.
@@ -335,6 +344,11 @@ func _ready() -> void:
 	component_motion=ComponentAnimationScript.new()
 	component_motion.name="ComponentAnimation"
 	add_child(component_motion)
+	# Before anything is built: builders register what they place.
+	prop_touch = PropTouch.new()
+	prop_touch.world = self
+	prop_touch.reduced_motion = reduced_motion
+	add_child(prop_touch)
 	occlusion_controller=OcclusionControllerScript.new()
 	occlusion_controller.name="OcclusionController"
 	add_child(occlusion_controller)
@@ -360,6 +374,9 @@ func _ready() -> void:
 	print("[park_world] scenery meshes: %d, nodes: %d" % [mesh_count, find_children("*", "Node", true, false).size()+1])
 	set_time_of_day(TimeOfDayScript.DEFAULT_PHASE)
 	_settle_residents(AmbienceProfiles.region_for(self))
+	homecomers = Homecomers.new()
+	add_child(homecomers)
+	homecomers.configure(self)
 
 
 func _build_region_geometry() -> void:
@@ -713,6 +730,8 @@ func _load_foliage_atlas() -> void:
 	# The withered set is optional: without it every tree simply stays in leaf.
 	if ResourceLoader.exists("res://assets/world/wild-foliage.png"):
 		_load_foliage_file("res://assets/world/wild-foliage.png", "res://assets/world/wild-foliage-regions.json")
+	if district.is_empty() and ResourceLoader.exists("res://assets/world/plaza-props.webp"):
+		_load_foliage_file("res://assets/world/plaza-props.webp", "res://assets/world/plaza-props-regions.json")
 
 func _load_foliage_file(ATLAS_PATH: String, REGIONS_PATH: String) -> void:
 	if not ResourceLoader.exists(ATLAS_PATH):
@@ -1629,11 +1648,13 @@ func _foliage_sprite(kind: String, ground: Vector3, world_height: float) -> Spri
 	material.set_shader_parameter("outline_soften",float(FOLIAGE_OUTLINE_SOFTEN.get(kind,FOLIAGE_OUTLINE_SOFTEN_DEFAULT)))
 	material.set_shader_parameter("ground_blend",FOLIAGE_GROUND_BLEND)
 	material.set_shader_parameter("saturation",FOLIAGE_SATURATION)
+	if PropTouch.stands_stiff(kind): material.set_shader_parameter("wind_strength", 0.0)
 	material.set_meta("withered", kind.begins_with("wild_"))
 	foliage_materials.append(material)
 	add_child(sprite)
 	component_motion.register_component(sprite,"foliage",phase/TAU)
 	_ground_foliage_sprite(kind,sprite,world_height)
+	PropTouch.foliage(self,kind,ground,world_height,sprite)
 	return sprite
 
 ## Painted scenery has its own render layer, which the key light skips: lit by
@@ -1774,6 +1795,9 @@ func _fitting(batch: String, shape: String, material: Material, placed: Transfor
 	_fitting_batches[batch].colors.append(color)
 
 func _build_fitting_batches() -> void:
+	if _lamp_kit != null:
+		_lamp_kit.commit()
+		_lamp_kit = null
 	for batch: String in _fitting_batches:
 		var record: Dictionary = _fitting_batches[batch]
 		_multi_mesh(record.mesh, Vector3.ZERO, record.transforms, record.colors, record.material).name = "Fittings_" + batch
@@ -1815,27 +1839,28 @@ func _arch(pos: Vector3, title: String, wide := 5.0) -> void:
 	Showroom.portal(self, pos, title, wide)
 
 func _build_dock() -> void:
-	# The plaza's own pier: kept clean, because cameras meet every boat.
+	# The plaza's own pier: fresh boards on stout piles, a rope along each side.
 	var dock_base := _box(WELCOME_DOCK_CENTER,WELCOME_DOCK_SIZE,Color("#59646a"))
-	dock_base.material_override = Showroom.enamel(self, Color("#59646a"))
+	dock_base.material_override = _coastal_surface(1,1.6,Color("#a57d56"))
 	var solid := ColdKit.new(SceneryKit.new(self))
 	var lit := ColdKit.new(SceneryKit.new(self))
 	var trim := solid.kit.detail
-	solid.slab("plates", Vector3(0, 0.185, 21), Vector3(4.92, 0.07, 12.9), Color("#a9b2b4"))
-	solid.slab("grate", Vector3(0, 0.224, 21), Vector3(1.5, 0.012, 12.9), Color("#7f8a8e"))
+	_box(Vector3(0, 0.185, 21), Vector3(4.92, 0.07, 12.9), Color("#a57d56")).material_override = _coastal_surface(1,1.25,Color("#dcb68c"))
 	for side: float in [-1.0, 1.0]:
-		trim.box(Vector3(side * 2.3, 0.232, 21), Vector3(0.16, 0.02, 12.9), ColdKit.HAZARD)
-		lit.led(Vector3(side * 2.47, 0.12, 21), Vector3(0.05, 0.05, 12.6), Color("#9fe8ff"))
+		trim.box(Vector3(side * 2.34, 0.26, 21), Vector3(0.2, 0.1, 12.9), Color("#8d6545"))
 		for index in 5:
 			var z := 16.0 + index * 2.7
-			solid.drum("panel", Vector3(side * 2.62, 0.1, z), 0.42, 1.5, Color("#6b767b"))
-			trim.tube(Vector3(side * 2.5, 0.72, z), 0.075, 0.06, 1.0, Color("#c4cacb"), 10)
-			lit.led(Vector3(side * 2.5, 1.2, z), Vector3(0.09, 0.06, 0.09), Color("#ffd08a"))
-			if index < 4: solid.cable(Vector3(side * 2.5, 1.1, z), Vector3(side * 2.5, 1.1, z + 2.7), 0.14, 0.03, ColdKit.STEEL)
-			if index % 2 == 0: _street_light(Vector3(side * 2.5, 1.45, z + 0.4), 4.6)
+			var pile := _cylinder(Vector3(side * 2.5, 0.45, z), 0.17, 1.7, Color("#8d6545"))
+			pile.material_override = _coastal_surface(1,0.9,Color("#b98d63"))
+			trim.tube(Vector3(side * 2.5, 1.33, z), 0.2, 0.17, 0.1, Color("#c25a45"), 10)
+			trim.tube(Vector3(side * 2.5, 1.0, z), 0.195, 0.195, 0.09, Color("#e8d6ac"), 10)
+			lit.led(Vector3(side * 2.5, 1.43, z), Vector3(0.12, 0.12, 0.12), Color("#ffd08a"))
+			if index < 4: solid.cable(Vector3(side * 2.5, 1.0, z), Vector3(side * 2.5, 1.0, z + 2.7), 0.24, 0.055, Color("#d9c393"))
+			if index % 2 == 0: _street_light(Vector3(side * 2.5, 1.55, z + 0.4), 4.6)
 	# Where a boat's passengers queue to be counted.
-	trim.box(Vector3(-1.75, 0.75, 19.6), Vector3(0.42, 1.05, 0.34), Color("#c4cacb"))
-	trim.box(Vector3(-1.75, 1.32, 19.66), Vector3(0.5, 0.34, 0.08), ColdKit.DARK, Basis(Vector3.RIGHT, -0.4))
+	trim.box(Vector3(-1.75, 0.75, 19.6), Vector3(0.42, 1.05, 0.34), Color("#a8794c"))
+	trim.box(Vector3(-1.75, 0.3, 19.6), Vector3(0.5, 0.12, 0.42), Color("#7a4a34"))
+	trim.box(Vector3(-1.75, 1.32, 19.66), Vector3(0.5, 0.34, 0.08), Color("#7a4a34"), Basis(Vector3.RIGHT, -0.4))
 	lit.led(Vector3(-1.75, 1.34, 19.72), Vector3(0.38, 0.2, 0.02), Color("#9fe8ff"), Basis(Vector3.RIGHT, -0.4))
 	solid.kit.commit()
 	lit.kit.commit()
@@ -1847,20 +1872,19 @@ func _build_dock() -> void:
 	_local_label("碼頭  /  請出示編號",Vector3(-4,1,19),24)
 
 func _build_plaza() -> void:
-	# Tiered fountain anchors the main area's visual silhouette.
-	var fountain_base := _cylinder(Vector3(0,0.45,0),2.8,0.6,Color("#ac9875"))
-	var enamel := ColdKit.new(SceneryKit.new(self))
-	fountain_base.material_override = enamel.material("panel")
-	_cylinder(Vector3(0,0.24,0),3.05,0.16,Color("#1f3547"))
+	# Tiered shell fountain: cut stone, a mosaic lip, water that really arcs.
+	var stone := _coastal_surface(4,1.5,Color("#efe2c8"))
+	var mosaic := _coastal_surface(5,1.1)
+	_cylinder(Vector3(0,0.45,0),2.8,0.6,Color("#ac9875")).material_override = stone
+	_cylinder(Vector3(0,0.24,0),3.05,0.16,Color("#ac9875")).material_override = _coastal_surface(0,1.5,Color("#cbbfae"))
 	var rim_tiles: Array[Transform3D] = []
 	var rim_colors: Array[Color] = []
 	for i in range(24):
 		var a := i*TAU/24.0
 		rim_tiles.append(Transform3D(Basis().rotated(Vector3.UP,-a).scaled(Vector3(0.47,0.07,0.2)),Vector3(cos(a)*2.57,0.79,sin(a)*2.57)))
-		rim_colors.append([Color("#d6d8d0"),Color("#c4c8c2")][i%2])
+		rim_colors.append([Color("#e6d3ab"),Color("#cfb98f")][i%2])
 	_multi_mesh(BoxMesh.new(),Vector3.ZERO,rim_tiles,rim_colors,_vertex_color_material("fountain-rim-tiles", 0.9, true)).name = "FountainRimTiles"
-	var fountain_rim := _cylinder(Vector3(0,0.78,0),2.5,0.13,Color("#7ac3c8"))
-	fountain_rim.material_override = enamel.material("tile")
+	_cylinder(Vector3(0,0.78,0),2.5,0.13,Color("#7ac3c8")).material_override = mosaic
 	fountain_water = ShaderMaterial.new()
 	fountain_water.shader = WATER
 	var disk := CylinderMesh.new()
@@ -1868,32 +1892,14 @@ func _build_plaza() -> void:
 	disk.bottom_radius=2.4
 	disk.height=0.07
 	_mesh(disk,Vector3(0,0.86,0),fountain_water)
-	var fountain_spire := _cylinder(Vector3(0,1.2,0),0.55,1.0,Color("#b89b70"))
-	fountain_spire.material_override = enamel.material("panel")
-	var fountain_cap := _cylinder(Vector3(0,1.8,0),1.5,0.25,Color("#ad936c"))
-	fountain_cap.material_override = enamel.material("panel")
-	_cylinder(Vector3(0,1.96,0),1.2,0.07,Color("#1f3547"))
-	_cylinder(Vector3(0,2.03,0),0.5,0.1,Color("#12191e"))
-	for i in range(8):
-		var a := i*TAU/8.0
-		var stream := _box(Vector3(cos(a)*1.15,1.38,sin(a)*1.15),Vector3(0.07,0.64,0.07),Color("#79cbd0"))
-		stream.rotation.z=cos(a)*0.32
-		stream.rotation.x=sin(a)*0.32
-		_cylinder(Vector3(cos(a)*1.55,0.95,sin(a)*1.55),0.11,0.12,Color("#b08a4a"))
-	for i in range(12):
-		var a := i*TAU/12.0
-		var bead := _sphere(Vector3(cos(a)*1.2,1.8,sin(a)*1.2),0.08,Color("#b3e4df"))
-		component_motion.register_component(bead,"water",float(i)*0.5)
-	for i in range(8):
-		var a := i*TAU/8.0
-		var lamp_post := Vector3(cos(a)*9.6,0,sin(a)*8.0)
-		_lamppost(lamp_post)
-	for i in range(4):
-		var fan := _box(Vector3(-4.2+i*2.8,0.205,9.2),Vector3(1.0,0.03,0.16),Color("#c2ad84"))
-		fan.rotation.y = (i%2)*0.25
-		for j in range(3):
-			var star := _box(Vector3(-4.2+i*2.8,0.23,8.8+j*0.3),Vector3(0.12,0.035,0.12),GOLD)
-			star.rotation.y = j*0.8
+	_cylinder(Vector3(0,1.2,0),0.55,1.0,Color("#b89b70"),0.38).material_override = stone
+	_cylinder(Vector3(0,1.8,0),1.1,0.25,Color("#ad936c"),1.5).material_override = stone
+	_cylinder(Vector3(0,1.95,0),1.38,0.07,Color("#7ac3c8")).material_override = mosaic
+	_cylinder(Vector3(0,2.03,0),0.5,0.1,Color("#8d6545"))
+	FountainJets.build(self)
+	# In pairs along the way through, never in the middle of it or before a counter.
+	for spot: Vector2 in [Vector2(-4.9,6.5),Vector2(5.1,6.5),Vector2(-5.7,-1.4),Vector2(5.7,-1.4),Vector2(-4.9,-9.2),Vector2(4.9,-9.2),Vector2(12.7,8.0),Vector2(12.6,-1.4)]:
+		_lamppost(Vector3(spot.x,0,spot.y))
 	var collision := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var cylinder := CylinderShape3D.new()
@@ -1917,6 +1923,11 @@ func _build_plaza() -> void:
 		_bench(Vector3(side*12.0,0,-8.0))
 		_shrub_cluster(Vector3(side*14.0,0,2.0),side)
 		_shrub_cluster(Vector3(side*14.0,0,-5.8),-side)
+	# What the stalls lend out and sell stands beside them.
+	for prop: Array in [["prop_barrel",Vector3(-6.3,0,-4.4),1.3,0.7],["prop_camera",Vector3(11.0,0,5.6),1.75,0.8],["prop_cart",Vector3(-12.6,0,-3.2),2.2,1.7]]:
+		if not _foliage_has(prop[0]): continue
+		_foliage_sprite(prop[0],prop[1],prop[2])
+		AvenueVerge.keep_out(self,Vector2(prop[1].x,prop[1].z),Vector3(prop[3],1.6,0.5))
 	_arch(Vector3(0,0,-11),"迎賓大道",8)
 	showroom = Showroom.new()
 	showroom.name = "Showroom"
@@ -1954,16 +1965,13 @@ func _kiosk(pos: Vector3, title: String) -> void:
 	Showroom.pavilion(self, pos, title)
 
 func _lamppost(pos: Vector3) -> void:
-	# Slim steel mast, one arm toward the lens, a strip under it.
-	var steel := _vertex_color_material("lamp-steel")
-	var navy := Color("#26394a")
-	var top := pos + Vector3(0,3.05,0)
-	_fitting("lamp-masts","cylinder",steel,Transform3D(Basis().scaled(Vector3(0.12,3.1,0.12)),pos+Vector3(0,1.55,0)),navy)
-	_fitting("lamp-masts","cylinder",steel,Transform3D(Basis().scaled(Vector3(0.3,0.5,0.3)),pos+Vector3(0,0.25,0)),navy.darkened(0.2))
-	_fitting("lamp-arms","box",steel,Transform3D(Basis().scaled(Vector3(0.1,0.07,0.95)),top+Vector3(0,0,0.36)),navy)
-	_fitting("lamp-arms","box",steel,Transform3D(Basis().scaled(Vector3(0.3,0.09,0.6)),top+Vector3(0,0.02,0.72)),Color("#c9ccc6"))
-	_fitting("lamp-arms","box",steel,Transform3D(Basis().scaled(Vector3(0.18,0.26,0.12)),pos+Vector3(0,1.5,0.1)),Color("#c9ccc6"))
-	if _led(top+Vector3(0,-0.05,0.74), Vector3(0.38,0.05,0.74), Color("#ffdca8")): _street_light(top+Vector3(0,-0.6,0.9), 7.0)
+	# The painted iron lamp of the districts, with its light in the lantern.
+	if _lamp_kit == null: _lamp_kit = SceneryKit.new(self)
+	const TALL := SceneryKit.LAMP_HEIGHT
+	if not _lamp_kit.grove("lamp", pos, TALL): return
+	var side := -1.0 if SceneryKit.is_mirrored(pos) else 1.0
+	var lantern := _lamp_kit.billboard_point(pos, TALL, -0.105 * TALL * side, 0.2 * TALL)
+	if _led(lantern, Vector3(0.19,0.27,0.08), Color("#ffdca8")): _street_light(pos+Vector3(0,2.15,0.5), 7.0)
 
 func _build_avenue() -> void:
 	WelcomePrints.build(self)
@@ -2272,7 +2280,7 @@ func _build_wayfinding() -> void:
 	_wayfinding_trim.emission_enabled = true
 	_wayfinding_trim.emission = Color("#ffd088")
 	for entry in [
-		["Dock", Vector2(3.6, 9.3), "海風碼頭  ↓"],
+		["Dock", Vector2(-3.3, 11.2), "海風碼頭  ↓"],
 		["Avenue", Vector2(3.6, -7.2), "迎賓大道  ↑"],
 		["Nightmarket", Vector2(-5.6, 7.35), "夜市入口  ↖"],
 	]:
@@ -2282,13 +2290,14 @@ func _build_wayfinding() -> void:
 		var plaque := Node3D.new()
 		plaque.name = entry[0]
 		signs.add_child(plaque)
-		for leg: float in [-1.5, 1.5]: _wayfinding_mesh(plaque, base + Vector3(leg, 0.7, -0.02), Vector3(0.1, 1.4, 0.1), ColdKit.STEEL)
-		_wayfinding_mesh(plaque, base + Vector3(0, 0.99, 0), Vector3(3.70, 0.76, 0.13), Color("#232b2f"))
-		for cap: float in [-1.8, 1.8]: _wayfinding_mesh(plaque, base + Vector3(cap, 0.99, 0.01), Vector3(0.12, 0.8, 0.15), ColdKit.HAZARD)
-		var trim := _wayfinding_mesh(plaque, base + Vector3(0, 0.66, 0.075), Vector3(3.52, 0.07, 0.04), GOLD)
+		# A plank pointer on two posts, sized for reading and not for blocking.
+		for leg: float in [-0.95, 0.95]: _wayfinding_mesh(plaque, base + Vector3(leg, 0.72, -0.02), Vector3(0.13, 1.44, 0.13), Color("#6e4a31"))
+		_wayfinding_mesh(plaque, base + Vector3(0, 1.08, 0), Vector3(2.5, 0.56, 0.12), GOLD).material_override = _coastal_surface(1,1.0,Color("#a9764c"))
+		_wayfinding_mesh(plaque, base + Vector3(0, 1.41, 0), Vector3(2.66, 0.1, 0.24), GOLD).material_override = _coastal_surface(2,0.8)
+		var trim := _wayfinding_mesh(plaque, base + Vector3(0, 0.82, 0.075), Vector3(2.4, 0.05, 0.04), GOLD)
 		trim.name = "Trim"
 		trim.material_override = _wayfinding_trim
-		var label := _label(entry[2], base + Vector3(0, 1.04, 0.09), 38)
+		var label := _label(entry[2], base + Vector3(0, 1.1, 0.075), 26)
 		label.name = "Title"
 		label.set_meta(SIGN_TITLE, true)
 		label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
@@ -3716,6 +3725,7 @@ func lamp_level(_lamp: Light3D) -> float:
 func apply_settings(settings: Dictionary) -> void:
 	reduced_motion=bool(settings.get("reduced_motion",false))
 	if is_instance_valid(footfalls): footfalls.reduced_motion = reduced_motion
+	if is_instance_valid(prop_touch): prop_touch.apply_motion(reduced_motion)
 	if embedded_in != null:
 		_apply_motion_setting()
 		return
@@ -3746,6 +3756,7 @@ func _apply_motion_setting() -> void:
 	if is_instance_valid(component_motion): component_motion.set_reduced_motion(reduced_motion)
 	if is_instance_valid(npc_activity): npc_activity.set_reduced_motion(reduced_motion)
 	if is_instance_valid(residents): residents.set_reduced_motion(reduced_motion)
+	if is_instance_valid(homecomers): homecomers.set_reduced_motion(reduced_motion)
 	if is_instance_valid(ambience): ambience.set_reduced_motion(reduced_motion)
 
 ## Apply a picture-quality level once; repeated settings refreshes cost nothing.
@@ -3760,6 +3771,7 @@ func _apply_render_quality(level: String) -> void:
 		environment.glow_enabled = bool(profile.glow)
 	active_lamp_budget = mini(int(profile.active_lamps), ACTIVE_LAMP_LIMIT)
 	shadow_lamp_budget = mini(int(profile.lamp_shadows), SHADOW_LAMP_LIMIT)
+	if is_instance_valid(homecomers): homecomers.set_saving(level == "low")
 	if is_instance_valid(ambience): ambience.set_quality(bool(profile.cloud_shade), bool(profile.air_particles))
 	if sun != null:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(profile.sun_splits) >= 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

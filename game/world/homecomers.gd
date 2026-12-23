@@ -1,0 +1,644 @@
+extends Node3D
+## The people the player's stickers brought back. Every ordinary sticker belongs to
+## one person (KINDS, in the order of game/data/homecomers.json): twelve of a zone
+## come back through its twelve games, six through walking, stories and errands.
+## The ones who are back walk about wherever the player is.
+## Only a few are out at a time. They step in and out beyond the edge of the view,
+## keep to ground a walker may use, and nobody stands in front of a stall.
+## The island owns one of these; districts have none.
+
+const TABLE := "res://game/data/homecomers.json"
+const ART := "res://assets/characters/homecomers/%s.webp"
+## Which sticker of a zone brings back which person of its list.
+const KINDS := ["game-1", "game-2", "game-3", "game-4", "game-5", "game-6", "game-7", "game-8", "game-9", "game-10", "game-11", "game-12", "explore-1", "explore-2", "explore-3", "story-1", "quest-1", "quest-2"]
+const Silhouette := preload("res://game/world/actor_shadow_silhouette.gd")
+const DistrictSites := preload("res://game/world/district_sites.gd")
+
+const MOST := 20
+const MOST_SAVING := 8
+## Metres from the player: where they come in, where they are forgotten.
+const NEAR := 5.0
+const FAR := 25.0
+const GONE := 31.0
+const STEP := 0.45
+const RISE := 0.3
+const CLEAR_OF_POINTS := 1.7
+const ELBOW := 1.0
+## Someone who passes this close is spoken to; the words stay this long.
+const HEAR := 2.1
+const FORGET := 4.4
+const TALK := 4.6
+const SPAWN_EVERY := 0.35
+## How far people come over for a photo, and where they stand in it (right, back).
+const PHOTO_REACH := 10.0
+const PLACES := [Vector2(-1.15, 0.45), Vector2(1.2, 0.5), Vector2(-2.2, 0.95), Vector2(2.25, 1.0)]
+const BODY := Vector2(0.8, 0.4)
+
+static var _table: Dictionary = {}
+
+## Someone near the player starts, or stops (null), saying their line.
+signal spoke(figure: Node3D, name: String, line: String)
+
+var world: Node3D
+## Zone -> numbers of the people who are back, in order.
+var back: Dictionary = {}
+## Ids of people who came back since somebody last asked.
+var news: Array[String] = []
+var figures: Array[Visitor] = []
+var gathered := false
+var speaking: Visitor
+
+var _rng := RandomNumberGenerator.new()
+var _still := false
+var _saving := false
+var _known := false
+var _wait := 0.0
+var _last := Vector3.INF
+var _staged := false
+var _events: Node
+var _next: Array[String] = []
+## Back from a game: this one waits right beside the player.
+var _waiting := ""
+var _all := 0
+
+
+static func table() -> Dictionary:
+	if _table.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
+		_table = parsed if parsed is Dictionary and parsed.get("looks") is Dictionary and parsed.get("people") is Dictionary else {"looks": {}, "people": {}, "pixels_per_metre": 112.0}
+		if (_table.people as Dictionary).is_empty(): push_warning("Homecomers: %s is missing or invalid; nobody comes back." % TABLE)
+	return _table
+
+
+## "zone:number" -> {name, look, line}, or {}.
+static func person(id: String) -> Dictionary:
+	var list: Array = table().people.get(id.get_slice(":", 0), [])
+	var number := id.get_slice(":", 1).to_int()
+	return list[number] if number >= 0 and number < list.size() else {}
+
+
+## Who the sticker "photo-harbor-game-3" brings back ("harbor:2"), or "".
+static func of_photo(photo: String) -> String:
+	var parts := photo.split("-", true, 2)
+	if parts.size() != 3 or parts[0] != "photo" or parts[2] not in KINDS or not table().people.has(parts[1]): return ""
+	return "%s:%d" % [parts[1], KINDS.find(parts[2])]
+
+
+## The sticker somebody waits for.
+static func photo_of(id: String) -> String:
+	return "photo-%s-%s" % [id.get_slice(":", 0), KINDS[id.get_slice(":", 1).to_int()]]
+
+
+static func portrait(id: String, cell: String) -> Array:
+	var row := person(id)
+	var path := ART % str(row.get("look", ""))
+	if row.is_empty() or not ResourceLoader.exists(path): return []
+	var area: Array = table().looks[row.look.get_slice("_", 0)].cells[cell]
+	return [load(path), Rect2(area[0], area[1], area[2], area[3]), float(area[4])]
+
+
+## Their face for the album: the head of the standing figure.
+static func face(id: String) -> Texture2D:
+	var row := person(id)
+	var path := ART % str(row.get("look", ""))
+	if row.is_empty() or not ResourceLoader.exists(path): return null
+	var cell: Array = table().looks[row.look.get_slice("_", 0)].cells.look
+	var cut := AtlasTexture.new()
+	cut.atlas = load(path)
+	var side := minf(float(cell[2]), float(cell[3]) * 0.62)
+	cut.region = Rect2(cell[0] + (cell[2] - side) * 0.5, cell[1], side, side)
+	return cut
+
+
+## Their picture on a plain sprite, feet at the origin.
+static func dress(figure: Sprite3D, id: String, cell: String) -> void:
+	var row := person(id)
+	if row.is_empty(): return
+	var area: Array = table().looks[row.look.get_slice("_", 0)].cells[cell]
+	figure.texture = load(ART % str(row.look))
+	figure.region_enabled = true
+	figure.region_rect = Rect2(area[0], area[1], area[2], area[3])
+	figure.pixel_size = 1.0 / float(table().pixels_per_metre)
+	figure.offset = Vector2(float(area[2]) * 0.5 - float(area[4]), float(area[3]) * 0.5)
+
+
+func configure(owner_world: Node3D) -> void:
+	name = "Homecomers"
+	world = owner_world
+	_rng.randomize()
+	world._actor_light_changed.connect(func(_parameter: StringName, _value: Vector4) -> void: _face_sun.call_deferred())
+
+
+## Tells the park which stickers there are (any Array or Dictionary of ids). The
+## first call is the save being read; anybody after that is news.
+func set_back(photos: Variant) -> void:
+	var here := {}
+	for photo: Variant in photos:
+		var id := of_photo(str(photo))
+		if not id.is_empty(): here[id] = true
+	_all = here.size()
+	for zone: String in table().people:
+		var numbers: Array[int] = []
+		for number in KINDS.size():
+			var id := "%s:%d" % [zone, number]
+			if not here.has(id): continue
+			numbers.append(number)
+			if not _known or _is_back(id): continue
+			news.append(id)
+			# Their game has just ended: they stand right there when it closes.
+			if world.is_visible_in_tree(): _next.append(id)
+			else: _waiting = id
+		back[zone] = numbers
+	_known = true
+	if is_instance_valid(world.ride_host): world.ride_host.set_back(back)
+	for figure in figures.duplicate():
+		if not _is_back(figure.id): _dismiss(figure)
+
+
+## How lively it is at `at`, 0..1: people close by count most.
+func bustle(at: Vector3) -> float:
+	var sum := 0.0
+	for figure in figures: sum += 1.0 - smoothstep(3.0, 20.0, Vector2(figure.position.x - at.x, figure.position.z - at.z).length())
+	return clampf(sum / 6.0, 0.0, 1.0) if visible else 0.0
+
+
+func take_news() -> Array[String]:
+	var told := news.duplicate()
+	news.clear()
+	return told
+
+
+func total() -> int:
+	return _all
+
+
+func set_reduced_motion(value: bool) -> void:
+	_still = value
+
+
+## Fewer people on the lowest picture quality.
+func set_saving(value: bool) -> void:
+	_saving = value
+
+
+func _is_back(id: String) -> bool:
+	return id.get_slice(":", 1).to_int() in back.get(id.get_slice(":", 0), [])
+
+
+## How many people belong around the player here. A district fills up with its own
+## stickers; the island counts everybody.
+func wanted() -> int:
+	var all := total()
+	if all == 0: return 0
+	var many := lerpf(1.6, float(MOST), pow(all / 180.0, 0.62))
+	var zone: String = world.district_host.standing if is_instance_valid(world.district_host) else "welcome"
+	if zone == "theatre": return 0
+	if zone != "welcome": many *= 0.45 + 0.55 * (back.get(zone, []) as Array).size() / 18.0
+	if str(world.active_time_phase) == "night": many *= 0.8
+	return clampi(roundi(many), 1, mini(all, MOST_SAVING if _saving else MOST))
+
+
+func _process(delta: float) -> void:
+	if world == null or not is_instance_valid(world.player) or not is_visible_in_tree() and not _staged: return
+	# A staged story photo has its own cast.
+	var staged: bool = not gathered and world.staging_photo()
+	if staged != _staged:
+		_staged = staged
+		visible = not staged
+	if staged:
+		_hush()
+		return
+	advance(minf(delta, 0.1), world.player.global_position)
+
+
+func advance(delta: float, at: Vector3) -> void:
+	# Fast travel, a gate or a loaded save: whoever is here is here already.
+	var arrived := not _last.is_finite() or Vector2(at.x - _last.x, at.z - _last.z).length() > 9.0
+	_last = at
+	if arrived:
+		for figure in figures.duplicate(): _dismiss(figure)
+		for count in wanted() * 2:
+			if figures.size() < wanted(): _invite(at, true)
+	# Not behind the result page: they are there when it closes.
+	if not _waiting.is_empty() and not world.blocked: _meet(at)
+	for figure in figures.duplicate():
+		var gap := Vector2(figure.position.x - at.x, figure.position.z - at.z).length()
+		if gap > GONE or (figures.size() > wanted() and not gathered and not _in_view(figure.position)): _dismiss(figure)
+		else: figure.live(delta, at)
+	_wait -= delta
+	if _wait <= 0.0 and not gathered:
+		_wait = SPAWN_EVERY
+		if figures.size() < wanted(): _invite(at, false)
+	_listen(at)
+
+
+# --- Coming and going ----------------------------------------------------------------
+
+func _invite(at: Vector3, anywhere: bool) -> void:
+	var id := _choose()
+	if id.is_empty(): return
+	var spot := _doorway(at, anywhere)
+	if not spot.is_finite(): return
+	var made := _stand(id, spot)
+	# Now and then somebody has company.
+	if _next.is_empty() and figures.size() < wanted() and _rng.randf() < 0.4:
+		var other := _choose()
+		var beside := spot + Vector3(0.95, 0, 0.35)
+		beside.y = world.ground_surface_y(beside)
+		if not other.is_empty() and stand_ok(beside): _stand(other, beside).leader = made
+
+
+## The one the player has just photographed back: a step away, glad about it.
+func _meet(at: Vector3) -> void:
+	var id := _waiting
+	_waiting = ""
+	for figure in figures.duplicate():
+		if figure.look == str(person(id).look).get_slice("_", 0): _dismiss(figure)
+	for reach: float in [1.7, 2.1, 1.3]:
+		for step in 10:
+			# In front of the player first, then round to the back.
+			var way: Vector3 = (world._view_basis.z as Vector3).rotated(Vector3.UP, (0.7 + step * 0.45) * (1.0 if step % 2 else -1.0))
+			var spot := at + Vector3(way.x, 0, way.z).normalized() * reach
+			if not stand_ok(spot) or not way_clear(at, spot): continue
+			_stand(id, Vector3(spot.x, world.ground_surface_y(spot), spot.z)).greet()
+			return
+	_next.push_front(id)
+
+
+## Someone just back comes first; then mostly people of the zone the player is in.
+func _choose() -> String:
+	while not _next.is_empty():
+		var first: String = _next.pop_front()
+		if _is_back(first) and not _is_out(first): return first
+	var zone: String = world.district_host.standing if is_instance_valid(world.district_host) else "welcome"
+	for attempt in 10:
+		var from := zone
+		if zone == "welcome" or (back.get(zone, []) as Array).is_empty() or _rng.randf() > 0.75:
+			var number := _rng.randi_range(0, total() - 1)
+			for other: String in back:
+				number -= (back[other] as Array).size()
+				if number < 0:
+					from = other
+					break
+		var id := "%s:%d" % [from, (back[from] as Array).pick_random()]
+		if not _is_out(id): return id
+	return ""
+
+
+## Nobody meets their own double: one look at a time as far as it goes.
+func _is_out(id: String) -> bool:
+	var look := str(person(id).get("look", "")).get_slice("_", 0)
+	if is_instance_valid(world.ride_host):
+		for site: Node3D in world.ride_host.sites.values():
+			if id in site.aboard: return true
+	return figures.any(func(figure: Visitor) -> bool: return figure.id == id or figure.look == look)
+
+
+func _doorway(at: Vector3, anywhere: bool) -> Vector3:
+	for attempt in 14:
+		var way := _rng.randf() * TAU
+		var reach := _rng.randf_range(NEAR if anywhere else 13.0, 17.0 if anywhere else FAR)
+		var spot := at + Vector3(cos(way), 0, sin(way)) * reach
+		if not anywhere and _in_view(spot): continue
+		if free_spot(spot): return Vector3(spot.x, world.ground_surface_y(spot), spot.z)
+	return Vector3.INF
+
+
+func _stand(id: String, spot: Vector3) -> Visitor:
+	var made := Visitor.new()
+	add_child(made)
+	made.enter(self, id, spot)
+	figures.append(made)
+	return made
+
+
+func _dismiss(figure: Visitor) -> void:
+	if speaking == figure: _hush()
+	figures.erase(figure)
+	for other in figures:
+		if other.leader == figure: other.leader = null
+	remove_child(figure)
+	figure.queue_free()
+
+
+## Inside the picture, with a person's width to spare.
+func _in_view(spot: Vector3) -> bool:
+	var lens: Camera3D = world.camera
+	if not is_instance_valid(lens): return false
+	var view := get_viewport().get_visible_rect().size
+	var tall := lens.size * 0.5
+	var from := spot + Vector3(0, 1.0, 0) - lens.global_position
+	return absf(from.dot(lens.global_basis.x)) < tall * view.x / maxf(view.y, 1.0) + 1.2 and absf(from.dot(lens.global_basis.y)) < tall + 1.8
+
+
+# --- Ground --------------------------------------------------------------------------
+
+## Ground they may use: the island's own walking rules, never behind a shut gate.
+func stand_ok(spot: Vector3) -> bool:
+	var region := DistrictSites.ruling(Vector2(spot.x, spot.z))
+	if not region.is_empty() and not (is_instance_valid(world.district_host) and world.district_host.gate_is_open(region)): return false
+	return world.is_walkable(spot)
+
+
+## A place to stop: clear of stalls, talk spots and each other.
+func free_spot(spot: Vector3, who: Visitor = null) -> bool:
+	if not stand_ok(spot): return false
+	for list: Array in [world.points, world.talk_spots]:
+		for point: Dictionary in list:
+			var there: Vector3 = point.position
+			if absf(there.x - spot.x) < CLEAR_OF_POINTS and absf(there.z - spot.z) < CLEAR_OF_POINTS: return false
+	for other in figures:
+		if other != who and Vector2(other.position.x - spot.x, other.position.z - spot.z).length() < ELBOW: return false
+	return not _solid(spot + Vector3(0, 0.55, 0), spot + Vector3(0, 0.55, 0.01))
+
+
+## Straight on without a wall, a drop or water on the way.
+func way_clear(from: Vector3, to: Vector3) -> bool:
+	var flat := Vector3(to.x - from.x, 0, to.z - from.z)
+	var steps := maxi(1, ceili(flat.length() / STEP))
+	var ground: float = world.ground_surface_y(from)
+	for number in range(1, steps + 1):
+		var spot := from + flat * (float(number) / steps)
+		if not stand_ok(spot): return false
+		var next: float = world.ground_surface_y(spot)
+		if absf(next - ground) > RISE: return false
+		ground = next
+	var lift := Vector3(0, 0.55, 0)
+	return not _solid(Vector3(from.x, world.ground_surface_y(from), from.z) + lift, Vector3(to.x, ground, to.z) + lift)
+
+
+func _solid(from: Vector3, to: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.hit_from_inside = true
+	if world.player is CollisionObject3D: query.exclude = [world.player.get_rid()]
+	return not world.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Somewhere to go next. Half of the time it is something to look at.
+func errand(who: Visitor) -> Vector3:
+	for attempt in 6:
+		var goal := Vector3.INF
+		if attempt < 3 and not world.points.is_empty():
+			var sight: Dictionary = world.points[_rng.randi_range(0, world.points.size() - 1)]
+			var there: Vector3 = sight.position
+			if Vector2(there.x - who.position.x, there.z - who.position.z).length() < 12.0:
+				var side := _rng.randf_range(-0.4, PI + 0.4)
+				goal = there + Vector3(cos(side), 0, sin(side)) * _rng.randf_range(2.5, 3.4)
+		if not goal.is_finite():
+			var way := _rng.randf() * TAU
+			goal = who.position + Vector3(cos(way), 0, sin(way)) * _rng.randf_range(3.0, 8.0)
+		if free_spot(goal, who) and way_clear(who.position, goal): return goal
+	return Vector3.INF
+
+
+# --- Talking -------------------------------------------------------------------------
+
+func _listen(at: Vector3) -> void:
+	if is_instance_valid(speaking):
+		var gap := Vector2(speaking.position.x - at.x, speaking.position.z - at.z).length()
+		speaking.talk -= get_process_delta_time()
+		if speaking.talk > 0.0 and gap < FORGET and not world.blocked and not gathered: return
+		_hush()
+	if world.blocked or gathered or not world.nearest.is_empty() or is_instance_valid(world.ride_host) and world.ride_host.is_riding(): return
+	for figure in figures:
+		if figure.told or Vector2(figure.position.x - at.x, figure.position.z - at.z).length() > HEAR: continue
+		speaking = figure
+		figure.told = true
+		figure.talk = TALK
+		var row := person(figure.id)
+		spoke.emit(figure, str(row.name), str(row.line))
+		return
+
+
+func _hush() -> void:
+	if speaking == null: return
+	if is_instance_valid(speaking): speaking.talk = 0.0
+	speaking = null
+	spoke.emit(null, "", "")
+
+
+# --- Photos --------------------------------------------------------------------------
+
+## The player's camera comes up: the nearest few walk over and stand with them.
+func gather(at: Vector3, across: Vector3) -> void:
+	gathered = true
+	_hush()
+	var near := figures.filter(func(figure: Visitor) -> bool: return figure.position.distance_to(at) < PHOTO_REACH)
+	near.sort_custom(func(a: Visitor, b: Visitor) -> bool: return a.position.distance_to(at) < b.position.distance_to(at))
+	var away := across.cross(Vector3.UP)
+	var free := PLACES.duplicate()
+	for figure: Visitor in near:
+		figure.leader = null
+		var best := Vector3.INF
+		var chosen := -1
+		for index in free.size():
+			var spot: Vector3 = at + across * free[index].x - away * free[index].y
+			if not stand_ok(spot) or not way_clear(figure.position, spot): continue
+			if not best.is_finite() or spot.distance_to(figure.position) < best.distance_to(figure.position):
+				best = spot
+				chosen = index
+		if chosen >= 0: free.remove_at(chosen)
+		figure.pose_at(best)
+
+
+func release() -> void:
+	gathered = false
+	for figure in figures: figure.relax()
+
+
+## A new pose from the player: some of them change theirs too.
+func answer() -> void:
+	for figure in figures: figure.change_pose(_rng.randf() < 0.65)
+
+
+## Everybody stops for the fireworks.
+func fireworks() -> bool:
+	if not is_instance_valid(_events): _events = world.get_node_or_null("IslandEvents")
+	return is_instance_valid(_events) and _events.active_id == "fireworks"
+
+
+func _face_sun() -> void:
+	if world == null or not world.is_inside_tree(): return
+	for figure in figures: figure.face_sun()
+
+
+## One person who is back. The node stands on the ground between their soles.
+class Visitor extends Node3D:
+	var id := ""
+	var look := ""
+	var shown_name := ""
+	## Metres from sole to crown.
+	var tall := 1.8
+	var leader: Visitor
+	var told := false
+	var talk := 0.0
+	var cell := ""
+	var _park: Node3D
+	var _cells: Dictionary
+	var _sprite: Sprite3D
+	var _shadow: Silhouette
+	var _material: ShaderMaterial
+	var _left := false
+	var _goal := Vector3.INF
+	var _rest := 0.0
+	var _pace := 1.1
+	var _stride := 0.45
+	var _walked := 0.0
+	var _posing := false
+	var _pose := "pose"
+	var _glad := 0.0
+
+	func enter(park: Node3D, who: String, spot: Vector3) -> void:
+		_park = park
+		id = who
+		var row: Dictionary = park.person(who)
+		shown_name = str(row.name)
+		look = str(row.look).get_slice("_", 0)
+		name = "Homecomer_" + who.replace(":", "_")
+		var body: Dictionary = park.table().looks[look]
+		_cells = body.cells
+		tall = float(body.height)
+		var short := tall / 1.8
+		_pace = park._rng.randf_range(0.85, 1.25) * lerpf(1.25, 1.0, short)
+		_stride = 0.5 * short
+		position = spot
+		_left = park._rng.randf() < 0.5
+		_rest = park._rng.randf_range(0.0, 3.0)
+		_sprite = Sprite3D.new()
+		_sprite.texture = load(ART % str(row.look))
+		_sprite.region_enabled = true
+		_sprite.pixel_size = 1.0 / float(park.table().pixels_per_metre)
+		_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_material = park.world._set_living_sprite_material(_sprite, 1, position.x, 0.5, 0, false)
+		add_child(_sprite)
+		_shadow = Silhouette.new()
+		add_child(_shadow)
+		if not park.world.material_cache.has("actor_contact"): park.world._make_contact_shadow_material(true)
+		var mark := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = BODY
+		mark.mesh = plane
+		mark.material_override = park.world.material_cache.actor_contact
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.position.y = 0.03
+		add_child(mark)
+		_show("own" if _rest > 1.2 else "look")
+		face_sun()
+
+	func face_sun() -> void:
+		var sun: DirectionalLight3D = _park.world._host().sun
+		if is_instance_valid(sun): _shadow.face_light(-sun.global_basis.z, _park.world._view_basis.x)
+
+	## Back this very moment: arms up first, then what they have to say.
+	func greet() -> void:
+		_glad = 2.4
+		_rest = 6.0
+		_show("pose")
+
+	func live(delta: float, player: Vector3) -> void:
+		if _glad > 0.0 and not _posing:
+			_glad -= delta
+			_turn_to(player)
+			_show("pose")
+			return
+		if talk > 0.0:
+			_turn_to(player)
+			_show("look")
+			return
+		if _goal.is_finite():
+			_walk(delta, player)
+			return
+		if _posing:
+			_turn_to(player)
+			_show(_pose)
+			return
+		if _park.fireworks():
+			_show("pose" if fposmod(_rest + _walked + position.x, 1.0) < 0.5 else "look")
+			return
+		_rest -= delta
+		if _rest > 0.0 or _park._still: return
+		if is_instance_valid(leader):
+			var beside: Vector3 = leader.position + Vector3(0.95 if not leader._left else -0.95, 0, 0.35)
+			if beside.distance_to(position) > 1.3 and _park.stand_ok(beside) and _park.way_clear(position, beside): _goal = beside
+			else: _pause(0.5)
+			return
+		_goal = _park.errand(self)
+		if not _goal.is_finite(): _pause(2.0)
+
+	func _walk(delta: float, player: Vector3) -> void:
+		var flat := Vector3(_goal.x - position.x, 0, _goal.z - position.z)
+		var reach := _pace * (2.2 if _posing else 1.0) * delta
+		if _park._still or flat.length() <= reach:
+			position.x = _goal.x
+			position.z = _goal.z
+			_goal = Vector3.INF
+			_settle()
+			if not _posing: _pause(_park._rng.randf_range(2.5, 6.5))
+			return
+		var way := flat.normalized()
+		var next := position + way * reach
+		# Nobody walks through the player: they stop and let them pass.
+		var gap := Vector2(next.x - player.x, next.z - player.z)
+		if not _posing and gap.length() < 0.8 and gap.dot(Vector2(way.x, way.z)) < 0.0:
+			_wait_a_moment()
+			return
+		# The way was looked at in steps; a corner between two of them still counts.
+		if not _park.stand_ok(next):
+			_wait_a_moment()
+			return
+		position.x = next.x
+		position.z = next.z
+		_settle()
+		var across: float = way.dot(_park.world._view_basis.x)
+		if absf(across) > 0.12: _left = across < 0.0
+		_walked += reach
+		_show("walk" if fposmod(_walked / _stride, 1.0) < 0.5 else "pass")
+
+	## Stopped halfway. In front of a door or a stall they move on at once.
+	func _wait_a_moment() -> void:
+		_goal = Vector3.INF
+		_pause(1.2 if _park.free_spot(position, self) else 0.2)
+
+	func _settle() -> void:
+		position.y = _park.world.ground_surface_y(position)
+
+	func _pause(seconds: float) -> void:
+		_rest = seconds
+		_show("own" if seconds > 2.4 and _park._rng.randf() < 0.7 else "look")
+
+	func pose_at(spot: Vector3) -> void:
+		_posing = true
+		talk = 0.0
+		_pose = "pose"
+		_goal = spot
+		if spot.is_finite() and spot.distance_to(position) < 0.3: _goal = Vector3.INF
+
+	func change_pose(cheer: bool) -> void:
+		if _posing: _pose = "pose" if cheer else "own" if _pose != "own" else "look"
+
+	func relax() -> void:
+		_posing = false
+		_goal = Vector3.INF
+		_pause(1.5)
+
+	func _turn_to(there: Vector3) -> void:
+		var across: float = (there - position).dot(_park.world._view_basis.x)
+		if absf(across) > 0.3 and _left != (across < 0.0):
+			_left = across < 0.0
+			_show(cell, true)
+
+	func _show(next: String, again := false) -> void:
+		if next == cell and _sprite.flip_h == _left and not again: return
+		cell = next
+		var area: Array = _cells[next]
+		var size := Vector2(area[2], area[3])
+		_sprite.flip_h = _left
+		_sprite.region_rect = Rect2(Vector2(area[0], area[1]), size)
+		var across := (size.x * 0.5 - float(area[4])) * (-1.0 if _left else 1.0)
+		_sprite.offset = Vector2(across, size.y * 0.5)
+		var sheet := _sprite.texture.get_size()
+		_material.set_shader_parameter("uv_rect", Vector4(area[0] / sheet.x, area[1] / sheet.y, size.x / sheet.x, size.y / sheet.y))
+		var view: Basis = _park.world._view_basis
+		_shadow.configure_static(_sprite, view.x * across * _sprite.pixel_size, size.y * _sprite.pixel_size / view.y.y)

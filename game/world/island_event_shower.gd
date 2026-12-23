@@ -25,7 +25,7 @@ const PUDDLE_LIFT := 0.035
 const PUDDLE_SPACING := 2.4
 ## A puddle farther than this from the walker reopens closer by, ahead of them.
 const PUDDLE_LEASH := 11.0
-const UMBRELLAS := 4
+const UMBRELLAS := 9
 const UMBRELLA_REACH := 40.0
 const RAIN_AMOUNT := 150
 const RAIN_SAVER := 60
@@ -291,8 +291,8 @@ func _update_rain(player: Vector3) -> void:
 
 # --- residents -----------------------------------------------------------------
 
-## Story residents near the walker open umbrellas: the island has no crowd of
-## its own, so they are the ones seen sheltering from the rain.
+## Story residents near the walker open umbrellas: the ones who
+## work here and the ones who came back.
 func _build_umbrellas(player: Vector3) -> void:
 	var people: Array[Dictionary] = []
 	for host: Node3D in _resident_worlds():
@@ -301,6 +301,10 @@ func _build_umbrellas(player: Vector3) -> void:
 			if not is_instance_valid(root) or not root.is_visible_in_tree(): continue
 			var gap := Vector2(root.global_position.x - player.x, root.global_position.z - player.z).length()
 			if gap <= UMBRELLA_REACH: people.append({"root": root, "gap": gap, "height": _body_height(record)})
+	if is_instance_valid(_world.homecomers):
+		for figure: Node3D in _world.homecomers.figures:
+			var gap := Vector2(figure.position.x - player.x, figure.position.z - player.z).length()
+			if gap <= UMBRELLA_REACH: people.append({"root": figure, "gap": gap, "height": figure.tall})
 	people.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.gap < b.gap)
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true

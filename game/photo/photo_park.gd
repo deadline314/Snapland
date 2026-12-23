@@ -259,6 +259,7 @@ func _process(_delta: float) -> void:
 	if not world.is_processing(): return
 	var near: Dictionary = world.ride_host.heard(world.player.global_position)
 	main.audio.hear_ride(near.sound, near.level, near.power)
+	if is_instance_valid(world.homecomers): main.audio.hear_crowd(world.homecomers.bustle(world.player.global_position))
 
 
 func _sound(name: String) -> void:
