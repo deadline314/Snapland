@@ -96,9 +96,9 @@ c1b7b19；feature/island-first-park。
 
 雲端沒有喇叭，原生錄音走 PulseAudio 虛擬輸出；這是技術驗證，**不是試聽**。「實際試聽驗收」條件維持未勾選，需要人耳確認曲風、接縫聽感與耐聽度。
 
-[接縫量測表](images/MIC-1-loop-20261106-seams.json) · [原生錄音 MP3](images/MIC-1-loop-20261106-native-mix.mp3) · [錄音紀錄](images/MIC-1-loop-20261106-native-report.json) · [分析結果](images/MIC-1-loop-20261106-analysis.json) · [方法說明](../../design/runtime/cc0-audio-selection.md)
+接縫量測表 · [原生錄音 MP3](images/MIC-1-loop-20261106-native-mix.mp3) · 錄音紀錄 · 分析結果 · [方法說明](../../design/runtime/cc0-audio-selection.md)
 
-![原生錄音波形：循環點與切換位置](images/MIC-1-loop-20261106-waveform.png)
+原生錄音波形：循環點與切換位置（畫面已精簡）
 
 # Commit-2
 
@@ -116,7 +116,7 @@ c1b7b19；feature/island-first-park。
 
 ### 截圖
 
-![原生測試的碼頭日景、廣場夜景及角色對話](images/MIC-1-driver.png)
+原生測試的碼頭日景、廣場夜景及角色對話（畫面已精簡）
 
 ---
 

@@ -47,4 +47,4 @@
 
 ### 截圖
 
-![夜市門外的撈金魚與點單攤改為木框地台](images/ART-82-nightmarket-stall-floors.png)
+夜市門外的撈金魚與點單攤改為木框地台（畫面已精簡）

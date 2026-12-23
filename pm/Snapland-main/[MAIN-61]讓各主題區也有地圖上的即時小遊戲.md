@@ -65,6 +65,6 @@
 
 ### 截圖
 
-![各主題區的即時小遊戲](images/MAIN-61-district-field-games.png)
+各主題區的即時小遊戲（畫面已精簡）
 
 ---

@@ -57,9 +57,9 @@
 
 ### 截圖與錄音
 
-![碼頭中午實際场景](images/MIC-2-dynamics-v1-harbor-noon.png)
+碼頭中午實際场景（畫面已精簡）
 
-[夜間切換圖](images/MIC-2-dynamics-v1-harbor-night.png) · [對話圖](images/MIC-2-dynamics-v1-dialogue-open.png) · [完整原生混音 WAV](images/MIC-2-dynamics-v1-main-master-mix.wav) · [原生錄音報告與 CC0 出處](images/MIC-2-dynamics-v1-audio-dynamics-report.json) · [局部驗證摘要](images/MIC-2-dynamics-v1-verification.json)
+夜間切換圖 · 對話圖 · 完整原生混音 WAV · 原生錄音報告與 CC0 出處 · 局部驗證摘要
 
 錄音是整體混音，不能把音樂與海浪各自的音色從 RMS 推斷出來。固定基準：`4d0a2a814860e54243dd116bed54c564233c0aa0`；分支：`feature/island-experience`；票況：進行中。保留待本機耳機／喇叭試聽、完整選材與十二款小遊戲聲音的驗收。
 
@@ -91,12 +91,12 @@
 
 雲端沒有音效卡，原生錄音用 Dummy 驅動；機器高負載時軟體混音時鐘落後（305 秒音訊對 328 秒事件），所以錄音只證明路由與有聲，不拿來判斷拍點或音量感受。另以出貨檔案、遊戲預設音量離線混出逐款試聽表（每款 9.6 秒：配樂、第 5.0 秒操作、6.2 秒命中、7.4 秒失誤）。**以上都不是試聽**：曲風是否合適、是否刺耳、循環接縫、密集操作的疲勞度仍需人耳驗收，相關條件維持未勾選；十二款音樂與節拍同步也待 SG-18／21／27 合併後再核對。
 
-[研究與決策](../../design/runtime/game-audio-profiles.md) · [逐檔來源與雜湊](../../assets/audio/cc0/catalog.json) · [逐款試聽表 MP3](images/MIC-2-game-audio-listening-sheet.mp3)（[時間點](images/MIC-2-game-audio-listening-sheet.json)） · [原生十二款混音 MP3](images/MIC-2-native-game-mix.mp3)（[事件時間軸](images/MIC-2-native-game-timeline.json)） · [局部測試紀錄](images/MIC-2-audio-runtime-tests.log)
+[研究與決策](../../design/runtime/game-audio-profiles.md) · [逐檔來源與雜湊](../../assets/audio/cc0/catalog.json) · [逐款試聽表 MP3](images/MIC-2-game-audio-listening-sheet.mp3)（時間點） · 原生十二款混音 MP3（事件時間軸） · 局部測試紀錄
 
-![原生依序開啟的十二款遊戲畫面](images/MIC-2-native-twelve-games.jpg)
-![試聽表頻譜：每 9.6 秒一款](images/MIC-2-listening-sheet-spectrum.jpg)
+原生依序開啟的十二款遊戲畫面（畫面已精簡）
+試聽表頻譜：每 9.6 秒一款（畫面已精簡）
 
-來源頁截圖：[Sunflower Valley](images/MIC-2-source-sunflower-valley.jpg) · [choco bird's run](images/MIC-2-source-choco-birds-run.jpg) · [Jungle Simple Style 1](images/MIC-2-source-jungle-simple-style-1.jpg) · [Children's March](images/MIC-2-source-childrens-march-theme.jpg) · [Rolling Circus](images/MIC-2-source-rolling-circus.jpg) · [Calm Piano 1](images/MIC-2-source-calm-piano-1-vaporware.jpg) · [Taking you to the Circus](images/MIC-2-source-taking-you-to-the-circus.jpg) · [Exploration Theme](images/MIC-2-source-exploration-theme.jpg) · [Sandy Seaside 2](images/MIC-2-source-sandy-seaside-2.jpg) · [Bossa Nova](images/MIC-2-source-bossa-nova.jpg) · [Kenney Music Jingles](images/MIC-2-source-kenney-music-jingles.jpg) · [Kenney Impact](images/MIC-2-source-kenney-impact.jpg) · [Kenney RPG](images/MIC-2-source-kenney-rpg.jpg) · [Kenney Digital](images/MIC-2-source-kenney-digital.jpg)
+來源頁截圖：Sunflower Valley · choco bird's run · Jungle Simple Style 1 · Children's March · Rolling Circus · Calm Piano 1 · Taking you to the Circus · Exploration Theme · Sandy Seaside 2 · Bossa Nova · Kenney Music Jingles · Kenney Impact · Kenney RPG · Kenney Digital
 
 
 # Commit — 2026-11-06 十二款節拍同步與密集操作混音控管
@@ -128,11 +128,11 @@
 
 量測依據：GANG IESD 與 Sony WWS 的主機遊戲整體響度 -23 LUFS ±2、真峰值 -1 dBTP；Sony ASWG 響度範圍上限 20 LU（[Designing Sound 整理](https://designingsound.org/2013/02/loudness-in-game-audio/)、[Garry Taylor 訪談](https://designingsound.org/2012/07/30/video-games-and-loudness-standards-interview-with-sonys-garry-taylor/)）。錄音走虛擬輸出，這些是量測，**不是試聽**；「原生完整試聽」條件維持未勾選。
 
-試聽表已改為從實際引擎錄音裁切（所有音量拉滿），每款依序包含配樂、三種回饋、密集段與結算曲：[逐款試聽表 MP3](images/MIC-2-game-audio-listening-sheet.mp3)（[時間點](images/MIC-2-game-audio-listening-sheet.json)）。
+試聽表已改為從實際引擎錄音裁切（所有音量拉滿），每款依序包含配樂、三種回饋、密集段與結算曲：[逐款試聽表 MP3](images/MIC-2-game-audio-listening-sheet.mp3)（時間點）。
 
-[拉滿音量量測](images/MIC-2-mix-20261106-full-volume.json) · [預設音量量測](images/MIC-2-mix-20261106-default-volume.json) · [十二款事件時間軸](images/MIC-2-mix-20261106-full-volume-timeline.json) · [混音決策](../../design/runtime/game-audio-profiles.md)
+拉滿音量量測 · 預設音量量測 · 十二款事件時間軸 · [混音決策](../../design/runtime/game-audio-profiles.md)
 
-![試聽表頻譜](images/MIC-2-listening-sheet-spectrum.jpg)
+試聽表頻譜（畫面已精簡）
 
 # Commit-1
 
@@ -151,7 +151,7 @@
 
 ### 截圖
 
-![三桌換位、頒獎與暫停，重開碼頭、節拍與合奏](images/MIC-2-replay.png)
+三桌換位、頒獎與暫停，重開碼頭、節拍與合奏（畫面已精簡）
 
 ---
 

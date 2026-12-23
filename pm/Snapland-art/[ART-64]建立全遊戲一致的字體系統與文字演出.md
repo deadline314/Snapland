@@ -64,7 +64,7 @@
 
 ### 截圖
 
-![折頁走廊回饋字改前與改後](images/ART-64-type-before-after.png)
+折頁走廊回饋字改前與改後（畫面已精簡）
 
 # Commit-2
 

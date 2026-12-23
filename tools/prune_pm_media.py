@@ -5,6 +5,7 @@ Retention rule (see pm/README.md):
   * every file linked from the newest ``--keep-recent`` finished tickets of each
     project stays;
   * every file linked from non-ticket documents (README, guides, design/) stays;
+  * every file named by a data record under assets/ (licence evidence) stays;
   * everything else under ``pm/<project>/images`` is removed, and links to it
     inside older finished tickets become plain text.
 
@@ -21,6 +22,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 TICKET = re.compile(r"^\[([A-Z]+)-(\d+)\].*\.md$")
 LINK = re.compile(r"(!?)\[([^\]\n]*)\]\(([^)\n]+)\)")
+EVIDENCE = re.compile(r"pm/Snapland-[\w-]+/images/[\w./-]+")
 FINISHED = ("狀態：完成", "狀態：取消", "狀態：封存")
 PRUNED_IMAGE_NOTE = "（畫面已精簡）"
 
@@ -64,6 +66,8 @@ def plan(root: Path, keep_recent: int) -> tuple[set[Path], list[Path], list[Path
     for document in documents:
         if document.is_file():
             keep.update(_links(document))
+    for record in (root / "assets").rglob("*.json"):
+        keep.update((root / name).resolve() for name in EVIDENCE.findall(record.read_text(encoding="utf-8-sig")))
     media = [f for f in pm.glob("Snapland-*/images/**/*") if f.is_file() and ".omc" not in f.parts]
     delete = [f for f in media if f.resolve() not in keep]
     return keep, delete, rewrite

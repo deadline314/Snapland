@@ -81,12 +81,12 @@ Windows 的清單換行可能讓同一套素材被誤判為變更，造成短髮
 
 [Godot Cutout](https://docs.godotengine.org/en/stable/tutorials/animation/cutout_animation.html)：參考 Offset 與父子階層的分工，保留原全身逐幀步態，只讓合適的末端部件回擺；不採用範例人物外觀。
 
-![Godot 官方參考：Offset 設定](images/ART-34-reference-godot-pivot.png)
-![Godot 官方參考：部件階層與端點](images/ART-34-reference-godot-hierarchy.png)
+Godot 官方參考：Offset 設定（畫面已精簡）
+Godot 官方參考：部件階層與端點（畫面已精簡）
 
 [Aseprite Slices](https://www.aseprite.org/docs/slices/)：製作時記錄畫布與 pivot，不用每格鞋底或透明外框重算角色中心。
 
-![Aseprite 官方參考：Slice 與 Pivot 欄位](images/ART-34-reference-aseprite-slice.png)
+Aseprite 官方參考：Slice 與 Pivot 欄位（畫面已精簡）
 
 [圖片來源、觀察與 SHA256](images/ART-34-reference-provenance.json)。來源圖與本票的遊戲截圖分開標示；圖片說明只支持定位方法，不當作自然動畫或玩家偏好驗收。
 
@@ -116,15 +116,15 @@ Windows 的清單換行可能讓同一套素材被誤判為變更，造成短髮
 
 ### 截圖與影片
 
-![短髮八方向與髮根](images/ART-34-bob-hat-none-pixels.png)
-![捲髮八方向與草帽遮擋](images/ART-34-curly-hat-straw-pixels.png)
-![短髮正常速度的全身影格](images/ART-34-bob-normal-sheet-01.png)
-![捲髮四分之一時間的全身影格](images/ART-34-curly-quarter-sheet-01.png)
+短髮八方向與髮根（畫面已精簡）
+捲髮八方向與草帽遮擋（畫面已精簡）
+短髮正常速度的全身影格（畫面已精簡）
+捲髮四分之一時間的全身影格（畫面已精簡）
 
-[短髮正常](images/ART-34-bob-normal.mp4) · [短髮四分之一](images/ART-34-bob-quarter.mp4) · [捲髮正常](images/ART-34-curly-normal.mp4) · [捲髮四分之一](images/ART-34-curly-quarter.mp4)
+短髮正常 · 短髮四分之一 · 捲髮正常 · 捲髮四分之一
 
-[短髮連續反向正常](images/ART-34-bob-reverse-normal.mp4) · [短髮連續反向慢速](images/ART-34-bob-reverse-quarter.mp4) · [捲髮連續反向正常](images/ART-34-curly-reverse-normal.mp4) · [捲髮連續反向慢速](images/ART-34-curly-reverse-quarter.mp4)
+短髮連續反向正常 · 短髮連續反向慢速 · 捲髮連續反向正常 · 捲髮連續反向慢速
 
-[驗收範圍與素材雜湊](images/ART-34-verification.json) · [原生像素比較](images/ART-34-pixels.json) · [資源包像素比較](images/ART-34-packed-pixels.json) · [資源包來源](images/ART-34-pack-provenance.json) · [研究與取捨](../../design/runtime/alternate-hair-motion.md)
+[驗收範圍與素材雜湊](images/ART-34-verification.json) · 原生像素比較 · 資源包像素比較 · 資源包來源 · [研究與取捨](../../design/runtime/alternate-hair-motion.md)
 
 Windows 換行修正：[82952d5](https://github.com/deadline314/Snapland/commit/82952d5da787aab816e1a50b586ad91631e9d755)。程式提交：[50bfcbd](https://github.com/deadline314/Snapland/commit/50bfcbd2e8c43ba12fe5aa5f6e7bd75f82fbe8fb)。[草稿 PR #2](https://github.com/deadline314/Snapland/pull/2)，接續 ART-33 的 PR #1。整體設計 CI 仍受 SG-1 既有小遊戲目錄缺檔影響，沒有略過檢查或宣稱完整套件通過。

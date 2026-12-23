@@ -63,4 +63,4 @@
 
 ### 截圖
 
-![整建後的霓虹夜市全景](images/ART-50-neon-night-market.png)
+整建後的霓虹夜市全景（畫面已精簡）

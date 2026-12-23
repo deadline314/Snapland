@@ -57,7 +57,7 @@
 
 ### 截圖
 
-![潮汐碼頭八款重繪前後](images/ART-58-harbor-before-after.png)
+潮汐碼頭八款重繪前後（畫面已精簡）
 
 ---
 
@@ -83,7 +83,7 @@
 
 ### 截圖
 
-![霓虹夜市重繪前後](images/ART-58-market-before-after.png)
+霓虹夜市重繪前後（畫面已精簡）
 
 # Commit-3
 
@@ -109,7 +109,7 @@
 
 ### 截圖
 
-![迎賓與潮汐碼頭十二款重繪前後](images/ART-58-welcome-harbor-before-after.png)
+迎賓與潮汐碼頭十二款重繪前後（畫面已精簡）
 
 # Commit-4
 
@@ -133,7 +133,7 @@
 
 ### 截圖
 
-![糖果工廠重繪前後](images/ART-58-candy-before-after.png)
+糖果工廠重繪前後（畫面已精簡）
 
 # Commit-5
 
@@ -161,4 +161,4 @@
 
 ### 截圖
 
-![迎賓最後四款重繪後](images/ART-58-welcome-last-four.png)
+迎賓最後四款重繪後（畫面已精簡）
