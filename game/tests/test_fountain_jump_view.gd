@@ -181,7 +181,8 @@ func _projected_geometry_bounds(world: Node3D, camera: Camera3D, avatar: Sprite3
 	var points: Array[Vector2] = []
 	for candidate in world.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := candidate as MeshInstance3D
-		if not mesh_node.visible or mesh_node.mesh == null:
+		# The painting far behind the stage is meant to fill the whole frame.
+		if not mesh_node.visible or mesh_node.mesh == null or mesh_node.name == "PaintedBackdrop":
 			continue
 		var local_bounds := mesh_node.mesh.get_aabb()
 		for corner in 8:

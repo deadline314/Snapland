@@ -88,7 +88,7 @@ func _test_definition_catalog() -> void:
 	var lessons: Array = tutorial_data.get("lessons", [])
 	var bench_tutorial: Dictionary = lessons.filter(func(item: Dictionary) -> bool: return str(item.get("id", "")) == "game-011")[0]
 	_expect(str(bench_definition.instructions).contains("1–6") and str(bench_definition.ordinary).contains("三桌"), "game-011 catalog teaches six numbered seats and all three rule-based orders")
-	_expect(str(bench_tutorial.ordinary).contains("玩完") and str(bench_tutorial.ordinary).contains("輸了也會送") and str(bench_tutorial.bonus).contains("最少") and str(bench_tutorial.steps[0].input).contains("1 到 6"), "game-011 tutorial separates participation from its six-seat interaction and exact-minimum devil target")
+	_expect(str(bench_tutorial.ordinary).contains("玩完") and str(bench_tutorial.ordinary).contains("輸了也有") and str(bench_tutorial.bonus).contains("最少") and str(bench_tutorial.steps[0].input).contains("1 到 6"), "game-011 tutorial separates participation from its six-seat interaction and exact-minimum devil target")
 	var missing := _new_session("unknown-game-id")
 	assert(missing.ended and missing.game_id.is_empty())
 	missing.queue_free()
@@ -236,7 +236,7 @@ func _test_crowd_boundaries() -> void:
 		missed._process(0.05)
 	assert(missed_results.size() == 1 and not missed_results[0].success)
 	assert(missed.mistakes == 6 and missed.score == 0)
-	assert(str(missed_results[0].score_summary.get("qualification_text", "")).contains("本次 0 / 6，改道 6"))
+	assert(str(missed_results[0].score_summary.get("qualification_text", "")).contains("這次 0 / 6，改道 6"))
 	assert(missed_results[0].score_summary.rows.all(func(row: Dictionary) -> bool: return int(row.amount) == 0))
 	missed.queue_free()
 	checks += 1
@@ -1006,7 +1006,7 @@ func _test_bench_swaps_and_devil_boundary() -> void:
 	_expect(exact.score == expected_points and exact.score_summary().total == exact.score and exact.score_events.size() == 4, "three per-table score events reconcile exactly to summary total")
 	var exact_rows: Array = exact.score_summary().rows
 	var swap_rows := exact_rows.filter(func(row: Dictionary) -> bool: return str(row.label) == "總共換了幾次（含重排）")
-	_expect(str(exact_rows[0].label).contains("最少 1 次 · 實際 1 次") and swap_rows.size() == 1 and int(swap_rows[0].count) == total_swaps, "bench result exposes actual per-table costs and total swaps with truthful units")
+	_expect(str(exact_rows[0].label).contains("最少 1 次 · 你用了 1 次") and swap_rows.size() == 1 and int(swap_rows[0].count) == total_swaps, "bench result exposes actual per-table costs and total swaps with truthful units")
 	exact.queue_free()
 
 	var assisted := _new_session("game-011", true)
@@ -1149,7 +1149,7 @@ func _test_fountain_quality() -> void:
 	normal_miss.finished.connect(func(value: Dictionary): miss_results.append(value))
 	normal_miss._process(normal_miss._fountain_beat_time(0) + normal_miss._fountain_hit_tolerance() + 0.01)
 	assert(normal_miss.fountain_attempts == 1 and normal_miss.count == 0 and normal_miss.mistakes == 1)
-	assert(normal_miss.score_events[0].label.contains("錯過") and int(normal_miss.score_events[0].amount) == 0)
+	assert(normal_miss.score_events[0].label.contains("沒跳到") and int(normal_miss.score_events[0].amount) == 0)
 	# Two successes do not unlock the ordinary sticker when the third opportunity is missed.
 	for index in range(1, 3):
 		_advance_to(normal_miss, normal_miss._fountain_beat_time(index))

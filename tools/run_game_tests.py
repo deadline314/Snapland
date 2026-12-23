@@ -27,6 +27,8 @@ SUITE_TIMEOUT_SECONDS = {
     # Walks every lesson at four window sizes, so it grows with each delivered game.
     "pixel tutorial page tests": 240,
     "region travel tests": 180,
+    # Leaves every arcade game untouched for fifty seeded rounds.
+    "arcade driver tests": 180,
     "retake panel tests": 180,
 }
 

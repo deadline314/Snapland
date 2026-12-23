@@ -3870,30 +3870,6 @@ func _capture_sequence() -> void:
 	await RenderingServer.frame_post_draw
 	if not await _capture_or_abort("pm/Snapland-art/images/ART-6-game-info.png"): return
 	_close()
-	_launch_game("game-011",false)
-	await get_tree().create_timer(1.2).timeout
-	for key in [KEY_1,KEY_2,KEY_2,KEY_3,KEY_2,KEY_4]:
-		var pressed := InputEventKey.new()
-		pressed.keycode=key
-		pressed.pressed=true
-		Input.parse_input_event(pressed)
-		await get_tree().process_frame
-		pressed=InputEventKey.new()
-		pressed.keycode=key
-		pressed.pressed=false
-		Input.parse_input_event(pressed)
-		await get_tree().process_frame
-	await get_tree().create_timer(0.6).timeout
-	await RenderingServer.frame_post_draw
-	if modal_kind!="result" or not Progress.photos.has("photo-welcome-game-11"):
-		await _abort_capture("Native photo result verification failed")
-		return
-	if not await _capture_or_abort("pm/Snapland-art/images/ART-6-result.png"): return
-	_show_album()
-	await get_tree().create_timer(0.3).timeout
-	await RenderingServer.frame_post_draw
-	if not await _capture_or_abort("pm/Snapland-art/images/ART-6-album-earned.png"): return
-	_close()
 	print("CAPTURE PASS: native GPU views saved")
 	await _quit_game()
 

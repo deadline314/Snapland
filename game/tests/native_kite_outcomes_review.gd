@@ -26,7 +26,7 @@ func _run() -> void:
 		_fail("Three actual missed rings did not fail with unchanged full save: "+str(_outcome_state));return
 	if not await _review_kite_result_pages("kite-failed"):return
 	var qualification:=main.overlay.find_child("ResultQualification",true,false) as Label
-	if qualification==null or not qualification.text.contains("本次 0 / 5"):_fail("Failure hides actual ordinary qualification");return
+	if qualification==null or not qualification.text.contains("這次 0 / 5"):_fail("Failure hides actual ordinary qualification");return
 	var failed:Dictionary={"result":_outcome.duplicate(true),"model":_outcome_state.duplicate(true),"complete_save_unchanged":true}
 	var button:=_find(main.overlay,"再玩一次") as Button;var reset:Dictionary={}
 	if button==null:_fail("Missing Kite result retry");return

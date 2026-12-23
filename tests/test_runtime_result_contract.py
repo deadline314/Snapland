@@ -123,6 +123,7 @@ class RuntimeResultContractTests(unittest.TestCase):
                 for path, payload in protected.items():
                     self.assertEqual(path.read_bytes(), payload, "a later suite overwrote another suite's sidecar")
             expected_limits = {
+                "arcade driver tests": 180,
                 "avatar renderer tests": 240,
                 "figure scale tests": 240,
                 "pixel UI shell tests": 240,
