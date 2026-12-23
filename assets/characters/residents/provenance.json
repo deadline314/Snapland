@@ -251,6 +251,127 @@
     "holding a strip of negatives up to the light with both hands and studying it.",
     "kneeling on one knee and cleaning the big lens with a small brush."
    ]
+  },
+  "xiaoyu": {
+   "picture": "c_xiaoyu",
+   "seed": 820,
+   "who": "A ten year old Taiwanese girl, short black bob hair, big faded yellow raincoat with the hood down, one bare foot with a white sock and one small red shoe.",
+   "poses": [
+    "holding the other small red shoe up close and looking into it.",
+    "kneeling on one knee and peering down at something far below.",
+    "hugging the red shoe with both arms, looking up at the sky."
+   ],
+   "shadow": false,
+   "tolerance": 12,
+   "trim": 2
+  },
+  "azheng": {
+   "picture": "c_azheng",
+   "seed": 821,
+   "who": "A thirty-five year old Taiwanese night-shift electrician, messy black hair, stubble, a headlamp on a strap round his forehead, patched blue overalls, a leather tool belt, thick rubber gloves.",
+   "poses": [
+    "holding a glass light bulb up high in one hand and squinting at it.",
+    "twisting two thick wires together with pliers in front of his chest.",
+    "shining a torch at the ground with one hand, scratching his neck with the other."
+   ]
+  },
+  "xiuqin": {
+   "picture": "c_xiuqin",
+   "seed": 822,
+   "who": "A sixty year old Taiwanese fish market woman, short tightly permed grey hair, long flowered sleeves, a blue rubber apron with fish scales on it, white rubber boots, a round steel lunch box in a cloth bag.",
+   "poses": [
+    "holding the steel lunch box in both hands and looking far away.",
+    "wiping her hands dry on the apron, head bent.",
+    "shading her eyes with one hand, the lunch box hanging from the other."
+   ]
+  },
+  "dayuan": {
+   "picture": "c_dayuan",
+   "seed": 823,
+   "who": "A stocky twenty-eight year old sugar factory worker, white cloth cap, white work uniform with big dried pink syrup stains, white rubber boots, exactly one long pink rubber glove on his right hand, left hand bare.",
+   "poses": [
+    "looking at his bare left hand, counting the fingers.",
+    "bent forward with a hand on his stomach, dizzy, cheeks puffed.",
+    "wiping sweat from his forehead with the gloved hand."
+   ],
+   "shadow": false,
+   "tolerance": 20,
+   "trim": 2
+  },
+  "xueli": {
+   "picture": "c_xueli",
+   "seed": 824,
+   "who": "A forty-two year old Taiwanese night club singer, big wavy dark red hair, long dull magenta sequin evening dress to the ankles with long sleeves, long earrings, bare feet, silver high-heeled shoes carried in one hand.",
+   "poses": [
+    "singing quietly into a dead old microphone, eyes closed.",
+    "rubbing one tired ankle while standing on the other leg.",
+    "holding the silver shoes over her shoulder, looking back."
+   ]
+  },
+  "xiaoyuan": {
+   "picture": "c_xiaoyuan",
+   "seed": 825,
+   "who": "An eight year old Taiwanese circus girl, one long black braid, a plain long-sleeved white circus costume with a high collar and long white trousers, soft white shoes, a small red sash.",
+   "poses": [
+    "touching the air in front of her with a flat hand as if it were a mirror.",
+    "holding her braid in both hands and untying it.",
+    "standing on tiptoe with both arms out for balance."
+   ],
+   "shadow": false,
+   "tolerance": 12,
+   "trim": 2
+  },
+  "xiaoen": {
+   "picture": "c_xiaoen",
+   "seed": 826,
+   "who": "A seven year old Taiwanese boy, a red toy hard hat much too big for his head, brown knitted jumper, long corduroy trousers, a dented tin robot under his arm.",
+   "poses": [
+    "winding a key in the back of the tin robot.",
+    "pushing the big hard hat up from his eyes with one hand.",
+    "holding the tin robot up high in both hands."
+   ]
+  },
+  "yelaoshi": {
+   "picture": "c_yelaoshi",
+   "seed": 827,
+   "who": "A fifty year old Taiwanese primary school teacher woman, short grey-black hair, round glasses, long green knitted cardigan, brown skirt below the knee, a whistle on a string round her neck, a wooden clipboard.",
+   "poses": [
+    "pointing with a finger in front of her, counting, the clipboard on her other arm.",
+    "writing on the clipboard with a pencil, frowning.",
+    "blowing the whistle with one hand raised."
+   ]
+  },
+  "ade": {
+   "picture": "c_ade",
+   "seed": 828,
+   "who": "A thin twenty-two year old hotel bellboy, small round cap with a chin strap, faded dark green uniform jacket with two rows of brass buttons, white gloves gone grey, an old brown leather suitcase.",
+   "poses": [
+    "carrying the heavy suitcase with both hands, leaning back.",
+    "sitting on the upright suitcase, elbows on his knees.",
+    "pressing an invisible lift button with one gloved finger, looking up."
+   ]
+  },
+  "wenbin": {
+   "picture": "c_wenbin",
+   "seed": 829,
+   "who": "A thirty-four year old Taiwanese office worker, hair combed flat with a side parting, a brown suit one size too big, a crooked tie, a wilted red rose in the breast pocket, a tiny dark red ring box.",
+   "poses": [
+    "opening the tiny ring box and looking inside.",
+    "practising a sentence, one hand on his chest.",
+    "going down on one knee, holding the closed ring box out in front of him."
+   ]
+  },
+  "xiaolu": {
+   "picture": "c_xiaolu",
+   "seed": 830,
+   "who": "A twenty-four year old film extra woman, big teased 1980s hair, wide-shouldered gold jacket gone dull, black trousers, white sneakers, a black and white film clapper board.",
+   "poses": [
+    "snapping the clapper board shut in front of her.",
+    "reading a folded paper script held close to her face.",
+    "fixing her big hair in a small hand mirror."
+   ],
+   "shadow": false,
+   "tolerance": 22
   }
  }
 }

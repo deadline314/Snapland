@@ -33,7 +33,7 @@ SCRIPTS = [
     "game/core/wardrobe_catalog.gd",
     "game/core/localization.gd",
     "game/main.gd",
-    *sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "game/ui").glob("*.gd")),
+    *sorted(path.relative_to(ROOT).as_posix() for folder in ("game/ui", "game/photo", "game/rides") for path in (ROOT / folder).glob("*.gd")),
     *sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "game/world").rglob("*.gd")
             if path.name != "theatre_world.gd"),
 ]
@@ -42,11 +42,13 @@ DATA = [
     "game/data/wayfinding.json",
     "game/data/district_talk.json",
     "game/data/tutorials.json",
+    "game/data/ride_guests.json",
     "game/data/locales/zh_TW.json",
 ]
 # Files whose strings are spoken or printed as whole sentences: length counts.
 SPOKEN = set(SCRIPTS[:6]) | {
     "game/data/first_park_story.json", "game/data/district_talk.json",
+    "game/data/ride_guests.json",
     "game/story/postcard_stops.gd", "game/core/rift_catalog.gd",
 }
 # Words of the old holiday park. They must not come back on any screen.

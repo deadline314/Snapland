@@ -27,8 +27,10 @@ GAP, COLOURS = 3, 72
 INK, LIFT = 0.14, 0.66
 
 
-def lift(picture: Image.Image, tolerance: int = 24, trim: int = 2, glow: bool = False) -> np.ndarray:
-    """RGBA of the picture with its flat backdrop gone, soft shadows on it included."""
+def lift(picture: Image.Image, tolerance: int = 24, trim: int = 2, glow: bool = False, shadow: bool = True) -> np.ndarray:
+    """RGBA of the picture with its flat backdrop gone, soft shadows on it included.
+
+    White shoes look like a painted shadow; a sheet without shadows says so."""
     art = np.asarray(picture.convert("RGB"), np.float32)
     rim = np.concatenate([art[:8].reshape(-1, 3), art[:, :8].reshape(-1, 3), art[:, -8:].reshape(-1, 3)])
     backdrop = np.median(rim, axis=0)
@@ -45,7 +47,7 @@ def lift(picture: Image.Image, tolerance: int = 24, trim: int = 2, glow: bool = 
     drift = ndimage.mean(off, labels, np.arange(count + 1))
     clear = np.isin(labels, [index for index in range(1, count + 1) if index in set(outside) or (sizes[index] > 160 and drift[index] < 7)])
     rows = np.arange(art.shape[0])[:, None] > art.shape[0] * 0.72
-    reached = ndimage.binary_propagation(clear, mask=clear | (shade & rows))
+    reached = ndimage.binary_propagation(clear, mask=clear | (shade & rows)) if shadow else clear
     if glow:  # sparks and dust: whatever pales into the backdrop goes, down to the bright core
         pale = (art.min(axis=2) > backdrop.min() - 14) & (art.min(axis=2) < 251)
         reached = ndimage.binary_propagation(reached, mask=reached | pale)
@@ -100,7 +102,7 @@ def sole(cell: Image.Image) -> float:
 
 
 def pack(person: str, entry: dict, source: dict, masters: Path, density: float) -> dict:
-    layer = lift(Image.open(masters / f"{source['picture']}.png"), source.get("tolerance", 24), source.get("trim", 2), source.get("glow", False))
+    layer = lift(Image.open(masters / f"{source['picture']}.png"), source.get("tolerance", 24), source.get("trim", 2), source.get("glow", False), source.get("shadow", True))
     names = source.get("order", ["a", "b", "c", "look"])
     people = dict(zip(names, figures(layer, len(names), source.get("crumbs", 60))))
     tall = np.ptp(np.where(people["look"][..., 3] > 0)[0]) + 1

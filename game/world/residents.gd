@@ -54,17 +54,36 @@ func settle(owner_world: Node3D, region: String) -> void:
 	name = "Residents"
 	world = owner_world
 	for post: Dictionary in table().posts:
-		if str(post.region) != region: continue
-		var person: Dictionary = table().people.get(str(post.who), {})
-		var sheet := art(str(post.who)) if not person.is_empty() else null
-		if sheet == null: continue
-		var figure := Figure.new()
-		add_child(figure)
-		figure.stand(self, person, post, sheet)
-		figures.append(figure)
+		if str(post.region) == region: _stand(post)
 	set_reduced_motion(bool(world.reduced_motion))
 	world._actor_light_changed.connect(_on_light_changed)
 	_face_sun()
+
+
+## Someone who moves in later, such as a rider who has come back.
+func add_post(post: Dictionary) -> void:
+	var figure := _stand(post)
+	if figure == null: return
+	figure.set_still(bool(world.reduced_motion))
+	_face_sun()
+
+
+func _stand(post: Dictionary) -> Figure:
+	var person: Dictionary = table().people.get(str(post.who), {})
+	var sheet := art(str(post.who)) if not person.is_empty() else null
+	if sheet == null: return null
+	var figure := Figure.new()
+	add_child(figure)
+	figure.stand(self, person, post, sheet)
+	figure.set_meta("person", str(post.who))
+	figures.append(figure)
+	return figure
+
+
+## Someone who is on a ride is not also standing beside it.
+func set_away(person: String, away: bool) -> void:
+	for figure in figures:
+		if figure.has_meta("person") and figure.get_meta("person") == person: figure.visible = not away
 
 
 ## The world sends this before it turns the sun, so the shadows follow a moment later.
@@ -73,6 +92,8 @@ func _on_light_changed(_parameter: StringName, _value: Vector4) -> void:
 
 
 func _face_sun() -> void:
+	# The world can leave the tree before a deferred turn comes round.
+	if not world.is_inside_tree(): return
 	var sun: DirectionalLight3D = world._host().sun
 	for figure in figures:
 		if is_instance_valid(sun): figure.shadow.face_light(-sun.global_basis.z, world._view_basis.x)
