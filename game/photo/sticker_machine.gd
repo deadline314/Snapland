@@ -26,15 +26,24 @@ const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const Residents := preload("res://game/world/residents.gd")
 
-const STAGE := Vector2(1280, 720)
+const STAGE := Vector2(1344, 756)
+## The part of the painting that is the stage, in picture pixels.
+const CABINET := Rect2(Vector2(108, 58), STAGE)
 ## Holes of the painted cabinet, in stage pixels.
-const MAIN := Rect2(84, 62, 828, 426)
-const SIDE := Rect2(984, 62, 212, 424)
-const SLOT := Rect2(1100, 574, 80, 62)
-const LAMP := Vector2(1020, 596)
-const HINT := Rect2(200, 506, 640, 66)
-const WORK := Rect2(96, 68, 330, 414)
-const TRAY := Rect2(446, 74, 456, 404)
+const MAIN := Rect2(96, 74, 828, 426)
+const SIDE := Rect2(996, 74, 212, 424)
+const SLOT := Rect2(1112, 586, 80, 62)
+const HINT := Rect2(212, 518, 640, 66)
+const WORK := Rect2(108, 80, 330, 414)
+const TRAY := Rect2(458, 86, 456, 404)
+## What the painting shows to be pressed. The two domes are round.
+const KNOBS := {
+	"knob:back": Rect2(97, 604, 66, 66), "knob:go": Rect2(999, 574, 66, 66),
+	"knob:light": Rect2(204, 597, 656, 82), "knob:slot": Rect2(1084, 560, 148, 110), "knob:pen": Rect2(1264, 280, 74, 290),
+}
+## The pen inside its holder.
+const PEN := Rect2(1282, 332, 34, 212)
+const FIRST_SNAP := 0.4
 const COLUMNS := 5
 const PER_PAGE := 20
 const SHOT_SECONDS := 2.8
@@ -44,6 +53,8 @@ const NIGHT := Color("#170f24")
 const GLASS := Color("#2b1a40")
 const HOT := Color("#f0428f")
 const MILK := Color("#fff4e6")
+## Lettering on the cream part of the cabinet.
+const INK := Color("#35101f")
 const DIM := Color("#cbb9dc")
 
 var zone := "welcome"
@@ -61,6 +72,8 @@ var stamp_id := 0
 var ink := 0
 var page := 0
 var foil := false
+## Which lamp the pictures are taken in.
+var light := 0
 ## The player wears what suits this place.
 var _dressed := false
 ## The stamp or pen follows the arrows instead of the tray being browsed.
@@ -83,6 +96,11 @@ var _drawing := false
 var _slip: Texture2D
 var _busy := false
 var _still := false
+## Shot or old sticker last pointed at: what the round button acts on.
+var _aimed := ""
+## How far each part of the cabinet is pushed in, 1 to 0.
+var _push: Dictionary = {}
+var _held := ""
 var _scale := 1.0
 var _origin := Vector2.ZERO
 
@@ -145,6 +163,7 @@ func _enter(next: String) -> void:
 	_clock = 0.0
 	in_hand = false
 	_drawing = false
+	_aimed = {"pick": "shot0", "swap": "swap0"}.get(next, "")
 	_focus = {"set": "shoot", "pick": "shot0", "deco": "tool:stamp", "swap": "swap0", "done": "close"}.get(next, "")
 	if next == "pick":
 		_dressed = Stamps.suits(backdrop if source.begins_with("studio") else zone, Progress.equipped)
@@ -163,6 +182,7 @@ func _lay_sheets() -> void:
 	for piece: Control in _small: piece.queue_free()
 	_small.clear()
 	work.visible = phase in ["set", "shoot", "deco"]
+	work.light = light
 	var place := WORK if phase != "shoot" else Rect2(MAIN.position + Vector2(250, 4), Vector2(330, 414))
 	work.scale = Vector2.ONE * place.size.x / Sheet.SHEET.x * _scale
 	work.position = _origin + place.position * _scale
@@ -172,6 +192,7 @@ func _lay_sheets() -> void:
 		var piece: Sheet = Sheet.new()
 		piece.use(shots[index])
 		piece.foil = foil
+		piece.light = light
 		var spot := _shot_rect(index)
 		piece.scale = Vector2.ONE * spot.size.x / Sheet.SHEET.x * _scale
 		piece.position = _origin + spot.position * _scale
@@ -194,15 +215,20 @@ func _process(delta: float) -> void:
 	_age += delta
 	_clock += delta
 	_flash = maxf(0.0, _flash - delta * 2.4)
+	for id: String in _push:
+		if id != _held: _push[id] = maxf(0.0, _push[id] - delta * 5.0)
 	if phase == "shoot":
-		if _clock >= SHOT_SECONDS:
-			_clock = 0.0
-			_flash = 0.3 if _still else 1.0
-			shots.append({"backdrop": backdrop, "pose": Poses.STUDIO[_pose], "companion": companion})
-			cue.emit("shutter")
-			if shots.size() >= 4: _enter("pick")
+		if _clock >= SHOT_SECONDS: _snap()
 	elif phase == "deco" and in_hand and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): _steer(delta)
 	queue_redraw()
+
+
+func _snap() -> void:
+	_clock = 0.0
+	_flash = 0.3 if _still else 1.0
+	shots.append({"backdrop": backdrop, "pose": Poses.STUDIO[_pose], "companion": companion})
+	cue.emit("shutter")
+	if shots.size() >= 4: _enter("pick")
 
 
 ## Arrow keys carry the stamp or the pen over the print.
@@ -218,6 +244,11 @@ func _steer(delta: float) -> void:
 func press(id: String) -> void:
 	if _busy: return
 	var parts := id.split(":")
+	if parts[0] == "knob":
+		_push[id] = 1.0
+		_turn_knob(id)
+		queue_redraw()
+		return
 	match parts[0]:
 		"cloth": backdrop = parts[1]
 		"beside": companion = parts[1]
@@ -262,6 +293,61 @@ func press(id: String) -> void:
 	if phase == "set": _preview()
 	cue.emit("select")
 	queue_redraw()
+
+
+## The parts of the cabinet itself. Each does what the screen offers just now.
+func _turn_knob(id: String) -> void:
+	if not _live(id):
+		cue.emit("move")
+		return
+	match id:
+		"knob:back": _step_back()
+		"knob:light":
+			light = posmod(light + 1, Sheet.LIGHTS.size())
+			work.light = light
+			for piece: Sheet in _small: piece.light = light
+			cue.emit("select")
+		"knob:pen":
+			if tool == "pen" and in_hand:
+				in_hand = false
+				_drawing = false
+			else:
+				tool = "pen"
+				page = 0
+				_take_up()
+			cue.emit("select")
+		_:
+			match phase:
+				"shoot": _snap()
+				"pick", "swap": press(_aimed)
+				_: press({"set": "shoot", "deco": "print", "done": "close"}[phase])
+
+
+func _live(id: String) -> bool:
+	match id:
+		"knob:light": return phase in ["set", "shoot", "pick", "deco"]
+		"knob:pen": return phase == "deco"
+		"knob:slot": return phase in ["deco", "done"]
+		"knob:go": return phase != "shoot" or _clock >= FIRST_SNAP
+	return true
+
+
+## What is written under the round button.
+func _go_words() -> String:
+	return {"set": "開始拍", "shoot": "馬上拍", "pick": "選這張", "deco": "印出來", "swap": "換這張", "done": "收好"}[phase]
+
+
+func _knob_hint(id: String) -> String:
+	match id:
+		"knob:light": return "按燈條可以換照片的燈光。" if _live(id) else "照片已經印好了，燈光不能再換。"
+		"knob:pen":
+			if phase == "deco": return "把筆放回去。" if tool == "pen" and in_hand else "拿起這枝筆，就可以在照片上畫。"
+			return "挑好照片以後，就可以拿這枝筆來畫。" if phase != "done" else "照片已經印好了，不能再畫。"
+		"knob:slot": return {"deco": "按下去就會印，拍貼會從這裡出來。", "done": "把印好的拍貼拿走。"}.get(phase, "印好的拍貼會從這裡出來。")
+		"knob:go": return {"set": "按下去就開始拍四張。", "shoot": "不想等倒數，按下去就會拍。", "pick": "用亮著的那一張來裝飾。", "deco": "裝飾好了，就按這裡印出來。", "swap": "換掉亮著的那一張。", "done": "收進拍貼本，然後離開。"}[phase]
+	if phase == "deco": return "把手上的東西放下。" if in_hand else "回去換一張照片。"
+	if phase == "pick" and source.begins_with("studio"): return "這四張不要，回去重拍。"
+	return {"set": "不拍了，離開拍貼機。", "shoot": "先停下來，回去換背景。", "pick": "先不印，離開拍貼機。", "swap": "都不換的話，這張新的就不會留下來。", "done": "收進拍貼本，然後離開。"}[phase]
 
 
 func _take_up() -> void:
@@ -321,16 +407,22 @@ func _gui_input(event: InputEvent) -> void:
 			cursor = (at - WORK.position) * Sheet.SHEET.x / WORK.size.x
 			in_hand = true
 		_hover = "" if on_print else _hit(at)
+		if _hover.begins_with("shot") or _hover.begins_with("swap"): _aim(_hover)
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if not _hover.is_empty() and (not KNOBS.has(_hover) or _live(_hover)) else CURSOR_ARROW
 		if event is InputEventMouseMotion and _drawing and on_print and tool == "pen": work.extend_stroke(cursor)
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed and on_print:
 				_drawing = false
 				_put_down()
 			elif event.pressed and not _hover.is_empty():
-				in_hand = false
-				_focus = _hover
+				if KNOBS.has(_hover): _held = _hover
+				else:
+					in_hand = false
+					_focus = _hover
 				press(_hover)
-			elif not event.pressed: _drawing = false
+			elif not event.pressed:
+				_drawing = false
+				_held = ""
 		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and phase == "deco": work.undo()
 		accept_event()
 
@@ -347,6 +439,7 @@ func handle(event: InputEvent) -> bool:
 			_pose = posmod(_pose + turn, Poses.STUDIO.size())
 			_preview()
 			cue.emit("select")
+		if event.is_action_pressed("ui_accept"): press("knob:go")
 		return event.is_action("ui_accept") or turn != 0
 	if in_hand:
 		if event.is_action_pressed("ui_accept"): _put_down()
@@ -383,6 +476,7 @@ func _move(way: Vector2) -> void:
 	var best := INF
 	var next := _focus
 	for row: Dictionary in _hits:
+		if KNOBS.has(row.id) and not _live(row.id): continue
 		var step := (row.rect as Rect2).get_center() - from
 		var along := step.dot(way)
 		if row.id == _focus or along < 4.0: continue
@@ -392,6 +486,12 @@ func _move(way: Vector2) -> void:
 			next = row.id
 	if next != _focus: cue.emit("move")
 	_focus = next
+	if next.begins_with("shot") or next.begins_with("swap"): _aim(next)
+
+
+func _aim(id: String) -> void:
+	_aimed = id
+	_focus = id
 
 
 func _hit(at: Vector2) -> String:
@@ -406,7 +506,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#05060a"))
 	draw_set_transform(_origin, 0.0, Vector2.ONE * _scale)
 	var body := Stamps.art("machine")
-	if body != null: draw_texture_rect_region(body, Rect2(Vector2.ZERO, STAGE), Rect2(120, 70, 1280, 720))
+	if body != null: draw_texture_rect_region(body, Rect2(Vector2.ZERO, STAGE), CABINET)
 	_hits.clear()
 	_glass(MAIN)
 	_glass(SIDE)
@@ -417,6 +517,7 @@ func _draw() -> void:
 		"deco": _draw_deco()
 		"swap": _draw_swap()
 		"done": _draw_done()
+	_draw_knobs()
 	_draw_hint()
 	draw_set_transform(Vector2.ZERO)
 
@@ -490,7 +591,7 @@ func _draw_pick() -> void:
 	if foil: _words("你今天穿得很搭，這次會印在亮面紙上！" if _dressed else "四張都有擺姿勢，這次會印在亮面紙上！", MAIN.position + Vector2(270, 50), 20, Color("#ffd23f"))
 	for index in shots.size():
 		var spot := _shot_rect(index)
-		var on := _focus == "shot%d" % index or _hover == "shot%d" % index
+		var on := _aimed == "shot%d" % index
 		_hits.append({"id": "shot%d" % index, "rect": spot})
 		draw_rect(spot.grow(9.0 if on else 4.0), HOT if on else MILK)
 		var row: Dictionary = shots[index]
@@ -562,7 +663,7 @@ func _draw_swap() -> void:
 	_words("拍貼本滿了，要換掉哪一張？", MAIN.position + Vector2(22, 48), 30)
 	for index in mini(SWAPS, Progress.prints.size()):
 		var spot := Rect2(MAIN.position + Vector2(24 + (index % 4) * 200, 66 + (index / 4) * 178), Vector2(132, 165))
-		_tile("swap%d" % index, spot.grow(5), false)
+		_tile("swap%d" % index, spot.grow(5), _aimed == "swap%d" % index)
 		var old := thumbnail(str(Progress.prints[index].frame))
 		if old != null: draw_texture_rect(old, spot, false)
 	_note("換掉的那張會不見，其他的都會留著。", 60)
@@ -590,11 +691,59 @@ func _draw_done() -> void:
 	_button("close", "收好", Rect2(SIDE.position + Vector2(14, 340), Vector2(184, 62)), true)
 
 
+## The painted controls answer: they light up under the hand, sink when pressed
+## and go dark when they have nothing to do.
+func _draw_knobs() -> void:
+	const LIT := Color("#ffd23f")
+	var body := Stamps.art("machine")
+	for id: String in KNOBS:
+		var spot: Rect2 = KNOBS[id]
+		var ready := _live(id)
+		var lit := ready and (_hover == id or _focus == id and not in_hand)
+		var push := smoothstep(0.0, 1.0, float(_push.get(id, 0.0)))
+		_hits.append({"id": id, "rect": spot})
+		if id in ["knob:back", "knob:go"]:
+			var middle := spot.get_center()
+			if body != null and (push > 0.0 or lit):
+				draw_circle(middle, 33.0, Color("#3a1026"))
+				var rim := PackedVector2Array()
+				var from := PackedVector2Array()
+				for step in 40:
+					var way := Vector2.from_angle(TAU * step / 40.0) * 32.0
+					rim.append(middle + Vector2(0, 3.5 * push) + way * (1.0 - 0.1 * push))
+					from.append((CABINET.position + middle + way) / body.get_size())
+				draw_colored_polygon(rim, Color.WHITE.darkened(0.16 * push), from, body)
+			if not ready: draw_circle(middle, 33.0, Color(0.09, 0.03, 0.08, 0.58))
+			elif lit:
+				draw_circle(middle + Vector2(0, 3.5 * push), 30.0, Color(1, 1, 1, 0.2))
+				draw_arc(middle, 37.0, 0.0, TAU, 48, LIT, 4.0, true)
+			elif id == "knob:go" and not _still: draw_arc(middle, 36.0, 0.0, TAU, 48, Color(HOT, 0.45 + 0.35 * sin(_age * 4.0)), 4.0, true)
+		else:
+			var cover := StyleBoxFlat.new()
+			cover.set_corner_radius_all(34 if id != "knob:slot" else 14)
+			cover.bg_color = Color(0, 0, 0, 0.3 * push)
+			if id == "knob:light" and light > 0: cover.bg_color = Color([Color.WHITE, Color.WHITE, Color("#ff4fa6"), Color("#3f8cff")][light], 0.34).darkened(0.4 * push)
+			if not ready and id != "knob:slot": cover.bg_color = Color(0.06, 0.03, 0.07, 0.55)
+			if lit:
+				cover.border_color = LIT
+				cover.set_border_width_all(4)
+			if id == "knob:pen" and phase == "deco" and tool == "pen" and in_hand:
+				var empty := StyleBoxFlat.new()
+				empty.bg_color = Color("#101218")
+				empty.set_corner_radius_all(14)
+				draw_style_box(empty, PEN)
+			draw_style_box(cover, spot)
+	_words("返回", Vector2(66, 702), 21, INK, 100, HORIZONTAL_ALIGNMENT_CENTER)
+	_words(_go_words(), Vector2(977, 667), 20, MILK if _live("knob:go") else DIM, 100, HORIZONTAL_ALIGNMENT_CENTER)
+	_words("燈光：%s" % Sheet.LIGHTS[light][0], Vector2(432, 703), 21, INK, 200, HORIZONTAL_ALIGNMENT_CENTER)
+
+
 ## Dark ink on the cabinet's cream panel: what the thing under the hand does.
 func _draw_hint() -> void:
 	var text := ""
 	var pointed := _hover if not _hover.is_empty() else _focus
 	if _busy: text = "正在印……"
+	elif KNOBS.has(pointed) and (pointed == _hover or not in_hand): text = _knob_hint(pointed)
 	elif phase == "deco" and in_hand: text = "方向鍵移動，確認鍵%s，返回鍵放下。滑鼠可以直接點照片。" % ("蓋章" if tool == "stamp" else "下筆或停筆")
 	elif pointed.begins_with("stamp:"):
 		for row: Dictionary in _stamps:
@@ -603,7 +752,7 @@ func _draw_hint() -> void:
 	elif pointed.begins_with("cloth:"): text = "%s的布景" % Stamps.ZONES[pointed.trim_prefix("cloth:")].name
 	elif pointed == "tool:fill": text = "不知道要貼什麼的話，機器會幫你貼。"
 	elif phase == "set": text = "去別的園區拍到拍貼，這裡就會多一塊布景。"
-	_words(text, HINT.position + Vector2(0, 47), 20, Color("#5a2c3a"), HINT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_words(text, HINT.position + Vector2(0, 47), 22, INK, HINT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _tile(id: String, spot: Rect2, on: bool) -> void:
@@ -629,7 +778,7 @@ func _button(id: String, words: String, spot: Rect2, strong := false) -> void:
 
 ## A few wrapped lines on the small screen.
 func _note(text: String, top: float) -> void:
-	draw_multiline_string(Paper.font(), SIDE.position + Vector2(16, top + 20), _folded(text, 186.0, 18), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, -1, DIM, TextServer.BREAK_MANDATORY)
+	draw_multiline_string(Paper.font(), SIDE.position + Vector2(16, top + 20), _folded(text, 188.0, 17), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, -1, DIM, TextServer.BREAK_MANDATORY)
 
 
 ## Breaks after a comma or a full stop when it can, and never starts a line with one.

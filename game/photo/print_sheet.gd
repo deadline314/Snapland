@@ -8,6 +8,13 @@ const SHEET := Vector2(480, 600)
 const BORDER := 20.0
 const MAX_STAMPS := 40
 const MAX_POINTS := 1600
+## The lamp in front of the player: name, colour of the light, haze over the picture.
+const LIGHTS := [
+	["一般", Color.WHITE, Color(1, 1, 1, 0)],
+	["亮一點", Color(1.26, 1.24, 1.22), Color(1, 1, 1, 0.05)],
+	["粉紅", Color(1.2, 1.03, 1.12), Color(1.0, 0.5, 0.74, 0.12)],
+	["冷光", Color(0.9, 1.05, 1.24), Color(0.4, 0.66, 1.0, 0.09)],
+]
 
 ## A photograph from a ride, or null when the machine takes the picture itself.
 var picture: Texture2D
@@ -17,6 +24,10 @@ var companion := ""
 var border := "white"
 var caption := ""
 var foil := false
+var light := 0:
+	set(value):
+		light = posmod(value, LIGHTS.size())
+		queue_redraw()
 ## {id, at, size, turn}, bottom first.
 var stamps: Array = []
 ## {ink, points}: pen lines.
@@ -98,8 +109,9 @@ func _draw() -> void:
 		var area := picture.get_size()
 		var fit := maxf(SHEET.x / area.x, SHEET.y / area.y)
 		var source := SHEET / fit
-		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, SHEET), Rect2((area - source) * 0.5, source))
+		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, SHEET), Rect2((area - source) * 0.5, source), LIGHTS[light][1])
 	else: _studio()
+	if light > 0: draw_rect(Rect2(Vector2.ZERO, SHEET), LIGHTS[light][2])
 	for row: Dictionary in strokes: _stroke(row)
 	for row: Dictionary in stamps: Stamps.draw_stamp(self, int(row.id), row.at, float(row.size), float(row.turn))
 	_border()
@@ -108,7 +120,7 @@ func _draw() -> void:
 
 func _studio() -> void:
 	var cloth := Stamps.art("bg_" + backdrop)
-	if cloth != null: draw_texture_rect(cloth, Rect2(Vector2.ZERO, SHEET), false)
+	if cloth != null: draw_texture_rect(cloth, Rect2(Vector2.ZERO, SHEET), false, LIGHTS[light][1])
 	var beside := not companion.is_empty()
 	if beside: _friend(Vector2(332, 612))
 	var doll := Poses.texture(pose, Progress.appearance, Progress.equipped)
@@ -116,7 +128,7 @@ func _studio() -> void:
 	var tall := 640.0
 	var wide := tall * doll.get_width() / doll.get_height()
 	var middle := 176.0 if beside else 240.0
-	draw_texture_rect(doll, Rect2(middle - wide * 0.5, 96.0, wide, tall), false)
+	draw_texture_rect(doll, Rect2(middle - wide * 0.5, 96.0, wide, tall), false, LIGHTS[light][1])
 
 
 func _friend(feet: Vector2) -> void:
@@ -126,7 +138,7 @@ func _friend(feet: Vector2) -> void:
 	var cell: Array = entry.cells[Residents.LOOK]
 	var tall := 520.0
 	var wide := tall * float(cell[2]) / float(cell[3])
-	draw_texture_rect_region(sheet, Rect2(feet.x - wide * 0.5, feet.y - tall + 40.0, wide, tall), Rect2(cell[0], cell[1], cell[2], cell[3]))
+	draw_texture_rect_region(sheet, Rect2(feet.x - wide * 0.5, feet.y - tall + 40.0, wide, tall), Rect2(cell[0], cell[1], cell[2], cell[3]), LIGHTS[light][1])
 
 
 func _stroke(row: Dictionary) -> void:
@@ -180,7 +192,7 @@ func develop(host: Node) -> Image:
 	room.render_target_update_mode = SubViewport.UPDATE_ONCE
 	host.add_child(room)
 	var twin: Control = (get_script() as GDScript).new()
-	for key: String in ["picture", "backdrop", "pose", "companion", "border", "caption", "foil", "stamps", "strokes", "theme"]: twin.set(key, get(key))
+	for key: String in ["picture", "backdrop", "pose", "companion", "border", "caption", "foil", "light", "stamps", "strokes", "theme"]: twin.set(key, get(key))
 	if twin.theme == null: twin.theme = preload("res://game/ui/paper_ui.gd").theme()
 	room.add_child(twin)
 	await RenderingServer.frame_post_draw

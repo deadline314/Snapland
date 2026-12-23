@@ -91,6 +91,13 @@ func _ride(id: String) -> void:
 	if not options.look.contains("machine") or not is_instance_valid(main.photo_park.machine): return
 	var machine: Control = main.photo_park.machine
 	await _shoot(id + "-pick")
+	machine._hover = "knob:go"
+	machine._push["knob:light"] = 1.0
+	machine._held = "knob:light"
+	machine.press("knob:light")
+	await _shoot(id + "-knobs")
+	machine._held = ""
+	machine.press("knob:light")
 	machine.press("shot2")
 	await _shoot(id + "-deco0")
 	machine.press("tool:fill")
@@ -100,9 +107,11 @@ func _ride(id: String) -> void:
 		machine._put_down()
 	machine.press("tool:pen")
 	machine.press("ink:0")
+	machine._hover = "knob:back"
 	machine.work.begin_stroke(0, Vector2(90, 470))
 	for step in 30: machine.work.extend_stroke(Vector2(90 + step * 10, 470 + sin(step * 0.6) * 26))
 	await _shoot(id + "-deco1")
+	machine._hover = ""
 	machine.press("tool:border")
 	await _shoot(id + "-deco2")
 	machine.press("print")

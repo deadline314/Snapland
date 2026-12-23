@@ -140,6 +140,7 @@ func _check_run() -> void:
 	var machine: Control = _main.photo_park.machine
 	_check(is_instance_valid(machine) and machine.phase == "pick" and machine.foil and _main.modal_kind == "machine", "the pictures go straight into the sticker machine, on shiny paper after four poses")
 	if not is_instance_valid(machine): return
+	await _cabinet(machine)
 	machine.press("shot2")
 	machine.press("tool:fill")
 	_check(machine.work.stamps.size() == 8 and machine.work.undo() and machine.work.stamps.size() == 7, "the machine fills the edge and takes one step back")
@@ -205,3 +206,38 @@ func _frames(count: int) -> void:
 
 func _check(condition: bool, message: String) -> void:
 	if not condition: _failures.append(message)
+
+
+## Everything painted on the cabinet as a control works, by mouse and by keys.
+func _cabinet(machine: Control) -> void:
+	await _click(machine, "knob:light")
+	_check(machine.light == 1 and machine._small.all(func(sheet: Control) -> bool: return sheet.light == 1), "the light bar changes the light on all four pictures")
+	await _click(machine, "knob:pen")
+	_check(machine.phase == "pick" and not machine.in_hand, "the pen stays in its holder until a picture is chosen")
+	await _frames(2)
+	machine._move(Vector2.RIGHT)
+	await _click(machine, "knob:go")
+	_check(machine.phase == "deco" and machine.chosen == 1 and machine.work.light == 1, "the round button takes the picture that was lit")
+	await _click(machine, "knob:pen")
+	_check(machine.tool == "pen" and machine.in_hand, "the pen on its cord can be picked up")
+	await _click(machine, "knob:back")
+	_check(machine.phase == "deco" and not machine.in_hand, "the left button first puts down what is in the hand")
+	await _click(machine, "knob:back")
+	_check(machine.phase == "pick", "the left button then goes one step back")
+	await _frames(2)
+	machine._focus = "close"
+	machine._move(Vector2.DOWN)
+	_check(machine.KNOBS.has(machine._focus), "the arrows reach the cabinet from the screen: " + machine._focus)
+	for step in 3: machine.press("knob:light")
+	_check(machine.light == 0, "the lights come round again")
+	machine._aim("shot0")
+
+
+func _click(machine: Control, id: String) -> void:
+	await _frames(2)
+	for down: bool in [true, false]:
+		var tap := InputEventMouseButton.new()
+		tap.button_index = MOUSE_BUTTON_LEFT
+		tap.pressed = down
+		tap.position = machine._origin + (machine.KNOBS[id] as Rect2).get_center() * machine._scale
+		machine._gui_input(tap)
