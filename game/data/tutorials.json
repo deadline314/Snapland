@@ -1461,7 +1461,7 @@
           "id": "print",
           "title": "轉輪會越轉越快",
           "image": "res://assets/ui/tutorials/game-049-step-02.png",
-          "alt": "拼錯的怪臉被哈哈鏡拉得很寬",
+          "alt": "拼錯的怪臉被哈哈鏡拉得很長",
           "goal": "45 秒之內，看你能拼幾張。",
           "input": "看準了再按，顏色不一樣的都是干擾的。",
           "success": "拼錯不會扣分，只是會浪費時間。"
@@ -1479,7 +1479,7 @@
           "id": "pose",
           "title": "動一動，看誰不一樣",
           "image": "res://assets/ui/tutorials/game-050-step-01.png",
-          "alt": "主角把雙手舉起來",
+          "alt": "主角站在三面鏡子前面",
           "goal": "假的那面會慢半拍、做錯動作，或是左右相反。",
           "input": "按 ←→ 會移動燈並且伸手，按 ↑ 會舉手。",
           "success": "看出來是哪一面，就把燈移過去。"
@@ -1488,7 +1488,7 @@
           "id": "accuse",
           "title": "指認假的",
           "image": "res://assets/ui/tutorials/game-050-step-02.png",
-          "alt": "選到錯的鏡子之後",
+          "alt": "選到假的鏡子，倒影跳出來吐舌頭",
           "goal": "連續抓到越多越值錢，一次最多 20 分。",
           "input": "按 Space、E 或手把 A 指認。",
           "success": "認錯不會扣分，不過連續次數會歸零。"
@@ -1506,7 +1506,7 @@
           "id": "drop",
           "title": "他喊什麼就放什麼",
           "image": "res://assets/ui/tutorials/game-051-step-01.png",
-          "alt": "旁白舉著喇叭在喊",
+          "alt": "旁白說要換成月夜的布景",
           "goal": "↑ 月夜，← 森林，→ 城堡，↓ 海邊。",
           "input": "按方向鍵，按一次放一片。",
           "success": "放對一片 10 分，放得越快分數越多。"
@@ -1515,7 +1515,7 @@
           "id": "crash",
           "title": "他講錯的時候先不要按",
           "image": "res://assets/ui/tutorials/game-051-step-02.png",
-          "alt": "城堡的布景整片砸在台上",
+          "alt": "布景放錯了，觀眾在噓，國王被蕃茄丟到",
           "goal": "他喊的名字後面拖著「……」，就是要改口了。",
           "input": "等他改口之後再按。",
           "success": "第一次砸到演員不會算。"
@@ -1542,7 +1542,7 @@
           "id": "topple",
           "title": "漏接一個就全部倒掉",
           "image": "res://assets/ui/tutorials/game-052-step-02.png",
-          "alt": "整疊盤子倒下來了",
+          "alt": "盤子全部倒了，小丑頭昏眼花",
           "goal": "後面會兩個一起飛過來，每個各按一下。",
           "input": "沒有東西的時候不要亂按，手會滑掉。",
           "success": "第一次漏接不會算。"
@@ -1560,7 +1560,7 @@
           "id": "pull",
           "title": "按住會拉，放手就收下",
           "image": "res://assets/ui/tutorials/game-053-step-01.png",
-          "alt": "主角把手伸進鼓上面的魔術帽",
+          "alt": "主角把手伸進魔術帽，拉出一整串彩旗",
           "goal": "拉得越多越值錢，拉到六樣就變兩倍。",
           "input": "按住 Space、E 或手把 A。",
           "success": "整頂都拉光，會再多 30 分。"
@@ -1587,7 +1587,7 @@
           "id": "dance",
           "title": "跟著光一起跳",
           "image": "res://assets/ui/tutorials/game-054-step-01.png",
-          "alt": "主角站在舞池的光圈裡，舉手跳舞",
+          "alt": "舞池上有一圈光，主角站在旁邊",
           "goal": "一次會跳一格，在光裡面跳才有分數。",
           "input": "按方向鍵或 WASD，按住會一直跳。",
           "success": "剛跳進光裡面的那一下，分數比較多。"
@@ -1596,7 +1596,7 @@
           "id": "dark",
           "title": "不要待在暗的地方",
           "image": "res://assets/ui/tutorials/game-054-step-02.png",
-          "alt": "主角站在暗的地方，變成藍色",
+          "alt": "燈全部暗掉，只看得到主角的兩顆眼睛",
           "goal": "腳下的紅圈滿了，燈就會全部暗掉。",
           "input": "光會越來越小，後面還會分成兩盞。",
           "success": "第一次燈暗掉不會算。"
@@ -1614,7 +1614,7 @@
           "id": "squeeze",
           "title": "按住蓄力",
           "image": "res://assets/ui/tutorials/game-055-step-01.png",
-          "alt": "大砲的彈簧被壓短了",
+          "alt": "大砲對著水槽上面的網子",
           "goal": "金色箭頭是小丑會掉的地方，要算好網子會移到哪。",
           "input": "按住 Space、E 或手把 A，放開就會發射。",
           "success": "射到網子正中間，會多 20 分。"
@@ -1650,7 +1650,7 @@
           "id": "tan",
           "title": "不要照到自己的臉",
           "image": "res://assets/ui/tutorials/game-056-step-02.png",
-          "alt": "鏡子轉過頭了",
+          "alt": "鏡子轉過頭，主角的臉被曬到了",
           "goal": "看到「好亮！」就趕快往回轉。",
           "input": "躲在矮柱子後面的照不到，先跳過就好。",
           "success": "第一次曬黑不會算。"
@@ -1695,7 +1695,7 @@
           "id": "stand",
           "title": "輪到你就站起來",
           "image": "res://assets/ui/tutorials/game-058-step-01.png",
-          "alt": "看台上一排一排的觀眾舉手站起來",
+          "alt": "看台上的觀眾一個接一個站起來",
           "goal": "等人浪傳到你這一格再按。",
           "input": "按 Space、E、↑ 或手把 A。",
           "success": "有接上 10 分，剛剛好 20 分。"
@@ -1704,7 +1704,7 @@
           "id": "alone",
           "title": "假的不用理他",
           "image": "res://assets/ui/tutorials/game-058-step-02.png",
-          "alt": "全場觀眾都坐著，轉頭看主角",
+          "alt": "全場觀眾都坐著，人浪斷掉了",
           "goal": "有人喊「嘿！」是騙你的。",
           "input": "等大家舉手的人浪真的傳過來。",
           "success": "第一次站錯不會算。"
@@ -1722,7 +1722,7 @@
           "id": "shape",
           "title": "先把形狀比對",
           "image": "res://assets/ui/tutorials/game-059-step-01.png",
-          "alt": "主角舉起手，在紙幕上比出兔子的影子",
+          "alt": "紙幕上有一隻兔子的影子，主角舉著手準備比",
           "goal": "↑ 是鳥，← 是兔子，→ 是狗，↓ 是鵝。",
           "input": "按方向鍵，同一個方向再按一次會轉向。",
           "success": "穿過去 10 分，有轉向的再多 5 分。"
@@ -1749,7 +1749,7 @@
           "id": "spin",
           "title": "照著圈按",
           "image": "res://assets/ui/tutorials/game-060-step-01.png",
-          "alt": "主角舉著絲帶棒在轉圈",
+          "alt": "主角在聚光燈下轉圈，腳邊有一圈光",
           "goal": "金圈縮緊的時候，按上面寫的方向。",
           "input": "← 和 → 要輪流按。",
           "success": "絲帶畫的圈越大，就越值錢。"
@@ -1758,7 +1758,7 @@
           "id": "bow",
           "title": "聽到「鏘」就鞠躬",
           "image": "res://assets/ui/tutorials/game-060-step-02.png",
-          "alt": "節奏亂掉了",
+          "alt": "主角被自己的絲帶纏住了",
           "goal": "鼓會先咚咚咚，後面那聲「鏘！」才是。",
           "input": "按 Space、E 或手把 A 鞠躬。",
           "success": "連續錯兩拍，會被絲帶纏住。"
@@ -1776,7 +1776,7 @@
           "id": "wind",
           "title": "連續按再放手",
           "image": "res://assets/ui/tutorials/game-061-step-01.png",
-          "alt": "玩具貓在起跑線上一直發抖",
+          "alt": "玩具在起跑線上，上面的發條越轉越滿",
           "goal": "發條轉得越多，就跑得越遠。",
           "input": "連續按 Space、E 或手把 A，按 X 或 ↓ 放手。",
           "success": "貓開始發抖，就是快到極限了。"
@@ -1785,7 +1785,7 @@
           "id": "burst",
           "title": "轉太多會爆掉",
           "image": "res://assets/ui/tutorials/game-061-step-02.png",
-          "alt": "彈簧從玩具貓的背上彈出來",
+          "alt": "彈簧從玩具的背上彈出來",
           "goal": "爆掉的那一次，距離不會算。",
           "input": "看旗子在哪裡，覺得贏得了就放手。",
           "success": "45 秒之內跑的距離會全部加起來。"
@@ -1830,7 +1830,7 @@
           "id": "carry",
           "title": "吸起來搬走",
           "image": "res://assets/ui/tutorials/game-063-step-01.png",
-          "alt": "紅色的馬蹄形磁鐵吸著鐵皮鼓和鐵皮老鼠",
+          "alt": "紅色的馬蹄形磁鐵吊在輸送帶上面",
           "goal": "會抖的才是鐵皮玩具，一次最多吸三個。",
           "input": "按 ←→ 移動吊車，按 Space、↓ 或手把 A 放磁鐵。",
           "success": "一次搬三個，會多 30 分。"
@@ -1866,7 +1866,7 @@
           "id": "topple",
           "title": "沒疊到就會全部倒掉",
           "image": "res://assets/ui/tutorials/game-064-step-02.png",
-          "alt": "橋墩倒成一堆",
+          "alt": "積木沒有放穩，從橋墩上滑下來",
           "goal": "後面會出現圓柱，還有三角石。",
           "input": "放上三角石，這座橋墩就提早完成。",
           "success": "第一次倒掉不會算。"
@@ -1893,7 +1893,7 @@
           "id": "miss",
           "title": "不要跳空",
           "image": "res://assets/ui/tutorials/game-065-step-02.png",
-          "alt": "青蛙肚子朝上，倒在輸送帶上打轉",
+          "alt": "青蛙掉進玩具箱了",
           "goal": "有黃黑條紋的積木抖一下，就會縮起來。",
           "input": "跳到彈跳墊上，會多送你一格。",
           "success": "第一次跳空不會算。"
@@ -1911,7 +1911,7 @@
           "id": "switch",
           "title": "看車頭的顏色",
           "image": "res://assets/ui/tutorials/game-066-step-01.png",
-          "alt": "示範畫面：看車頭的顏色",
+          "alt": "紅色車頭的火車快要開到分岔的地方",
           "goal": "車頭的記號會跟車站屋頂上的一樣。",
           "input": "↑ 是上面，→ 是中間，↓ 是下面。",
           "success": "一節車廂 10 分。"
@@ -1938,7 +1938,7 @@
           "id": "pull",
           "title": "到圈圈裡就拉",
           "image": "res://assets/ui/tutorials/game-067-step-01.png",
-          "alt": "示範畫面：到圈圈裡就拉",
+          "alt": "木偶的手腳旁邊有圈圈，音符正在靠近",
           "goal": "兩顆同時到的話，就兩條線一起拉。",
           "input": "← 是左手，→ 是右手，↑ 是頭，↓ 是腳。",
           "success": "剛剛好 15 分，差一點點 10 分。"
@@ -1947,7 +1947,7 @@
           "id": "tangle",
           "title": "打太多結會倒吊",
           "image": "res://assets/ui/tutorials/game-067-step-02.png",
-          "alt": "線全部纏在一起了",
+          "alt": "線全部纏在一起，木偶倒吊著",
           "goal": "漏掉沒拉或是亂拉，線都會打結。",
           "input": "每拉準一次，就會解開半個結。",
           "success": "第一次纏住不會算。"
@@ -1992,7 +1992,7 @@
           "id": "tilt",
           "title": "往杯子那邊歪",
           "image": "res://assets/ui/tutorials/game-069-step-01.png",
-          "alt": "骰塔往右邊歪",
+          "alt": "骰子從骰塔裡一路往下彈",
           "goal": "塔往哪邊歪，骰子就會往哪邊滑。",
           "input": "按住 ←→ 會歪，放開就會站直。",
           "success": "進杯 20 分，落在正中間再多 10 分。"
@@ -2001,7 +2001,7 @@
           "id": "bonk",
           "title": "兩顆一起掉下來",
           "image": "res://assets/ui/tutorials/game-069-step-02.png",
-          "alt": "骰子從盤子上彈起來，敲到主角的頭",
+          "alt": "骰子掉到杯子外面了",
           "goal": "找一個角度，讓兩顆都能進杯。",
           "input": "彈簧和擋片會讓骰子轉彎。",
           "success": "第一次被敲到不會算。"
@@ -2028,7 +2028,7 @@
           "id": "cat",
           "title": "貓咪不要敲",
           "image": "res://assets/ui/tutorials/game-070-step-02.png",
-          "alt": "生氣的貓咪叼著木槌走開了",
+          "alt": "貓把主角的木槌搶走了",
           "goal": "把牠敲醒的話，牠會把你的槌子叼走。",
           "input": "有的兵探出頭馬上又縮回去，要看準。",
           "success": "第一次敲到貓不會算。"
@@ -2046,7 +2046,7 @@
           "id": "level",
           "title": "在空中調整車頭",
           "image": "res://assets/ui/tutorials/game-071-step-01.png",
-          "alt": "紙箱車飛在兩段積木坡道中間",
+          "alt": "紙箱車從坡道上飛起來",
           "goal": "讓車底跟下一段坡一樣斜。",
           "input": "按 ← 車頭抬高，按 → 車頭壓低。",
           "success": "完美落地 30 分，車子還會變快。"
@@ -2082,7 +2082,7 @@
           "id": "punch",
           "title": "漏太多會被打一拳",
           "image": "res://assets/ui/tutorials/game-072-step-02.png",
-          "alt": "旁邊的小盒子蓋子彈開了",
+          "alt": "小丑從旁邊的盒子彈出來，一拳打到主角",
           "goal": "壓力格滿了，盒子裡的小丑會打你一拳。",
           "input": "每補準一個音，壓力就會降一點。",
           "success": "第一次被打不會算。"
@@ -2127,7 +2127,7 @@
           "id": "roll",
           "title": "喝到水就會變大",
           "image": "res://assets/ui/tutorials/game-074-step-01.png",
-          "alt": "喝飽的露珠撐在葉子的蟲洞上，沒有掉下去",
+          "alt": "葉子上有幾顆露珠，旁邊有蟲咬的洞",
           "goal": "露珠越大越值錢，喝到八口就算滿。",
           "input": "按住 ←→ 會讓葉子傾斜，放開就會慢慢變平。",
           "success": "露珠越大滑得越遠，要早一點放手。"
@@ -2154,7 +2154,7 @@
           "id": "weave",
           "title": "對準缺口",
           "image": "res://assets/ui/tutorials/game-075-step-01.png",
-          "alt": "藤蔓從竹棚架的空隙穿過去",
+          "alt": "藤蔓往竹棚架的空隙長過去",
           "goal": "從正中間過，分數比較多，穿過八根就到一扇天窗。",
           "input": "按住 ←→ 會轉過去，放開就直直往上長。",
           "success": "要早一點開始轉。"
@@ -2163,7 +2163,7 @@
           "id": "bow",
           "title": "撞到會打結",
           "image": "res://assets/ui/tutorials/game-075-step-02.png",
-          "alt": "藤蔓甩下來，把主角綁成一個綠色的蝴蝶結",
+          "alt": "藤蔓打結，把主角綁住了",
           "goal": "有葉子的缺口會打開又關起來，看到蝴蝶要繞開。",
           "input": "打結之後，會從下面重新長上來。",
           "success": "第一次打結不會算。"
@@ -2181,7 +2181,7 @@
           "id": "post",
           "title": "有揮旗的信箱才會收信",
           "image": "res://assets/ui/tutorials/game-076-step-01.png",
-          "alt": "主角抓著蒲公英，在溫室裡飄",
+          "alt": "前面有一個揮著旗子的信箱",
           "goal": "投進信箱的正中間，分數比較多。",
           "input": "按住 Space 會往上飄，放開就會往下。",
           "success": "連續投進越多，就越值錢。"
@@ -2208,7 +2208,7 @@
           "id": "hop",
           "title": "看著箭頭跳",
           "image": "res://assets/ui/tutorials/game-077-step-01.png",
-          "alt": "主角站在睡蓮的葉子上",
+          "alt": "主角站在岸邊，前面有三排睡蓮葉子",
           "goal": "箭頭會指出下一片葉子在哪裡。",
           "input": "按 →、Space 往前跳，按 ↑↓ 換到旁邊那一排。",
           "success": "跳一片 10 分，上岸 50 分。"
@@ -2217,7 +2217,7 @@
           "id": "sink",
           "title": "不要停下來",
           "image": "res://assets/ui/tutorials/game-077-step-02.png",
-          "alt": "主角掉進水裡，只有頭露在外面",
+          "alt": "主角掉進水裡，只剩下一圈水花",
           "goal": "越到後面，葉子沉得越快。",
           "input": "跳到有花苞的葉子，會彈過去兩排。",
           "success": "第一次掉進水裡不會算。"
@@ -2235,7 +2235,7 @@
           "id": "herd",
           "title": "站到牠們的另一邊",
           "image": "res://assets/ui/tutorials/game-078-step-01.png",
-          "alt": "主角在花圃裡伸手趕蜜蜂",
+          "alt": "主角站在花圃中間，旁邊有蜜蜂在飛",
           "goal": "蜜蜂會躲開你，所以要從另一邊逼牠們。",
           "input": "按方向鍵或左搖桿走過去。",
           "success": "一隻接一隻回到蜂巢，分數會比較多。"
@@ -2244,7 +2244,7 @@
           "id": "sting",
           "title": "有紅色條紋的會叮人",
           "image": "res://assets/ui/tutorials/game-078-step-02.png",
-          "alt": "主角被蜜蜂叮了",
+          "alt": "主角被蜜蜂叮，臉腫得圓圓的",
           "goal": "牠會一直追著你跑，一邊趕一邊躲。",
           "input": "被三隻蜜蜂圍住，也會被叮。",
           "success": "第一次被叮不會算。"
@@ -2316,7 +2316,7 @@
           "id": "pour",
           "title": "水到線就放手",
           "image": "res://assets/ui/tutorials/game-081-step-01.png",
-          "alt": "主角在工作台後面，拿著綠色的水壺澆水",
+          "alt": "主角站在木箱上，拿著綠色的水壺對準花盆",
           "goal": "小盆子的水漲得比較快，大盆子的比較慢。",
           "input": "按住 Space、手把 A 或畫面，就會澆水。",
           "success": "剛好停在線上，分數比較多。"
@@ -2325,7 +2325,7 @@
           "id": "spill",
           "title": "不要滿出來",
           "image": "res://assets/ui/tutorials/game-081-step-02.png",
-          "alt": "水從盆子上面滿出來了",
+          "alt": "水滿出來，主角栽進花盆裡了",
           "goal": "有補丁的盆子會漏水，它離開之前再補一點。",
           "input": "有條紋的盆子會突然變大。",
           "success": "第一次滿出來不會算。"
@@ -2397,7 +2397,7 @@
           "id": "leaf_blower",
           "title": "吹走落葉",
           "image": "res://assets/ui/tutorials/game-084-step-01.png",
-          "alt": "五排陶盆的上面有秋天的葉子飄下來",
+          "alt": "五個花盆排成一排，上面有秋天的葉子飄下來",
           "goal": "先吹橘色的葉子。積到三片再一次吹走，多 5 分。",
           "input": "按 ←→ 移動，按住 Space 或手把 A 吹葉子。",
           "success": "把葉子吹走就有分數。"
@@ -2424,7 +2424,7 @@
           "id": "clap",
           "title": "摺痕到腳下就跳",
           "image": "res://assets/ui/tutorials/game-085-step-01.png",
-          "alt": "主角跳在半空中",
+          "alt": "主角在旅館的長廊上往前跑",
           "goal": "你跳到最高的時候書頁剛好闔上，分數最多。",
           "input": "按 Space、↑ 或手把 A 跳。",
           "success": "亂跳的話會站不穩。"
@@ -2433,7 +2433,7 @@
           "id": "bookmark",
           "title": "假動作不要跳",
           "image": "res://assets/ui/tutorials/game-085-step-02.png",
-          "alt": "主角被兩頁書夾得扁扁的",
+          "alt": "主角被夾成一張書籤",
           "goal": "會發抖的摺痕，要等它沉下去再跳。",
           "input": "後面會有兩頁連著摺，要跳兩次。",
           "success": "第一次被夾到不會算。"
@@ -2451,7 +2451,7 @@
           "id": "lean",
           "title": "往旁邊傾斜去撿",
           "image": "res://assets/ui/tutorials/game-086-step-01.png",
-          "alt": "主角坐在床單的一角往下溜",
+          "alt": "主角坐在床單上往下溜",
           "goal": "連續撿到越多，就越值錢。",
           "input": "按住 ←→ 會傾斜，放開就會直直往下溜。",
           "success": "後面會有棉被堡擋在路上。"
@@ -2595,7 +2595,7 @@
           "id": "pillow",
           "title": "有的人在裝睡",
           "image": "res://assets/ui/tutorials/game-091-step-02.png",
-          "alt": "幽靈客人坐起來了",
+          "alt": "主角被裝睡的幽靈客人抓到了",
           "goal": "有的客人會偷偷睜開一隻眼睛。",
           "input": "他剛醒的那一下，你馬上停還來得及。",
           "success": "第一次被枕頭丟到不會算。"
@@ -2640,7 +2640,7 @@
           "id": "slipper_seek",
           "title": "夾拖鞋",
           "image": "res://assets/ui/tutorials/game-093-step-01.png",
-          "alt": "示範畫面：夾拖鞋",
+          "alt": "夾子夾住一隻粉紅色的兔子拖鞋",
           "goal": "套住拖鞋的時候會響一聲，這時候就放手。",
           "input": "按住 Space 或手把 A 會伸出去，放開就收回來。",
           "success": "夾到會跑的拖鞋，會多 5 分。"
@@ -2649,7 +2649,7 @@
           "id": "miss",
           "title": "不要碰到捕鼠器",
           "image": "res://assets/ui/tutorials/game-093-step-02.png",
-          "alt": "一隻紫色的幽靈貓撲到主角臉上",
+          "alt": "一隻紫色的幽靈貓從床底跳出來",
           "goal": "夾到捕鼠器，會有一隻貓跑出來撲你的臉。",
           "input": "床底下的東西會動，看準了再伸過去。",
           "success": "等貓跳走之後，就可以繼續夾。"
@@ -2676,7 +2676,7 @@
           "id": "miss",
           "title": "看到停拍就不要按",
           "image": "res://assets/ui/tutorials/game-094-step-02.png",
-          "alt": "茶水濺到主角的頭髮上",
+          "alt": "杯子上寫著「停拍」，旁邊提醒不要按",
           "goal": "轉太快會頭暈，茶也會灑得全身都是。",
           "input": "等字消失之後，再繼續按。",
           "success": "範圍會變得越來越窄。"
@@ -2703,7 +2703,7 @@
           "id": "miss",
           "title": "東西會換位置",
           "image": "res://assets/ui/tutorials/game-095-step-02.png",
-          "alt": "抽屜裡蹦出一捲衛生紙",
+          "alt": "配好的格子打了勾，另一格裡有一頂紅帽子",
           "goal": "有綠色框的，就是剛剛交換位置的兩格。",
           "input": "連續翻錯兩對，會被衛生紙捆住。",
           "success": "抽屜會變得越來越多。"
@@ -2730,7 +2730,7 @@
           "id": "miss",
           "title": "看到「躲」就先不要丟",
           "image": "res://assets/ui/tutorials/game-096-step-02.png",
-          "alt": "枕頭彈回來，散成一團羽毛",
+          "alt": "枕頭彈回來了",
           "goal": "丟歪的話，枕頭會彈回你的臉上。",
           "input": "等下一張床有小鬼冒出來再丟。",
           "success": "後面的小鬼會躲到床柱後面。"
@@ -2757,7 +2757,7 @@
           "id": "fall",
           "title": "跳錯會掉下去",
           "image": "res://assets/ui/tutorials/game-097-step-02.png",
-          "alt": "主角從雲裡面冒出頭來",
+          "alt": "主角從雲上面掉下去了",
           "goal": "粉紅色的雲會消失，要快點離開。",
           "input": "掉下去的話，頭上會沾滿棉花糖。",
           "success": "第一次掉下去不會算。"
@@ -2775,7 +2775,7 @@
           "id": "bank",
           "title": "穿過峽口",
           "image": "res://assets/ui/tutorials/game-098-step-01.png",
-          "alt": "主角坐在紙飛機上，往右邊傾斜",
+          "alt": "主角坐在紙飛機上，前面是兩座岩壁中間的空隙",
           "goal": "從中間的風環穿過去，分數最多。",
           "input": "按住 ←→ 會傾斜，放開就會回正。",
           "success": "連續穿過越多，就越值錢。"
@@ -2784,7 +2784,7 @@
           "id": "crumple",
           "title": "要小心側風",
           "image": "res://assets/ui/tutorials/game-098-step-02.png",
-          "alt": "紙飛機撞到岩壁了",
+          "alt": "紙飛機撞到岩壁，揉成一團紙",
           "goal": "看到寫「側風」，就先往反方向壓。",
           "input": "撞到岩壁，飛機會揉成一團。",
           "success": "第一次撞到不會算。"
@@ -2802,7 +2802,7 @@
           "id": "pump",
           "title": "到綠色就放手",
           "image": "res://assets/ui/tutorials/game-099-step-01.png",
-          "alt": "主角按著紅色的氣筒在打氣",
+          "alt": "主角站在紅色的氣筒旁邊，上面有氣壓表",
           "goal": "出現「放開！」的時候就放手。",
           "input": "按住 Space、E 或手把 A 打氣。",
           "success": "在綠色的正中間放開，分數最多。"
@@ -2865,7 +2865,7 @@
           "id": "miss",
           "title": "太長或太短都不行",
           "image": "res://assets/ui/tutorials/game-101-step-02.png",
-          "alt": "毯子太短，主角用雙手抓著邊緣",
+          "alt": "毯子太短，沒有鋪到對面的島",
           "goal": "太短會吊在半空中，太長會把你彈飛出去。",
           "input": "後面的島會上下移動。",
           "success": "看好高度再放手。"
@@ -3027,7 +3027,7 @@
           "id": "face",
           "title": "只是有點像的不要拍",
           "image": "res://assets/ui/tutorials/game-107-step-02.png",
-          "alt": "雲變成主角的頭了",
+          "alt": "雲做了一個鬼臉，還吐舌頭",
           "goal": "貓、魚跟馬克杯是出來亂的。",
           "input": "拍錯的話，它會對你吐舌頭。",
           "success": "第一次拍錯不會算。"
@@ -3054,7 +3054,7 @@
           "id": "miss",
           "title": "太快蛋會破掉",
           "image": "res://assets/ui/tutorials/game-108-step-02.png",
-          "alt": "蛋裂成六片",
+          "alt": "蛋破掉了，蛋黃蓋在主角頭上",
           "goal": "會有風把傘吹偏。",
           "input": "平台會越來越小，要早一點對準。",
           "success": "破掉的話，就換下一顆蛋。"
