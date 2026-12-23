@@ -1,6 +1,6 @@
 # 未結案票清單
 
-2026-12-17（Asia/Taipei）。從 384 張票檔盤點，**379 張完成、4 張未結案、1 張封存**。
+2026-12-23（Asia/Taipei）。從 422 張票檔盤點，**417 張完成、1 張未結案、4 張封存**。未結案的是 ST-5，只剩真人試聽。
 
 2026-11-28 MAIN-78 da8a3182
 
@@ -443,13 +443,13 @@ ST-6 已完成首次船上演出、略過、重播及安全保存；三種原生
 
 本輪完成 ART-9，並完成 MIC-1 的循環與切換、MIC-2 的十二款節拍同步與混音控管、MIC-3 的背景聲音與回饋區分。當時剩下的條件如下：
 
-- **需要人耳試聽**：MIC-1、MIC-2、MIC-3、ST-5 各剩一條實際試聽。逐款試聽表與原生錄音在 `pm/Snapland-music/images/`（`MIC-2-game-audio-listening-sheet.mp3`、`MIC-1-loop-20261106-native-mix.mp3`、`MIC-3-island-20261106-native-mix.mp3`；ST-5 的對話滴滴聲可聽 `pm/Snapland-main/images/MAIN-11-flow-20261023-walk.mp4` 的有聲原生錄影）。自動化量測不能代替試聽。
+- **需要人耳試聽**：MIC-1、MIC-2、MIC-3、ST-5 各剩一條實際試聽。逐款試聽表與原生錄音在 `pm/Snapland-music/images/`（[MIC-2-game-audio-listening-sheet.mp3](Snapland-music/images/MIC-2-game-audio-listening-sheet.mp3)、[MIC-1-loop-20261106-native-mix.mp3](Snapland-music/images/MIC-1-loop-20261106-native-mix.mp3)、[MIC-3-island-20261106-native-mix.mp3](Snapland-music/images/MIC-3-island-20261106-native-mix.mp3)；ST-5 的對話滴滴聲可聽 `pm/Snapland-main/images/MAIN-11-flow-20261023-walk.mp4` 的有聲原生錄影）。自動化量測不能代替試聽。
 
 | 類別 | 未結案數 |
 |---|---:|
 | ART | 0 |
 | MAIN | 0 |
-| MIC | 3 |
+| MIC | 0 |
 | SG | 0 |
 | ST | 1 |
 
