@@ -1,0 +1,177 @@
+{
+ "model": "Qwen Image 2.1 (local, tools/art/qwen.py), one transparent proportion board of the existing cast as reference",
+ "date": "2026-12-24",
+ "prompt": "Image 1 shows the body proportions, size, places and drawing style of the characters in this game. Remove those four characters and draw one completely different person instead, five times, side by side with wide empty gaps, in EXACTLY the same body proportions, size and style as in image 1: huge head, more than one third of the whole height, short compact body, short legs, big hands, big shoes. Nothing of their clothes, hair or caps stays. The new person: {who} The SAME new person five times, same clothes, same colours, same size, all standing on the same ground line. From left to right: 1) walking to the right, side view, long stride, one leg far in front and the other far behind, heel of the front shoe touching the ground, arms swinging. 2) walking to the right, side view, passing step, both legs close together under the body, one knee bent and that shoe lifted a little. 3) standing still, three-quarter view facing right, arms relaxed, looking at the viewer, {mood}. 4) {pose}, looking straight at the viewer, happy. 5) {own} The background is fully transparent like in image 1. High quality pixel art with visible square pixels, thick dark navy outline like image 1, clothes from an old summer holiday, slightly faded but clearly more colourful than work clothes. Two arms and two legs in every drawing. Transparent background, isolated cut-out with an empty alpha channel behind it. The shoes stand on nothing: no line under the shoes, no ground, no shadow, no text, no letters, no frame.",
+ "making": "One sheet a person: two steps, one look, one pose for a photo and one moment of their own, painted straight onto a transparent background. tools/art/pack_homecomers.py makes the small sheets and two more sets of clothes from each.",
+ "inspection": "Every sheet was looked at before packing; sheets with changing limbs, two hats or a line under the shoes were painted again.",
+ "people": {
+  "h01": {
+   "seed": 901,
+   "who": "a seventy year old grandfather, bald with white side hair, big square glasses, short white moustache, mint green short sleeved shirt, high beige trousers with braces, brown sandals with white socks.",
+   "look": "gentle smile",
+   "pose": "raising one hand and waving",
+   "own": "standing, leaning with both hands on a wooden walking stick, looking up to the right."
+  },
+  "h02": {
+   "seed": 902,
+   "who": "a sixty-five year old grandmother, short grey permed curls, coral pink flowered blouse, wide purple trousers, a small bag across the body, white canvas shoes.",
+   "look": "kind smile with closed mouth",
+   "pose": "making a peace sign beside the cheek",
+   "own": "standing, fanning herself with a round paper fan."
+  },
+  "h03": {
+   "seed": 903,
+   "who": "a forty year old father, slightly fat, short black hair, sunburnt nose, orange polo shirt, khaki shorts, a hip bag, grey sports shoes.",
+   "look": "tired but friendly smile",
+   "pose": "both thumbs up",
+   "own": "standing, holding a big folded paper map open with both hands and frowning at it."
+  },
+  "h04": {
+   "seed": 904,
+   "who": "a thirty-eight year old mother, brown hair in a low bun, wide straw sun hat with a blue ribbon, light blue summer dress, white cardigan, flat shoes.",
+   "look": "soft smile",
+   "pose": "holding the brim of the hat with one hand and waving with the other",
+   "own": "standing, drinking from a paper cup with a straw."
+  },
+  "h05": {
+   "seed": 1005,
+   "who": "a seven year old girl, two high pigtails with red bobbles, yellow dress with white dots, red shoes, a small rabbit backpack. She is clearly a child and one quarter shorter than an adult.",
+   "look": "curious big eyes",
+   "pose": "jumping with both arms up",
+   "own": "standing, holding a big pink cotton candy on a stick with both hands and taking a bite."
+  },
+  "h06": {
+   "seed": 906,
+   "who": "an eight year old boy, messy black hair under a green baseball cap, red and white striped T-shirt, blue shorts, plaster on one knee, white trainers. He is clearly a child and one quarter shorter than an adult.",
+   "look": "cheeky grin",
+   "pose": "making a peace sign with a stretched out arm",
+   "own": "crouching down with both hands on the knees, looking at something on the ground."
+  },
+  "h07": {
+   "seed": 907,
+   "who": "a seventeen year old schoolgirl, black bob with a straight fringe, white short sleeved school shirt, dark green pleated skirt to the knee, white socks, black shoes, yellow shoulder bag.",
+   "look": "shy smile",
+   "pose": "making half a heart with both arms over the head",
+   "own": "standing, looking down at an instant photo held in one hand."
+  },
+  "h08": {
+   "seed": 908,
+   "who": "an eighteen year old schoolboy, short brown hair, round face with freckles, light blue school shirt with rolled sleeves, dark grey trousers, a big sports bag over one shoulder.",
+   "look": "relaxed half smile",
+   "pose": "one arm around an invisible friend and a peace sign with the other hand",
+   "own": "standing, eating a grilled sausage on a stick."
+  },
+  "h09": {
+   "seed": 909,
+   "who": "a twenty-five year old man in a loud red Hawaiian shirt with white flowers over a white vest, sunglasses pushed up in bleached blond hair, turquoise shorts, flip-flops.",
+   "look": "broad grin",
+   "pose": "pointing at the viewer with both hands",
+   "own": "standing, holding up an old small camcorder in front of one eye."
+  },
+  "h10": {
+   "seed": 910,
+   "who": "a twenty-four year old woman, long wavy orange hair, big round earrings, white cropped T-shirt, high waisted flared blue jeans, platform sandals.",
+   "look": "confident smile",
+   "pose": "blowing a kiss with one hand",
+   "own": "standing, licking a tall soft ice cream in a cone."
+  },
+  "h11": {
+   "seed": 911,
+   "who": "a very tall thin thirty year old man, long neck, curly dark brown hair and a small goatee, mustard yellow knitted waistcoat over a white shirt, brown corduroy trousers, a small guitar case on the back.",
+   "look": "dreamy smile",
+   "pose": "bowing slightly with one hand on the chest",
+   "own": "standing, tuning a small ukulele held in both arms."
+  },
+  "h12": {
+   "seed": 912,
+   "who": "a short round forty-five year old woman, short curly dark red hair, violet tracksuit with white stripes, sun visor, white trainers, a big thermos flask on a strap.",
+   "look": "jolly laugh",
+   "pose": "both fists up like a strong man",
+   "own": "standing with hands on the hips, stretching the upper body to one side."
+  },
+  "h13": {
+   "seed": 1013,
+   "who": "a fifty year old man in an old light grey suit without a tie, hat with a brown band, thick black eyebrows, a rolled newspaper under one arm, polished brown shoes.",
+   "look": "polite smile",
+   "pose": "greeting with the hat taken off: the only hat is held in one hand in front of the chest, the head is bare with short grey hair",
+   "own": "standing, reading the opened newspaper."
+  },
+  "h14": {
+   "seed": 1014,
+   "who": "a twenty-eight year old bride in a simple short white wedding dress with a short veil, black hair with white flowers, white trainers, a small bouquet of yellow flowers.",
+   "look": "happy smile with wet eyes",
+   "pose": "throwing up the bouquet with one arm",
+   "own": "standing, smelling the bouquet with closed eyes."
+  },
+  "h15": {
+   "seed": 915,
+   "who": "a twenty year old punk girl, spiky short violet hair, denim jacket with patches, black T-shirt, red tartan trousers, black boots, several ear rings.",
+   "look": "one eyebrow up, half smile",
+   "pose": "sticking out the tongue and showing a peace sign",
+   "own": "standing, blowing a big pink bubble gum bubble."
+  },
+  "h16": {
+   "seed": 1016,
+   "who": "a sixty year old tourist, sunburnt, white beard, wide safari hat, beige waistcoat with many pockets, a big old camera on the chest, green shorts, knee socks, hiking boots.",
+   "look": "amazed open smile",
+   "pose": "raising the thumb high above the head",
+   "own": "standing, taking a photo with the old camera in front of the face."
+  },
+  "h17": {
+   "seed": 917,
+   "who": "a five year old boy in a blue dinosaur costume with a hood with soft spikes, face visible, holding nothing. He is clearly a small child and one third shorter than an adult.",
+   "look": "serious round face",
+   "pose": "roaring with both hands up like claws",
+   "own": "sitting on the ground with stretched out legs, rubbing one eye."
+  },
+  "h18": {
+   "seed": 1018,
+   "who": "a thirty-five year old woman, short black hair with a white streak, heavily pregnant with a big round belly that sticks out clearly under the dungarees in all five drawings, green dungarees over a cream T-shirt, brown clogs.",
+   "look": "calm smile",
+   "pose": "one hand on the belly, waving with the other hand",
+   "own": "standing, eating popcorn from a red striped paper bag."
+  },
+  "h19": {
+   "seed": 1019,
+   "who": "a sixteen year old boy with thick glasses and a big backpack covered with badges, bowl haircut, turquoise anorak, brown shorts, long socks, trainers.",
+   "look": "excited open mouth",
+   "pose": "saluting with two fingers",
+   "own": "standing, writing in a small notebook with a pencil."
+  },
+  "h20": {
+   "seed": 1020,
+   "who": "a broad strong thirty-three year old man, shaved head, dark skin, big black beard, white vest, tattooed arms, dark blue work trousers, a small pink stuffed bear hanging from his belt.",
+   "look": "embarrassed smile",
+   "pose": "hugging the small pink stuffed bear against the cheek",
+   "own": "standing with crossed arms, looking up to the right."
+  },
+  "h21": {
+   "seed": 921,
+   "who": "a twenty-two year old woman in a yellow raincoat worn open over a navy striped shirt, light brown short hair, freckles, white shorts, red rubber boots.",
+   "look": "cheerful smile",
+   "pose": "spreading out both arms",
+   "own": "standing, opening a clear plastic umbrella over the shoulder."
+  },
+  "h22": {
+   "seed": 922,
+   "who": "a seventy-two year old very small woman, white hair in a high bun with a jade pin, dark red silk jacket with golden buttons, black trousers, embroidered black shoes, a jade bracelet.",
+   "look": "strict but amused look",
+   "pose": "folding both hands in front of the chest in greeting",
+   "own": "standing, peeling a mandarin orange with both hands."
+  },
+  "h23": {
+   "seed": 1023,
+   "who": "a twelve year old girl on her school trip, long black braid, white sports shirt with a blue collar, navy sports trousers with a white stripe, yellow cap, a water bottle on a strap. She is clearly a child and a little shorter than an adult.",
+   "look": "wide awake smile",
+   "pose": "raising one arm high as in class",
+   "own": "standing, blowing one single big soap bubble that is still attached to the small ring in front of the mouth."
+  },
+  "h24": {
+   "seed": 924,
+   "who": "a forty-eight year old man, long grey hair in a ponytail, round tinted glasses, tie-dye T-shirt in blue and orange, light linen trousers, sandals, a string of wooden beads.",
+   "look": "sleepy smile",
+   "pose": "showing a peace sign with both hands",
+   "own": "standing on one leg with the palms together above the head, eyes closed."
+  }
+ }
+}
