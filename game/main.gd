@@ -3101,7 +3101,8 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 			award.add_child(Paper.label("小惡魔拍貼收進名冊了",20,Paper.CORAL))
 	elif ordinary_eligible:
 		body.add_child(Paper.label("剛剛沒有存到。按「重試」再存一次。",20,Paper.CORAL))
-	if not practice and not wanted.is_empty(): _render_homecomer(body,wanted,result)
+	# Beside the score, not under it: a small window needs the height for the pictures.
+	if not practice and not wanted.is_empty(): _render_homecomer(result_summary,wanted,result)
 	if fresh_fail_sticker==id:
 		var fail_note := Paper.label("糗照收進名冊了。去相簿的「失敗拍貼」可以重播。",18,Paper.CORAL)
 		fail_note.name="FailStickerSaved"
@@ -3199,7 +3200,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	_back(body)
 
 ## The one this game was about: back now, or how much is missing until their face is clear.
-func _render_homecomer(parent: VBoxContainer, who: String, result: Dictionary) -> void:
+func _render_homecomer(parent: BoxContainer, who: String, result: Dictionary) -> void:
 	var home := Progress.photos.has(Homecomers.photo_of(who))
 	var card := HBoxContainer.new()
 	card.name="ResultHomecomer"
@@ -3207,7 +3208,7 @@ func _render_homecomer(parent: VBoxContainer, who: String, result: Dictionary) -
 	parent.add_child(card)
 	var face := TextureRect.new()
 	face.texture=Homecomers.face(who)
-	face.custom_minimum_size=Vector2(56,56)
+	face.custom_minimum_size=Vector2(44,44)
 	face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	face.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
@@ -3215,13 +3216,20 @@ func _render_homecomer(parent: VBoxContainer, who: String, result: Dictionary) -
 	card.add_child(face)
 	var lines: Array=result.get("score_summary",{}).get("thresholds",[])
 	var short := int(lines[0])-int(result.get("score",0)) if not lines.is_empty() else 0
-	var words := "%s回來了，就站在攤位旁邊等你。"%str(Homecomers.person(who).name)
-	if not home: words="照片裡的人還很模糊。再多拿 %d 分，就看得出來是誰了。"%short if short>0 else "照片裡的人還很模糊，再拍一次看看。"
+	var words := "%s回來了，在攤位旁邊等你。"%str(Homecomers.person(who).name)
+	if not home: words="再多拿 %d 分，就看得出來是誰了。"%short if short>0 else "照片還很糊，再拍一次看看。"
 	var line := Paper.label(words,22,Paper.GOLD if home else Paper.TEAL)
 	line.name="ResultHomecomerLine"
 	line.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(line)
+	# Ask for the whole line at any text size: a squeezed label takes a second line
+	# and pushes the photographs below off a small window.
+	var ask := func() -> void:
+		var whole := line.get_theme_font("font").get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,line.get_theme_font_size("font_size")).x
+		line.custom_minimum_size.x=minf(ceilf(whole)+4.0,640.0)
+	line.theme_changed.connect(ask)
+	ask.call()
 	if home: PaperMotion.pop(line,1.12,0.32)
 
 ## The film is used up: how many pictures came out, and what they were worth.
