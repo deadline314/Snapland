@@ -22,6 +22,8 @@ const STEEL := Color("#4a5459")
 const DARK := Color("#20272b")
 const RUST := Color("#6e3a22")
 const BONE := Color("#a9a69a")
+## Metres per metre a crate gives when somebody brushes past it.
+const CRATE_ROCK := 0.06
 const HAZARD := Color("#c99a2a")
 
 ## Material art: file, metres per repeat, roughness, metal.
@@ -283,23 +285,28 @@ func vent(at: Vector3, yaw := 0.0, size := 0.8, paint := BONE) -> void:
 		kit.detail.box(at + turn * Vector3(-size * 0.14, 0, size * 0.475), Vector3(size * 0.5, 0.03, 0.02), paint.darkened(0.3), turn * Basis(Vector3.BACK, spoke * PI / 3.0))
 	_part(at, turn, Vector3(size * 0.34, 0, size * 0.445), Vector3(size * 0.14, size * 0.5, 0.02), paint.darkened(0.35))
 	_part(at, turn, Vector3(0, -size * 0.44, size * 0.2), Vector3(size * 0.9, 0.05, 0.05), RUST)
+	kit.touch("vent", at, 1.3, 0.0)
 
 
 func barrel(at: Vector3, paint := RUST, tipped := false, yaw := 0.0) -> void:
 	var turn := Basis(Vector3.UP, yaw) * (Basis(Vector3.BACK, PI * 0.5) if tipped else Basis.IDENTITY)
 	var center := at + Vector3(0, 0.29 if tipped else 0.45, 0)
-	kit.detail.tube(center, 0.29, 0.29, 0.9, paint, 12, turn)
+	kit.loose.stand(at, 0.03 if tipped else 0.12)
+	kit.loose.tube(center, 0.29, 0.29, 0.9, paint, 12, turn)
 	for band: float in [-0.44, -0.15, 0.15, 0.44]:
-		kit.detail.tube(center + turn * Vector3(0, band, 0), 0.31, 0.31, 0.05, paint.darkened(0.25), 12, turn)
+		kit.loose.tube(center + turn * Vector3(0, band, 0), 0.31, 0.31, 0.05, paint.darkened(0.25), 12, turn)
 	kit.contact(at, 0.95, 0.85)
+	kit.touch("drum", at, 1.0, 0.8)
 
 
 func crate(at: Vector3, size := 0.8, paint := BONE, yaw := 0.0) -> void:
-	slab("planks", at + Vector3(0, size * 0.5, 0), Vector3.ONE * size, paint, yaw)
+	slab("planks", at + Vector3(0, size * 0.5, 0), Vector3.ONE * size, Color(paint, 1.0 - CRATE_ROCK), yaw)
 	var turn := Basis(Vector3.UP, yaw)
+	kit.loose.stand(at, CRATE_ROCK)
 	for x: float in [-0.5, 0.5]:
-		for z: float in [-0.5, 0.5]: _part(at, turn, Vector3(x * size, size * 0.5, z * size), Vector3(0.08, size + 0.02, 0.08), paint.darkened(0.4))
+		for z: float in [-0.5, 0.5]: kit.loose.box(at + turn * Vector3(x * size, size * 0.5, z * size), Vector3(0.08, size + 0.02, 0.08), paint.darkened(0.4), turn)
 	kit.contact(at, size + 0.3, size + 0.3, turn)
+	kit.touch("crate", at, size * 0.5 + 0.75, size)
 
 
 ## Heap of broken concrete and bars; `spread` is its radius.
@@ -314,6 +321,7 @@ func rubble(at: Vector3, spread := 0.9, pieces := 9, paint := BONE) -> void:
 		var lean := Basis.from_euler(Vector3(0.5, index * 2.1, 0.9))
 		kit.detail.tube(at + Vector3(0, 0.35, 0), 0.02, 0.02, spread * 1.3, RUST, 4, lean)
 	kit.contact(at, spread * 2.2, spread * 1.8)
+	kit.touch("rubble", at, spread + 0.5, 0.25)
 
 
 ## Hazard tape between two posts.
@@ -324,7 +332,9 @@ func tape(from: Vector3, to: Vector3, height := 0.95) -> void:
 	for index in pieces:
 		var share := (index + 0.5) / pieces
 		var dip := 0.12 * 4.0 * share * (1.0 - share)
-		kit.detail.box(from + run * share + Vector3(0, height - dip, 0), Vector3(run.length() / pieces, 0.09, 0.012), HAZARD if index % 2 == 0 else DARK, turn)
+		# Pinned at both posts and slack between them.
+		kit.loose.stand(from + run * share, 0.42 * 4.0 * share * (1.0 - share))
+		kit.loose.box(from + run * share + Vector3(0, height - dip, 0), Vector3(run.length() / pieces, 0.09, 0.012), HAZARD if index % 2 == 0 else DARK, turn)
 	for point: Vector3 in [from, to]:
 		kit.detail.tube(point + Vector3(0, height * 0.52, 0), 0.035, 0.05, height * 1.04, HAZARD.darkened(0.2), 6)
 
@@ -367,6 +377,7 @@ func sign_board(center: Vector3, text: String, size: Vector2, paint := DARK, ink
 	label.outline_size = 0
 	# Signs are part of the set: unlike name tags they never fade with distance.
 	label.visibility_range_end = 0.0
+	kit.touch("sign", center - Vector3(0, minf(center.y, 1.6), 0), 1.2, 1.4)
 	return label
 
 
@@ -393,6 +404,7 @@ func work_lamp(at: Vector3, height := 2.9, color := Color("#e4ecef"), yaw := 0.0
 	lit_panel(at + turn * Vector3(0, height - 0.13, 0.62), Vector3(0.42, 0.04, 0.19), color, turn)
 	lit_panel(at + turn * Vector3(0, height - 0.07, 0.755), Vector3(0.4, 0.06, 0.02), color, turn)
 	kit.contact(at, 0.7, 0.7)
+	kit.touch("lamp", at, 1.2, height - 0.3)
 	return kit.lamp_light(at + turn * Vector3(0, height - 0.55, 0.75), reach, color)
 
 
@@ -414,6 +426,7 @@ func screen(center: Vector3, size: Vector2, color: Color, yaw := 0.0, fault := 0
 	var glass: MeshInstance3D = world._mesh(quad, center, lit, false)
 	glass.basis = turn
 	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	kit.touch("screen", center - Vector3(0, minf(center.y, 1.4), 0), 1.3, 1.4)
 	return glass
 
 

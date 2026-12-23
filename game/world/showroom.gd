@@ -1,6 +1,6 @@
 extends Node3D
-## The plaza the company still pays for: white enamel, navy steel, warm strip
-## light, and cameras on everything. It is a set for the daily broadcast, so the
+## The plaza the company still pays for: fresh boards, sound shingles, striped
+## awnings, warm bulbs, and cameras on everything. It is a set for the daily broadcast, so the
 ## big screen over the avenue shows the plaza live. A visitor without a single
 ## photograph on file is not in the picture.
 ##
@@ -11,6 +11,7 @@ extends Node3D
 const Kit := preload("res://game/world/scenery_kit.gd")
 const ColdKit := preload("res://game/world/cold_kit.gd")
 const LongLens := preload("res://game/world/long_lens.gd")
+const PropTouch := preload("res://game/world/prop_touch.gd")
 const HOLOGRAM := preload("res://game/world/hologram.gdshader")
 const ENAMEL := preload("res://game/world/painted_finish.gdshader")
 const SCREEN := preload("res://game/world/broadcast_screen.gdshader")
@@ -20,13 +21,20 @@ const NAVY := Color("#1f3547")
 const BRASS := Color("#b08a4a")
 const LED := Color("#ffd08a")
 const TALLY := Color("#ff4030")
+## What makes each stall its own: atlas tile and paint of the boards, roof and
+## cloth, the carved sign, the goods on the counter.
+const STALLS := {
+	"導覽亭": {"boards": 1, "paint": Color("#e8b98a"), "roof": Color("#ffffff"), "cloth": Color("#ffffff"), "sign": "sign_map", "goods": "goods_maps", "pictures": 0},
+	"拍貼本": {"boards": 3, "paint": Color("#ffffff"), "roof": Color("#ffffff"), "cloth": Color("#ffc9b4"), "sign": "sign_photo", "goods": "goods_photo", "pictures": 3},
+	"借用道具": {"boards": 1, "paint": Color("#8fb3a6"), "roof": Color("#ffffff"), "cloth": Color("#ffe2a8"), "sign": "sign_gear", "goods": "goods_gear", "pictures": 0},
+}
 
 ## Hero visuals sit on this render layer; the broadcast camera leaves it out.
 const HERO_LAYER := 1 << 10
 const FINISH_LAYER := 1 << 11
 const FEED_SIZE := Vector2i(300, 90)
 const FEED_RANGE := 26.0
-const SCREEN_AT := Vector3(0, 4.12, -10.42)
+const SCREEN_AT := Vector3(0, 4.88, -10.42)
 const SCREEN_SIZE := Vector2(6.7, 1.9)
 const FEED_EYE := Vector3(0, 5.9, -9.7)
 ## Pedestal cameras: x, z.
@@ -52,86 +60,157 @@ var _face_phase := ""
 
 # --- Pieces ParkWorld places ---------------------------------------------------------
 
-## Prefab service pavilion, 3.8 by 2.5 m under a 4.4 by 3.3 m roof.
+## Timber market stall, 3.8 by 2.5 m under a 4.4 by 3.5 m shingle roof: cut
+## stone below, boards, a striped awning, a carved sign and real goods on it.
 static func pavilion(owner_world: Node3D, pos: Vector3, title: String) -> void:
 	var cover: Node = owner_world.occlusion_controller
 	cover.begin_building()
+	var look: Dictionary = STALLS.get(title, STALLS["借用道具"])
 	# The core carries the blocker and the walls everything else hangs on.
-	var core: MeshInstance3D = owner_world._box(pos + Vector3(0, 0.72, -0.1), Vector3(3.7, 1.32, 2.2), WHITE, true)
-	var kit := Kit.new(owner_world)
-	var cold := ColdKit.new(kit)
-	owner_world._set_registered_surface(core, enamel(owner_world, WHITE))
-	var trim := kit.detail
-	trim.box(pos + Vector3(0, 0.07, 0), Vector3(4.3, 0.14, 3.0), WHITE.darkened(0.25))
-	trim.box(pos + Vector3(0, 0.34, 1.03), Vector3(3.74, 0.3, 0.05), NAVY)
-	for seam in 5: trim.box(pos + Vector3(-1.24 + seam * 0.62, 0.92, 1.005), Vector3(0.025, 0.82, 0.02), WHITE.darkened(0.45))
-	trim.box(pos + Vector3(0, 1.4, 0.25), Vector3(3.95, 0.09, 2.1), NAVY.lightened(0.12))
-	trim.box(pos + Vector3(0, 1.36, 1.32), Vector3(3.95, 0.05, 0.06), BRASS)
+	var core := _block(owner_world, pos + Vector3(0, 0.76, -0.1), Vector3(3.7, 1.24, 2.2), owner_world._coastal_surface(look.boards, 1.5, look.paint), true)
+	var stone := Kit.Sculpt.new()
+	stone.box(pos + Vector3(0, 0.07, 0), Vector3(4.3, 0.14, 3.0), Color.WHITE)
+	stone.box(pos + Vector3(0, 0.24, -0.1), Vector3(3.82, 0.24, 2.32), Color.WHITE)
+	_mass(owner_world, stone, owner_world._coastal_surface(4, 1.7, Color("#e6d9bf")))
+	var timber := Kit.Sculpt.new()
+	timber.box(pos + Vector3(0, 1.4, 0.25), Vector3(4.0, 0.11, 2.16), Color.WHITE)
 	for x: float in [-1.86, 1.86]:
-		for z: float in [-1.15, 1.0]: trim.box(pos + Vector3(x, 1.95, z), Vector3(0.12, 1.1, 0.12), NAVY)
-	# Back wall and its lit shelves; what is on them says which stand it is.
-	trim.box(pos + Vector3(0, 1.95, -1.15), Vector3(3.7, 1.1, 0.12), WHITE.darkened(0.12))
-	match title:
-		"導覽亭": _stock_maps(trim, pos)
-		"拍貼本": _stock_frames(trim, pos)
-		_: _stock_props(trim, pos)
-	# Roof: thin slab, navy fascia, plant nobody was meant to see from the ground.
-	trim.box(pos + Vector3(0, 2.62, 0), Vector3(4.4, 0.16, 3.3), WHITE.lightened(0.05))
-	trim.box(pos + Vector3(0, 2.44, 1.6), Vector3(4.44, 0.46, 0.12), NAVY)
-	trim.box(pos + Vector3(0, 2.72, 1.62), Vector3(4.48, 0.05, 0.14), BRASS)
-	for x: float in [-2.18, 2.18]: trim.box(pos + Vector3(x, 2.5, 0), Vector3(0.08, 0.34, 3.2), NAVY)
-	for seam in 3: trim.box(pos + Vector3(-1.1 + seam * 1.1, 2.705, 0), Vector3(0.025, 0.012, 3.2), WHITE.darkened(0.4))
-	for panel in 3: trim.box(pos + Vector3(-1.45 + panel * 0.78, 2.79, -0.35), Vector3(0.7, 0.05, 1.5), Color("#1a2a3c"), Basis(Vector3.RIGHT, 0.1))
-	for rib in 6: trim.box(pos + Vector3(-1.72 + rib * 0.39, 2.83, -0.35), Vector3(0.02, 0.03, 1.5), Color("#4c6275"), Basis(Vector3.RIGHT, 0.1))
-	cold.vent(pos + Vector3(1.35, 3.02, -0.7), 0.0, 0.85, WHITE)
-	trim.tube(pos + Vector3(1.9, 3.2, 0.6), 0.02, 0.012, 1.1, NAVY, 5)
-	trim.box(pos + Vector3(1.05, 2.78, 0.7), Vector3(0.5, 0.18, 0.4), WHITE.darkened(0.2))
-	cold.cable(pos + Vector3(1.05, 2.8, 0.5), pos + Vector3(1.35, 2.75, -0.4), 0.02, 0.025, NAVY)
+		for z: float in [-1.15, 1.18]: timber.box(pos + Vector3(x, 2.13, z), Vector3(0.15, 1.46, 0.15), Color.WHITE)
+		timber.box(pos + Vector3(x, 2.62, 1.02), Vector3(0.09, 0.09, 0.5), Color.WHITE, Basis(Vector3.RIGHT, -0.75))
+	timber.box(pos + Vector3(0, 2.12, -1.15), Vector3(3.7, 1.44, 0.12), Color.WHITE)
+	timber.box(pos + Vector3(0, 1.72, -0.98), Vector3(3.5, 0.06, 0.26), Color.WHITE)
+	timber.box(pos + Vector3(0, 2.86, 1.66), Vector3(4.36, 0.46, 0.12), Color.WHITE)
+	_mass(owner_world, timber, owner_world._coastal_surface(1, 1.3, Color("#b98d63")))
+	# Roof: two shingled slopes with some thickness and boarded gables.
+	var shingles := Kit.Sculpt.new()
+	gable(shingles, pos + Vector3(0, 3.02, 0), 4.6, 1.56, 1.6, 0.86, 0.12)
+	_mass(owner_world, shingles, owner_world._coastal_surface(2, 1.9, look.roof))
+	var ends := Kit.Sculpt.new()
+	for x: float in [-2.12, 2.12]: ends.sheet(pos + Vector3(x, 2.88, 1.4), pos + Vector3(x, 3.8, 0), pos + Vector3(x, 2.88, -1.4), Color.WHITE)
+	_mass(owner_world, ends, owner_world._coastal_surface(1, 1.3, Color("#d8b184")))
+	var awning := Kit.Sculpt.new()
+	_scallops(awning, pos + Vector3(0, 2.64, 1.7), 4.1, 0.2, 0.24, 9)
+	_mass(owner_world, awning, owner_world._coastal_surface(6, 1.64, look.cloth))
+	var kit := Kit.new(owner_world)
+	var trim := kit.detail
+	trim.box(pos + Vector3(0, 1.36, 1.34), Vector3(4.02, 0.05, 0.05), BRASS)
+	trim.box(pos + Vector3(0, 3.1, 1.68), Vector3(4.44, 0.05, 0.14), BRASS)
+	trim.tube(pos + Vector3(0, 3.96, 0), 0.09, 0.09, 4.62, Color("#7a4a34"), 8, Basis(Vector3.BACK, PI * 0.5))
+	for x: float in [-2.3, 2.3]: trim.ball(pos + Vector3(x, 3.96, 0), 0.15, BRASS, Color.TRANSPARENT, 10, 6)
+	if title == "借用道具": _stock_props(trim, pos)
 	kit.commit()
-	var plate: Label3D = owner_world._local_label(title, pos + Vector3(-0.75, 2.47, 1.68), 23)
+	if title != "借用道具": _pictures(owner_world, pos + Vector3(0, 2.06, -1.07), int(look.pictures))
+	painted(owner_world, look.goods, pos + Vector3(0.3, 1.45, 1.12), 0.66)
+	painted(owner_world, look.sign, pos + Vector3(-1.55, 2.62, 1.8), 1.0)
+	var plate: Label3D = owner_world._local_label(title, pos + Vector3(0.4, 2.86, 1.735), 25)
 	plate.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	plate.set_meta(owner_world.SIGN_TITLE, true)
 	cover.finish_building(core.get_child(0) as StaticBody3D)
-	# Light and glass stay out of the cutaway set.
+	# Light stays out of the cutaway set.
 	var lit := ColdKit.new(Kit.new(owner_world))
-	lit.led(pos + Vector3(0, 1.3, 1.34), Vector3(0.05, 3.8, 0.05), LED, Basis(Vector3.BACK, PI * 0.5))
-	lit.led(pos + Vector3(0, 2.18, 1.6), Vector3(0.05, 4.3, 0.05), LED, Basis(Vector3.BACK, PI * 0.5))
-	lit.led(pos + Vector3(1.9, 3.78, 0.6), Vector3(0.07, 0.07, 0.07), TALLY, Basis.IDENTITY, 0.7)
+	for index in 9: lit.led(pos + Vector3(-1.9 + index * 0.475, 2.6, 1.76), Vector3(0.08, 0.1, 0.08), LED)
+	lit.kit.commit()
 	# The service hatch spills onto the paving after dark.
 	owner_world._street_light(pos + Vector3(0, 1.95, 2.1), 5.0)
-	lit.screen(pos + Vector3(1.35, 2.42, 1.7), Vector2(1.1, 0.34), LED, 0.0, 0.08)
-	lit.kit.commit()
+	PropTouch.add(owner_world, "paper" if title != "借用道具" else "ribbon", pos + Vector3(0, 0, 1.5), 1.5, 1.5)
 
 
-static func _stock_maps(trim: Kit.Sculpt, pos: Vector3) -> void:
-	trim.box(pos + Vector3(-0.7, 1.98, -1.06), Vector3(1.9, 0.86, 0.04), Color("#20323c"))
-	for index in 9:
-		trim.box(pos + Vector3(-1.45 + (index * 5 % 9) * 0.18, 1.72 + (index % 4) * 0.17, -1.03), Vector3(0.3, 0.06, 0.02), [Color("#7f9a8c"), Color("#b9a878"), Color("#8c5a4a")][index % 3])
-	for stack in 5: trim.box(pos + Vector3(0.75 + stack * 0.2, 1.52 + stack % 2 * 0.02, 0.5), Vector3(0.15, 0.14, 0.34), [WHITE, Color("#8c3b30"), NAVY][stack % 3])
+static func _block(owner_world: Node3D, at: Vector3, size: Vector3, surface: Material, solid := false) -> MeshInstance3D:
+	var made: MeshInstance3D = owner_world._box(at, size, Color.WHITE, solid)
+	owner_world._set_registered_surface(made, surface)
+	return made
 
 
-static func _stock_frames(trim: Kit.Sculpt, pos: Vector3) -> void:
-	for row in 2:
-		for column in 8:
-			var at := pos + Vector3(-1.5 + column * 0.43, 1.74 + row * 0.44, -1.06)
-			trim.box(at, Vector3(0.34, 0.36, 0.04), WHITE.lightened(0.1))
-			# Some of the frames on show are empty. Nobody has complained.
-			var paint: Color = Color("#30383a") if (row * 3 + column) % 5 == 0 else [Color("#7d8f92"), Color("#9b7a66"), Color("#6d7b6a")][column % 3]
-			trim.box(at + Vector3(0, 0.02, 0.025), Vector3(0.26, 0.24, 0.02), paint)
-	trim.box(pos + Vector3(0, 1.5, 0.45), Vector3(1.1, 0.1, 0.7), Color("#7a3029"), Basis(Vector3.RIGHT, 0.12))
-	trim.box(pos + Vector3(0, 1.56, 0.46), Vector3(1.0, 0.05, 0.62), WHITE, Basis(Vector3.RIGHT, 0.12))
+static func _mass(owner_world: Node3D, sculpt: Kit.Sculpt, surface: Material) -> MeshInstance3D:
+	return owner_world._mesh(sculpt.mesh(), Vector3.ZERO, surface)
+
+
+## A pitched roof along x: `eaves` is the middle of its underside.
+static func gable(sculpt: Kit.Sculpt, eaves: Vector3, wide: float, front: float, back: float, rise: float, thick: float) -> void:
+	var half := wide * 0.5
+	var lift := Vector3(0, thick, 0)
+	for side: Array in [[front, 1.0], [-back, -1.0]]:
+		var low := eaves + Vector3(0, 0, side[0])
+		var ridge := eaves + Vector3(0, rise, 0)
+		var left := Vector3(-half, 0, 0) * float(side[1])
+		var right := -left
+		sculpt.quad(ridge + left + lift, ridge + right + lift, low + right + lift, low + left + lift, Color.WHITE)
+		sculpt.quad(low + left, low + right, ridge + right, ridge + left, Color.WHITE)
+		sculpt.quad(low + left + lift, low + right + lift, low + right, low + left, Color.WHITE)
+		sculpt.sheet(ridge + right + lift, ridge + right, low + right + lift, Color.WHITE)
+		sculpt.sheet(ridge + right, low + right, low + right + lift, Color.WHITE)
+		sculpt.sheet(ridge + left + lift, ridge + left, low + left + lift, Color.WHITE)
+		sculpt.sheet(ridge + left, low + left, low + left + lift, Color.WHITE)
+
+
+## Awning cloth hanging out from `top`, cut into round tongues along its hem.
+static func _scallops(sculpt: Kit.Sculpt, top: Vector3, wide: float, drop: float, out: float, tongues: int) -> void:
+	var step := wide / tongues
+	for index in tongues:
+		var left := top + Vector3(-wide * 0.5 + index * step, 0, 0)
+		var hem := Vector3(0, -drop, out)
+		sculpt.sheet(left, left + Vector3(step, 0, 0), left + Vector3(step, 0, 0) + hem, Color.WHITE)
+		sculpt.sheet(left, left + Vector3(step, 0, 0) + hem, left + hem, Color.WHITE)
+		var middle := left + hem + Vector3(step * 0.5, 0, 0)
+		for part in 4:
+			var from := PI * part / 4.0
+			var to := PI * (part + 1) / 4.0
+			sculpt.sheet(middle, middle + Vector3(cos(from) * step * 0.5, -sin(from) * step * 0.42, 0), middle + Vector3(cos(to) * step * 0.5, -sin(to) * step * 0.42, 0), Color.WHITE)
+
+
+## A painted cut-out from the plaza's atlas standing upright on `foot`. It is
+## part of the building around it and fades with it.
+static func painted(owner_world: Node3D, piece: String, foot: Vector3, tall: float) -> MeshInstance3D:
+	if not owner_world.foliage_textures.has(piece): return null
+	var art: AtlasTexture = owner_world.foliage_textures[piece]
+	var full := Vector2(art.atlas.get_size())
+	var half := tall * art.region.size.aspect() * 0.5
+	return _print(owner_world, art.atlas, "plaza:cut-out", [[Rect2(art.region.position / full, art.region.size / full), foot + Vector3(-half, 0, 0), Vector2(half * 2.0, tall)]])
+
+
+## Souvenir pictures from the avenue's twelve games, framed on the back wall.
+static func _pictures(owner_world: Node3D, middle: Vector3, first: int) -> void:
+	const PRINTS := "res://assets/world/welcome-souvenirs.webp"
+	if not ResourceLoader.exists(PRINTS): return
+	var rows: Array = []
+	for index in 4:
+		var tile := (first + index * 5) % 12
+		rows.append([Rect2(Vector2(tile % 3, tile / 3) / Vector2(3, 4), Vector2(1.0 / 3.0, 0.25)), middle + Vector3(-1.62 + index * 0.82, -0.24, 0), Vector2(0.76, 0.42)])
+	_print(owner_world, load(PRINTS), "plaza:pictures", rows)
+
+
+## Upright painted panels in one mesh: each row is [uv rect, lower left corner, size].
+static func _print(owner_world: Node3D, art: Texture2D, key: String, rows: Array) -> MeshInstance3D:
+	var paint := owner_world.material_cache.get(key) as ShaderMaterial
+	if paint == null:
+		paint = ShaderMaterial.new()
+		paint.shader = ENAMEL
+		paint.set_shader_parameter("illustrated", true)
+		paint.set_shader_parameter("cut_out", true)
+		paint.set_shader_parameter("illustration", art)
+		paint.set_shader_parameter("light_fill", 0.16)
+		paint.set_shader_parameter("wear", 0.0)
+		owner_world.material_cache[key] = paint
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row: Array in rows:
+		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			tool.set_normal(Vector3.BACK)
+			tool.set_uv(row[0].position + row[0].size * corner)
+			tool.add_vertex(row[1] + Vector3(corner.x * row[2].x, (1.0 - corner.y) * row[2].y, 0))
+	return owner_world._mesh(tool.commit(), Vector3.ZERO, paint)
 
 
 static func _stock_props(trim: Kit.Sculpt, pos: Vector3) -> void:
 	for index in 6:
 		var x := -1.5 + index * 0.34
-		trim.tube(pos + Vector3(x, 1.95, -0.95), 0.03, 0.03, 0.9, NAVY, 5, Basis(Vector3.BACK, 0.06 * (index % 3 - 1)))
-		trim.tube(pos + Vector3(x, 2.22, -0.95), 0.1, 0.02, 0.4, [Color("#7a3029"), WHITE, Color("#4d6470")][index % 3], 7)
-	for index in 4:
-		var at := pos + Vector3(0.65 + index * 0.33, 1.5 + (index % 2) * 0.34, -0.7 + (index % 2) * -0.25)
-		trim.tube(at, 0.17, 0.17, 0.03, Color("#a89a78"), 12)
-		trim.tube(at + Vector3(0, 0.07, 0), 0.1, 0.09, 0.12, Color("#a89a78"), 10)
-	for index in 3: trim.box(pos + Vector3(-0.9 + index * 0.55, 1.54, 0.55), Vector3(0.42, 0.18, 0.3), [WHITE, NAVY, Color("#8a7a55")][index])
+		trim.tube(pos + Vector3(x, 1.95, -0.95), 0.03, 0.03, 0.9, Color("#7a5a3c"), 5, Basis(Vector3.BACK, 0.06 * (index % 3 - 1)))
+		trim.tube(pos + Vector3(x, 2.22, -0.95), 0.1, 0.02, 0.4, [Color("#c25a45"), Color("#f0dcae"), Color("#3f8a8c")][index % 3], 7)
+	for index in 3:
+		var at := pos + Vector3(0.85 + index * 0.4, 1.8, -0.95)
+		trim.tube(at, 0.17, 0.17, 0.03, Color("#d9b877"), 12)
+		trim.tube(at + Vector3(0, 0.07, 0), 0.1, 0.09, 0.12, Color("#d9b877"), 10)
+		trim.tube(at + Vector3(0, 0.035, 0), 0.105, 0.105, 0.035, Color("#c25a45"), 10)
 
 
 ## Factory-fresh enamel; one material per colour, kept by the world. It takes no
@@ -149,24 +228,36 @@ static func enamel(owner_world: Node3D, color: Color) -> ShaderMaterial:
 	return paint
 
 
-## Master clock on a mast. The face shows the hour the plaza is pretending to be.
+## Clock tower the height of a lamp. The face shows the hour the plaza is
+## pretending to be.
 static func clock(owner_world: Node3D, pos: Vector3) -> Label3D:
+	var stone := Kit.Sculpt.new()
+	stone.tube(pos + Vector3(0, 0.12, 0), 0.72, 0.68, 0.24, Color.WHITE, 8)
+	stone.tube(pos + Vector3(0, 0.42, 0), 0.52, 0.42, 0.4, Color.WHITE, 8)
+	_mass(owner_world, stone, owner_world._coastal_surface(4, 1.4, Color("#e6d9bf")))
+	var timber := Kit.Sculpt.new()
+	timber.box(pos + Vector3(0, 1.45, 0), Vector3(0.36, 1.75, 0.36), Color.WHITE)
+	timber.box(pos + Vector3(0, 2.75, 0), Vector3(1.9, 0.98, 0.5), Color.WHITE)
+	for x: float in [-0.42, 0.42]: timber.box(pos + Vector3(x, 2.1, 0), Vector3(0.12, 0.62, 0.14), Color.WHITE, Basis(Vector3.BACK, -signf(x) * 0.75))
+	_mass(owner_world, timber, owner_world._coastal_surface(1, 1.2, Color("#c99a68")))
+	var shingles := Kit.Sculpt.new()
+	gable(shingles, pos + Vector3(0, 3.2, 0), 2.2, 0.52, 0.52, 0.42, 0.07)
+	_mass(owner_world, shingles, owner_world._coastal_surface(2, 1.2))
 	var kit := Kit.new(owner_world)
 	var trim := kit.detail
-	trim.tube(pos + Vector3(0, 0.16, 0), 0.62, 0.5, 0.32, NAVY, 14)
-	trim.tube(pos + Vector3(0, 1.4, 0), 0.17, 0.12, 2.3, WHITE, 10)
-	trim.box(pos + Vector3(0, 2.75, 0), Vector3(1.9, 0.95, 0.42), WHITE)
-	trim.box(pos + Vector3(0, 2.75, 0.215), Vector3(1.66, 0.7, 0.03), Color("#0d1317"))
-	trim.box(pos + Vector3(0, 3.26, 0), Vector3(2.0, 0.08, 0.52), NAVY)
-	trim.box(pos + Vector3(0, 2.24, 0.02), Vector3(1.9, 0.05, 0.44), BRASS)
-	trim.box(pos + Vector3(0, 1.15, 0.2), Vector3(0.36, 0.46, 0.16), NAVY)
-	trim.tube(pos + Vector3(0, 1.2, 0.31), 0.09, 0.09, 0.08, Color("#a8382c"), 12, Basis(Vector3.RIGHT, PI * 0.5))
-	trim.tube(pos + Vector3(0.7, 3.65, 0), 0.02, 0.012, 0.75, NAVY, 5)
-	for x: float in [-0.5, -0.15]: trim.tube(pos + Vector3(x, 3.42, 0), 0.13, 0.03, 0.3, WHITE.darkened(0.15), 10, Basis(Vector3.RIGHT, PI * 0.5))
+	trim.box(pos + Vector3(0, 2.75, 0.255), Vector3(1.66, 0.72, 0.03), BRASS)
+	trim.box(pos + Vector3(0, 2.75, 0.27), Vector3(1.54, 0.6, 0.03), Color("#1b2c36"))
+	trim.tube(pos + Vector3(0, 0.66, 0), 0.3, 0.26, 0.1, BRASS, 8)
+	# The bell under the eaves is what rings when somebody turns the hour.
+	trim.tube(pos + Vector3(0, 2.1, 0.34), 0.17, 0.08, 0.24, BRASS, 10)
+	trim.ball(pos + Vector3(0, 1.96, 0.34), 0.05, Color("#7a4a34"), Color.TRANSPARENT, 6, 4)
+	trim.tube(pos + Vector3(0, 3.88, 0), 0.03, 0.02, 0.5, BRASS, 6)
+	trim.box(pos + Vector3(0.12, 4.02, 0), Vector3(0.42, 0.1, 0.03), Color("#c25a45"))
 	kit.blocker(pos + Vector3(0, 1.1, 0), Vector3(0.9, 2.2, 0.9))
-	kit.contact(pos, 1.7, 1.4)
+	kit.contact(pos, 1.9, 1.5)
 	kit.commit()
-	var face: Label3D = owner_world._label("00:00", pos + Vector3(0, 2.76, 0.24), 38, LED)
+	PropTouch.add(owner_world, "sign", pos, 1.3, 2.0)
+	var face: Label3D = owner_world._label("00:00", pos + Vector3(0, 2.76, 0.3), 38, LED)
 	face.name = "MasterClockFace"
 	face.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	face.outline_size = 0
@@ -186,37 +277,47 @@ static func bench_parts(place: Callable, pos: Vector3) -> void:
 	place.call("plate", Vector3(0.3, 0.08, 0.02), pos + Vector3(0, 0.93, -0.31), Basis(Vector3.RIGHT, -0.2))
 
 
-## Steel portal with a lettered beam, `wide` metres between its legs.
+## Timber gate on stone feet with a lettered beam under a shingled ridge, `wide`
+## metres between its legs.
 static func portal(owner_world: Node3D, pos: Vector3, title: String, wide: float) -> void:
 	var cover: Node = owner_world.occlusion_controller
 	cover.begin_building()
 	var kit := Kit.new(owner_world)
-	var cold := ColdKit.new(kit)
 	var trim := kit.detail
+	var timber: Material = owner_world._coastal_surface(1, 1.4, Color("#c99a68"))
 	var blocker: StaticBody3D = null
+	var feet := Kit.Sculpt.new()
+	var braces := Kit.Sculpt.new()
 	for side: float in [-1.0, 1.0]:
 		var foot := pos + Vector3(side * wide * 0.5, 0, 0)
-		var leg: MeshInstance3D = owner_world._box(foot + Vector3(0, 1.6, 0), Vector3(0.62, 3.2, 0.8), WHITE, true)
-		owner_world._set_registered_surface(leg, enamel(owner_world, WHITE))
+		var leg := _block(owner_world, foot + Vector3(0, 1.6, 0), Vector3(0.5, 3.2, 0.6), timber, true)
 		if blocker == null: blocker = leg.get_child(0) as StaticBody3D
-		trim.box(foot + Vector3(0, 0.2, 0), Vector3(1.0, 0.4, 1.15), WHITE.darkened(0.3))
-		trim.box(foot + Vector3(0, 0.62, 0.41), Vector3(0.64, 0.4, 0.03), NAVY)
-		trim.box(foot + Vector3(-side * 0.33, 1.7, 0.2), Vector3(0.05, 2.4, 0.16), NAVY)
-		cold.cable(foot + Vector3(side * 0.34, 3.1, -0.1), foot + Vector3(side * 0.36, 0.3, -0.2), 0.05, 0.03, NAVY)
-	var beam: MeshInstance3D = owner_world._box(pos + Vector3(0, 3.28, 0), Vector3(wide + 1.0, 0.62, 0.86), NAVY)
-	owner_world._set_registered_surface(beam, enamel(owner_world, NAVY))
-	trim.box(pos + Vector3(0, 3.63, 0), Vector3(wide + 1.2, 0.09, 1.0), WHITE)
-	trim.box(pos + Vector3(0, 2.94, 0), Vector3(wide + 1.04, 0.06, 0.92), BRASS)
+		feet.box(foot + Vector3(0, 0.22, 0), Vector3(1.0, 0.44, 1.12), Color.WHITE)
+		feet.box(foot + Vector3(0, 0.54, 0), Vector3(0.76, 0.22, 0.86), Color.WHITE)
+		braces.box(foot + Vector3(-side * 0.55, 2.62, 0), Vector3(0.16, 1.1, 0.2), Color.WHITE, Basis(Vector3.BACK, -side * 0.8))
+		for y: float in [0.72, 2.2]: trim.box(foot + Vector3(0, y, 0), Vector3(0.56, 0.08, 0.66), BRASS)
+	_mass(owner_world, feet, owner_world._coastal_surface(0, 1.7, Color("#cbbfae")))
+	_mass(owner_world, braces, timber)
+	_block(owner_world, pos + Vector3(0, 3.28, 0), Vector3(wide + 1.0, 0.62, 0.7), owner_world._coastal_surface(1, 1.4, Color("#8d6545")))
+	var shingles := Kit.Sculpt.new()
+	gable(shingles, pos + Vector3(0, 3.66, 0), wide + 1.7, 0.6, 0.6, 0.4, 0.1)
+	_mass(owner_world, shingles, owner_world._coastal_surface(2, 1.6))
+	trim.box(pos + Vector3(0, 2.96, 0), Vector3(wide + 1.04, 0.06, 0.76), BRASS)
+	trim.box(pos + Vector3(0, 3.26, 0.62), Vector3(minf(wide - 0.6, title.length() * 0.62 + 1.2), 0.66, 0.1), Color("#5e3c28"))
+	for x: float in [-0.5, 0.5]: trim.box(pos + Vector3(x * (minf(wide - 0.6, title.length() * 0.62 + 1.2) - 0.3), 3.26, 0.48), Vector3(0.12, 0.4, 0.3), BRASS)
+	trim.tube(pos + Vector3(0, 4.16, 0), 0.08, 0.08, wide + 1.72, Color("#7a4a34"), 8, Basis(Vector3.BACK, PI * 0.5))
+	for x: float in [-0.5, 0.5]: trim.ball(pos + Vector3(x * (wide + 1.72), 4.16, 0), 0.14, BRASS, Color.TRANSPARENT, 10, 6)
 	kit.commit()
-	var lettering: Label3D = owner_world._label(title, pos + Vector3(0, 3.28, 0.45), 30)
+	var lettering: Label3D = owner_world._label(title, pos + Vector3(0, 3.27, 0.69), 30)
 	lettering.set_meta(owner_world.SIGN_TITLE, true)
 	lettering.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	cover.register_visibility_label(lettering)
 	cover.finish_building(blocker)
 	var lit := ColdKit.new(Kit.new(owner_world))
-	lit.led(pos + Vector3(0, 2.88, 0.4), Vector3(0.05, wide - 0.5, 0.05), LED, Basis(Vector3.BACK, PI * 0.5))
-	for side: float in [-1.0, 1.0]: lit.led(pos + Vector3(side * (wide * 0.5 - 0.37), 1.7, 0.3), Vector3(0.04, 2.3, 0.04), LED)
+	var bulbs := int((wide - 0.4) / 0.55)
+	for index in bulbs: lit.led(pos + Vector3((index - (bulbs - 1) * 0.5) * 0.55, 2.88, 0.4), Vector3(0.09, 0.11, 0.09), LED)
 	lit.kit.commit()
+	for side: float in [-1.0, 1.0]: PropTouch.add(owner_world, "sign", pos + Vector3(side * wide * 0.5, 0, 0), 1.1, 2.6)
 
 
 # --- The broadcast -------------------------------------------------------------------
@@ -229,7 +330,6 @@ func build(owner_world: Node3D) -> void:
 	_build_screen(cold)
 	_build_cameras(cold)
 	_build_mascot(cold)
-	_build_marks(cold)
 	_build_drone()
 	_face = clock(world, Vector3(9, 0, -5))
 	kit.commit()
@@ -238,9 +338,13 @@ func build(owner_world: Node3D) -> void:
 func _build_screen(cold: ColdKit) -> void:
 	var trim := cold.kit.detail
 	var back := SCREEN_AT - Vector3(0, 0, 0.16)
-	trim.box(back, Vector3(SCREEN_SIZE.x + 0.3, SCREEN_SIZE.y + 0.3, 0.24), Color("#12191e"))
-	for x: float in [-2.6, 0.0, 2.6]: trim.box(back + Vector3(x, -0.2, -0.2), Vector3(0.12, SCREEN_SIZE.y + 0.6, 0.12), NAVY)
-	for x: float in [-3.2, 3.2]: cold.vent(back + Vector3(x, SCREEN_SIZE.y * 0.5 + 0.32, -0.15), 0.0, 0.42, WHITE)
+	trim.box(back, Vector3(SCREEN_SIZE.x + 0.12, SCREEN_SIZE.y + 0.12, 0.24), Color("#12191e"))
+	var frame := Kit.Sculpt.new()
+	for y: float in [-1.0, 1.0]: frame.box(SCREEN_AT + Vector3(0, y * (SCREEN_SIZE.y * 0.5 + 0.13), -0.06), Vector3(SCREEN_SIZE.x + 0.56, 0.24, 0.3), Color.WHITE)
+	for x: float in [-1.0, 1.0]: frame.box(SCREEN_AT + Vector3(x * (SCREEN_SIZE.x * 0.5 + 0.14), 0, -0.06), Vector3(0.26, SCREEN_SIZE.y + 0.5, 0.3), Color.WHITE)
+	_mass(world, frame, world._coastal_surface(1, 1.2, Color("#c99a68")))
+	for x: float in [-1.0, 1.0]:
+		for y: float in [-1.0, 1.0]: trim.ball(SCREEN_AT + Vector3(x * (SCREEN_SIZE.x * 0.5 + 0.14), y * (SCREEN_SIZE.y * 0.5 + 0.13), 0.1), 0.1, BRASS, Color.TRANSPARENT, 8, 5)
 	_panel = ShaderMaterial.new()
 	_panel.shader = SCREEN
 	world.component_motion.register_shader(_panel)
@@ -307,17 +411,23 @@ func _build_cameras(cold: ColdKit) -> void:
 	for spot: Vector2 in CAMERAS:
 		var at := Vector3(spot.x, 0.18, spot.y)
 		var trim := cold.kit.detail
-		trim.tube(at + Vector3(0, 0.12, 0), 0.52, 0.46, 0.24, NAVY, 14)
-		trim.tube(at + Vector3(0, 0.85, 0), 0.15, 0.11, 1.3, WHITE, 10)
-		for x: float in [-0.7, 0.7]: trim.box(at + Vector3(0, 0.02, x), Vector3(3.4, 0.05, 0.07), ColdKit.STEEL)
+		# An old studio camera on a tripod: leather bellows, brass lens, a cloth.
+		for leg in 3:
+			var turn := Basis(Vector3.UP, leg * TAU / 3.0 + 0.5)
+			var spread := turn * Vector3(0, 0, 0.27)
+			trim.box(at + Vector3(0, 0.78, 0) + spread, Vector3(0.09, 1.6, 0.09), Color("#a8794c"), turn * Basis(Vector3.RIGHT, -0.34))
+			trim.ball(at + spread * 2.0 + Vector3(0, 0.04, 0), 0.07, BRASS, Color.TRANSPARENT, 6, 4)
+		trim.tube(at + Vector3(0, 1.5, 0), 0.16, 0.12, 0.12, BRASS, 10)
 		cold.kit.blocker(at + Vector3(0, 0.8, 0), Vector3(0.9, 1.6, 0.9))
 		cold.kit.contact(at, 1.5, 1.2)
 		var body := Kit.Sculpt.new()
-		body.box(Vector3(0, 0, -0.05), Vector3(0.42, 0.5, 0.95), WHITE)
-		body.box(Vector3(0, 0.02, 0.6), Vector3(0.34, 0.34, 0.4), NAVY)
-		body.tube(Vector3(0, 0.02, 0.86), 0.15, 0.2, 0.16, Color("#0c1114"), 14, Basis(Vector3.RIGHT, PI * 0.5))
-		body.box(Vector3(0.27, 0.12, -0.2), Vector3(0.12, 0.26, 0.34), NAVY)
-		body.box(Vector3(0, 0.3, 0.1), Vector3(0.1, 0.12, 0.5), NAVY)
+		body.box(Vector3(0, 0, -0.3), Vector3(0.62, 0.62, 0.3), Color("#a8794c"))
+		body.box(Vector3(0, 0.02, -0.5), Vector3(0.68, 0.6, 0.16), Color("#2c3340"), Basis(Vector3.RIGHT, 0.12))
+		for fold in 5: body.box(Vector3(0, 0, -0.1 + fold * 0.1), Vector3(0.52 - fold * 0.035, 0.52 - fold * 0.035, 0.055), Color("#b8473a") if fold % 2 == 0 else Color("#7f2f2a"))
+		body.box(Vector3(0, 0, 0.42), Vector3(0.46, 0.46, 0.07), Color("#a8794c"))
+		body.tube(Vector3(0, 0, 0.54), 0.17, 0.2, 0.2, BRASS, 14, Basis(Vector3.RIGHT, PI * 0.5))
+		body.tube(Vector3(0, 0, 0.645), 0.14, 0.14, 0.02, Color("#16242c"), 14, Basis(Vector3.RIGHT, PI * 0.5))
+		body.ball(Vector3(-0.05, 0.05, 0.65), 0.035, Color("#dff3f2"), Color.TRANSPARENT, 6, 4)
 		var head: MeshInstance3D = world._mesh(body.mesh(), at + Vector3(0, 1.78, 0), world._vertex_color_material("scenery-detail"), false)
 		head.name = "BroadcastCamera"
 		var tally := MeshInstance3D.new()
@@ -353,21 +463,16 @@ func _build_mascot(cold: ColdKit) -> void:
 	world.add_curio("plaza:mascot", "跟吉祥物揮手", Vector3(0, 0.2, 3.5), _wave_at_mascot, "game_touch", 2.4)
 
 
-## Where guests are told to stand.
-func _build_marks(cold: ColdKit) -> void:
-	for spot: Vector2 in [Vector2(-2.2, 6.4), Vector2(2.4, 6.1), Vector2(5.2, -3.6), Vector2(-5.6, 1.2)]:
-		for turn: float in [PI * 0.25, -PI * 0.25]:
-			cold.kit.detail.box(Vector3(spot.x, 0.196, spot.y), Vector3(0.52, 0.012, 0.09), Color("#c9b04a"), Basis(Vector3.UP, turn))
-
-
 func _build_drone() -> void:
 	var body := Kit.Sculpt.new()
-	body.box(Vector3.ZERO, Vector3(0.34, 0.13, 0.4), WHITE)
-	body.tube(Vector3(0, -0.1, 0.12), 0.09, 0.09, 0.12, Color("#0c1114"), 10)
-	for x: float in [-1.0, 1.0]:
-		for z: float in [-1.0, 1.0]:
-			body.box(Vector3(x * 0.24, 0.02, z * 0.22), Vector3(0.3, 0.04, 0.05), NAVY, Basis(Vector3.UP, -x * z * 0.7))
-			body.tube(Vector3(x * 0.38, 0.07, z * 0.34), 0.17, 0.17, 0.015, Color("#2b3a44"), 10)
+	# A toy balloon carrying a lens in its basket.
+	body.ball(Vector3(0, 0.52, 0), 0.36, Color("#d9614c"), Color("#f6e6c4"), 12, 7, 1.12)
+	body.tube(Vector3(0, 0.12, 0), 0.05, 0.12, 0.12, BRASS, 8)
+	for x: float in [-0.09, 0.09]:
+		for z: float in [-0.09, 0.09]: body.box(Vector3(x, 0.03, z), Vector3(0.015, 0.2, 0.015), Color("#7a4a34"))
+	body.box(Vector3(0, -0.12, 0), Vector3(0.26, 0.17, 0.26), Color("#a8794c"))
+	body.box(Vector3(0, -0.05, 0), Vector3(0.29, 0.04, 0.29), Color("#7a4a34"))
+	body.tube(Vector3(0, -0.13, 0.16), 0.07, 0.08, 0.08, Color("#16242c"), 10, Basis(Vector3.RIGHT, PI * 0.5))
 	_drone = world._mesh(body.mesh(), Vector3(3, 4.2, 3), world._vertex_color_material("scenery-detail"), false)
 	_drone.name = "BroadcastDrone"
 	var lamp := MeshInstance3D.new()
@@ -375,7 +480,7 @@ func _build_drone() -> void:
 	bulb.size = Vector3(0.06, 0.05, 0.05)
 	lamp.mesh = bulb
 	lamp.material_override = ColdKit.light_material(TALLY, 3.2)
-	lamp.position = Vector3(0, 0.02, 0.23)
+	lamp.position = Vector3(0, -0.03, 0.16)
 	_drone.add_child(lamp)
 
 

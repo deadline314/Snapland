@@ -43,8 +43,8 @@ func build() -> void:
 	var ends: Array[Vector3] = [_a, _b]
 	Kit.posts(world, self, ends, POST_HEIGHT, spec.color, 0.09)
 	var middle := (_a + _b) * 0.5
-	# Trodden ground shows where to stand.
-	Kit.cylinder(self, middle + Vector3(0, 0.02, 0), 0.78, 0.04, Kit.sand_material(world), -1.0, 16).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# A boarded round shows where to stand.
+	Kit.cylinder(self, middle + Vector3(0, 0.02, 0), 0.78, 0.04, world._coastal_surface(Kit.TILE_PLANK, 1.0, Color("#c08a5a")), -1.0, 16).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var span := _a.distance_to(_b)
 	var arc := PackedVector3Array()
 	for index in range(17):

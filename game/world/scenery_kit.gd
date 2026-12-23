@@ -7,6 +7,8 @@ extends RefCounted
 const SHORE_WATER := preload("res://game/world/shore_water.gdshader")
 const SHORE_GROUND := preload("res://game/world/shore_ground.gdshader")
 const CLOTH := preload("res://game/world/cloth_flutter.gdshader")
+const LOOSE := preload("res://game/world/prop_trim.gdshader")
+const PropTouch := preload("res://game/world/prop_touch.gd")
 ## Direction from the ground to the camera, which never turns.
 const TO_CAMERA := Vector3(0, 0.545, 0.839)
 const WARM_GLOW := Color("#ffd68b")
@@ -27,9 +29,19 @@ class Sculpt:
 	var _committed: ArrayMesh
 	## Saturation and brightness of what is drawn next, to dim borrowed props into a place.
 	var grade := Vector2.ONE
+	## Kits set this on their loose props: every vertex remembers whose foot it
+	## stands on and how easily that prop rocks (prop_trim.gdshader).
+	var rocks := false
+	var _foot := Vector3.ZERO
+	var _loose := 0.0
 
 	func _init() -> void:
 		_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	## The prop drawn next stands at `at` and gives `loose` metres per metre of height.
+	func stand(at: Vector3, loose: float) -> void:
+		_foot = frame * at
+		_loose = loose
 
 	func is_empty() -> bool:
 		return _triangles == 0
@@ -38,12 +50,12 @@ class Sculpt:
 		if grade != Vector2.ONE: color = Color.from_hsv(color.h, color.s * grade.x, color.v * grade.y, color.a)
 		# Vertex colours reach the shader as linear values; convert so they match swatches.
 		var linear := color.srgb_to_linear()
-		_tool.set_color(linear)
-		_tool.add_vertex(frame * a)
-		_tool.set_color(linear)
-		_tool.add_vertex(frame * b)
-		_tool.set_color(linear)
-		_tool.add_vertex(frame * c)
+		for corner: Vector3 in [a, b, c]:
+			_tool.set_color(linear)
+			if rocks:
+				_tool.set_uv(Vector2(_foot.y, _loose))
+				_tool.set_uv2(Vector2(_foot.x, _foot.z))
+			_tool.add_vertex(frame * corner)
 		_triangles += 1
 
 	## Corners run clockwise when seen from the visible side.
@@ -157,6 +169,8 @@ var world: Node3D
 var detail := Sculpt.new()
 ## Lantern bodies; they glow by time of day through set_glow().
 var glow := Sculpt.new()
+## Trim of props that rock when brushed past; call `loose.stand()` before each.
+var loose := Sculpt.new()
 var glow_material: StandardMaterial3D
 ## Basis of the fixed follow camera, for placing parts against billboards.
 var view_basis: Basis
@@ -173,6 +187,7 @@ var _ground_materials: Array[ShaderMaterial] = []
 func _init(owner: Node3D) -> void:
 	world = owner
 	view_basis = owner._view_basis
+	loose.rocks = true
 	unit_post.top_radius = 0.5
 	unit_post.bottom_radius = 0.5
 	unit_post.height = 1.0
@@ -244,6 +259,7 @@ func commit() -> void:
 		var lanterns: MeshInstance3D = world._mesh(glow.mesh(), Vector3.ZERO, glow_material)
 		lanterns.name = "SceneryLanterns"
 		lanterns.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not loose.is_empty(): world._mesh(loose.mesh(), Vector3.ZERO, _loose_material()).name = "SceneryLoose"
 	for key: String in _batches:
 		var entry: Batch = _batches[key]
 		var drawn: MultiMeshInstance3D = world._multi_mesh(entry.mesh, Vector3.ZERO, entry.transforms, entry.colors, entry.material)
@@ -251,6 +267,18 @@ func commit() -> void:
 		if entry.painted:
 			drawn.layers = world.SCENERY_RENDER_LAYER
 			drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _loose_material() -> ShaderMaterial:
+	const KEY := "scenery-loose"
+	if not world.material_cache.has(KEY):
+		var made := ShaderMaterial.new()
+		made.shader = LOOSE
+		world.material_cache[KEY] = made
+	return world.material_cache[KEY]
+
+## Lets a prop answer when somebody brushes past it (prop_touch.gd).
+func touch(kind: String, at: Vector3, reach := 1.1, height := 0.5) -> void:
+	PropTouch.add(world, kind, at, reach, height)
 
 ## Gives this region lit bodies of its own colour. The shared glow follows the
 ## island's lamps and is the same material in every region. Call before finish().
@@ -410,6 +438,7 @@ func grove(kind: String, ground: Vector3, height: float) -> bool:
 		material.set_shader_parameter("outline_soften", world.FOLIAGE_OUTLINE_SOFTEN_DEFAULT)
 		material.set_shader_parameter("ground_blend", world.FOLIAGE_GROUND_BLEND)
 		material.set_shader_parameter("saturation", world.FOLIAGE_SATURATION)
+		if PropTouch.stands_stiff(kind): material.set_shader_parameter("wind_strength", 0.0)
 		world.material_cache[key] = material
 		world.foliage_materials.append(material)
 		# Half the copies are mirrored so a wood does not read as one stamp.
@@ -421,7 +450,7 @@ func grove(kind: String, ground: Vector3, height: float) -> bool:
 				card.set_uv(Vector2(lerpf(from.x, to.x, 1.0 - corner.x if mirrored else corner.x), lerpf(from.y, to.y, corner.y)))
 				card.add_vertex(Vector3((corner.x * 2.0 - 1.0) * half_width, 0.5 - corner.y, 0.0))
 			batch(key + (":mirrored" if mirrored else ""), card.commit(), material).painted = true
-	var mirror := posmod(int(floor(ground.x * 7.3 + ground.z * 3.1)), 2) == 1
+	var mirror := is_mirrored(ground)
 	var copies: Batch = _batches[key + (":mirrored" if mirror else "")]
 	copies.add(ground + Vector3(0, height * 0.5, 0), Vector3.ONE * height)
 	var art_region: Rect2 = world.foliage_textures[kind].region
@@ -430,7 +459,12 @@ func grove(kind: String, ground: Vector3, height: float) -> bool:
 	var bottom := ground + Vector3(0, height * 0.5, 0) - view_basis.y * height * 0.5
 	var base := bottom - view_basis.z * ((bottom.y - ground.y) / view_basis.z.y)
 	world._foliage_contact_transforms.append(Transform3D(Basis().scaled(Vector3(base_width, 1.0, base_width * 0.5)), Vector3(base.x, ground.y + 0.012, base.z)))
+	PropTouch.foliage(world, kind, ground, height)
 	return true
+
+## Which way round grove() stands a copy here.
+static func is_mirrored(ground: Vector3) -> bool:
+	return posmod(int(floor(ground.x * 7.3 + ground.z * 3.1)), 2) == 1
 
 ## Where a point of an upright billboard really is: `across`/`up` are metres from its centre.
 func billboard_point(ground: Vector3, height: float, across: float, up: float) -> Vector3:

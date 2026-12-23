@@ -841,7 +841,7 @@ func _check_wayfinding_focus(world: Node, landmarks: Node) -> void:
 			if labels[index].visible:
 				indices.append(index)
 		return indices
-	var arrivals := [23.2, 10.55, 9.10, 10.82, 11.15, -22.0, -38.0]
+	var arrivals := [23.2, 13.55, 12.1, 13.82, 14.6, -22.0, -38.0]
 	var expected := [[0], [0], [1], [1], [0], [2], []]
 	for index in arrivals.size():
 		landmarks.update_signpost_visibility(Vector3(0.0, 0.2, arrivals[index]))

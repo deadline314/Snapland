@@ -1,0 +1,69 @@
+{
+ "model": "Qwen Image 2.1 (local)",
+ "packed_by": "tools/art/pack_plaza.py",
+ "pictures": {
+  "sign_map": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One round carved wooden shop sign with a brass rim, in the middle a painted folded paper treasure map with a coral pin and a little compass. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 300,
+   "steps": 16,
+   "w": 768,
+   "h": 768
+  },
+  "sign_photo": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One round carved wooden shop sign with a brass rim, in the middle a painted red instant camera with a cream photo sliding out and a small heart. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 301,
+   "steps": 16,
+   "w": 768,
+   "h": 768
+  },
+  "sign_gear": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One round carved wooden shop sign with a brass rim, in the middle a painted open striped paper parasol crossed with a small butterfly net. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 302,
+   "steps": 16,
+   "w": 768,
+   "h": 768
+  },
+  "goods_maps": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One wide row of things standing side by side on a shop counter: a wooden rack full of folded colourful park maps, a small globe, a brass desk bell, a pile of ticket booklets. All of them touch the same bottom line, the group is much wider than tall. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 303,
+   "steps": 16,
+   "w": 1280,
+   "h": 576
+  },
+  "goods_photo": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One wide row of things standing side by side on a shop counter: a thick open photo album with small pictures, a red instant camera, a wooden picture frame, a glass jar of round stickers. All of them touch the same bottom line, the group is much wider than tall. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 304,
+   "steps": 16,
+   "w": 1280,
+   "h": 576
+  },
+  "goods_gear": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One wide row of things standing side by side on a shop counter: two straw hats on a stand, a pair of binoculars, a coil of rope, a brass lantern, a folded striped blanket. All of them touch the same bottom line, the group is much wider than tall. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 305,
+   "steps": 16,
+   "w": 1280,
+   "h": 576
+  },
+  "prop_barrel": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One old wooden barrel with iron hoops, filled with closed coloured paper parasols, two walking sticks and a butterfly net sticking out of the top. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 306,
+   "steps": 16,
+   "w": 704,
+   "h": 960
+  },
+  "prop_cart": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One small wooden street cart with two spoked wheels and a coral and cream striped cloth roof, on it boxes of film rolls, a red instant camera on a stand and hanging photo strips on a string. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 307,
+   "steps": 16,
+   "w": 1024,
+   "h": 1024
+  },
+  "prop_camera": {
+   "prompt": "Pixel art game asset for a cosy seaside amusement park, seen from the front and slightly above. One old studio camera with a red leather bellows and a brass lens on a tall wooden tripod, a black cloth hanging at the back, seen from the front. Only this, nothing else. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 308,
+   "steps": 16,
+   "w": 704,
+   "h": 1024
+  }
+ }
+}

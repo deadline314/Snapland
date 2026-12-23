@@ -6,6 +6,7 @@ render_mode diffuse_burley;
 // Instance or vertex colour is the paint; the texture brings the wear.
 #include "res://game/world/building_shade.gdshaderinc"
 #include "res://game/world/decay.gdshaderinc"
+#include "res://game/world/nudge.gdshaderinc"
 
 uniform sampler2D surface_art : source_color, repeat_enable, filter_nearest_mipmap;
 uniform float metres = 4.0;
@@ -28,6 +29,11 @@ varying float cap;
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	// Paint a little see-through marks a loose prop: it rocks when brushed past.
+	if (COLOR.a < 0.999) {
+		vec3 foot = MODEL_MATRIX[3].xyz - vec3(0.0, length(MODEL_MATRIX[1].xyz) * 0.5, 0.0);
+		VERTEX += (inverse(MODEL_MATRIX) * vec4(nudge(foot.xz, world_position.y - foot.y, 1.0 - COLOR.a), 0.0)).xyz;
+	}
 	art_position = rides ? VERTEX : world_position;
 	art_normal = rides ? NORMAL : world_normal;
 	float round_scale = length(MODEL_MATRIX[0].xyz);

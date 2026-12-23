@@ -30,7 +30,7 @@ const PIP_OFF := Color("#56626a")
 ## atlas tile, wood, stone, painted, candy tile pattern, or greenhouse paving.
 ## `bulb` is the region's one accent colour (design/07-cold-park/art-bible.md).
 const THEMES := {
-	"welcome": {"board": {"plain": Color("#1f3547")}, "roof": {"plain": Color("#d6d8d0")}, "ink": Color("#f4ead2"), "cap": Color("#b08a4a"), "bulb": Color("#ffd08a")},
+	"welcome": {"board": {"coastal": Kit.TILE_PLANK, "size": 1.1, "tint": Color("#a9764c")}, "roof": {"coastal": 2, "size": 0.9}, "ink": Color("#fff3d6"), "lamps": true, "cap": Color("#b08a4a"), "bulb": Color("#ffd08a")},
 	"harbor": {
 		"board": {"cold": "corrugated", "tint": Color("#4c5a55")}, "roof": {"cold": "plates", "tint": Color("#6b4a38")},
 		"ink": Color("#f4ead2"), "cap": Color("#8a4b2c"), "bulb": Color("#ff9a3c"),
@@ -317,8 +317,14 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 	record["sign"] = sign
 	record["sign_labels"] = [name_label, glyph]
 	# One tube over the board and one under it: easy to find at night.
-	for y: float in [BOARD_HEIGHT * 0.5 + 0.0, -BOARD_HEIGHT * 0.5 - 0.02]:
-		bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(width - 0.1, 0.05, 0.05)), Vector3(0, BOARD_Y + y, 0.1)))
+	# The plaza hangs a row of round-shouldered bulbs from the eave instead.
+	if look.get("lamps", false):
+		var count := maxi(4, roundi(width / 0.42))
+		for index in count:
+			bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(0.08, 0.1, 0.08)), Vector3((float(index) / (count - 1) - 0.5) * (width - 0.1), BOARD_Y + BOARD_HEIGHT * 0.5 - 0.02, 0.2)))
+	else:
+		for y: float in [BOARD_HEIGHT * 0.5 + 0.0, -BOARD_HEIGHT * 0.5 - 0.02]:
+			bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(width - 0.1, 0.05, 0.05)), Vector3(0, BOARD_Y + y, 0.1)))
 	var flag_at: Vector3 = posts[1] + Vector3(0, POST_HEIGHT - 0.14, 0)
 	record["pennant"] = Kit.mesh(parent, pennant_mesh, flag_at, world._coastal_surface(Kit.TILE_CANVAS, 0.6, (row.color as Color).lerp(Color("#5a6468"), 0.5)), false)
 	return posts

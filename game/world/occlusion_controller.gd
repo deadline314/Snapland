@@ -7,6 +7,7 @@ const CoastalMaterialShader := preload("res://game/world/coastal_material.gdshad
 const WoodShader := preload("res://game/world/wood.gdshader")
 const ColdSurfaceShader = preload("res://game/world/cold_surface.gdshader")
 const PaintedFinishShader := preload("res://game/world/painted_finish.gdshader")
+const LooseTrimShader := preload("res://game/world/prop_trim.gdshader")
 const RAY_COLLISION_LAYER := 1 << 5
 const SAMPLE_INTERVAL := 0.08
 const FADE_SECONDS := 0.15
@@ -203,7 +204,7 @@ func replace_registered_surface(target: GeometryInstance3D, surface_material: Ma
 
 func _is_coastal_surface(surface_material: Material) -> bool:
 	# Each of these lit shaders includes building_shade.gdshaderinc.
-	return surface_material is ShaderMaterial and (surface_material as ShaderMaterial).shader in [CoastalMaterialShader, PaintedFinishShader, WoodShader, ColdSurfaceShader]
+	return surface_material is ShaderMaterial and (surface_material as ShaderMaterial).shader in [CoastalMaterialShader, PaintedFinishShader, WoodShader, ColdSurfaceShader, LooseTrimShader]
 
 
 func _is_supported_surface(surface_material: Material) -> bool:

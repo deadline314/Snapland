@@ -19,6 +19,8 @@ const BOARDS := {
 }
 ## Metres in front of a board where the player stands for the picture.
 const MARK := 1.5
+## Height of the little boarded stage each board stands on.
+const DECK := 0.12
 const BENCH := Vector2(-0.4, -37.4)
 
 
@@ -27,12 +29,21 @@ static func build(world: Node3D) -> void:
 	if not world.foliage_textures.has("grass_tall"): return
 	for id: String in BOARDS:
 		var spot: Vector2 = BOARDS[id][0]
-		world._foliage_sprite(id, Vector3(spot.x, IslandLayout.LAWN_Y, spot.y), BOARDS[id][1])
-		_keep_out(world, spot + Vector2(0, 0.35), Vector3(1.7, 1.6, 0.3))
+		_deck(world, spot)
+		world._foliage_sprite(id, Vector3(spot.x, IslandLayout.LAWN_Y + DECK, spot.y), BOARDS[id][1])
+		keep_out(world, spot + Vector2(0, 0.35), Vector3(1.7, 1.6, 0.3))
 		world._point("stand:" + id, BOARDS[id][2], mark(id) + Vector3(0, 0.02, 0))
 	world._foliage_sprite("bench_painted", Vector3(BENCH.x, world._ground_surface_y(Vector3(BENCH.x, 0, BENCH.y)), BENCH.y), 1.05)
-	_keep_out(world, BENCH + Vector2(0, 0.3), Vector3(1.7, 0.7, 0.5))
+	keep_out(world, BENCH + Vector2(0, 0.3), Vector3(1.7, 0.7, 0.5))
 	_plant(world)
+
+
+## A board needs something to stand on: a low stage with a stone edge, so it reads
+## as put there on purpose and not as a cut-out stuck in the grass.
+static func _deck(world: Node3D, spot: Vector2) -> void:
+	var middle := Vector3(spot.x, IslandLayout.LAWN_Y, spot.y + 0.35)
+	world._box(middle + Vector3(0, DECK * 0.5 - 0.03, 0), Vector3(3.0, DECK, 1.9), Color.WHITE).material_override = world._coastal_surface(4, 1.3, Color("#dccdb0"))
+	world._box(middle + Vector3(0, DECK * 0.5, 0), Vector3(2.76, DECK, 1.66), Color.WHITE).material_override = world._coastal_surface(1, 1.2, Color("#d8b184"))
 
 
 static func mark(id: String) -> Vector3:
@@ -40,7 +51,7 @@ static func mark(id: String) -> Vector3:
 	return Vector3(spot.x, IslandLayout.LAWN_Y, spot.y + MARK)
 
 
-static func _keep_out(world: Node3D, spot: Vector2, size: Vector3) -> void:
+static func keep_out(world: Node3D, spot: Vector2, size: Vector3) -> void:
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

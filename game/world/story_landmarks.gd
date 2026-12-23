@@ -62,13 +62,13 @@ func configure(world: Node3D) -> void:
 	_build_request_icons(world)
 	_board = world._box(Vector3.ZERO, Vector3.ONE, BOARD_COLOR)
 	_board.name = "SignBoard"
-	_board.material_override = world._wood_material(BOARD_COLOR)
+	_board.material_override = world._coastal_surface(1, 1.0, Color("#8f6340"))
 	_board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_board.reparent(self, false)
 	_board.hide()
 	_cap = world._box(Vector3.ZERO, Vector3.ONE, CAP_COLOR)
 	_cap.name = "SignBoardCap"
-	_cap.material_override = world._wood_material(CAP_COLOR)
+	_cap.material_override = world._coastal_surface(2, 0.8)
 	_cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_cap.reparent(self, false)
 	_cap.hide()
@@ -213,8 +213,8 @@ func _seat_board(label: Label3D) -> void:
 	_board.position = Vector3(0, 0, -0.06)
 	_board.show()
 	if _cap.get_parent() != label: _cap.reparent(label, false)
-	_cap.scale = Vector3(size.x + 0.14, 0.1, 0.14)
-	_cap.position = Vector3(0, size.y * 0.5 + 0.04, -0.05)
+	_cap.scale = Vector3(size.x + 0.24, 0.16, 0.34)
+	_cap.position = Vector3(0, size.y * 0.5 + 0.07, -0.03)
 	_cap.show()
 
 func _build_request_icons(world: Node3D) -> void:

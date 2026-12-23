@@ -12,6 +12,8 @@ uniform float surface_roughness : hint_range(0.0, 1.0) = 0.92;
 uniform bool vertex_tint = false;
 // Optional UV art for shaped surfaces. Keep their original lit cutaway pass.
 uniform bool illustrated = false;
+// Painted cut-outs on a building keep its see-through cutaway pass.
+uniform bool cut_out = false;
 uniform float light_fill : hint_range(0.0, 0.5) = 0.0;
 uniform sampler2D illustration : source_color, filter_linear_mipmap, repeat_disable;
 #include "res://game/world/building_shade.gdshaderinc"
@@ -71,7 +73,9 @@ void fragment() {
 	}
 	ALBEDO = tint.rgb * shade * (vertex_tint ? COLOR.rgb : vec3(1.0));
 	if (illustrated) {
-		ALBEDO = texture(illustration, UV).rgb * tint.rgb;
+		vec4 painted = texture(illustration, UV);
+		if (cut_out && painted.a < 0.5) { discard; }
+		ALBEDO = painted.rgb * tint.rgb;
 	}
 	ROUGHNESS = surface_roughness;
 	SPECULAR = 0.14;
