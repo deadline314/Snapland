@@ -1,5 +1,5 @@
 extends RefCounted
-## Second layer of the staff terminal (ART-117), for menus and floating readouts:
+## Second layer of the sticker album (ART-128), for menus and floating readouts:
 ## list entries, keys with an index column, printed photographs, label tape, the
 ## menu plate itself and its headline.
 ##
@@ -98,7 +98,6 @@ static func headline(label: Label, eyebrow: Label, _market := false, _dip := 0.0
 	item.kind = "headline"
 	item.label = label
 	item.eyebrow = eyebrow
-	item.text = Paper.serial(label.text)
 	label.add_child(item)
 	item.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.resized.connect(item.queue_redraw)
@@ -215,11 +214,70 @@ static func outline(canvas: CanvasItem, points: PackedVector2Array, color: Color
 	canvas.draw_polyline(closed, color, width)
 
 
-## Metal clip that holds a card, centred on `at`.
-static func tape(canvas: CanvasItem, at: Vector2, length: float, _angle := 0.0, _tone := CREAM) -> void:
-	var clip := Rect2(at - Vector2(minf(length, 28.0) * 0.5, 5.0), Vector2(minf(length, 28.0), 10.0)).abs()
-	canvas.draw_rect(clip, Paper.WOOD)
-	canvas.draw_rect(Rect2(clip.position, Vector2(clip.size.x, 2.0)), Paper.HAIR_LIT)
+## A strip of printed paper tape across an edge, centred on `at`.
+static func tape(canvas: CanvasItem, at: Vector2, length: float, angle := 0.0, tone := Color("#ea8a55")) -> void:
+	const TALL := 26.0
+	canvas.draw_set_transform(at, angle, Vector2.ONE)
+	var strip := Rect2(-length * 0.5, -TALL * 0.5, length, TALL)
+	canvas.draw_rect(Rect2(strip.position + Vector2(1, 2), strip.size), Paper.SHADOW)
+	canvas.draw_rect(strip, Color(tone, 0.92))
+	for index in int(length / 12.0): canvas.draw_rect(Rect2(strip.position.x + index * 12.0, strip.position.y, 6.0, TALL), Color(1, 1, 1, 0.14))
+	# Torn ends.
+	for side: float in [-1.0, 1.0]:
+		for tooth in 4: canvas.draw_colored_polygon(PackedVector2Array([Vector2(side * length * 0.5, -TALL * 0.5 + tooth * 6.5), Vector2(side * (length * 0.5 + 3.5), -TALL * 0.5 + tooth * 6.5 + 3.2), Vector2(side * length * 0.5, -TALL * 0.5 + tooth * 6.5 + 6.5)]), Color(tone, 0.92))
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## The red strip under the line being chosen, `share` of it rolled out so far.
+static func tape_bar(canvas: CanvasItem, area: Rect2, tone: Color, share := 1.0) -> void:
+	var wide := area.size.x * share
+	var a := area.position
+	var b := area.size.y
+	canvas.draw_colored_polygon(PackedVector2Array([a + Vector2(3, 5), a + Vector2(wide + 2, 7), a + Vector2(wide - 1, b + 3), a + Vector2(5, b + 4)]), Paper.SHADOW)
+	canvas.draw_colored_polygon(PackedVector2Array([a + Vector2(0, 3), a + Vector2(4, 0), a + Vector2(wide, 2), a + Vector2(wide - 4, b * 0.52), a + Vector2(wide - 1, b - 2), a + Vector2(3, b), a + Vector2(1, b * 0.5)]), tone)
+
+
+## Pencilled place for something that is not there yet.
+static func dashes(canvas: CanvasItem, area: Rect2, tone: Color) -> void:
+	for side: Array in [[area.position, Vector2(area.end.x, area.position.y)], [Vector2(area.end.x, area.position.y), area.end], [area.end, Vector2(area.position.x, area.end.y)], [Vector2(area.position.x, area.end.y), area.position]]:
+		canvas.draw_dashed_line(side[0], side[1], tone, 2.0, 8.0)
+
+
+## What the pages lie on: the open album itself, or the notice board by the
+## staff door.
+class Desk extends Control:
+	const BOOK := preload("res://assets/ui/photo/book.webp")
+	const BOARD := preload("res://assets/ui/photo/board.webp")
+	## The part of the album picture shown, and its two pages on a 1280 x 720 canvas.
+	const VIEW := Rect2(199, 112, 1138, 640)
+	const LEFT := Rect2(146, 46, 458, 606)
+	const RIGHT := Rect2(708, 46, 458, 606)
+	var book := false:
+		set(value):
+			book = value
+			queue_redraw()
+
+	func _init() -> void:
+		name = "MenuDesk"
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	## Both pages with the rings between them, in a room of this size.
+	static func spread(room: Vector2) -> Rect2:
+		var fit := minf(room.x / 1280.0, room.y / 720.0)
+		var both := LEFT.merge(RIGHT)
+		return Rect2(room * 0.5 + (both.position - Vector2(640, 360)) * fit, both.size * fit)
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Paper.SHADE)
+		var art: Texture2D = BOOK if book else BOARD
+		var extent := art.get_size()
+		if book:
+			var fit := minf(size.x / VIEW.size.x, size.y / VIEW.size.y)
+			draw_texture_rect(art, Rect2(size * 0.5 - VIEW.get_center() * fit, extent * fit), false)
+		else:
+			var fit := maxf(size.x / extent.x, size.y / extent.y)
+			draw_texture_rect(art, Rect2((size - extent * fit) * 0.5, extent * fit), false, Color(0.72, 0.74, 0.8))
 
 
 ## One pixel-grid icon centred on `at`, `step` canvas pixels per icon dot.
@@ -240,12 +298,17 @@ class Item extends Control:
 	var icon_name := ""
 	var index := 0
 	var bleed := 0.0
-	## Resting face is already amber: the one thing to do on this screen.
+	## Resting face is already red: the one thing to do on this screen.
 	var primary := false:
 		set(value):
 			primary = value
 			queue_redraw()
-	## Leaving, deleting: lights red instead of amber.
+	## The line is a strip of paper of its own, for lists that lie on a picture.
+	var strip := false:
+		set(value):
+			strip = value
+			queue_redraw()
+	## Leaving, deleting: lights wine instead of red.
 	var danger := false:
 		set(value):
 			danger = value
@@ -343,10 +406,14 @@ class Item extends Control:
 		queue_redraw()
 		_sync_lift()
 
+	var _lift_goal := 0.0
+
 	func _sync_lift() -> void:
 		var lit := (focused or (hovered and kind != "entry")) and button != null and not button.disabled
 		var target := 1.0 if lit else 0.0
-		if not is_equal_approx(target, lift):
+		# Compare with where it is heading: a tween that has not moved yet still counts.
+		if not is_equal_approx(target, _lift_goal):
+			_lift_goal = target
 			PaperMotion.ease_property(self, &"lift", target, LIFT_SECONDS, 0.0, Tween.TRANS_QUAD)
 
 	func _stamp() -> void:
@@ -372,14 +439,17 @@ class Item extends Control:
 		var muted := button.disabled
 		var area := Rect2(_shift(), 0.0, size.x, size.y)
 		var bar := Paper.CORAL if danger else Paper.GOLD
-		if lift > 0.0:
-			draw_rect(Rect2(area.position, Vector2(roundf(area.size.x * lift), area.size.y)), bar)
-		else:
-			draw_rect(Rect2(area.position.x, area.end.y - Paper.Board.hair, area.size.x, Paper.Board.hair), Color(Paper.WOOD, 0.75))
+		if strip:
+			Paper.Board.lift(get_canvas_item(), area, 5.0)
+			draw_rect(area, Color(Paper.FRAME, 0.96))
+			Paper.Board.grain(get_canvas_item(), area)
+		if lift > 0.0: Kit.tape_bar(self, area, bar, lift)
+		elif not strip:
+			draw_rect(Rect2(area.position.x, area.end.y - Paper.Board.hair, area.size.x, Paper.Board.hair), Color(Paper.WOOD, 0.6))
 		if ink > 0.0:
 			draw_rect(area, Color(Paper.PAPER, ink))
 		var lit := lift > 0.5
-		var tone := Paper.TICKET_INK if lit else (Paper.DEAD_INK if muted else Paper.PAPER)
+		var tone := Paper.ON_ACCENT if lit else (Paper.DEAD_INK if muted else Paper.PAPER)
 		var numerals := Paper.numeral_font()
 		var small := maxi(12, roundi(button.get_theme_font_size("font_size") * 0.5))
 		var number := "%02d" % (index + 1)
@@ -390,8 +460,9 @@ class Item extends Control:
 	## button's text is "<key>   <words>"; the cap follows the device in use.
 	func _draw_prompt() -> void:
 		var area := Rect2(_shift(), 0.0, size.x, size.y)
-		draw_rect(area, Color(Paper.DEEP, 0.92))
-		Paper.Board.outline(get_canvas_item(), area, Paper.HAIR_LIT if lift > 0.5 else Paper.WOOD)
+		Paper.Board.lift(get_canvas_item(), area, 6.0)
+		draw_rect(area, Paper.FRAME)
+		Paper.Board.grain(get_canvas_item(), area)
 		var cap := area.grow(-roundf(size.y * 0.14))
 		cap.size.x = cap.size.y
 		draw_rect(cap, Paper.PAPER if ink > 0.0 else Paper.GOLD)
@@ -400,7 +471,7 @@ class Item extends Control:
 		var key := Prompts.cap("interact")
 		var wide := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
 		var baseline := roundf(size.y * 0.5 + (font.get_ascent(type) - font.get_descent(type)) * 0.5)
-		draw_string(font, Vector2(roundf(cap.get_center().x - wide * 0.5), baseline), key, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.TICKET_INK)
+		draw_string(font, Vector2(roundf(cap.get_center().x - wide * 0.5), baseline), key, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
 		var words := button.text.get_slice("   ", 1) if button.text.contains("   ") else button.text
 		var from := cap.end.x + 14.0 * unit()
 		draw_string(font, Vector2(from, baseline), words, HORIZONTAL_ALIGNMENT_LEFT, area.end.x - from - 8.0, type, Paper.PAPER)
@@ -414,13 +485,14 @@ class Item extends Control:
 		var edge := Paper.OUTLINE
 		if muted:
 			fill = Paper.KEY_DEAD
-			edge = Color("#1c2429")
+			edge = Paper.OUTLINE
 		elif chosen:
 			fill = Paper.PAPER
 			edge = Paper.PAPER
 		elif amber:
 			fill = Paper.PAPER if lift > 0.5 else Paper.GOLD
 			edge = fill
+		if not muted: draw_rect(Rect2(area.position + Vector2(1, 3), area.size), Paper.SHADOW)
 		draw_rect(area, fill)
 		if lift > 0.0 and not chosen and not amber:
 			draw_rect(Rect2(area.position, Vector2(roundf(area.size.x * lift), area.size.y)), Paper.KEY_LIT)
@@ -430,7 +502,7 @@ class Item extends Control:
 			draw_rect(Rect2(area.position, Vector2(4.0, area.size.y)), Paper.CORAL if danger else Paper.GOLD)
 		if ink > 0.0:
 			draw_rect(area, Color(Paper.GOLD, ink))
-		var tone := Paper.TICKET_INK if chosen or amber or ink > 0.5 else (Paper.DEAD_INK if muted else Paper.PAPER)
+		var tone := Paper.ON_ACCENT if chosen or amber or ink > 0.5 else (Paper.DEAD_INK if muted else Paper.PAPER)
 		var column := _band() * unit()
 		if column > 0.0:
 			var side := Paper.DEAD_INK if muted else (tone if chosen or amber else (Paper.GOLD if lift > 0.5 else Paper.TEAL))
@@ -469,17 +541,16 @@ class Item extends Control:
 		var body := Rect2(Vector2.ZERO, size).grow(bleed)
 		match kind:
 			"note":
-				draw_rect(body, Color(Paper.DEEP, 0.92))
-				Paper.Board.outline(item, body, Paper.WOOD)
-				Paper.Board.ticks(item, body, Paper.HAIR_LIT, 8.0)
+				Paper.Board.lift(item, body, 4.0)
+				draw_rect(body, Paper.FRAME)
+				Paper.Board.grain(item, body)
 			"chip":
-				draw_rect(body, Color("#27323a"))
-				Paper.Board.outline(item, body, Color("#3f4e58"))
+				draw_rect(body, Paper.KEY_LIT)
 			"window":
 				_draw_height_lines(body)
 			_:
+				Paper.Board.lift(item, body, 5.0)
 				draw_rect(body, Paper.TICKET)
-				Paper.Board.punch(item, body)
 				if kind == "photo":
 					_draw_height_lines(Rect2(body.position + Vector2(8, 8), body.size - Vector2(16, 30)))
 
@@ -490,7 +561,7 @@ class Item extends Control:
 		var y := wall.position.y + step
 		var row := 0
 		while y < wall.end.y - 2.0:
-			draw_rect(Rect2(wall.position.x, roundf(y), wall.size.x, Paper.Board.hair), Color(Paper.PAPER, 0.3 if row % 2 == 0 else 0.13))
+			draw_rect(Rect2(wall.position.x, roundf(y), wall.size.x, Paper.Board.hair), Color(Paper.ON_ACCENT, 0.3 if row % 2 == 0 else 0.13))
 			y += step
 			row += 1
 
@@ -503,16 +574,14 @@ class Item extends Control:
 		if photo != null and photo.is_inside_tree():
 			window = Rect2(photo.get_global_rect().position - button.get_global_rect().position, photo.size)
 		if chosen:
-			draw_rect(body, Paper.PAPER if lift > 0.5 else Paper.TICKET)
-			Paper.Board.punch(item, body)
+			Paper.Board.lift(item, body, 5.0 + 4.0 * lift)
+			draw_rect(body, Paper.TICKET)
 		else:
-			draw_rect(body, Paper.KEY_LIT if lift > 0.5 else Color(Paper.DEEP, 0.7))
-			Paper.Board.outline(item, body, Paper.HAIR_LIT if lift > 0.5 else Paper.OUTLINE)
+			if lift > 0.5: draw_rect(body, Paper.KEY_LIT)
+			Kit.dashes(self, body, Paper.HAIR_LIT if lift > 0.5 else Paper.WOOD)
 			if window.size.x > 0.0:
-				Paper.Board.outline(item, window, Paper.OUTLINE)
-				# A crossed frame: no print filed here yet.
-				draw_line(window.position, window.end, Paper.OUTLINE, Paper.Board.hair)
-				draw_line(Vector2(window.end.x, window.position.y), Vector2(window.position.x, window.end.y), Paper.OUTLINE, Paper.Board.hair)
+				# Four pencilled corners: this place is waiting for its sticker.
+				Paper.Board.ticks(item, window, Paper.OUTLINE, 12.0)
 		if focused:
 			Paper.Board.ring(item, body.grow(3.0), Paper.GOLD)
 
@@ -525,21 +594,23 @@ class Item extends Control:
 		var words := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 		if words + wide + 24.0 < size.x:
-			draw_string(font, Vector2(size.x - wide, size.y * 0.5 + small * 0.36).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Paper.DEAD_INK)
+			draw_string(font, Vector2(size.x - wide, size.y * 0.5 + small * 0.36).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Paper.WOOD)
 
 	func _draw_sheet() -> void:
 		var item := get_canvas_item()
 		var body := Rect2(Vector2.ZERO, size)
-		draw_rect(body, Color(Paper.DEEP, 0.975))
-		# Every fourth row sits a shade brighter: an old tube, seen from close.
-		var y := 2.0
-		while y < size.y:
-			draw_rect(Rect2(0.0, y, size.x, 1.0), Color(Paper.PAPER, 0.012))
-			y += 4.0
-		Paper.Board.outline(item, body, Paper.WOOD)
-		Paper.Board.ticks(item, body, Paper.HAIR_LIT, 14.0)
+		# A second sheet peeps out underneath; two strips of tape hold the page.
+		Paper.Board.lift(item, body, 16.0)
+		draw_set_transform(Vector2(3, 5), 0.006, Vector2.ONE)
+		draw_rect(body, Paper.FRAME.darkened(0.12))
+		draw_set_transform(Vector2.ZERO)
+		draw_rect(body, Paper.FRAME)
+		Paper.Board.grain(item, body)
+		draw_rect(body, Color(Paper.WOOD, 0.5), false, 1.0)
+		Kit.tape(self, Vector2(70.0, -7.0), 116.0, -0.05, Paper.TAPES[0])
+		Kit.tape(self, Vector2(size.x - 80.0, -6.0), 104.0, 0.05, Paper.TAPES[1])
 
 	func _draw_scan() -> void:
 		var y := roundf(size.y * lift)
-		draw_rect(Rect2(0.0, y, size.x, size.y - y), Color(Paper.DEEP, 0.72))
+		draw_rect(Rect2(0.0, y, size.x, size.y - y), Color(Paper.FRAME, 0.72))
 		draw_rect(Rect2(0.0, y, size.x, 2.0), Color(Paper.PAPER, 0.8))

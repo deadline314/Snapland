@@ -21,15 +21,16 @@ const TAG_BAND := 6.0
 ## Room the medal takes at the title plate's right end.
 const MEDAL_ROOM := 44.0
 ## The clock's last seconds: black digits on the alarm colour (7:1).
-const ALARM_PAPER := Paper.CORAL
-const ALARM_BAND := Color("#2a0c07")
-const ALARM_CAPTION := Paper.CORAL
-const ALARM_INK := Paper.TICKET_INK
+const ALARM_PAPER := Paper.GOLD
+const ALARM_BAND := Color("#8c241f")
+const BAND := Color("#e6d3ab")
+const ALARM_CAPTION := Paper.ON_ACCENT
+const ALARM_INK := Paper.ON_ACCENT
 ## Ink per print role; every pair reads at 4.5:1 or better on its plate.
 const CAPTION_INK := Paper.TEAL
 const DIGIT_INK := Paper.PAPER
 const STAMP_INK := Paper.GOLD
-const PLATE := Color("#0b0f12")
+const PLATE := Paper.FRAME
 
 var kind := "title"
 ## Labels this piece prints, keyed by role (title, progress, score_caption,
@@ -170,13 +171,13 @@ func _draw_ticket() -> void:
 	if score_rect.size.x > 20.0:
 		score_rect.position += _slide()
 		_plate(score_rect, PLATE, Paper.GOLD if bump > 0.05 else Paper.WOOD)
-		_caption_band("score_caption", score_rect, Color("#1a2228"))
+		_caption_band("score_caption", score_rect, BAND)
 		_print("score_caption", CAPTION_INK)
 		_print("score", Paper.GOLD if bump > 0.05 else DIGIT_INK)
 	if time_rect.size.x > 20.0:
 		time_rect.position += _slide() + Vector2(roundf(3.0 * shake), 0.0)
 		_plate(time_rect, (Paper.PAPER if pulse > 0.6 else ALARM_PAPER) if alarm else PLATE, ALARM_PAPER if alarm else Paper.WOOD)
-		_caption_band("time_caption", time_rect, ALARM_BAND if alarm else Color("#1a2228"))
+		_caption_band("time_caption", time_rect, ALARM_BAND if alarm else BAND)
 		_print("time_caption", ALARM_CAPTION if alarm else CAPTION_INK)
 		_print("time", ALARM_INK if alarm else DIGIT_INK)
 	var badge: Label = prints.get("badge")
@@ -185,7 +186,7 @@ func _draw_ticket() -> void:
 		var line := _rect_of(badge)
 		var words := _text_width("badge")
 		var rect := Rect2(line.position.x + (line.size.x - words) * 0.5, line.position.y, words, line.size.y).grow_individual(10, 2, 10, 3)
-		_plate(rect, Color("#27323a"), STAMP_INK)
+		_plate(rect, Paper.KEY_LIT, STAMP_INK)
 		_print("badge", STAMP_INK)
 
 
@@ -208,6 +209,7 @@ func _draw_note(body: Rect2) -> void:
 # --- shared --------------------------------------------------------------
 
 func _plate(area: Rect2, tone: Color, edge: Color) -> void:
+	Paper.Board.lift(get_canvas_item(), area, 4.0)
 	draw_rect(area, tone)
 	Paper.Board.outline(get_canvas_item(), Rect2(area.position.round(), area.size.round()), edge)
 

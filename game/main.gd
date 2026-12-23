@@ -10,7 +10,7 @@ const CollageLife = preload("res://game/ui/collage_life.gd")
 const FieldGameChip = preload("res://game/ui/field_game_chip.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
-const StaffCard = preload("res://game/ui/staff_card.gd")
+const AlbumCover = preload("res://game/ui/album_cover.gd")
 const TitleScreen = preload("res://game/ui/title_screen.gd")
 const InputPrompts = preload("res://game/ui/input_prompts.gd")
 const RoamingThief = preload("res://game/world/roaming_thief.gd")
@@ -115,7 +115,14 @@ const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 const RiftPass = preload("res://game/ui/rift_pass.gd")
 const JobBoard = preload("res://game/ui/job_board.gd")
 const SideJobs = preload("res://game/core/side_jobs.gd")
+const PhotoPark = preload("res://game/photo/photo_park.gd")
+const StickerMachine = preload("res://game/photo/sticker_machine.gd")
+const FacePhoto = preload("res://game/ui/face_photo.gd")
+## Rides, sticker machines and their prints; null in a world without rides.
+var photo_park: Node
 var _rift_album_page := -1
+## Menus written straight onto the two pages of the open album.
+const BOOK_MENUS := ["pause","album"]
 ## The finale's closing picture (curtain call or keepsake of a loss), grabbed while it is on screen.
 var rift_shot: Image
 ## Which district's finale is playing or just ended.
@@ -249,8 +256,16 @@ func show_title() -> void:
 	title_screen.new_requested.connect(_start_over)
 	title_screen.settings_requested.connect(_show_settings)
 	title_screen.quit_requested.connect(_quit_game)
-	title_screen.setup(Progress.prologue_seen or Progress.intro_seen or Progress.normal_count()>0,Progress.normal_count())
+	title_screen.setup(Progress.prologue_seen or Progress.intro_seen or Progress.normal_count()>0,Progress.normal_count(),_title_prints())
 	_back_to_title()
+
+## The three newest stickers the player printed, newest first.
+func _title_prints() -> Array[Texture2D]:
+	var found: Array[Texture2D]=[]
+	for index in range(Progress.prints.size()-1,maxi(-1,Progress.prints.size()-4),-1):
+		var picture:=StickerMachine.thumbnail(str(Progress.prints[index].frame))
+		if picture!=null: found.append(picture)
+	return found
 
 ## The still covers the park, so nothing behind it needs to run or draw.
 func _back_to_title() -> void:
@@ -301,6 +316,7 @@ func _bind_world() -> void:
 		world.field_games.feedback_requested.connect(audio.play_sfx)
 		world.field_games.round_finished.connect(func(result: Dictionary): _errand_event("field_game","field:"+str(result.get("id",""))))
 	field_chip.bind(world.field_games)
+	photo_park=PhotoPark.attach(self,world)
 	if is_instance_valid(world.district_host):
 		thief=RoamingThief.attach(world)
 		thief.notice_requested.connect(_notice)
@@ -620,14 +636,19 @@ func _build_ui() -> void:
 	banner.name="ParkKeepsakeBanner"
 	banner.position=Vector2(24,20)
 	var banner_face := Paper.nameplate(Paper.DEEP)
-	banner_face.bg_color=Color(Paper.DEEP,0.82)
+	banner_face.bg_color=Color(Paper.FRAME,0.95)
 	banner_face.content_margin_top=5
 	banner_face.content_margin_bottom=5
 	banner.add_theme_stylebox_override("panel",banner_face)
 	hud.add_child(banner)
+	var banner_row := HBoxContainer.new()
+	banner_row.add_theme_constant_override("separation",12)
+	banner.add_child(banner_row)
+	banner_row.add_child(FacePhoto.new())
 	var banner_box := VBoxContainer.new()
+	banner_box.alignment=BoxContainer.ALIGNMENT_CENTER
 	banner_box.add_theme_constant_override("separation",2)
-	banner.add_child(banner_box)
+	banner_row.add_child(banner_box)
 	var stock := HBoxContainer.new()
 	stock.name="ParkStock"
 	stock.add_theme_constant_override("separation",8)
@@ -687,14 +708,7 @@ func _build_ui() -> void:
 	quest_label.position=Vector2(24,70)
 	quest_label.size=Vector2(376,48)
 	quest_label.autowrap_mode=TextServer.AUTOWRAP_OFF
-	# The job line gets the same dark strip as the stock count above it.
-	var strip := StyleBoxFlat.new()
-	strip.bg_color=Color(Paper.DEEP,0.88)
-	strip.border_color=Paper.GOLD
-	strip.border_width_left=3
-	for side: Side in [SIDE_LEFT,SIDE_RIGHT]: strip.set_content_margin(side,10)
-	for side: Side in [SIDE_TOP,SIDE_BOTTOM]: strip.set_content_margin(side,3)
-	quest_label.add_theme_stylebox_override("normal",strip)
+	quest_label.add_theme_stylebox_override("normal",Paper.ticket())
 	hud.add_child(quest_label)
 	context_bar=PanelContainer.new()
 	context_bar.grow_horizontal=Control.GROW_DIRECTION_BOTH
@@ -795,9 +809,7 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 	world.set_process(kind!="pause")
 	audio.set_paused(kind == "pause" or session != null)
 	if not was_open: audio.play_sfx("ui_open")
-	var dim := ColorRect.new()
-	dim.color=Color(Paper.DEEP,0.8)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := Collage.Desk.new()
 	overlay.add_child(dim)
 	hud.hide()
 	hint_line.menu=true
@@ -1076,7 +1088,7 @@ func _gain_notes(gains: Dictionary) -> void:
 			text = "+%d 終場拍貼  ·  %s" % [gained, Programme.number(Progress.photos)]
 		var note := Paper.label(text,20,entry[2])
 		note.name="CollectionGainNote"
-		note.add_theme_color_override("font_shadow_color",Paper.DEEP)
+		note.add_theme_color_override("font_shadow_color",Paper.ON_ACCENT)
 		note.add_theme_constant_override("shadow_offset_y",2)
 		note.position=banner.position+Vector2(banner.size.x+14.0,10.0+row*28.0)
 		note.size=Vector2(320,28)
@@ -1248,6 +1260,7 @@ func _guide_newcomer(delta: float) -> void:
 func _context_prompt() -> String:
 	if world.is_riding(): return "E   下來走路"
 	var id := str(world.nearest.get("id",""))
+	if is_instance_valid(photo_park) and photo_park.handles(id): return "E   "+photo_park.prompt(id)
 	var play_prompt: String=world.coastal_play.prompt(id) if is_instance_valid(world.coastal_play) else ""
 	if is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.controlling: return play_prompt
 	if not play_prompt.is_empty(): return "E   "+play_prompt
@@ -1262,6 +1275,9 @@ func _input(event: InputEvent) -> void:
 	# Any key or click finishes a running celebration; the press still counts.
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
+	if modal_kind=="machine":
+		if is_instance_valid(photo_park.machine) and photo_park.machine.handle(event): get_viewport().set_input_as_handled()
+		return
 	if modal_kind in ["postcard", "party", "finale"]:
 		return
 	if is_instance_valid(album_memory) and modal_kind in ["dialogue", "visit_photo"] and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)):
@@ -1287,8 +1303,27 @@ func _input(event: InputEvent) -> void:
 		_show_ticket()
 		get_viewport().set_input_as_handled()
 
+## Give the whole screen to a sticker machine, and take it back.
+func show_machine(machine: Control) -> void:
+	overlay.hide()
+	hud.hide()
+	modal_kind="machine"
+	world.blocked=true
+	world.sync_activity_pause()
+	hint_line.hide()
+	ui.add_child(machine)
+
+func hide_machine(machine: Control) -> void:
+	if is_instance_valid(machine): machine.queue_free()
+	modal_kind=""
+	hint_line.show()
+	world.blocked=session!=null
+	hud.show()
+	PaperMotion.fade_in(hud,0.14)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
+	if modal_kind=="machine": return
 	if modal_kind in ["postcard", "party", "finale"]:
 		return
 	if is_instance_valid(title_screen) and modal_kind=="":
@@ -1299,7 +1334,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var back_from_show: bool = modal_kind!="" and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
 	if event.is_action_pressed("pause") or back_from_show:
-		if modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
+		if modal_kind=="" and world.is_riding(): world.end_ride()
+		elif modal_kind=="" and session==null and is_instance_valid(world.field_games) and world.field_games.abort(): pass
 		elif modal_kind=="" and session==null and is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.end_control(): pass
 		elif modal_kind=="dialogue": _cancel_dialogue()
 		elif modal_kind=="visit_photo": _exit_region_story_photo()
@@ -1511,12 +1547,12 @@ func _tutorial_practice(_target_id: String) -> void:
 
 func _show_pause() -> void:
 	coach.done("menu")
-	var body := _open("值班終端","永晝育樂　園區 "+world_region.to_upper(),"pause")
+	var body := _open("拍貼本",_region_name(),"pause")
 	var columns := HBoxContainer.new()
 	columns.name="PauseNavigation"
 	columns.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation",32)
 	body.add_child(columns)
+	columns.add_child(_pause_cover())
 	var actions := VBoxContainer.new()
 	actions.name="PauseActions"
 	actions.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -1531,10 +1567,10 @@ func _show_pause() -> void:
 	board.add_theme_constant_override("v_separation",0)
 	actions.add_child(board)
 	for entry: Array in [
-		["繼續巡查",_close,"PauseResumeButton"],
-		["島嶼地圖",_show_map,"PauseMapButton"],
-		["相簿",_show_album,"PauseAlbumButton"],
-		["衣櫃",_show_wardrobe,"PauseWardrobeButton"],
+		["回去玩",_close,"PauseResumeButton"],
+		["園區地圖",_show_map,"PauseMapButton"],
+		["拍貼本",_show_album,"PauseAlbumButton"],
+		["換衣服",_show_wardrobe,"PauseWardrobeButton"],
 	]:
 		var line := Paper.button(str(entry[0]),entry[1],board)
 		line.name=str(entry[2])
@@ -1548,36 +1584,43 @@ func _show_pause() -> void:
 	stack.add_theme_constant_override("v_separation",8)
 	actions.add_child(stack)
 	for entry: Array in [
-		["工作",_show_tasks,"PauseTasksButton","task"],
+		["要做的事",_show_tasks,"PauseTasksButton","task"],
 		["員工證",_show_ticket,"PauseTicketButton","ticket"],
 		["成就",_show_achievements,"PauseAchievementsButton","star"],
-		["操作速查",_show_controls,"PauseControlsButton","book"],
-		["切換時段",_show_time_panel,"PauseTimeButton","clock"],
-		["設定與輔助",_show_settings,"PauseSettingsButton","gear"],
+		["怎麼操作",_show_controls,"PauseControlsButton","book"],
+		["換時間",_show_time_panel,"PauseTimeButton","clock"],
+		["設定",_show_settings,"PauseSettingsButton","gear"],
 	]: _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
 	if session==null and world_region=="welcome":
 		_pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
 	if session!=null:
-		_pause_action(stack,"本局圖解教學",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
-	var card := StaffCard.new()
-	columns.add_child(card)
-	var phase_data := TimeOfDay.phase_for_id(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE))
-	var in_theatre := world_region == Programme.REGION
-	var picture: Texture2D = world.avatar_renderer.texture(Progress.appearance,Progress.equipped,"front",0,"idle") if world.avatar_renderer!=null else null
-	card.fill(picture,str(world.current_area if not world.current_area.is_empty() else area_label.text),str(phase_data.get("label","中午"))+"  "+str(phase_data.get("clock","12:00")),[
-		["終場" if in_theatre else "拍貼",Programme.number(Progress.photos) if in_theatre else "%d / 18" % Progress.normal_count_for_zone(world_region)],
-		["小惡魔",Programme.number(Progress.photos, true) if in_theatre else "%d / 12" % Progress.devil_count(world_region)],
-		["代幣","%d"%Progress.coins],
-	])
-	modal_footer.alignment=BoxContainer.ALIGNMENT_BEGIN
+		_pause_action(stack,"這款怎麼玩",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
 	var saved := Paper.label("自動存檔",16,Paper.TEAL)
 	saved.name="PauseSavedStatus"
+	saved.size_flags_horizontal=Control.SIZE_SHRINK_END
+	saved.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	saved.autowrap_mode=TextServer.AUTOWRAP_OFF
 	modal_footer.add_child(saved)
-	var leave := Paper.button("儲存並離開",_quit_game,modal_footer)
+	var leave := Paper.button("存檔後離開",_quit_game,modal_footer)
 	leave.name="PauseQuitButton"
 	leave.custom_minimum_size=Vector2(180,0)
 	Collage.dress(leave,"stamp",9).danger=true
 	(board.get_node("PauseResumeButton") as Button).grab_focus()
+
+## The page opposite the menu: the newest sticker and where the player is.
+func _pause_cover() -> AlbumCover:
+	var cover := AlbumCover.new()
+	var phase_data := TimeOfDay.phase_for_id(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE))
+	var in_theatre := world_region==Programme.REGION
+	var counts := "終場 %s　小惡魔 %s" % [Programme.number(Progress.photos),Programme.number(Progress.photos,true)] if in_theatre else "拍貼 %d / 18　小惡魔 %d / 12" % [Progress.normal_count_for_zone(world_region),Progress.devil_count(world_region)]
+	var last: Dictionary = Progress.prints[-1] if not Progress.prints.is_empty() else {}
+	var picture: Texture2D = StickerMachine.thumbnail(str(last.frame)) if not last.is_empty() else null
+	cover.fill(picture,str(last.title) if picture!=null else _region_name(),world_region,
+		str(world.current_area if not world.current_area.is_empty() else area_label.text),
+		"%s  %s" % [phase_data.get("label","中午"),phase_data.get("clock","12:00")],
+		counts+"　代幣 %d" % Progress.coins,
+		"" if picture!=null else "你還沒印過拍貼，去找一台拍貼機吧。")
+	return cover
 
 ## One small key under the pause menu's big lines.
 func _pause_action(stack: GridContainer,label: String,callback: Callable,node_name: String,motif: String) -> Button:
@@ -1862,6 +1905,9 @@ func _interact(id: String, title: String) -> void:
 	audio.play_sfx("interact")
 	if is_instance_valid(world.field_games) and world.field_games.activate(id):
 		if id.begins_with("toy:"): _errand_event("toy",id)
+		return
+	if is_instance_valid(photo_park) and photo_park.handles(id):
+		photo_park.activate(id)
 		return
 	if is_instance_valid(thief) and thief.activate(id):
 		return
@@ -3037,11 +3083,27 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	if not practice:
 		Paper.button("練習操作",func(): _launch_game(id,bool(result.get("assisted",false)),true),modal_footer)
 		Paper.button("輔助重試",func(): _launch_game(id,true),modal_footer)
-	# One amber key, the rest plain.
+	if not saved_original_frames.is_empty() and photo_park!=null:
+		var decorate := Paper.button("拿去拍貼機裝飾",_decorate_result.bind(id,saved_original_frames),modal_footer)
+		decorate.name="ResultDecorate"
+	# One red key, the rest plain.
 	for index in range(modal_footer.get_child_count()):
 		var action := modal_footer.get_child(index) as Button
 		if action!=null and not action.has_node("CollageArt"): Collage.dress(action,"stamp",index+1)
 	_back(body)
+
+## The four pictures of the round go into the sticker machine.
+func _decorate_result(id: String, originals: Array[String]) -> void:
+	var pictures := []
+	for path in originals:
+		var image: Image = Image.load_from_file(path) if FileAccess.file_exists(path) else null
+		if image!=null: pictures.append(ImageTexture.create_from_image(image))
+	if pictures.is_empty():
+		_notice("這幾張照片打不開。")
+		return
+	while pictures.size()<4: pictures.append(pictures[-1])
+	_close()
+	photo_park.open_shots(world_region,str(_definition(id).get("name",id)),"game:"+id,pictures.slice(0,4))
 
 func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[String], saved_original_frames: Array[String] = []) -> bool:
 	if not bool(result.get("ordinary_eligible",result.get("success",false))) or bool(result.get("practice",false)):
@@ -3050,7 +3112,7 @@ func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[Str
 
 func _show_album(album_region := "", devil_page := -1) -> void:
 	_rift_album_page = -1
-	var body := _open("相簿","已經拍到的相片","album")
+	var body := _open("拍貼本","已經拍到的都在這裡","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
@@ -3311,7 +3373,7 @@ func _marathon_round_finished(result: Dictionary) -> void:
 		goal.custom_minimum_size=Vector2(28,38)
 		goal.modulate.a=1.0 if reached>tier else 0.45
 		goals.add_child(goal)
-		var line := Paper.label("%d"%int(marathon.lines[tier]),18,ArcadeMedal.FACES[tier+1])
+		var line := Paper.label("%d"%int(marathon.lines[tier]),18,ArcadeMedal.SHADES[tier+1].darkened(0.25))
 		line.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		line.autowrap_mode=TextServer.AUTOWRAP_OFF
 		line.custom_minimum_size.x=72
@@ -3361,13 +3423,13 @@ func _render_arcade_result(parent: VBoxContainer, summary: Dictionary) -> void:
 	var medal := ArcadeMedal.new()
 	medal.name="ArcadeResultMedal"
 	medal.medal=earned
-	medal.custom_minimum_size=Vector2(112,160)
+	medal.custom_minimum_size=Vector2(112,172)
 	card.add_child(medal)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	words.alignment=BoxContainer.ALIGNMENT_CENTER
 	card.add_child(words)
-	var rank := Paper.label(ArcadeMedal.NAMES[earned],26,ArcadeMedal.FACES[earned].lightened(0.25))
+	var rank := Paper.label(ArcadeMedal.NAMES[earned],26,Paper.INK if earned==0 else ArcadeMedal.SHADES[earned].darkened(0.25))
 	rank.name="ArcadeResultRank"
 	rank.theme_type_variation=&"TitleLabel"
 	words.add_child(rank)
@@ -3667,7 +3729,17 @@ func _show_wardrobe() -> void:
 	wardrobe_panel=WardrobePanel.new()
 	wardrobe_panel.open(self,body)
 
+## A notice too long for one line turns at its comma, not one character from the end.
+func _two_lines(message: String) -> String:
+	var wide := toast.offset_right-toast.offset_left-48.0
+	if message.contains("\n") or Paper.font().get_string_size(message,HORIZONTAL_ALIGNMENT_LEFT,-1,toast.get_theme_font_size("font_size")).x<=wide: return message
+	var turn := -1
+	for place in range(4,message.length()-4):
+		if "，。！？".contains(message[place]) and absi(place*2-message.length())<absi(turn*2-message.length()): turn=place
+	return message if turn<0 else message.left(turn+1)+"\n"+message.substr(turn+1)
+
 func _notice(message: String) -> void:
+	message=_two_lines(message)
 	toast.text=message
 	toast.visible=not message.is_empty()
 	# Shrink the ticket to the wrapped message instead of a fixed slab.
@@ -4003,7 +4075,10 @@ func _adapt_open_menu() -> void:
 	var tall_text := Paper.font().get_height(ceili(20.0*Paper.text_scale()/scale_factor))*scale_factor>44.0
 	var header := overlay.find_child("AdaptiveMenuHeader",true,false) as Control
 	var footer := overlay.find_child("AdaptiveMenuFooter",true,false) as Control
-	if header!=null: header.custom_minimum_size.y=(40.0 if compact else 56.0)/scale_factor
+	if header!=null:
+		header.custom_minimum_size.y=(40.0 if compact else 56.0)/scale_factor
+		# The tabs and lines on the pages already say which part of the album this is.
+		header.visible=not _on_album_pages()
 	if footer!=null: footer.custom_minimum_size.y=0.0 if footer.get_child_count()==0 else (44.0 if compact else 64.0)/scale_factor
 	var menu_margin := overlay.find_child("AdaptiveMenuMargin",true,false) as MarginContainer
 	if menu_margin!=null:
@@ -4017,14 +4092,16 @@ func _adapt_open_menu() -> void:
 		title_label.add_theme_font_size_override("font_size",ceili(22.0*Paper.text_scale()/scale_factor))
 	var panel := overlay.find_child("AdaptiveMenuPanel",true,false) as Control
 	if panel!=null: _layout_open_panel(panel)
-	call_deferred("_fit_modal_viewport")
+	# Wrapped lines only know their height once the page has been laid out.
+	if not get_tree().process_frame.is_connected(_fit_modal_viewport):
+		get_tree().process_frame.connect(_fit_modal_viewport,CONNECT_ONE_SHOT)
 	if modal_kind=="pause": _adapt_pause(scale_factor,compact,tall_text)
 	var chart := overlay.find_child("IslandChartCanvas",true,false)
 	if chart!=null and chart.get_parent().get_parent().has_method("_layout_map_buttons"):
 		chart.get_parent().get_parent().call_deferred("_layout_map_buttons")
 
-## Small windows put the big lines side by side and keep only the face and the
-## place on the staff card; large text in one drops the card.
+## Small windows put the big lines side by side and keep only the photo
+## and the place on the page beside them; large text in one drops that page.
 func _adapt_pause(scale_factor: float, compact: bool, tall_text: bool) -> void:
 	var board := overlay.find_child("PauseCardBoard",true,false) as GridContainer
 	var stack := overlay.find_child("PauseActionGrid",true,false) as GridContainer
@@ -4034,7 +4111,12 @@ func _adapt_pause(scale_factor: float, compact: bool, tall_text: bool) -> void:
 	# Large text already fills the plate; the air between the rows goes first.
 	var tight := compact or tall_text or Paper.text_scale()>1.1
 	(board.get_parent() as VBoxContainer).add_theme_constant_override("separation",8 if tight else 18)
-	stack.columns=2 if compact and not tall_text else 3
+	var pages := _on_album_pages()
+	stack.columns=2 if (compact or pages) and not tall_text else 3
+	var columns := overlay.find_child("PauseNavigation",true,false) as HBoxContainer
+	columns.add_theme_constant_override("separation",roundi(Collage.Desk.spread(get_viewport().get_visible_rect().size).size.x*0.104) if pages else 32)
+	var cover := overlay.find_child("PauseIslandStatus",true,false) as Control
+	cover.size_flags_horizontal=Control.SIZE_EXPAND_FILL if pages else Control.SIZE_FILL
 	stack.add_theme_constant_override("v_separation",2 if compact else 4 if tight else 8)
 	for button in board.get_children():
 		button.custom_minimum_size.y=(50.0 if tight else 56.0)/scale_factor
@@ -4049,11 +4131,29 @@ func _adapt_pause(scale_factor: float, compact: bool, tall_text: bool) -> void:
 	(overlay.find_child("PauseCollectionStatus",true,false) as Control).visible=not (compact or tall_text)
 	(overlay.find_child("PauseSavedStatus",true,false) as Control).visible=not (compact and tall_text)
 	var portrait_height := 120.0 if compact else (170.0 if tall_text else 220.0)
-	(overlay.find_child("PausePlayerPortrait",true,false) as Control).custom_minimum_size=Vector2(portrait_height*0.8,portrait_height)/scale_factor
+	(overlay.find_child("PausePhotoSpace",true,false) as Control).custom_minimum_size=Vector2(portrait_height*0.8,portrait_height)/scale_factor
+
+## True while the open menu is written onto the album's own pages. A small
+## window has no room for two pages and gets one loose sheet instead.
+func _on_album_pages() -> bool:
+	return modal_kind in BOOK_MENUS and get_viewport().get_visible_rect().size.y*Paper.physical_scale(overlay)>=620.0
 
 func _layout_open_panel(panel: Control) -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var scale_factor := Paper.physical_scale(overlay)
+	var pages := _on_album_pages()
+	(overlay.get_node("MenuDesk") as Collage.Desk).book=pages
+	(panel.get_node("CollageSheet") as Control).visible=not pages
+	var center := panel.get_parent() as Control
+	if pages:
+		var spread := Collage.Desk.spread(viewport_size)
+		center.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		center.position=spread.position
+		center.size=spread.size
+		panel.custom_minimum_size=spread.size
+		return
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.offset_bottom=-HintLine.reserve()/scale_factor
 	var preferred := _menu_preferred_size(modal_kind)
 	var width := minf(preferred.x/scale_factor,viewport_size.x-36.0/scale_factor)
 	# The hint line keeps the bottom of the screen.
@@ -4205,14 +4305,19 @@ func _fit_modal_viewport() -> void:
 	if center!=null:
 		# Control grows when a category briefly has a larger minimum. Refresh its
 		# parent-sized extent after text/content adaptation so it can shrink again.
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		center.offset_bottom=-HintLine.reserve()/Paper.physical_scale(overlay)
+		_layout_open_panel(center.get_node("AdaptiveMenuPanel"))
+		# The page settles into that extent first; only then does its drawing measure true.
+		await get_tree().process_frame
+		if not is_instance_valid(center) or not center.is_inside_tree(): return
 		# Tall scripts at large text sizes can still outgrow a small window after
 		# every compact rule; shrink the whole sheet around the screen centre as a
 		# last resort. The centre is scaled, not the panel: containers reset their
 		# children's scale on every sort.
 		# Pinned cards can sit outside their panel, so measure what is actually drawn.
 		# Only the pause sheet needs this; other pages keep their stable geometry.
+		# At rest, too: half way through its entrance a tilted card measures wrong.
+		var entering := center.scale
+		center.scale=Vector2.ONE
 		var to_local := center.get_global_transform().affine_inverse()
 		var drawn := Rect2()
 		for node in (center.find_children("*","Control",true,false) if modal_kind=="pause" else []):
@@ -4221,16 +4326,19 @@ func _fit_modal_viewport() -> void:
 				var rect := to_local*control.get_global_rect()
 				drawn=rect if drawn.size==Vector2.ZERO else drawn.merge(rect)
 		var margin := 6.0
-		var limit := center.size
+		var room := get_viewport().get_visible_rect().size-Vector2(0,HintLine.reserve()/Paper.physical_scale(overlay))
+		var limit := Rect2(-center.position,room)
 		var fit := 1.0
-		if drawn.size!=Vector2.ZERO and not Rect2(Vector2.ZERO,limit).grow(1.0).encloses(drawn):
-			fit=minf(0.99,minf((limit.x-margin*2.0)/drawn.size.x,(limit.y-margin*2.0)/drawn.size.y))
+		if drawn.size!=Vector2.ZERO and not limit.grow(1.0).encloses(drawn):
+			fit=minf(0.99,minf((room.x-margin*2.0)/drawn.size.x,(room.y-margin*2.0)/drawn.size.y))
 		var pivot := center.size*0.5
+		center.scale=entering
 		if fit<1.0:
-			# Pick the pivot per axis so the scaled drawing lands inside [margin, limit-margin].
+			PaperMotion.settle(center)
+			center.scale=Vector2.ONE*fit
+			# Pick the pivot per axis so the scaled drawing lands inside the room, less the margin.
 			for axis in 2:
-				var low := (margin-fit*drawn.position[axis])/(1.0-fit)
-				var high := (limit[axis]-margin-fit*drawn.end[axis])/(1.0-fit)
+				var low := (limit.position[axis]+margin-fit*drawn.position[axis])/(1.0-fit)
+				var high := (limit.end[axis]-margin-fit*drawn.end[axis])/(1.0-fit)
 				pivot[axis]=(low+high)*0.5
 		center.pivot_offset=pivot
-		center.scale=Vector2.ONE*fit

@@ -135,9 +135,8 @@ func _draw() -> void:
 		var side := -1 if x < size.x * 0.5 else 1
 		for i in range(0, int(card.size.y) - 20, 28):
 			draw_rect(Rect2(x + side * 28 - 6, card.position.y + i + 5, 12, 17), Color("#1a2228"))
-	draw_rect(card.grow(8), Color("#080b0e"))
-	draw_rect(card.grow(5), CREAM)
-	draw_rect(card.grow(2), Color("#3a474f"))
+	draw_rect(card.grow(12), Color("#050709"))
+	draw_rect(card.grow(8), Paper.TICKET)
 
 
 func _refresh() -> void:

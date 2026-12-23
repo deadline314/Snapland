@@ -162,7 +162,7 @@ func _check_title() -> void:
 	await _frames(4)
 	var title: Control = _main.title_screen
 	var carry_on := title.find_child("TitleContinue", true, false) as Button
-	_check(carry_on.visible and carry_on.has_focus() and not _main.hud.visible, "a saved shift opens on 繼續值班 with the park put away")
+	_check(carry_on.visible and carry_on.has_focus() and not _main.hud.visible, "a saved shift opens on 繼續玩 with the park put away")
 	_check(_main.audio._active_context == "menu", "the title plays the menu music")
 	_main._show_settings()
 	await _frames(3)

@@ -230,6 +230,11 @@ static func page_turn(control: Control, seconds := TURN_SECONDS) -> void:
 	tween.tween_property(control, "modulate:a", 1.0, seconds * 0.6)
 
 
+## Ends an entrance early, leaving the control where it is.
+static func settle(control: Control) -> void:
+	_stop(control, _ENTER_TWEEN)
+
+
 ## Count a label up to `value` (formatted with `template`) from `from`; the final
 ## text is set first so readers of the label never see a stale number when motion
 ## is off. `on_tick` runs each time the shown number changes (a redraw, a click).

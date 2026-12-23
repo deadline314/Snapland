@@ -81,23 +81,23 @@ func _draw() -> void:
 func _draw_bar(font: Font, type: int, factor: float) -> void:
 	var tall := maxf(BAR / factor, font.get_height(type) + 4.0)
 	var top := size.y - tall
-	draw_rect(Rect2(0, top, size.x, tall), Paper.DEEP)
-	draw_rect(Rect2(0, top, size.x, Paper.Board.hair), Paper.WOOD)
+	draw_rect(Rect2(0, top, size.x, tall), Color(Paper.SHADE, 0.86))
 	var baseline := roundf(top + (tall + font.get_ascent(type) - font.get_descent(type)) * 0.5)
 	var margin := roundf(24.0 / factor)
 	if not text.is_empty():
 		draw_rect(Rect2(margin, top + tall * 0.3, 4.0, tall * 0.4), Paper.GOLD)
-		draw_string(font, Vector2(margin + 14.0, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.PAPER)
+		draw_string(font, Vector2(margin + 14.0, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
 	var x := size.x - margin
 	for pair: Array in ([["back", "返回"], ["confirm", "確定"]] if can_go_back else [["confirm", "確定"]]):
 		var word := str(pair[1])
 		var key := Prompts.cap(str(pair[0]))
 		x -= font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
-		draw_string(font, Vector2(roundf(x), baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.TEAL)
+		draw_string(font, Vector2(roundf(x), baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
 		var wide := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x + 12.0
 		x -= wide + 8.0
 		var box := Rect2(roundf(x), roundf(top + tall * 0.12), roundf(wide), roundf(tall * 0.76))
-		Paper.Board.outline(get_canvas_item(), box, Paper.HAIR_LIT)
+		draw_rect(Rect2(box.position + Vector2(0, 2), box.size), Paper.WOOD)
+		draw_rect(box, Paper.TICKET)
 		draw_string(font, Vector2(roundf(x + 6.0), baseline), key, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.PAPER)
 		x -= 22.0
 
@@ -109,6 +109,7 @@ func _draw_plate(font: Font, type: int, factor: float) -> void:
 	if is_instance_valid(keep_clear) and keep_clear.is_visible_in_tree(): at.y = keep_clear.get_global_rect().position.y - extent.y - 8.0 / factor
 	at = at.clamp(Vector2(8, 4), (size - extent - Vector2(8, 4)).max(Vector2(8, 4))).round()
 	var plate := Rect2(at, extent)
-	draw_rect(plate, Color(Paper.DEEP, 0.94))
+	Paper.Board.lift(get_canvas_item(), plate, 5.0)
+	draw_rect(plate, Paper.FRAME)
 	Paper.Board.outline(get_canvas_item(), plate, Paper.WOOD)
 	draw_string(font, Vector2(at.x + 11.0, at.y + 4.0 + font.get_ascent(type)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.PAPER)

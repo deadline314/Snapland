@@ -56,7 +56,7 @@ class SetPicture extends Control:
 			draw_texture_rect(prop,Rect2(center+170*zoom-width/2,620-height,width,height),false)
 		draw_string(Paper.font(),Vector2(50,64),title+"｜這是補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#e8dcc0"))
 		draw_string(Paper.font(),Vector2(80,168),"示範背景",HORIZONTAL_ALIGNMENT_LEFT,400,22,Color("#e8dcc0"))
-		draw_rect(Rect2(24,24,1232,672),Color("#f3b453"),false,4)
+		draw_rect(Rect2(24,24,1232,672),Color("#bf352f"),false,4)
 
 var current_step := 0
 var _configured := false

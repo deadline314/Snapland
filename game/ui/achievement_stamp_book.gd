@@ -18,7 +18,7 @@ class StampMark extends Control:
 		var face := Paper.numeral_font()
 		var type := 24
 		var baseline := roundf(size.y * 0.5 + (face.get_ascent(type) - face.get_descent(type)) * 0.5)
-		draw_string(face, Vector2(0, baseline), number, HORIZONTAL_ALIGNMENT_CENTER, size.x, type, Paper.TICKET_INK if unlocked else Paper.TEAL)
+		draw_string(face, Vector2(0, baseline), number, HORIZONTAL_ALIGNMENT_CENTER, size.x, type, Paper.ON_ACCENT if unlocked else Paper.TEAL)
 
 var _progress: Node
 var _games: Array = []

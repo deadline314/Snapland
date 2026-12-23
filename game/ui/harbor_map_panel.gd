@@ -3,43 +3,43 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 var snapshot: Dictionary = {}
 
 class TerrainChart extends Control:
-	const MARKET_FRAME := Color("#191d21")
-	const MARKET_LINE := Color("#333b40")
-	const MARKET_PAVING := Color("#2b3136")
-	const MARKET_RIM := Color("#1c2025")
-	const MARKET_ROOF := Color("#363c44")
-	const MARKET_CANOPY := Color("#2b373a")
-	const MARKET_MINT := Color("#aea48c")
-	const MARKET_LANTERN := Color("#f3b453")
-	const MARKET_LETTERS := Color("#aea48c")
+	const MARKET_FRAME := Color("#e1d9c3")
+	const MARKET_LINE := Color("#c5c3b2")
+	const MARKET_PAVING := Color("#cecab8")
+	const MARKET_RIM := Color("#ded6c2")
+	const MARKET_ROOF := Color("#c3bfb3")
+	const MARKET_CANOPY := Color("#c6cbb6")
+	const MARKET_MINT := Color("#907241")
+	const MARKET_LANTERN := Color("#bf352f")
+	const MARKET_LETTERS := Color("#907241")
 	const CIRCUS_FLOORS := {
-		"entry": Color("#292d32"), "mirrors": Color("#272f34"),
-		"auditorium": Color("#292b2f"), "shadow": Color("#272c31"), "mats": Color("#283235"),
+		"entry": Color("#d3ccb9"), "mirrors": Color("#cecdba"),
+		"auditorium": Color("#d7ccb8"), "shadow": Color("#d3cdba"), "mats": Color("#cbcdb8"),
 	}
-	const ROOM_PLAN_INK := Color("#e8dcc0")
+	const ROOM_PLAN_INK := Color("#674615")
 	const TOY_FLOORS := {
-		"entry": Color("#2b3132"), "blocks": Color("#2e3334"),
-		"tower": Color("#282d2e"), "station": Color("#283234"), "repair": Color("#2d3132"),
+		"entry": Color("#d1ccb4"), "blocks": Color("#d0cab2"),
+		"tower": Color("#d5cfb6"), "station": Color("#ccceb7"), "repair": Color("#d2cbb2"),
 	}
 	const GARDEN_FLOORS := {
-		"sun": Color("#333c3c"), "wetland": Color("#2d3536"),
-		"vine": Color("#293233"), "buds": Color("#252e30"),
+		"sun": Color("#c6c6ad"), "wetland": Color("#cccbb2"),
+		"vine": Color("#cdceb5"), "buds": Color("#d0d0b9"),
 	}
 	const HOTEL_FLOORS := {
-		"lobby": Color("#2b2e31"), "corridor": Color("#292f35"),
-		"lost": Color("#2b2f30"), "dream": Color("#23292f"),
+		"lobby": Color("#d4cbb6"), "corridor": Color("#cfcbba"),
+		"lost": Color("#d4ccb4"), "dream": Color("#d4d0be"),
 	}
 	const SKY_DECKS := {
-		"wheel": Color("#333a3d"), "isles": Color("#2b3635"),
-		"kites": Color("#2d3132"), "photo": Color("#313a40"),
+		"wheel": Color("#c7c5b0"), "isles": Color("#cacdb2"),
+		"kites": Color("#d2cbb2"), "photo": Color("#c4c4b5"),
 	}
 	const CINEMA_FLOORS := {
-		"carpet": Color("#292b2e"), "cinema": Color("#2c3133"),
-		"backlot": Color("#2f3434"), "stage": Color("#25292e"),
+		"carpet": Color("#d8cdb7"), "cinema": Color("#d1cbb4"),
+		"backlot": Color("#d0cab0"), "stage": Color("#d6cfbc"),
 	}
 	const THEATRE_FLOORS := {
-		"entrance": Color("#343a3c"), "backstage": Color("#2a2e2f"), "house": Color("#232427"),
-		"pit": Color("#212427"), "stage": Color("#24272a"), "bow": Color("#333938"),
+		"entrance": Color("#c9c4af"), "backstage": Color("#d5cdb4"), "house": Color("#ded2bb"),
+		"pit": Color("#dcd3bc"), "stage": Color("#dad1ba"), "bow": Color("#ccc7ac"),
 	}
 	var data: Dictionary
 	var hot := -1
@@ -99,8 +99,8 @@ class TerrainChart extends Control:
 		var scale_factor := minf((size.x-SHEET_MARGIN*2.0)/bounds.size.x,(size.y-SHEET_MARGIN*2.0)/bounds.size.y)
 		if scale_factor<=0.0: return
 		var origin := (size-bounds.size*scale_factor)*0.5
-		var background := Color("#212327") if region=="candy" else Color("#212a2d")
-		var walkable := Color("#3e4347") if region=="candy" else Color("#424b4c")
+		var background := Color("#ddd3bd") if region=="candy" else Color("#d3d3bd")
+		var walkable := Color("#c1bbaa") if region=="candy" else Color("#b9baa4")
 		var plate := Rect2(origin,bounds.size*scale_factor)
 		_paper_under(plate)
 		draw_rect(plate,background)
@@ -108,7 +108,7 @@ class TerrainChart extends Control:
 			draw_rect(Rect2(origin+(rect.position-bounds.position)*scale_factor,rect.size*scale_factor),walkable)
 		if data.has("sandbar"):
 			var bar: Rect2=data.sandbar
-			draw_rect(Rect2(origin+(bar.position-bounds.position)*scale_factor,bar.size*scale_factor),Color("#263135") if data.high_tide else Color("#aea48c"))
+			draw_rect(Rect2(origin+(bar.position-bounds.position)*scale_factor,bar.size*scale_factor),Color("#cbceba") if data.high_tide else Color("#907241"))
 		for index in range(data.points.size()):
 			var position: Vector3=data.points[index].position
 			var marker := origin+(Vector2(position.x,position.z)-bounds.position)*scale_factor
@@ -130,10 +130,10 @@ class TerrainChart extends Control:
 		var plan := Rect2((size - plan_size) * 0.5, plan_size)
 		var origin := plan.position - bounds.position * unit
 		var panel := plan.grow(7.0)
-		var backing: Color = {"garden": Color("#1b2223"), "toy": Color("#1c1f22"), "hotel": Color("#181b20"), "sky": Color("#1d2328"), "cinema": Color("#1c2226"), "theatre": Color("#16181c")}.get(region, Color("#181b1f"))
+		var backing: Color = {"garden": Color("#dcd9bf"), "toy": Color("#e1d7c0"), "hotel": Color("#e3d9c4"), "sky": Color("#dad5c1"), "cinema": Color("#dbd7c1"), "theatre": Color("#e6dcc5")}.get(region, Color("#e3dac3"))
 		_paper_under(panel)
 		draw_rect(panel, backing)
-		var border: Color = {"garden": Color("#313b3e"), "toy": Color("#2c3133"), "hotel": Color("#343b42"), "sky": Color("#3e4a50"), "cinema": Color("#424a49"), "theatre": Color("#3f4645")}.get(region, Color("#292c31"))
+		var border: Color = {"garden": Color("#c4c6b2"), "toy": Color("#d1cbb4"), "hotel": Color("#c4c1b4"), "sky": Color("#b4baac"), "cinema": Color("#bcbba2"), "theatre": Color("#c0bda4")}.get(region, Color("#d5ccb9"))
 		draw_rect(panel, border, false, 1.0)
 		var swatches: Dictionary = {"garden": GARDEN_FLOORS, "toy": TOY_FLOORS, "hotel": HOTEL_FLOORS, "sky": SKY_DECKS, "cinema": CINEMA_FLOORS, "theatre": THEATRE_FLOORS}.get(region, CIRCUS_FLOORS)
 		if region == "sky":
@@ -146,7 +146,7 @@ class TerrainChart extends Control:
 			# Raised floors (the cinema's tiers and stage) print lighter.
 			var lift := clampf(float(room.get("y", 0.2)) - 0.2, 0.0, 1.0) * 0.35 if region in ["cinema", "theatre"] else 0.0
 			draw_rect(floor, (swatches.get(room.id, MARKET_PAVING) as Color).lightened(lift))
-			draw_rect(floor, Color("#3a4044"), false, 1.0)
+			draw_rect(floor, Color("#c3beac"), false, 1.0)
 			if region == "toy":
 				_draw_toy_detail(floor, room.id)
 			elif region == "circus":
@@ -203,10 +203,10 @@ class TerrainChart extends Control:
 			var active := hot == i
 			_draw_pick(pin, marker_radius, str(data.points[i].get("id", "")))
 			_sticker(pin, marker_radius + 1.5)
-			draw_rect(Rect2(pin - Vector2.ONE * marker_radius, Vector2.ONE * marker_radius * 2.0), Paper.GOLD if active else Paper.DEEP_TEAL)
+			draw_rect(Rect2(pin - Vector2.ONE * marker_radius, Vector2.ONE * marker_radius * 2.0), Paper.GOLD if active else Paper.KEY)
 			Paper.Board.outline(get_canvas_item(), Rect2(pin - Vector2.ONE * marker_radius, Vector2.ONE * marker_radius * 2.0), Paper.TEAL)
 			draw_string(Paper.font(), pin + Vector2(-marker_radius, font_size * 0.36), str(i+1),
-				HORIZONTAL_ALIGNMENT_CENTER, marker_radius * 2, font_size, Paper.TICKET_INK if active else Paper.PAPER)
+				HORIZONTAL_ALIGNMENT_CENTER, marker_radius * 2, font_size, Paper.ON_ACCENT if active else Paper.PAPER)
 		if hot >= 0 and hot < markers.size():
 			Paper.Board.outline(get_canvas_item(), Rect2(markers[hot] - Vector2.ONE * (marker_radius + 4), Vector2.ONE * (marker_radius + 4) * 2.0), Paper.GOLD, 2.0)
 
@@ -233,24 +233,24 @@ class TerrainChart extends Control:
 		var boardwalk: Rect2 = data.boardwalk
 		var ramp: Rect2 = data.ramp
 		var landing: Rect2 = data.upper_link
-		draw_rect(Rect2(origin + water.position * unit, water.size * unit), Color("#20292c"))
-		draw_rect(Rect2(origin + boardwalk.position * unit, boardwalk.size * unit), Color("#3c4445"))
-		draw_rect(Rect2(origin + ramp.position * unit, ramp.size * unit), Color("#313b3d"))
-		draw_rect(Rect2(origin + landing.position * unit, landing.size * unit), Color("#343e40"))
+		draw_rect(Rect2(origin + water.position * unit, water.size * unit), Color("#d3d4bd"))
+		draw_rect(Rect2(origin + boardwalk.position * unit, boardwalk.size * unit), Color("#c0bfa8"))
+		draw_rect(Rect2(origin + ramp.position * unit, ramp.size * unit), Color("#c5c7b1"))
+		draw_rect(Rect2(origin + landing.position * unit, landing.size * unit), Color("#c2c4af"))
 		for index in data.terraces.size():
 			var terrace: Rect2 = data.terraces[index]
 			var floor := Rect2(origin + terrace.position * unit, terrace.size * unit)
-			draw_rect(floor, Color("#3c4647") if index == 1 else Color("#374142"))
-			draw_rect(floor, Color("#aea48c"), false, 1.0)
+			draw_rect(floor, Color("#bcbea8") if index == 1 else Color("#c1c3ac"))
+			draw_rect(floor, Color("#907241"), false, 1.0)
 		for fraction in [0.26, 0.52, 0.76]:
 			var mark := origin + Vector2(ramp.get_center().x, ramp.position.y + ramp.size.y * fraction) * unit
 			var step := maxf(unit * 0.34, 1.7)
-			draw_polyline(PackedVector2Array([mark + Vector2(-step, step), mark, mark + Vector2(step, step)]), Color("#aea48c"), 1.0, true)
+			draw_polyline(PackedVector2Array([mark + Vector2(-step, step), mark, mark + Vector2(step, step)]), Color("#907241"), 1.0, true)
 		var leaf_size := clampf(unit * 0.55, 2.7, 6.1)
 		for index in data.beds.size():
 			var bed: Vector3 = data.beds[index]
 			var center := origin + Vector2(bed.x, bed.z) * unit
-			var fill := Color("#aea48c") if index == data.lit_bed else Color("#aea48c")
+			var fill := Color("#907241") if index == data.lit_bed else Color("#907241")
 			match index:
 				0:
 					draw_colored_polygon(PackedVector2Array([center + Vector2(-leaf_size, 0), center + Vector2(0, -leaf_size),
@@ -270,13 +270,13 @@ class TerrainChart extends Control:
 		for link: Dictionary in data.get("links", []):
 			var a := origin + (link.a as Vector2) * unit
 			var b := origin + (link.b as Vector2) * unit
-			draw_line(a, b, Color("#aea48c"), maxf(float(link.width) * unit, 2.0), true)
+			draw_line(a, b, Color("#907241"), maxf(float(link.width) * unit, 2.0), true)
 			if link.kind == "stair":
 				var along := (b - a).normalized()
 				var across := Vector2(-along.y, along.x) * float(link.width) * unit * 0.5
 				for step in 8:
 					var at := a.lerp(b, (float(step) + 0.5) / 8.0)
-					draw_line(at - across, at + across, Color("#37444b"), 1.0, true)
+					draw_line(at - across, at + across, Color("#b8bfb2"), 1.0, true)
 		for deck: Dictionary in data.areas:
 			var centre := origin + (deck.centre as Vector2) * unit
 			var reach := (deck.radius as Vector2) * unit
@@ -287,7 +287,7 @@ class TerrainChart extends Control:
 			var lift := clampf(float(deck.y) / 2.4, 0.0, 1.0)
 			draw_colored_polygon(ring, (SKY_DECKS.get(deck.id, MARKET_PAVING) as Color).lightened(lift * 0.3))
 			ring.append(ring[0])
-			draw_polyline(ring, Color("#aea48c"), 1.0, true)
+			draw_polyline(ring, Color("#907241"), 1.0, true)
 		var ink := Color(ROOM_PLAN_INK, 0.45)
 		for site: Vector3 in data.get("sites", []):
 			var at := origin + Vector2(site.x, site.z) * unit
@@ -298,7 +298,7 @@ class TerrainChart extends Control:
 		for link: Dictionary in data.get("links", []):
 			var a := origin + (link.a as Vector2) * unit
 			var b := origin + (link.b as Vector2) * unit
-			var tone := Color("#2c2e31") if link.kind == "carpet" else Color("#aea48c")
+			var tone := Color("#d5cab5") if link.kind == "carpet" else Color("#907241")
 			draw_line(a, b, tone, maxf(float(link.width) * unit, 2.0), true)
 
 	## Room-number plates as gold dots with their numbers, and the kept stand sites as outlines.
@@ -332,12 +332,12 @@ class TerrainChart extends Control:
 	func _draw_toy_rails(origin: Vector2, unit: float) -> void:
 		var table: Rect2 = data.rail_table
 		var plate := Rect2(origin + table.position * unit, table.size * unit)
-		draw_rect(plate, Color("#1d2325"))
-		draw_rect(plate, Color("#33393a"), false, 1.0)
+		draw_rect(plate, Color("#dbd7be"))
+		draw_rect(plate, Color("#cac6ae"), false, 1.0)
 		var selected: int = data.train.branch
 		var pending: PackedVector2Array = data.tracks[1 - selected]
 		for index in range(1, pending.size(), 2):
-			draw_line(origin + pending[index - 1] * unit, origin + pending[index] * unit, Color("#3f484a"), 1.1, true)
+			draw_line(origin + pending[index - 1] * unit, origin + pending[index] * unit, Color("#bbbba7"), 1.1, true)
 		var route: PackedVector2Array = data.tracks[selected]
 		var projected := PackedVector2Array()
 		for point in route:
@@ -379,13 +379,13 @@ class TerrainChart extends Control:
 		var frame := plan.grow(7.0)
 		_paper_under(frame)
 		draw_rect(frame,MARKET_FRAME)
-		draw_rect(frame,Color("#22272c"),false,1.0)
+		draw_rect(frame,Color("#d7d1be"),false,1.0)
 		for column in range(1,ceili(frame.size.x/15.0)):
 			var x := frame.position.x+column*15.0
-			draw_line(Vector2(x,frame.position.y+1.0),Vector2(x,frame.end.y-1.0),Color("#1c2025"),1.0)
+			draw_line(Vector2(x,frame.position.y+1.0),Vector2(x,frame.end.y-1.0),Color("#ded6c2"),1.0)
 		for row in range(1,ceili(frame.size.y/15.0)):
 			var y := frame.position.y+row*15.0
-			draw_line(Vector2(frame.position.x+1.0,y),Vector2(frame.end.x-1.0,y),Color("#1c2025"),1.0)
+			draw_line(Vector2(frame.position.x+1.0,y),Vector2(frame.end.x-1.0,y),Color("#ded6c2"),1.0)
 		var rise := clampf(unit*0.55,1.6,4.5)
 		for tile: Rect2 in data.land:
 			var face := _market_rect(tile,origin,scale)
@@ -424,32 +424,32 @@ class TerrainChart extends Control:
 		return Rect2(origin+rect.position*scale,rect.size*scale)
 
 	func _draw_market_ramp(rect: Rect2) -> void:
-		draw_rect(rect,Color("#30363b"))
+		draw_rect(rect,Color("#cac6b4"))
 		for step in [0.18,0.39,0.60,0.81]:
 			var y := rect.position.y+rect.size.y*float(step)
 			draw_line(Vector2(rect.position.x+1.0,y),Vector2(rect.end.x-1.0,y),MARKET_LINE,1.0)
 
 	func _draw_market_roof(rect: Rect2) -> void:
 		draw_rect(rect,MARKET_ROOF)
-		draw_rect(rect.grow(-0.8),Color("#414951"),false,1.0)
+		draw_rect(rect.grow(-0.8),Color("#b7b6ac"),false,1.0)
 		var table_size := clampf(rect.size.y*0.17,1.4,5.0)
 		for offset in [0.23,0.77]:
 			var center := Vector2(rect.position.x+rect.size.x*float(offset),rect.get_center().y)
-			draw_circle(center+Vector2(0,1.1),table_size,Color("#25282f"))
-			draw_circle(center,table_size,Color("#aea48c"))
+			draw_circle(center+Vector2(0,1.1),table_size,Color("#d7cebe"))
+			draw_circle(center,table_size,Color("#907241"))
 
 	func _draw_market_canopy(rect: Rect2) -> void:
 		draw_rect(rect,MARKET_CANOPY)
 		var trim := clampf(rect.size.x*0.11,1.0,4.0)
 		for x in [rect.position.x,rect.end.x-trim]:
-			draw_rect(Rect2(Vector2(float(x),rect.position.y),Vector2(trim,rect.size.y)),Color("#354245"))
+			draw_rect(Rect2(Vector2(float(x),rect.position.y),Vector2(trim,rect.size.y)),Color("#bcc3af"))
 		for strip in [0.0,0.25,0.5,0.75,1.0]:
 			var y := rect.position.y+rect.size.y*float(strip)
-			draw_line(Vector2(rect.position.x,y),Vector2(rect.end.x,y),Color("#3a484b"),1.0)
+			draw_line(Vector2(rect.position.x,y),Vector2(rect.end.x,y),Color("#b6bfac"),1.0)
 
 	func _draw_market_pin(center: Vector2,radius: float,id: String) -> void:
 		draw_circle(center+Vector2(0,1.1),radius,MARKET_RIM)
-		draw_circle(center,radius,Color("#1b1f23"))
+		draw_circle(center,radius,Color("#dfd7c1"))
 		var ink := MARKET_MINT if id=="nightmarket:shelter" else MARKET_LANTERN
 		var u := radius*0.44
 		var width := maxf(1.0,u*0.38)

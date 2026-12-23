@@ -44,7 +44,7 @@ func _init() -> void:
 
 func _draw() -> void:
 	var unit := maxf(1.0, floorf(minf(size.x / 14.0, size.y / 20.0)))
-	var disc := Vector2(size.x * 0.5, floorf((size.y - 20.0 * unit) * 0.5) + 14.0 * unit)
+	var disc := Vector2(size.x * 0.5, floorf((size.y - 21.0 * unit) * 0.5) + 14.0 * unit)
 	if ink > 0.01:
 		draw_arc(disc, 10.0 * unit, 0.0, TAU, 28, Color(RIBBON_DARK, 0.7 * ink), 2.0 * unit)
 		draw_arc(disc, 8.5 * unit, 0.4, TAU - 0.4, 24, Color(RIBBON_DARK, 0.5 * ink), unit)

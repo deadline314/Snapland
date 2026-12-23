@@ -36,7 +36,7 @@ func _ready() -> void:
 	z_index = 1000
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
-	dim.color = Color(Paper.DEEP, 0.96)
+	dim.color = Color(Paper.SHADE, 0.9)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)

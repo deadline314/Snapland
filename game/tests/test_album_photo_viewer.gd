@@ -86,7 +86,7 @@ func _run() -> void:
 	_check(tile is Button, "collected photo tile is mouse and keyboard actionable")
 	var tile_photo_frame := tile.find_child("SavedPhotoFrame", true, false) as Control if tile != null else null
 	var frame_scale: float = Paper.physical_scale(tile_photo_frame) if tile_photo_frame != null else 1.0
-	_check(tile_photo_frame != null and tile_photo_frame.size.x * frame_scale >= 219 and tile_photo_frame.size.y * frame_scale >= 123, "the album tile gives the real saved image a full 220×124 physical frame")
+	_check(tile_photo_frame != null and tile_photo_frame.size.x * frame_scale >= 188 and tile_photo_frame.size.y * frame_scale >= 100, "the album tile gives the real saved image at least 188×100 on the page")
 	var missing_tile := _overlay.find_child("AlbumPhoto_photo-welcome-game-2", true, false) as Button
 	var missing_label := missing_tile.find_child("SavedPhotoFrame", true, false).get_child(0) as Label if missing_tile != null else null
 	_check(missing_label != null and missing_label.text.contains("糊了") and not missing_label.text.contains("讀取"), "a collected photo without a saved image gets friendly player-facing copy")

@@ -9,6 +9,50 @@ const IslandLayout = preload("res://game/world/island_layout.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
+const Rides = preload("res://game/rides/ride_catalog.gd")
+const StickerMachine = preload("res://game/photo/sticker_machine.gd")
+const Stamps = preload("res://game/photo/stamp_book.gd")
+const Poses = preload("res://game/photo/pose_book.gd")
+const FacePhoto = preload("res://game/ui/face_photo.gd")
+const Party = preload("res://game/story/closing_party.gd")
+
+## The picture that goes with the chosen place: the newest one taken there, or
+## an empty photo in that district's backdrop with only the player's outline.
+class PlacePhoto extends Control:
+	const SHAPE := Vector2(0.8, 1.0)
+	var picture: Texture2D
+	var backdrop: Texture2D
+	var words := ""
+
+	func show_place(taken: Texture2D, cloth: Texture2D, caption: String) -> void:
+		picture = taken
+		backdrop = cloth
+		words = caption
+		queue_redraw()
+
+	func _draw() -> void:
+		var high := minf(size.y - 16.0, (size.x - 24.0) / SHAPE.x)
+		if high < 90.0: return
+		var card := Rect2(-Vector2(high * SHAPE.x, high) * 0.5, Vector2(high * SHAPE.x, high))
+		draw_set_transform(size * 0.5, 0.03, Vector2.ONE)
+		draw_rect(Rect2(card.position + Vector2(4, 6), card.size), Paper.SHADOW)
+		draw_rect(card, Color("#fffdf6"))
+		var foot := maxf(26.0, high * 0.13)
+		var window := Rect2(card.position + Vector2(9, 9), card.size - Vector2(18, 9 + foot))
+		var art := picture if picture != null else backdrop
+		draw_rect(window, Paper.DEEP)
+		if art != null:
+			var whole := art.get_size()
+			var part := window.size / maxf(window.size.x / whole.x, window.size.y / whole.y)
+			draw_texture_rect_region(art, window, Rect2((whole - part) * 0.5, part), Color.WHITE if picture != null else Color(0.55, 0.52, 0.62))
+		if picture == null:
+			var doll := Poses.texture("plain", Progress.appearance, Progress.equipped)
+			var tall := window.size.y * 0.86
+			var wide := minf(tall * doll.get_width() / doll.get_height(), window.size.x)
+			draw_texture_rect(doll, Rect2(window.get_center().x - wide * 0.5, window.end.y - tall, wide, tall), false, Color(0.03, 0.02, 0.06, 0.7))
+		var type := clampi(roundi(foot * 0.56), 13, 20)
+		draw_string(Paper.font(), Vector2(card.position.x, card.end.y - foot * 0.3), words, HORIZONTAL_ALIGNMENT_CENTER, card.size.x, type, Paper.INK)
+		Collage.tape(self, Vector2(0, card.position.y).rotated(0.03) + size * 0.5, 84.0, -0.04, Paper.TAPES[1])
 
 ## What each welcome station is, as one of the shared pixel glyphs.
 class StationIcon extends Control:
@@ -23,14 +67,14 @@ class StationIcon extends Control:
 const SHORT_NAMES := {"harbor":"潮汐","forest":"森林","desert":"沙丘","mountain":"山脈","snow":"雪原","volcano":"火山","sky":"天空","ruins":"遺跡","moon":"月灣","candy":"糖廠","nightmarket":"夜市","circus":"馬戲","toy":"玩具","garden":"花園","hotel":"旅店","cinema":"影城","theatre":"劇場"}
 
 class MapSurface extends Control:
-	const WATER := Color("#0d1a20")
-	const SHORE := Color("#26323a")
-	const LAWN := Color("#1d2a2c")
-	const LANE := Color("#4d5a60")
-	const COAST := Color("#6d7f82")
-	const AVENUE := Color("#aea48c")
-	const PLAZA := Color("#5c6a70")
-	const INK := Color("#8c8a7a")
+	const WATER := Color("#a9c7c4")
+	const SHORE := Color("#ecd9ae")
+	const LAWN := Color("#c2cd98")
+	const LANE := Color("#a08a66")
+	const COAST := Color("#c09a6a")
+	const AVENUE := Color("#fff3d8")
+	const PLAZA := Color("#c79a62")
+	const INK := Color("#6a5445")
 
 	var player := Vector3.INF
 	var dock := Vector3.INF
@@ -47,7 +91,8 @@ class MapSurface extends Control:
 	var _scale := 0.0
 	var _unit := 1.0
 
-	func arrange(menu_scale: float, minimum_station_width: float, minimum_overview_width: float) -> void:
+	## `station_height` > 0 stacks the two indexes beside the chart, stations on top.
+	func arrange(menu_scale: float, minimum_station_width: float, minimum_overview_width: float, station_height := 0.0) -> void:
 		_unit = 1.0 / menu_scale
 		var inset := 8.0 * _unit
 		var gap := 8.0 * _unit
@@ -55,16 +100,25 @@ class MapSurface extends Control:
 		var station_width := maxf(minimum_station_width, area.size.x * 0.24)
 		var overview_width := maxf(minimum_overview_width, area.size.x * 0.18)
 		var chart_width := maxf(0.0, area.size.x - station_width - overview_width - gap * 2.0)
-		walk_chart = Rect2(area.position, Vector2(chart_width, area.size.y))
-		station_index = Rect2(Vector2(walk_chart.end.x + gap, area.position.y), Vector2(station_width, area.size.y))
-		region_overview = Rect2(Vector2(station_index.end.x + gap, area.position.y), Vector2(overview_width, area.size.y))
+		if station_height > 0.0:
+			var side := maxf(minimum_station_width, minimum_overview_width)
+			walk_chart = Rect2(area.position, Vector2(maxf(0.0, area.size.x - side - gap), area.size.y))
+			var column := walk_chart.end.x + gap
+			station_index = Rect2(column, area.position.y, side, station_height)
+			region_overview = Rect2(column, station_index.end.y + gap, side, area.end.y - station_index.end.y - gap)
+		else:
+			walk_chart = Rect2(area.position, Vector2(chart_width, area.size.y))
+			station_index = Rect2(Vector2(walk_chart.end.x + gap, area.position.y), Vector2(station_width, area.size.y))
+			region_overview = Rect2(Vector2(station_index.end.x + gap, area.position.y), Vector2(overview_width, area.size.y))
 
 		var bounds := IslandShape.bounds()
 		if dock.is_finite():
 			bounds = bounds.expand(Vector2(dock.x, dock.z + 3.5))
 		var plot := walk_chart.grow(-10.0 * _unit)
-		plot.position.y += 24.0 * _unit
-		plot.size.y -= 24.0 * _unit
+		# A narrow chart keeps its heading clear of the coast.
+		if station_height <= 0.0:
+			plot.position.y += 24.0 * _unit
+			plot.size.y -= 24.0 * _unit
 		_scale = maxf(0.0, minf(plot.size.x / bounds.size.x, plot.size.y / bounds.size.y))
 		_origin = plot.get_center() - bounds.get_center() * _scale
 		queue_redraw()
@@ -86,9 +140,9 @@ class MapSurface extends Control:
 		draw_rect(walk_chart, WATER)
 		var step := 40.0 * _unit
 		for column in range(1, ceili(walk_chart.size.x / step)):
-			draw_rect(Rect2(roundf(walk_chart.position.x + column * step), walk_chart.position.y, Paper.Board.hair, walk_chart.size.y), Color(1, 1, 1, 0.035))
+			draw_rect(Rect2(roundf(walk_chart.position.x + column * step), walk_chart.position.y, Paper.Board.hair, walk_chart.size.y), Color(1, 1, 1, 0.16))
 		for row in range(1, ceili(walk_chart.size.y / step)):
-			draw_rect(Rect2(walk_chart.position.x, roundf(walk_chart.position.y + row * step), walk_chart.size.x, Paper.Board.hair), Color(1, 1, 1, 0.035))
+			draw_rect(Rect2(walk_chart.position.x, roundf(walk_chart.position.y + row * step), walk_chart.size.x, Paper.Board.hair), Color(1, 1, 1, 0.16))
 		for sheet: Rect2 in [walk_chart, station_index, region_overview]:
 			Paper.Board.outline(get_canvas_item(), sheet, Paper.WOOD)
 		_draw_terrain()
@@ -118,7 +172,7 @@ class MapSurface extends Control:
 		draw_polyline(coast, INK, 1.6 * _unit, true)
 		for region: String in DistrictSites.regions():
 			var plot := district_plot(region)
-			draw_rect(plot, (DistrictSites.SITES[region].ground as Color).lerp(SHORE, 0.82))
+			draw_rect(plot, (DistrictSites.SITES[region].ground as Color).lerp(SHORE, 0.62))
 			draw_rect(plot, INK, false, 1.4 * _unit)
 		for pond: Vector3 in IslandLayout.PONDS:
 			draw_circle(_project_xz(Vector2(pond.x, pond.y)), pond.z * _scale, WATER, true, -1.0, true)
@@ -140,6 +194,8 @@ class MapSurface extends Control:
 			draw_line(_project_xz(Vector2(0, 5)), _project_xz(Vector2(0, 15)), PLAZA, 3.5 * _unit, true)
 			var pier_top := _project_xz(Vector2(dock.x - 2.5, dock.z - 9.5))
 			draw_rect(Rect2(pier_top, Vector2(5, 13) * _scale), PLAZA)
+		for deck: Rect2 in IslandLayout.PIER:
+			draw_rect(Rect2(_project_xz(deck.position), deck.size * _scale), PLAZA)
 		var font := Paper.font()
 		draw_string(font, plaza + Vector2(8, 4) * _unit, "廣場", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(12.0 * _unit), Paper.PAPER)
 		for region: String in DistrictSites.regions():
@@ -151,7 +207,43 @@ class MapSurface extends Control:
 		var claim := DistrictSites.world_rect(region, "claim")
 		return Rect2(_project_xz(claim.position), claim.size * _scale)
 
+	## Every ride has a place for its sticker on the map: dashed until the player
+	## pastes one, then the newest picture taken there.
+	func _draw_rides() -> void:
+		var font := Paper.font()
+		var type := ceili((13.0 if _scale > 1.4 * _unit else 11.0) * _unit)
+		var written: Array[Rect2] = []
+		for id: String in Rides.ROWS:
+			var slip := Rect2(_project_xz(Rides.ROWS[id].at) - Vector2(9, 11) * _unit, Vector2(18, 22) * _unit)
+			var picture := _newest_from("ride:" + id)
+			if Progress.ride_whole(id):
+				draw_rect(slip.grow(2.0 * _unit), Paper.TICKET)
+				if picture != null: draw_texture_rect(picture, slip, false)
+				else: draw_rect(slip, Rides.ROWS[id].tint)
+			else:
+				draw_rect(slip, Color(Paper.TICKET, 0.75))
+				Collage.dashes(self, slip, Paper.GOLD)
+				Collage.glyph(self, "camera", slip.get_center(), Color(Paper.GOLD, 0.8), 1.3 * _unit)
+			var words := str(Rides.ROWS[id].name)
+			var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
+			var at := Vector2(clampf(slip.get_center().x - wide * 0.5, walk_chart.position.x + 2.0, walk_chart.end.x - wide - 2.0), slip.end.y + 12.0 * _unit)
+			var label := Rect2(at - Vector2(0, type), Vector2(wide, type * 1.2))
+			# Two rides side by side: the second name goes above its slip.
+			if written.any(func(other: Rect2) -> bool: return other.intersects(label)):
+				at.y = slip.position.y - 4.0 * _unit
+				label.position.y = at.y - type
+				if written.any(func(other: Rect2) -> bool: return other.intersects(label)): continue
+			written.append(label)
+			draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, ceili(4.0 * _unit), Color(Paper.TICKET, 0.85))
+			draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.INK)
+
+	static func _newest_from(source: String) -> Texture2D:
+		for index in range(Progress.prints.size() - 1, -1, -1):
+			if Progress.prints[index].source == source: return StickerMachine.thumbnail(str(Progress.prints[index].frame))
+		return null
+
 	func _draw_markers() -> void:
+		_draw_rides()
 		if not event_area.is_empty():
 			_draw_event(project(event_area.center), float(event_area.radius) * _scale)
 		if not thief_area.is_empty():
@@ -165,9 +257,22 @@ class MapSurface extends Control:
 			draw_rect(Rect2(point - Vector2.ONE * 3.0 * _unit, Vector2.ONE * 6.0 * _unit), Paper.GOLD)
 		if player.is_finite():
 			var point := project(player)
-			_sticker(point, 7.0 * _unit)
-			draw_rect(Rect2(point - Vector2.ONE * 5.0 * _unit, Vector2.ONE * 10.0 * _unit), Paper.PAPER)
-			draw_rect(Rect2(point - Vector2.ONE * 2.0 * _unit, Vector2.ONE * 4.0 * _unit), Paper.DEEP)
+			_draw_player(point)
+
+	## The player's own face in a white frame, pinned by a point at its foot.
+	func _draw_player(point: Vector2) -> void:
+		var frame := Rect2(point + Vector2(-13, -34) * _unit, Vector2(26, 28) * _unit)
+		draw_rect(Rect2(frame.position + Vector2(1, 3) * _unit, frame.size), Paper.SHADOW)
+		draw_colored_polygon(PackedVector2Array([point, point + Vector2(-6, -8) * _unit, point + Vector2(6, -8) * _unit]), Color.WHITE)
+		draw_rect(frame, Color.WHITE)
+		var inside := frame.grow(-2.5 * _unit)
+		draw_rect(inside, Color("#7c2d38"))
+		var doll := Poses.texture("plain", Progress.appearance, Progress.equipped)
+		var head := FacePhoto.head_of(doll)
+		if head.size.x < 1.0: return
+		var fit := minf(inside.size.x / head.size.x, inside.size.y / head.size.y)
+		var extent := head.size * fit
+		draw_texture_rect_region(doll, Rect2(inside.get_center().x - extent.x * 0.5, inside.end.y - extent.y, extent.x, extent.y), head)
 
 	## A resident errand's next stop: a faint square (it is only roughly there) and a flag.
 	func _draw_errand(point: Vector2) -> void:
@@ -195,8 +300,8 @@ class MapSurface extends Control:
 	## Each sheet's name in its corner, and north.
 	func _draw_headings() -> void:
 		var at := Vector2(10.0, 8.0) * _unit
-		_label_strip(walk_chart.position + at, "步行圖")
-		_label_strip(station_index.position + at, "站點")
+		_label_strip(walk_chart.position + at, "全島")
+		_label_strip(station_index.position + at, "攤位")
 		_label_strip(region_overview.position + at, "各區")
 		var north := Vector2(walk_chart.end.x - 20.0 * _unit, walk_chart.position.y + 10.0 * _unit)
 		draw_colored_polygon(PackedVector2Array([north, north + Vector2(-5, 10) * _unit, north + Vector2(5, 10) * _unit]), Paper.PAPER)
@@ -226,6 +331,7 @@ var _workspace: GridContainer
 var _detail_body: BoxContainer
 var _detail_title: Label
 var _detail_text: Label
+var _photo: PlacePhoto
 var _selected: Button
 var _stations: Array[Button] = []
 var _gates: Array[Button] = []
@@ -271,7 +377,7 @@ func _ready() -> void:
 	frame.name = "IslandChartFrame"
 	frame.add_theme_stylebox_override("panel", Paper.plaque())
 	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	frame.size_flags_stretch_ratio = 2.4
+	frame.size_flags_stretch_ratio = 3.0
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_workspace.add_child(frame)
 	_canvas = MapSurface.new()
@@ -315,11 +421,16 @@ func _ready() -> void:
 	_detail_text = Paper.label("", 17, Paper.INK)
 	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	title_stack.add_child(_detail_title)
 	_detail_body.add_child(_detail_text)
+	_photo = PlacePhoto.new()
+	_photo.name = "DestinationPhoto"
+	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_photo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_photo.clip_contents = true
+	_detail_body.add_child(_photo)
 
-	var legend := Paper.label("白方塊：你　金框：目的地　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這附近" if not thief_area.is_empty() else "") + ("　小旗：工作" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
+	var legend := Paper.label("大頭照：你　紅框：目的地　相機：還沒拍過的設施　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這附近" if not thief_area.is_empty() else "") + ("　小旗：工作" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
 	legend.name = "IslandMapLegend"
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Drawn above the focused back stub's rim, which reaches up past the footer.
@@ -370,10 +481,10 @@ func _mark_pick(button: Button) -> void:
 	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	star.autowrap_mode = TextServer.AUTOWRAP_OFF
 	button.add_child(star)
-	# Pinned inside the button's top-right corner so it never widens the map.
+	# Pinned on the button's top-right corner, clear of a two-character name.
 	star.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	star.offset_left = -16
-	star.offset_top = 1
+	star.offset_left = -8
+	star.offset_top = -7
 
 func _connect_selection(button: Button, select: Callable) -> void:
 	button.pressed.connect(select)
@@ -394,7 +505,7 @@ func _make_button(text: String, node_name: String, station := false) -> Button:
 
 func _map_button_style(selected: bool, station: bool) -> StyleBox:
 	# Station keys: a dark cell until chosen, then solid amber.
-	var style := Paper.button_box(Paper.GOLD if selected else Paper.DEEP_TEAL, Paper.GOLD if selected else Paper.WOOD, 0)
+	var style := Paper.button_box(Paper.GOLD if selected else Paper.KEY, Paper.GOLD if selected else Paper.WOOD, 0)
 	style.content_margin_left = 2
 	style.content_margin_right = 2
 	style.content_margin_top = 14 if station else 2
@@ -408,7 +519,7 @@ func _style_button(button: Button, selected: bool) -> void:
 		normal = _selected_station_style if selected else _station_style
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, normal)
-	var ink := Paper.TICKET_INK if selected else Paper.PAPER
+	var ink := Paper.ON_ACCENT if selected else Paper.PAPER
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, ink)
 
@@ -419,6 +530,8 @@ func _layout_map_buttons() -> void:
 	var compact := get_viewport().get_visible_rect().size.x * menu_scale < 1100.0
 	_workspace.columns = 1 if compact else 2
 	_detail_body.vertical = not compact
+	_photo.visible = not compact
+	_detail_text.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	# Large text in a small window needs the row; the chart marks speak for themselves.
 	(get_node("IslandMapLegend") as Control).visible = not compact or Paper.text_scale() < 1.1
 	var unit := 1.0 / menu_scale
@@ -432,13 +545,18 @@ func _layout_map_buttons() -> void:
 	var station_header := hub_size.y + 11.0 * unit
 	var overview_header := 34.0 * unit
 	var station_width := maxf(218.0 * unit, maxf(hub_size.x + 107.0 * unit, 4.0 * station_hit.x + 30.0 * unit))
-	# A short window trades one row of gates for one more column.
-	var gate_columns := 4 if compact else 3
+	# Four across fits a short window as well as the column beside the big chart.
+	var gate_columns := 4
 	var overview_width := maxf(164.0 * unit, gate_columns * overview_hit.x + (gate_columns * 6.0 + 8.0) * unit)
-	var content_height := maxf(station_header + 3.0 * station_hit.y, overview_header + ceilf(float(_gates.size()) / gate_columns) * overview_hit.y)
-	_canvas.custom_minimum_size = Vector2(maxf(600.0 * unit, station_width + overview_width + 165.0 * unit),
-		maxf(220.0 * unit if compact else 0.0, content_height + 24.0 * unit))
-	_canvas.arrange(menu_scale, station_width, overview_width)
+	var station_height := station_header + 3.0 * station_hit.y + 20.0 * unit
+	var gate_height := overview_header + ceilf(float(_gates.size()) / gate_columns) * overview_hit.y
+	if compact:
+		_canvas.custom_minimum_size = Vector2(maxf(600.0 * unit, station_width + overview_width + 165.0 * unit),
+			maxf(220.0 * unit, maxf(station_header + 3.0 * station_hit.y, gate_height) + 24.0 * unit))
+		_canvas.arrange(menu_scale, station_width, overview_width)
+	else:
+		_canvas.custom_minimum_size = Vector2(600.0 * unit, station_height + gate_height + 40.0 * unit)
+		_canvas.arrange(menu_scale, station_width, overview_width, station_height)
 	var stations := _canvas.station_index
 	_hub.position = Vector2(stations.end.x - hub_size.x - 8.0 * unit, stations.position.y + 5.0 * unit)
 	_hub.custom_minimum_size = hub_size
@@ -484,6 +602,7 @@ func _select_hub() -> void:
 		return
 	_detail_title.text = "海風碼頭｜你下船的地方"
 	_detail_text.text = "在地圖的最南邊。沿著木棧橋往北走就會到廣場。"
+	_show_photo("welcome", "")
 
 func _select_game(button: Button, game_id: String, number: int, game: Dictionary) -> void:
 	var point := _position(game_id)
@@ -491,6 +610,7 @@ func _select_game(button: Button, game_id: String, number: int, game: Dictionary
 		return
 	_detail_title.text = "第 %02d 站｜%s" % [number, str(game.get("name", game_id))]
 	var goal := str(game.get("goal", "先玩一局再說。"))
+	_show_photo("welcome", "photo-welcome-game-%d" % number)
 	_detail_text.text = goal if not point.is_finite() else "%s｜%s\n%s" % [_bearing(point), IslandShape.area_at(Vector2(point.x, point.z)), goal]
 
 func _select_zone(button: Button, zone: Dictionary) -> void:
@@ -499,6 +619,7 @@ func _select_zone(button: Button, zone: Dictionary) -> void:
 	var point := _position("gate:" + region) if playable else Vector3.INF
 	if not _set_map_selection(button, point):
 		return
+	_show_photo(region, "")
 	var threshold := RegionRoutes.threshold(region) if playable else int(zone.get("threshold", 0))
 	var remaining := maxi(threshold - _normal_count, 0)
 	var arrival := ("可以去了" if remaining == 0 else "還進不去") if playable else "還沒開"
@@ -510,6 +631,18 @@ func _select_zone(button: Button, zone: Dictionary) -> void:
 		_detail_text.text = progress + "\n" + location
 	else:
 		_detail_text.text = "%s\n%s" % [str(zone.get("theme", "沒有人說過裡面有什麼。")), progress]
+
+## The game's own print, or the newest one the player made in that district.
+func _show_photo(region: String, game_photo: String) -> void:
+	var taken: Texture2D
+	if game_photo.is_empty():
+		for index in range(Progress.prints.size() - 1, -1, -1):
+			if Progress.prints[index].zone == region:
+				taken = StickerMachine.thumbnail(str(Progress.prints[index].frame))
+				break
+	else: taken = StickerMachine.thumbnail(Party.frame_path(Progress, game_photo))
+	var cloth := Stamps.art("bg_" + region) if Stamps.ZONES.has(region) else null
+	_photo.show_place(taken, cloth, "你在這裡拍的" if taken != null else "這裡還沒拍過")
 
 func _set_map_selection(button: Button, point: Vector3) -> bool:
 	if button == _selected:

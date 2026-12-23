@@ -158,5 +158,5 @@ class Sticker extends Control:
 		if photo != null:
 			draw_texture_rect(photo, face, false)
 		else:
-			draw_rect(face, Kit.Paper.DEEP_TEAL)
+			draw_rect(face, Kit.Paper.KEY_LIT)
 			Kit.glyph(self, "album", face.get_center(), Kit.Paper.TEAL, maxf(2.0, roundf(body.x / 40.0)))

@@ -138,8 +138,9 @@ func _draw() -> void:
 		widths.append(roundf(font.get_string_size(Prompts.cap(action), HORIZONTAL_ALIGNMENT_LEFT, -1, type).x + pad * 1.4))
 		total += widths[-1] + pad * 0.8
 	var plate := Rect2(roundf((size.x - total) * 0.5), roundf(size.y - lift / factor - tall), roundf(total * _wipe), tall)
-	draw_rect(plate, Color(Paper.DEEP, 0.92))
-	draw_rect(Rect2(plate.position, Vector2(4.0, tall)), Paper.GOLD)
+	Paper.Board.lift(get_canvas_item(), plate, 6.0)
+	draw_rect(plate, Paper.FRAME)
+	Paper.Board.grain(get_canvas_item(), plate)
 	draw_rect(Rect2(plate.position.x, plate.end.y - Paper.Board.hair, plate.size.x, Paper.Board.hair), Paper.WOOD)
 	if _wipe < 1.0: return
 	var baseline := roundf(plate.position.y + (tall + font.get_ascent(type) - font.get_descent(type)) * 0.5)
@@ -147,6 +148,6 @@ func _draw() -> void:
 	for index in widths.size():
 		draw_rect(Rect2(x, plate.position.y + roundf(tall * 0.16), widths[index], roundf(tall * 0.68)), Paper.GOLD)
 		var cap := Prompts.cap(str(lesson.caps[index]))
-		draw_string(font, Vector2(roundf(x + pad * 0.7), baseline), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.TICKET_INK)
+		draw_string(font, Vector2(roundf(x + pad * 0.7), baseline), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
 		x += widths[index] + pad * 0.8
 	draw_string(font, Vector2(x, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.PAPER)

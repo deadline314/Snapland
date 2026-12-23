@@ -32,6 +32,9 @@ const VELVET := Color("#5c2440")
 const KRAFT := Color("#e2c48e")
 ## The shared overlays are screens of the park's staff terminal: black plates,
 ## cold hairlines, bone text, amber for what matters, red for what went wrong.
+## Key caps drawn on the stage itself, which is dark in every district.
+const KEY_FACE := Color("#12181d")
+const KEY_EDGE := Color("#667680")
 const TERM_PLATE := Color("#0d1216")
 const TERM_HAIR := Color("#2b363d")
 const TERM_HAIR_LIT := Color("#667680")
@@ -286,8 +289,8 @@ func key_cap(center: Vector2, content: String, pressed := false, font_size := 20
 	var width := maxf(40.0, label_width(content, font_size) + 22.0)
 	var height := font_size + 16.0
 	var rect := Rect2(center.x - width * 0.5, center.y - height * 0.5, width, height).abs()
-	draw_rect(rect, GOLD if pressed else Paper.KEY)
-	Paper.Board.outline(get_canvas_item(), rect, GOLD if pressed else Paper.HAIR_LIT, 2.0)
+	draw_rect(rect, GOLD if pressed else KEY_FACE)
+	Paper.Board.outline(get_canvas_item(), rect, GOLD if pressed else KEY_EDGE, 2.0)
 	if _font != null:
 		var extent := _font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 		draw_string(_font, Vector2(center.x - extent.x * 0.5, center.y + (_font.get_ascent(font_size) - _font.get_descent(font_size)) * 0.5), content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK if pressed else CREAM)

@@ -11,7 +11,7 @@ var options := {"screens": "", "text": "1.0", "still": "0", "region": "", "night
 var main: Node
 var out := ""
 
-const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm"]
+const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow"]
 
 
 func _ready() -> void:
@@ -244,6 +244,12 @@ func _open_region_games() -> void:
 
 func _open_explore() -> void:
 	main._show_exploration("explore-3")
+
+func _open_explore_flower() -> void:
+	main._show_exploration("explore-1")
+
+func _open_explore_shadow() -> void:
+	main._show_exploration("explore-2")
 
 func _open_tutorial() -> void:
 	main._open_tutorial("game-001", "ticket")

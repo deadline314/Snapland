@@ -24,10 +24,11 @@ const ResidentErrands = preload("res://game/story/resident_errands.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const FailReplayViewer = preload("res://game/ui/fail_replay_viewer.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
+const StickerMachine = preload("res://game/photo/sticker_machine.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 ## Each album category is a postage stamp of its own colour.
-const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "time": Paper.PAPER, "fail": Paper.TEAL}
+const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "own": Paper.KEY_LIT, "time": Paper.PAPER, "fail": Paper.TEAL}
 const PAGE_SIZE := 4
 const MAX_PHOTO_FRAME_CANDIDATES := 12
 const MAX_LEGACY_UI_PHOTO_BYTES := 16 * 1024 * 1024
@@ -35,6 +36,27 @@ const MAX_LEGACY_UI_PHOTO_BYTES := 16 * 1024 * 1024
 ## The page the photos are pinned to; the journal sheet behind shows through.
 class BookSpread extends Control:
 	pass
+
+
+## Four stickers across are two on each page of the album: the rings between the
+## pages keep their own space.
+class StickerPages extends GridContainer:
+	## Width left free in the middle, 0 for a plain grid.
+	var rings := 0.0:
+		set(value):
+			rings = value
+			queue_sort()
+
+	func _notification(what: int) -> void:
+		if what != NOTIFICATION_SORT_CHILDREN or rings <= 0.0 or columns != 4: return
+		var gap := float(get_theme_constant("h_separation"))
+		var wide := (size.x - rings - gap * 2.0) * 0.25
+		var shown := 0
+		for tile: Control in get_children():
+			if not tile.visible: continue
+			var column := shown % 4
+			shown += 1
+			fit_child_in_rect(tile, Rect2(column * (wide + gap) + ((rings - gap) if column > 1 else 0.0), tile.position.y, wide, tile.size.y))
 
 var _progress: Node
 var _definitions: Array = []
@@ -60,6 +82,7 @@ var _normal_button: Button
 var _devil_button: Button
 var _time_button: Button
 var _fail_button: Button
+var _own_button: Button
 var _game_photo_texture_cache: Dictionary = {}
 var _thumbnail_decode_count := 0
 var _original_decode_count := 0
@@ -142,7 +165,7 @@ func _ready() -> void:
 	_bottom_spacer=Control.new()
 	_bottom_spacer.name="AlbumBottomControlClearance"
 	_scroll_content.add_child(_bottom_spacer)
-	_spread=GridContainer.new()
+	_spread=StickerPages.new()
 	_spread.name="AlbumPhotoGrid"
 	_spread.columns=2
 	_spread.add_theme_constant_override("h_separation",16)
@@ -161,12 +184,15 @@ func _ready() -> void:
 	_normal_button.name="AlbumTab_normal"
 	_devil_button=Paper.button("小惡魔  0 / 12",func(): _set_category("devil"),_tabs)
 	_devil_button.name="AlbumTab_devil"
+	_own_button=Paper.button("自己印  0",func(): _set_category("own"),_tabs)
+	_own_button.name="AlbumTab_own"
+	_own_button.tooltip_text="你在拍貼機印的都在這裡"
 	_time_button=Paper.button("四時明信片  0 / 4",func(): _set_category("time"),_tabs)
 	_time_button.name="AlbumTab_time"
 	_fail_button=Paper.button("失敗拍貼  0 / 0",func(): _set_category("fail"),_tabs)
 	_fail_button.name="AlbumTab_fail"
 	_fail_button.tooltip_text="都是糗照，可以重播"
-	for button in [_normal_button,_devil_button,_time_button,_fail_button]:
+	for button in [_normal_button,_devil_button,_own_button,_time_button,_fail_button]:
 		button.custom_minimum_size=Vector2(0,44)
 		var category := str(button.name).trim_prefix("AlbumTab_")
 		Collage.dress(button,"stamp",TAB_TONES.keys().find(category),"",TAB_TONES[category])
@@ -263,14 +289,14 @@ func _refresh_book() -> void:
 		return
 	_photo_details.text = _category_prompt()
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
-	_collection_state.visible = not any_photos and _category != "fail"
+	_collection_state.visible = not any_photos and _category not in ["fail","own"]
 	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
 	_time_button.visible=_region=="welcome"
-	for tab in [_normal_button,_devil_button,_time_button,_fail_button]:
+	for tab in [_normal_button,_devil_button,_own_button,_time_button,_fail_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
 		if art!=null: art.set_chosen(str(tab.name)=="AlbumTab_"+_category)
 	_fail_button.visible=not _arcade_games().is_empty()
-	_empty_message.text="這頁還是空的。"
+	_empty_message.text="你還沒印過拍貼。去找一台拍貼機，拍完可以自己貼。" if _category=="own" else "這頁還是空的。"
 	var entries := _entries()
 	if _region=="nightmarket" and entries.is_empty():
 		_empty_message.text="夜市的攤子還沒有擺出來。"
@@ -348,6 +374,7 @@ func _set_tab_labels(scale_factor: float) -> bool:
 	_normal_button.tooltip_text = Programme.HINT if special else ""
 	_devil_button.tooltip_text = Programme.ENCORE_HINT if special else ""
 	_time_button.text = ("四時 %d / %d" if compact else "時段與事件  %d / %d") % [time_count,_time_total()]
+	if is_instance_valid(_own_button): _own_button.text = ("自己印 %d" if compact else "自己印  %d") % _prints().size()
 	if is_instance_valid(_fail_button):
 		_fail_button.text = ("失敗 %d / %d" if compact else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
 	return normal + devil + time_count > 0
@@ -358,6 +385,7 @@ func _apply_responsive_spread_columns() -> void:
 	var physical_width := get_viewport_rect().size.x * Paper.physical_scale(self)
 	var wide_layout := physical_width >= 1200.0
 	_spread.columns=4 if wide_layout else 2
+	(_spread as StickerPages).rings=roundf(get_viewport_rect().size.x*0.081) if wide_layout else 0.0
 	_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if is_instance_valid(_spread_surface):
 		_spread_surface.custom_minimum_size.y=(_spread.get_combined_minimum_size().y+4.0/Paper.physical_scale(self)) if _spread.get_child_count()>0 else 0.0
@@ -373,6 +401,15 @@ func _apply_responsive_spread_columns() -> void:
 		for entry_index in range(_spread.get_child_count()):
 			(_spread.get_child(entry_index) as Control).visible=entry_index>=_page*_page_capacity() and entry_index<(_page+1)*_page_capacity()
 		call_deferred("_fit_album_cards_to_available_height")
+		# Containers settle a frame later while the page is still swinging in.
+		if not get_tree().process_frame.is_connected(_fit_album_cards_to_available_height):
+			get_tree().process_frame.connect(_fit_album_cards_to_available_height, CONNECT_ONE_SHOT)
+
+## Height between the first row and the pager, in this page's own units so the
+## entrance animation cannot change it.
+func _room_for_cards() -> float:
+	var to_page := get_global_transform().affine_inverse()
+	return (to_page*_nav.global_position).y-(to_page*_spread.global_position).y-2.0
 
 func _compact_cards() -> bool:
 	return get_viewport_rect().size.y*Paper.physical_scale(self)<550.0
@@ -413,7 +450,7 @@ func _fit_album_cards_to_available_height() -> void:
 		var tile := child as Control
 		if not tile.visible or tile.get_child_count()==0:
 			continue
-		var available := (_nav.get_global_rect().position.y-_spread.get_global_rect().position.y-2.0-gap*(rows-1.0))/rows
+		var available := (_room_for_cards()-gap*(rows-1.0))/rows
 		var natural := (tile.get_child(0) as Control).get_combined_minimum_size().y
 		var roomy := (98.0 if _compact_cards() else 340.0)/Paper.physical_scale(self)
 		var fitted := maxf(natural,minf(roomy,available)) if available>0.0 else maxf(natural,roomy)
@@ -439,7 +476,7 @@ func _page_capacity() -> int:
 	for tile in _spread.get_children():
 		if tile.get_child_count()>0:
 			row_height=maxf(row_height,(tile.get_child(0) as Control).get_combined_minimum_size().y)
-	var available := _nav.get_global_rect().position.y-_spread.get_global_rect().position.y-2.0
+	var available := _room_for_cards()
 	var two_rows := row_height>0.0 and available>=2.0*row_height+_spread.get_theme_constant("v_separation")
 	if wide: return PAGE_SIZE*2 if two_rows else PAGE_SIZE
 	return PAGE_SIZE if two_rows else 2
@@ -491,6 +528,15 @@ func _entries() -> Array[Dictionary]:
 			# Island events' souvenir stickers share the page: they too are moments of the day.
 			for row: Dictionary in IslandEventCatalog.EVENTS:
 				entries.append(_entry(str(row.sticker),str(row.title),str(row.how)))
+		"own":
+			# The newest sticker is on the first page.
+			var prints := _prints()
+			for index in range(prints.size()-1,-1,-1):
+				var print_entry := _entry("print-%d" % index,str(prints[index].title),"在%s印的。" % RegionRoutes.title(str(prints[index].zone)))
+				print_entry.print_frame=str(prints[index].frame)
+				print_entry.foil=bool(prints[index].foil)
+				entries.append(print_entry)
+			return entries
 		"fail":
 			for game in _arcade_games():
 				var entry := _entry("fail-"+str(game.id),str(game.name)+" · 失敗","輸一次就會有，不會算進拍貼數。")
@@ -512,6 +558,7 @@ func _category_prompt() -> String:
 		return "終場節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
 	match _category:
 		"devil": return "小惡魔拍貼｜點空的格子可以補拍，但是補拍不算過關。"
+		"own": return "自己印的拍貼｜都是你在拍貼機拍完、自己貼的。"
 		"time": return "明信片與事件｜換時段去拍，或是剛好遇到。"
 		"fail": return "失敗拍貼｜每一款第一次輸掉的樣子，點了就會重播。"
 		_:
@@ -566,7 +613,11 @@ func _fail_count() -> int:
 			if _progress.fail_stickers.has(str(game.id)): count+=1
 	return count
 
+func _prints() -> Array:
+	return _progress.prints if _progress!=null and "prints" in _progress else []
+
 func _collected(entry: Dictionary) -> bool:
+	if entry.has("print_frame"): return true
 	if entry.has("fail_game"):
 		return _progress.fail_stickers.has(str(entry.fail_game))
 	return _progress.photos.has(entry.id)
@@ -581,7 +632,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	tile.name="AlbumPhoto_"+str(entry.id)
 	var menu_scale := Paper.physical_scale(self)
 	var compact_layout := _compact_cards()
-	tile.custom_minimum_size=Vector2(232.0/menu_scale,(98.0 if compact_layout else 200.0)/menu_scale)
+	tile.custom_minimum_size=Vector2(200.0/menu_scale,(98.0 if compact_layout else 160.0)/menu_scale)
 	tile.set_meta("menu_base_minimum",tile.custom_minimum_size)
 	tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile.focus_mode=Control.FOCUS_ALL
@@ -606,7 +657,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	var photo_frame := PanelContainer.new()
 	photo_frame.name="SavedPhotoFrame"
 	photo_frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	photo_frame.custom_minimum_size=Vector2(144.0/menu_scale,81.0/menu_scale) if compact_layout else Vector2(220.0/menu_scale,124.0/menu_scale)
+	photo_frame.custom_minimum_size=Vector2(144.0/menu_scale,81.0/menu_scale) if compact_layout else Vector2(188.0/menu_scale,100.0/menu_scale)
 	photo_frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	photo_frame.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	if compact_layout:
@@ -621,13 +672,15 @@ func _photo_tile(entry: Dictionary) -> Control:
 	frame_style.content_margin_bottom=4.0/menu_scale
 	photo_frame.add_theme_stylebox_override("panel",frame_style)
 	content_row.add_child(photo_frame)
-	var texture := (_fail_texture(str(entry.fail_game)) if entry.has("fail_game") else _saved_texture(str(entry.id))) if collected else null
+	var texture: Texture2D = null
+	if entry.has("print_frame"): texture = StickerMachine.thumbnail(str(entry.print_frame))
+	elif collected: texture = _fail_texture(str(entry.fail_game)) if entry.has("fail_game") else _saved_texture(str(entry.id))
 	if texture!=null:
 		var thumbnail := TextureRect.new()
 		thumbnail.texture=texture
 		thumbnail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		thumbnail.custom_minimum_size=Vector2.ZERO if compact_layout else Vector2(220.0/menu_scale,124.0/menu_scale)
+		thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED if entry.has("print_frame") else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumbnail.custom_minimum_size=Vector2.ZERO if compact_layout else Vector2(180.0/menu_scale,92.0/menu_scale)
 		thumbnail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		thumbnail.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -663,6 +716,9 @@ func _photo_tile(entry: Dictionary) -> Control:
 		tile.tooltip_text="翻看照片"
 	if collected and entry.has("story_errand"):
 		status.text="已收藏 · 工作"
+	if entry.has("print_frame"):
+		status.text="閃亮版" if bool(entry.foil) else "自己印的"
+		tile.tooltip_text="放大看"
 	if entry.has("fail_game"):
 		status.text="已收藏 · 可重播" if collected else "你還沒輸過"
 		tile.tooltip_text="重播" if collected else "輸一次就會有"
@@ -670,7 +726,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		status.text="已收藏 · "+("補拍" if _progress.photos[entry.id].get("acquisition_method","")=="retake" else "遊戲")
 	if not collected and entry.has("game_id"):
 		status.text="可以補拍" if _progress.has_attempted_game(str(entry.game_id)) else "先練再補拍"
-	if collected: status.add_theme_color_override("font_color",Color("#4a4636"))
+	if collected: status.add_theme_color_override("font_color",Paper.DEEP_TEAL)
 	if not stop.is_empty() and not collected:
 		status.text = PostcardStops.TYPES[stop.kind] + " · " + str(stop.spot)
 	status.name="AlbumPhotoStatus"
@@ -696,6 +752,9 @@ func _set_children_mouse_ignored(node: Node) -> void:
 func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	if entry.has("fail_game"):
 		_open_fail_replay(entry,tile)
+		return
+	if entry.has("print_frame"):
+		_open_print(entry,tile)
 		return
 	if not _progress.photos.has(entry.id):
 		if entry.has("game_id"):
@@ -755,6 +814,19 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	viewer.focus_resolver = _resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,replay,back)
 	modal_overlay.add_child(viewer)
+
+func _open_print(entry: Dictionary, tile: Button) -> void:
+	var texture := StickerMachine.thumbnail(str(entry.print_frame))
+	var modal_overlay := _find_modal_overlay()
+	if texture == null or modal_overlay == null:
+		_photo_details.text="這張照片打不開。"
+		return
+	var viewer := PhotoViewer.new()
+	viewer.source_label=str(entry.instructions)
+	viewer.focus_resolver=_resolve_origin.bind(tile.name)
+	viewer.setup(texture,str(entry.title),tile,Callable(),{})
+	modal_overlay.add_child(viewer)
+
 
 ## Resizing can change a spread from four slots to two while a photo is
 ## open. Resolve the replacement by id, including its new page.

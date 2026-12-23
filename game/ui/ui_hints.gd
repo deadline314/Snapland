@@ -11,7 +11,7 @@ const LONGEST := 16
 ## By node name.
 const BY_NAME := {
 	"MenuBackButton": "回到上一個畫面",
-	"PauseResumeButton": "關閉終端，回到園區",
+	"PauseResumeButton": "蓋上拍貼本，回去玩",
 	"PauseMapButton": "看你在哪裡、各區要幾張",
 	"PauseAlbumButton": "看已經拍到的相片",
 	"PauseWardrobeButton": "換外觀、用代幣買衣服",

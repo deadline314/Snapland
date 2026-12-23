@@ -1,6 +1,5 @@
 extends SceneTree
 
-const Album = preload("res://game/ui/collection_book_panel.gd")
 const Stamps = preload("res://game/ui/achievement_stamp_book.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
@@ -49,7 +48,7 @@ func _run() -> void:
 	panel.name = "AdaptiveMenuPanel"
 	panel.custom_minimum_size = Vector2(780, 540) if root.size.x == 800 else Vector2(1100, 640)
 	center.add_child(panel)
-	var album = Album.new()
+	var album = (load("res://game/ui/collection_book_panel.gd") as GDScript).new()
 	album.setup(progress, Catalog.definitions("harbor"), [], Callable())
 	panel.add_child(album)
 	await frames()

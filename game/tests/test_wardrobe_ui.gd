@@ -34,7 +34,7 @@ func _run() -> void:
 	if appearance_tab!=null and closet_tab!=null:
 		var active_tab_style := appearance_tab.get_theme_stylebox("pressed") as Paper.Board
 		var inactive_tab_style := closet_tab.get_theme_stylebox("normal") as Paper.Board
-		_check(active_tab_style!=null and inactive_tab_style!=null and active_tab_style.bg_color==Paper.PAPER and active_tab_style.bg_color!=inactive_tab_style.bg_color,"selected tab face reads as the active fitting-room page, not another idle control")
+		_check(active_tab_style!=null and inactive_tab_style!=null and active_tab_style.bg_color==Paper.GOLD and active_tab_style.bg_color!=inactive_tab_style.bg_color,"selected tab face reads as the active fitting-room page, not another idle control")
 		var active_ink := appearance_tab.get_theme_color("font_pressed_color")
 		_check(_contrast(active_ink,active_tab_style.bg_color)>=4.5,"selected tab pressed text keeps readable contrast against its actual face")
 		_check(appearance_tab.get_theme_color("font_color")==active_ink and appearance_tab.get_theme_color("font_hover_color")==active_ink and appearance_tab.get_theme_color("font_focus_color")==active_ink,"selected tab text keeps one readable ink in normal, hovered, pressed and focused states")
@@ -48,7 +48,7 @@ func _run() -> void:
 	main.wardrobe_panel._apply_responsive_profile(1.0)
 	_check(main.wardrobe_panel.preview.custom_minimum_size.y==265 and main.wardrobe_panel.controls.get_theme_constant("separation")==6,"resizing back restores the standard fitting-room profile")
 	var fitting_frame_style := fitting_frame.get_theme_stylebox("panel") as Paper.Board
-	_check(fitting_frame_style!=null and fitting_frame_style.shadow_size==0 and fitting_frame_style.bg_color.get_luminance()<0.2,"preview frame is a flat dark plate")
+	_check(fitting_frame_style!=null and fitting_frame_style.shadow_size==0 and fitting_frame_style.bg_color==Paper.fitting_frame().bg_color,"preview frame is a flat sheet of the album's paper")
 	var frame_rect_before_motion_toggle := fitting_frame.get_global_rect()
 	Paper.set_reduced_motion(true)
 	_check(Paper.reduced_motion() and fitting_frame_style.shadow_size==0 and fitting_frame.get_global_rect()==frame_rect_before_motion_toggle,"the plate and preview bounds stay put when reduced motion is enabled")

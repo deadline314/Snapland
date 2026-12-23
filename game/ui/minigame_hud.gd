@@ -446,7 +446,7 @@ func _overlay(node_name: String) -> ColorRect:
 	var layer := ColorRect.new()
 	layer.name = node_name
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.color = Color(Paper.DEEP, 0.8)
+	layer.color = Color(Paper.SHADE, 0.72)
 	layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	return layer
 

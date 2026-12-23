@@ -2,7 +2,6 @@ extends Node
 ## Fail stickers: the arcade fail hook, capture once per game, storage caps,
 ## the album tab and that collections and thresholds stay untouched.
 
-const DrawerPlayer := preload("res://game/tests/test_lost_drawers.gd").Pilot
 const MAIN_SCENE := preload("res://game/main.tscn")
 const Base = preload("res://game/minigames/arcade/arcade_driver.gd")
 const Session = preload("res://game/minigames/session.gd")
@@ -81,7 +80,7 @@ func _every_arcade_game_reaches_its_fail() -> void:
 			var game: RefCounted = (load("res://game/minigames/arcade/%s_driver.gd" % definition.mode) as Script).new()
 			game.round_seed = 4
 			game.reset(false, "noon")
-			var drawers := DrawerPlayer.new() if pattern == "mismatch" else null
+			var mismatch: bool = pattern == "mismatch"
 			# A held key from the demo is not a new press. Start the input
 			# clock when the player actually has control and bound bad drivers.
 			for tick in 100:
@@ -95,8 +94,8 @@ func _every_arcade_game_reaches_its_fail() -> void:
 			for tick in 1600:
 				if game.snapshot().ended or float(game.snapshot().fail_at) >= 0.0:
 					break
-				if drawers != null:
-					drawers.miss(game)
+				if mismatch:
+					_open_wrong_drawer(game)
 				elif pattern == "mash" and tick % 2 == 0:
 					_key(game, KEY_SPACE, true)
 					_key(game, KEY_SPACE, false)
@@ -125,11 +124,21 @@ func _every_arcade_game_reaches_its_fail() -> void:
 				game.step(0.05)
 			if float(game.snapshot().fail_at) >= 0.0:
 				failed = true
-				if drawers != null or definition.mode == "pump_launch":
+				if mismatch or definition.mode == "pump_launch":
 					_check(game.score == 0 and game.medal() == 0 and not game.snapshot().ordinary_eligible, "comic miss alone pays nothing " + definition.id)
-					_check(game.bursts == 1 if drawers == null else game.misses == 1, "first actual mishap " + definition.id)
+					_check(game.misses == 1 if mismatch else game.bursts == 1, "first actual mishap " + definition.id)
 				break
 		_check(failed, "%s reaches its fail moment through the shared hook" % definition.id)
+
+
+## Opens one drawer, then one that does not match it.
+func _open_wrong_drawer(game: RefCounted) -> void:
+	if game.show_for > 0 or game.recovering > 0: return
+	var at := int(game.cursor)
+	var step_on: bool = game.cards[at] < 0 or game.first == at or (game.first >= 0 and game.cards[game.first] == game.cards[at])
+	var code: Key = KEY_RIGHT if step_on else KEY_SPACE
+	_key(game, code, true)
+	_key(game, code, false)
 
 
 func _progress_keeps_one_per_game_within_caps() -> void:

@@ -17,7 +17,7 @@ const ADVANCE_REVEAL_TEXT := "顯示整句  ›"
 const ADVANCE_NEXT_TEXT := "下一句  ›"
 const ADVANCE_LAST_TEXT := "完成  ›"
 
-const BUST_SIZE := Vector2(170, 214)
+const BUST_SIZE := Vector2(250, 310)
 const NOTE_WIDTH := 880.0
 const NOTE_SHARE := 0.64
 
@@ -69,7 +69,6 @@ func _ready() -> void:
 	_bust.name = "DialoguePortrait"
 	_bust.size_flags_vertical = Control.SIZE_SHRINK_END
 	_row.add_child(_bust)
-	Collage.backing(_bust, "photo", 4)
 	var plaque := PanelContainer.new()
 	plaque.name = "DialoguePlaque"
 	plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -97,7 +96,11 @@ func _ready() -> void:
 	_heading = heading
 	heading.add_theme_constant_override("separation", 10)
 	copy.add_child(heading)
-	speaker_label = Paper.label("", 26, Paper.GOLD)
+	speaker_label = Paper.label("", 26, Paper.ON_ACCENT)
+	var tag := Paper.button_box(Paper.GOLD, Paper.GOLD)
+	tag.content_margin_top = 1
+	tag.content_margin_bottom = 2
+	speaker_label.add_theme_stylebox_override("normal", tag)
 	speaker_label.name = "DialogueNameTag"
 	speaker_label.theme_type_variation = &"TitleLabel"
 	speaker_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -282,6 +285,9 @@ class Bust extends Control:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var edge := ShaderMaterial.new()
+		edge.shader = preload("res://game/ui/cutout.gdshader")
+		material = edge
 		if _library == null: _library = Library.new()
 
 	func show_speaker(who: String, pose: String) -> void:
@@ -338,9 +344,7 @@ class Bust extends Control:
 		return _used[texture]
 
 	func _draw() -> void:
-		var inner := Rect2(Vector2(8, 8), size - Vector2(16, 30))
-		var number := Paper.serial(speaker)
-		draw_string(Paper.numeral_font(), Vector2(8, size.y - 6.0), number, HORIZONTAL_ALIGNMENT_CENTER, size.x - 16.0, 12, Paper.TICKET_INK)
+		var inner := Rect2(Vector2(8, 8), size - Vector2(16, 8))
 		if texture == null:
 			# Nobody on file: a blank head and shoulders.
 			var middle := inner.get_center().x
@@ -358,5 +362,8 @@ class Bust extends Control:
 		var at := Vector2(inner.get_center().x - drawn.x * 0.5, inner.end.y - drawn.y + bob)
 		if mirrored:
 			draw_set_transform(Vector2(size.x, 0), 0.0, Vector2(-1, 1))
-		draw_texture_rect_region(texture, Rect2(at, drawn), source)
+		# Room for the paper edge on every side but the cut at the waist.
+		var rim := Vector2(8, 8)
+		var more := rim / scale_factor
+		draw_texture_rect_region(texture, Rect2(at - rim, drawn + rim * Vector2(2, 1)), Rect2(source.position - more, source.size + more * Vector2(2, 1)), Color.WHITE, false, false)
 		draw_set_transform(Vector2.ZERO)

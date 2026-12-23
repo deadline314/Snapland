@@ -1,38 +1,46 @@
 extends RefCounted
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
-## Shared look of the interface: the park's seven-year-old staff terminal
-## (ART-117). Near-black plates with cold hairlines, one bone ink, one amber for
-## the thing being chosen, one red for danger and for what the register refuses.
-## Corners are square, nothing floats on a drop shadow, and the only light
-## surface is a photograph, because on this island a photograph is a person.
+## Shared look of the interface: the sticker album (ART-128). Menus are pages of
+## the player's own album: cream paper, dark brown ink, red tape for the one thing
+## being chosen, wine for prices and danger. Everything lies on a dark desk, so
+## the pages are the light in the room, and a photograph is the brightest thing
+## on the page.
 ##
-## The names (Paper, ticket, ...) are older than the look; every screen,
-## minigame and test already speaks them, so the vocabulary stayed.
-const INK = Color("#e8dcc0")
-const PAPER = Color("#e8dcc0")
-## Secondary lines: the same bone, further from the lamp (7:1 on a plate).
-const TEAL = Color("#aea48c")
-const DEEP_TEAL = Color("#1a2228")
-const CORAL = Color("#ff6a4d")
-const PRICE_INK = Color("#ff6a4d")
-const GOLD = Color("#f3b453")
-const FRAME = Color("#0f1418")
-const DEEP = Color("#080b0e")
-const WOOD = Color("#3a474f")
-const BRASS = Color("#f3b453")
-## Photo paper and the black printed on it (also the text on an amber face).
-const TICKET = Color("#ddd2b6")
-const TICKET_INK = Color("#0b0e11")
-const OUTLINE = Color("#2b363d")
-const SHADOW = Color(0, 0, 0, 0)
+## The names are older than the look: INK and PAPER are both the page's ink, GOLD
+## is the red tape. Every screen, minigame and test already speaks them.
+const INK = Color("#2b2125")
+const PAPER = Color("#2b2125")
+## Secondary lines: pencil on the same page (5:1 and up).
+const TEAL = Color("#66554a")
+const DEEP_TEAL = Color("#4b3d39")
+const CORAL = Color("#8f1f3a")
+const PRICE_INK = Color("#8f1f3a")
+const GOLD = Color("#bf352f")
+## Words on red tape or on dark ink.
+const ON_ACCENT = Color("#fffaf0")
+## A page, and the lighter pocket cut into it.
+const FRAME = Color("#f4e8cf")
+const DEEP = Color("#fffaf0")
+## What everything lies on, also for dimming whatever is behind a page.
+const SHADE = Color("#0a0d12")
+const WOOD = Color("#b2966c")
+const BRASS = Color("#bf352f")
+## Photo paper and the ink printed on it.
+const TICKET = Color("#fffdf8")
+const TICKET_INK = Color("#2b2125")
+const OUTLINE = Color("#d0bb94")
+const SHADOW = Color(0.1, 0.05, 0.02, 0.22)
 ## Button faces: resting, under the pointer, and refused.
-const KEY = Color("#12181d")
-const KEY_LIT = Color("#212b32")
-const KEY_DEAD = Color("#0b0f12")
-const DEAD_INK = Color("#8f8772")
-const HAIR_LIT = Color("#667680")
+const KEY = Color("#fffaf0")
+const KEY_LIT = Color("#ffe2ae")
+const KEY_DEAD = Color("#e9dec8")
+const DEAD_INK = Color("#6f604e")
+const HAIR_LIT = Color("#8a6f4c")
+## Strips of tape that hold things on a page.
+const TAPES := [Color("#ea8a55"), Color("#4fa79d"), Color("#d8a63e"), Color("#7a5a96")]
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 static var FONT: Font = FontProfiles.current_font()
+const PAGE: Texture2D = preload("res://assets/ui/photo/page.webp")
 const PIXEL_CHECKED = preload("res://assets/ui/pixel-controls/checked.svg")
 const PIXEL_UNCHECKED = preload("res://assets/ui/pixel-controls/unchecked.svg")
 const PIXEL_CHECKED_DISABLED = preload("res://assets/ui/pixel-controls/checked-disabled.svg")
@@ -68,8 +76,8 @@ static func numeral_font() -> Font:
 	return FontProfiles.role_font("numeral")
 class PrintMark extends Control:
 	var motif := "ticket"
-	var tint := Color("#aea48c")
-	var ink := Color("#e8dcc0")
+	var tint := Color("#66554a")
+	var ink := Color("#2b2125")
 	func _draw() -> void:
 		var unit := maxf(1.0,floorf(minf(size.x,size.y)/16.0))
 		var left := floorf((size.x-16.0*unit)*0.5)
@@ -114,8 +122,8 @@ class Board extends StyleBox:
 	## pixel wide, so a small window never drops half the lines.
 	static var hair := 1.0
 	@export var kind := Kind.ENAMEL
-	@export var bg_color := Color("#0f1418")
-	@export var border_color := Color("#2b363d")
+	@export var bg_color := Color("#f4e8cf")
+	@export var border_color := Color("#d0bb94")
 	@export var border_width_left := 1
 	@export var border_width_top := 1
 	@export var border_width_right := 1
@@ -169,26 +177,37 @@ class Board extends StyleBox:
 			Kind.RING:
 				ring(item,area.grow(3.0),border_color)
 			Kind.FRAMED:
+				lift(item,area,6.0)
 				_rect(item,area,bg_color)
+				grain(item,area,bg_color.a)
 				outline(item,area,border_color)
-				ticks(item,area,HAIR_LIT)
 			Kind.WELL:
 				_rect(item,area,bg_color)
 				if border_width_top>0: outline(item,area,border_color)
 			Kind.PAPER:
+				lift(item,area,4.0)
 				_rect(item,area,bg_color)
-				punch(item,area)
 				if perforation!=0.0:
 					var x := area.position.x+(perforation if perforation>0.0 else area.size.x+perforation)
 					for y in range(int(area.position.y)+4,int(area.end.y)-4,6):
 						_rect(item,Rect2(x,y,2,3),TICKET_INK)
 			_:
 				var face := Rect2(area.position+Vector2(0,sink),area.size-Vector2(0,sink))
+				if sink==0 and bg_color.a>0.5: _rect(item,Rect2(face.position+Vector2(1,2),face.size),SHADOW)
 				_rect(item,face,bg_color)
 				if border_width_top>0: outline(item,face,border_color)
 				if rail.a>0.0: _rect(item,Rect2(face.position,Vector2(4.0,face.size.y)),rail)
 				if underline.a>0.0: _rect(item,Rect2(face.position.x,face.end.y-3.0,face.size.x,3.0),underline)
 				if glyph_scale>0: _draw_glyph(item,face)
+
+	## The shadow a sheet throws on whatever it lies on.
+	static func lift(item: RID, area: Rect2, height: float) -> void:
+		for step in 3: _rect(item,Rect2(area.position+Vector2(1.0,height*0.5),area.size).grow(height*(0.7-step*0.3)),Color(0.05,0.02,0.01,0.13))
+
+	## Paper fibre over a flat page, stretched to fit.
+	static func grain(item: RID, area: Rect2, strength := 1.0) -> void:
+		if PAGE==null or strength<=0.0: return
+		RenderingServer.canvas_item_add_texture_rect(item,area,PAGE.get_rid(),false,Color(1,1,1,0.55*strength))
 
 	## Hairline box, drawn as four rects so it stays on the pixel grid.
 	static func outline(item: RID, area: Rect2, color: Color, width := 0.0) -> void:
@@ -336,7 +355,7 @@ static func theme() -> Theme:
 		result.set_stylebox(state,"CheckButton",role_style("secondary","normal" if state=="pressed" else "hover"))
 	for ink_key in ["font_pressed_color","font_hover_pressed_color"]: result.set_color(ink_key,"CheckButton",INK)
 	result.set_stylebox("panel", "PanelContainer", plaque())
-	var groove := box(Color("#050709"), 0)
+	var groove := box(OUTLINE, 0)
 	groove.set_border_width_all(1)
 	groove.content_margin_top=4
 	groove.content_margin_bottom=4
@@ -364,7 +383,7 @@ static func theme() -> Theme:
 	result.set_stylebox("hover","PopupMenu",role_style("primary","normal"))
 	result.set_color("font_color","PopupMenu",PAPER)
 	result.set_color("font_accelerator_color","PopupMenu",PAPER)
-	result.set_color("font_hover_color","PopupMenu",TICKET_INK)
+	result.set_color("font_hover_color","PopupMenu",ON_ACCENT)
 	result.set_color("font_disabled_color","PopupMenu",DEAD_INK)
 	result.set_constant("v_separation","PopupMenu",16)
 	result.set_stylebox("panel","TooltipPanel",plaque(FRAME))
@@ -380,7 +399,7 @@ static func theme() -> Theme:
 static func box(color: Color, _radius: int) -> Board:
 	var style := Board.new()
 	style.kind=Board.Kind.WELL
-	style.bg_color=DEEP if color.get_luminance()>0.3 else color
+	style.bg_color=DEEP if color==FRAME else color
 	style.border_color=OUTLINE
 	style.set_border_width_all(0)
 	style.content_margin_left=12
@@ -410,7 +429,7 @@ static func fitting_frame(color := FRAME) -> Board:
 	style.content_margin_bottom=10
 	return style
 
-## Amber frame shown around whatever holds keyboard or gamepad focus.
+## Red frame shown around whatever holds keyboard or gamepad focus.
 static func focus_outline() -> Board:
 	if _style_cache.has("focus"): return _style_cache["focus"]
 	var style := Board.new()
@@ -425,10 +444,9 @@ static func focus_outline() -> Board:
 	_style_cache["focus"]=style
 	return style
 
-## Page tab: the chosen page is printed on bone, the others stay unlit.
+## Page tab: the open page's tab is taped in red, the others stay plain.
 static func tab_box(selected: bool) -> Board:
-	var style := button_box(PAPER if selected else DEEP, PAPER if selected else OUTLINE)
-	if selected: style.underline=GOLD
+	var style := button_box(GOLD if selected else DEEP, GOLD if selected else OUTLINE)
 	style.content_margin_left=10
 	style.content_margin_right=10
 	return style
@@ -445,14 +463,14 @@ static func role_style(role: String, state: String) -> Board:
 	elif role=="tab_selected":
 		style=tab_box(true)
 	elif state=="disabled":
-		style=button_box(KEY_DEAD,Color("#1c2429"))
+		style=button_box(KEY_DEAD,OUTLINE)
 	elif role=="tab_idle":
 		style=tab_box(state in ["pressed","hover_pressed"])
 		if state=="hover":
 			style.bg_color=KEY_LIT
 			style.border_color=HAIR_LIT
 	elif role=="primary":
-		var amber := PAPER if lit else (Color("#c98a34") if state=="pressed" else GOLD)
+		var amber := PAPER if lit else (Color("#96241f") if state=="pressed" else GOLD)
 		style=button_box(amber,amber)
 	elif role=="danger":
 		style=button_box(CORAL if lit or state=="pressed" else KEY, CORAL)
@@ -468,18 +486,18 @@ static func role_style(role: String, state: String) -> Board:
 	_style_cache[key]=style
 	return style
 
-## Text colours that go with a role's faces: black on anything lit, bone on the rest.
+## Text colours that go with a role's faces: cream on tape, ink on the rest.
 static func role_inks(role: String) -> Dictionary:
 	var on_dark := PAPER
-	var inks := {"font_color":on_dark,"font_focus_color":on_dark,"font_hover_color":on_dark,"font_pressed_color":TICKET_INK,"font_hover_pressed_color":TICKET_INK,"font_disabled_color":DEAD_INK}
+	var inks := {"font_color":on_dark,"font_focus_color":on_dark,"font_hover_color":on_dark,"font_pressed_color":ON_ACCENT,"font_hover_pressed_color":ON_ACCENT,"font_disabled_color":DEAD_INK}
 	match role:
 		"primary","tab_selected":
-			for ink_key in inks: inks[ink_key]=TICKET_INK
+			for ink_key in inks: inks[ink_key]=ON_ACCENT
 			if role=="primary": inks["font_disabled_color"]=DEAD_INK
 		"danger":
 			inks["font_color"]=CORAL
 			inks["font_focus_color"]=CORAL
-			inks["font_hover_color"]=TICKET_INK
+			inks["font_hover_color"]=ON_ACCENT
 		"tab_idle":
 			inks["font_color"]=TEAL
 			inks["font_focus_color"]=TEAL
@@ -496,7 +514,7 @@ static func set_button_role(button: Button, role: String) -> void:
 ## light colours are old paper stock and mean "a plate".
 static func plaque(color := PAPER) -> Board:
 	var style := Board.new()
-	style.bg_color=FRAME if color.get_luminance()>0.3 else color
+	style.bg_color=DEEP if color==DEEP else FRAME if color==PAPER else color
 	style.border_color=OUTLINE
 	if color==DEEP:
 		style.kind=Board.Kind.WELL
@@ -511,7 +529,7 @@ static func plaque(color := PAPER) -> Board:
 static func signboard(color := PAPER, frame := WOOD) -> Board:
 	var style := plaque(FRAME)
 	style.kind=Board.Kind.FRAMED
-	style.bg_color=Color(DEEP,0.97) if color.get_luminance()>0.3 else Color(color,0.97)
+	style.bg_color=Color(FRAME if color in [PAPER,DEEP] else color,0.985)
 	style.border_color=frame
 	return style
 
@@ -548,13 +566,13 @@ static func badge() -> Board:
 
 ## Embossed label tape: `alarm` prints on the red reel.
 static func dymo(text: String, size := 16, alarm := false) -> Label:
-	var result := label(text,size,TICKET_INK if alarm else PAPER)
+	var result := label(text,size,ON_ACCENT if alarm else PAPER)
 	result.autowrap_mode=TextServer.AUTOWRAP_OFF
 	result.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	result.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	result.theme_type_variation=&"TitleLabel"
-	result.add_theme_color_override("font_color",TICKET_INK if alarm else PAPER)
-	var tape := button_box(CORAL if alarm else Color("#27323a"),CORAL if alarm else Color("#3f4e58"))
+	result.add_theme_color_override("font_color",ON_ACCENT if alarm else PAPER)
+	var tape := button_box(CORAL if alarm else KEY_LIT,CORAL if alarm else OUTLINE)
 	tape.content_margin_left=8
 	tape.content_margin_right=8
 	tape.content_margin_top=1
@@ -590,8 +608,7 @@ static func label(text: String, size := 20, color := INK) -> Label:
 	result.text=text
 	result.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	result.add_theme_font_size_override("font_size", size)
-	# Dark inks were meant for paper; on a dark plate they become the dimmed bone.
-	result.add_theme_color_override("font_color", TEAL if color.get_luminance()<0.4 else color)
+	result.add_theme_color_override("font_color", color)
 	result.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	return result

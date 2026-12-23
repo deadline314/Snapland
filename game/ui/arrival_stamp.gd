@@ -87,13 +87,13 @@ func _draw() -> void:
 	var numerals := Paper.numeral_font()
 	var wide := maxf(display.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x + 96.0, 420.0)
 	var reach := roundf(wide * _wipe)
-	draw_rect(Rect2(0, 24, reach, 100), Color(Paper.DEEP, 0.9))
-	draw_rect(Rect2(0, 24, 8, 100), Paper.GOLD)
+	Paper.Board.lift(get_canvas_item(), Rect2(0, 24, reach, 100), 8.0)
+	draw_rect(Rect2(0, 24, reach, 100), Paper.FRAME)
+	Paper.Board.grain(get_canvas_item(), Rect2(0, 24, reach, 100))
+	draw_rect(Rect2(0, 24, 10, 100), Paper.GOLD)
 	draw_rect(Rect2(0, 124, reach, 2), Paper.WOOD)
 	if _wipe < 1.0:
 		draw_rect(Rect2(reach - 3.0, 24, 3, 100), Paper.PAPER)
 		return
 	draw_string(numerals, Vector2(30, 46), "第 %02d 區" % _number, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Paper.GOLD)
-	var serial := Paper.serial(region)
-	draw_string(numerals, Vector2(wide - 20.0 - numerals.get_string_size(serial, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, 46), serial, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Paper.TEAL)
 	draw_string(display, Vector2(28, 108), _title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, Paper.PAPER)

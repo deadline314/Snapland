@@ -9,7 +9,7 @@ func _ready() -> void:
 	name = "IslandGameInvite"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(Paper.DEEP,0.35)
+	dim.color = Color(Paper.SHADE,0.35)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var dock := MarginContainer.new()

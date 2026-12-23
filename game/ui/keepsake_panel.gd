@@ -7,7 +7,7 @@ const Paper := preload("res://game/ui/paper_ui.gd")
 const INK := Color("#0b0e11")
 const EDGE := Color("#3a474f")
 const WHITE := Color("#e8dcc0")
-const GOLD := Color("#f3b453")
+const GOLD := Color("#bf352f")
 const JADE := Color("#a9bda6")
 var stage: Control
 var busy := false
@@ -33,7 +33,7 @@ func mount(scene: Control, sound: Node) -> void:
 	stage = scene
 	stage.name = "KeepsakeFrame"
 	add_child(stage)
-	speaker = _text("Speaker", INK)
+	speaker = _text("Speaker", Paper.ON_ACCENT)
 	line = _text("Line", WHITE)
 	hint = _text("Tip", JADE)
 	accept = _button("Confirm", "", "空白鍵或手把 A", confirm)
@@ -145,7 +145,7 @@ func _draw() -> void:
 	if stage == null: return
 	var frame := stage.get_rect()
 	draw_rect(frame.grow(8), EDGE)
-	draw_rect(frame.grow(3), GOLD)
+	draw_rect(frame.grow(5), Paper.TICKET)
 	# The two strips of film belong to the viewer, never the stored print.
 	if frame.position.x > 34:
 		for side in [frame.position.x * 0.5, size.x - frame.position.x * 0.5]:

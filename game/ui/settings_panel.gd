@@ -117,11 +117,19 @@ func _fill_combat() -> void:
 	for key in ["combat_half_damage","combat_long_warning","combat_auto_combo"]: _add_toggle(key,_t("settings."+key))
 	content.add_child(Paper.label(_t("settings.combat.hint"),16,Paper.TEAL))
 	_add_toggle("combat_intro",_t("settings.combat_intro"))
-	content.add_child(Paper.section_title(_t("settings.combat.keys"),Paper.TEAL))
+	# The note shares the heading's line: at the largest text this page is full.
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation",18)
+	content.add_child(heading)
+	var title := Paper.section_title(_t("settings.combat.keys"),Paper.TEAL)
+	title.autowrap_mode=TextServer.AUTOWRAP_OFF
+	heading.add_child(title)
 	var row := KeysRow.new()
 	content.add_child(row)
 	var note := Paper.label(_t("settings.combat.keys.hint"),16,Paper.TEAL)
-	content.add_child(note)
+	note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	note.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	heading.add_child(note)
 	row.build(note)
 
 func _fill_controls() -> void:
