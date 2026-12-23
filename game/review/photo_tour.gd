@@ -6,8 +6,9 @@ extends Node
 ## quality=low`. costs.txt beside the pictures holds draws and nodes for each one.
 const MainScene := preload("res://game/main.tscn")
 const Catalog := preload("res://game/rides/ride_catalog.gd")
+const DistrictSites := preload("res://game/world/district_sites.gd")
 
-var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": ""}
+var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": ""}
 var main: Node
 var out := ""
 var count := 0
@@ -41,6 +42,7 @@ func _run() -> void:
 	main.coach.hide()
 	var world: Node3D = main.world
 	for spot: String in options.extra.split(",", false): await _look_at_spot(spot)
+	for spot: String in options.walk.split(",", false): await _hold_camera(spot)
 	var wanted: Array = Catalog.ROWS.keys() if options.rides.is_empty() else Array(options.rides.split(","))
 	if options.rides == "none": wanted.clear()
 	for id: String in wanted:
@@ -64,6 +66,41 @@ func _look_at_spot(spot: String) -> void:
 	main.world.ride_host.ensure(main.world.player.global_position)
 	await _frames(40)
 	await _shoot("spot-" + spot)
+
+
+## `region:person[:turn]`: beside that resident with the player's own camera up.
+func _hold_camera(spot: String) -> void:
+	var world: Node3D = main.world
+	var region := spot.get_slice(":", 0)
+	if DistrictSites.SITES.has(region): world.place_player(DistrictSites.SITES[region].at + DistrictSites.SITES[region].arrival)
+	await _frames(90)
+	var place: Node3D = world.region_world(region) if region != "coast" else world
+	for figure: Node3D in place.residents.figures:
+		if figure.get_meta("person") == spot.get_slice(":", 1):
+			world.place_player(figure.global_position + Vector3(1.1, 0.3, 0.5))
+			break
+	await _frames(60)
+	if not main._raise_camera():
+		push_error("The camera would not come up at " + spot)
+		return
+	var camera: Control = main.photo_park.camera
+	if spot.get_slice_count(":") > 2: camera.turn = spot.get_slice(":", 2).to_float()
+	print("HOLD ", spot, " turn ", camera.turn)
+	while camera._share < 1.0: await _frames(2)
+	camera.strike("wave")
+	await _frames(4)
+	var name := "hold-" + spot.replace(":", "-")
+	await _shoot(name)
+	camera.snap()
+	await _frames(4)
+	if camera.shots[0].image != null: camera.shots[0].image.save_png(out.path_join(name + "-photo.png"))
+	while camera._busy > 0.0: await _frames(2)
+	camera.lower()
+	await _frames(10)
+	await _shoot(name + "-machine")
+	main.photo_park.machine.press("close")
+	await _frames(20)
+	await _shoot(name + "-after")
 
 
 func _ride(id: String) -> void:

@@ -287,6 +287,8 @@ var print_wall: Node3D
 var field_games: Node3D
 ## Whoever lives and works in this world; see residents.gd.
 var residents: ResidentsScript
+## The player has their own camera up; it moves the lens until it comes down.
+var holding_camera := false
 ## Raises only the avatar's picture (a hop); the body, shadow and footing stay put.
 var avatar_visual_lift := 0.0
 ## Embedded mode (see the district notes at the top of this file).
@@ -2944,6 +2946,7 @@ func _area_at_position(position: Vector3) -> String:
 ## True while a story photo is staged: the walker, its pose and the follow
 ## camera hold still. The island asks its districts; a region answers for itself.
 func staging_photo() -> bool:
+	if holding_camera: return true
 	if is_instance_valid(district_host):
 		for region: String in district_host.districts:
 			if district_host.districts[region].staging_photo(): return true

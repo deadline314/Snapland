@@ -1254,6 +1254,7 @@ func _guide_newcomer(delta: float) -> void:
 	_coach_clock+=delta
 	if not world.nearest.is_empty(): coach.teach("interact")
 	if not postcard_guide.active.is_empty(): coach.teach("photo")
+	if _coach_clock>25.0: coach.teach("camera")
 	if _coach_clock>40.0 or Progress.normal_count()>0: coach.teach("map")
 	if _coach_clock>150.0: coach.teach("menu")
 
@@ -1275,6 +1276,9 @@ func _input(event: InputEvent) -> void:
 	# Any key or click finishes a running celebration; the press still counts.
 	if event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion: PaperMotion.skip()
 	if quitting or changing_region or _transition_busy(): return
+	if modal_kind=="camera":
+		if photo_park.steer_camera(event): get_viewport().set_input_as_handled()
+		return
 	if modal_kind=="machine":
 		if is_instance_valid(photo_park.machine) and photo_park.machine.handle(event): get_viewport().set_input_as_handled()
 		return
@@ -1287,7 +1291,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var photo_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R
 	var photo_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X
-	if (photo_key or photo_pad) and _try_postcard():
+	if (photo_key or photo_pad) and (_try_postcard() or _raise_camera()):
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
@@ -1302,6 +1306,31 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M and modal_kind=="" and session==null:
 		_show_ticket()
 		get_viewport().set_input_as_handled()
+
+## R anywhere on the walk: the player's own camera comes up.
+func _raise_camera() -> bool:
+	if modal_kind != "" or session != null or not is_instance_valid(photo_park) or is_instance_valid(title_screen) or is_instance_valid(boat_stage): return false
+	if world.blocked or world.is_riding() or world.staging_photo() or not Progress.intro_seen: return false
+	if is_instance_valid(world.field_games) and world.field_games.is_busy(): return false
+	if is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.controlling: return false
+	coach.done("camera")
+	photo_park.raise_camera(world_region)
+	return true
+
+func show_camera(camera: Control) -> void:
+	hud.hide()
+	modal_kind="camera"
+	world.blocked=true
+	world.sync_activity_pause()
+	hint_line.hide()
+	ui.add_child(camera)
+
+func hide_camera() -> void:
+	modal_kind=""
+	hint_line.show()
+	world.blocked=session!=null
+	hud.show()
+	PaperMotion.fade_in(hud,0.14)
 
 ## Give the whole screen to a sticker machine, and take it back.
 func show_machine(machine: Control) -> void:
@@ -1323,7 +1352,7 @@ func hide_machine(machine: Control) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind=="machine": return
+	if modal_kind in ["machine", "camera"]: return
 	if modal_kind in ["postcard", "party", "finale"]:
 		return
 	if is_instance_valid(title_screen) and modal_kind=="":
@@ -4232,7 +4261,7 @@ func _interact_nearest() -> void:
 func _show_controls() -> void:
 	var body := _open("操作速查","鍵盤與手把","controls")
 	body.add_child(Paper.section_title("移動與互動"))
-	body.add_child(Paper.label("移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F　·　拍照：P",20))
+	body.add_child(Paper.label("移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F　·　舉起相機：R",20))
 	body.add_child(Paper.label("衣櫃：C　·　時段：T　·　員工證：M　·　暫停：Esc",20))
 	_back(body)
 

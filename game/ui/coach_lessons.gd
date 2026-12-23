@@ -10,6 +10,7 @@ const TABLE := {
 	"move": {"caps": ["move"], "text": "走動", "hold": 14.0},
 	"interact": {"caps": ["interact"], "text": "跟人說話，或用眼前的東西", "hold": 10.0},
 	"photo": {"caps": ["photo"], "text": "拍一張照片，會存進名冊", "hold": 10.0},
+	"camera": {"caps": ["photo"], "text": "舉起相機，哪裡都能拍", "hold": 10.0},
 	"map": {"caps": ["map"], "text": "打開地圖，看下一站在哪", "hold": 10.0},
 	"menu": {"caps": ["menu"], "text": "相簿、衣櫃、設定", "hold": 8.0},
 	"fight": {"caps": ["attack"], "text": "打機台，拿到相片會補血", "hold": 10.0},

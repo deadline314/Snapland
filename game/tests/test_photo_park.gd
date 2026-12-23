@@ -191,6 +191,7 @@ func _check_run() -> void:
 	_check(Progress.prints.size() == 2 and Progress.normal_count() == 0, "a free print never counts as a collected sticker")
 	machine.press("close")
 	await _frames(3)
+	await _hold_up(world)
 	_check(is_instance_valid(world.print_wall) and not world._point_by_id("booth:plaza").is_empty(), "the plaza has the sticker wall and its machine")
 	_main._show_album()
 	await _frames(4)
@@ -209,6 +210,43 @@ func _check(condition: bool, message: String) -> void:
 
 
 ## Everything painted on the cabinet as a control works, by mouse and by keys.
+## The player's own camera: up beside somebody, four pictures, into the machine,
+## and the walk is exactly where it was.
+func _hold_up(world: Node3D) -> void:
+	var friend: Node3D = world.residents.figures[0]
+	world.place_player(friend.global_position + Vector3(1.2, 0.2, 0.4))
+	await _frames(4)
+	var lens: Camera3D = world.camera
+	var before := [lens.global_transform, lens.size, lens.near]
+	_check(_main._raise_camera(), "the camera comes up anywhere on the walk")
+	var camera: Control = _main.photo_park.camera
+	if not is_instance_valid(camera): return
+	_check(_main.modal_kind == "camera" and world.blocked and not world.player.visible and friend.listening, "the walker stands still and whoever is near looks over")
+	_check(not _main._raise_camera(), "one camera is enough")
+	camera.lower()
+	camera.advance(1.0)
+	camera.advance(1.0)
+	await _frames(2)
+	_check(_main.modal_kind == "" and _main.photo_park.camera == null and world.player.visible and not world.blocked and not friend.listening, "an unused camera just goes back down")
+	_check(lens.global_position.distance_to(before[0].origin) < 1.0 and lens.global_basis.z.distance_to(before[0].basis.z) < 0.03 and is_equal_approx(lens.size, before[1]) and is_equal_approx(lens.near, before[2]), "the view is back where it was")
+	_main._raise_camera()
+	camera = _main.photo_park.camera
+	camera.advance(1.0)
+	camera.strike("wave")
+	for shot in camera.SHOTS:
+		camera.snap()
+		camera.advance(1.0)
+	camera.advance(1.0)
+	await _frames(3)
+	var machine: Control = _main.photo_park.machine
+	_check(is_instance_valid(machine) and machine.phase == "pick" and machine.shots.size() == 4, "four pictures go straight into the sticker machine")
+	if not is_instance_valid(machine): return
+	_check(machine.shots[0].pose == "wave" and str(friend.get_meta("person")) in machine.shots[0].who, "the picture knows who is in it")
+	machine.press("close")
+	await _frames(3)
+	_check(_main.modal_kind == "" and world.player.visible and not world.holding_camera, "and the walk goes on")
+
+
 func _cabinet(machine: Control) -> void:
 	await _click(machine, "knob:light")
 	_check(machine.light == 1 and machine._small.all(func(sheet: Control) -> bool: return sheet.light == 1), "the light bar changes the light on all four pictures")

@@ -5,6 +5,7 @@ extends Node
 const Machine := preload("res://game/photo/sticker_machine.gd")
 const Rides := preload("res://game/rides/ride_catalog.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
+const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
 const GUESTS := "res://game/data/ride_guests.json"
 const SOUNDS := {"stamp": "ui_move", "print": "photo_shutter", "back": "ui_back", "move": "ui_move", "select": "interact"}
@@ -14,6 +15,7 @@ static var _people: Dictionary = {}
 var main: Node
 var world: Node3D
 var machine: Machine
+var camera: HandCamera
 ## Ride whose photos are in the machine, and whether anyone extra is in them.
 var _ride := ""
 var _haunted := false
@@ -85,6 +87,36 @@ func _talk(person: String) -> void:
 	var lines := []
 	for line: String in row.again if heard else row.talk: lines.append({"speaker": row.name, "text": line})
 	main._start_dialogue(lines, Callable())
+
+
+# --- The player's own camera --------------------------------------------------------
+
+func raise_camera(region: String) -> void:
+	var zone := region if Stamps.ZONES.has(region) else "welcome"
+	camera = HandCamera.new()
+	camera.cue.connect(_sound)
+	camera.finished.connect(_camera_down.bind(zone))
+	main.show_camera(camera)
+	camera.raise(world, zone, Stamps.ZONES[zone].tint)
+
+
+func steer_camera(event: InputEvent) -> bool:
+	return is_instance_valid(camera) and camera.handle(event)
+
+
+## Pictures go straight into the machine; an empty camera just goes back down.
+func _camera_down(shots: Array, zone: String) -> void:
+	camera.queue_free()
+	camera = null
+	main.hide_camera()
+	if shots.is_empty(): return
+	_ride = ""
+	_haunted = false
+	for shot: Dictionary in shots:
+		shot["picture"] = ImageTexture.create_from_image(shot.image) if shot.image != null else null
+		shot["backdrop"] = zone
+		shot.erase("image")
+	_open({"zone": zone, "title": str(Stamps.ZONES[zone].name), "source": "walk:" + zone, "shots": shots})
 
 
 # --- The machine --------------------------------------------------------------------

@@ -1,0 +1,411 @@
+extends "res://game/rides/ride_hud.gd"
+## The player's own camera, held up anywhere in the park. The world's lens comes
+## down to eye level and turns round the player; whoever lives nearby looks up.
+## What the frame shows is what the picture holds: a second lens at the same place
+## renders just that part. Main decides when it may be raised and gets the shots.
+signal finished(shots: Array)
+signal cue(sound: String)
+
+const LongLens := preload("res://game/world/long_lens.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
+const SHOT_SIZE := Vector2i(720, 900)
+const SHOTS := 4
+## Metres between the lens and whoever is in the picture.
+const REACH := 13.0
+## Metres of height in the whole view, close and far.
+const ZOOM := Vector2(2.7, 8.5)
+const TILT := Vector2(0.05, 0.62)
+## Radians to either side of where the park is normally seen from.
+const SWING := 1.05
+## How much of the screen's height the frame takes.
+const FRAME := 0.84
+## Someone this near stands in the picture on purpose.
+const COMPANY := 4.5
+const NEARBY := 9.0
+const RAISE := 0.38
+const DEVELOP := 0.55
+
+var world: Node3D
+var manual := false
+var turn := 0.0
+var tilt := 0.17
+var height := 4.0
+var shots: Array = []
+
+var _figure: Sprite3D
+var _booth: SubViewport
+var _lens: Camera3D
+var _lamp: OmniLight3D
+var _aim := Vector3.ZERO
+var _share := 0.0
+var _closing := false
+var _busy := 0.0
+var _still := false
+var _names: Array[String] = []
+## Who the picture is about; nothing may stand between them and the lens.
+var _sitters: Array[Vector3] = []
+var _solids: Dictionary = {}
+var _framing := Transform3D.IDENTITY
+var _size := 0.0
+var _v_offset := 0.0
+var _focus := 0.0
+var _near := 0.5
+
+
+func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
+	name = "HandCamera"
+	world = owner_world
+	begin({"name": "隨身相機", "tint": region_tint}, SHOTS)
+	left = 2.0
+	asks = "按方向鍵擺姿勢"
+	leaves = ""
+	pose = "plain"
+	_still = bool(_save().settings.get("reduced_motion", false))
+	var lens: Camera3D = world.camera
+	_framing = lens.global_transform
+	_size = lens.size
+	_v_offset = lens.v_offset
+	_focus = lens.focus_depth
+	_near = lens.near
+	world.holding_camera = true
+	world._set_interaction_marker(null)
+	world.show_walker(false)
+	_stand_in()
+	_call_together()
+	_open_shutter()
+	_find_side()
+	# The camera brings its own little lamp, brighter where the light is poor. It is on from the start, so frame and picture match.
+	_lamp.light_energy = 1.5 if zone != "welcome" or str(world.active_time_phase) == "night" else 0.5
+	_share = 1.0 if _still else 0.0
+	_point()
+
+
+func _exit_tree() -> void:
+	put_back()
+
+
+## The walk goes on exactly as it was before the camera came up.
+func put_back() -> void:
+	if not is_instance_valid(world): return
+	for place in _places(): place.residents.listen([])
+	if is_instance_valid(_figure): _figure.queue_free()
+	if is_instance_valid(_lamp): _lamp.queue_free()
+	world.show_walker(true)
+	world.holding_camera = false
+	var lens: Camera3D = world.camera
+	if is_instance_valid(lens):
+		lens.global_transform = _framing
+		lens.size = _size
+		lens.v_offset = _v_offset
+		lens.focus_depth = _focus
+		lens.near = _near
+	world = null
+
+
+# --- Who is in it -------------------------------------------------------------------
+
+func _places() -> Array[Node3D]:
+	var found: Array[Node3D] = [world]
+	var host: Variant = world.get("district_host")
+	if is_instance_valid(host):
+		for region: String in host.districts: found.append(host.districts[region])
+	return found.filter(func(place: Node3D) -> bool: return is_instance_valid(place) and is_instance_valid(place.get("residents")))
+
+
+## Everyone within `reach` metres of the player: [figure, distance], nearest first.
+func _neighbours(reach: float) -> Array:
+	var found := []
+	for place in _places():
+		for figure: Node3D in place.residents.figures:
+			var gap := figure.global_position.distance_to(world.player.global_position)
+			if gap < reach and figure.is_visible_in_tree(): found.append([figure, gap])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])
+	return found
+
+
+## They put the work down and look over; the nearest one shares the middle.
+func _call_together() -> void:
+	var names := []
+	for row: Array in _neighbours(NEARBY): names.append(row[0].shown_name)
+	for place in _places(): place.residents.listen(names)
+	_aim = _figure.global_position
+	_sitters = [_figure.global_position]
+	var close := _neighbours(COMPANY)
+	if not close.is_empty():
+		_aim = _aim.lerp(close[0][0].global_position, 0.5)
+		_sitters.append(close[0][0].global_position)
+		height = clampf(3.4 + float(close[0][1]) * 0.75, ZOOM.x, ZOOM.y)
+	_aim.y = _figure.global_position.y + 0.95
+
+
+## Residents whose face is inside the picture, by id.
+func company() -> Array[String]:
+	var found: Array[String] = []
+	_names.clear()
+	for row: Array in _neighbours(NEARBY):
+		var face: Vector3 = row[0].global_position + Vector3(0, 1.1, 0)
+		if _lens.is_position_behind(face): continue
+		var at := _lens.unproject_position(face) / Vector2(SHOT_SIZE)
+		if not Rect2(0.04, 0.04, 0.92, 0.92).has_point(at): continue
+		found.append(str(row[0].get_meta("person", "")))
+		_names.append(row[0].shown_name)
+	return found
+
+
+func _stand_in() -> void:
+	_figure = Sprite3D.new()
+	_figure.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(_figure)
+	var at: Vector3 = world.player.global_position
+	at.y = world.ground_surface_y(at)
+	_figure.global_position = at
+	Poses.dress(_figure, pose, world.avatar_appearance, world.avatar_equipped)
+	world._set_living_sprite_material(_figure, 1, 0.0, 0.5, 0, false)
+	if world.material_cache.has("actor_contact"):
+		var mark := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(0.86, 0.42)
+		mark.mesh = plane
+		mark.material_override = world.material_cache.actor_contact
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.position.y = 0.03
+		_figure.add_child(mark)
+
+
+func strike(id: String) -> void:
+	pose = "plain" if pose == id else id
+	posed(pose)
+	Poses.dress(_figure, pose, world.avatar_appearance, world.avatar_equipped)
+	var paint := _figure.material_override as ShaderMaterial
+	paint.set_shader_parameter("texture_albedo", _figure.texture)
+	cue.emit("select")
+
+
+# --- The lens -----------------------------------------------------------------------
+
+func _open_shutter() -> void:
+	_booth = SubViewport.new()
+	_booth.size = SHOT_SIZE
+	_booth.own_world_3d = false
+	_booth.world_3d = world.get_world_3d()
+	_booth.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_booth.msaa_3d = Viewport.MSAA_2X
+	add_child(_booth)
+	_lens = Camera3D.new()
+	_booth.add_child(_lens)
+	_lens.current = true
+	_lamp = OmniLight3D.new()
+	_lamp.light_color = Color("#ffe9cf")
+	_lamp.omni_range = 7.0
+	_lamp.light_specular = 0.1
+	world.add_child(_lamp)
+
+
+## Start from the side where nothing covers a face and nobody hides behind the
+## player. Straight ahead wins when it is as good as the others.
+func _find_side() -> void:
+	var scenario := world.get_world_3d().scenario
+	var least := INF
+	for angle: float in [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]:
+		var from := _stand(angle)
+		var across := _way(angle).cross(Vector3.UP)
+		var cost := absf(angle) * 0.4
+		if _sitters.size() > 1: cost += maxf(0.0, 0.85 - absf((_sitters[1] - _sitters[0]).dot(across))) * 5.0
+		var start := from.move_toward(_aim, _clear_from(from))
+		for at in _sitters:
+			for up: float in [0.75, 1.35]:
+				var face := at + Vector3(0, up, 0) + _way(angle) * 0.25
+				for id: int in RenderingServer.instances_cull_ray(start, face, scenario):
+					if _covers(instance_from_id(id) as MeshInstance3D, start, face): cost += 1.0
+		if cost < least:
+			least = cost
+			turn = angle
+	_solids.clear()
+
+
+## The districts are built as a few big meshes, so their boxes say nothing: ask
+## the triangles.
+func _covers(thing: MeshInstance3D, from: Vector3, to: Vector3) -> bool:
+	if thing == null or thing.mesh == null or not thing.is_visible_in_tree() or thing.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: return false
+	var into := thing.global_transform.affine_inverse()
+	if not _solids.has(thing.mesh): _solids[thing.mesh] = thing.mesh.generate_triangle_mesh()
+	var solid: TriangleMesh = _solids[thing.mesh]
+	return solid != null and not solid.intersect_segment(into * from, into * to).is_empty()
+
+
+func _way(angle: float) -> Vector3:
+	var home: Vector3 = world.CAMERA_OFFSET
+	return Vector3(home.x, 0, home.z).normalized().rotated(Vector3.UP, angle)
+
+
+func _stand(angle: float) -> Vector3:
+	return _aim + (_way(angle) * cos(tilt) + Vector3.UP * sin(tilt)) * REACH
+
+
+## Everything the two lenses do follows from turn, tilt and height.
+func _point() -> void:
+	var lens: Camera3D = world.camera
+	var from := _stand(turn)
+	var there := Transform3D(Basis.looking_at(_aim - from), from)
+	var ease := smoothstep(0.0, 1.0, _share)
+	lens.global_transform = _framing.interpolate_with(there, ease)
+	lens.size = lerpf(_size, height, ease)
+	lens.v_offset = lerpf(_v_offset, 0.0, ease)
+	lens.focus_depth = lerpf(_focus, REACH, ease)
+	lens.near = lerpf(_near, _clear_from(from), ease)
+	lens.refresh()
+	_lens.global_transform = there
+	_lens.fov = LongLens.fov_for(height * FRAME, REACH)
+	_lens.near = _clear_from(from)
+	_lens.far = lens.far
+	_lamp.global_position = _aim + _way(turn) * 3.2 + Vector3.UP * 1.6
+
+
+## A post or a wall between the lens and the people is left out, but never the
+## ground in front of their feet.
+func _clear_from(from: Vector3) -> float:
+	var half := atan(height * 0.5 / REACH)
+	var ground := (from.y - _figure.global_position.y) / maxf(0.05, sin(tilt + half)) * cos(half)
+	var front := REACH
+	var toward := (from - _aim).normalized()
+	for at in _sitters: front = minf(front, REACH - (at + Vector3(0, 0.95, 0) - _aim).dot(toward))
+	return clampf(minf(front - 0.7, ground - 0.4), 0.5, REACH)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if world == null: return
+	if not manual: _steer(delta)
+	advance(delta)
+
+
+func advance(delta: float) -> void:
+	if world == null: return
+	_share = move_toward(_share, 0.0 if _closing else 1.0, delta / RAISE)
+	if _closing and (_share <= 0.0 or _still or not shots.is_empty()):
+		var taken := shots
+		put_back()
+		finished.emit(taken)
+		return
+	_point()
+	company()
+	if _busy > 0.0:
+		_busy -= delta
+		if _busy <= 0.0 and shots.size() >= SHOTS: _closing = true
+
+
+func _steer(delta: float) -> void:
+	if _closing: return
+	var push := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	if push.length() < 0.25: push = Vector2.ZERO
+	push += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	var closer := float(Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_physical_key_pressed(KEY_Q) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER))
+	look(push * delta * Vector2(0.9, -0.5))
+	zoom(-closer * delta * 3.2)
+
+
+func look(by: Vector2) -> void:
+	turn = clampf(turn + by.x, -SWING, SWING)
+	tilt = clampf(tilt + by.y, TILT.x, TILT.y)
+
+
+func zoom(by: float) -> void:
+	height = clampf(height + by, ZOOM.x, ZOOM.y)
+
+
+# --- Hands --------------------------------------------------------------------------
+
+func handle(event: InputEvent) -> bool:
+	if world == null or _closing: return true
+	if event is InputEventMouseMotion:
+		if event.button_mask & MOUSE_BUTTON_MASK_RIGHT: look(event.relative * Vector2(-0.004, 0.003))
+		return false
+	if not event.is_pressed() or event.is_echo(): return event is InputEventKey
+	if event is InputEventMouseButton:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT: snap()
+			MOUSE_BUTTON_WHEEL_UP: zoom(-0.4)
+			MOUSE_BUTTON_WHEEL_DOWN: zoom(0.4)
+			_: return false
+		return true
+	if event is InputEventKey:
+		match event.keycode:
+			KEY_UP: strike("cheer")
+			KEY_LEFT: strike("wave")
+			KEY_RIGHT: strike("camera")
+			KEY_DOWN: strike("duck")
+			KEY_SPACE, KEY_ENTER, KEY_KP_ENTER: snap()
+			KEY_ESCAPE, KEY_R: lower()
+		return true
+	if event is InputEventJoypadButton:
+		match event.button_index:
+			JOY_BUTTON_DPAD_UP: strike("cheer")
+			JOY_BUTTON_DPAD_LEFT: strike("wave")
+			JOY_BUTTON_DPAD_RIGHT: strike("camera")
+			JOY_BUTTON_DPAD_DOWN: strike("duck")
+			JOY_BUTTON_A, JOY_BUTTON_X: snap()
+			JOY_BUTTON_B, JOY_BUTTON_START: lower()
+		return true
+	return false
+
+
+## Down again. Pictures already taken go on to the sticker machine.
+func lower() -> void:
+	if _busy > 0.0: return
+	_closing = true
+	if shots.is_empty(): cue.emit("back")
+
+
+func snap() -> void:
+	if _busy > 0.0 or _closing or _share < 1.0 or shots.size() >= SHOTS: return
+	_busy = DEVELOP
+	_point()
+	var number := shots.size()
+	var row := {"image": null, "pose": pose, "guest": false, "who": company(), "phase": str(world.active_time_phase)}
+	shots.append(row)
+	flash(number)
+	cue.emit("shutter")
+	if DisplayServer.get_name() == "headless": return
+	if is_instance_valid(world.lens_finish): world.lens_finish.pull_focus(REACH)
+	_booth.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(_booth): return
+	row.image = _booth.get_texture().get_image()
+	develop(number, ImageTexture.create_from_image(row.image), false)
+
+
+# --- What the screen shows ------------------------------------------------------------
+
+func frame_rect() -> Rect2:
+	var tall := size.y * FRAME
+	var wide := tall * SHOT_SIZE.x / SHOT_SIZE.y
+	return Rect2((size - Vector2(wide, tall)) * 0.5, Vector2(wide, tall))
+
+
+func _draw() -> void:
+	var font := Paper.font()
+	var enter := smoothstep(0.0, 1.0, _share)
+	var frame := frame_rect()
+	var shade := Color(0.03, 0.03, 0.06, 0.5 * enter)
+	draw_rect(Rect2(0, 0, size.x, frame.position.y), shade)
+	draw_rect(Rect2(0, frame.end.y, size.x, size.y - frame.end.y), shade)
+	draw_rect(Rect2(0, frame.position.y, frame.position.x, frame.size.y), shade)
+	draw_rect(Rect2(frame.end.x, frame.position.y, size.x - frame.end.x, frame.size.y), shade)
+	_corners(frame.grow(10.0 * (1.0 - enter)), Color(CREAM, enter))
+	if not _names.is_empty(): _shadowed(font, frame.position + Vector2(18, 36), "入鏡：" + "、".join(_names), 19, Color(CREAM, enter))
+	_strip(font, enter)
+	_poses(font, enter)
+	var pad := Prompts.pad
+	var lines := ["A 拍照", "左搖桿 轉方向", "LB、RB 調遠近", "B 收起來"] if pad else ["空白鍵 拍照", "WASD 轉方向", "Q、E 調遠近", "Esc 收起來"]
+	for index in lines.size(): _shadowed(font, Vector2(40, 60 + index * 30), lines[index], 19, Color(CREAM, enter * (1.0 if index == 0 else 0.8)))
+	if _flash > 0.0: draw_rect(frame, Color(1, 0.98, 0.94, _flash * _flash))
+
+
+func _corners(frame: Rect2, tone: Color) -> void:
+	const ARM := 34.0
+	for corner: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2.ONE]:
+		var at := frame.position + frame.size * corner
+		var inward := Vector2.ONE - corner * 2.0
+		for shade: Array in [[Color(0, 0, 0, 0.45 * tone.a), 7.0], [tone, 3.5]]:
+			draw_polyline(PackedVector2Array([at + Vector2(ARM * inward.x, 0), at, at + Vector2(0, ARM * inward.y)]), shade[0], shade[1], true)

@@ -17,6 +17,9 @@ var _flash := 0.0
 var _pop := 0.0
 var _age := 0.0
 var _dolls: Dictionary = {}
+## Words under the four dolls.
+var asks := "閃光前按方向鍵擺姿勢"
+var leaves := "Esc 下車"
 
 
 func _init() -> void:
@@ -107,7 +110,7 @@ func _poses(font: Font, enter: float) -> void:
 		var id: String = pair[0]
 		var at: Vector2 = middle + (pair[1] as Vector2) * Vector2(84, 74)
 		var on := id == pose
-		var ready := left <= 2.2 and pose.is_empty()
+		var ready := left <= 2.2 and pose in ["", "plain"]
 		var big := 1.0 + (0.22 * _pop + 0.14 if on else 0.0) + (0.04 * sin(_age * 9.0) if ready else 0.0)
 		var round := 40.0 * big
 		draw_circle(at + Vector2(2, 5), round, Color(0, 0, 0, 0.42))
@@ -122,9 +125,9 @@ func _poses(font: Font, enter: float) -> void:
 		var tip: Vector2 = middle + (pair[1] as Vector2) * 20.0
 		var side := (pair[1] as Vector2).orthogonal() * 7.0
 		draw_colored_polygon(PackedVector2Array([tip + (pair[1] as Vector2) * 10.0, tip + side, tip - side]), Color(1, 1, 1, 0.75))
-	var hint := "閃光前按方向鍵擺姿勢" if pose.is_empty() else str(Poses.POSES[pose][0]) + "！"
+	var hint := asks if pose in ["", "plain"] else str(Poses.POSES[pose][0]) + "！"
 	_shadowed(font, Vector2(40, size.y - 24 + (1.0 - enter) * 60.0), hint, 21, CREAM)
-	_shadowed(font, Vector2(260, size.y - 24 + (1.0 - enter) * 60.0), "Esc 下車", 17, Color(CREAM, 0.7))
+	_shadowed(font, Vector2(260, size.y - 24 + (1.0 - enter) * 60.0), leaves, 17, Color(CREAM, 0.7))
 
 
 func _countdown(font: Font) -> void:
