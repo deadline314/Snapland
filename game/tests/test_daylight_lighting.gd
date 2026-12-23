@@ -232,11 +232,17 @@ func _check_foliage_shadows(world: Node) -> void:
 		if mesh.is_visible_in_tree():
 			_fail("%s casts a substitute shape instead of a painted silhouette." % mesh.name)
 	var contacts := world.get_node_or_null("FoliageContactShadows") as MultiMeshInstance3D
-	if contacts == null or contacts.multimesh.instance_count != painted.size():
-		_fail("Painted billboards do not each rest on one batched contact shadow.")
+	# Scenery drawn as one batch (the lamp posts) rests on the same shadows.
+	var resting := painted.size()
+	for node in world.find_children("*", "MultiMeshInstance3D", true, false):
+		var drawn := node as MultiMeshInstance3D
+		for key: String in world.material_cache:
+			if key.begins_with("grove:") and drawn.material_override == world.material_cache[key]: resting += drawn.multimesh.instance_count
+	if contacts == null or contacts.multimesh.instance_count != resting:
+		_fail("Painted scenery does not each rest on one batched contact shadow: %d for %d." % [contacts.multimesh.instance_count if contacts != null else 0, resting])
 	elif contacts.material_override != world.contact_shadow_material or contacts.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 		_fail("The scenery contact shadows must reuse the soft contact material and cast nothing.")
-	elif world._foliage_contact_transforms.size() != painted.size():
+	elif world._foliage_contact_transforms.size() != resting:
 		_fail("The batched contact shadows were not built from every painted billboard.")
 	else:
 		# The headless renderer does not store instance transforms; read the

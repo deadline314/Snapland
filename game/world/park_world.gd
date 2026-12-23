@@ -1968,7 +1968,12 @@ func _lamppost(pos: Vector3) -> void:
 	# The painted iron lamp of the districts, with its light in the lantern.
 	if _lamp_kit == null: _lamp_kit = SceneryKit.new(self)
 	const TALL := SceneryKit.LAMP_HEIGHT
+	# The plaza and the courts are a step above the lawn.
+	pos.y = _ground_surface_y(pos)
 	if not _lamp_kit.grove("lamp", pos, TALL): return
+	var foot := _foliage_contact_transforms[-1]
+	foot.origin.y = _ground_surface_y(foot.origin) + 0.012
+	_foliage_contact_transforms[-1] = foot
 	var side := -1.0 if SceneryKit.is_mirrored(pos) else 1.0
 	var lantern := _lamp_kit.billboard_point(pos, TALL, -0.105 * TALL * side, 0.2 * TALL)
 	if _led(lantern, Vector3(0.19,0.27,0.08), Color("#ffdca8")): _street_light(pos+Vector3(0,2.15,0.5), 7.0)
