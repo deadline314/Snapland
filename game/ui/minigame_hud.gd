@@ -34,6 +34,8 @@ const STUB_BAND := 30.0
 const STUB_BAND_COMPACT := 4.0
 const TAG_BAND_COMPACT := 4.0
 
+## The strip of four pictures between the title and the ticket; the session feeds it.
+var strip: Control
 var _details: Dictionary = {}
 var _header: PanelContainer
 var _status_rail: HBoxContainer
@@ -130,8 +132,9 @@ func set_state(state: Dictionary) -> void:
 	_feedback_label.custom_minimum_size.x = feedback_width - 30.0
 	_feedback.size.x = feedback_width
 	var feedback_color: Color = state.get("feedback_color", PAPER)
-	if _feedback_label.get_theme_color("font_color") != feedback_color:
-		_feedback_label.add_theme_color_override("font_color", feedback_color)
+	var ink := ink_on_paper(feedback_color)
+	if _feedback_label.get_theme_color("font_color") != ink:
+		_feedback_label.add_theme_color_override("font_color", ink)
 	_pause_status.text = "練習中" if bool(state.get("practice", false)) else "正式挑戰"
 	# The game name is already visible in the corner header. Keeping this title
 	# short prevents long localized names from forcing the centered dialog wider.
@@ -341,6 +344,13 @@ func _build_feedback() -> void:
 	_feedback.hide()
 	add_child(_feedback)
 	HudArt.attach(_feedback, "note", -1.2)
+
+## Games name their feedback colours for dark scenes; on the cream slip the same
+## hue is printed as ink, dark enough to read.
+static func ink_on_paper(color: Color) -> Color:
+	if color.s < 0.12: return PAPER
+	return Color.from_hsv(color.h, maxf(color.s, 0.72), minf(color.v, 0.46))
+
 
 func set_feedback_at(message: String, anchor: Vector2) -> void:
 	_feedback_anchor = anchor
@@ -557,6 +567,14 @@ func _layout() -> void:
 	_header.size=Vector2(maxf(392.0,ceilf(header_minimum.x)),panel_height)
 	_status_rail.size=Vector2(maxf(616.0,ceilf(rail_minimum.x)),panel_height)
 	_status_rail.position.x=DESIGN_SIZE.x-24.0-_status_rail.size.x
+	if is_instance_valid(strip):
+		# Enlarged text takes the room first; the strip gives way.
+		var left := _header.position.x+_header.size.x+8.0
+		var room := _status_rail.position.x+_status_rail.size.x-rail_minimum.x-8.0-left
+		var fit := minf(1.0,room/strip.size.x)
+		strip.scale=Vector2.ONE*maxf(fit,0.01)
+		strip.modulate.a=1.0 if fit>=0.6 else 0.0
+		strip.position=Vector2(left+maxf(0.0,room-strip.size.x*fit)*0.5,_header.position.y+(panel_height-strip.size.y*fit)*0.5)
 	# A state anchor (launch notice, sign balance) wins while it lasts; a banner
 	# the game placed stays put; only an unplaced banner sits under the header.
 	if _feedback_anchor_override is Vector2:

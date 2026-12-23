@@ -220,6 +220,7 @@ func cue(kind: StringName, strength := 1.0, at := Vector2.INF) -> void:
 	match kind:
 		&"miss", &"medal_0": tone = MISS
 		&"near": tone = NEAR
+		&"frame": tone = COLD
 		&"medal_1", &"medal_2", &"medal_3": tone = MEDALS[int(String(kind).right(1))]
 	_glow(tone, float(rule.get("flash", 0.0)) * minf(force, 1.2))
 	if kind == &"near": _pop("好險", NEAR, 0.9, at)
@@ -391,7 +392,7 @@ func _draw() -> void:
 func _draw_offer(origin: Vector2, factor: float) -> void:
 	var extent := _display.get_string_size(_offer, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	var grow := 1.0 + (0.35 * exp(-_offer_age * 14.0) if moving() else 0.0)
-	draw_set_transform(origin + Vector2(458, 38) * factor, 0.0, Vector2.ONE * factor * grow)
+	draw_set_transform(origin + Vector2(800, 100) * factor, 0.0, Vector2.ONE * factor * grow)
 	var plate := Rect2(-extent.x * 0.5 - 20.0, -21.0, extent.x + 40.0, 42.0)
 	draw_rect(plate, Color(INK, 0.9))
 	draw_rect(plate, _offer_tone, false, 2.0)

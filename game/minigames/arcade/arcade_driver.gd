@@ -8,10 +8,26 @@ extends RefCounted
 ## lines, the seeded variant, the closing beat and the result mapping:
 ## bronze or better succeeds and earns the ordinary sticker; gold without assist
 ## also earns the devil sticker. Assist only widens timing.
+##
+## Every round is a strip of FRAMES pictures (design/08-photo-park/one-strip.md).
+## With `endless` the round has no end: each STRIP_SECONDS a picture is due and the
+## score has to have grown enough for it, or a roll of film goes to waste. The last
+## roll ends the run. Games need no code for either.
 
 const READY_SECONDS := 2.4
 const CLOSING_SECONDS := 1.6
 const MAX_ROUND_SECONDS := 60.0
+const FRAMES := 4
+const STRIP_SECONDS := 12.0
+const STRIP_FILMS := 3
+## Pictures an open-ended run is rewarded for.
+const STRIP_GOALS: Array[int] = [5, 9, 14]
+## What a picture asks for, as a share of what a bronze round scores in that time:
+## the first one, and how much more each next one wants.
+const STRIP_FIRST := 0.45
+const STRIP_MORE := 0.085
+const ENDLESS_SECONDS := 36000.0
+const STRIP_VERDICTS: Array[String] = ["底片都用完了，不過你還會再來吧。", "五格都有拍成，後面排隊的人開始鼓掌了。", "老闆說這條拍貼太長了，機器裝不下。", "你拍到連機器都累了，它想請你休息一下。"]
 const ASSIST_WINDOW := 1.5
 const AXIS_PRESS := 0.55
 const AXIS_RELEASE := 0.35
@@ -52,6 +68,19 @@ var round_seed := -1
 ## The arcade marathon plays every game at half length this way.
 var round_scale := 1.0
 var assisted := false
+## Set before reset() for a run without an end.
+var endless := false
+var films := STRIP_FILMS
+## Pictures of the open-ended run that came out.
+var strip_kept := 0
+## Which picture is being taken, from 0.
+var strip_frame := 0
+## Whether the last picture came out.
+var frame_good := true
+## The score the running picture needs.
+var frame_goal := 0
+var _frame_from := 0
+var _bronze := 1
 ## Only a control that belongs to this game can arm passive scoring. Empty
 ## means every mapped input is valid (e.g. a game with multiple verbs).
 ## Apply the same filter during the demo so held keys cannot bypass it.
@@ -99,6 +128,16 @@ func reset(assisted_mode: bool, _clock: String) -> void:
 	round_seconds = clampf(_declared_seconds * scale, 1.0, MAX_ROUND_SECONDS)
 	for tier in _declared_lines.size():
 		thresholds[tier] = maxi(1, ceili(_declared_lines[tier] * scale))
+	if endless:
+		round_seconds = ENDLESS_SECONDS
+		thresholds.assign(_declared_lines)
+	_bronze = thresholds[0]
+	films = STRIP_FILMS
+	strip_kept = 0
+	strip_frame = 0
+	frame_good = true
+	_frame_from = 0
+	frame_goal = _picture_price(0)
 	variant = variants[rng.randi() % variants.size()]
 	score = 0
 	mistakes = 0
@@ -179,7 +218,9 @@ func step(delta: float) -> Dictionary:
 			var slice := minf(delta, round_seconds - play_time)
 			play_time += slice
 			_tick(slice)
-			if play_time >= round_seconds:
+			if endless: _turn_strip()
+			elif stage == "play": strip_frame = clampi(int(play_time / round_seconds * FRAMES), 0, FRAMES - 1)
+			if stage == "play" and (play_time >= round_seconds or endless and films <= 0):
 				clear_input()
 				_enter("closing")
 				_round_over()
@@ -189,6 +230,23 @@ func step(delta: float) -> Dictionary:
 				_enter("done")
 	_refresh()
 	return _state
+
+
+## A picture of the open-ended run is due.
+func _turn_strip() -> void:
+	if play_time < (strip_frame + 1) * STRIP_SECONDS: return
+	frame_good = score >= frame_goal
+	if frame_good: strip_kept += 1
+	else: films -= 1
+	# Points beyond the goal count for the next picture; a miss starts afresh.
+	_frame_from = mini(frame_goal, score)
+	strip_frame += 1
+	frame_goal = _frame_from + _picture_price(strip_frame)
+	say("第 %d 格拍成了" % strip_frame if frame_good else "這一格沒拍成", frame_good)
+
+
+func _picture_price(index: int) -> int:
+	return maxi(1, ceili(_bronze * STRIP_SECONDS / maxf(1.0, _declared_seconds) * (STRIP_FIRST + STRIP_MORE * index)))
 
 
 func snapshot() -> Dictionary:
@@ -207,6 +265,14 @@ func consume_notes() -> Array[int]:
 
 
 func score_summary(practice: bool) -> Dictionary:
+	if endless:
+		return {
+			"total": strip_kept, "label": "拍成的格數", "strip": true, "points": score,
+			"rule": "一格 12 秒，分數有到就拍得成，沒有到就浪費一張底片。三張底片用完就結束。",
+			"rows": [{"key": "score", "label": score_label, "amount": score, "count": 0}],
+			"qualification_text": "練習的時候不會留紀錄。" if practice else ("有開輔助的話，不會留紀錄。" if assisted else ""),
+			"arcade": true, "medal": medal(), "verdict": STRIP_VERDICTS[medal()], "thresholds": STRIP_GOALS.duplicate(),
+		}
 	var earned := medal()
 	var note := ""
 	if practice:
@@ -225,15 +291,21 @@ func score_summary(practice: bool) -> Dictionary:
 ## 0 none, 1 bronze, 2 silver, 3 gold.
 func medal() -> int:
 	var earned := 0
-	for line in thresholds:
-		if score >= line:
+	for line in (STRIP_GOALS if endless else thresholds):
+		if (strip_kept if endless else score) >= line:
 			earned += 1
 	return earned
 
 
 ## 0 at the first second of play, 1 at the last: drive escalation from this.
 func heat() -> float:
-	return clampf(play_time / round_seconds, 0.0, 1.0)
+	return heat_at(play_time)
+
+
+## The same for a moment `seconds` into play. An open-ended run warms up as an
+## ordinary round does and then stays hot.
+func heat_at(seconds: float) -> float:
+	return clampf(seconds / (_declared_seconds if endless else round_seconds), 0.0, 1.0)
 
 
 ## A timing window in seconds, wider with assist.
@@ -322,9 +394,9 @@ func _refresh() -> void:
 	_state.mistakes = mistakes
 	_state.ended = stage == "done"
 	_state.success = earned >= 1
-	_state.devil = earned >= 3 and not assisted
-	_state.ordinary_eligible = earned >= 1
-	_state.progress_text = "銅 %d　銀 %d　金 %d" % thresholds
+	_state.devil = earned >= 3 and not assisted and not endless
+	_state.ordinary_eligible = earned >= 1 and not endless
+	_state.progress_text = "銅 %d　銀 %d　金 %d" % thresholds if not endless else "拍成 %d 格　最好的獎勵在第 %d 格" % [strip_kept, STRIP_GOALS[mini(earned, 2)]]
 	_state.time_text = "預備" if stage == "ready" else "%d 秒" % ceili(remaining)
 	_state.feedback_text = ""
 	_state.stage = stage
@@ -332,10 +404,21 @@ func _refresh() -> void:
 	_state.ready_seconds = READY_SECONDS
 	_state.remaining = remaining
 	_state.round_seconds = round_seconds
+	_state.endless = endless
+	_state.strip_frame = strip_frame
+	if endless:
+		_state.remaining = maxf(0.0, (strip_frame + 1) * STRIP_SECONDS - play_time) if stage == "play" else 0.0
+		_state.round_seconds = STRIP_SECONDS
+		if stage == "play": _state.time_text = "%d 秒" % ceili(_state.remaining)
+		_state.films = films
+		_state.strip_kept = strip_kept
+		_state.frame_from = _frame_from
+		_state.frame_goal = frame_goal
+		_state.frame_good = frame_good
 	_state.heat = heat()
 	_state.medal = earned
 	_state.thresholds = thresholds
-	_state.verdict = verdicts[medal()]
+	_state.verdict = STRIP_VERDICTS[earned] if endless else verdicts[earned]
 	_state.verb = verb
 	_state.hint = hint
 	_state.variant_id = str(variant.get("id", ""))

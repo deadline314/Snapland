@@ -10,6 +10,10 @@ signal pause_changed(value: bool)
 signal help_requested(game_id: String)
 ## An arcade round played its funny fail beat; `state` is the picture's state then.
 signal funny_failed(game_id: String, state: Dictionary)
+## One of the strip's pictures is taken now.
+signal frame_taken(index: int)
+## The round plays faster or slower than it was written.
+signal pace_changed(pace: float)
 
 const ROUND_SECONDS := 60.0
 const BG := Color("#172d49")
@@ -32,6 +36,7 @@ const TimeOfDayScript = preload("res://game/core/time_of_day.gd")
 const MinigameHUDScript = preload("res://game/ui/minigame_hud.gd")
 const MinigameAtmosphereScript = preload("res://game/ui/minigame_atmosphere.gd")
 const WelcomeTwists = preload("res://game/minigames/welcome_twists.gd")
+const PhotoStrip = preload("res://game/ui/photo_strip.gd")
 const MinigameFeelScript = preload("res://game/ui/minigame_feel.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
@@ -122,6 +127,24 @@ var _focus_axis_guards: Dictionary[StringName, bool] = {}
 var practice_mode := false
 ## Arcade rounds run at this share of their usual length (the marathon uses it).
 var round_scale := 1.0
+## Set before start(): a run that goes on until the film is used up.
+var endless := false
+## Set before start(): whose strip this is ("harbor:2"), and whether they are back.
+var strip_person := ""
+var strip_home := false
+var strip: PhotoStrip
+## Every round starts slower than it was written and ends faster; the four add up
+## to the same length.
+const PACE := [0.9, 0.98, 1.05, 1.1]
+const ENDLESS_PACE := Vector3(0.88, 0.05, 1.9)
+## Losing the same game again and again slows the next round, three times at most.
+const EASE := 0.07
+const EASE_MOST := 3
+static var losses: Dictionary = {}
+var _pace := 1.0
+var _strip_score := 0
+var _strip_mistakes := 0
+var _strip_closed := false
 var _fail_reported := false
 var minigame_hud: Control
 ## Shared grade and air between the game picture and the HUD.
@@ -315,6 +338,7 @@ func start(id: String, assisted_mode: bool = false) -> void:
 			else:
 				active_driver = arcade_script.new()
 				active_driver.round_scale = round_scale
+				active_driver.endless = endless
 	if game_id.is_empty():
 		ended = true
 		prompt = "這款小遊戲現在打不開"
@@ -347,6 +371,11 @@ func _ready() -> void:
 	minigame_hud.practice_requested.connect(func(): set_practice_mode(true))
 	minigame_hud.retry_requested.connect(_retry_from_hud)
 	minigame_hud.leave_requested.connect(_leave_from_hud)
+	strip = PhotoStrip.new()
+	minigame_hud.strip = strip
+	minigame_hud.add_child(strip)
+	minigame_hud.move_child(strip, 0)
+	_open_strip()
 	atmosphere = MinigameAtmosphereScript.new()
 	add_child(atmosphere)
 	move_child(atmosphere, 0)
@@ -673,6 +702,81 @@ func _leave_from_hud() -> void:
 		presentation.set_process(false)
 	cancelled.emit()
 
+## A fresh strip for this round. Jobs and other spaces have none.
+func _open_strip() -> void:
+	_strip_score = 0
+	_strip_mistakes = 0
+	_strip_closed = false
+	if strip == null: return
+	strip.visible = encounter.is_empty()
+	strip.reduced_motion = reduced_motion
+	strip.films = 3 if endless else -1
+	strip.open(strip_person, strip_home)
+	_set_pace()
+
+
+## 0..1 of an older round that has no picture count of its own.
+func _part_done() -> float:
+	match mode:
+		"balloon_delivery": return balloon_delivery_index / 3.0
+		"kite_rings": return count / 5.0
+		"fountain_timing": return fountain_attempts / 3.0
+		"crowd_traffic", "hat_catching": return count / 6.0
+		"ribbon_rhythm": return int(_ribbon_snapshot.get("gesture_index", 0)) / 8.0
+		"flower_pipes": return pipe_model.order_index / 3.0
+		"sign_balance": return _sign_stage_cursor / 7.0
+		"shadow_alignment": return shadow_model.snapshot().ledger.filter(func(row: Dictionary) -> bool: return str(row.status) != "waiting").size() / 3.0
+		"bubble_photo": return _bubble_photo_cursor / 3.0
+		"bench_swap": return int(bench_model.snapshot().level) / 3.0
+		"melody_memory": return int(melody_snapshot.get("completed_phrases", 0)) / 3.0
+	return 0.0
+
+
+func _sync_strip() -> void:
+	if strip == null or not strip.visible: return
+	var before := strip.frame
+	if active_driver != null:
+		strip.frame = int(_driver_state.get("strip_frame", 0))
+		if endless:
+			strip.films = int(_driver_state.get("films", 0))
+			strip.kept = int(_driver_state.get("strip_kept", 0))
+			strip.fill = minf(4.0, strip.kept)
+			strip.share = 1.0 - float(_driver_state.get("remaining", 0.0)) / 12.0
+		else:
+			var lines: Array = _driver_state.get("thresholds", [])
+			strip.fill = 4.0 * clampf(score / maxf(1.0, float(lines[0])), 0.0, 1.0) if not lines.is_empty() else 0.0
+			strip.share = clampf(active_driver.play_time / maxf(1.0, active_driver.round_seconds) * 4.0 - strip.frame, 0.0, 1.0)
+	else:
+		var part := clampf(_part_done(), 0.0, 1.0)
+		strip.fill = part * 4.0
+		strip.frame = mini(3, int(part * 4.0 + 0.001))
+		strip.share = clampf(part * 4.0 - strip.frame, 0.0, 1.0)
+	if score > _strip_score: strip.scored()
+	elif mistakes > _strip_mistakes: strip.missed()
+	_strip_score = score
+	_strip_mistakes = mistakes
+	# Time is up: that is the last of the four.
+	var last := active_driver != null and not endless and not _strip_closed and str(_driver_state.get("stage", "")) == "closing"
+	if strip.frame <= before and not last: return
+	_strip_closed = last
+	strip.snap(bool(_driver_state.get("frame_good", true)))
+	if is_instance_valid(feel): feel.cue(&"frame")
+	feedback.emit("shutter")
+	frame_taken.emit(strip.frame if last else strip.frame - 1)
+	_set_pace()
+
+
+func _set_pace() -> void:
+	var wanted := 1.0
+	if active_driver != null and encounter.is_empty() and is_equal_approx(round_scale, 1.0):
+		var index := strip.frame if strip != null else 0
+		if endless: wanted = minf(ENDLESS_PACE.z, ENDLESS_PACE.x + ENDLESS_PACE.y * index)
+		else: wanted = float(PACE[clampi(index, 0, 3)]) - EASE * mini(EASE_MOST, int(losses.get(game_id, 0)))
+	if is_equal_approx(wanted, _pace): return
+	_pace = wanted
+	pace_changed.emit(_pace)
+
+
 func _refresh_hud(force: bool = false) -> void:
 	if minigame_hud == null or not is_instance_valid(minigame_hud):
 		return
@@ -941,6 +1045,7 @@ func _rng_reset() -> void:
 
 func reset_round() -> void:
 	_resume_presentation_rendering()
+	_open_strip()
 	if active_driver != null:
 		active_driver.reset(assisted, time_phase)
 		_fail_reported = false
@@ -1123,7 +1228,8 @@ func _process(delta: float) -> void:
 		return
 	if is_instance_valid(feel): delta = feel.filter(delta)
 	if active_driver != null:
-		_sync_driver_state(active_driver.step(delta))
+		# The count-in and the closing beat keep their own time.
+		_sync_driver_state(active_driver.step(delta * (_pace if str(_driver_state.get("stage", "play")) == "play" else 1.0)))
 		_sync_presentation()
 		if bool(_driver_state.ended): _finish(bool(_driver_state.success), bool(_driver_state.devil))
 		_refresh_hud()
@@ -2411,12 +2517,15 @@ func _configure_atmosphere() -> void:
 
 ## Turn the round's own numbers into shared feedback; games need no code for it.
 func _sync_atmosphere() -> void:
+	if not ended and not paused: _sync_strip()
 	if not is_instance_valid(atmosphere): return
 	atmosphere.set_frozen(paused or ended)
 	var remaining := -1.0
 	var spoken := false
 	if active_driver != null:
 		if str(_driver_state.get("stage", "play")) == "play": remaining = float(_driver_state.get("remaining", -1.0))
+		# In an open-ended run only a picture that is still short of points is urgent.
+		if endless and score >= int(_driver_state.get("frame_goal", 0)): remaining = -1.0
 		if is_instance_valid(presentation) and "word_anchor" in presentation: feel.anchor = presentation.word_anchor
 		var word := str(_driver_state.get("word", ""))
 		spoken = float(_driver_state.get("clock", 0.0)) - float(_driver_state.get("word_at", -99.0)) < 0.1 and word.contains("+")
@@ -2453,6 +2562,9 @@ func _finish(success: bool, devil: bool = false) -> void:
 	if active_driver != null:
 		active_driver.clear_input()
 		result["ordinary_eligible"] = bool(_driver_state.get("ordinary_eligible", false)) and not practice_mode
+		if endless: result["strip"] = {"kept": int(_driver_state.get("strip_kept", 0)), "medal": int(_driver_state.get("medal", 0))}
+		elif encounter.is_empty() and not practice_mode and not game_id.is_empty():
+			losses[game_id] = 0 if success else mini(EASE_MOST, int(losses.get(game_id, 0)) + 1)
 		if is_instance_valid(presentation): presentation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if minigame_hud != null: minigame_hud.set_score_details(result.score_summary)
 	_pending_result = result

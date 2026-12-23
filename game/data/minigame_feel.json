@@ -4,6 +4,7 @@
 		"hit": {"stop": 0.03, "trauma": 0.1, "punch": 0.007, "flash": 0.32, "split": 0.0, "rumble": [0.15, 0.0, 0.06], "sound": [["hit_light", 0.22]]},
 		"big": {"stop": 0.07, "trauma": 0.3, "punch": 0.02, "flash": 0.6, "split": 0.15, "rumble": [0.4, 0.2, 0.12], "sound": [["hit_heavy", 0.34], ["charge_ready", 0.3]]},
 		"miss": {"stop": 0.08, "trauma": 0.62, "punch": -0.014, "flash": 0.72, "split": 0.8, "rumble": [0.3, 0.7, 0.2], "sound": [["hit_metal", 0.5]]},
+		"frame": {"stop": 0.05, "trauma": 0.0, "punch": 0.012, "flash": 0.6, "split": 0.0, "rumble": [0.2, 0.0, 0.05]},
 		"near": {"stop": 0.0, "slow": [0.4, 0.2], "trauma": 0.16, "punch": 0.012, "flash": 0.4, "split": 0.25, "rumble": [0.5, 0.0, 0.08], "sound": [["dodge", 0.55]]},
 		"streak": {"trauma": 0.2, "punch": 0.014, "flash": 0.5, "split": 0.1, "rumble": [0.3, 0.1, 0.1], "sound": [["evidence", 0.4]]},
 		"warning": {"seconds": 5, "alarm": 0.55, "sound": [["game_touch", 0.8]]},
