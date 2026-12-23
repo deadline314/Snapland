@@ -240,7 +240,8 @@
     "pressing a patch onto the big balloon which he hugs with one arm.",
     "taking off the thick glasses and wiping them on the scarf, squinting, the balloon string between his teeth."
    ],
-   "trim": 0
+   "trim": 0,
+   "fringe": true
   },
   "xiaomi": {
    "picture": "c_xiaomi",

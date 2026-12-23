@@ -1,6 +1,7 @@
 """Cut the residents' painted sheets apart and pack one small sheet per person.
 
     python tools/art/pack_residents.py D:/Cache/snapland/story/art [person ...]
+    python tools/art/pack_residents.py --tidy [person ...]     only cleans the packed sheets
 
 Each master <r_person>.png shows one person four times in a row on a flat
 backdrop: three moments of their work, then standing and looking up. Their faces
@@ -76,6 +77,24 @@ def figures(layer: np.ndarray, wanted: int, crumbs: int = 60) -> list[np.ndarray
     return found
 
 
+def tidy(art: np.ndarray, fringe: bool = False) -> np.ndarray:
+    """Single pale pixels on the outline are left of the backdrop: they take the colour beside them.
+
+    With fringe, so does every greyish pixel of the outline ("fringe" in the sources)."""
+    solid = art[..., 3] > 0
+    rim = solid & ndimage.binary_dilation(~solid, np.ones((3, 3)))
+    pale = solid & (art[..., :3].min(axis=2) > 150)
+    spots, count = ndimage.label(pale, np.ones((3, 3)))
+    size = ndimage.sum_labels(np.ones_like(spots), spots, np.arange(count + 1))
+    left = pale & (size[spots] < 6) & np.isin(spots, np.unique(spots[rim]))
+    if fringe:
+        left |= rim & (art[..., :3].min(axis=2) > 88) & (np.ptp(art[..., :3].astype(int), axis=2) < 70)
+    near = ndimage.distance_transform_edt(~(solid & ~pale & ~left), return_distances=False, return_indices=True)
+    out = art.copy()
+    out[left, :3] = art[near[0][left], near[1][left], :3]
+    return out
+
+
 def light(layer: np.ndarray) -> np.ndarray:
     """Lifts work clothes off the dark ground; the outline keeps its ink."""
     art = layer[..., :3].astype(np.float32) / 255
@@ -121,12 +140,20 @@ def pack(person: str, entry: dict, source: dict, masters: Path, density: float) 
     out = np.dstack([flat, alpha])
     out[alpha == 0] = 0
     path = TARGET / f"{person}.webp"
+    if not source.get("glow"):
+        out = tidy(out, source.get("fringe", False))
     Image.fromarray(out).save(path, lossless=True, quality=100, method=6)
     print(person, sheet.size, path.stat().st_size // 1024, "KB")
     return regions
 
 
 def main() -> int:
+    if sys.argv[1] == "--tidy":
+        sources = json.loads(SOURCES.read_text(encoding="utf-8"))["people"]
+        for person in sys.argv[2:] or [name for name in sources if not sources[name].get("glow")]:
+            path = TARGET / f"{person}.webp"
+            Image.fromarray(tidy(np.asarray(Image.open(path).convert("RGBA")), sources[person].get("fringe", False))).save(path, lossless=True, quality=100, method=6)
+        return 0
     masters = Path(sys.argv[1])
     table = json.loads(TABLE.read_text(encoding="utf-8"))
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))["people"]
