@@ -28,7 +28,8 @@ const StickerMachine = preload("res://game/photo/sticker_machine.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 ## Each album category is a postage stamp of its own colour.
-const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "own": Paper.KEY_LIT, "time": Paper.PAPER, "fail": Paper.TEAL}
+const Homecomers = preload("res://game/world/homecomers.gd")
+const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "own": Paper.KEY_LIT, "time": Paper.PAPER, "fail": Paper.TEAL, "back": Paper.CORAL}
 const PAGE_SIZE := 4
 const MAX_PHOTO_FRAME_CANDIDATES := 12
 const MAX_LEGACY_UI_PHOTO_BYTES := 16 * 1024 * 1024
@@ -83,6 +84,7 @@ var _devil_button: Button
 var _time_button: Button
 var _fail_button: Button
 var _own_button: Button
+var _back_button: Button
 var _game_photo_texture_cache: Dictionary = {}
 var _thumbnail_decode_count := 0
 var _original_decode_count := 0
@@ -192,7 +194,11 @@ func _ready() -> void:
 	_fail_button=Paper.button("失敗拍貼  0 / 0",func(): _set_category("fail"),_tabs)
 	_fail_button.name="AlbumTab_fail"
 	_fail_button.tooltip_text="都是糗照，可以重播"
-	for button in [_normal_button,_devil_button,_own_button,_time_button,_fail_button]:
+	_back_button=Paper.button("回來的人  0 / 18",func(): _set_category("back"),_tabs)
+	_back_button.name="AlbumTab_back"
+	_back_button.tooltip_text="你每收一張普通拍貼，就會有一個人回來"
+	_tabs.move_child(_back_button,1)
+	for button in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button]:
 		button.custom_minimum_size=Vector2(0,44)
 		var category := str(button.name).trim_prefix("AlbumTab_")
 		Collage.dress(button,"stamp",TAB_TONES.keys().find(category),"",TAB_TONES[category])
@@ -216,6 +222,7 @@ func _ready() -> void:
 		_definitions=GameCatalog.definitions(_region)
 		if _region!="welcome" and _category=="time": _category="normal"
 		if _category=="fail" and _arcade_games().is_empty(): _category="normal"
+		if _category=="back" and _region==Programme.REGION: _category="normal"
 		_page=0
 		_refresh_book()
 	)
@@ -289,10 +296,11 @@ func _refresh_book() -> void:
 		return
 	_photo_details.text = _category_prompt()
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
-	_collection_state.visible = not any_photos and _category not in ["fail","own"]
+	_collection_state.visible = not any_photos and _category not in ["fail","own","back"]
 	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
 	_time_button.visible=_region=="welcome"
-	for tab in [_normal_button,_devil_button,_own_button,_time_button,_fail_button]:
+	_back_button.visible=_region!=Programme.REGION
+	for tab in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
 		if art!=null: art.set_chosen(str(tab.name)=="AlbumTab_"+_category)
 	_fail_button.visible=not _arcade_games().is_empty()
@@ -374,6 +382,7 @@ func _set_tab_labels(scale_factor: float) -> bool:
 	_normal_button.tooltip_text = Programme.HINT if special else ""
 	_devil_button.tooltip_text = Programme.ENCORE_HINT if special else ""
 	_time_button.text = ("四時 %d / %d" if compact else "時段與事件  %d / %d") % [time_count,_time_total()]
+	if is_instance_valid(_back_button) and not special: _back_button.text = ("回來 %d / 18" if compact else "回來的人  %d / 18") % mini(normal, 18)
 	if is_instance_valid(_own_button): _own_button.text = ("自己印 %d" if compact else "自己印  %d") % _prints().size()
 	if is_instance_valid(_fail_button):
 		_fail_button.text = ("失敗 %d / %d" if compact else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
@@ -537,6 +546,21 @@ func _entries() -> Array[Dictionary]:
 				print_entry.foil=bool(prints[index].foil)
 				entries.append(print_entry)
 			return entries
+		"back":
+			var met := {}
+			for made: Dictionary in _prints():
+				for who: Variant in made.get("who",[]): met[str(who)]=true
+			for index in (Homecomers.table().people.get(_region,[]) as Array).size():
+				var id := "%s:%d" % [_region,index]
+				var photo := Homecomers.photo_of(id)
+				var here: bool = _progress.photos.has(photo)
+				var row := Homecomers.person(id)
+				var entry := _entry("back-%s-%d" % [_region,index],str(row.name) if here else "還沒回來","「%s」" % str(row.line) if here else _way_back(photo))
+				entry.homecomer=id if here else ""
+				entry.met=met.has("back:"+id)
+				entry.where=_way_name(photo)
+				entries.append(entry)
+			return entries
 		"fail":
 			for game in _arcade_games():
 				var entry := _entry("fail-"+str(game.id),str(game.name)+" · 失敗","輸一次就會有，不會算進拍貼數。")
@@ -558,6 +582,7 @@ func _category_prompt() -> String:
 		return "終場節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
 	match _category:
 		"devil": return "小惡魔拍貼｜點空的格子可以補拍，但是補拍不算過關。"
+		"back": return "回來的人｜你每收一張普通拍貼，就會有一個人回來。"
 		"own": return "自己印的拍貼｜都是你在拍貼機拍完、自己貼的。"
 		"time": return "明信片與事件｜換時段去拍，或是剛好遇到。"
 		"fail": return "失敗拍貼｜每一款第一次輸掉的樣子，點了就會重播。"
@@ -598,6 +623,27 @@ func _time_total() -> int:
 func _entry(photo_id: String, title: String, instructions: String) -> Dictionary:
 	return {"id":photo_id,"title":title,"instructions":instructions}
 
+## The game whose ordinary sticker this is, or {}.
+func _game_of(photo_id: String) -> Dictionary:
+	for game in _definitions:
+		if GameCatalog.identity(str(game.get("id",""))).get("photo_id","")==photo_id: return game
+	return {}
+
+## Short enough for the tile: where the person who is missing can be found.
+func _way_name(photo_id: String) -> String:
+	var game := _game_of(photo_id)
+	if not game.is_empty(): return str(game.name)
+	if "-explore-" in photo_id: return "園區裡的拍照點"
+	return "一段故事" if "-story-" in photo_id else "有人要你幫忙"
+
+func _way_back(photo_id: String) -> String:
+	var zone := RegionRoutes.title(_region)
+	var game := _game_of(photo_id)
+	if not game.is_empty(): return "他在%s的「%s」等你。把那一攤的普通拍貼拍到，他就會回來。" % [zone,str(game.name)]
+	if "-explore-" in photo_id: return "他在%s的某個拍照點等你。到處走走，找到了就按 R 拍一張。" % zone
+	if "-story-" in photo_id: return "把%s的故事聽完，他就會回來。" % zone
+	return "%s有人需要幫忙。把事情幫他做完，他就會回來。" % zone
+
 ## Arcade games of the open region, in catalog order.
 func _arcade_games() -> Array:
 	var games: Array = []
@@ -618,6 +664,7 @@ func _prints() -> Array:
 
 func _collected(entry: Dictionary) -> bool:
 	if entry.has("print_frame"): return true
+	if entry.has("homecomer"): return not str(entry.homecomer).is_empty()
 	if entry.has("fail_game"):
 		return _progress.fail_stickers.has(str(entry.fail_game))
 	return _progress.photos.has(entry.id)
@@ -674,6 +721,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	content_row.add_child(photo_frame)
 	var texture: Texture2D = null
 	if entry.has("print_frame"): texture = StickerMachine.thumbnail(str(entry.print_frame))
+	elif entry.has("homecomer"): texture = Homecomers.face(str(entry.homecomer)) if collected else null
 	elif collected: texture = _fail_texture(str(entry.fail_game)) if entry.has("fail_game") else _saved_texture(str(entry.id))
 	if texture!=null:
 		var thumbnail := TextureRect.new()
@@ -686,7 +734,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 		thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		photo_frame.add_child(thumbnail)
 	else:
-		var fallback_text := "照片糊了" if collected else "還沒拍"
+		var fallback_text := "照片糊了" if collected else ("空的" if entry.has("homecomer") else "還沒拍")
 		var blank := Paper.label(fallback_text,16,Paper.TEAL if collected else Paper.INK)
 		blank.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		blank.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -719,6 +767,9 @@ func _photo_tile(entry: Dictionary) -> Control:
 	if entry.has("print_frame"):
 		status.text="閃亮版" if bool(entry.foil) else "自己印的"
 		tile.tooltip_text="放大看"
+	if entry.has("homecomer"):
+		status.text="合照過了" if bool(entry.met) else "已經回來了" if collected else str(entry.get("where","還在等你"))
+		tile.tooltip_text="看看他說了什麼" if collected else str(entry.instructions)
 	if entry.has("fail_game"):
 		status.text="已收藏 · 可重播" if collected else "你還沒輸過"
 		tile.tooltip_text="重播" if collected else "輸一次就會有"
@@ -755,6 +806,9 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		return
 	if entry.has("print_frame"):
 		_open_print(entry,tile)
+		return
+	if entry.has("homecomer"):
+		_photo_details.text=str(entry.title)+"｜"+str(entry.instructions)
 		return
 	if not _progress.photos.has(entry.id):
 		if entry.has("game_id"):
