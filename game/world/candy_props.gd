@@ -450,8 +450,18 @@ static func sacks(cold: ColdKit, at: Vector3, yaw: float, count := 6) -> void:
 
 ## Spilled powder drift: a low cone with a ragged foot.
 static func powder(cold: ColdKit, at: Vector3, radius: float) -> void:
-	cold.kit.detail.tube(at + Vector3(0, radius * 0.14, 0), radius, radius * 0.18, radius * 0.28, CHALK, 11)
-	cold.kit.detail.tube(at + Vector3(radius * 0.7, radius * 0.06, radius * 0.3), radius * 0.6, radius * 0.12, radius * 0.12, CHALK.darkened(0.06), 9)
+	# A sifted heap: a wide thin skirt, shoulders that slid off the top, and the
+	# shovel somebody left standing in it.
+	var pile := cold.kit.detail
+	var shade := CHALK.darkened(0.34).lerp(Color("#8f7f8c"), 0.35)
+	for lobe: Array in [[0.0, 0.0, 1.0, 0.12, 0.2], [0.62, 0.34, 0.52, 0.1, 0.26], [-0.66, 0.2, 0.46, 0.09, 0.3], [0.1, -0.5, 0.56, 0.12, 0.3], [-0.08, 0.04, 0.68, 0.38, 0.08], [0.2, 0.1, 0.4, 0.62, 0.0], [-0.34, -0.1, 0.34, 0.5, 0.12]]:
+		var size := radius * float(lobe[2])
+		pile.ball(at + Vector3(float(lobe[0]), 0, float(lobe[1])) * radius, size, CHALK.lerp(shade, float(lobe[4])), Color.TRANSPARENT, 14, 4, float(lobe[3]), true)
+	var lean := Basis(Vector3.BACK, -0.34) * Basis(Vector3.RIGHT, 0.2)
+	var stuck := at + Vector3(-0.16, 0.2, 0.12) * radius
+	pile.box(stuck + lean * Vector3(0, 0.12, 0), Vector3(0.26, 0.34, 0.05), Color("#7d8587"), lean)
+	pile.tube(stuck + lean * Vector3(0, 0.72, 0), 0.03, 0.03, 0.92, Color("#8a6038"), 6, lean)
+	pile.box(stuck + lean * Vector3(0, 1.18, 0), Vector3(0.22, 0.06, 0.06), Color("#6b4526"), lean)
 
 
 # --- What is left of the old park ------------------------------------------------------
