@@ -3,6 +3,7 @@ extends Node
 const Book = preload("res://game/audio/music_book.gd")
 const Ambience = preload("res://game/audio/ambience_bed.gd")
 const RideBed = preload("res://game/audio/ride_bed.gd")
+const CrowdBed = preload("res://game/audio/crowd_bed.gd")
 const WORN_GROUND_SETTING := "shader_globals/snapland_upkeep"
 const REWARD_PATH := "res://assets/audio/quest_complete.wav"
 ## Words the rest of the game already uses, and the sound each one means now.
@@ -51,6 +52,8 @@ var _music_players: Array[AudioStreamPlayer] = []
 var ambience: Ambience
 ## The nearest ride; the park feeds it through hear_ride().
 var rides: RideBed
+## The people around the player; fed through hear_crowd().
+var crowd: CrowdBed
 var _sfx: AudioStreamPlayer
 ## Pooled melee, camera and terminal voices. Combat scenes reach it with CombatAudio.of(self).
 var combat: Sounds
@@ -110,6 +113,10 @@ func _ready() -> void:
 		rides.name = "RideBed"
 		add_child(rides)
 		rides.presence_changed.connect(_set_active_music_volume)
+	if not is_instance_valid(crowd):
+		crowd = CrowdBed.new()
+		crowd.name = "CrowdBed"
+		add_child(crowd)
 	_worn_ground = ProjectSettings.get_setting(WORN_GROUND_SETTING, {}).get("value", _worn_ground)
 	if not is_instance_valid(_sfx):
 		_sfx = AudioStreamPlayer.new()
@@ -214,6 +221,7 @@ func shutdown() -> void:
 		player.stream = null
 	if ambience: ambience.shutdown()
 	if rides: rides.shutdown()
+	if crowd: crowd.shutdown()
 	if _sfx:
 		_sfx.stop()
 		_sfx.stream = null
@@ -254,6 +262,7 @@ func play_context(name: String, game_id: String = "") -> void:
 		return
 	var cue := name
 	var context_key := name
+	set_round_pace(1.0)
 	if name != "game" or game_id != active_game_profile_id():
 		_chimes.stop()
 	if name == "game":
@@ -396,6 +405,7 @@ func _retarget_scene_gains(music_seconds := FADE_SECONDS) -> void:
 	var music_target := float(ISLAND_MUSIC_PHASE_GAIN.get(_time_phase, 1.0)) * (DIALOGUE_MUSIC_GAIN if _dialogue_active else 1.0) * (0.0 if _music_suppressed else 1.0)
 	ambience.set_scene(_ambience_presence(), _dialogue_active)
 	rides.hushed = _dialogue_active
+	crowd.hushed = _dialogue_active
 	_scene_tween = create_tween().set_parallel(true)
 	_scene_tween.tween_method(_set_music_scene_gain, _music_scene_gain, music_target, music_seconds)
 	if _paused:
@@ -406,9 +416,17 @@ func _set_music_scene_gain(value: float) -> void:
 	_music_scene_gain = clampf(value, 0.0, 1.0)
 	_set_active_music_volume()
 
+## The music leans the way the round does: slower, faster, never far off its key.
+func set_round_pace(pace: float) -> void:
+	for player in _music_players: player.pitch_scale = clampf(1.0 + (pace - 1.0) * 0.45, 0.92, 1.24)
+
 ## The closest ride and how close it is; silent inside a minigame or a fight.
 func hear_ride(sound: String, level: float, power: float) -> void:
 	if rides and _fight.is_empty() and _ambience_presence() > 0.0: rides.hear(sound, level, power)
+
+## How many people are about, 0..1.
+func hear_crowd(amount: float) -> void:
+	if crowd and _fight.is_empty() and _ambience_presence() > 0.0: crowd.hear(amount)
 
 ## A minigame owns its own room; a fight pushes the park back without leaving it.
 func _ambience_presence() -> float:
@@ -486,6 +504,7 @@ func apply_settings(settings: Dictionary) -> void:
 	_set_active_music_volume()
 	if ambience: ambience.set_volume(_settings.master * _settings.ambience)
 	if rides: rides.set_volume(_settings.master * _settings.ambience)
+	if crowd: crowd.set_volume(_settings.master * _settings.ambience)
 	if _sfx:
 		_sfx.volume_db = _sfx_volume_db()
 	if _notes:
@@ -592,6 +611,7 @@ func set_paused(paused: bool) -> void:
 		player.stream_paused = paused
 	if ambience: ambience.set_paused(paused)
 	if rides: rides.set_paused(paused)
+	if crowd: crowd.set_paused(paused)
 	if _sfx:
 		_sfx.stream_paused = paused
 	if _notes:

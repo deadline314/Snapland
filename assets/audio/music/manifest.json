@@ -43,6 +43,19 @@
     "level_step_db": 0.52
    }
   },
+  "ambience/crowd.ogg": {
+   "sha256": "0309fd47ad802112a20bc8ebd7448f7b00e3590d83164798f9c722198f112557",
+   "bytes": 150354,
+   "kind": "bed",
+   "frames": 1062882,
+   "lufs": -27.1,
+   "true_peak_db": -13.4,
+   "seam": {
+    "sample_jump": 0.00277,
+    "usual_step_p999": 0.01133,
+    "level_step_db": -0.68
+   }
+  },
   "ambience/garden.ogg": {
    "sha256": "0f7a71162597815f49689d83a7fcd157e4783e47ee7ae60d7088540bfb3bea53",
    "bytes": 237168,

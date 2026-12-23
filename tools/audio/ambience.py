@@ -213,9 +213,50 @@ def _(s: Score) -> None:
     s.reverb("reel", 2.0, 0.5)
 
 
+def chat(rng: np.random.Generator) -> np.ndarray:
+    """Somebody talking a few steps away: the tune of a sentence, no words in any language."""
+    syllables = int(rng.integers(4, 11))
+    base = rng.uniform(125, 215) if rng.random() < 0.5 else rng.uniform(205, 330)
+    size = 0.9 + base / 900
+    rise = rng.choice([-0.22, -0.16, 0.2])
+    out = np.zeros(d.frames(syllables * 0.27 + 0.4))
+    at = 0.02
+    for k in range(syllables):
+        n = rng.uniform(0.09, 0.17) * (1.6 if k == syllables - 1 else 1)
+        f0 = base * (1 + rise * k / syllables) * rng.uniform(0.9, 1.12)
+        a, b = rng.uniform(330, 760) * size, rng.uniform(950, 2100) * size
+        mouth = lambda t, hz, a=a, b=b: 1 / (1 + ((hz - a) / 95) ** 2) + 0.55 / (1 + ((hz - b) / 140) ** 2) + 0.18 / (1 + ((hz - 2800 * size) / 260) ** 2)
+        voice = d.shape_spectrum(i.wave("saw", d.curve(n, [(0, f0), (n, f0 * rng.uniform(0.86, 1.1))])) + 0.05 * rng.standard_normal(d.frames(n)), mouth, 512) * d.adsr(n, 0.025, 1, 0.85, 0.05)
+        d.place(out, voice, at, rng.uniform(0.6, 1))
+        at += n + rng.uniform(0.0, 0.05) + (0.16 if rng.random() < 0.12 else 0)
+    return out
+
+
+def laugh(rng: np.random.Generator) -> np.ndarray:
+    """Four or five quick breaths falling in pitch."""
+    base, out, at = rng.uniform(210, 420), np.zeros(d.frames(1.6)), 0.02
+    for k in range(int(rng.integers(3, 6))):
+        n = rng.uniform(0.09, 0.13)
+        f0 = base * (1.1 - 0.08 * k)
+        voice = d.shape_spectrum(i.wave("saw", d.curve(n, [(0, f0 * 1.1), (n, f0 * 0.85)])) + 0.25 * rng.standard_normal(d.frames(n)), lambda t, hz: 1 / (1 + ((hz - 820) / 130) ** 2) + 0.6 / (1 + ((hz - 1350) / 170) ** 2), 512)
+        d.place(out, voice * d.adsr(n, 0.015, 1, 0.8, 0.04), at, 1 - 0.13 * k)
+        at += n + rng.uniform(0.05, 0.08)
+    return out
+
+
+@bed("crowd")
+def _(s: Score) -> None:
+    """People out for the evening: a wash of talk, a few voices nearer, a laugh, shoes on stone."""
+    scatter(s, "babble", lambda: far(chat(s.rng), s.rng, 0.35, 1900, 0.9), 74, -9, 0)
+    scatter(s, "voices", lambda: far(chat(s.rng), s.rng, 0.22, 3400, 0.45), 17, -8, 0)
+    scatter(s, "laughs", lambda: far(laugh(s.rng), s.rng, 0.3, 3200, 0.5), 7, -8, 0)
+    scatter(s, "steps", lambda: d.modal(0.09, [(150, 0.018, 1), (410, 0.01, 0.5), (1300, 0.005, 0.25)], s.rng, 0.12), 90, -14, 0)
+
+
 BED_LEVELS = {"foam": -34, "fountain": -36, "plant": -40, "hull": -33, "steam": -38, "belt": -35, "vat": -32, "neon": -40, "drops": -34, "gutter": -36, "street": -32,
     "canvas": -33, "rope": -38, "glass": -44, "press": -27, "weld": -35, "cricket0": -42, "cricket1": -44, "cricket2": -46, "drip": -36, "glow": -38, "wall": -37,
-    "howl": -34, "cable": -37, "camera": -34, "water": -37, "reel": -38, "safelight": -35, "lamp": -36, "tubes": -31, "vent": -32}
+    "howl": -34, "cable": -37, "camera": -34, "water": -37, "reel": -38, "safelight": -35, "lamp": -36, "tubes": -31, "vent": -32,
+    "babble": -30, "voices": -33, "laughs": -36, "steps": -43}
 
 
 def render_bed(name: str) -> np.ndarray:
