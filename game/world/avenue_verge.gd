@@ -94,7 +94,9 @@ static func _plant(world: Node3D) -> void:
 			number += 1
 			if _roll(number * 11) > 0.6: continue
 			_bed(world, spots, Vector2(x + _roll(number * 13) * 5.0, z + _roll(number * 17) * 5.0), 0.9 + _roll(number * 41) * 1.1, number)
-	for kind: String in PLANTS: _batch(world, kind, spots[kind])
+	var shade: Array[Transform3D] = []
+	for kind: String in PLANTS: _batch(world, kind, spots[kind], shade)
+	world._contact_batch(shade, "VergeContactShadows")
 
 
 ## One bed: mostly one flower, grass through it, clover round the rim.
@@ -113,7 +115,7 @@ static func _bed(world: Node3D, spots: Dictionary, middle: Vector2, radius: floa
 		spots[kind].append(Vector3(spot.x, spot.y, 1.25 - 0.55 * share + 0.2 * (draw - 0.5)))
 
 
-static func _batch(world: Node3D, kind: String, spots: Array) -> void:
+static func _batch(world: Node3D, kind: String, spots: Array, shade: Array[Transform3D]) -> void:
 	if spots.is_empty(): return
 	var picture: AtlasTexture = world.foliage_textures[kind]
 	var wide := picture.region.size.x / picture.region.size.y
@@ -133,7 +135,7 @@ static func _batch(world: Node3D, kind: String, spots: Array) -> void:
 		places.append(Transform3D(Basis().scaled(Vector3.ONE * tall), Vector3(spot.x, IslandLayout.LAWN_Y + tall * 0.46, spot.y)))
 		whites.append(Color.WHITE)
 		var foot: float = tall * wide * PLANTS[kind][1]
-		world._foliage_contact_transforms.append(Transform3D(Basis().scaled(Vector3(foot, 1.0, foot * 0.4)), Vector3(spot.x, IslandLayout.LAWN_Y + 0.012, spot.y + tall * 0.2)))
+		shade.append(Transform3D(Basis().scaled(Vector3(foot, 1.0, foot * 0.4)), Vector3(spot.x, IslandLayout.LAWN_Y + 0.012, spot.y + tall * 0.2)))
 	var batch: MultiMeshInstance3D = world._multi_mesh(_card(picture, wide), Vector3.ZERO, places, whites, material)
 	batch.name = "Verge" + kind.to_pascal_case()
 	batch.layers = world.SCENERY_RENDER_LAYER

@@ -78,8 +78,6 @@ func _check_posts(world: Park, table: Dictionary) -> void:
 		var figure := here[turn]
 		var at := figure.global_position
 		for point: Dictionary in world.points:
-			# Where they are talked to about their own photo is where they stand.
-			if str(point.id).begins_with("wish:%s:" % post.who): continue
 			var gap := Vector2(at.x - point.position.x, at.z - point.position.z).length()
 			_check(gap > 1.2 or absf(at.y - point.position.y) > 2.5, "%s in %s leaves %s clear (%.2f m)" % [post.who, post.region, point.id, gap])
 		_check(absf(at.y - world.ground_surface_y(at)) < 0.02 or post.at.size() > 2, "%s stands on the floor in %s" % [post.who, post.region])

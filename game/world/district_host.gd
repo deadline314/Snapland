@@ -124,6 +124,7 @@ func _finish_build(region: String, node: Node3D, lamps_before: int, started: int
 			world.lamps.resize(lamps_before)
 			for index in range(world.points.size() - 1, -1, -1):
 				if world.points[index].get("region", "") == region: world.points.remove_at(index)
+			world.talk_spots = world.talk_spots.filter(func(spot: Dictionary) -> bool: return spot.region != region)
 			node.queue_free()
 		_set_gate(region, false, false)
 		return null

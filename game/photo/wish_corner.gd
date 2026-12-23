@@ -1,4 +1,4 @@
-extends Node3D
+extends Sprite3D
 ## Beside a resident who would like a photo: the bubble over their head while they
 ## have something to ask or the player has what they want, the spot to talk to
 ## them, and, once they got it, the photo on its little stand.
@@ -13,46 +13,42 @@ const HOLE := Rect2(0.11, 0.151, 0.78, 0.58)
 
 var person := ""
 var place: Node3D
-var _bubble: Sprite3D
 var _stand: Sprite3D
 var _side := 1.0
+var _feet := Vector3.ZERO
 var _clock := 0.0
 
 
 static func attach(figure: Node3D, who: String, number: int) -> void:
 	if not Wishes.table().has(who): return
-	var made: Node3D = (load("res://game/photo/wish_corner.gd") as GDScript).new()
+	var made: Sprite3D = (load("res://game/photo/wish_corner.gd") as GDScript).new()
 	made.name = "WishCorner_%s_%d" % [who, number]
 	made.person = who
 	made.place = figure._group.world
-	made.position = figure.position
+	made._feet = figure.position
+	made.position = figure.position + Vector3(0, HEAD, 0)
 	made._clock = number * 1.7
 	figure.get_parent().add_child(made)
 	var region := str(made.place.district) if made.place.embedded_in != null else "coast"
 	var spot: Vector3 = figure.position + Vector3(0, 0.02, 0.3)
-	var marker: Label3D = made.place._label("◇", spot + Vector3(0, HEAD + 0.75, 0), 38, made.place.GOLD)
-	made.place._register_interaction_point("wish:%s:%s:%d" % [who, region, number], figure.shown_name, spot, marker)
+	made.place.add_talk_spot("wish:%s:%s:%d" % [who, region, number], figure.shown_name, spot)
 	made._build(-0.98 if not figure._works_left else 0.98)
 
 
 func _build(side: float) -> void:
 	add_to_group("wish_corners")
-	_bubble = _sprite("bubble_camera", BUBBLE_TALL)
-	_bubble.position.y = HEAD
-	add_child(_bubble)
+	_dress(self, "bubble_camera", BUBBLE_TALL)
 	_side = side
 	refresh()
 
 
-func _sprite(file: String, tall: float) -> Sprite3D:
-	var made := Sprite3D.new()
+func _dress(made: Sprite3D, file: String, tall: float) -> void:
 	made.texture = load(ART % file)
 	made.pixel_size = tall / made.texture.get_height()
 	made.offset = Vector2(0, made.texture.get_height() * 0.5)
 	made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	place._set_living_sprite_material(made, 1, 0.0, 0.0, 0, false)
-	return made
 
 
 func _save() -> Node:
@@ -64,28 +60,30 @@ func refresh() -> void:
 	var row: Dictionary = _save().wishes.get(person, {})
 	var stage := int(row.get("stage", 0))
 	var ready := stage == Wishes.ASKED and not Wishes.match_in(person, _save().prints).is_empty()
-	_bubble.visible = stage == 0 or ready
-	if _bubble.visible: _paint(_bubble, load(ART % ("bubble_heart" if ready else "bubble_camera")))
-	set_process(_bubble.visible)
+	visible = stage == 0 or ready
+	if visible: _paint(load(ART % ("bubble_heart" if ready else "bubble_camera")))
+	set_process(visible)
 	if stage == Wishes.DONE and _stand == null: _mount(str(row.get("frame", "")))
 
 
 ## Nobody's wish belongs in a photo: no bubbles while the camera is up.
 func hush(quiet: bool) -> void:
-	if quiet: _bubble.hide()
+	if quiet: hide()
 	else: refresh()
 
 
-func _paint(sprite: Sprite3D, picture: Texture2D) -> void:
-	sprite.texture = picture
-	(sprite.material_override as ShaderMaterial).set_shader_parameter("texture_albedo", picture)
+func _paint(picture: Texture2D) -> void:
+	texture = picture
+	(material_override as ShaderMaterial).set_shader_parameter("texture_albedo", picture)
 
 
 ## The little stand, and the print in front of its empty frame.
 func _mount(path: String) -> void:
-	_stand = _sprite("stand", STAND_TALL)
-	_stand.position = Vector3(_side, 0, -0.12)
-	add_child(_stand)
+	_stand = Sprite3D.new()
+	_dress(_stand, "stand", STAND_TALL)
+	# Not a child: the bubble comes and goes, the stand stays.
+	_stand.position = _feet + Vector3(_side, 0, -0.12)
+	get_parent().add_child(_stand)
 	var picture := Machine.thumbnail(path) if FileAccess.file_exists(path) else null
 	if picture == null: return
 	var small := picture.get_image()
@@ -104,4 +102,4 @@ func _mount(path: String) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_bubble.position.y = HEAD if place.reduced_motion else HEAD + 0.05 * sin(_clock * 2.4)
+	position.y = _feet.y + (HEAD if place.reduced_motion else HEAD + 0.05 * sin(_clock * 2.4))

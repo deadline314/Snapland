@@ -297,9 +297,14 @@ func _check_wishes() -> void:
 func _grant(world: Node3D) -> void:
 	var who := "laozhong"
 	var spot := ""
-	for point: Dictionary in world.points:
+	_check(not world.points.any(func(point: Dictionary) -> bool: return str(point.id).begins_with("wish:")), "nobody is a destination on the map")
+	for point: Dictionary in world.talk_spots:
 		if str(point.id).begins_with("wish:" + who): spot = str(point.id)
 	_check(not spot.is_empty() and _main.photo_park.handles(spot), "a resident can be spoken to where they stand")
+	world.place_player(world.talk_spots.filter(func(point: Dictionary) -> bool: return point.id == spot)[0].position + Vector3(0.3, 0.3, 0.3))
+	world.blocked = false
+	for step in 3: await get_tree().physics_frame
+	_check(str(world.nearest.get("id", "")) == spot, "and is what the walker faces there: %s" % [world.nearest.get("id", "")])
 	_main.photo_park.activate(spot)
 	_check(_main.modal_kind == "dialogue" and int(Progress.wishes[who].stage) == Wishes.ASKED, "the first talk asks for a photo")
 	_main._cancel_dialogue()

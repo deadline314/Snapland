@@ -171,6 +171,9 @@ var lens_finish: LensFinish
 var sun: DirectionalLight3D
 var environment: Environment
 var points: Array[Dictionary] = []
+## People who can be spoken to where they stand. Chosen like a point, but not a
+## place: the maps and everything that keeps clear of `points` leave them out.
+var talk_spots: Array[Dictionary] = []
 var local_sign_labels: Array[Label3D] = []
 var daily_pick_ribbons: Array[Label3D] = []
 var _ribbon_count := 0
@@ -1286,6 +1289,10 @@ func _register_interaction_point(id: String, title: String, pos: Vector3, marker
 		embedded_in.points.append({"id": id, "label": title, "position": to_global(pos), "marker": marker, "region": district})
 	return point
 
+func add_talk_spot(id: String, title: String, pos: Vector3) -> void:
+	var host := _host()
+	host.talk_spots.append({"id": id, "label": title, "position": to_global(pos) if embedded_in != null else pos, "marker": null, "region": district if embedded_in != null else ""})
+
 ## Something small to press: `act` does its thing in the scene and returns the one
 ## line to show ("" for none). It needs no case in main.gd. `sound` is a sound
 ## effect id played with it. The label is the hover hint: at most 16 characters.
@@ -1688,15 +1695,18 @@ func _ground_foliage_sprite(kind: String, sprite: Sprite3D, world_height: float)
 	_foliage_contact_transforms.append(Transform3D(Basis().scaled(Vector3(contact_width, 1.0, contact_width * 0.5)), Vector3(base.x, surface_y + 0.012, base.z)))
 
 func _build_foliage_contact_shadows() -> void:
+	_contact_batch(_foliage_contact_transforms, "FoliageContactShadows")
+
+func _contact_batch(places: Array[Transform3D], title: String) -> void:
 	# One batched draw grounds every painted prop; nothing here updates per frame.
-	if _foliage_contact_transforms.is_empty(): return
+	if places.is_empty(): return
 	var colors: Array[Color] = []
-	colors.resize(_foliage_contact_transforms.size())
+	colors.resize(places.size())
 	colors.fill(Color.WHITE)
 	var blob := PlaneMesh.new()
 	blob.size = Vector2.ONE
-	var contacts := _multi_mesh(blob, Vector3.ZERO, _foliage_contact_transforms, colors, contact_shadow_material)
-	contacts.name = "FoliageContactShadows"
+	var contacts := _multi_mesh(blob, Vector3.ZERO, places, colors, contact_shadow_material)
+	contacts.name = title
 	contacts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _apply_foliage_phase() -> void:
@@ -3128,6 +3138,11 @@ func _physics_process(delta: float) -> void:
 		if dist<best:
 			best=dist
 			nearest=point
+	for spot in talk_spots:
+		var dist := player.position.distance_to(spot.position)
+		if dist<best:
+			best=dist
+			nearest=spot
 	_set_interaction_marker(nearest.get("marker") if _interaction_markers_allowed() else null)
 
 func _steer_avatar_horizontal(velocity: Vector2, movement: Vector2, speed: float, delta: float) -> Vector2:
