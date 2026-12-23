@@ -10,6 +10,8 @@ const CollageLife = preload("res://game/ui/collage_life.gd")
 const FieldGameChip = preload("res://game/ui/field_game_chip.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
+const PassingWords = preload("res://game/ui/passing_words.gd")
+const Homecomers = preload("res://game/world/homecomers.gd")
 const AlbumCover = preload("res://game/ui/album_cover.gd")
 const TitleScreen = preload("res://game/ui/title_screen.gd")
 const InputPrompts = preload("res://game/ui/input_prompts.gd")
@@ -18,6 +20,7 @@ const IslandEvents = preload("res://game/world/island_events.gd")
 const EncounterDirector = preload("res://game/combat/encounter_director.gd")
 const EncounterFlow = preload("res://game/combat/encounter_flow.gd")
 const ArcadeMedal = preload("res://game/ui/arcade_medal.gd")
+const ArcadeDriver = preload("res://game/minigames/arcade/arcade_driver.gd")
 const ParkVariety = preload("res://game/core/park_variety.gd")
 const RegionTransitionScript = preload("res://game/ui/region_transition.gd")
 const ArrivalStampScript = preload("res://game/ui/arrival_stamp.gd")
@@ -90,6 +93,8 @@ var _place_left := 0.0
 var _pointer_left := 0.0
 var coach: Coach
 var hint_line: HintLine
+## What the people who came back say in passing.
+var passing_words: PassingWords
 var title_screen: Control
 ## The scene was reloaded to start a new save: go straight into it.
 static var _skip_title := false
@@ -762,6 +767,9 @@ func _build_ui() -> void:
 	# Lessons belong to the walk: whatever hides the HUD hides them too, a
 	# photograph included.
 	hud.visibility_changed.connect(func(): coach.visible=hud.visible)
+	passing_words=PassingWords.new()
+	hud.add_child(passing_words)
+	hud.move_child(passing_words,0)
 	hint_line=HintLine.new()
 	# Full-screen cards (photo, lesson, retake) are added later; the line stays
 	# above them and they keep clear of it.
@@ -1058,6 +1066,24 @@ func _collection_totals() -> Dictionary:
 		return {"normal":Programme.count(Progress.photos),"devil":Programme.count(Progress.photos,true),"coins":Progress.coins}
 	return {"normal":Progress.normal_count(),"devil":Progress.devil_count(world_region),"coins":Progress.coins}
 
+## Every ordinary sticker has brought somebody back; the park hears how many.
+func _bring_people_back() -> void:
+	if not is_instance_valid(world.get("homecomers")): return
+	var people: Homecomers=world.homecomers
+	if not people.spoke.is_connected(_on_passing_words): people.spoke.connect(_on_passing_words)
+	people.set_back(Progress.photos)
+
+func _on_passing_words(figure: Node3D, who: String, line: String) -> void:
+	passing_words.say(figure,world.camera,who,line)
+
+## Who just came back, in one line; a crowd is named by its first two.
+func _homecoming_line() -> String:
+	if not is_instance_valid(world.get("homecomers")): return ""
+	var names := []
+	for id: String in world.homecomers.take_news(): names.append(str(Homecomers.person(id).name))
+	if names.is_empty(): return ""
+	return "、".join(names)+"回來了" if names.size()<=2 else "%s、%s和另外 %d 個人回來了" % [names[0],names[1],names.size()-2]
+
 ## Show what was collected while the HUD was hidden: each new sticker peels off
 ## its photo and sticks onto the park banner, then the gains rise as short notes.
 func _announce_gains() -> void:
@@ -1096,6 +1122,11 @@ func _gain_notes(gains: Dictionary) -> void:
 		PaperMotion.pop(note,1.3)
 		PaperMotion.rise_and_free(note,22.0)
 		row+=1
+	var homecoming := _homecoming_line()
+	if homecoming.is_empty(): return
+	# Let what is already up there be read first.
+	if toast.visible: get_tree().create_timer(3.6).timeout.connect(_notice.bind(homecoming))
+	else: _notice(homecoming)
 
 ## Where a sticker without a photo on screen starts: the middle of the view.
 func _sticker_origin() -> Rect2:
@@ -1143,6 +1174,7 @@ func _refresh() -> void:
 	world.apply_settings(Progress.settings)
 	_apply_time_phase()
 	world.set_sticker_count(Progress.normal_count())
+	_bring_people_back()
 	world.update_collection(Progress.photos)
 	_mark_daily_picks()
 	if world.has_method("set_story_progress"):
@@ -1191,7 +1223,8 @@ func _process(delta: float) -> void:
 	if session!=null and not session.paused and rift_shot==null and session.game_id.begins_with("rift-") and DisplayServer.get_name()!="headless" and bool(session._driver_state.get("photo_ready",false)):
 		rift_shot=Image.new()
 		_grab_rift_shot.call_deferred(session.get_instance_id())
-	if session!=null and DisplayServer.get_name()!="headless" and session.elapsed>=next_snapshot and not session.ended:
+	# An arcade round takes its own four pictures (frame_taken).
+	if session!=null and session.active_driver==null and DisplayServer.get_name()!="headless" and session.elapsed>=next_snapshot and not session.ended:
 		next_snapshot=session.elapsed+0.9
 		_sample_photo.call_deferred()
 	if is_instance_valid(world) and modal_kind=="" and session==null and not world.nearest.is_empty():
@@ -2637,6 +2670,11 @@ func _show_game_info(id: String) -> void:
 	invitation.start_requested=_request_game_start.bind(id,bool(Progress.settings.get("assist",false)))
 	invitation.rules_requested=_show_game_rules.bind(id)
 	invitation.close_requested=_close
+	invitation.person=Homecomers.of_photo(str(Catalog.identity(id).get("photo_id","")))
+	invitation.person_home=Progress.photos.has(str(Catalog.identity(id).get("photo_id","")))
+	if _strip_open(id):
+		invitation.strip_requested=_launch_strip.bind(id)
+		invitation.strip_best=Progress.best_strip(id)
 	overlay.add_child(invitation)
 	PaperMotion.fade_in(invitation,0.14)
 
@@ -2688,6 +2726,7 @@ func _show_game_rules(id: String) -> void:
 	var start := Paper.button("開始遊玩",func(): _request_game_start(id,bool(Progress.settings.get("assist",false))),row)
 	Collage.dress(start,"stamp",1).primary=true
 	Paper.button("輔助挑戰",func(): _request_game_start(id,true),row)
+	_strip_button(id,row)
 	_back(body)
 	modal_footer.get_node("MenuBackButton").reparent(row)
 	start.grab_focus()
@@ -2710,7 +2749,33 @@ func _request_game_start(id: String, assist: bool) -> void:
 		return
 	_launch_game(id,assist)
 
-func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
+## The open-ended run is there once a game has given its ordinary sticker.
+func _strip_open(id: String) -> bool:
+	return bool(_definition(id).get("arcade",false)) and Progress.photos.has(str(Catalog.identity(id).get("photo_id","")))
+
+func _launch_strip(id: String) -> void:
+	if not _strip_open(id): return
+	_launch_game(id,false,false,true)
+
+func _strip_button(id: String, parent: Node) -> void:
+	if not _strip_open(id): return
+	var best := Progress.best_strip(id)
+	var button := Paper.button("不停拍" if best==0 else "不停拍（最多 %d 格）"%best,_launch_strip.bind(id),parent)
+	button.name="StripRunButton"
+	button.tooltip_text="沒有時間上限，會越來越快。三張底片用完就結束。"
+
+## Whose picture this game takes: the one its sticker brings back. A game without
+## one of its own is kept company by somebody who is back.
+func _strip_person(id: String) -> String:
+	var own := Homecomers.of_photo(str(Catalog.identity(id).get("photo_id","")))
+	if not own.is_empty(): return own
+	var back := []
+	for photo: String in Progress.photos:
+		var who := Homecomers.of_photo(photo)
+		if not who.is_empty(): back.append(who)
+	return back.pick_random() if not back.is_empty() else ""
+
+func _launch_game(id: String, assist: bool, practice: bool = false, endless: bool = false) -> void:
 	if quitting or changing_region: return
 	var definition := _definition(id)
 	if definition.is_empty():
@@ -2740,6 +2805,11 @@ func _launch_game(id: String, assist: bool, practice: bool = false) -> void:
 	session.cancelled.connect(_session_cancelled)
 	if session.has_signal("funny_failed"): session.funny_failed.connect(_on_funny_failed)
 	if not marathon.is_empty(): session.round_scale=ParkVariety.MARATHON_ROUND_SCALE
+	session.endless=endless
+	session.strip_person=_strip_person(id)
+	session.strip_home=not session.strip_person.is_empty() and Progress.photos.has(Homecomers.photo_of(session.strip_person))
+	session.pace_changed.connect(audio.set_round_pace)
+	session.frame_taken.connect(_on_frame_taken)
 	session.help_requested.connect(func(game_id: String): _open_tutorial(game_id,"session",assist))
 	session.note_played.connect(audio.play_note)
 	session.feedback.connect(audio.play_gameplay_feedback)
@@ -2971,15 +3041,20 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		_marathon_round_finished(result)
 		return
 	var id := str(result.get("game_id",""))
+	if result.has("strip"):
+		_strip_finished(result)
+		return
 	var practice := bool(result.get("practice",false))
 	var success := bool(result.get("success",false))
+	var wanted := Homecomers.of_photo(str(Catalog.identity(id).get("photo_id","")))
+	if not wanted.is_empty() and Progress.photos.has(Homecomers.photo_of(wanted)) and not story_notified: wanted=""
 	var ordinary_eligible := bool(result.get("ordinary_eligible",success)) and not practice
 	var reward_saved := false
 	var photos_saved := true
 	if ordinary_eligible and DisplayServer.get_name()!="headless" and (saved_frames.is_empty() or saved_frames.size()<photo_frames.size() or saved_original_frames.size()<photo_original_frames.size()):
 		# The completed session will draw its end overlay on the next frame. Keep
 		# the most recent rendered gameplay image instead of photographing that UI.
-		_append_photo_snapshot()
+		if not _strip_is_full(): _append_photo_snapshot()
 		saved_frames=_save_photo_frames(id)
 		saved_original_frames=_save_photo_original_frames(id)
 	if ordinary_eligible:
@@ -3026,6 +3101,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 			award.add_child(Paper.label("小惡魔拍貼收進名冊了",20,Paper.CORAL))
 	elif ordinary_eligible:
 		body.add_child(Paper.label("剛剛沒有存到。按「重試」再存一次。",20,Paper.CORAL))
+	if not practice and not wanted.is_empty(): _render_homecomer(body,wanted,result)
 	if fresh_fail_sticker==id:
 		var fail_note := Paper.label("糗照收進名冊了。去相簿的「失敗拍貼」可以重播。",18,Paper.CORAL)
 		fail_note.name="FailStickerSaved"
@@ -3112,6 +3188,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	if not practice:
 		Paper.button("練習操作",func(): _launch_game(id,bool(result.get("assisted",false)),true),modal_footer)
 		Paper.button("輔助重試",func(): _launch_game(id,true),modal_footer)
+	if not practice: _strip_button(id,modal_footer)
 	if not saved_original_frames.is_empty() and photo_park!=null:
 		var decorate := Paper.button("拿去拍貼機裝飾",_decorate_result.bind(id,saved_original_frames),modal_footer)
 		decorate.name="ResultDecorate"
@@ -3120,6 +3197,78 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		var action := modal_footer.get_child(index) as Button
 		if action!=null and not action.has_node("CollageArt"): Collage.dress(action,"stamp",index+1)
 	_back(body)
+
+## The one this game was about: back now, or how much is missing until their face is clear.
+func _render_homecomer(parent: VBoxContainer, who: String, result: Dictionary) -> void:
+	var home := Progress.photos.has(Homecomers.photo_of(who))
+	var card := HBoxContainer.new()
+	card.name="ResultHomecomer"
+	card.add_theme_constant_override("separation",12)
+	parent.add_child(card)
+	var face := TextureRect.new()
+	face.texture=Homecomers.face(who)
+	face.custom_minimum_size=Vector2(56,56)
+	face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	if not home: face.modulate=Color("#1b2228")
+	card.add_child(face)
+	var lines: Array=result.get("score_summary",{}).get("thresholds",[])
+	var short := int(lines[0])-int(result.get("score",0)) if not lines.is_empty() else 0
+	var words := "%s回來了，就站在攤位旁邊等你。"%str(Homecomers.person(who).name)
+	if not home: words="照片裡的人還很模糊。再多拿 %d 分，就看得出來是誰了。"%short if short>0 else "照片裡的人還很模糊，再拍一次看看。"
+	var line := Paper.label(words,22,Paper.GOLD if home else Paper.TEAL)
+	line.name="ResultHomecomerLine"
+	line.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(line)
+	if home: PaperMotion.pop(line,1.12,0.32)
+
+## The film is used up: how many pictures came out, and what they were worth.
+func _strip_finished(result: Dictionary) -> void:
+	var id := str(result.game_id)
+	var kept := int(result.strip.kept)
+	var counted := not bool(result.get("practice",false)) and not bool(result.get("assisted",false))
+	var record := {}
+	var pictures := []
+	if DisplayServer.get_name()!="headless":
+		if not _strip_is_full(): _append_photo_snapshot()
+		for image in photo_original_frames: pictures.append(ImageTexture.create_from_image(image))
+	if counted: record=Progress.record_field_result(Progress.strip_record(id),kept,int(result.strip.medal))
+	_cancel_game(false)
+	audio.play_sfx("success" if int(result.strip.medal)>0 else "miss")
+	var body := _open("底片用完了","不停拍  /  "+str(_definition(id).get("name",id)),"result")
+	var detail := VBoxContainer.new()
+	detail.name="StripResult"
+	body.add_child(detail)
+	_render_arcade_result(detail,result.score_summary)
+	var next := -1
+	for goal: int in ArcadeDriver.STRIP_GOALS:
+		if kept<goal and next<0: next=goal
+	var words := "三個獎勵都拿到了。" if next<0 else "再拍成 %d 格，就有下一個獎勵。"%(next-kept)
+	if not counted: words="有開輔助或練習的時候，不會留紀錄。"
+	elif bool(record.get("new_best",false)): words="新紀錄！你一共拍成了 %d 格。"%kept+words
+	var line := Paper.label(words,20,Paper.TEAL)
+	line.name="StripResultLine"
+	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(line)
+	if int(record.get("coins",0))>0: body.add_child(Paper.label("代幣 +%d"%int(record.coins),20,Paper.GOLD))
+	if counted and not bool(record.get("saved",true)): body.add_child(Paper.label("這次的紀錄沒有存到，要等下次了。",18,Paper.CORAL))
+	var again := Paper.button("再拍一條",_launch_strip.bind(id),modal_footer)
+	Collage.dress(again,"stamp",0).primary=true
+	again.name="StripAgain"
+	again.grab_focus()
+	if not pictures.is_empty() and photo_park!=null:
+		while pictures.size()<4: pictures.append(pictures[-1])
+		Paper.button("拿去拍貼機裝飾",func():
+			_close()
+			photo_park.open_shots(world_region,str(_definition(id).get("name",id)),"game:"+id,pictures.slice(-4)),modal_footer).name="ResultDecorate"
+	Paper.button("回到一般玩法",func(): _launch_game(id,false),modal_footer)
+	_back(body)
+
+## An arcade round has taken all its pictures itself.
+func _strip_is_full() -> bool:
+	return session!=null and session.active_driver!=null and photo_frames.size()>=Progress.MAX_GAME_PHOTO_FRAMES
 
 ## The four pictures of the round go into the sticker machine.
 func _decorate_result(id: String, originals: Array[String]) -> void:
@@ -3902,6 +4051,9 @@ func _capture_sequence() -> void:
 	print("CAPTURE PASS: native GPU views saved")
 	await _quit_game()
 
+
+func _on_frame_taken(_index: int) -> void:
+	if session!=null and session.active_driver!=null: _sample_photo()
 
 func _sample_photo() -> void:
 	if DisplayServer.get_name()=="headless": return

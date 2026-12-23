@@ -25,7 +25,7 @@ const THIEF_CATCH_COINS := 20
 const RIFT_FIRST_COINS := 80
 const RIFT_REPEAT_COINS := 30
 const THIEF_ACHIEVEMENT := "ACH_THIEF_MASK"
-const MAX_GAME_PHOTO_FRAMES := 3
+const MAX_GAME_PHOTO_FRAMES := 4
 const MAX_GAME_PHOTO_FRAME_CANDIDATES := 12
 const MAX_GAME_PHOTO_FILE_BYTES := 16 * 1024 * 1024
 const MAX_GAME_PHOTO_ORIGINAL_PIXELS := 4 * 1024 * 1024
@@ -553,6 +553,15 @@ func note_ride(id: String, change: Dictionary) -> bool:
 
 ## Somebody told the player which photo they would like, or got it. The coins come
 ## once, with the photo; nothing changes if the save fails.
+## How far the open-ended run of a game got; it lives with the other records.
+static func strip_record(game_id: String) -> String:
+	return "strip-" + game_id
+
+
+func best_strip(game_id: String) -> int:
+	return int(field_records.get(strip_record(game_id), {}).get("best", 0))
+
+
 func note_wish(person: String, stage: int, frame := "", reward := 0) -> bool:
 	if stage <= int(wishes.get(person, {}).get("stage", 0)): return false
 	var before := wishes.duplicate(true)
