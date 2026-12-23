@@ -287,6 +287,8 @@ class Bust extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var edge := ShaderMaterial.new()
 		edge.shader = preload("res://game/ui/cutout.gdshader")
+		# Everybody is drawn with a dark outline of their own: a shadow, no paper edge.
+		edge.set_shader_parameter("edge", 0.0)
 		material = edge
 		if _library == null: _library = Library.new()
 

@@ -11,7 +11,7 @@ var options := {"screens": "", "text": "1.0", "still": "0", "region": "", "night
 var main: Node
 var out := ""
 
-const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow"]
+const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow"]
 
 
 func _ready() -> void:
@@ -133,6 +133,15 @@ func _open_coach() -> void:
 func _open_dialogue() -> void:
 	main._start_dialogue([{"speaker": "票票", "text": "員工證。……這張發證日期七年前，你走錯島還是走錯年？"}], Callable())
 	await get_tree().create_timer(1.6).timeout
+
+## One picture for each kind of speaker: the cast in their moods and a few residents.
+func _open_dialogue_cast() -> void:
+	for row: Array in [["票票", "sharp"], ["票票", "crack"], ["小角", "idle"], ["阿浪", "idle"], ["糖姨", "idle"], ["露露", "idle"], ["幕幕", "idle"], ["幕幕", "crack"], ["秀琴", "idle"], ["阿飄", "idle"], ["金伯", "idle"]]:
+		main._start_dialogue([{"speaker": row[0], "mood": row[1], "text": "你來得正好，我剛好有事想找你。"}], Callable())
+		await get_tree().create_timer(1.0).timeout
+		await _shoot("dialogue_%s_%s" % row)
+		_reset()
+		await _frames(2)
 
 func _open_dialogue_player() -> void:
 	main._start_dialogue([{"speaker": "主角", "text": "船上那個人說，這裡還缺一個值夜班的。押金可以先欠著嗎？我身上只有兩千。"}], Callable())

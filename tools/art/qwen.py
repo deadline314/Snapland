@@ -8,6 +8,10 @@ refs (local paths) switch the model to edit mode and keep the first picture's
 size. A finished job with the same settings is reused, so a rerun only makes
 what is missing. One batch runs at a time across checkouts; the server starts
 on demand and keeps its models loaded until --stop.
+
+The model paints transparency itself: ask for "Transparent background, isolated
+cut-out with an empty alpha channel behind it" and use the picture as it comes.
+Never paint on a plain backdrop to cut it out afterwards; that leaves pale edges.
 """
 from __future__ import annotations
 

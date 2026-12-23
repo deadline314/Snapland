@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Cuts portraits out of the painted masters.
+"""Makes the portraits from the painted masters.
 
     python tools/art/portraits.py [id ...]      everything, or only the ones named
+    python tools/art/portraits.py --take DIR    first reads new paintings, DIR/<id>_<mood>.png
 
 Creatures: every tools/art/creatures/<id>.json with a "bust" ({"box": [x, y, side]}
 in master pixels) gives assets/combat/portraits/<id>.webp, 512 x 512, facing right.
-People: tools/art/people.json gives assets/characters/portraits/<id>_<mood>.webp,
-384 x 384, and portraits.json. Two people may share one master ("picture"). Hard alpha, no background, made for nearest sampling.
+People: tools/art/people.json names everybody, their moods and the pose of each.
+qwen.py paints them from the person's own figure in the park, straight onto a
+transparent background, so nothing is ever cut out. --take keeps one sample for
+each painted square (tools/art/people/<id>_<mood>.webp, 128 x 128); the game gets
+the same squares three times as large, 384 x 384, and portraits.json.
 """
 from __future__ import annotations
 
@@ -19,33 +23,19 @@ from PIL import Image
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_sheet import ROOT, Sheet, compact, inside  # noqa: E402
+from build_sheet import ROOT, Sheet, compact  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
+GRID = 128
+MASTERS = HERE / "people"
 CREATURES, PEOPLE = ROOT / "assets/combat/portraits", ROOT / "assets/characters/portraits"
 
 
-def crop(picture: np.ndarray, box: list, side: int, hair: bool = False, keep: list = ()) -> Image.Image:
+def crop(picture: np.ndarray, box: list, side: int) -> Image.Image:
     x, y, size = box
     part = Image.fromarray(picture).crop((x, y, x + size, y + size)).resize((side, side), Image.Resampling.NEAREST)
     data = np.array(part)
     data[..., 3] = (data[..., 3] > 127) * 255
-    if hair:  # crumbs of paper caught between strands, eaten from the outline inwards
-        paper = np.median(picture[:12, :, :3].reshape(-1, 3), axis=0)
-        crumb = np.abs(data[..., :3].astype(int) - paper).max(axis=2) < 34
-        crumb &= np.ptp(data[..., :3].astype(int), axis=2) < 22
-        if keep:  # eyes and glasses are never paper
-            solid = Image.fromarray(inside(keep, picture.shape[:2]))
-            crumb &= ~np.array(solid.crop((x, y, x + size, y + size)).resize((side, side), Image.Resampling.NEAREST))
-        for _ in range(4):
-            open_air = ndimage.binary_dilation(data[..., 3] == 0, np.ones((3, 3)))
-            data[crumb & open_air, 3] = 0
-        edge = ndimage.binary_dilation(data[..., 3] == 0, np.ones((3, 3)), iterations=7)
-        crumbs, count = ndimage.label(crumb & (data[..., 3] > 0))
-        for number in range(1, count + 1):
-            spot = crumbs == number
-            if spot.sum() < 40 and edge[spot].all():
-                data[spot, 3] = 0
     # Specks the crop cut loose from the figure.
     pieces, count = ndimage.label(data[..., 3] > 0)
     size = ndimage.sum_labels(np.ones_like(pieces), pieces, np.arange(count + 1))
@@ -62,6 +52,37 @@ def fewer(image: Image.Image, colours: int) -> Image.Image:
     return Image.fromarray(data)
 
 
+def take(path: Path) -> Image.Image:
+    """One sample for every square of the painting, standing on the lower edge."""
+    picture = Image.open(path).convert("RGBA")
+    step = picture.width / GRID
+    data = np.array(picture).astype(float)
+    at = ((np.arange(GRID) + 0.5) * step).astype(int)
+    near = [data[np.ix_(at + y, at + x)] for y in (-1, 0, 1) for x in (-1, 0, 1)]
+    cells = np.median(near, axis=0).round().astype(np.uint8)
+    cells[..., 3] = (cells[..., 3] > 127) * 255
+    pieces, count = ndimage.label(cells[..., 3] > 0, np.ones((3, 3)))
+    size = ndimage.sum_labels(np.ones_like(pieces), pieces, np.arange(count + 1))
+    cells[(size[pieces] < 40) & (pieces > 0)] = 0
+    # Single light squares on the outline are left over from the figure in the park.
+    light = (cells[..., :3].min(axis=2) > 165) & (cells[..., 3] > 0)
+    rim = ndimage.binary_dilation(cells[..., 3] == 0, np.ones((3, 3)))
+    spots, count = ndimage.label(light, np.ones((3, 3)))
+    size = ndimage.sum_labels(np.ones_like(spots), spots, np.arange(count + 1))
+    cells[(size[spots] < 5) & light & rim] = 0
+    # The lowest rows are often half painted: cut where the figure has its full width.
+    wide = (cells[..., 3] > 0).sum(axis=1)
+    last = int(np.nonzero(wide)[0].max())
+    while wide[last] < 0.93 * wide[last - 6:last - 1].mean():
+        last -= 1
+    cells[last + 1:] = 0
+    rows, columns = np.nonzero(cells[..., 3])
+    figure = fewer(Image.fromarray(cells[rows.min():rows.max() + 1, columns.min():columns.max() + 1]), 64)
+    whole = Image.new("RGBA", (GRID, GRID))
+    whole.paste(figure, ((GRID - figure.width) // 2, GRID - figure.height))
+    return whole
+
+
 def save(image: Image.Image, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, lossless=True, quality=100, method=6)
@@ -69,7 +90,13 @@ def save(image: Image.Image, path: Path) -> None:
 
 
 def main() -> int:
-    wanted = set(sys.argv[1:])
+    words = sys.argv[1:]
+    if words[:1] == ["--take"]:
+        fresh = sorted(Path(words[1]).glob("*_*.png"))
+        for path in fresh:
+            save(take(path), MASTERS / f"{path.stem}.webp")
+        words = sorted({path.stem.split("_")[0] for path in fresh})
+    wanted = set(words)
     for path in sorted((HERE / "creatures").glob("*.json")):
         creature = json.loads(path.read_text(encoding="utf-8"))
         if "bust" in creature and (not wanted or creature["id"] in wanted):
@@ -79,11 +106,11 @@ def main() -> int:
         people = json.loads((HERE / "people.json").read_text(encoding="utf-8"))
         listing = {}
         for person, info in people.items():
-            for mood, art in info["moods"].items():
+            for mood in info["moods"]:
                 if wanted and person not in wanted:
                     continue
-                face = crop(Sheet._picture("people/" + art.get("picture", f"{person}_{mood}"), {**info.get("cut", {}), **art}), art.get("box", info["box"]), 384, hair=True, keep=art.get("keep", []))
-                save(fewer(face, art["colours"]) if "colours" in art else face, PEOPLE / f"{person}_{mood}.webp")
+                small = Image.open(MASTERS / f"{person}_{mood}.webp").convert("RGBA")
+                save(small.resize((GRID * 3, GRID * 3), Image.Resampling.NEAREST), PEOPLE / f"{person}_{mood}.webp")
             listing[person] = {"name": info["name"], "moods": {mood: f"{person}_{mood}.webp" for mood in info["moods"]}}
         (PEOPLE / "portraits.json").write_text(compact({"size": 384, "faces": "right", "people": listing}), encoding="utf-8", newline="\n")
     return 0
