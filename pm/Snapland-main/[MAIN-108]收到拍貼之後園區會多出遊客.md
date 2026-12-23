@@ -28,7 +28,7 @@
 
 # 跟其他票的關係
 
-- Blocks：無
+- Blocks：MIC-8
 - Blocked by：ART-133
 - Related：MAIN-107、ST-27
 
