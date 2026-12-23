@@ -1,0 +1,207 @@
+extends Node
+## Rides, sticker machine and the album they fill: the tables hold together, a
+## run takes four pictures, a print is kept, and pasting it brings the lights
+## and one person back. Runs without a display, so no picture has pixels here.
+const MainScene := preload("res://game/main.tscn")
+const Catalog := preload("res://game/rides/ride_catalog.gd")
+const Stamps := preload("res://game/photo/stamp_book.gd")
+const Store := preload("res://game/photo/print_store.gd")
+const Ledger := preload("res://game/combat/refit_ledger.gd")
+const PhotoPark := preload("res://game/photo/photo_park.gd")
+const Release := preload("res://game/tests/audio_playback_release.gd")
+
+var _failures: Array[String] = []
+var _main: Node
+
+
+func _ready() -> void:
+	if OS.get_environment("SNAPLAND_SAVE_PATH").is_empty():
+		push_error("Set SNAPLAND_SAVE_PATH to an isolated test profile before running photo park checks.")
+		get_tree().quit(1)
+		return
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_check_store()
+	_check_stamps()
+	_check_rides()
+	Progress.reset_progress()
+	Progress.intro_seen = true
+	Progress.prologue_seen = true
+	for setting: String in ["roaming_thief", "island_events"]: Progress.settings[setting] = false
+	_main = MainScene.instantiate()
+	add_child(_main)
+	await _frames(12)
+	_main._leave_title()
+	await _frames(4)
+	await _check_ground()
+	await _check_run()
+	_main.quitting = true
+	var voices: Array[WeakRef] = Release.capture(_main.audio)
+	_main.audio.shutdown()
+	_main.queue_free()
+	await _frames(3)
+	_check(await Release.wait_for_release(get_tree(), voices), "release photo park audio")
+	if _failures.is_empty():
+		print("PASS: photo park, %d rides, %d stamps, one full run to the album" % [Catalog.ROWS.size(), Stamps.stamps({}).size()])
+		get_tree().quit(0)
+		return
+	for failure in _failures: push_error(failure)
+	get_tree().quit(1)
+
+
+func _check_store() -> void:
+	var good := {"frame": "user://a.webp", "zone": "welcome", "title": "海灣飛車", "source": "ride:pier_coaster", "foil": true, "guest": false}
+	_check(Store.valid_prints([good, 4, {"frame": 3}, {"frame": "x"}]).size() == 1, "a damaged print is dropped and the good one stays")
+	var many := []
+	for index in Store.MAX_PRINTS + 9: many.append(good)
+	_check(Store.valid_prints(many).size() == Store.MAX_PRINTS, "the album never loads more than its cap")
+	_check(Store.valid_prints("no").is_empty() and Store.valid_rides(7).is_empty(), "a wrong type reads as nothing")
+	var rides := Store.valid_rides({"a": {"rides": NAN, "pasted": 1}, "b": {"rides": -4, "pasted": true}})
+	_check(rides.a.rides == 0 and not rides.a.pasted and rides.b.rides == 0 and rides.b.pasted, "ride records are repaired field by field")
+
+
+func _check_stamps() -> void:
+	var none := Stamps.stamps({})
+	var ids := {}
+	for row: Dictionary in none: ids[row.id] = true
+	_check(ids.size() == none.size() and none.size() == Stamps.SHEETS.size() * Stamps.GRID * Stamps.GRID, "every cell of the stamp sheets is one stamp: %d" % none.size())
+	_check(none.filter(func(row: Dictionary) -> bool: return row.open).size() == Stamps.STARTERS, "a new player starts with a handful of stamps")
+	var all := {}
+	for zone: String in Stamps.ZONES: all[zone] = 1 if zone == "theatre" else 18
+	var ledger := Ledger.fresh()
+	_check(not Ledger.buy_stamp(ledger, 40), "a stamp cannot be had without film")
+	ledger.film = Ledger.STAMP_FILM
+	_check(Ledger.buy_stamp(ledger, 40) and int(ledger.film) == 0 and not Ledger.buy_stamp(ledger, 40), "film from the fights brings one stamp out")
+	_check(Ledger.validated(ledger).stamps == [40] and Stamps.stamps({}, [40]).any(func(row: Dictionary) -> bool: return row.id == 40 and row.open), "that stamp stays in the book")
+	_check(Stamps.stamps(all).all(func(row: Dictionary) -> bool: return row.open), "a full album opens every stamp")
+	_check(Stamps.open_zones(all).size() == Stamps.ZONES.size(), "a full album opens every backdrop")
+
+
+func _check_rides() -> void:
+	var zones := {}
+	var people := {}
+	for id: String in Catalog.ROWS:
+		var row: Dictionary = Catalog.ROWS[id]
+		zones[row.zone] = true
+		people[row.person] = true
+		_check(PhotoPark.people().has(row.person), "%s brings back someone with a name" % id)
+		var rig: Node3D = Catalog.build(id)
+		add_child(rig)
+		var times: Array[float] = rig.flashes()
+		_check(times.size() == 4 and times[3] < rig.seconds, "%s flashes four times before it stops" % id)
+		_check(rig.seconds >= 18.0 and rig.seconds <= 26.0, "%s runs 18 to 26 seconds: %.1f" % [id, rig.seconds])
+		_check(rig.seats.size() > int(row.get("guest", 1)), "%s has a seat for the extra passenger" % id)
+		for index in 12:
+			rig.pose(rig.seconds * index / 11.0)
+			var seat: Vector3 = rig.seats[0].global_position
+			_check(seat.is_finite() and seat.y > -1.5 and seat.length() < 60.0, "%s keeps its rider aboard at step %d: %s" % [id, index, seat])
+		rig.free()
+	_check(zones.size() == 10 and not zones.has("theatre"), "all ten districts have a ride")
+	_check(people.size() == Catalog.ROWS.size(), "each ride kept a different person")
+
+
+## The gates and booths stand where a walker can really go.
+func _check_ground() -> void:
+	var world: Node3D = _main.world
+	for id: String in Catalog.ROWS:
+		world.place_player(Catalog.gate_point(id) + Vector3(0, 0.3, 0.6))
+		world.ride_host.ensure(world.player.global_position)
+		await get_tree().physics_frame
+		var at: Vector3 = world.player.global_position
+		_check(Vector2(at.x, at.z).distance_to(Vector2(Catalog.gate_point(id).x, Catalog.gate_point(id).z)) < 2.0, "%s can be reached on foot: %s" % [id, at])
+		_check(world.ride_host.sites.has(id), "%s is standing when the walker is there" % id)
+		_check(not world._point_by_id("ride:" + id).is_empty() and not world._point_by_id("booth:" + id).is_empty(), "%s has a gate and a sticker machine" % id)
+
+
+func _check_run() -> void:
+	const ID := "pier_swing"
+	var world: Node3D = _main.world
+	var host: Node3D = world.ride_host
+	host.manual = true
+	world.place_player(Catalog.gate_point(ID) + Vector3(0, 0.3, 0.4))
+	await _frames(2)
+	var stood: Vector3 = world.player.position
+	_check(world.board_ride(ID) and world.is_riding(), "the walker boards at the gate")
+	host.advance(3.0)
+	world.end_ride()
+	_check(not world.is_riding() and world.player.position.distance_to(stood) < 0.6 and Progress.rides.is_empty(), "leaving early puts the walker back and costs nothing")
+	_check(world.board_ride(ID), "the walker boards again")
+	var seen := [0, 0]
+	host.run_finished.connect(func(_id: String, shots: Array) -> void:
+		seen[0] = shots.size()
+		seen[1] = shots.filter(func(row: Dictionary) -> bool: return row.guest).size(), CONNECT_ONE_SHOT)
+	for step in 400:
+		if not host.is_riding(): break
+		host.strike("cheer")
+		host.advance(0.1)
+	_check(seen[0] == 4 and seen[1] == 1, "a run takes four pictures and one of them has a passenger too many: %s" % [seen])
+	var machine: Control = _main.photo_park.machine
+	_check(is_instance_valid(machine) and machine.phase == "pick" and machine.foil and _main.modal_kind == "machine", "the pictures go straight into the sticker machine, on shiny paper after four poses")
+	if not is_instance_valid(machine): return
+	machine.press("shot2")
+	machine.press("tool:fill")
+	_check(machine.work.stamps.size() == 8 and machine.work.undo() and machine.work.stamps.size() == 7, "the machine fills the edge and takes one step back")
+	machine.press("print")
+	await _frames(3)
+	_check(machine.phase == "done" and Progress.prints.size() == 1 and Progress.ride_whole(ID), "the print is in the album and on the ride")
+	_check(bool(host.whole.get(ID, false)), "the ride has all its lights back")
+	machine.press("close")
+	await _frames(3)
+	_check(_main.modal_kind == "" and not world.blocked, "closing the machine returns to the walk")
+	_check(not world._point_by_id("lost:azheng").is_empty(), "the extra passenger is standing by the ride")
+	_check(world.board_ride(ID) and host._friend and host._guest.visible, "whoever came back rides along the next time")
+	var bed: Node = _main.audio.rides
+	_main.audio.apply_settings({"master_volume": 1.0, "ambience_volume": 1.0})
+	_check(host.heard(world.player.global_position).level == 1.0, "a ride is loudest from its seat")
+	for step in 60:
+		bed.hear("swing", 1.0, 1.0)
+		bed._process(0.05)
+	_check(bed.ride == "swing" and bed.music_gain() < 0.5, "its tune plays and the district music steps back")
+	for step in 60: bed._process(0.05)
+	_check(bed.ride.is_empty() and is_equal_approx(bed.music_gain(), 1.0), "nobody listening, it fades out by itself")
+	world.end_ride()
+	_check(host.heard(Vector3(0, 0, -400)).level == 0.0, "no ride is heard from far away")
+	Progress.load_progress()
+	_check(Progress.prints.size() == 1 and Progress.ride_whole(ID), "both survive a reload")
+	_main.photo_park.open_studio("harbor")
+	machine = _main.photo_park.machine
+	_check(machine.phase == "set", "a booth starts with its own backdrop and company")
+	machine.press("dress")
+	await _frames(2)
+	_check(_main.modal_kind == "wardrobe" and _main.photo_park.machine == null, "the booth lets the player change clothes first")
+	_main._close()
+	Progress.equipped.hat = str(Stamps.dress("harbor").id)
+	_main.photo_park.open_studio("harbor")
+	machine = _main.photo_park.machine
+	machine.press("shoot")
+	for step in 5: machine._process(machine.SHOT_SECONDS + 0.01)
+	_check(machine.phase == "pick" and machine.shots.size() == 4 and machine.foil, "the booth takes four pictures by itself, on shiny paper for a sailor in the harbour")
+	machine.press("close")
+	await _frames(3)
+	var shot := ImageTexture.create_from_image(Image.create(64, 36, false, Image.FORMAT_RGBA8))
+	_main.photo_park.open_shots("welcome", "測試", "game:game-001", [shot, shot, shot, shot])
+	machine = _main.photo_park.machine
+	_check(machine.phase == "pick" and not machine.foil and _main.modal_kind == "machine", "a minigame's pictures go into the same machine")
+	machine.press("shot0")
+	machine.press("print")
+	await _frames(3)
+	_check(Progress.prints.size() == 2 and Progress.normal_count() == 0, "a free print never counts as a collected sticker")
+	machine.press("close")
+	await _frames(3)
+	_check(is_instance_valid(world.print_wall) and not world._point_by_id("booth:plaza").is_empty(), "the plaza has the sticker wall and its machine")
+	_main._show_album()
+	await _frames(4)
+	(_main.overlay.find_child("AlbumTab_own", true, false) as Button).pressed.emit()
+	await _frames(3)
+	_check(_main.overlay.find_child("AlbumPhoto_print-0", true, false) != null, "the album has a page for the player's own stickers")
+	_main._close()
+
+
+func _frames(count: int) -> void:
+	for frame in count: await get_tree().process_frame
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition: _failures.append(message)

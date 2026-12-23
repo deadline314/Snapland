@@ -44,6 +44,7 @@ const DEFAULT_APPEARANCE := {
 	"skin": "warm", "species": "human", "gender": "neutral",
 	"hair": "windswept", "hair_color": "ink", "face": "curious",
 }
+const PrintStore = preload("res://game/photo/print_store.gd")
 const RefitLedger = preload("res://game/combat/refit_ledger.gd")
 const CombatInput = preload("res://game/combat/combat_input.gd")
 const DEFAULT_EQUIPPED := {"outfit": "outfit-tide", "hat": "hat-none"}
@@ -101,6 +102,9 @@ var field_records: Dictionary = {}
 var daily_bonus: Dictionary = {}
 ## {game_id: {"frame": thumbnail path or "", "replay": JSON of the frozen picture state or ""}}
 var fail_stickers: Dictionary = {}
+## Stickers the player decorated, newest last, and what became of each ride (PrintStore).
+var prints: Array = []
+var rides: Dictionary = {}
 ## Times the roaming thief was caught, 0 to THIEF_CATCH_GOAL.
 var thief_catches := 0
 ## Resident errands by region: the step being worked on (ResidentErrands);
@@ -521,6 +525,39 @@ func record_fail_sticker(game_id: String, frame_path: String, state: Dictionary)
 	changed.emit()
 	_suppress_changed_save = false
 	return true
+
+## Keep a sticker from the machine. `swap` is the place of the one it replaces,
+## asked for only when the album is full.
+func add_print(record: Dictionary, swap := -1) -> bool:
+	var clean := PrintStore.valid_prints([record])
+	if clean.is_empty() or (prints.size() >= PrintStore.MAX_PRINTS and (swap < 0 or swap >= prints.size())): return false
+	var before := prints.duplicate()
+	if prints.size() >= PrintStore.MAX_PRINTS: prints.remove_at(swap)
+	prints.append(clean[0])
+	if save_progress(): return true
+	prints = before
+	return false
+
+## Note a finished ride, the extra passenger in its photo, or its sticker going up.
+func note_ride(id: String, change: Dictionary) -> bool:
+	var before := rides.duplicate(true)
+	var row: Dictionary = rides.get(id, {"rides": 0, "pasted": false, "guest": false}).duplicate()
+	row.rides = mini(int(row.rides) + int(change.get("rides", 0)), 9999)
+	for key: String in ["pasted", "guest"]: row[key] = row[key] or change.get(key) == true
+	rides[id] = row
+	if save_progress(): return true
+	rides = before
+	return false
+
+func ride_whole(id: String) -> bool:
+	return bool(rides.get(id, {}).get("pasted", false))
+
+## Photo stickers per zone, which is what opens up stamps in the machine.
+func photo_counts() -> Dictionary:
+	var counts := {}
+	for zone: String in ZONES: counts[zone] = normal_count_for_zone(zone)
+	counts["theatre"] = 1 if photos.keys().any(func(key: String) -> bool: return key.begins_with("photo-theatre")) else 0
+	return counts
 
 ## The picture state saved with a fail sticker, or {} when there is none.
 func fail_replay(game_id: String) -> Dictionary:
@@ -1067,6 +1104,8 @@ func save_progress() -> bool:
 		"field_records": field_records,
 		"daily_bonus": daily_bonus,
 		"fail_stickers": fail_stickers,
+		"prints": prints,
+		"rides": rides,
 		"thief_catches": thief_catches,
 		"arrival_stamps": arrival_stamps,
 		"refit": refit,
@@ -1491,7 +1530,7 @@ func _apply_save(payload: Dictionary) -> void:
 	_loading = true
 	_reset_memory()
 	for key in payload:
-		if key not in ["version", "photos", "achievements", "quests", "settings", "visited", "intro_seen", "prologue_seen", "current_region", "platform_pending_achievements", "appearance", "equipped", "owned_clothes", "coins", "wardrobe_rewarded_games", "tutorial_seen_games", "attempted_games", "field_records", "daily_bonus", "fail_stickers", "player_position", "thief_catches", "errands", "arrival_stamps", "refit"]:
+		if key not in ["version", "photos", "achievements", "quests", "settings", "visited", "intro_seen", "prologue_seen", "current_region", "platform_pending_achievements", "appearance", "equipped", "owned_clothes", "coins", "wardrobe_rewarded_games", "tutorial_seen_games", "attempted_games", "field_records", "daily_bonus", "fail_stickers", "prints", "rides", "player_position", "thief_catches", "errands", "arrival_stamps", "refit"]:
 			_extra_fields[key] = payload[key]
 	var loaded_photos: Variant = payload.get("photos", {})
 	if typeof(loaded_photos) == TYPE_DICTIONARY:
@@ -1579,6 +1618,8 @@ func _apply_save(payload: Dictionary) -> void:
 	field_records = _validated_field_records(payload.get("field_records", {}))
 	daily_bonus = _validated_daily_bonus(payload.get("daily_bonus", {}))
 	fail_stickers = _validated_fail_stickers(payload.get("fail_stickers", {}))
+	prints = PrintStore.valid_prints(payload.get("prints", []))
+	rides = PrintStore.valid_rides(payload.get("rides", {}))
 	var loaded_catches: Variant = payload.get("thief_catches", 0)
 	if _valid_whole_number(loaded_catches, THIEF_CATCH_GOAL):
 		thief_catches = int(loaded_catches)
@@ -1662,6 +1703,8 @@ func _reset_memory() -> void:
 	field_records = {}
 	daily_bonus = {}
 	fail_stickers = {}
+	prints = []
+	rides = {}
 	thief_catches = 0
 	arrival_stamps = {}
 	refit = RefitLedger.fresh()

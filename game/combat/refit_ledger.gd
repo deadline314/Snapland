@@ -11,9 +11,12 @@ const VERSION := 1
 const MOST := 9999
 ## A save from before the fights existed starts with at most this much.
 const WELCOME_BACK := 6
+## Sticker stamps film can develop early: how many there are, and the price.
+const STAMP_IDS := 64
+const STAMP_FILM := 3
 const RANKS := ["", "C", "B", "A", "S"]
 const EMPTY := {
-	"version": VERSION, "parts": 0, "film": 0, "owned": [], "worn": [], "names": 0, "fights": 0,
+	"version": VERSION, "parts": 0, "film": 0, "stamps": [], "owned": [], "worn": [], "names": 0, "fights": 0,
 	"best": {}, "contracts": {}, "claimed": [-1, -1, -1, -1], "dropped": 0, "dropped_at": [], "met": [], "refunds": 0,
 }
 
@@ -30,6 +33,8 @@ static func validated(value: Variant) -> Dictionary:
 		return ledger
 	var raw: Dictionary = value
 	for key: String in ["parts", "film", "names", "fights", "dropped", "refunds"]: ledger[key] = clampi(_whole(raw.get(key, 0)), 0, MOST)
+	for id: Variant in (raw.stamps if raw.get("stamps") is Array else []):
+		if (id is int or id is float) and _whole(id) >= 0 and _whole(id) < STAMP_IDS and _whole(id) not in ledger.stamps: ledger.stamps.append(_whole(id))
 	ledger.names = mini(ledger.names, Names.TOTAL)
 	# A refit without the one before it cannot happen; drop what does not chain.
 	var owned: Array = raw.owned if raw.get("owned") is Array else []
@@ -110,6 +115,14 @@ static func toggle(ledger: Dictionary, id: String) -> bool:
 			if Modules.TABLE[other].get("ultimate", false): ledger.worn.erase(other)
 	while ledger.worn.size() >= Modules.SLOTS: ledger.worn.pop_front()
 	ledger.worn.append(id)
+	return true
+
+
+## Film also develops a sticker stamp before its zone has given it away.
+static func buy_stamp(ledger: Dictionary, id: int) -> bool:
+	if id < 0 or id >= STAMP_IDS or id in ledger.stamps or int(ledger.film) < STAMP_FILM: return false
+	ledger.film -= STAMP_FILM
+	ledger.stamps.append(id)
 	return true
 
 

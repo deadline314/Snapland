@@ -1,0 +1,246 @@
+{
+ "schema": 1,
+ "files": [
+  {
+   "path": "assets/ui/photo/bg_candy.webp",
+   "sha256": "7968ec9b28d0067bd8da8ea7c1382a9cffe6b9582717b654eaa667f86086aba3",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 52,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Hot pink syrup dripping from the top, giant lollipops and gummy bears at the edges, on pale pink. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_cinema.webp",
+   "sha256": "9ee994ff66056efc128f473bda34bf47390d0695d6b8907f9cb2027cf6e8774b",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 59,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Film strips, clapper boards, spotlights and gold stars around the border on warm crimson. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_circus.webp",
+   "sha256": "ccebb6a424d9a1948cfea9f4c0bcb76e9a11745e95ab65f57fde1c8165ffa5e0",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 54,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Red and cream circus stripes, gold stars, torn paper confetti and a ring of mirrors at the edges. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_garden.webp",
+   "sha256": "29a7bbca35d575bfe4a141081fcb769557c01d091bdf8cec917a6f38f50cca10",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 56,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Glowing green mushrooms, ferns, moths and drifting dandelion seeds at the edges on deep mint. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_harbor.webp",
+   "sha256": "81de12c98825bddc1a5a17dcfba70e932da4604f071ff97f355a40a5c3dcb580",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 51,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Teal sea waves, stacked orange and blue shipping containers, an anchor chain border and seagulls on a mint sky. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_hotel.webp",
+   "sha256": "db0b8c086e4e13ce825484efb85dd3f0b24b0d324f735b6fbbdd1cf231074abb",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 57,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Old green hospital-hotel wallpaper with room keys, a lift floor dial, curtains and small friendly ghosts at the edges. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_nightmarket.webp",
+   "sha256": "9c19c325dd11f6093869b869b7cee3dfbe3876e96d47649d60caa0237564b3e0",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 53,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Magenta and cyan neon tubes shaped like lanterns, noodles, fish and arrows around the border, on violet. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_sky.webp",
+   "sha256": "e458e6269c1ec724b52f79d3639d71019db2b5fb22918c425866326502fffa7f",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 58,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Fluffy clouds, a Ferris wheel with coloured bulbs, paper planes and stars on an evening blue to pink sky. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_theatre.webp",
+   "sha256": "b21ea17f66c8dc25099af80cf6514d4880afe89ce2a60377deb9e332d416e987",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 60,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. A dark purple theatre curtain with little grinning devil masks, candles and cracked gold at the edges, lit red from below. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_toy.webp",
+   "sha256": "dffb7085319b886f14b45c26e4a16fafdb5d028ee10f06ffb89de7234dfaac9a",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 55,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. Yellow and red toy blocks, brass gears, wind-up keys and a jack-in-the-box at the edges on sky blue. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/bg_welcome.webp",
+   "sha256": "39946b416052b6b09b6aa86a1921d0d445b3a5be64df4635dbd7014247ffc207",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 800,
+   "seed": 50,
+   "prompt": "Empty photo booth backdrop picture, vertical, no people, simple bold shapes, bright saturated glossy colours, the middle kept plain and light so a person can stand in front of it, decorations only along the edges. A theme park gate at dusk with strings of warm bulbs, balloons and paper flags on a peach and teal sky. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark.",
+   "edits": "unreadable letters on the gate replaced with the park name"
+  },
+  {
+   "path": "assets/ui/photo/board.webp",
+   "sha256": "ef33348016bf098013923de521359ed49eaa42ac8b799db9c6aa82bb003d29de",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 864,
+   "seed": 14,
+   "prompt": "Front view of a big corkless steel notice wall inside an amusement park staff room at night, digital painting for a video game menu background: dark navy painted steel panel with rivets, rust and scratches, covered around the edges with layers of old glossy photo stickers, torn ticket stubs, striped tape and faded ride posters without readable writing, a string of small warm light bulbs along the top, some of them dead, the middle of the wall is empty dark steel for interface, cinematic moody lighting, richly detailed, no text, no letters."
+  },
+  {
+   "path": "assets/ui/photo/book.webp",
+   "sha256": "f7c572af2617dc56e9f280b5605ff4880cf54173824ee3182dafa7b47715b572",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 864,
+   "seed": 11,
+   "prompt": "Top-down flat lay photograph-like digital painting for a video game menu background. A thick open sticker album lies on a scratched dark steel workbench, seen exactly from above, filling most of the frame. Two large blank cream paper pages with slightly worn yellowed edges, faint grid printing, small holes and black metal rings in the centre fold, black cloth cover visible around the pages, cracked corner protectors of brass. Bits of peeled washi tape in teal and orange and torn paper on the page corners. On the bench around it: a pair of scissors, a roll of tape, an old compact film camera with a strap, two marker pens. Single cold desk lamp from the upper left, deep teal shadows, moody, cinematic, richly detailed, no text, no letters, no photos on the pages, pages empty."
+  },
+  {
+   "path": "assets/ui/photo/light.webp",
+   "sha256": "402a55062d1b7bb5d308fa35abe2287431365e9a5bc32cdea1609208c8bc2772",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 864,
+   "seed": 13,
+   "prompt": "Top-down view, exactly from above, of a photographer's darkroom desk used by a surveillance office, digital painting for a video game menu background. Matte black desk surface, long strips of developed film negatives lying diagonally at the edges, a glowing white light table panel in the lower right corner only partly visible, red grease pencil, a magnifying loupe, torn contact sheets, masking tape strips, one deep red safelight from the right and faint cold blue light from the left, big empty dark area in the centre and left for interface, high contrast, grim, cinematic, richly detailed, no text, no letters, no faces."
+  },
+  {
+   "path": "assets/ui/photo/machine.webp",
+   "sha256": "3d7631f3938157994572ab1833a4dac0759f9c9e64cdb8c8ad29c94d51898350",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 864,
+   "seed": 12,
+   "prompt": "Front view, perfectly straight on, of the control panel of an old Japanese arcade photo sticker machine, digital painting for a video game interface. A huge blank black CRT touch screen with rounded corners takes up the left two thirds, a second narrower blank black vertical screen at the right. Around the screens a chunky glossy housing of worn milky pink and cream plastic, chrome trims, translucent acrylic light strips glowing hot pink and cyan, small round lamps, a stylus pen hanging on a coiled cord at the right edge, scratches, grime in the corners, half peeled glossy stickers of hearts, stars and lightning on the housing, a coin slot and a print outlet below. Dark cold room around it, neon reflections, cinematic, richly detailed, no text, no letters, screens empty and black."
+  },
+  {
+   "path": "assets/ui/photo/page.webp",
+   "sha256": "6128b04fe309c791fddacd7acadd0f909b6f0d87695976907a524c533c3942bf",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 512,
+   "height": 512,
+   "seed": 11,
+   "prompt": "Top-down flat lay photograph-like digital painting for a video game menu background. A thick open sticker album lies on a scratched dark steel workbench, seen exactly from above, filling most of the frame. Two large blank cream paper pages with slightly worn yellowed edges, faint grid printing, small holes and black metal rings in the centre fold, black cloth cover visible around the pages, cracked corner protectors of brass. Bits of peeled washi tape in teal and orange and torn paper on the page corners. On the bench around it: a pair of scissors, a roll of tape, an old compact film camera with a strap, two marker pens. Single cold desk lamp from the upper left, deep teal shadows, moody, cinematic, richly detailed, no text, no letters, no photos on the pages, pages empty.",
+   "edits": "plain paper cropped from the album painting"
+  },
+  {
+   "path": "assets/ui/photo/st_green.webp",
+   "sha256": "1a920e3563c2d22427cf13bcb548e1556da483bcbfae33ba318867ff4365406a",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 640,
+   "seed": 74,
+   "prompt": "A sheet of exactly sixteen separate cute glossy die-cut stickers in four rows of four, evenly spaced, each with a thick white border, on a completely flat plain green background, no shadows on the background. Japanese photo sticker machine stamps, bold clean shapes, pixel art. No text, no letters. Glowing mushroom, fern leaf, moth, dandelion seed, watering can, old room key, small ghost, elevator button, umbrella, lit candle, cloud, ferris wheel, paper plane, film clapper, popcorn box, grinning devil mask.",
+   "edits": "green keyed out, every stamp centred in its cell"
+  },
+  {
+   "path": "assets/ui/photo/st_night.webp",
+   "sha256": "a4ff37ddadf6b65df64ff4f6d967f020aabe7ab576c98b74d4f3eecebe6d94a3",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 640,
+   "seed": 73,
+   "prompt": "A sheet of exactly sixteen separate cute glossy die-cut stickers in four rows of four, evenly spaced, each with a thick white border, on a completely flat plain green background, no shadows on the background. Japanese photo sticker machine stamps, bold clean shapes, pixel art. No text, no letters. Red paper lantern, noodle bowl, goldfish in a bag, neon arrow, octopus, circus tent, juggling pins, clown nose, playing card, white mask, wind-up key, brass gear, robot, toy train, jack-in-the-box clown, building blocks.",
+   "edits": "green keyed out, every stamp centred in its cell"
+  },
+  {
+   "path": "assets/ui/photo/st_party.webp",
+   "sha256": "af553ae53afd771d0be521c628a53e176782c1433e3daa8fa883e593c3545992",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 640,
+   "seed": 71,
+   "prompt": "A sheet of exactly sixteen separate cute glossy die-cut stickers in four rows of four, evenly spaced, each with a thick white border, on a completely flat plain green background, no shadows on the background. Japanese photo sticker machine stamps, bold clean shapes, pixel art. No text, no letters. Pink heart, gold star, crown, cat ears headband, sunglasses, round blush cheeks, sparkle, party popper, bow ribbon, speech bubble empty, lightning bolt, rainbow, thumbs up hand, peace sign hand, red lipstick kiss, small camera.",
+   "edits": "green keyed out, every stamp centred in its cell"
+  },
+  {
+   "path": "assets/ui/photo/st_sea.webp",
+   "sha256": "a32ab230f001c5796b54b28b71e292906e4c0f2458179af37941f0040ce69be6",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 640,
+   "height": 640,
+   "seed": 72,
+   "prompt": "A sheet of exactly sixteen separate cute glossy die-cut stickers in four rows of four, evenly spaced, each with a thick white border, on a completely flat plain green background, no shadows on the background. Japanese photo sticker machine stamps, bold clean shapes, pixel art. No text, no letters. Anchor, crab, orange life ring, seagull, wave, fish bone, lighthouse, squid, container crane hook, lollipop, gummy bear, pink syrup drip, cotton candy, wrapped candy, donut, warning triangle blank.",
+   "edits": "green keyed out, every stamp centred in its cell"
+  },
+  {
+   "path": "assets/ui/photo/stage_bench.webp",
+   "sha256": "c847c7b9c267eee12e0ece0395a240336189cfef9c8bfd9e76bf9db9a0b3888e",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1152,
+   "height": 736,
+   "seed": 82,
+   "prompt": "Side view of a long empty wooden park bench with iron legs on the right, an old camera with a cable release fixed on its armrest, a rental rack behind it. Night in a run-down seaside amusement park, wet ground, cold teal shadows and a few warm bulbs. The left half stays open and empty so a standing person can be placed there, feet on the ground line one sixth up from the bottom. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no people, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/stage_flower.webp",
+   "sha256": "3abb5689c770abb394a73f72a2f7f3fa3a7a6b92eb87ef4eb3500810344feab4",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1152,
+   "height": 736,
+   "seed": 80,
+   "prompt": "Side view of an old raised brick flower bed on the right with three big overgrown flowers, and inside the biggest flower a small round camera lens glowing red like an eye, looking left. Night in a run-down seaside amusement park, wet ground, cold teal shadows and a few warm bulbs. The left half stays open and empty so a standing person can be placed there, feet on the ground line one sixth up from the bottom. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no people, no watermark."
+  },
+  {
+   "path": "assets/ui/photo/stage_shadow.webp",
+   "sha256": "4f9c24295482cee7dd64979777caa2b6f2e6fdee6b3e8136682f3868a6a8baa5",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1152,
+   "height": 736,
+   "seed": 81,
+   "prompt": "Side view of a blank weathered wooden welcome board on two posts standing on the right, lit from below by a round old spotlight on a swivel stand near the middle, the board surface is empty and bright. Night in a run-down seaside amusement park, wet ground, cold teal shadows and a few warm bulbs. The left half stays open and empty so a standing person can be placed there, feet on the ground line one sixth up from the bottom. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no people, no watermark.",
+   "edits": "a painted bystander on the left removed"
+  },
+  {
+   "path": "assets/world/rides/boards_circus.webp",
+   "sha256": "09cff88a0c4a7b590c1cd039f5de47939db308ec9836f55717ba82b7e5e9ae9c",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 768,
+   "seed": 57,
+   "prompt": "A flat sheet of exactly eight equal square pictures in two rows of four, edge to edge, each inside a thin worn gold frame, seen perfectly straight on, filling the whole image with no margin. Old hand-painted circus rounding boards, oil paint cracked and faded, deep red and gold. Top row: a tightrope walker in a full striped long-sleeved circus costume and a blank white mask, over a crowd; a lion looking into a mirror; a ringmaster's hat with smoke; a white horse rearing. Bottom row: two circus jugglers in matching full-length harlequin costumes with ruffs, back to back, one of them faded like a ghost; a hand holding a photo; a sad clown behind a curtain; a cage with an open door. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/world/rides/boards_sea.webp",
+   "sha256": "2d527dee8eececb31cb946febc9ba03e779a9459e06fac1e6c40ee372e0db7b4",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 768,
+   "seed": 31,
+   "prompt": "A flat sheet of exactly eight equal square pictures in two rows of four, edge to edge, each inside a thin worn gold frame, seen perfectly straight on, filling the whole image with no margin. Old hand-painted fairground rounding boards, oil paint cracked and faded, warm varnish. Top row: a lighthouse in a storm; a giant squid holding a camera; a ferry under a full moon; a mermaid seen from behind waving at a ship. Bottom row: a roller coaster over dark waves; a whale under fireworks; a seagull stealing popcorn; an empty swing above the sea at night. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, limited dusty palette, no text, no letters, no watermark."
+  },
+  {
+   "path": "assets/world/rides/film_sets.webp",
+   "sha256": "3d8891a1b4594d07b8436adc078124799ccaf6d46b4e5b694559f641ffe793ff",
+   "model": "Qwen-Image 2.1 (local)",
+   "width": 1536,
+   "height": 1024,
+   "seed": 84,
+   "prompt": "A flat sheet of exactly four equal painted film backdrops in two rows of two, edge to edge, seen perfectly straight on, filling the whole image with no margin. Old theatre scene painting on canvas with visible brush strokes, slightly faded. Top left: a desert canyon at sunset with a tiny train. Top right: the surface of the moon with a rocket and a big blue planet. Bottom left: a stormy pirate sea with a sinking galleon. Bottom right: an empty amusement park plaza at night with a round fountain, strings of dead light bulbs and one lit window. Late-1990s HD pixel art game illustration, crisp pixels, rich colours, no people, no text, no letters."
+  }
+ ]
+}
