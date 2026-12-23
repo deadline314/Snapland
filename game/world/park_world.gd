@@ -48,6 +48,7 @@ const SIGN_TITLE := &"sign_title"
 const WelcomePrints = preload("res://game/world/welcome_print_booths.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
 const RegionGate = preload("res://game/world/region_gate.gd")
+const AvenueVerge = preload("res://game/world/avenue_verge.gd")
 const AvenueCourts = preload("res://game/world/avenue_courts.gd")
 const Showroom = preload("res://game/world/showroom.gd")
 const ColdKit = preload("res://game/world/cold_kit.gd")
@@ -1969,13 +1970,12 @@ func _build_avenue() -> void:
 	_point("explore-001","花壇裡的眼睛",Vector3(-3,0,-25))
 	_flowerbed(Vector3(-4.6,0,-25.6),3)
 	_point("explore-002","歡迎牌的影子",Vector3(0.6,0,-31))
-	var bench := _box(Vector3(-0.4,0.7,-37.4),Vector3(2,0.3,0.7),GOLD,true)
-	bench.material_override = _wood_material(Color("#c9a25e"))
 	_point("explore-003","保人合照",Vector3(-0.4,0,-36.1))
 	_arch(IslandLayout.district_point("stage",Vector3(0,0,-45)),"倒影大道",5)
 	_point("rift","查看倒影大道",IslandLayout.district_point("stage",Vector3(0,0,-43)))
 	preload("res://game/world/party_camera.gd").place(self)
 	_point("ride-tide","坐潮汐貝殼輪",Vector3(-6.7,0.26,11.2))
+	AvenueVerge.build(self)
 
 ## Small dressing that turns the free-standing entries into places: a bandstand,
 ## beach parasols, a ring of planters, benches and the lamps that light the way.

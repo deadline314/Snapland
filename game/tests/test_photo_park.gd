@@ -9,6 +9,8 @@ const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const PhotoPark := preload("res://game/photo/photo_park.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
+const Verge := preload("res://game/world/avenue_verge.gd")
+const Layout := preload("res://game/world/island_layout.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
 
@@ -195,6 +197,7 @@ func _check_run() -> void:
 	machine.press("close")
 	await _frames(3)
 	await _hold_up(world)
+	await _stand_ins(world)
 	await _grant(world)
 	_check(is_instance_valid(world.print_wall) and not world._point_by_id("booth:plaza").is_empty(), "the plaza has the sticker wall and its machine")
 	_main._show_album()
@@ -249,6 +252,27 @@ func _hold_up(world: Node3D) -> void:
 	machine.press("close")
 	await _frames(3)
 	_check(_main.modal_kind == "" and world.player.visible and not world.holding_camera, "and the walk goes on")
+
+
+## The painted boards by the avenue: off the walk, with a mark to stand on, and
+## each one raises the camera.
+func _stand_ins(world: Node3D) -> void:
+	for id: String in Verge.BOARDS:
+		var at: Vector2 = Verge.BOARDS[id][0]
+		var mark: Vector3 = Verge.mark(id)
+		_check(not Layout.on_path(at, 0.4), id + " leaves the walk free")
+		_check(world.foliage_textures.has(id), id + " has its picture")
+		world.place_player(mark + Vector3(0, 0.2, 0.6))
+		await _frames(3)
+		_main.photo_park.activate("stand:" + id)
+		_check(_main.modal_kind == "camera" and world.player_spot().distance_to(mark) < 0.6, id + " raises the camera on its mark")
+		var camera: Control = _main.photo_park.camera
+		if not is_instance_valid(camera): continue
+		camera.lower()
+		camera.advance(1.0)
+		camera.advance(1.0)
+		await _frames(2)
+
 
 
 ## Everybody with a place of their own has one wish, and it can come true.

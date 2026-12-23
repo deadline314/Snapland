@@ -6,6 +6,7 @@ const Machine := preload("res://game/photo/sticker_machine.gd")
 const Rides := preload("res://game/rides/ride_catalog.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
+const Verge := preload("res://game/world/avenue_verge.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
 const GUESTS := "res://game/data/ride_guests.json"
@@ -62,7 +63,7 @@ func _settle() -> void:
 # --- What the walker does ---------------------------------------------------------
 
 func handles(id: String) -> bool:
-	return id.begins_with("ride:") or id.begins_with("booth:") or id.begins_with("lost:") or id.begins_with("wish:")
+	return id.begins_with("ride:") or id.begins_with("booth:") or id.begins_with("lost:") or id.begins_with("wish:") or id.begins_with("stand:")
 
 
 func prompt(id: String) -> String:
@@ -70,6 +71,7 @@ func prompt(id: String) -> String:
 	if id.begins_with("ride:"): return "搭" + str(Rides.ROWS[key].name)
 	if id.begins_with("booth:"): return "用拍貼機拍一組"
 	if id.begins_with("lost:"): return "和%s說話" % people().get(key, {}).get("name", "這個人")
+	if id.begins_with("stand:"): return str(Verge.BOARDS.get(key, ["", 0, ""])[2])
 	if id.begins_with("wish:"): return ("把拍貼拿給%s" if _ready_for(key) else "和%s說話") % _name_of(key)
 	return ""
 
@@ -80,6 +82,9 @@ func activate(id: String) -> void:
 	elif id.begins_with("booth:"): open_studio(str(Rides.ROWS.get(key, {"zone": "welcome"}).zone))
 	elif id.begins_with("lost:"): _talk(key)
 	elif id.begins_with("wish:"): _wish(key)
+	elif id.begins_with("stand:") and Verge.BOARDS.has(key):
+		world.place_player(Verge.mark(key) + Vector3(0, 0.1, 0))
+		main._raise_camera()
 
 
 func _talk(person: String) -> void:

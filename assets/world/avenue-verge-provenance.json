@@ -1,0 +1,62 @@
+{
+ "model": "Qwen Image 2.1 (local)",
+ "packed_by": "tools/art/pack_avenue.py",
+ "pictures": {
+  "grass_tall": {
+   "prompt": "Pixel art game asset for a worn seaside amusement park at dusk, seen from the front and slightly above. A loose clump of tall wild grass blades with a few seed heads and three tiny cream wildflowers, irregular silhouette, wider than tall, blades fanning out from the base. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 60,
+   "steps": 16,
+   "w": 896,
+   "h": 640
+  },
+  "clover": {
+   "prompt": "Pixel art sprite of one single small plant: a low bushy clump of clover leaves with six round white and pink clover blossoms, seen from the side, leaves right down to the base, wider than tall, irregular silhouette. Only the plant, nothing else. Chunky clean visible pixels, dark navy-green outline, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text.",
+   "seed": 171,
+   "steps": 16,
+   "w": 896,
+   "h": 576
+  },
+  "daisies": {
+   "prompt": "Pixel art game asset for a worn seaside amusement park at dusk, seen from the front and slightly above. A bushy clump of coral, butter yellow and white daisies with dense dark green leaves, rounded uneven silhouette. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 62,
+   "steps": 16,
+   "w": 896,
+   "h": 768
+  },
+  "lavender": {
+   "prompt": "Pixel art game asset for a worn seaside amusement park at dusk, seen from the front and slightly above. A bushy clump of violet lavender spikes mixed with pale blue forget-me-nots and long green leaves, uneven silhouette. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 63,
+   "steps": 16,
+   "w": 896,
+   "h": 832
+  },
+  "board_wings": {
+   "prompt": "Pixel art game asset for a worn seaside amusement park at dusk, seen from the front and slightly above. A freestanding wooden photo spot board standing on two short feet: a weathered teal panel painted with one large pair of open white and pink feathered wings spreading left and right with an empty gap in the middle, small round bulbs around the edge. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 64,
+   "steps": 16,
+   "w": 1024,
+   "h": 960
+  },
+  "board_moon": {
+   "prompt": "Pixel art game asset for a worn seaside amusement park at dusk, seen from the front and slightly above. A freestanding paper moon photo prop: one big smiling cream crescent moon made of painted plywood, big enough to sit on, with two wooden star cut-outs on thin rods and a small wooden base with braces. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 65,
+   "steps": 16,
+   "w": 960,
+   "h": 1024
+  },
+  "board_shark": {
+   "prompt": "Pixel art game asset for a worn seaside amusement park at dusk, seen from the front and slightly above. A freestanding plywood cut-out photo prop: the front of a giant funny cartoon shark head with a wide open mouth, big enough for a child to stand inside, white triangular teeth, dark red inside, chipped blue paint, two wooden braces at the base. Chunky clean visible pixels, dark navy-green outline instead of black, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground plane, no cast shadow, no text, no letters.",
+   "seed": 66,
+   "steps": 16,
+   "w": 1024,
+   "h": 960
+  },
+  "bench_painted": {
+   "prompt": "Pixel art sprite of one single wide park bench seen from the front: dark green curved cast iron legs and armrests, honey coloured wooden slats for the seat and the backrest, one slat chipped, a small red and cream striped cushion on the left side. Only the bench, nothing else. Chunky clean visible pixels, dark navy-green outline, soft painted shading, muted warm colours. Transparent background, isolated cut-out with an empty alpha channel behind it, no glow, no pale edge, no ground plane, no cast shadow, no text.",
+   "seed": 172,
+   "steps": 16,
+   "w": 1024,
+   "h": 704
+  }
+ }
+}
