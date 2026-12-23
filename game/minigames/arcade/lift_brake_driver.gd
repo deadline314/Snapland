@@ -63,7 +63,7 @@ func _init() -> void:
 	verb = "按住煞車，讓電梯剛好停在有客人的樓層"
 	hint = [["空白鍵", "按住煞車"]]
 	round_seconds = 45.0
-	thresholds = [200, 520, 780]
+	thresholds = [200, 520, 640]
 	verdicts = [
 		"客人改走樓梯，有一位是用跳的。",
 		"停得有點歪，不過人都有到。",

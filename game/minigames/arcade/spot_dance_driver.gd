@@ -59,7 +59,7 @@ func _init() -> void:
 	verb = "方向鍵跳舞，一直待在聚光燈裡"
 	hint = [["↑ ↓ ← →", "跳一步"]]
 	round_seconds = 45.0
-	thresholds = [250, 560, 740]
+	thresholds = [250, 560, 700]
 	verdicts = [
 		"系統說這個人已經離職了。",
 		"出勤一半，薪水只有三成。",

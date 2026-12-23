@@ -180,7 +180,7 @@ func tempo() -> float:
 
 ## Beats per minute `seconds` into play; the loose spring makes it wobble.
 func tempo_at(seconds: float) -> float:
-	var progress := clampf(seconds / round_seconds, 0.0, 1.0)
+	var progress := heat_at(seconds)
 	var bpm := lerpf(TEMPO_FIRST, TEMPO_LAST, progress)
 	if bool(variant.get("wobble", false)):
 		bpm *= 1.0 + 0.18 * sin(seconds * 0.9)
@@ -193,7 +193,7 @@ func popped() -> bool:
 
 func _place(at: float) -> void:
 	_beat += 1
-	var progress := clampf((at - clock + play_time) / round_seconds, 0.0, 1.0)
+	var progress := heat_at(at - clock + play_time)
 	if at > clock + (round_seconds - play_time) - 0.1:
 		return
 	var column := TUNE[_beat % TUNE.size()]

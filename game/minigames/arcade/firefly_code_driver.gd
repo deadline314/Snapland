@@ -54,7 +54,7 @@ func _init() -> void:
 	verb = "看螢火蟲閃的暗號，再照順序按回去"
 	hint = [["↑ → ↓ ←", "照螢火蟲閃的順序按"]]
 	round_seconds = 50.0
-	thresholds = [120, 280, 440]
+	thresholds = [120, 320, 440]
 	verdicts = [
 		"燈全部熄掉，只剩一盞在看你。",
 		"有對上幾句，只是口音很重。",

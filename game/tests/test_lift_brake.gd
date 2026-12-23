@@ -36,7 +36,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_a_stop() -> void:
 	var game := _round("standard")
-	_check(game.stage == "ready" and game.thresholds == [200, 520, 780] and game.waiting.size() == 1, "a round opens with a guest waiting")
+	_check(game.stage == "ready" and game.thresholds == [200, 520, 640] and game.waiting.size() == 1, "a round opens with a guest waiting")
 	var served := false
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_SPACE)

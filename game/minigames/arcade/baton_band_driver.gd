@@ -52,7 +52,7 @@ func _fill() -> void:
 	while _pulse < 3.25:
 		var pitch: int = PHRASES[variant.piece][_cursor % 16]
 		notes.append({"wait":_pulse, "pitch":pitch, "index":_cursor})
-		var rapid := (play_time + _pulse) / round_seconds >= 0.46
+		var rapid := heat_at(play_time + _pulse) >= 0.46
 		var beat := 0.64 if heat() < 0.3 else 0.54
 		_pulse += beat * (float(SYNC[_cursor % SYNC.size()]) if rapid else 1.0)
 		_cursor += 1

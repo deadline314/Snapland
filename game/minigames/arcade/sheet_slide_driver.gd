@@ -66,7 +66,7 @@ func _init() -> void:
 	verb = "左右傾斜撿枕頭，閃過睡著的貓"
 	hint = [["← →", "往左右傾斜"]]
 	round_seconds = 45.0
-	thresholds = [600, 1500, 2400]
+	thresholds = [600, 1900, 2400]
 	verdicts = [
 		"你被捲成一條，一路滾到一樓。",
 		"有溜到底，手上抱著兩個枕頭。",

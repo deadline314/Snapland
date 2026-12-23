@@ -34,7 +34,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_a_dodge() -> void:
 	var game := _round("standard")
-	_check(game.stage == "ready" and game.thresholds == [600, 1500, 2400] and game.things.size() >= 4, "a round opens with the slide planned ahead")
+	_check(game.stage == "ready" and game.thresholds == [600, 1900, 2400] and game.things.size() >= 4, "a round opens with the slide planned ahead")
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_LEFT)
 		game.step(STEP)

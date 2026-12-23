@@ -217,7 +217,12 @@ func _plays_full_rounds_through_the_session() -> void:
 	var lines: Array = []
 	var gold_scores: Array[int] = []
 	for variant_id: String in ["standard", "breeze", "heavy"]:
-		var gold := _play(session, variant_id, false, 0.12, 8)
+		# One pour more or less moves a round a lot: the middle one of five counts.
+		var rounds: Array[Dictionary] = []
+		for nth in 5: rounds.append(_play(session, variant_id, false, 0.12, 8, nth))
+		rounds.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.score < b.score)
+		print("dew bridge %s: %s" % [variant_id, rounds.map(func(row: Dictionary) -> int: return row.score)])
+		var gold := rounds[2]
 		lines = gold.score_summary.thresholds
 		gold_scores.append(gold.score)
 		_check(gold.success and gold.devil and gold.ordinary_eligible and gold.score >= lines[2] and gold.score_summary.medal == 3
@@ -237,13 +242,13 @@ func _plays_full_rounds_through_the_session() -> void:
 ## nearest droplet it can reach without falling through a hole and pours once
 ## the drop has drunk `pour_at` droplets (or is full). It rethinks every
 ## `react` seconds; a negative `react` never touches the leaf.
-func _play(session: Session, variant_id: String, assisted: bool, react: float, pour_at: int) -> Dictionary:
+func _play(session: Session, variant_id: String, assisted: bool, react: float, pour_at: int, nth := 0) -> Dictionary:
 	var results: Array[Dictionary] = []
 	var capture := func(result: Dictionary) -> void: results.append(result)
 	session.finished.connect(capture)
 	session.start("game-074", assisted)
 	var game: Game = session.active_driver
-	game.round_seed = _seed_for(variant_id)
+	game.round_seed = _seed_for(variant_id, nth)
 	session.reset_round()
 	while not session.ended and game.stage == "ready":
 		session._process(STEP)
@@ -354,13 +359,15 @@ func _untouched_rounds_never_score() -> void:
 
 
 ## First seed whose round uses the named variant.
-func _seed_for(variant_id: String) -> int:
+func _seed_for(variant_id: String, nth := 0) -> int:
+	var passed := 0
 	for round_seed in 200:
 		var game := Game.new()
 		game.round_seed = round_seed
 		game.reset(false, "noon")
 		if game.variant.id == variant_id:
-			return round_seed
+			if passed == nth: return round_seed
+			passed += 1
 	failures.append("no seed produced variant " + variant_id)
 	return 0
 

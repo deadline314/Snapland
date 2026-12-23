@@ -32,7 +32,7 @@ func _run() -> void:
 
 func _countdown_shows_and_answers() -> void:
 	var game := _round("starry", false)
-	_check(game.stage == "ready" and game.code.size() == Game.FIRST_LENGTH and game.thresholds == [120, 280, 440], "a round opens on a two-note code with its medal lines declared")
+	_check(game.stage == "ready" and game.code.size() == Game.FIRST_LENGTH and game.thresholds == [120, 320, 440], "a round opens on a two-note code with its medal lines declared")
 	var notes: Array[int] = []
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_DOWN)

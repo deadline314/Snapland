@@ -66,7 +66,7 @@ func _init() -> void:
 	verb = "移動蘑菇傘，幫口渴的幼苗接雨水"
 	hint = [["← →", "移動蘑菇傘"]]
 	round_seconds = 45.0
-	thresholds = [150, 340, 520]
+	thresholds = [150, 340, 450]
 	verdicts = [
 		"苗死掉了，傘也壞掉了。",
 		"苗還活著，傘破了三個洞。",

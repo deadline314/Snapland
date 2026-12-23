@@ -180,7 +180,7 @@ func tangled() -> bool:
 
 func _place_beat(at: float) -> void:
 	_beat += 1
-	var heat_then := clampf((at - clock + play_time) / round_seconds, 0.0, 1.0)
+	var heat_then := heat_at(at - clock + play_time)
 	if at > clock + (round_seconds - play_time) - 0.2:
 		return
 	# Most beats get a bead; later ones also get an offbeat or a second string.

@@ -265,7 +265,7 @@ func _cycle(start: float, snore_first: bool) -> Array:
 	var snoring := snore_first or rng.randf() < 0.6
 	var shorter := float(variant.get("snore", 1.0))
 	while at < start + 70.0:
-		var t := clampf((at - clock + play_time) / maxf(1.0, round_seconds), 0.0, 1.0)
+		var t := heat_at(at - clock + play_time)
 		var length := 0.0
 		if snoring:
 			var span := SNORE_FIRST.lerp(SNORE_LAST, t)

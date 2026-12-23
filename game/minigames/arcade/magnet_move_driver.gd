@@ -82,7 +82,7 @@ func _init() -> void:
 	verb = "放下磁鐵，把鐵皮玩具搬進新家"
 	hint = [["← →", "移動吊車"], ["空白鍵", "放下磁鐵"]]
 	round_seconds = 45.0
-	thresholds = [150, 330, 500]
+	thresholds = [150, 330, 420]
 	verdicts = [
 		"你的頭盔掉進回收爐了。",
 		"有撿到幾台，頭盔也差點被收走。",

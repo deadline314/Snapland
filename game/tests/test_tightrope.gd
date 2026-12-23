@@ -31,7 +31,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_the_idea() -> void:
 	var game := _round("standard", false)
-	_check(game.stage == "ready" and game.walk_x == Game.WIRE_FROM and game.thresholds == [350, 650, 950], "a round opens on the left platform with its medal lines declared")
+	_check(game.stage == "ready" and game.walk_x == Game.WIRE_FROM and game.thresholds == [280, 650, 950], "a round opens on the left platform with its medal lines declared")
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_press(game, KEY_LEFT, true)
 		game.step(STEP)

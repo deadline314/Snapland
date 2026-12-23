@@ -29,7 +29,7 @@ func _run() -> void:
 	_check(_main.photo_frames.size() == 1 and _main.photo_frames[0].get_width() == 320 and _main.photo_frames[0].get_height() == 180, "bounded album thumbnail remains 320x180")
 	_check(_main.get("photo_original_frames") is Array and _main.photo_original_frames.size() == 1 and _main.photo_original_frames[0].get_width() == 960 and _main.photo_original_frames[0].get_height() == 540, "original capture keeps native 960x540 resolution")
 	for capture_index in range(5): _main.call("_append_photo_image",full_capture)
-	_check(_main.photo_frames.size()==Progress.MAX_GAME_PHOTO_FRAMES and _main.photo_original_frames.size()==Progress.MAX_GAME_PHOTO_FRAMES,"capture buffers agree with the collection limit and cannot save unreferenced fourth originals")
+	_check(_main.photo_frames.size()==Progress.MAX_GAME_PHOTO_FRAMES and _main.photo_original_frames.size()==Progress.MAX_GAME_PHOTO_FRAMES,"capture buffers agree with the collection limit and cannot save unreferenced extra originals")
 	_main.photo_frames.resize(1)
 	_main.photo_original_frames.resize(1)
 	var oversized_capture := Image.create(2050, 2050, false, Image.FORMAT_RGBA8)

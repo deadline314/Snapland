@@ -34,7 +34,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_the_idea() -> void:
 	var game := _round("solo", false)
-	_check(game.stage == "ready" and game.thresholds == [250, 560, 740] and game.tile == Vector2i(3, 1), "a round opens mid-floor with its medal lines declared")
+	_check(game.stage == "ready" and game.thresholds == [250, 560, 700] and game.tile == Vector2i(3, 1), "a round opens mid-floor with its medal lines declared")
 	_key(game, KEY_LEFT, true)
 	_advance(game, Base.READY_SECONDS - 0.1)
 	_key(game, KEY_LEFT, false)

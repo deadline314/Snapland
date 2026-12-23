@@ -64,7 +64,7 @@ func _init() -> void:
 	verb = "用方向鍵推陀螺，把對手撞出圓盤"
 	hint = [["方向鍵", "推自己的陀螺"]]
 	round_seconds = 45.0
-	thresholds = [120, 300, 500]
+	thresholds = [90, 300, 500]
 	verdicts = [
 		"你自己先滾下桌了。",
 		"有轉了一陣子，中間掉下桌兩次。",

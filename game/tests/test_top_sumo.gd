@@ -48,7 +48,7 @@ func _shrinking_dish() -> void:
 
 func _countdown_demonstrates_the_push() -> void:
 	var game := _round("standard", false)
-	_check(game.stage == "ready" and game.tops.size() == 2 and game.hero_top().state == "spin" and game.thresholds == [120, 300, 500],
+	_check(game.stage == "ready" and game.tops.size() == 2 and game.hero_top().state == "spin" and game.thresholds == [90, 300, 500],
 		"a round opens with your top and one rival on the dish and its medal lines declared")
 	var start: float = game.hero_top().pos.distance_to(game.tops[1].pos)
 	for tick in int(Base.READY_SECONDS / STEP) - 2:

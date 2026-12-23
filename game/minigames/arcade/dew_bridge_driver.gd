@@ -56,7 +56,7 @@ const SPLASH_SECONDS := 1.6
 const POUR_SECONDS := 1.1
 const HERO_SPEED := 0.45
 ## Gust (breeze variant): pushes toward the stem every few seconds.
-const GUST := 0.6
+const GUST := 0.35
 ## Assist: a little more grip, and the drop spans holes as if it were this much bigger.
 const ASSIST_GRIP := 1.25
 const ASSIST_SPAN := 1.3

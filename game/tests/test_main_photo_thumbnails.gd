@@ -89,12 +89,12 @@ func _run() -> void:
 		bounded_paths.append(frame_path)
 	var frame_cache: Dictionary = {}
 	var capped_frames: Array[String] = Progress._validated_game_photo_frames(ordinary_id, bounded_paths, frame_cache)
-	_check(capped_frames.size() == 3 and frame_cache.size() == 3, "only three distinct valid screenshot frames are retained or decoded")
+	_check(capped_frames.size() == 4 and frame_cache.size() == 4, "only four distinct valid screenshot frames are retained or decoded")
 	Progress.photos[ordinary_id]["frames"] = capped_frames
-	var three_frame_panel: Variant = load("res://game/ui/collection_book_panel.gd").new()
-	three_frame_panel.setup(Progress, [], [], Callable(self, "_load_validated_texture"))
-	_check(three_frame_panel._saved_texture(ordinary_id) is Texture2D and Progress.photos[ordinary_id]["frames"].size() == 3, "collection book still reads a normal three-frame record")
-	three_frame_panel.free()
+	var four_frame_panel: Variant = load("res://game/ui/collection_book_panel.gd").new()
+	four_frame_panel.setup(Progress, [], [], Callable(self, "_load_validated_texture"))
+	_check(four_frame_panel._saved_texture(ordinary_id) is Texture2D and Progress.photos[ordinary_id]["frames"].size() == 4, "collection book reads a normal four-frame record")
+	four_frame_panel.free()
 	var many_duplicate_paths: Array[String] = []
 	for _index in range(100000):
 		many_duplicate_paths.append(_valid_image_path)

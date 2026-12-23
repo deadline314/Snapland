@@ -14,7 +14,7 @@ const ARRIVE_RADIUS := 0.35
 const MAX_WALK_FRAMES := 1800
 const LINE_HOLD_FRAMES := 24
 # Standing spots beside each character/sign and fountain-safe routes between them.
-const PLAZA_SIGN_STAND := Vector2(0.0, 5.6)
+const PLAZA_SIGN_STAND := Vector2(3.0, 8.6)
 const TICKET_STAND := Vector2(-3.8, 5.9)
 const IMP_STAND := Vector2(-4.1, -6.4)
 const ANNOUNCER_STAND := Vector2(3.0, -2.8)

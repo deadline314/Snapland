@@ -65,7 +65,7 @@ func _init() -> void:
 	verb = "小丑往哪邊倒，你就往另一邊撐"
 	hint = [["← →", "平衡桿往那邊撐"]]
 	round_seconds = 50.0
-	thresholds = [350, 650, 950]
+	thresholds = [280, 650, 950]
 	verdicts = [
 		"小丑倒吊著，還算在上班。",
 		"有走一段，腳一直在抖。",

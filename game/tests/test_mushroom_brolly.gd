@@ -33,7 +33,7 @@ func _run() -> void:
 
 func _countdown_carries_the_cap() -> void:
 	var game := _round("drizzle", false)
-	_check(game.stage == "ready" and game.thirsty == 1 and game.thresholds == [150, 340, 520], "a round opens with the second seedling thirsty and its medal lines declared")
+	_check(game.stage == "ready" and game.thirsty == 1 and game.thresholds == [150, 340, 450], "a round opens with the second seedling thirsty and its medal lines declared")
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_press(game, KEY_RIGHT, true)
 		game.step(STEP)
