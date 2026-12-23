@@ -1,9 +1,16 @@
 extends Node3D
 ## One ride where it stands in the park: the machine, its gate and sticker
 ## machine, the ground it keeps clear, and the person who came back from it.
-## With nobody aboard it turns by itself, empty seats and all.
+## With nobody aboard it turns by itself, empty seats and all, until the stickers
+## have brought enough people back to fill them.
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const Front := preload("res://game/rides/ride_front.gd")
+const Rig := preload("res://game/rides/ride_rig.gd")
+const Homecomers := preload("res://game/world/homecomers.gd")
+## A full ride still keeps a seat or two free.
+const FULL := 0.8
+## Seconds between arms down and arms up.
+const CHEER := 2.3
 
 const REST := 5.0
 ## Nights without its sticker a ride runs slower and half dark.
@@ -23,6 +30,10 @@ var clock := -REST
 var _spill: OmniLight3D
 var _night := 1.0
 var _whole := false
+## People who came back and got on: sprites in the seats, and who they are.
+var riders: Array[Sprite3D] = []
+var aboard: Array[String] = []
+var _cheer := false
 
 
 func assemble(ride_id: String) -> void:
@@ -71,10 +82,54 @@ func set_whole(whole: bool) -> void:
 	_light_up()
 
 
+## Fill the free seats with people of `ids`, as many as `share` (0..1) asks for.
+## The player's own seat and the one that was never empty are not given away.
+func fill(ids: Array[String], share: float) -> void:
+	var free: Array[int] = []
+	for number in rig.seats.size():
+		if number != 0 and number != int(row.get("guest", 1)): free.append(number)
+	# At least as many stay on the ground, or nobody would be left to meet.
+	var many := mini(ceili(free.size() * clampf(share, 0.0, 1.0) * FULL), ids.size() / 2)
+	if many == riders.size(): return
+	for piece in riders: piece.queue_free()
+	riders.clear()
+	aboard.clear()
+	for index in many:
+		# Spread out over the ride, not all in the first car.
+		var made := Sprite3D.new()
+		made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		made.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rig.seats[free[index * free.size() / many]].add_child(made)
+		riders.append(made)
+		aboard.append(ids[index])
+	_seat_riders()
+	_light_riders()
+
+
+func _seat_riders() -> void:
+	for index in riders.size(): Homecomers.dress(riders[index], aboard[index], "pose" if _cheer and index % 3 != 0 else "look")
+
+
+func _light_riders() -> void:
+	for made in riders: made.modulate = Color.WHITE.lerp(Color("#8f97b4"), clampf((_night - 0.25) / 0.75, 0.0, 1.0))
+
+
+## Turn everyone aboard to `lens`, and let them throw their arms up now and then.
+func face_riders(lens: Camera3D, at: float) -> void:
+	if riders.is_empty(): return
+	var cheer: bool = at > 3.0 and at < rig.seconds - 3.0 and fposmod(at, CHEER * 2.0) > CHEER
+	if cheer != _cheer:
+		_cheer = cheer
+		_seat_riders()
+	for made in riders: Rig.face(made, lens)
+
+
 func set_night(share: float) -> void:
 	rig.set_night(share)
 	front.set_night(share)
 	_night = share
+	_light_riders()
 	_light_up()
 
 

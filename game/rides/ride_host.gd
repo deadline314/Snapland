@@ -31,6 +31,8 @@ const HEARD_FAR := 34.0
 var world: Node3D
 var sites: Dictionary = {}
 var whole: Dictionary = {}
+## Zone -> numbers of its people who are back; they fill the seats.
+var back: Dictionary = {}
 var guests_home: Dictionary = {}
 var active := ""
 var clock := 0.0
@@ -100,6 +102,7 @@ func _raise(id: String) -> void:
 	sites[id] = site
 	site.settle()
 	site.set_whole(bool(whole.get(id, false)))
+	_fill(id)
 	site.set_night(_night)
 	site.set_still(reduced_motion)
 	site.wake(true)
@@ -111,6 +114,8 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0:
 		_wait = 0.35
 		_stream(world.player.global_position)
+	for id: String in sites:
+		if id != active and sites[id].awake: sites[id].face_riders(world.camera, sites[id].clock)
 	if active.is_empty() or manual: return
 	if bool(world.blocked):
 		end_ride()
@@ -123,6 +128,28 @@ func _process(delta: float) -> void:
 func set_whole(rides: Dictionary) -> void:
 	whole = rides.duplicate()
 	for id: String in sites: sites[id].set_whole(bool(whole.get(id, false)))
+
+
+func set_back(counts: Dictionary) -> void:
+	back = counts.duplicate()
+	for id: String in sites: _fill(id)
+
+
+## Mostly people of the ride's own zone, the last ones first: the first ones are
+## out walking. The pier belongs to everybody.
+func _fill(id: String) -> void:
+	var zone := str(Catalog.ROWS[id].zone)
+	var ids: Array[String] = []
+	for number: int in back.get(zone, []): ids.push_front("%s:%d" % [zone, number])
+	var share := ids.size() / 18.0
+	if zone == "welcome":
+		share = 0.0
+		for other: String in back: share += (back[other] as Array).size() / 180.0
+		# Two rides on the pier: each takes other people.
+		for number in range(17, -1, -1):
+			for other: String in back:
+				if other != zone and number in back[other] and (number + int(id.hash() % 2)) % 2 == 0: ids.append("%s:%d" % [other, number])
+	sites[id].fill(ids, share)
 
 
 func set_lamplight(share: float) -> void:
@@ -266,6 +293,7 @@ func _fire(shot: int) -> void:
 	_developing = true
 	for figure: Sprite3D in [_rider, _guest]:
 		if figure != null: Rig.face(figure, _lens)
+	sites[active].face_riders(_lens, clock)
 	var row := {"image": null, "pose": pose, "guest": haunted}
 	shots.append(row)
 	cue.emit("shutter")
@@ -348,6 +376,7 @@ func frame_rider() -> void:
 	if _developing: return
 	for figure: Sprite3D in [_rider, _guest]:
 		if is_instance_valid(figure): Rig.face(figure, lens)
+	site.face_riders(lens, clock)
 
 
 # --- Pieces ---------------------------------------------------------------------
