@@ -440,14 +440,15 @@ func _ready() -> void:
 	_layout_map_buttons()
 
 ## What the marks mean. A small window has one line for it, so there it leaves out
-## the two roads and says the rest shortly.
+## what the chart shows by itself: the player's own portrait and the two roads.
 func _legend_words(brief: bool) -> String:
-	var words := PackedStringArray(["大頭照：你", "紅框：目的地"])
+	var words := PackedStringArray() if brief else PackedStringArray(["大頭照：你"])
+	words.append("紅框：目的地")
 	words.append("相機：還沒拍過" if brief else "相機：還沒拍過的設施")
 	if not brief: words.append_array(["淺線：迎賓大道", "灰線：海岸環線"])
-	if not thief_area.is_empty(): words.append("紅圈：怪盜" if brief else "紅圈：怪盜在這附近")
+	if not thief_area.is_empty(): words.append("紅圈：怪盜在這附近")
 	if not errand_marks.is_empty(): words.append("小旗：下一步" if brief else "小旗：下一步要去的地方")
-	if not event_area.is_empty(): words.append("金十字：活動" if brief else "金十字：島上活動")
+	if not event_area.is_empty(): words.append("金十字：島上活動")
 	return "　".join(words)
 
 func _add_destination_buttons() -> void:
