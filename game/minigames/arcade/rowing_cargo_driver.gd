@@ -25,6 +25,7 @@ const SEEN := 0.13
 const PAY: Array[int] = [30, 90, 170, 270, 390]
 const DODGE := 12
 const BUSTED := 1.7
+const FINE := 40
 const TURNAROUND := 0.75
 
 var boat := START
@@ -53,7 +54,7 @@ func _init() -> void:
 	verb = "躲在兩道浪的中間，不要被燈照到"
 	hint = [["← →", "划船"], ["浪峰上", "會被照到"]]
 	round_seconds = 50.0
-	thresholds = [150, 360, 570]
+	thresholds = [440, 550, 610]
 	verdicts = ["箱子沉下去了，浮上來的是鴨子。", "貨有送到，濕了一箱。", "碼頭的人多塞了一根菸給你。", "顧探照燈的說今晚沒有船。"]
 	variants = [
 		{"id": "long", "label": "浪很長，燈比較慢", "speed": 58.0, "gap": 3.3, "crates": 0.95},
@@ -219,7 +220,8 @@ func _caught() -> void:
 	exposed = 0.0
 	push = 0.0
 	sound(CROWD)
-	fall("待在船上不要動" if lost > 0 else "空船他也抓", BUSTED)
+	fine(FINE)
+	fall(("待在船上不要動，罰 %d" if lost > 0 else "空船他也抓，罰 %d") % FINE, BUSTED)
 
 
 func _picture(into: Dictionary) -> void:

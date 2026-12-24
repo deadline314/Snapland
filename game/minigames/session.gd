@@ -141,6 +141,8 @@ const ENDLESS_PACE := Vector3(0.88, 0.05, 1.9)
 const EASE := 0.07
 const EASE_MOST := 3
 static var losses: Dictionary = {}
+## Tests that check the exact numbers of a rule turn the welcome games' pace off.
+static var welcome_pace := true
 var _pace := 1.0
 var _strip_score := 0
 var _strip_mistakes := 0
@@ -259,6 +261,7 @@ var beat := 0
 var beat_window := false
 var fountain_attempts := 0
 var fountain_jump_started := -1.0
+var fountain_slip_until := -1.0
 var fountain_finish_pending := false
 var fountain_finish_at := -1.0
 const RIBBON_FINISH_DANCE_SECONDS := 1.30
@@ -733,6 +736,7 @@ func _part_done() -> float:
 
 
 func _sync_strip() -> void:
+	if active_driver == null: _set_pace()
 	if strip == null or not strip.visible: return
 	var before := strip.frame
 	if active_driver != null:
@@ -766,8 +770,40 @@ func _sync_strip() -> void:
 	_set_pace()
 
 
+## How far a welcome game is, from 0 at its first step to 1 at its last. They have
+## three to eight steps, so the four pictures alone would miss the last one.
+func _steps_done() -> float:
+	match mode:
+		"balloon_delivery": return balloon_delivery_index / 2.0
+		"kite_rings": return count / 4.0
+		"fountain_timing": return fountain_attempts / 2.0
+		"crowd_traffic": return count / 5.0
+		"hat_catching": return (count + mistakes) / 5.0
+		"flower_pipes": return pipe_model.order_index / 2.0
+		"sign_balance": return _sign_stage_cursor / 6.0
+		"shadow_alignment": return shadow_model.round / 2.0
+		"bubble_photo": return _bubble_photo_cursor / 2.0
+		"bench_swap": return bench_model.level / 2.0
+		"melody_memory": return melody_model.completed_phrases / 2.0
+	return 0.0
+
+
+## Losses in a row the puzzles make up for, since a slower clock would not help there.
+func _easing() -> int:
+	return mini(EASE_MOST, int(losses.get(game_id, 0))) if welcome_pace and encounter.is_empty() else 0
+
+
+## The ribbon dance speeds up inside its own music, so only losses slow it down.
+func _welcome_pace() -> float:
+	var at := clampf(_steps_done(), 0.0, 1.0) * 3.0
+	var step := mini(2, int(at))
+	var base := 1.0 if mode == "ribbon_rhythm" else lerpf(PACE[step], PACE[step + 1], at - step)
+	return base - EASE * mini(EASE_MOST, int(losses.get(game_id, 0)))
+
+
 func _set_pace() -> void:
 	var wanted := 1.0
+	if active_driver == null and welcome_pace and encounter.is_empty(): wanted = _welcome_pace()
 	if active_driver != null and encounter.is_empty() and is_equal_approx(round_scale, 1.0):
 		var index := strip.frame if strip != null else 0
 		if endless: wanted = minf(ENDLESS_PACE.z, ENDLESS_PACE.x + ENDLESS_PACE.y * index)
@@ -793,13 +829,13 @@ func _refresh_hud(force: bool = false) -> void:
 		time_text = "預備 %d" % ceili(ribbon_preroll_left / RibbonRhythmModelScript.BEAT_INTERVAL) if ribbon_preroll_left > 0.0 else "第 %d / 8 拍" % mini(8, int(_ribbon_snapshot.get("gesture_index", 0)) + 1)
 	if mode == "bubble_photo":
 		var photo_state: Dictionary = bubble_model.snapshot()
-		time_text = "都拍完了" if bool(photo_state.finished) else ("顯影中" if str(photo_state.phase) == "exposure" else "本張 %.1fs" % maxf(0.0, BubblePhotoModelScript.ROUND_SECONDS - float(photo_state.round_elapsed)))
+		time_text = "都拍完了" if bool(photo_state.finished) else ("顯影中" if str(photo_state.phase) == "exposure" else "本張 %.1fs" % (maxf(0.0, BubblePhotoModelScript.ROUND_SECONDS - float(photo_state.round_elapsed)) / _pace))
 	if mode == "fountain_timing":
 		if ended:
 			time_text = "3 / 3 拍"
 		else:
 			var upcoming := mini(fountain_attempts, 2)
-			time_text = "%s 起跳 %.1fs" % [FountainJumpModelScript.phrase_name(upcoming), maxf(0.0, _fountain_beat_time(upcoming) - phase)]
+			time_text = "%s 起跳 %.1fs" % [FountainJumpModelScript.phrase_name(upcoming), maxf(0.0, _fountain_beat_time(upcoming) - phase) / _pace]
 	if mode == "shadow_alignment":
 		var shadow_time_left := maxf(0.0, float(shadow_model.snapshot().time_left))
 		time_text = "%02d:%02d" % [int(shadow_time_left / 60.0), int(shadow_time_left) % 60]
@@ -990,7 +1026,7 @@ func _base_rule_text() -> String:
 	match mode:
 		"balloon_delivery": return "每送到一站 +150。撞到海膽或衝過頭不會扣分，但是會算一次失誤。三站都在時間內送到才算過關；沒有開輔助，也沒有失誤，才會送小惡魔拍貼。"
 		"kite_rings": return "穿過正中間 +100、擦到邊 +60，沒穿到或斷線不會加分。五個環都穿過才算過關；沒有開輔助，五個環都穿過正中間，也沒有用到救援，才會送小惡魔拍貼。"
-		"fountain_timing": return "跳三次，總共 0–900 分。每一次完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超過這個範圍或沒有跳，就是錯過，0 分。開輔助會放寬成 ±110／240／340ms。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
+		"fountain_timing": return "跳三次，總共 0–900 分。每一次完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超過這個範圍或沒有跳，就是錯過，0 分。開輔助會放寬成 ±110／240／340ms。沒有跟著節奏亂跳會滑一下，要過一下子才能再跳。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
 		"crowd_traffic": return "每一隊安全通過 +50。等不到 2.2 秒就開始過路 +20、不到 4.4 秒 +10，救援隊來得及通過再 +50。六隊都安全通過才算過關；沒有開輔助，沒有隊伍改道，而且總分至少 430，才會送小惡魔拍貼。"
 		"hat_catching": return HatRescueModelScript.score_rule_text()
 		"ribbon_rhythm": return RibbonRhythmModelScript.score_rule_text()
@@ -1075,7 +1111,7 @@ func reset_round() -> void:
 	devil_won = false
 	game_time = 0.0
 	phase = 0.0
-	round_seconds = 55.0 if mode == "balloon_delivery" else (24.0 if mode == "bubble_photo" else ROUND_SECONDS)
+	round_seconds = 55.0 if mode == "balloon_delivery" else (32.0 if mode == "bubble_photo" else ROUND_SECONDS)
 	_kite_up_held = false
 	_kite_down_held = false
 	_kite_boost_held = false
@@ -1097,6 +1133,7 @@ func reset_round() -> void:
 	_ribbon_snapshot.clear()
 	fountain_attempts = 0
 	fountain_jump_started = -1.0
+	fountain_slip_until = -1.0
 	fountain_finish_pending = false
 	fountain_finish_at = -1.0
 	_cancel_ribbon_finish_gate()
@@ -1170,11 +1207,11 @@ func reset_round() -> void:
 			_ribbon_last_event = str(_ribbon_snapshot.get("last_event", ""))
 			prompt = _ribbon_last_event
 		"flower_pipes":
-			pipe_model.reset()
+			pipe_model.reset([], _easing())
 			flower_cells = pipe_model.cells
 		"sign_balance": sign_model.reset(assisted)
 		"shadow_alignment":
-			shadow_model.reset(assisted, time_phase)
+			shadow_model.reset(assisted, time_phase, _easing())
 			_shadow_frame_delta = 1.0 / 60.0
 			if is_instance_valid(presentation):
 				presentation.clear_held_controls()
@@ -1199,6 +1236,7 @@ func reset_round() -> void:
 			_cancel_melody_finale()
 			_ensure_melody_voices()
 	twist.reset(self, mode)
+	_set_pace()
 	if assisted:
 		prompt = "輔助有開：目標會亮起來，判定也會比較寬"
 	_sync_presentation()
@@ -1249,10 +1287,12 @@ func _process(delta: float) -> void:
 			ribbon_finish_pending = false
 			_finish(ribbon_finish_success, ribbon_finish_devil)
 		return
+	# The welcome games play faster towards the end; the round clock stays real.
+	var play := delta * _pace
 	if mode == "ribbon_rhythm" and ribbon_preroll_left > 0.0:
 		var groove_time := _ribbon_groove_time()
 		var preroll_before := ribbon_preroll_left
-		ribbon_preroll_left = maxf(0.0, RibbonGrooveScript.preroll_seconds() - groove_time) if groove_time >= 0.0 else maxf(0.0, ribbon_preroll_left - maxf(delta, 0.0))
+		ribbon_preroll_left = maxf(0.0, RibbonGrooveScript.preroll_seconds() - groove_time) if groove_time >= 0.0 else maxf(0.0, ribbon_preroll_left - maxf(play, 0.0))
 		_ribbon_snapshot["count_in_left"] = ribbon_preroll_left
 		if ribbon_preroll_left > 0.0:
 			_sync_presentation()
@@ -1260,7 +1300,7 @@ func _process(delta: float) -> void:
 			queue_redraw()
 			return
 		# The count-in ended inside this frame: the rules only receive the remainder.
-		_ribbon_step_cap = maxf(0.0, delta - preroll_before) if groove_time < 0.0 else -1.0
+		_ribbon_step_cap = maxf(0.0, play - preroll_before) if groove_time < 0.0 else -1.0
 	if mode == "balloon_delivery" and not balloon_started:
 		feedback_age += delta
 		# The tutorial is learn-by-doing, with a short fallback per lesson. Cap a
@@ -1283,7 +1323,7 @@ func _process(delta: float) -> void:
 	var simulation_delta := shadow_delta if mode == "shadow_alignment" else delta
 	elapsed += simulation_delta
 	game_time += simulation_delta
-	if mode != "balloon_delivery": phase += simulation_delta
+	if mode != "balloon_delivery": phase += simulation_delta * _pace
 	feedback_age += simulation_delta
 	for i in range(particles.size() - 1, -1, -1):
 		var particle: Dictionary = particles[i]
@@ -1297,19 +1337,20 @@ func _process(delta: float) -> void:
 	if mode not in ["melody_memory", "bench_swap", "shadow_alignment"] and elapsed >= round_seconds:
 		_finish(false)
 		return
-	twist.tick(delta)
+	twist.tick(play)
 	if mode == "kite_rings":
-		_tick_kite(delta)
+		_tick_kite(play)
 	elif mode == "balloon_delivery":
-		# Time still advances at wall-clock delta; physics uses bounded substeps.
-		var remaining := minf(maxf(delta, 0.0), 0.5)
+		# The clock still advances at wall-clock delta; physics uses bounded substeps.
+		var remaining := minf(maxf(play, 0.0), 0.5)
 		while remaining > 0.00001 and not ended:
 			var step := minf(remaining, 0.05)
 			phase += step
 			_tick_balloon(step)
 			remaining -= step
 	else:
-		_tick_game(delta)
+		# These two are puzzles against the real clock: only their extra pay runs faster.
+		_tick_game(delta if mode in ["flower_pipes", "bench_swap"] else play)
 	_sync_presentation()
 	_refresh_hud()
 	queue_redraw()
@@ -1567,6 +1608,7 @@ func _tick_crowd(delta: float) -> void:
 			if int(data.rescue_bonus) > 0: parts += "＋救援 %d" % int(data.rescue_bonus)
 			_award_points("crowd_group_%d" % int(data.id), "%s・等 %.1f 秒（%s）" % [_crowd_group_name(data), float(data.entry_wait), parts], earned)
 			_feedback("%s安全通過 +%d" % ["救援隊" if bool(data.get("rescue", false)) else "隊伍", earned], MINT)
+		elif event.kind == "jammed": _feedback("號誌一直換來換去，卡住了", PINK)
 		elif event.kind == "expired":
 			var expired: Dictionary = event.data
 			_record_score_event("crowd_group_%d" % int(expired.id), "%s・等太久，改走別條路" % _crowd_group_name(expired), 0)
@@ -1914,10 +1956,15 @@ func _press_action() -> void:
 			var tolerance := _fountain_hit_tolerance()
 			# An early spammed key before the water's pre-cue cannot burn the next jump.
 			if error < -tolerance - FOUNTAIN_TIMING_EPSILON:
+				if not FountainJumpModelScript.on_count(fountain_attempts, phase): fountain_slip_until = phase + FountainJumpModelScript.SLIP_SECONDS
 				_feedback("還不是起跳的時候：跟著旁邊的水柱數，下一拍再跳", BLUE)
 				return
 			if error > tolerance + FOUNTAIN_TIMING_EPSILON:
 				_tick_fountain()
+				return
+			if phase < fountain_slip_until:
+				fountain_slip_until = phase + FountainJumpModelScript.SLIP_SECONDS
+				_feedback("剛剛太早跳，你滑了一下，還沒站穩", BLUE)
 				return
 			_resolve_fountain_jump(error)
 
@@ -1938,14 +1985,15 @@ func _sound_fountain_counts() -> void:
 		if bool(cue.sounded) and phase - float(cue.time) <= 0.15 and phrase_index >= fountain_attempts:
 			note_played.emit(slot)
 
+## The windows are promised in real milliseconds, whatever the pace.
 func _fountain_perfect_tolerance() -> float:
-	return FOUNTAIN_ASSIST_PERFECT_WINDOW if assisted else FOUNTAIN_PERFECT_WINDOW
+	return (FOUNTAIN_ASSIST_PERFECT_WINDOW if assisted else FOUNTAIN_PERFECT_WINDOW) * _pace
 
 func _fountain_good_tolerance() -> float:
-	return FOUNTAIN_ASSIST_GOOD_WINDOW if assisted else FOUNTAIN_GOOD_WINDOW
+	return (FOUNTAIN_ASSIST_GOOD_WINDOW if assisted else FOUNTAIN_GOOD_WINDOW) * _pace
 
 func _fountain_hit_tolerance() -> float:
-	return FOUNTAIN_ASSIST_HIT_WINDOW if assisted else FOUNTAIN_HIT_WINDOW
+	return (FOUNTAIN_ASSIST_HIT_WINDOW if assisted else FOUNTAIN_HIT_WINDOW) * _pace
 
 func _tick_fountain() -> void:
 	if fountain_finish_pending:
@@ -1994,7 +2042,7 @@ func _resolve_fountain_jump(error: float) -> void:
 	fountain_attempts += 1
 	fountain_jump_started = phase
 	fountain_grades.append(grade)
-	var signed_ms := roundi(error * 1000.0)
+	var signed_ms := roundi(error / _pace * 1000.0)
 	fountain_errors_ms.append(signed_ms)
 	var timing := "晚 +%dms" % signed_ms if signed_ms >= 0 else "早 %dms" % abs(signed_ms)
 	# Compact ledger copy keeps the points on the same line in the result column.
@@ -2038,7 +2086,7 @@ func _restart_ribbon_groove() -> void:
 		_ribbon_groove.name = "RibbonGroove"
 		add_child(_ribbon_groove)
 	_ribbon_groove.set_volume_linear(_music_volume_linear())
-	_ribbon_groove.play_from(0.0)
+	_ribbon_groove.play_from(0.0, _pace)
 	_ribbon_groove.set_paused(paused)
 
 ## Groove playback time, or -1 when no advancing audio clock exists.
@@ -2563,9 +2611,9 @@ func _finish(success: bool, devil: bool = false) -> void:
 		active_driver.clear_input()
 		result["ordinary_eligible"] = bool(_driver_state.get("ordinary_eligible", false)) and not practice_mode
 		if endless: result["strip"] = {"kept": int(_driver_state.get("strip_kept", 0)), "medal": int(_driver_state.get("medal", 0))}
-		elif encounter.is_empty() and not practice_mode and not game_id.is_empty():
-			losses[game_id] = 0 if success else mini(EASE_MOST, int(losses.get(game_id, 0)) + 1)
 		if is_instance_valid(presentation): presentation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not endless and encounter.is_empty() and not practice_mode and not game_id.is_empty():
+		losses[game_id] = 0 if success else mini(EASE_MOST, int(losses.get(game_id, 0)) + 1)
 	if minigame_hud != null: minigame_hud.set_score_details(result.score_summary)
 	_pending_result = result
 	# An arcade round has already closed on its own card.

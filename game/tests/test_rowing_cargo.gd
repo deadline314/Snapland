@@ -27,6 +27,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_rules()
+	tries = 6
 	exercise(Driver, Pilot, "PASS: rowing cargo")
 
 

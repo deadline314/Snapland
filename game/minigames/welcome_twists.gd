@@ -22,7 +22,7 @@ const RULES := {
 	"crowd_traffic": "綠燈剩 0.3 秒時換邊，不用等紅燈，加 30。",
 	"hat_catching": "帽子快碰到手的時候才伸手，會加 40。",
 	"ribbon_rhythm": "連續三拍精準就會關燈，之後精準的都算兩倍。",
-	"flower_pipes": "水錶每秒會跳 10，接通的時候剩多少就拿多少。",
+	"flower_pipes": "水錶會越跳越快，接通的時候剩多少就拿多少。",
 	"sign_balance": "第五段鏈子會斷一邊，之後每過一段多加五成。",
 	"shadow_alignment": "燈泡快要燒掉了，越早定影加越多。",
 	"bubble_photo": "照片合格的話，泡泡吹得越小加越多。",

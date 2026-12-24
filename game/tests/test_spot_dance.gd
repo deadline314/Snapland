@@ -34,7 +34,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_the_idea() -> void:
 	var game := _round("solo", false)
-	_check(game.stage == "ready" and game.thresholds == [250, 560, 700] and game.tile == Vector2i(3, 1), "a round opens mid-floor with its medal lines declared")
+	_check(game.stage == "ready" and game.thresholds == [280, 500, 600] and game.tile == Vector2i(3, 1), "a round opens mid-floor with its medal lines declared")
 	_key(game, KEY_LEFT, true)
 	_advance(game, Base.READY_SECONDS - 0.1)
 	_key(game, KEY_LEFT, false)
@@ -72,9 +72,9 @@ func _the_light_scores_and_steps_combo() -> void:
 	game.tile = Vector2i(3, 1)
 	game.combo = 0
 	var before := game.score
-	_tap(game, KEY_RIGHT)
-	_tap(game, KEY_LEFT)
-	_tap(game, KEY_RIGHT)
+	for code in [KEY_RIGHT, KEY_LEFT, KEY_RIGHT]:
+		game.left_tile = Vector2i(-1, -1)
+		_tap(game, code)
 	_check(game.combo == 3 and game.score - before == 3 * Game.STEP_POINTS + 0 + 1 + 2, "each step landing in the light adds points and builds a combo (%d)" % (game.score - before))
 	_pin(game, [Vector2(0, 0)])
 	_tap(game, KEY_RIGHT)

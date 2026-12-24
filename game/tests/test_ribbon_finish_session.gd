@@ -136,7 +136,7 @@ func _new_session() -> Control:
 func _drive_success(session: Control) -> void:
 	var gestures: Array = session.ribbon_model.GESTURES
 	for index in gestures.size():
-		var cue_time := 1.02 + float(index) * 0.94
+		var cue_time := RibbonRhythmModel.cue_time(index)
 		var guard := 0
 		while float(session.ribbon_model.snapshot().elapsed) + 0.00001 < cue_time and guard < 1200:
 			session._process(minf(0.02, cue_time - float(session.ribbon_model.snapshot().elapsed)))

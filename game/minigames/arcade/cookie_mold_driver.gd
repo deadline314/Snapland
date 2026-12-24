@@ -6,9 +6,10 @@ extends "res://game/minigames/candy/plant_driver.gd"
 const View = preload("res://game/minigames/arcade/cookie_mold_view.gd")
 const SPIN := 690.0
 const DRIFT := 70.0
-const FLAT := 26.0
+const FLAT := 29.0
 const TRUE_FLAT := 9.0
 const BITE := 1.45
+const BITE_FINE := 35
 const FLOOR_Y := 560.0
 const TURN_PAY: Array[int] = [0, 40, 120, 250, 430, 660, 940]
 
@@ -33,7 +34,7 @@ func _init() -> void:
 	verb = "翻過來"
 	hint = [["空白鍵", "踩踏桿"], ["按住", "翻模"], ["放開", "平平落地"]]
 	round_seconds = 45.0
-	thresholds = [260, 700, 1250]
+	thresholds = [500, 850, 1250]
 	verdicts = ["模具把你的手當成餅乾咬。", "沒有裂掉的有一盤。", "領班拿去給新來的人看。", "模具看到你，就會自己翻面。"]
 	variants = [
 		{"id": "light", "label": "模具薄，飛得高", "air": 1.5, "wobble": 0.0},
@@ -105,7 +106,8 @@ func _land() -> void:
 	if lean > FLAT * (1.35 if assisted else 1.0):
 		act = "bite"
 		act_at = clock
-		blunder("被咬到了", BITE)
+		fine(BITE_FINE)
+		blunder("被咬到了，扣 %d 分" % BITE_FINE, BITE)
 		return
 	landed_turns = turns
 	landed_true = lean <= TRUE_FLAT

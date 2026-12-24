@@ -55,7 +55,7 @@ func _init() -> void:
 	verb = "跟著香味走，找到攤子就敲門"
 	hint = [["方向鍵", "走"], ["空白鍵", "敲門"]]
 	round_seconds = 55.0
-	thresholds = [260, 700, 1200]
+	thresholds = [400, 900, 1500]
 	verdicts = ["你站在一間化工行的門口。", "有找到幾攤，鞋子沾到油了。", "老闆換了三個地方，你吃了三攤。", "攤子搬到哪裡，你就吃到哪裡。"]
 	variants = [
 		{"id": "gusty", "label": "風會一直變方向", "turn": 4.6, "stink": 1},

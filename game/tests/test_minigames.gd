@@ -13,6 +13,8 @@ var failed_checks := 0
 var _kite_pointer_test_completed := false
 
 func _initialize() -> void:
+	# These check exact numbers; test_welcome_pace.gd covers the faster endings.
+	Session.welcome_pace = false
 	call_deferred("_run")
 
 func _run() -> void:
@@ -418,7 +420,7 @@ func _test_ribbon_boundaries() -> void:
 	_expect(s.devil_progress == 1 and s.ribbon_model.snapshot().gesture_index == 1, "correct action remains available after a wrong direction")
 	var gestures: Array = s.ribbon_model.GESTURES
 	for index in range(1, gestures.size()):
-		var cue_time := 1.02 + float(index) * 0.94
+		var cue_time := RibbonRhythmModel.cue_time(index)
 		_advance_ribbon_to(s, cue_time)
 		var action := str(gestures[index].action)
 		s._on_ribbon_action_pressed(action)
@@ -513,7 +515,7 @@ func _test_ribbon_finish_gate() -> void:
 func _drive_ribbon_success(session: Control) -> void:
 	var gestures: Array = session.ribbon_model.GESTURES
 	for index in gestures.size():
-		var cue_time := 1.02 + float(index) * 0.94
+		var cue_time := RibbonRhythmModel.cue_time(index)
 		_advance_ribbon_to(session, cue_time)
 		var action := str(gestures[index].action)
 		session._on_ribbon_action_pressed(action)
@@ -1144,6 +1146,33 @@ func _test_fountain_quality() -> void:
 	too_early.queue_free()
 	checks += 1
 
+	# Hammering the key slips on every press; tapping along with the counts does not.
+	for gap: float in [0.1, 0.2, 0.3]:
+		var hammer := _new_session("game-003")
+		while hammer.phase < hammer._fountain_beat_time(2) + 0.5 and not hammer.ended:
+			hammer._process(gap)
+			_key(hammer, KEY_SPACE)
+		assert(hammer.count < 3)
+		hammer.queue_free()
+	var along := _new_session("game-003")
+	for index in 3:
+		for count: Dictionary in FountainJumpModel.counts(index):
+			_advance_to(along, float(count.time) + 0.05)
+			_key(along, KEY_SPACE)
+		_advance_to(along, along._fountain_beat_time(index))
+		_key(along, KEY_SPACE)
+	assert(along.count == 3)
+	along.queue_free()
+	# One slip early in the count-in is gone by the time the beat comes.
+	var once := _new_session("game-003")
+	_advance_to(once, 0.3)
+	_key(once, KEY_SPACE)
+	_advance_to(once, once._fountain_beat_time(0))
+	_key(once, KEY_SPACE)
+	assert(once.count == 1)
+	once.queue_free()
+	checks += 1
+
 	var normal_miss := _new_session("game-003")
 	var miss_results: Array[Dictionary] = []
 	normal_miss.finished.connect(func(value: Dictionary): miss_results.append(value))
@@ -1481,7 +1510,7 @@ func _test_all_modes() -> void:
 			if number == 6:
 				var gestures: Array = s.ribbon_model.GESTURES
 				for gesture_index in gestures.size():
-					var cue_time := 1.02 + float(gesture_index) * 0.94
+					var cue_time := RibbonRhythmModel.cue_time(gesture_index)
 					_advance_ribbon_to(s, cue_time)
 					var action := str(gestures[gesture_index].action)
 					var keycode := KEY_LEFT if action == "left" else (KEY_RIGHT if action == "right" else KEY_SPACE)
@@ -1662,7 +1691,7 @@ func _test_photo_and_rhythm_grades() -> void:
 		var rhythm := _new_session("game-006", assisted)
 		var gestures: Array = rhythm.ribbon_model.GESTURES
 		for cycle in gestures.size():
-			var cue_time := 1.02 + float(cycle) * 0.94
+			var cue_time := RibbonRhythmModel.cue_time(cycle)
 			_advance_ribbon_to(rhythm, cue_time)
 			var action := str(gestures[cycle].action)
 			rhythm._on_ribbon_action_pressed(action)

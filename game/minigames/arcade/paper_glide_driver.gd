@@ -34,6 +34,8 @@ var seen := 0.0
 ## Foremen: {"at", "way", "turn_at", "aisle"}.
 var bosses: Array[Dictionary] = []
 var out_at := -99.0
+## Desks this plane has been on; only a new one pays.
+var been: Dictionary[Vector2i, bool] = {}
 var delivered := 0
 var caught_by := ""
 var second_said := false
@@ -43,7 +45,7 @@ func _init() -> void:
 	verb = "把紙飛機傳出去"
 	hint = [["方向鍵", "傳給隔壁"], ["按住空白鍵", "跳過一桌，分數加倍"]]
 	round_seconds = 55.0
-	thresholds = [260, 800, 1500]
+	thresholds = [800, 1200, 1500]
 	verdicts = ["配方吃起來很有嚼勁。", "有傳出去一張，字都糊掉了。", "領班只有聞到紙的味道。", "明天對面的工廠會賣一樣的糖。"]
 	variants = [
 		{"id": "sleepy", "label": "有人在睡覺", "sleep": 4, "snitch": 1},
@@ -77,6 +79,7 @@ func _new_plane() -> void:
 				if _way_out(holder): break
 				crew[spot] = "calm"
 	goal = holder
+	been = {holder: true}
 	flight = 1.0
 	held_for = 0.0
 	seen = 0.0
@@ -180,7 +183,8 @@ func _land() -> void:
 	if crew[holder] == "snitch":
 		_lose("他舉手了")
 		return
-	add_score(LONG_PAY if long_throw else PASS_PAY)
+	if not been.has(holder): add_score(LONG_PAY if long_throw else PASS_PAY)
+	been[holder] = true
 	sound(2)
 
 

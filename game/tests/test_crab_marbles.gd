@@ -40,6 +40,7 @@ func _rules() -> void:
 	game.step(0.02)
 	check(game.score == 0, "a crab pays nothing before a paddle touched the pearl")
 	game.live = true
+	game.swung_at = game.clock
 	game.ball = game.crabs[0].at + Vector2(0, -50)
 	game.pace_of = Vector2(0, 300)
 	game.step(0.02)

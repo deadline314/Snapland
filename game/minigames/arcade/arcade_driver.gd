@@ -324,6 +324,14 @@ func add_score(points: int, word := "") -> void:
 		say(word, true)
 
 
+## Money taken back, but never a medal already earned.
+func fine(points: int) -> void:
+	var keep := 0
+	for line: int in thresholds:
+		if score >= line: keep = line
+	score = maxi(keep, score - points)
+
+
 func add_mistake(word := "") -> void:
 	if fail_at < 0.0 and stage == "play":
 		fail_at = clock

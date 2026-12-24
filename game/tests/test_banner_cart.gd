@@ -36,6 +36,9 @@ func _rules() -> void:
 	game._next = 9.0
 	for index in 40: game.step(0.02)
 	check(game.torn_at > 0.0 and not game.real, "caught with the real sign up, he takes it")
+	var buyer := {"kind": "guest", "state": "deal", "at": game.clock, "deal": 0.6, "x": game.DOOR, "dir": 1.0, "pace": 0.0, "missed": false}
+	game._guest(buyer, 0.02)
+	check(buyer.deal == 0.0 and buyer.state == "deal", "a sign that turns away starts the bargain over")
 
 
 func _initialize() -> void:

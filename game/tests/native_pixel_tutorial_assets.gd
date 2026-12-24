@@ -315,7 +315,7 @@ func _advance_ribbon_to(target_index: int) -> bool:
 	var actions: Array[int] = [KEY_LEFT, KEY_RIGHT, KEY_SPACE, KEY_LEFT]
 	var start_index := int(ribbon.gesture_index)
 	for index in range(start_index, target_index + 1):
-		var cue_time := RibbonFirstBeat() + float(index) * RibbonBeatInterval()
+		var cue_time := RibbonRhythmModel.cue_time(index)
 		while float(ribbon.elapsed) < cue_time and not bool(ribbon.ended):
 			await get_tree().process_frame
 		if bool(ribbon.ended): return false
@@ -323,12 +323,6 @@ func _advance_ribbon_to(target_index: int) -> bool:
 			return true
 		await _tap_key(actions[index])
 	return true
-
-func RibbonFirstBeat() -> float:
-	return 1.02
-
-func RibbonBeatInterval() -> float:
-	return 0.94
 
 func _capture_candidate(lesson_id: String, step: int, context: String) -> bool:
 	if DisplayServer.get_name() == "headless":

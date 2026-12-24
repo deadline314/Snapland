@@ -36,6 +36,8 @@ const TURN_SECONDS := 0.8
 ## Ten steady pixels walked are worth two points, wobbly ones a third of one; each crossing pays a bonus.
 const PIXELS_PER_POINT := 10.0
 const CROSSING_BONUS := 60
+## One push on the pole keeps the walk worth something for this long.
+const STEERED_FOR := 4.0
 const DEMO_STEPS := 140.0
 
 ## "walk", "turn" (at a platform, bowing) or "fall" (hanging upside down).
@@ -58,6 +60,7 @@ var _next_event := 0.0
 var _walked := 0.0
 var _held_left := false
 var _held_right := false
+var _steered_at := -99.0
 
 
 func _init() -> void:
@@ -86,6 +89,7 @@ func _begin_round(_chosen: Dictionary) -> void:
 	crossings = 0
 	falls = 0
 	steady_time = 0.0
+	_steered_at = -99.0
 	_reset_walk()
 
 
@@ -177,6 +181,7 @@ func walk_speed() -> float:
 
 
 func _balance(delta: float) -> void:
+	if steer != 0: _steered_at = clock
 	spin += (tip() * lean + push() + float(steer) * CONTROL) * delta
 	spin -= spin * minf(1.0, DAMPING * delta)
 	lean += spin * delta
@@ -192,8 +197,9 @@ func _walk(delta: float) -> void:
 		steady_time += delta
 	_walked += step * (2.0 if steady else 0.3)
 	var points := floori(_walked / PIXELS_PER_POINT)
-	# He walks by himself, but a walk nobody has steered earns nothing.
-	if points > 0 and not touched:
+	# He walks by himself, but a walk nobody has steered lately earns nothing.
+	var steered := touched and clock - _steered_at <= STEERED_FOR
+	if points > 0 and not steered:
 		_walked -= points * PIXELS_PER_POINT
 		points = 0
 	if points > 0:
@@ -203,7 +209,7 @@ func _walk(delta: float) -> void:
 		walk_x = clampf(walk_x, WIRE_FROM, WIRE_TO)
 		heading = -heading
 		crossings += 1
-		if touched:
+		if steered:
 			add_score(CROSSING_BONUS, "走到了！+%d" % CROSSING_BONUS)
 		sound(84)
 		spin = 0.0

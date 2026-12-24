@@ -50,6 +50,13 @@ class Pilot extends "res://game/tests/arcade_controls.gd":
 					if wide < closest:
 						closest = wide
 						lean = way
+			# In the air the same two keys push the jelly toward the hopper.
+			var fall: float = (sqrt(game.speed.y * game.speed.y + 2.0 * Driver.GRAVITY * maxf(0.0, Driver.SYRUP - game.ball.y)) - game.speed.y) / Driver.GRAVITY
+			var there: float = folded(game.catcher + game.catcher_way * (150.0 + 130.0 * game.heat()) * fall, Driver.LEFT_WALL + Driver.CATCHER, Driver.RIGHT_WALL - Driver.CATCHER)
+			var off: float = there - folded(game.ball.x + game.speed.x * fall, Driver.LEFT_WALL + 19.0, Driver.RIGHT_WALL - 19.0)
+			if ready and absf(off) < Driver.CATCHER * 0.7: ready = false
+			if not ready:
+				lean = 0.0 if absf(off) < 26.0 or fall > 1.4 else signf(off)
 			button(game, &"left", lean < 0.0)
 			button(game, &"right", lean > 0.0)
 			if ready: button(game, &"action", true)
@@ -85,6 +92,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_rules()
+	tries = 6
 	exercise(Driver, Pilot, "PASS: jelly tower shots, one jump, chains, variants, medals, keyboard and pad rounds")
 
 
@@ -102,5 +110,16 @@ func _rules() -> void:
 	game.speed.y = 100.0
 	game._press(&"action")
 	check(game.speed.y > 0.0, "and only one")
+	game.earned = 20
+	game.in_row = 0
+	var paid: Array[int] = []
+	for turn in 2:
+		game.flying = true
+		game.ball = Vector2(game.catcher, Driver.SYRUP - 20.0)
+		game.speed = Vector2(0, 200)
+		var before: int = game.score
+		game._fly(0.001)
+		paid.append(game.score - before)
+	check(paid[0] == Driver.CATCH_PAY + 20 * Driver.CATCH_TIMES and paid[1] == roundi(paid[0] * (1.0 + Driver.ROW_ADD)), "the hopper pays most, and more for the second in a row (%s)" % [paid])
 	game.chain = 12
 	check(game.worth("bolt") == Driver.PEG_PAY * 3, "a long flight is worth more a bolt")

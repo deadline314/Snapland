@@ -6,16 +6,16 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 const RUN := 345.0
 const GRIP := 9.0
 const DRIZZLE := 0.02
-const SOAK := 1.5
+const SOAK := 7.0
 const SHEET_WIDE := 190.0
-const SHEET_PACE := 400.0
+const SHEET_PACE := 460.0
 const AHEAD := 1080.0
-const LOAD_SHEET := 0.24
-const LOAD_WAIT := 0.26
+const LOAD_SHEET := 0.2
+const LOAD_WAIT := 0.12
 const DUMP := 0.45
-const TIP := 60
-const DRY := 140
-const LEG := 4
+const TIP := 30
+const DRY := 170
+const LEG := 5
 
 ## Each: {"x", "wide", "load", "burst", "door", "served", "fold", "seat"}.
 var roofs: Array[Dictionary] = []
@@ -26,6 +26,8 @@ var pace_now := 0.0
 var walked := 0.0
 var facing := 1
 var box := 1.0
+## The soup went out through the bottom: this order pays nothing, the next one starts at its door.
+var spilled := false
 var served := 0
 var serve_at := -99.0
 var serve_spot := 0.0
@@ -42,11 +44,11 @@ func _init() -> void:
 	verb = "趁雨還沒來，跑到下一個雨棚"
 	hint = [["← →", "跑"], ["雨棚", "會破掉"]]
 	round_seconds = 50.0
-	thresholds = [240, 480, 720]
+	thresholds = [370, 560, 750]
 	verdicts = ["湯冷掉了，客人還在生氣。", "有送到，盒子黏在你手上。", "湯還是熱的，客人找你五塊。", "盒子是乾的，老闆懷疑你沒有出門。"]
 	variants = [
-		{"id": "dense", "label": "雨下一陣停一陣", "gap": [2.5, 1.45], "wide": [190.0, 270.0], "hole": [170.0, 270.0]},
-		{"id": "torn", "label": "雨棚很小又會破", "gap": [2.9, 1.7], "wide": [130.0, 190.0], "hole": [150.0, 230.0]},
+		{"id": "dense", "label": "雨下一陣停一陣", "gap": [3.0, 2.6], "wide": [190.0, 270.0], "hole": [170.0, 270.0]},
+		{"id": "torn", "label": "雨棚很小又會破", "gap": [2.7, 2.1], "wide": [130.0, 190.0], "hole": [150.0, 230.0]},
 	]
 	participation_buttons = HORIZONTAL_INPUT
 	score_label = "跑腿費"
@@ -59,6 +61,7 @@ func _open() -> void:
 	walked = 0.0
 	facing = 1
 	box = 1.0
+	spilled = false
 	served = 0
 	serve_at = -99.0
 	burst_at = -99.0
@@ -119,7 +122,7 @@ func _dazed(delta: float) -> void:
 
 
 func _recover() -> void:
-	box = 1.0
+	box = 0.0
 
 
 func _weather(delta: float) -> void:
@@ -169,10 +172,11 @@ func _shelter(delta: float) -> void:
 
 
 func _wet(amount: float, word := "") -> void:
-	if stage != "play" or not touched: return
+	if stage != "play" or not touched or spilled: return
 	box -= amount
 	if box <= 0.0:
 		box = 0.0
+		spilled = true
 		blunder("盒底掉了", 1.7, 129)
 	elif not word.is_empty(): say(word, false)
 
@@ -183,6 +187,11 @@ func _serve() -> void:
 		var spot := float(roof.x) + float(roof.wide) * 0.6
 		if at < spot: continue
 		roof.served = true
+		if spilled:
+			spilled = false
+			box = 1.0
+			say("湯灑光了，這碗沒有錢", false)
+			return
 		paid = TIP + roundi(DRY * box)
 		served += 1
 		serve_at = clock

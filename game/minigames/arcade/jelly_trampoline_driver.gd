@@ -12,14 +12,23 @@ const GRAVITY := 640.0
 const BALL := 19.0
 const PEG := 15.0
 const BOUNCE := 0.74
+## Leaning on the stick nudges the jelly in the air.
+const AIR_PUSH := 620.0
 const JUMP := 470.0
 const LEFT_WALL := 236.0
 const RIGHT_WALL := 1044.0
 const SYRUP := 640.0
 const CATCHER := 74.0
-const PEG_PAY := 8
-const CAN_PAY := 40
+const PEG_PAY := 2
+const CAN_PAY := 10
+## What the bolts of one ball are worth once the hopper has them.
+const CATCH_TIMES := 3
+## Every catch in a row after the first adds this share again, up to ROW_MOST times.
+const ROW_ADD := 2.0
+const ROW_MOST := 4
 const CATCH_PAY := 70
+## A new jelly needs a moment to set.
+const SET := 0.7
 const CLEAR_PAY := 300
 const BLAST := 132.0
 const SPLAT := 1.35
@@ -33,6 +42,11 @@ var flying := false
 var jumps := 1
 var jumped_at := -99.0
 var chain := 0
+## What the jelly in the air has earned; the hopper pays it once more.
+var earned := 0
+## Jellies caught one after the other.
+var in_row := 0
+var gone_at := -99.0
 var shot_at := -99.0
 var last_hit_at := -99.0
 var catcher := 640.0
@@ -48,9 +62,9 @@ var spin_said := false
 
 func _init() -> void:
 	verb = "把果凍彈出去"
-	hint = [["← →", "瞄準"], ["空白鍵", "射出去"], ["再按一次", "在空中多彈一下"]]
+	hint = [["← →", "瞄準，飛的時候也能推"], ["空白鍵", "射出去"], ["再按一次", "在空中多彈一下"]]
 	round_seconds = 50.0
-	thresholds = [480, 900, 1250]
+	thresholds = [1430, 2800, 4500]
 	verdicts = ["果凍黏在你的臉上。", "螺絲掉得滿地都是。", "分料塔矮了一截。", "整座塔都被你拆成零件了。"]
 	variants = [
 		{"id": "rows", "label": "排得很整齊", "layout": 0},
@@ -64,6 +78,8 @@ func _init() -> void:
 func _set_up(_choice: Dictionary) -> void:
 	aim = 0.0
 	flying = false
+	gone_at = -99.0
+	in_row = 0
 	racks = 0
 	spin = 0.0
 	spin_said = false
@@ -106,7 +122,9 @@ func _warm_up(delta: float) -> void:
 func _push(button: StringName) -> void:
 	if button != &"action": return
 	if not flying:
+		if clock - gone_at < SET: return
 		flying = true
+		earned = 0
 		jumps = 1
 		chain = 0
 		ball = CHUTE + Vector2.from_angle(PI * 0.5 - aim) * 46.0
@@ -164,6 +182,7 @@ func _during(delta: float) -> void:
 
 func _fly(bit: float) -> void:
 	speed.y += GRAVITY * bit
+	speed.x += stick().x * AIR_PUSH * bit
 	ball += speed * bit
 	if ball.x < LEFT_WALL + BALL or ball.x > RIGHT_WALL - BALL:
 		ball.x = clampf(ball.x, LEFT_WALL + BALL, RIGHT_WALL - BALL)
@@ -183,13 +202,17 @@ func _fly(bit: float) -> void:
 	if ball.y > SYRUP - 28.0 and absf(ball.x - catcher) < CATCHER * (1.3 if assisted else 1.0) and ball.y < SYRUP + 8.0:
 		caught_at = clock
 		flying = false
-		add_score(CATCH_PAY, "接住了")
+		in_row += 1
+		add_score(roundi((CATCH_PAY + earned * CATCH_TIMES) * (1.0 + ROW_ADD * mini(in_row - 1, ROW_MOST))), "接住了" if in_row < 2 else "連續接住 %d 球" % in_row)
 		sound(3)
 		_after_ball()
 	elif ball.y > SYRUP + 40.0:
 		flying = false
+		in_row = 0
 		if chain <= 1: blunder("都沒撞到", SPLAT, Vector2(ball.x, SYRUP))
-		else: sound(0)
+		else:
+			sound(0)
+			say("掉進糖漿了，沒有接到", false)
 		_after_ball()
 
 
@@ -203,6 +226,7 @@ func _strike(peg: Dictionary) -> void:
 	last_hit_at = clock
 	chain += 1
 	add_score(worth(str(peg.kind)))
+	earned += worth(str(peg.kind))
 	sound(mini(4, 1 + int(chain / 4.0)))
 	if peg.kind == "bomb":
 		boom_at = clock
@@ -214,6 +238,7 @@ func _strike(peg: Dictionary) -> void:
 
 
 func _after_ball() -> void:
+	gone_at = clock
 	if not pegs.any(func(peg: Dictionary) -> bool: return peg.kind == "can" and peg.hit_at < 0.0):
 		add_score(CLEAR_PAY, "清掉一層")
 		feel(&"big")

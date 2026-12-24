@@ -21,6 +21,11 @@ const PHRASES: Array[Dictionary] = [
 	{"id": "quick", "name": "快拍", "interval": 0.45, "pattern": [true, true, true]},
 	{"id": "rest", "name": "休止拍", "interval": 0.45, "pattern": [true, true, false]},
 ]
+## Jumping off the beat slips on the wet floor, and every further off-beat press
+## slips again, so hammering the key never reaches a beat. Tapping along with the
+## counts is how people keep time, so that is always free.
+const SLIP_SECONDS := 0.7
+const ON_COUNT := 0.12
 ## Side-jet order for sounded counts: outer pair first, then inner pair.
 const COUNT_JETS: Array[int] = [0, 4, 1, 3]
 
@@ -58,6 +63,9 @@ static func counts(index: int) -> Array[Dictionary]:
 	for slot in pattern.size():
 		result.append({"time": start + float(row.interval) * float(slot), "sounded": bool(pattern[slot]), "slot": slot})
 	return result
+
+static func on_count(index: int, phase: float) -> bool:
+	return counts(index).any(func(count: Dictionary) -> bool: return absf(phase - float(count.time)) <= ON_COUNT)
 
 ## Number of count positions (sounded or rest) already reached at `phase`.
 static func counts_reached(index: int, phase: float) -> int:

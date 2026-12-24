@@ -73,7 +73,7 @@ func _init() -> void:
 	verb = "看準了放下積木，幫火車疊橋墩"
 	hint = [["空白鍵", "放下積木"]]
 	round_seconds = 45.0
-	thresholds = [300, 700, 1050]
+	thresholds = [320, 700, 1050]
 	verdicts = [
 		"火車只好改走河裡。",
 		"橋有一點歪，司機閉著眼睛開過去。",

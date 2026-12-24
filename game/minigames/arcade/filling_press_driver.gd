@@ -32,7 +32,7 @@ func _init() -> void:
 	verb = "引它壓下來"
 	hint = [["方向鍵", "站進餅乾堆，再跑開"]]
 	round_seconds = 50.0
-	thresholds = [300, 1000, 2300]
+	thresholds = [1500, 2400, 3200]
 	verdicts = ["你現在跟夾心一樣厚。", "有封了幾片，上面有你的鞋印。", "機器以為你是領班。", "三層都封好了，沒有把你封進去。"]
 	variants = [
 		{"id": "spread", "label": "餅乾會掉得到處都是", "clump": 0.35, "gap": 0.62},

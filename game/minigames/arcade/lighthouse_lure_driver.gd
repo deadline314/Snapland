@@ -39,7 +39,7 @@ func _init() -> void:
 	verb = "拿著燈，把船帶進港口"
 	hint = [["方向鍵", "移燈"], ["按住空白鍵", "關燈"]]
 	round_seconds = 55.0
-	thresholds = [120, 340, 540]
+	thresholds = [380, 530, 580]
 	verdicts = ["外面有船撞到東西了。", "燈亮船就進來了，有兩艘在罵。", "走私的想跟你買這盞燈。", "巡邏艇是自己撞沉的，沒有人推它。"]
 	variants = [
 		{"id": "reef", "label": "暗礁很多", "rocks": 6, "gap": 5.4, "current": 6.0},

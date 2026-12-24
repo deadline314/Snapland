@@ -11,6 +11,7 @@ const BEAN_PAY := 10
 const PAIR_PAY := 40
 const GOLD_PAY := 60
 const SLAM := 1.55
+const IRON_FINE := 60
 const SHIFT := 0.09
 
 ## Which lane each pan is in: 0 outer or left, 1 inner or right.
@@ -33,7 +34,7 @@ func _init() -> void:
 	verb = "兩隻手各管一邊"
 	hint = [["←", "左盤換邊"], ["→", "右盤換邊"]]
 	round_seconds = 45.0
-	thresholds = [260, 900, 1700]
+	thresholds = [850, 1250, 1700]
 	verdicts = ["左手不知道右手在做什麼。", "兩隻手，有一隻可以用。", "左手右手都沒有閒著。", "你可以同時上兩個班了。"]
 	variants = [
 		{"id": "pairs", "label": "兩邊同時掉", "offset": 0.0},
@@ -127,7 +128,8 @@ func _arrive(drop: Dictionary) -> void:
 		slam_side = side
 		drops.clear()
 		next_beat = 0.5
-		blunder("接到秤砣了", SLAM, Vector2(LANES[side][drop.lane], PAN_Y))
+		fine(IRON_FINE)
+		blunder("接到秤砣了，扣 %d 分" % IRON_FINE, SLAM, Vector2(LANES[side][drop.lane], PAN_Y))
 		return
 	caught_at[side] = clock
 	drop.y = 900.0

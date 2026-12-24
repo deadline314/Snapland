@@ -139,7 +139,7 @@ func _wrong_press_pause_retry(session: Control, sid: int, progress_before: Dicti
 func _play_phrase(sid: int, pointer: bool) -> bool:
 	var gestures: Array = Model.GESTURES
 	for index in gestures.size():
-		if not await _wait_ribbon_elapsed(sid, Model.FIRST_BEAT_TIME + float(index) * Model.BEAT_INTERVAL): return false
+		if not await _wait_ribbon_elapsed(sid, Model.cue_time(index)): return false
 		var live := _node_for_id(sid)
 		if live == null: await _fail("Ribbon Session disappeared before gesture %d" % index); return false
 		var state: Dictionary = live.ribbon_model.snapshot()
@@ -154,7 +154,7 @@ func _play_phrase(sid: int, pointer: bool) -> bool:
 			var keycode := KEY_LEFT if action == "left" else (KEY_RIGHT if action == "right" else KEY_SPACE)
 			_send_key(keycode, true)
 		if float(gestures[index].hold) > 0.0:
-			var release_at := Model.FIRST_BEAT_TIME + float(index) * Model.BEAT_INTERVAL + float(gestures[index].hold)
+			var release_at := Model.cue_time(index) + float(gestures[index].hold)
 			if not await _wait_ribbon_elapsed(sid, release_at): return false
 			if pointer:
 				if not await _pointer_action(sid, action, false): return false

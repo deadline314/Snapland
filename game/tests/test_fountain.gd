@@ -6,6 +6,8 @@ var cases := 0
 var failures := 0
 
 func _initialize() -> void:
+	# These check exact numbers; test_welcome_pace.gd covers the faster endings.
+	Session.welcome_pace = false
 	call_deferred("_run")
 
 func _run() -> void:

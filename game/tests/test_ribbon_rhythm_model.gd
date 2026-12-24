@@ -54,6 +54,13 @@ func _test_early_wrong_and_spam_do_not_advance() -> void:
 	model.press_action(expected)
 	_expect(int(model.snapshot().get("error_count", 0)) == errors_after_early, "repeated held-key spam is ignored")
 	_expect(int(model.snapshot().get("score", 0)) == 0, "wrong and premature input cannot award points")
+	model.reset()
+	while model.elapsed < model.cue_time(0): model.step(0.01)
+	model.press_action(wrong)
+	_expect(int(model.snapshot().get("gesture_index", -1)) == 0, "one slip on the beat can still be put right")
+	model.step(0.1)
+	model.press_action("right" if wrong != "right" and expected != "right" else ("left" if wrong != "left" and expected != "left" else "jump"))
+	_expect(int(model.snapshot().get("gesture_index", -1)) == 1 and int(model.snapshot().get("missed_count", 0)) == 1, "two wrong keys on one beat lose it")
 
 func _test_short_hold_fails_and_retry_is_deterministic() -> void:
 	var model = RibbonModel.new()

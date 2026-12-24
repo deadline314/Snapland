@@ -17,6 +17,9 @@ const ARMS := 8
 const GRAB := 46.0
 const MOUTH := 118.0
 const BURNT := 1.7
+const BURN_FINE := 50
+## The rope has to be wound up again before the next throw; held down, it goes by itself.
+const WIND := 0.3
 const HOPPER_EVERY := 4
 const NEW_HOOK := 5
 const RUST_SECONDS := 1.15
@@ -47,7 +50,7 @@ func _init() -> void:
 	verb = "盪過去"
 	hint = [["按住", "丟糖繩"], ["放開", "飛出去"]]
 	round_seconds = 50.0
-	thresholds = [220, 750, 1300]
+	thresholds = [450, 850, 1250]
 	verdicts = ["你現在變成一支棒棒糖。", "有送到幾顆，你的袖子在冒煙。", "領班說，繩子不用還他了。", "吊車司機今天可以請假了。"]
 	variants = [
 		{"id": "steady", "label": "鉤子都很牢", "rust": 0.0, "gap": 300.0},
@@ -66,6 +69,7 @@ func _set_up(_choice: Dictionary) -> void:
 	best_hook = 0
 	last_hook = 0
 	bank_at = -99.0
+	let_go_at = -99.0
 	flood_said = false
 	hooks.append({"at": Vector2(300, 210), "rust": false, "broke_at": -99.0})
 	while hooks.size() < 8: _add_hook()
@@ -120,7 +124,7 @@ func _push(_button: StringName) -> void:
 		idle_hang = false
 		tied_at = clock
 		return
-	_throw()
+	if clock - let_go_at > WIND: _throw()
 
 
 func _lift(_button: StringName) -> void:
@@ -161,7 +165,7 @@ func _play(delta: float) -> void:
 		say("糖漿漲上來了", false)
 		sound(0)
 	_move(delta)
-	if tied < 0 and holding(&"action") and clock - let_go_at > 0.12: _throw()
+	if tied < 0 and holding(&"action") and clock - let_go_at > WIND: _throw()
 	_pick()
 	if at.y > syrup(): _burn()
 
@@ -223,7 +227,8 @@ static func pay(count: int) -> int:
 func _burn() -> void:
 	armful = 0
 	tied = -1
-	blunder("你熟了", BURNT, Vector2(at.x, syrup()))
+	fine(BURN_FINE)
+	blunder("你熟了，扣 %d 分" % BURN_FINE, BURNT, Vector2(at.x, syrup()))
 
 
 func _back() -> void:

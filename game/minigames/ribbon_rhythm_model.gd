@@ -16,6 +16,9 @@ const GESTURES: Array[Dictionary] = [
 
 const BEAT_INTERVAL := 0.94
 const FIRST_BEAT_TIME := 1.02
+## Seconds from each step to the next. The dance starts slower than its average
+## beat and ends faster; the music is made from the same list.
+const STEP_GAPS: Array[float] = [1.02, 1.0, 0.98, 0.94, 0.9, 0.88, 0.86]
 const MAX_DELTA := 0.25
 const PRECISE_WINDOW := 0.105
 const ACCEPT_WINDOW := 0.27
@@ -56,6 +59,7 @@ var _held_index := -1
 var _last_press_at := -1000.0
 var _last_pressed_action := ""
 var _errors_for_gesture: Dictionary = {}
+var _slips := {}
 var _trail: Array[Dictionary] = []
 var _snapshot_cache: Dictionary = {}
 
@@ -80,7 +84,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	last_event = "先看後面兩拍是什麼，再跟著節奏踩步、跳起來或按住揮彩帶"
 	_cue_times.clear()
 	for index in range(GESTURES.size()):
-		_cue_times.append(FIRST_BEAT_TIME + float(index) * BEAT_INTERVAL)
+		_cue_times.append(cue_time(index))
 	_played_cues.clear()
 	_held_action = ""
 	_held_started_at = 0.0
@@ -88,9 +92,15 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	_last_press_at = -1000.0
 	_last_pressed_action = ""
 	_errors_for_gesture.clear()
+	_slips.clear()
 	_trail.clear()
 	_snapshot_cache.clear()
 	_refresh_snapshot()
+
+static func cue_time(index: int) -> float:
+	var at := FIRST_BEAT_TIME
+	for gap: float in STEP_GAPS.slice(0, index): at += gap
+	return at
 
 func retry() -> void:
 	reset(assisted, time_phase)
@@ -121,6 +131,14 @@ func press_action(action: String) -> Dictionary:
 		return snapshot()
 	var cue: Dictionary = GESTURES[gesture_index]
 	if action != str(cue.action):
+		# One slip may be put right within the beat; two are the beat gone, or
+		# hammering all three keys would pass.
+		if absf(elapsed - _cue_times[gesture_index]) <= _timing_window():
+			_slips[gesture_index] = int(_slips.get(gesture_index, 0)) + 1
+		if int(_slips.get(gesture_index, 0)) >= 2:
+			_register_miss("按錯兩次，這一拍沒跳到")
+			_refresh_snapshot()
+			return snapshot()
 		_register_error("按錯方向了，下一拍再試")
 		_refresh_snapshot()
 		return snapshot()

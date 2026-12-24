@@ -45,6 +45,8 @@ var hop_at := -9.0
 var lights: Array[Dictionary] = []
 var dark_time := 0.0
 var combo := 0
+## The tile before this one: hopping back and forth between two is not dancing.
+var left_tile := Vector2i(-1, -1)
 var lit_steps := 0
 var blackouts := 0
 var lit := true
@@ -59,7 +61,7 @@ func _init() -> void:
 	verb = "方向鍵跳舞，一直待在聚光燈裡"
 	hint = [["↑ ↓ ← →", "跳一步"]]
 	round_seconds = 45.0
-	thresholds = [250, 560, 700]
+	thresholds = [280, 500, 600]
 	verdicts = [
 		"系統說這個人已經離職了。",
 		"出勤一半，薪水只有三成。",
@@ -79,6 +81,7 @@ func _begin_round(_chosen: Dictionary) -> void:
 	tile = Vector2i(3, 1)
 	hop_from = tile
 	hop_at = -9.0
+	left_tile = Vector2i(-1, -1)
 	combo = 0
 	lit_steps = 0
 	blackouts = 0
@@ -197,10 +200,15 @@ func _hop(step: Vector2i, scoring: bool) -> void:
 	var next := Vector2i(clampi(tile.x + step.x, 0, COLUMNS - 1), clampi(tile.y + step.y, 0, ROWS - 1))
 	if next == tile:
 		return
+	var back := next == left_tile
+	left_tile = tile
 	hop_from = tile
 	tile = next
 	hop_at = clock
 	if not scoring:
+		return
+	if back:
+		sound(52)
 		return
 	_stepped_at = clock
 	if is_lit(tile):

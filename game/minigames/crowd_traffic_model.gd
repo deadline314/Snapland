@@ -8,6 +8,10 @@ const ARRIVAL_TIMES: Array[float] = [0.75, 1.5, 2.4, 3.1, 5.1, 7.1]
 const WALK_DURATION := 1.5
 const CLEARANCE_DURATION := 0.35
 const ALL_RED_DURATION := 0.25
+## Changing your mind over and over jams the light: everybody waits out a longer red.
+const FREE_CHANGES := 3
+const JAM_STEP := 0.5
+const JAM_MOST := 2.0
 const NORMAL_PATIENCE := 5.5
 const RESCUE_PATIENCE := 3.5
 const ARRIVAL_LANES: Array[int] = [0, 0, 1, 0, 1, 1]
@@ -29,6 +33,7 @@ var score := 0
 var devil_progress := 0
 ## Set when the player beat the light: the next change skips clearance and all-red.
 var quick_change := false
+var changes := 0
 var desired_lane := -1
 var signal_lane := -1
 var phase := "red" # red, walk, clearance, all_red, finished
@@ -71,6 +76,7 @@ func reset(is_assisted: bool = false) -> void:
 	score = 0
 	devil_progress = 0
 	quick_change = false
+	changes = 0
 	desired_lane = -1
 	signal_lane = -1
 	phase = "red"
@@ -94,6 +100,7 @@ func request_lane(lane: int) -> bool:
 	# Re-selecting the current direction is intentionally idempotent.
 	if desired_lane == lane:
 		return true
+	if desired_lane >= 0: changes += 1
 	desired_lane = lane
 	_record("request", {"lane": lane, "phase": phase})
 	if phase == "red":
@@ -154,9 +161,9 @@ func devil_qualified() -> bool:
 ## Seconds until the crossing can start a new group, whichever lane is chosen.
 func time_to_free() -> float:
 	match phase:
-		"walk": return maxf(0.0, WALK_DURATION - phase_time) + CLEARANCE_DURATION + ALL_RED_DURATION
-		"clearance": return maxf(0.0, CLEARANCE_DURATION - phase_time) + ALL_RED_DURATION
-		"all_red": return maxf(0.0, ALL_RED_DURATION - phase_time)
+		"walk": return maxf(0.0, WALK_DURATION - phase_time) + CLEARANCE_DURATION + red_seconds()
+		"clearance": return maxf(0.0, CLEARANCE_DURATION - phase_time) + red_seconds()
+		"all_red": return maxf(0.0, red_seconds() - phase_time)
 	return 0.0
 
 ## Fills the planning board: the next arrivals, and for each lane whether its
@@ -226,7 +233,7 @@ func _next_slice(limit: float) -> float:
 	elif phase == "clearance":
 		until_boundary = minf(until_boundary, maxf(0.0, CLEARANCE_DURATION - phase_time))
 	elif phase == "all_red":
-		until_boundary = minf(until_boundary, maxf(0.0, ALL_RED_DURATION - phase_time))
+		until_boundary = minf(until_boundary, maxf(0.0, red_seconds() - phase_time))
 	for lane in 2:
 		for group_variant in queues[lane]:
 			var group: Dictionary = group_variant
@@ -262,6 +269,7 @@ func _process_boundaries() -> void:
 		phase_time = 0.0
 		_record("clearance_started", {"lane": signal_lane})
 		signal_lane = -1
+		if quick_change and changes > FREE_CHANGES: quick_change = false
 		if quick_change:
 			quick_change = false
 			phase = "red"
@@ -269,8 +277,8 @@ func _process_boundaries() -> void:
 	elif phase == "clearance" and phase_time + 0.000001 >= CLEARANCE_DURATION:
 		phase = "all_red"
 		phase_time = 0.0
-		_record("all_red_started", {})
-	elif phase == "all_red" and phase_time + 0.000001 >= ALL_RED_DURATION:
+		_record("jammed" if changes > FREE_CHANGES else "all_red_started", {})
+	elif phase == "all_red" and phase_time + 0.000001 >= red_seconds():
 		phase = "red"
 		phase_time = 0.0
 		signal_lane = -1
@@ -279,6 +287,9 @@ func _process_boundaries() -> void:
 	if phase == "red":
 		_try_start_walk()
 	_maybe_finish()
+
+func red_seconds() -> float:
+	return ALL_RED_DURATION + minf(JAM_MOST, maxi(0, changes - FREE_CHANGES) * JAM_STEP)
 
 func _enqueue_arrival(index: int) -> void:
 	var lane := ARRIVAL_LANES[index]
@@ -308,6 +319,7 @@ func _try_start_walk() -> void:
 	_copy_group_view(active_view, active_group)
 	_snapshot_active.merge(active_view, true)
 	signal_lane = desired_lane
+	changes = 0
 	active_progress = 0.0
 	phase = "walk"
 	phase_time = 0.0

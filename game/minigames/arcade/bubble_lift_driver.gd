@@ -14,6 +14,7 @@ const MOVE := 0.24
 const LEAVE := 0.85
 const PLUNGE := 1.9
 const TIPS := 3
+const HEAVY_FINE := 60
 
 ## Each lift: {"limit", "load" (Array of weights), "act", "since"}.
 var lifts: Array[Dictionary] = []
@@ -35,7 +36,7 @@ func _init() -> void:
 	verb = "剛剛好裝滿"
 	hint = [["← ↑ →", "選一台放進去"], ["↓", "倒掉"]]
 	round_seconds = 60.0
-	thresholds = [300, 1000, 2200]
+	thresholds = [2000, 3500, 5000]
 	verdicts = ["三台都掉到酸槽底下了。", "有送走幾台，鋼索一直在叫。", "磅秤可以下班了。", "你抓得比磅秤還要準。"]
 	variants = [
 		{"id": "ten", "label": "每一台都是載十公斤", "limits": [10, 10, 10]},
@@ -141,7 +142,8 @@ func _arrive() -> void:
 		fell = target
 		streak = 0
 		_next()
-		blunder("超重了", PLUNGE, Vector2(LIFTS[fell], 420))
+		fine(HEAVY_FINE)
+		blunder("超重了，扣 %d 分" % HEAVY_FINE, PLUNGE, Vector2(LIFTS[fell], 420))
 		return
 	sound(2)
 	if room == 0:

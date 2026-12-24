@@ -13,11 +13,14 @@ const FLIP := 0.16
 const FARE := 34
 const FINE := 40
 const LATE := 24
+## The sign must have been up this long for a last-moment turn to be nerve, not flapping.
+const DARED := 0.6
 
 ## Each: {"id", "kind", "x", "dir", "pace", "state", "at", "deal", "turns", "seen"}.
 var people: Array[Dictionary] = []
 var real := false
 var flip_at := -99.0
+var shown_for := 0.0
 var notice := 0.0
 var streak := 0
 var sold := 0
@@ -33,7 +36,7 @@ func _init() -> void:
 	verb = "稽查來了就把招牌翻面"
 	hint = [["空白鍵", "翻招牌"], ["白雨鞋", "是稽查"]]
 	round_seconds = 50.0
-	thresholds = [220, 400, 580]
+	thresholds = [200, 380, 540]
 	verdicts = ["招牌被沒收，掛在他的辦公室。", "擦了兩雙鞋，也賣了一點別的。", "稽查說這條街很乾淨。", "稽查還介紹客人來找你擦鞋。"]
 	variants = [
 		{"id": "plain", "label": "今天有便衣", "disguise": 0.5, "back": 0.2},
@@ -48,6 +51,7 @@ func _open() -> void:
 	people.clear()
 	real = false
 	flip_at = -99.0
+	shown_for = 0.0
 	notice = 0.0
 	streak = 0
 	sold = 0
@@ -99,7 +103,12 @@ func _play(delta: float) -> void:
 		if notice > 0.35 and not showing():
 			late_at = clock
 			feel(&"near", 1.0, Vector2(DOOR, 300))
-			pay(LATE, "剛好翻過去", 88)
+			var fooled := false
+			for person in people:
+				if sees(person) and not bool(person.get("fooled", false)):
+					person.fooled = true
+					fooled = true
+			if fooled and shown_for >= DARED: pay(LATE, "剛好翻過去", 88)
 			notice = 0.0
 		notice = maxf(0.0, notice - delta * 2.0)
 
@@ -139,7 +148,9 @@ func _guest(person: Dictionary, delta: float) -> void:
 				elif absf(float(person.x) - DOOR) < 14.0: person.missed = true
 		"deal":
 			if showing(): person.deal = float(person.deal) + delta / DEAL * (1.0 + 0.3 * heat())
-			elif clock - float(person.at) > PATIENCE + float(person.deal): _give_up(person)
+			# A sign that turns away sends him back to thinking it over.
+			else: person.deal = 0.0
+			if not showing() and clock - float(person.at) > PATIENCE: _give_up(person)
 			if float(person.deal) >= 1.0:
 				person.state = "walk"
 				person.missed = true
@@ -183,6 +194,7 @@ func _raid() -> void:
 
 
 func _push(_button: StringName) -> void:
+	shown_for = clock - flip_at if real else 0.0
 	real = not real
 	flip_at = clock
 	sound(66 if real else 59)

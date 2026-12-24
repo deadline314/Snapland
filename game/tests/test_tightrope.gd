@@ -282,6 +282,7 @@ func _playing(variant_id: String) -> Game:
 	_advance(game, Base.READY_SECONDS + 0.05)
 	# Checks below place things by hand, as if the player had already pressed a key.
 	game.touched = true
+	game._steered_at = INF
 	return game
 
 

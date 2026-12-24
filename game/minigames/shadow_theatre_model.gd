@@ -45,6 +45,9 @@ var finished := false
 var success := false
 var devil := false
 var timed_out := false
+## Losses in a row widen what still counts as a match, never what counts as perfect.
+const EASE := 0.12
+var _slack := 1.0
 var _ledger: Array[Dictionary] = []
 var _puppet_vertices := PackedVector2Array()
 var _cast_vertices := PackedVector2Array()
@@ -64,7 +67,8 @@ func _init() -> void:
 	}
 	reset()
 
-func reset(use_assist: bool = false, phase: String = "noon") -> void:
+func reset(use_assist: bool = false, phase: String = "noon", ease := 0) -> void:
+	_slack = 1.0 + EASE * ease
 	assisted = use_assist
 	time_of_day = _normalize_phase(phase)
 	elapsed = 0.0
@@ -120,7 +124,7 @@ func capture() -> Dictionary:
 	if finished:
 		return {"accepted": false, "qualified": false, "perfect": false, "error": 1.0, "round": round}
 	var error := _shape_error(_cast_vertices, _target_vertices)
-	var normal_limit := ASSIST_ERROR_LIMITS[round] if assisted else NORMAL_ERROR_LIMITS[round]
+	var normal_limit := (ASSIST_ERROR_LIMITS[round] if assisted else NORMAL_ERROR_LIMITS[round]) * _slack
 	var perfect_limit := ASSIST_PERFECT_ERROR_LIMITS[round] if assisted else PERFECT_ERROR_LIMITS[round]
 	var qualified := is_finite(error) and error <= normal_limit
 	var perfect := qualified and error <= perfect_limit
@@ -222,7 +226,7 @@ func _refresh_snapshot() -> void:
 	_snapshot["cast_vertices"] = _cast_vertices
 	_snapshot["target_vertices"] = _target_vertices
 	_snapshot["shape_error"] = _shape_error(_cast_vertices, _target_vertices)
-	_snapshot["normal_error_limit"] = ASSIST_ERROR_LIMITS[round] if assisted else NORMAL_ERROR_LIMITS[round]
+	_snapshot["normal_error_limit"] = (ASSIST_ERROR_LIMITS[round] if assisted else NORMAL_ERROR_LIMITS[round]) * _slack
 	_snapshot["perfect_error_limit"] = ASSIST_PERFECT_ERROR_LIMITS[round] if assisted else PERFECT_ERROR_LIMITS[round]
 	_snapshot["difficulty"] = ["easy", "steady", "precise"][round]
 	_snapshot["qualified_count"] = qualified_count

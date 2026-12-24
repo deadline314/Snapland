@@ -3,7 +3,9 @@ const Driver = preload("res://game/minigames/arcade/rain_courier_driver.gd")
 
 
 class Pilot extends "res://game/tests/arcade_controls.gd":
-	## Runs when the way to the next tarp is clear of the sheets it can see.
+	## Runs when the way to the next tarp is clear of the sheets it can see, with room to spare.
+	const ROOM := 70.0
+
 	func play(game) -> void:
 		if game.stunned > 0.0:
 			steer(game, 0.0)
@@ -28,9 +30,9 @@ class Pilot extends "res://game/tests/arcade_controls.gd":
 					var t: float = lerpf(out, away, part / 12.0)
 					var spot: float = game.at + game.RUN * t
 					var sheet: float = left - game.sheet_speed() * t
-					if spot > sheet - 12.0 and spot < sheet + game.SHEET_WIDE + 12.0 and spot > home.x + home.wide - 10.0 and spot < next.x + 10.0: clear = false
+					if spot > sheet - ROOM and spot < sheet + game.SHEET_WIDE + ROOM and spot > home.x + home.wide - 10.0 and spot < next.x + 10.0: clear = false
 			if clear or home.load > 0.86: steer(game, 1.0, 0.0)
-			else: steer(game, clampf(home.x + home.wide * 0.8 - game.at, -20.0, 20.0), 8.0)
+			else: steer(game, clampf(home.x + home.wide * 0.5 - game.at, -20.0, 20.0), 8.0)
 			return
 		steer(game, 1.0, 0.0)
 
@@ -53,6 +55,20 @@ func _rules() -> void:
 	game.sheets.append(game.at - 60.0)
 	game._shelter(0.2)
 	check(game.box < 0.75, "a sheet of rain soaks the box in the open")
+	game._wet(2.0)
+	check(game.spilled and game.box == 0.0, "a soaked box drops the soup")
+	game._recover()
+	var before: int = game.score
+	while not game.roofs.any(func(row: Dictionary) -> bool: return row.door):
+		game.at += 200.0
+		game._build()
+	for index in game.roofs.size():
+		if game.roofs[index].door and not game.roofs[index].served:
+			game.stage = "play"
+			game.at = game.roofs[index].x + game.roofs[index].wide * 0.7
+			break
+	game._serve()
+	check(game.score == before and not game.spilled and game.box == 1.0, "a spilled bowl pays nothing and the next one is fresh")
 
 
 func _initialize() -> void:
@@ -61,6 +77,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_rules()
+	tries = 6
 	exercise(Driver, Pilot, "PASS: rain courier")
 
 

@@ -30,6 +30,8 @@ var board_revision := 0
 var network_revision := 0
 var order_revision := 0
 
+## Losses in a row: that many pipes of every order already lie the right way.
+var _ease := 0
 var _snapshot_cache: Dictionary = {}
 var _snapshot_cells: Array[int] = []
 var _snapshot_turns: Array[int] = []
@@ -39,7 +41,8 @@ var _reachable_cache: Dictionary = {}
 var _reachable_cells_cache: Array[int] = []
 var _flow_edges_cache: Array[Array] = []
 
-func reset(order_data: Array = []) -> void:
+func reset(order_data: Array = [], ease := 0) -> void:
+	_ease = ease
 	orders = _validated_orders(order_data if not order_data.is_empty() else DEFAULT_ORDERS)
 	order_index = 0
 	cursor = 0
@@ -118,12 +121,24 @@ func _load_order() -> void:
 	var source: Array = orders[order_index].start_cells
 	for value in source:
 		cells.append(int(value))
+	_turn_ahead()
 	connected = false
 	flow_remaining = 0.0
 	cursor = 0
 	board_revision += 1
 	order_revision += 1
 	_rebuild_network_cache()
+
+## Never the last two, and the par drops by the turns saved.
+func _turn_ahead() -> void:
+	var solution: Array = orders[order_index].get("solution_cells", [])
+	if _ease <= 0 or solution.size() != cells.size(): return
+	var wrong: Array = range(cells.size()).filter(func(index: int) -> bool: return cells[index] != int(solution[index]))
+	for index: int in wrong.slice(0, clampi(wrong.size() - 2, 0, _ease)):
+		for turn in 4:
+			if cells[index] == int(solution[index]): break
+			cells[index] = ((cells[index] << 1) & 15) | (cells[index] >> 3)
+			orders[order_index].turn_par = int(orders[order_index].turn_par) - 1
 
 func _all_targets_reached() -> bool:
 	if cells.size() != GRID_SIDE * GRID_SIDE:

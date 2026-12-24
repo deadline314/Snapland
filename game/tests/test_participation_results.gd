@@ -21,7 +21,12 @@ func _run() -> void:
 		session.start(definition.id)
 		# Arcade games award by medal: one press takes part but stays under the bronze line.
 		var arcade := bool(definition.get("arcade", false))
-		if arcade: _press_arcade_button_once(session)
+		if arcade:
+			# The same round every run, so a failure here can be looked at again.
+			if session.active_driver != null and "round_seed" in session.active_driver:
+				session.active_driver.round_seed = 11
+				session.reset_round()
+			_press_arcade_button_once(session)
 		if session.active_driver != null:
 			_advance_driver_to_result(session)
 		else:

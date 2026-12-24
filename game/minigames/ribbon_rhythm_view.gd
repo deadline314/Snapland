@@ -577,6 +577,9 @@ func _draw_beat_guides(palette: Dictionary) -> void:
 		# Decorative lamp pulse on every beat of the groove (count-in included).
 		var beat_clock := float(_snapshot.get("elapsed", 0.0)) - float(_snapshot.get("count_in_left", 0.0)) - RibbonModel.FIRST_BEAT_TIME
 		var since := fposmod(beat_clock, BEAT_INTERVAL)
+		for index in RibbonModel.GESTURES.size():
+			var after := beat_clock + RibbonModel.FIRST_BEAT_TIME - RibbonModel.cue_time(index)
+			if after >= 0.0: since = after
 		var pulse := exp(-since * 7.0)
 		for lamp in [Vector2(275, 192), Vector2(520, 182), Vector2(760, 182), Vector2(1005, 192)]:
 			draw_circle(lamp, 8.0 + pulse * 6.0, Color(palette.gold, 0.25 + pulse * 0.5))

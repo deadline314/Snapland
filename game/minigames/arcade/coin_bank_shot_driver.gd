@@ -6,8 +6,8 @@ extends "res://game/minigames/nightmarket/market_driver.gd"
 const EDGE := 1000.0
 const HALF := 170.0
 const COIN := 27.0
-const FULL := 1.05
-const HOLD_LIMIT := 1.7
+const FULL := 1.4
+const HOLD_LIMIT := 2.1
 const WEAK := 530.0
 const STRONG := 1660.0
 ## Distance from the edge and what a coin there is worth.

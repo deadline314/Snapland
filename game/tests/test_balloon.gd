@@ -4,6 +4,8 @@ const Session = preload("res://game/minigames/session.gd")
 var checks := 0
 
 func _initialize() -> void:
+	# These check exact numbers; test_welcome_pace.gd covers the faster endings.
+	Session.welcome_pace = false
 	call_deferred("_run")
 
 func _run() -> void:

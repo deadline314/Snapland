@@ -49,7 +49,7 @@ static func count_in_times() -> Array[float]:
 static func gesture_times() -> Array[float]:
 	var times: Array[float] = []
 	for index in RibbonModel.GESTURES.size():
-		times.append(PREROLL_SECONDS + RibbonModel.FIRST_BEAT_TIME + float(index) * RibbonModel.BEAT_INTERVAL)
+		times.append(PREROLL_SECONDS + RibbonModel.cue_time(index))
 	return times
 
 static func total_seconds() -> float:
@@ -60,12 +60,14 @@ static func groove_stream() -> AudioStreamWAV:
 		_cached_stream = _render()
 	return _cached_stream
 
-func play_from(groove_time: float) -> void:
+## `pace` below 1 plays the whole dance slower; every time here stays in music seconds.
+func play_from(groove_time: float, pace := 1.0) -> void:
 	if player == null:
 		return
 	_last_audio_time = -1.0
 	_game_clock = clampf(groove_time, 0.0, total_seconds())
 	player.stream_paused = false
+	player.pitch_scale = pace
 	player.play(_game_clock)
 
 func stop() -> void:
@@ -87,7 +89,7 @@ func set_volume_linear(value: float) -> void:
 func audio_time() -> float:
 	if player == null or not player.playing or player.stream_paused:
 		return -1.0
-	var position := player.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	var position := player.get_playback_position() + (AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()) * player.pitch_scale
 	if not is_finite(position) or absf(position - _game_clock) > AUDIO_CLOCK_TOLERANCE:
 		return -1.0
 	_last_audio_time = maxf(position, _last_audio_time)
@@ -95,7 +97,7 @@ func audio_time() -> float:
 
 func _process(delta: float) -> void:
 	if player != null and player.playing and not player.stream_paused and is_finite(delta) and delta > 0.0:
-		_game_clock += minf(delta, 0.25)
+		_game_clock += minf(delta, 0.25) * player.pitch_scale
 
 static func _render() -> AudioStreamWAV:
 	var length := int(ceil(total_seconds() * RATE))
@@ -116,7 +118,7 @@ static func _render() -> AudioStreamWAV:
 		if strong:
 			_add_clap(mix, at, noise)
 		_add_marimba(mix, at, int(ACTION_NOTES.get(str(gesture.action), 67)), 0.30)
-		_add_shaker(mix, at + RibbonModel.BEAT_INTERVAL * 0.5, noise)
+		_add_shaker(mix, at + (RibbonModel.STEP_GAPS[index] if index < RibbonModel.STEP_GAPS.size() else RibbonModel.BEAT_INTERVAL) * 0.5, noise)
 		if float(gesture.hold) > 0.0:
 			_add_swoosh(mix, at, float(gesture.hold), str(gesture.action) == "right")
 		if index % 2 == 0:

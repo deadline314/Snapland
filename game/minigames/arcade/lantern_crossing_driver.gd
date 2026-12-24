@@ -12,6 +12,7 @@ const SPIN := 560.0
 const TOP_SPIN := 760.0
 const PAY := 34
 const SKIP := 46
+const FALL_FINE := 25
 const PERCH_LEAP := Vector2(330, -330)
 
 ## Each: {"x", "y", "lit", "held", "gone", "swing", "seat"}.
@@ -183,7 +184,8 @@ func _fall() -> void:
 		_sit(perch)
 		last = -1
 		return
-	blunder("掛在晾衣繩上了", 1.5)
+	fine(FALL_FINE)
+	blunder("掛在晾衣繩上了，扣 %d 分" % FALL_FINE, 1.5)
 	# Someone fishes him out onto the roof behind the hook he left.
 	var from := maxi(0, last)
 	perch = Vector2(float(hooks[from].x) - 40.0, 420.0)

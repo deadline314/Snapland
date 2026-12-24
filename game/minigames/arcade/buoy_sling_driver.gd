@@ -20,6 +20,7 @@ const CLEAN_PAY := 20
 const PRIZE := 120
 const AHEAD := 9
 const GRIP := 0.55
+const SWUNG := 0.6
 
 var boat := Vector2.ZERO
 var aim := Vector2.UP
@@ -36,6 +37,8 @@ var clean_at := -99.0
 var streak := 0
 var wake: PackedVector2Array = []
 var _bend := 0.0
+## Bow angle when the rope caught: a swing is what earns the straightening and the pay.
+var _caught_bow := 0.0
 var _put_back := Vector2.ZERO
 
 
@@ -115,6 +118,7 @@ func _advance(delta: float) -> void:
 		var post := posts[leg]
 		if boat.distance_to(post.at) < REACH and touched:
 			roped = true
+			_caught_bow = aim.angle()
 			sound(LATCH)
 	elif not pull and roped: _release_rope()
 	if roped:
@@ -139,6 +143,7 @@ func _advance(delta: float) -> void:
 
 func _release_rope() -> void:
 	roped = false
+	if absf(angle_difference(_caught_bow, aim.angle())) < SWUNG: return
 	var off := absf(aim.angle_to(leg_way(leg + 1)))
 	# The current helps a bow that is nearly right.
 	if off < 0.75: aim = aim.slerp(leg_way(leg + 1), GRIP).normalized()

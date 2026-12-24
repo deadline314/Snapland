@@ -85,14 +85,6 @@ func pay(points: int, word := "", pitch := 76) -> void:
 	sound(pitch)
 
 
-## Money taken back, but never a medal already earned.
-func fine(points: int) -> void:
-	var keep := 0
-	for line: int in thresholds:
-		if score >= line: keep = line
-	score = maxi(keep, score - points)
-
-
 func blunder(word: String, seconds := 1.4, pitch := 49) -> void:
 	if stage != "play": return
 	funny_fail(word)

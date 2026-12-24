@@ -34,7 +34,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_a_drop() -> void:
 	var game := _round("standard", false)
-	_check(game.stage == "ready" and game.thresholds == [300, 700, 1050] and not game.hooked.is_empty() and game.pier.is_empty(),
+	_check(game.stage == "ready" and game.thresholds == [320, 700, 1050] and not game.hooked.is_empty() and game.pier.is_empty(),
 		"a round opens with a block on the hook over an empty plinth")
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_SPACE)

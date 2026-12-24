@@ -48,7 +48,7 @@ func _init() -> void:
 	verb = "朋友敲幾下，你就敲幾下回去"
 	hint = [["空白鍵", "敲"], ["不按", "裝沒人在"]]
 	round_seconds = 55.0
-	thresholds = [170, 380, 600]
+	thresholds = [260, 420, 600]
 	verdicts = ["現在警察知道你在家了。", "貨只收到一半，鼻子很紅。", "暗號都有對上，他門開得很快。", "章魚問你要不要跟牠合夥。"]
 	variants = [
 		{"id": "stick", "label": "警察有帶警棍", "police": 0.34, "copy": 0.55},

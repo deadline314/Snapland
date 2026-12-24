@@ -20,6 +20,7 @@ const KICK_REST := 0.32
 const AIR := 1.15
 const COUNT := 11.0
 const FLIPPED := 2.1
+const TIP_FINE := 50
 const FLAT := 1.0
 const EFFORT := 300.0
 const GRAVITY := 980.0
@@ -54,7 +55,7 @@ func _init() -> void:
 	verb = "船要靠你壓住，跑去比較高的那邊"
 	hint = [["← →", "跑"], ["空白鍵", "踢下海"]]
 	round_seconds = 55.0
-	thresholds = [200, 450, 700]
+	thresholds = [500, 720, 900]
 	verdicts = ["船翻得很慢，大家都有看到。", "有開到港口，只是有點斜。", "水線從頭到尾都沒有動過。", "船長想把你焊在甲板上。"]
 	variants = [
 		{"id": "heavy", "label": "今天保險箱很多", "mix": ["crate", "safe", "crate", "drum", "safe"], "swell": 0.0},
@@ -206,7 +207,8 @@ func _push(button: StringName) -> void:
 func _capsize() -> void:
 	sound(THUNDER)
 	hanging = {}
-	fall("船翻了", FLIPPED)
+	if touched: fine(TIP_FINE)
+	fall("船翻了，扣 %d 分" % TIP_FINE if touched else "船翻了", FLIPPED)
 
 
 ## She goes over slowly; everybody has time to watch.

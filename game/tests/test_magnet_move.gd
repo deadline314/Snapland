@@ -34,7 +34,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_a_delivery() -> void:
 	var game := _round("moving", false)
-	_check(game.stage == "ready" and game.thresholds == [150, 330, 420] and game.toys.size() == 2, "a round opens with a tin robot and a wooden block on the belt")
+	_check(game.stage == "ready" and game.thresholds == [190, 330, 420] and game.toys.size() == 2, "a round opens with a tin robot and a wooden block on the belt")
 	var grabbed := false
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_SPACE)

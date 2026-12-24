@@ -18,6 +18,10 @@ const PADDLE := 114.0
 const REST := 0.42
 const RAISED := -0.52
 const FLIP_SPEED := 17.0
+## Two swings closer together than this are hammering, and hammering wins nothing.
+const REST_BETWEEN := 0.45
+## One swing keeps the pearl worth something for this long.
+const LIVE_FOR := 2.0
 const CRAB := 45.0
 const CRAB_PAY := 20
 const HOLE := Vector2(640, 206)
@@ -32,6 +36,8 @@ var ball := Vector2(640, 300)
 var pace_of := Vector2.ZERO
 var turns: Array[float] = [REST, REST]
 var up: Array[bool] = [false, false]
+var aimed: Array[bool] = [true, true]
+var swung_at := -99.0
 ## {"at", "way", "lit", "hit_at", "range"}
 var crabs: Array[Dictionary] = []
 var open_at := -99.0
@@ -52,7 +58,7 @@ func _init() -> void:
 	verb = "用拍子接住珠子，不要讓牠吃掉"
 	hint = [["←", "左拍"], ["→", "右拍"]]
 	round_seconds = 60.0
-	thresholds = [200, 560, 1000]
+	thresholds = [320, 600, 900]
 	verdicts = ["珠子跑進螃蟹的肚子裡了。", "賠得不多，手倒是很痠。", "螃蟹把帽子也拿出來賭了。", "螃蟹收攤了，連洞都給你。"]
 	variants = [
 		{"id": "slow", "label": "螃蟹才剛睡醒", "walk": 46.0},
@@ -74,6 +80,8 @@ func _start() -> void:
 		crabs.append({"at": Vector2(row[0], row[1]), "home": row[0], "way": -1.0 if rng.randf() < 0.5 else 1.0, "lit": false, "hit_at": -99.0})
 	turns = [REST, REST]
 	up = [false, false]
+	aimed = [true, true]
+	swung_at = -99.0
 	open_at = -99.0
 	pot = HOLE_PAY
 	rally = 0
@@ -114,12 +122,20 @@ func _warm_up(delta: float) -> void:
 
 func _advance(delta: float) -> void:
 	_walk(delta)
+	var before := up
 	up = [held(&"left") or held(&"action"), held(&"right") or held(&"action")]
+	for side in 2:
+		if not up[side] or before[side]: continue
+		# Both at once is one swing.
+		if clock - swung_at > 0.08: aimed[side] = clock - swung_at >= REST_BETWEEN
+		else: aimed[side] = aimed[1 - side]
+		swung_at = clock
 	if down():
 		_turn(delta)
 		if clock - down_at + delta >= EATEN: _serve()
 		return
 	if clock - open_at >= window(HOLE_OPEN) and open_at > 0.0: _shut()
+	if live and clock - swung_at > LIVE_FOR: live = false
 	_fly(delta)
 
 
@@ -202,8 +218,9 @@ func _hit_paddles() -> void:
 			if clock - flick_at > 0.12:
 				flick_at = clock
 				sound(LATCH)
-		if touched and (rising or not live):
-			live = live or rising
+		# A pearl that only rolls off a paddle has not been played.
+		if touched and (rising or live):
+			live = rising and aimed[side]
 			if rising: rally = 0
 
 
