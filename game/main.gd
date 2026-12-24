@@ -1229,12 +1229,16 @@ func _refresh_quest_line() -> void:
 	quest_label.visible=not quest_label.text.is_empty()
 	quest_label.size=quest_label.get_combined_minimum_size()
 
+## A running fight shows its own keys; its pause card and its result page are menus.
+func _fighting() -> bool:
+	return is_instance_valid(encounters) and is_instance_valid(encounters.fight) and not encounters.fight.paused and not is_instance_valid(encounters.results)
+
 func _process(delta: float) -> void:
 	if quitting or changing_region: return
 	if modal_kind=="wardrobe" and wardrobe_panel!=null: wardrobe_panel.prepare_clothes()
 	# Dialogue has its own key beside the words; everything else that covers the
 	# park gets the line along the bottom.
-	hint_line.menu=is_instance_valid(title_screen) or modal_kind not in ["","dialogue"] or is_instance_valid(tutorial_panel)
+	hint_line.menu=is_instance_valid(title_screen) or (modal_kind not in ["","dialogue"] and not _fighting()) or is_instance_valid(tutorial_panel)
 	hint_line.can_go_back=modal_kind!="" or is_instance_valid(tutorial_panel)
 	if cue_hold_left>0.0:
 		cue_hold_left-=delta

@@ -243,8 +243,12 @@ func _check_loss_and_bag() -> void:
 	check(await _until(func() -> bool: return is_instance_valid(flow.results), 4000), "a lost fight reaches its result")
 	if is_instance_valid(flow.results):
 		check(flow.results.find_child("HalfDamage", true, false) != null, "a lost fight offers half damage")
+		await get_tree().process_frame
+		check(main.hint_line.menu, "the result page shows the menu keys")
 		flow.results.eased.emit(true)
 		flow.results.again.emit()
+		await get_tree().process_frame
+		check(not main.hint_line.menu, "a running fight shows no menu keys")
 	check(flow.active and bool(flow.fight.loadout.half_damage) and outcomes.is_empty(), "the next try starts at once, with half damage")
 	check(await _until(func() -> bool: return is_instance_valid(flow.results), 4000), "the second try reaches its result")
 	if is_instance_valid(flow.results):
