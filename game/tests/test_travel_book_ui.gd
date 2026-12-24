@@ -410,13 +410,17 @@ func _test_small_physical_menus() -> void:
 		if kind=="map":
 			# The thief, an island event and the next stop can all be marked at once.
 			var legend := _main.overlay.find_child("IslandMapLegend",true,false) as Label
-			var chart: Control=legend.get_parent()
+			var chart := _main.overlay.find_child("IslandChartCanvas",true,false) as Node
+			while not "footer" in chart: chart=chart.get_parent()
 			chart.thief_area={"center":Vector3(10,0,-20),"radius":8.0}
 			chart.event_area={"center":Vector3(-10,0,-20),"radius":8.0}
 			chart.errand_marks.append(Vector3(0,0,-20))
 			chart._layout_map_buttons()
 			await _frames(3)
-			_check(legend.get_line_count()==1 and legend.text.contains("小旗") and legend.text.contains("怪盜") and legend.text.contains("活動") and window.get_visible_rect().encloses(panel.get_global_rect()),"every mark's meaning fits the small map on one line")
+			var row: Rect2=_main.modal_footer.get_global_rect()
+			_check(legend.get_line_count()<=2 and legend.text.contains("小旗") and legend.text.contains("怪盜") and legend.text.contains("活動") and row.encloses(legend.get_global_rect()),"every mark's meaning fits beside the small map's buttons")
+			# The key hints cover the lowest 30 real pixels of the window.
+			_check(panel.get_global_rect().encloses(row) and row.end.y<=window.get_visible_rect().end.y-30.0/Paper.physical_scale(_main.overlay),"the small map's buttons stay clear of the key hints")
 		if kind=="album":
 			window.content_scale_size=previous_scale_size
 			window.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
