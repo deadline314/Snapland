@@ -5,6 +5,7 @@ class_name CrowdSemaphoreView
 ## snapshot; all timing, arrivals, and outcomes remain owned by the model.
 signal signal_requested(lane: int)
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
 const ASPHALT := preload("res://assets/minigames/kit/asphalt.webp")
@@ -614,7 +615,7 @@ func _update_signal_surface(snapshot: Dictionary) -> void:
 		if must_go: detail = "先放這邊！剩 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
 		elif bool(risk.get("lost", false)): detail = "來不及了"
 		elif advised: detail = "建議先放 %.1f 秒" % float(risk.get("patience_remaining", 0.0))
-		_lane_status_labels[lane].text = "%s・%s" % [lamp, detail]
+		_lane_status_labels[lane].text = "%s%s・%s" % ["" if not Prompts.pad else ("← " if lane == 0 else "→ "), lamp, detail]
 		_lane_status_labels[lane].add_theme_color_override("font_color", TEXT_RISK if must_go else TEXT_LIGHT)
 		_lane_title_labels[lane].text = "橫向" if lane == 0 else "縱向"
 		_card_styles[lane].border_color = RISK_BORDER if must_go else (ADVICE_BORDER if advised else CARD_BORDER)

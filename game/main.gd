@@ -4794,7 +4794,7 @@ func _show_controls(pad := InputPrompts.pad) -> void:
 	var lines := [
 		"移動：左搖桿　·　互動：A　·　返回：B"+("　·　舉起相機：X" if Progress.has_feature("camera") else "")+"　·　暫停：Menu",
 		"拍照的時候：左搖桿轉方向　·　LB、RB 調遠近　·　十字鍵換姿勢　·　A 拍照",
-		"大部分的小遊戲：左搖桿或十字鍵選方向　·　動作按 A，第二個動作按 X 或 Y",
+		"小遊戲：左搖桿或十字鍵選方向　·　動作按 A，第二個動作按 X 或 Y",
 		"戰鬥的時候：X 斬擊　·　Y 重擊　·　A 或 B 閃避　·　RB 快門",
 	] if pad else [
 		"移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F"+("　·　舉起相機：R" if Progress.has_feature("camera") else ""),

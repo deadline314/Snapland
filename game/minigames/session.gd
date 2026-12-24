@@ -15,6 +15,7 @@ signal frame_taken(index: int)
 ## The round plays faster or slower than it was written.
 signal pace_changed(pace: float)
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const ROUND_SECONDS := 60.0
 const BG := Color("#172d49")
 const CREAM := Color("#fff5dc")
@@ -132,6 +133,10 @@ var practice_mode := false
 var round_scale := 1.0
 ## Set before start(): a run that goes on until the film is used up.
 var endless := false
+## Pad controls held down right now: source -> key it became.
+var _pad_held := {}
+var _pad_stick := [0.0, 0.0]
+var _lines_for_pad := Prompts.pad
 ## 0 is the authored layout; with `vary` every round of a welcome game deals a new one.
 var round_seed := 0
 var vary := false
@@ -157,6 +162,30 @@ const WELCOME_LAPS := {
 	"bubble_photo": Vector2(180, 13),
 }
 const DETOUR_COST := 150
+## The first twelve games answer the gamepad like the later ones do (arcade_driver.gd):
+## stick or d-pad, A for the main button, X or Y for the second. A press becomes the
+## key that game already knows.
+const PAD_KEYS := {&"left": KEY_LEFT, &"right": KEY_RIGHT, &"up": KEY_UP, &"down": KEY_DOWN, &"action": KEY_SPACE}
+const PAD_KEYS_IN := {
+	"balloon_delivery": {&"second": KEY_ENTER},
+	"kite_rings": {&"second": KEY_SHIFT},
+	"crowd_traffic": {&"left": KEY_Q, &"right": KEY_E},
+	"shadow_alignment": {&"second": KEY_SHIFT},
+	"bubble_photo": {&"second": KEY_E},
+	"melody_memory": {&"left": KEY_1, &"up": KEY_2, &"down": KEY_3, &"right": KEY_4},
+}
+## One push of the stick is one choice here, so a slanted push counts as its longer side.
+const PAD_ONE_WAY := ["crowd_traffic", "flower_pipes", "bench_swap", "melody_memory", "ribbon_rhythm"]
+## Lines on screen that name a control: [keys and mouse, gamepad].
+const CONTROL_LINES := {
+	"wind": ["先練習吹風：按方向鍵或 WASD 推氣球。準備好了隨時按 Enter 開始送", "先練習吹風：用左搖桿推氣球。準備好了隨時按 X 開始送"],
+	"wind_1": ["練習 1/3　用方向鍵／WASD 或移動滑鼠推氣球。隨時可以按 Enter 出發", "練習 1/3　用左搖桿推氣球。隨時可以按 X 出發"],
+	"wind_2": ["練習 2/3　按空白鍵／右鍵煞車，按 ↑↓ 換風道。隨時可以按 Enter 出發", "練習 2/3　按 A 煞車，搖桿往上下推可以換風道。隨時可以按 X 出發"],
+	"wind_3": ["練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 Enter 開始計時", "練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 X 開始計時"],
+	"brake": ["到郵箱前面要按空白鍵或右鍵煞車", "到郵箱前面要按 A 煞車"],
+	"launch": ["出發！按方向鍵／WASD 飛，按空白鍵或右鍵煞車", "出發！用左搖桿飛，按 A 煞車"],
+	"shadow": ["把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 Space 定影，總共三輪", "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 A 定影，總共三輪"],
+}
 ## Holding a direction follows the guest, who walks at most a third as fast.
 const BUBBLE_FRAME_SPEED := 260.0
 ## Open-ended run of a welcome game; the arcade games count their own film.
@@ -617,8 +646,9 @@ func set_paused(value: bool, focus_lost: bool = false) -> void:
 	if active_driver != null:
 		if value: active_driver.clear_input()
 		if is_instance_valid(presentation): presentation.mouse_filter = Control.MOUSE_FILTER_IGNORE if value or ended else Control.MOUSE_FILTER_PASS
-	elif value and (focus_lost or mode in ["bubble_photo", "hat_catching", "shadow_alignment", "sign_balance"]):
+	elif value and (focus_lost or not _pad_held.is_empty() or mode in ["bubble_photo", "hat_catching", "shadow_alignment", "sign_balance"]):
 		_clear_legacy_holds()
+	_pad_held.clear()
 	if mode == "ribbon_rhythm" and is_instance_valid(presentation):
 		presentation.set_process(not value)
 	if mode == "melody_memory" and is_instance_valid(_melody_voices):
@@ -1170,6 +1200,7 @@ func _rng_reset() -> void:
 	rng.seed = hash(game_id) + int(Time.get_ticks_msec())
 
 func reset_round(next_lap := false) -> void:
+	_pad_held.clear()
 	_resume_presentation_rendering()
 	if not next_lap: _open_strip()
 	if active_driver != null:
@@ -1278,7 +1309,7 @@ func reset_round(next_lap := false) -> void:
 			p = Vector2(250, 380)
 			target = _mailbox(0)
 			steering_target = p
-			prompt = "先練習吹風：按方向鍵或 WASD 推氣球。準備好了隨時按 Enter 開始送"
+			prompt = _control_line("wind")
 		"kite_rings":
 			var kite_snapshot: Dictionary = kite_model.snapshot()
 			p = Vector2(float(kite_snapshot.x), float(kite_snapshot.height))
@@ -1310,7 +1341,7 @@ func reset_round(next_lap := false) -> void:
 				presentation.clear_held_controls()
 				presentation.set_process(true)
 				presentation.mouse_filter = Control.MOUSE_FILTER_STOP
-			prompt = "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 Space 定影，總共三輪"
+			prompt = _control_line("shadow")
 		"bubble_photo":
 			bubble_model.reset(assisted, time_phase)
 			_sync_presentation()
@@ -1337,6 +1368,7 @@ func reset_round(next_lap := false) -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	if _lines_for_pad != Prompts.pad: _retell_controls()
 	_advance(delta)
 	if _lap_due: _next_lap()
 
@@ -1458,9 +1490,9 @@ func _advance(delta: float) -> void:
 
 func _set_balloon_intro_prompt() -> void:
 	match balloon_intro_step:
-		0: prompt = "練習 1/3　用方向鍵／WASD 或移動滑鼠推氣球。隨時可以按 Enter 出發"
-		1: prompt = "練習 2/3　按空白鍵／右鍵煞車，按 ↑↓ 換風道。隨時可以按 Enter 出發"
-		2: prompt = "練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 Enter 開始計時"
+		0: prompt = _control_line("wind_1")
+		1: prompt = _control_line("wind_2")
+		2: prompt = _control_line("wind_3")
 
 func _tick_kite(delta: float) -> void:
 	kite_model.step(delta)
@@ -1669,7 +1701,7 @@ func _tick_balloon(delta: float) -> void:
 				balloon_dock_miss_latched = true
 				mistakes += 1
 				_award_points("balloon_fast_dock", "衝過頭（不扣分）", 0)
-				_feedback("到郵箱前面要按空白鍵或右鍵煞車", YELLOW)
+				_feedback(_control_line("brake"), YELLOW)
 	else:
 		balloon_dock_hold = 0.0
 		balloon_dock_miss_latched = false
@@ -1695,7 +1727,7 @@ func _launch_balloon() -> void:
 	balloon_dock_miss_latched = false
 	balloon_hazard_cooldown = 0.0
 	steering_target = p
-	_feedback("出發！按方向鍵／WASD 飛，按空白鍵或右鍵煞車", BLUE)
+	_feedback(_control_line("launch"), BLUE)
 
 func _tick_crowd(delta: float) -> void:
 	crowd_model.step(delta)
@@ -1873,6 +1905,71 @@ func _apply_kite_pointer_button(event: InputEventMouseButton) -> void:
 	elif event.button_index == MOUSE_BUTTON_RIGHT: _kite_reel_held = event.pressed
 	kite_model.set_boost(_kite_boost_held)
 	kite_model.set_reel(_kite_reel_held)
+
+## Ahead of the GUI, which would take the d-pad and A for moving between buttons.
+func _input(event: InputEvent) -> void:
+	if ended or paused or active_driver != null or mode.is_empty(): return
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion): return
+	# Somebody else's page is open on top of the round.
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null and focused != self and not is_ancestor_of(focused): return
+	if event is InputEventJoypadButton:
+		if not ArcadeDriver.PAD.has(event.button_index): return
+		_pad_route(ArcadeDriver.PAD[event.button_index], event.pressed, "pad:%d:%d" % [event.device, event.button_index])
+	else:
+		if not ArcadeDriver.AXES.has(event.axis): return
+		# Only the axis that moved may press: a slanted push let go of is not a new choice.
+		var axis: int = event.axis
+		var other := 1 - axis
+		_pad_stick[axis] = event.axis_value
+		var taken: bool = mode in PAD_ONE_WAY and (absf(_pad_stick[axis]) < absf(_pad_stick[other]) or range(2).any(func(side: int) -> bool: return _pad_held.has("axis:%d:%d:%d" % [event.device, other, side])))
+		for side in 2:
+			var push: float = event.axis_value * (1.0 if side == 1 else -1.0)
+			var source := "axis:%d:%d:%d" % [event.device, axis, side]
+			if push >= ArcadeDriver.AXIS_PRESS and not taken: _pad_route(ArcadeDriver.AXES[axis][side], true, source)
+			elif push <= ArcadeDriver.AXIS_RELEASE: _pad_route(ArcadeDriver.AXES[axis][side], false, source)
+	if is_inside_tree(): get_viewport().set_input_as_handled()
+
+
+## Two sources of one key (stick and d-pad) press it once and let go of it once.
+func _pad_route(control: StringName, down: bool, source: String) -> void:
+	if down == _pad_held.has(source) or ended or paused: return
+	if mode == "melody_memory" and control == &"second":
+		if down:
+			_pad_held[source] = KEY_NONE
+			_on_melody_replay_requested()
+		else: _pad_held.erase(source)
+		return
+	var own: Dictionary = PAD_KEYS_IN.get(mode, {})
+	var code: int = own.get(control, PAD_KEYS.get(control, KEY_NONE))
+	if code == KEY_NONE: return
+	var before := _pad_held.values().has(code)
+	if down: _pad_held[source] = code
+	else: _pad_held.erase(source)
+	if before == _pad_held.values().has(code): return
+	var key := InputEventKey.new()
+	key.keycode = code
+	key.pressed = down
+	if mode in ["bench_swap", "shadow_alignment"] and is_instance_valid(presentation): presentation._gui_input(key)
+	else: _unhandled_input(key)
+
+
+func _control_line(which: String) -> String:
+	return Prompts.pick(CONTROL_LINES[which][0], CONTROL_LINES[which][1])
+
+
+## The player changed to the pad or back: say the same thing with the other buttons.
+func _retell_controls() -> void:
+	_lines_for_pad = Prompts.pad
+	if mode.is_empty(): return
+	for which: String in CONTROL_LINES:
+		if prompt == CONTROL_LINES[which][int(not Prompts.pad)]: prompt = _control_line(which)
+	if active_driver != null: return
+	if is_instance_valid(presentation):
+		if presentation.has_method("retell_controls"): presentation.retell_controls()
+		presentation.queue_redraw()
+	_refresh_hud(true)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if ended:

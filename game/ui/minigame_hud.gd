@@ -203,9 +203,23 @@ func set_paused(value: bool) -> void:
 	else:
 		_pause_layer.hide()
 
+## Up and down walk the buttons of this menu and nothing else; the round behind it
+## is one large control the focus would otherwise land on.
+func _keep_focus_in(layer: Control) -> void:
+	var buttons := layer.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.visible)
+	for index in buttons.size():
+		var button: Button = buttons[index]
+		button.focus_neighbor_top = button.get_path_to(buttons[index - 1])
+		button.focus_neighbor_bottom = button.get_path_to(buttons[(index + 1) % buttons.size()])
+		button.focus_previous = button.focus_neighbor_top
+		button.focus_next = button.focus_neighbor_bottom
+		button.focus_neighbor_left = NodePath(".")
+		button.focus_neighbor_right = NodePath(".")
+
 func _focus_resume_button() -> void:
 	var button := find_child("ResumeButton", true, false) as Button
 	if button != null and _pause_layer.visible:
+		_keep_focus_in(_pause_layer)
 		button.grab_focus()
 
 func open_score_details() -> void:
@@ -412,7 +426,7 @@ func _build_confirm_layer() -> void:
 	body.add_child(_confirm_label)
 	var confirm_button := _add_action_button(body, "確定", _confirm_action, "primary")
 	confirm_button.name = "ConfirmAction"
-	_add_action_button(body, "返回暫停選單", func(): _confirm_layer.hide(); _pause_layer.show())
+	_add_action_button(body, "返回暫停選單", func(): _confirm_layer.hide(); _pause_layer.show(); _focus_resume_button())
 	_confirm_layer.hide()
 	add_child(_confirm_layer)
 
@@ -510,14 +524,19 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 func _ask_retry() -> void:
 	_confirm_kind = "retry"
 	_confirm_label.text = "這一局會不見，要重來嗎？"
-	_confirm_layer.show()
-	_confirm_layer.move_to_front()
+	_open_confirm()
 
 func _ask_leave() -> void:
 	_confirm_kind = "leave"
 	_confirm_label.text = "這一局不會算，要離開嗎？"
+	_open_confirm()
+
+## The question takes the focus, or a gamepad would still be walking the menu behind it.
+func _open_confirm() -> void:
 	_confirm_layer.show()
 	_confirm_layer.move_to_front()
+	_keep_focus_in(_confirm_layer)
+	(_confirm_layer.find_child("ConfirmAction", true, false) as Button).grab_focus()
 
 func _confirm_action() -> void:
 	_confirm_layer.hide()
