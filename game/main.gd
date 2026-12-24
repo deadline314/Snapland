@@ -180,6 +180,7 @@ var retake_target: Dictionary = {}
 var retake_practice_target: Dictionary = {}
 var retake_generation := 0
 var retake_saving := false
+var quit_unsaved := false
 ## Last contextual conversation id chosen for an island character (review/tests).
 var last_conversation_id := ""
 ## A quest result finished during a game is announced after returning to the park.
@@ -223,6 +224,7 @@ func _ready() -> void:
 	# A restored position decides the region the walker is really standing in.
 	_on_district_changed(world.standing_region())
 	Progress.changed.connect(_refresh)
+	Progress.save_failed.connect(_save_line.bind("剛剛的進度沒有存到。打開選單按「再存一次」就可以重試。"))
 	Localization.locale_changed.connect(_on_locale_changed)
 	Progress.achievement_unlocked.connect(_achievement_toast)
 	_refresh()
@@ -263,6 +265,8 @@ func show_title() -> void:
 	title_screen.quit_requested.connect(_quit_game)
 	title_screen.setup(Progress.prologue_seen or Progress.intro_seen or Progress.normal_count()>0,Progress.normal_count(),_title_prints())
 	_back_to_title()
+	if not Progress.load_news.is_empty(): _save_line(Progress.load_news,true)
+	Progress.load_news=""
 
 ## The three newest stickers the player printed, newest first.
 func _title_prints() -> Array[Texture2D]:
@@ -609,12 +613,17 @@ func _exit_tree() -> void:
 
 func _quit_game() -> void:
 	if quitting: return
+	# Asked once: a disk that stays full must not keep the player here for good.
+	var warned := quit_unsaved and Progress.save_trouble
+	if not Progress.save_progress() and not warned:
+		quit_unsaved=true
+		_save_line("剛剛沒有存到，所以先不關遊戲。清出一點硬碟空間再按一次離開，就會再存一次。")
+		return
 	quitting=true
 	_dispose_ensemble()
 	_dispose_retake()
 	_clear_boat_prologue()
 	world.blocked=true
-	Progress.save_progress()
 	audio.shutdown()
 	# Let the audio server consume stop commands before releasing the scene.
 	await get_tree().create_timer(0.15).timeout
@@ -1657,12 +1666,15 @@ func _show_pause() -> void:
 		_pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
 	if session!=null:
 		_pause_action(stack,"這款怎麼玩",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
-	var saved := Paper.label("自動存檔",16,Paper.TEAL)
+	var saved := Paper.label("上次沒有存到" if Progress.save_trouble else "自動存檔",16,Paper.CORAL if Progress.save_trouble else Paper.TEAL)
 	saved.name="PauseSavedStatus"
 	saved.size_flags_horizontal=Control.SIZE_SHRINK_END
 	saved.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	saved.autowrap_mode=TextServer.AUTOWRAP_OFF
 	modal_footer.add_child(saved)
+	if Progress.save_trouble:
+		var again := Paper.button("再存一次",_save_again,modal_footer)
+		again.name="PauseSaveAgainButton"
 	var leave := Paper.button("存檔後離開",_quit_game,modal_footer)
 	leave.name="PauseQuitButton"
 	leave.custom_minimum_size=Vector2(180,0)
@@ -1683,6 +1695,12 @@ func _pause_cover() -> AlbumCover:
 		counts+"　代幣 %d" % Progress.coins,
 		"" if picture!=null else "你還沒印過拍貼，去找一台拍貼機吧。")
 	return cover
+
+func _save_again() -> void:
+	var stored := Progress.save_progress()
+	(overlay.find_child("PauseSavedStatus",true,false) as Label).text="存好了" if stored else "還是沒有存到"
+	(overlay.find_child("PauseSaveAgainButton",true,false) as Button).visible=not stored
+	if stored: (overlay.find_child("PauseQuitButton",true,false) as Button).grab_focus()
 
 ## One small key under the pause menu's big lines.
 func _pause_action(stack: GridContainer,label: String,callback: Callable,node_name: String,motif: String) -> Button:
@@ -3923,6 +3941,27 @@ func _two_lines(message: String) -> String:
 	for place in range(4,message.length()-4):
 		if "，。！？".contains(message[place]) and absi(place*2-message.length())<absi(turn*2-message.length()): turn=place
 	return message if turn<0 else message.left(turn+1)+"\n"+message.substr(turn+1)
+
+## News about the save has to be seen wherever the player is. The title and every
+## open page hide the toast, so there it gets a strip of its own at the top.
+func _save_line(message: String, stays_on_title: bool = false) -> void:
+	if hud.visible:
+		_notice(message)
+		return
+	var home: Control=title_screen if stays_on_title else ui
+	var line := home.get_node_or_null("SaveNews") as Label
+	if line==null:
+		line=Paper.label("",20,Paper.INK)
+		line.name="SaveNews"
+		line.autowrap_mode=TextServer.AUTOWRAP_OFF
+		line.add_theme_stylebox_override("normal",toast.get_theme_stylebox("normal"))
+		home.add_child(line)
+	line.text=message
+	line.move_to_front()
+	line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP,Control.PRESET_MODE_MINSIZE,10)
+	if stays_on_title: return
+	await get_tree().create_timer(6.0).timeout
+	if is_instance_valid(line) and line.text==message: line.queue_free()
 
 func _notice(message: String) -> void:
 	message=_two_lines(message)

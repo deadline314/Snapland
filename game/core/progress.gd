@@ -4,9 +4,23 @@ const RenderQuality = preload("res://game/world/render_quality.gd")
 
 signal changed
 signal achievement_unlocked(id: String)
+## The first save that did not reach the disk; quiet again until one succeeds.
+signal save_failed
 
 const SAVE_FILE := "user://progress.json"
 const SAVE_VERSION := 1
+## What a player would miss, and the type it has to have in the file. A copy where
+## one of these is damaged borrows it from an older copy (load_progress).
+const KEPT_TYPES := {
+	"photos": TYPE_DICTIONARY, "achievements": TYPE_DICTIONARY, "quests": TYPE_DICTIONARY,
+	"visited": TYPE_DICTIONARY, "field_records": TYPE_DICTIONARY, "rides": TYPE_DICTIONARY,
+	"wishes": TYPE_DICTIONARY, "errands": TYPE_DICTIONARY, "refit": TYPE_DICTIONARY,
+	"prints": TYPE_ARRAY, "owned_clothes": TYPE_ARRAY, "wardrobe_rewarded_games": TYPE_ARRAY,
+}
+const NEWS_RECOVERED := "上次的存檔壞掉了，所以幫你打開前一份存好的進度。"
+const NEWS_REPAIRED := "存檔有一部分壞掉了，已經用前一份存好的進度補回來。"
+const NEWS_PARTLY := "存檔有一部分壞掉了，備份裡也沒有，其他的進度都還在。"
+const NEWS_LOST := "存檔壞掉了，也找不到能用的備份，只能從頭開始。壞掉的檔案還留著，沒有刪掉。"
 const MAX_COINS := 1000000
 ## Coins for the first bronze, silver and gold medal in each instant map game.
 const FIELD_MEDAL_COINS := [10, 20, 40]
@@ -116,6 +130,13 @@ var errands: Dictionary = {}
 var arrival_stamps: Dictionary = {}
 ## Parts, film, refits and best fights; every change goes through RefitLedger.
 var refit: Dictionary = RefitLedger.fresh()
+## The last save did not reach the disk.
+var save_trouble := false
+## One sentence for the player when the save had to be rescued; main shows it.
+var load_news := ""
+## Files the last load could not use. The next save moves them aside instead of
+## rotating them over a good backup.
+var _bad_files: Array[String] = []
 var _extra_fields: Dictionary = {}
 var _loading := false
 var _suppress_changed_save := false
@@ -1067,6 +1088,13 @@ func advance_quest(id: String, step: int) -> void:
 func save_progress() -> bool:
 	if not _guard_test_save_path("save"):
 		return false
+	var stored := _write_save()
+	var first_trouble := not stored and not save_trouble
+	save_trouble = not stored
+	if first_trouble: save_failed.emit()
+	return stored
+
+func _write_save() -> bool:
 	var path := _save_path()
 	var directory := path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(directory):
@@ -1139,24 +1167,21 @@ func save_progress() -> bool:
 		"errands": errands,
 	}, true)
 	var temporary := path + ".tmp"
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		push_error("Cannot write progress temporary file '%s': %s" % [temporary, error_string(FileAccess.get_open_error())])
+	if not _write_whole(temporary, JSON.stringify(payload, "\t")):
 		return false
-	file.store_string(JSON.stringify(payload, "\t"))
-	file.flush()
-	var write_error := file.get_error()
-	file.close()
-	if write_error != OK:
-		push_error("Cannot flush progress temporary file '%s': %s" % [temporary, error_string(write_error)])
+	if not _move_bad_files_aside():
 		return false
 	var backup := path + ".bak"
-	if FileAccess.file_exists(backup):
-		var remove_backup_error := DirAccess.remove_absolute(backup)
-		if remove_backup_error != OK:
-			push_error("Cannot replace progress backup '%s': %s" % [backup, error_string(remove_backup_error)])
-			return false
 	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup):
+			var remove_backup_error := DirAccess.remove_absolute(backup)
+			if remove_backup_error != OK:
+				# A copy marked read-only by hand would stop every later save.
+				FileAccess.set_read_only_attribute(backup, false)
+				remove_backup_error = DirAccess.remove_absolute(backup)
+			if remove_backup_error != OK:
+				push_error("Cannot replace progress backup '%s': %s" % [backup, error_string(remove_backup_error)])
+				return false
 		var backup_error := DirAccess.rename_absolute(path, backup)
 		if backup_error != OK:
 			push_error("Cannot preserve previous progress at '%s': %s" % [backup, error_string(backup_error)])
@@ -1169,30 +1194,106 @@ func save_progress() -> bool:
 		return false
 	return true
 
+## Writes `text` and reads it back: a full disk can cut a file short without an error.
+func _write_whole(place: String, text: String) -> bool:
+	var file := FileAccess.open(place, FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot write progress temporary file '%s': %s" % [place, error_string(FileAccess.get_open_error())])
+		return false
+	var whole := _put_text(file, text)
+	file.flush()
+	whole = whole and file.get_error() == OK
+	file.close()
+	if whole and FileAccess.get_file_as_bytes(place) == text.to_utf8_buffer():
+		return true
+	push_error("Progress temporary file '%s' is incomplete; the previous save is untouched." % place)
+	DirAccess.remove_absolute(place)
+	return false
+
+## On its own so a check can stand in for a full disk.
+func _put_text(file: FileAccess, text: String) -> bool:
+	return file.store_string(text)
+
+func _move_bad_files_aside() -> bool:
+	for place: String in _bad_files.duplicate():
+		if FileAccess.file_exists(place):
+			var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "")
+			var aside := "%s.broken-%s" % [place, stamp]
+			var number := 2
+			while FileAccess.file_exists(aside):
+				aside = "%s.broken-%s-%d" % [place, stamp, number]
+				number += 1
+			var error := DirAccess.rename_absolute(place, aside)
+			if error != OK:
+				push_error("Cannot set damaged progress file '%s' aside: %s" % [place, error_string(error)])
+				return false
+		_bad_files.erase(place)
+	return true
+
+## Reads the save, or the newest older copy that still opens: ".bak" is the save
+## before this one, ".old" the one the game was last opened with. ".old" is long
+## on the disk by the time power is lost, which the two newest may not be.
 func load_progress() -> void:
 	if not _guard_test_save_path("load"):
 		return
 	var path := _save_path()
-	var parsed := _read_save(path)
 	var backup := path + ".bak"
-	if parsed.is_empty() and (FileAccess.file_exists(path) or FileAccess.file_exists(backup)):
-		if FileAccess.file_exists(path):
-			push_error("Invalid progress data at '%s'; attempting backup." % path)
+	var oldest := path + ".old"
+	load_news = ""
+	_bad_files = []
+	var interrupted := not FileAccess.file_exists(path) and FileAccess.file_exists(backup)
+	if not interrupted and not FileAccess.file_exists(path):
+		# A rescue that stopped halfway: the damaged files are already aside.
+		interrupted = FileAccess.file_exists(oldest) and FileAccess.file_exists(path + ".tmp")
+	var expected := interrupted or FileAccess.file_exists(path)
+	var payload := {}
+	var source := ""
+	var hurt: Array[String] = []
+	for place: String in [path, backup, oldest]:
+		if not expected or not FileAccess.file_exists(place): continue
+		var found := _read_save(place)
+		if found.is_empty():
+			_bad_files.append(place)
+			continue
+		if source.is_empty():
+			source = place
+			payload = found
+			hurt = _damaged_fields(payload)
+			if not hurt.is_empty(): _bad_files.append(place)
 		else:
+			for key: String in hurt.duplicate():
+				if typeof(found.get(key)) == KEPT_TYPES[key]:
+					payload[key] = found[key]
+					hurt.erase(key)
+					load_news = NEWS_REPAIRED
+		if hurt.is_empty(): break
+	if source == path and not hurt.is_empty(): load_news = NEWS_PARTLY
+	if expected and source != path:
+		if interrupted:
 			push_warning("Progress file '%s' is missing; attempting backup '%s'." % [path, backup])
-		parsed = _read_save(backup)
-		if not parsed.is_empty():
-			push_warning("Recovered progress from backup '%s'." % backup)
-	if parsed.is_empty():
+		else:
+			push_error("Invalid progress data at '%s'; attempting backup." % path)
+		load_news = NEWS_LOST if source.is_empty() else NEWS_RECOVERED
+		if not source.is_empty(): push_warning("Recovered progress from backup '%s'." % source)
+	if source.is_empty():
 		_reset_memory()
 		return
-	_apply_save(parsed)
+	if source == path and _bad_files.is_empty():
+		var copy_error := DirAccess.copy_absolute(path, oldest)
+		if copy_error != OK: push_warning("Cannot keep an older copy of the progress at '%s': %s" % [oldest, error_string(copy_error)])
+	_apply_save(_validated_payload(payload, source))
 	var migrated_frames := _backfill_legacy_devil_photo_frames()
 	if migrated_frames and not save_progress():
 		push_error("Could not persist legacy gameplay thumbnail migration to '%s'." % path)
 	_suppress_changed_save = true
 	changed.emit()
 	_suppress_changed_save = false
+
+func _damaged_fields(payload: Dictionary) -> Array[String]:
+	var found: Array[String] = []
+	for key: String in KEPT_TYPES:
+		if payload.has(key) and typeof(payload[key]) != KEPT_TYPES[key]: found.append(key)
+	return found
 
 ## Onboarding lines the player has already had (game/ui/coach.gd). Kept as a plain
 ## list among the save's extra fields; a damaged one only means a line shows twice.
@@ -1351,6 +1452,11 @@ func _read_save(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
+	# A virus scanner or a sync tool may hold the file for a moment.
+	for _attempt in 3:
+		if file != null: break
+		OS.delay_msec(120)
+		file = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		push_error("Cannot read progress file '%s': %s" % [path, error_string(FileAccess.get_open_error())])
 		return {}
@@ -1361,7 +1467,7 @@ func _read_save(path: String) -> Dictionary:
 	if parse_error != OK or typeof(json.data) != TYPE_DICTIONARY:
 		push_error("Corrupt progress file '%s' at line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return {}
-	return _validated_payload(json.data, path)
+	return json.data
 
 func _validated_payload(payload: Dictionary, path: String) -> Dictionary:
 	var result := payload.duplicate(true)
@@ -1562,12 +1668,11 @@ func _apply_save(payload: Dictionary) -> void:
 	var loaded_photos: Variant = payload.get("photos", {})
 	if typeof(loaded_photos) == TYPE_DICTIONARY:
 		for key in loaded_photos:
-			if typeof(loaded_photos[key]) == TYPE_DICTIONARY:
-				photos[str(key)] = loaded_photos[key]
+			photos[str(key)] = _repaired_photo(loaded_photos[key])
 	var loaded_achievements: Variant = payload.get("achievements", {})
 	if typeof(loaded_achievements) == TYPE_DICTIONARY:
 		for key in loaded_achievements:
-			if loaded_achievements[key] == true:
+			if _is_yes(loaded_achievements[key]):
 				achievements[str(key)] = true
 	var loaded_quests: Variant = payload.get("quests", {})
 	if typeof(loaded_quests) == TYPE_DICTIONARY:
@@ -1591,7 +1696,7 @@ func _apply_save(payload: Dictionary) -> void:
 	var loaded_visited: Variant = payload.get("visited", {})
 	if typeof(loaded_visited) == TYPE_DICTIONARY:
 		for key in loaded_visited:
-			if loaded_visited[key] == true:
+			if _is_yes(loaded_visited[key]):
 				visited[str(key)] = true
 	intro_seen = payload.get("intro_seen", false) == true
 	prologue_seen = payload.get("prologue_seen", true) == true
@@ -1658,7 +1763,7 @@ func _apply_save(payload: Dictionary) -> void:
 	var loaded_stamps: Variant = payload.get("arrival_stamps", {})
 	if typeof(loaded_stamps) == TYPE_DICTIONARY:
 		for key: Variant in loaded_stamps:
-			if loaded_stamps[key] == true and SUPPORTED_REGIONS.has(str(key)) and str(key) != "welcome":
+			if _is_yes(loaded_stamps[key]) and SUPPORTED_REGIONS.has(str(key)) and str(key) != "welcome":
 				arrival_stamps[str(key)] = true
 	if not payload.has("attempted_games"):
 		for definition: Dictionary in GameCatalog.all_definitions():
@@ -1666,6 +1771,20 @@ func _apply_save(payload: Dictionary) -> void:
 			if not attempted_games.has(definition.id) and (photos.has(identity.photo_id) or photos.has(identity.devil_photo_id)):
 				attempted_games.append(definition.id)
 	_loading = false
+
+## A card counts as collected even when its details are damaged.
+func _repaired_photo(value: Variant) -> Dictionary:
+	if not value is Dictionary: return {}
+	var card: Dictionary = value
+	for key: String in ["frames", "original_frames"]:
+		if card.has(key) and not card[key] is Array: card.erase(key)
+	if card.has("acquisition_method") and not card.acquisition_method is String: card.erase("acquisition_method")
+	return card
+
+## Only a real true: comparing text or a number with one is a script error, and
+## it would stop the load halfway with the rest of the save missing.
+func _is_yes(value: Variant) -> bool:
+	return value is bool and value
 
 func _apply_loaded_setting(key: String, value: Variant) -> void:
 	if not DEFAULT_SETTINGS.has(key):

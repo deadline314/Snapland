@@ -325,6 +325,7 @@ func _cleanup_fake_userdata() -> void:
 		return
 	for path in _protected_paths():
 		DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(_fixture_userdata.path_join("progress.json.old"))
 	# Godot creates timestamped logs while opening the child project. This path is
 	# uniquely owned by the fixture name, so remove only files in that exact log dir.
 	var logs_dir := _fixture_userdata.path_join("logs")
@@ -346,7 +347,7 @@ func _cleanup_fake_userdata() -> void:
 func _cleanup_temp_fixture() -> void:
 	# Remove only paths created in this test's unique root, including partial stages.
 	var positive_save := _fixture_root.path_join("positive-save/progress.json")
-	for suffix: String in ["", ".bak", ".tmp"]:
+	for suffix: String in ["", ".bak", ".tmp", ".old"]:
 		DirAccess.remove_absolute(positive_save + suffix)
 	DirAccess.remove_absolute(positive_save.get_base_dir())
 	for path: String in _fixture_files:
