@@ -1243,6 +1243,7 @@ func _label(text: String, pos: Vector3, size := 32, color := CREAM) -> Label3D:
 	label.visibility_range_end = 34.0
 	label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	add_child(label)
+	if is_instance_valid(occlusion_controller): occlusion_controller.register_sign(label)
 	return label
 
 func _local_label(text: String, pos: Vector3, size: int, color: Color = CREAM) -> Label3D:

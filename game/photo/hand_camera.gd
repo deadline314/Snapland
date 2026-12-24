@@ -25,6 +25,14 @@ const COMPANY := 4.5
 const NEARBY := 9.0
 const RAISE := 0.38
 const DEVELOP := 0.55
+## A board reaches this far past its lettering.
+const BOARD_EDGE := 0.35
+## Two people closer than this to one line of sight overlap in the picture.
+const SHOULDERS := 1.1
+## Bigger batches are grass and pebbles.
+const BATCH_LIMIT := 400
+## Seconds between two looks at what stands in the way.
+const LOOK_AGAIN := 0.1
 
 var world: Node3D
 var manual := false
@@ -46,6 +54,12 @@ var _names: Array[String] = []
 ## Who the picture is about; nothing may stand between them and the lens.
 var _sitters: Array[Vector3] = []
 var _solids: Dictionary = {}
+## Upright lettering close enough to come between the lens and somebody.
+var _signs: Array[Label3D] = []
+var _batches: Dictionary = {}
+var _since_look := 0.0
+## Sharpest distance: between where the player stands and where they are drawn.
+var _focus_at := REACH
 var _zone := ""
 ## What somebody asked for and this picture already has.
 var _wish := ""
@@ -73,10 +87,12 @@ func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
 	_focus = lens.focus_depth
 	_near = lens.near
 	world.holding_camera = true
+	world.occlusion_controller.set_resting(true)
 	world._set_interaction_marker(null)
 	world.show_walker(false)
 	_stand_in()
 	_call_together()
+	_signs = _signs_near()
 	world.get_tree().call_group("wish_corners", "hush", true)
 	_visitors("gather", [_figure.global_position, (world._view_basis as Basis).x])
 	_open_shutter()
@@ -85,6 +101,7 @@ func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
 	_lamp.light_energy = 1.5 if zone != "welcome" or str(world.active_time_phase) == "night" else 0.5
 	_share = 1.0 if _still else 0.0
 	_point()
+	_clear_signs()
 
 
 func _exit_tree() -> void:
@@ -96,10 +113,15 @@ func put_back() -> void:
 	if not is_instance_valid(world): return
 	for place in _places(): place.residents.listen([])
 	_visitors("release")
+	for sprite in _people(): _step_forward(sprite, 1.0)
+	_signs.clear()
+	_solids.clear()
+	_batches.clear()
 	if is_instance_valid(_figure): _figure.queue_free()
 	if is_instance_valid(_lamp): _lamp.queue_free()
 	world.show_walker(true)
 	world.holding_camera = false
+	if is_instance_valid(world.occlusion_controller): world.occlusion_controller.set_resting(false)
 	if world.is_inside_tree(): world.get_tree().call_group("wish_corners", "hush", false)
 	var lens: Camera3D = world.camera
 	if is_instance_valid(lens):
@@ -245,7 +267,6 @@ func _find_side() -> void:
 		if cost < least:
 			least = cost
 			turn = angle
-	_solids.clear()
 
 
 ## The districts are built as a few big meshes, so their boxes say nothing: ask
@@ -253,9 +274,144 @@ func _find_side() -> void:
 func _covers(thing: MeshInstance3D, from: Vector3, to: Vector3) -> bool:
 	if thing == null or thing.mesh == null or not thing.is_visible_in_tree() or thing.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: return false
 	var into := thing.global_transform.affine_inverse()
-	if not _solids.has(thing.mesh): _solids[thing.mesh] = thing.mesh.generate_triangle_mesh()
-	var solid: TriangleMesh = _solids[thing.mesh]
+	var solid := _solid(thing.mesh)
 	return solid != null and not solid.intersect_segment(into * from, into * to).is_empty()
+
+
+## Every sign in reach. Lettering that turns to the lens has no board behind it.
+func _signs_near() -> Array[Label3D]:
+	var found: Array[Label3D] = []
+	for place in _places():
+		for label: Label3D in place.find_children("*", "Label3D", true, false):
+			if label.billboard != BaseMaterial3D.BILLBOARD_DISABLED or label in found: continue
+			if absf(label.global_basis.z.normalized().y) > 0.5: continue
+			if label.global_position.distance_to(_figure.global_position) < REACH: found.append(label)
+	return found
+
+
+## The pictures of everybody who can be in the frame, the player's first.
+func _people() -> Array[Sprite3D]:
+	var found: Array[Sprite3D] = []
+	if is_instance_valid(_figure): found.append(_figure)
+	var figures := _neighbours(NEARBY).map(func(row: Array) -> Node3D: return row[0])
+	if is_instance_valid(world.get("homecomers")): figures.append_array(world.homecomers.figures)
+	for figure: Node3D in figures:
+		for sprite: Node in figure.find_children("*", "Sprite3D", false, false): found.append(sprite)
+	return found
+
+
+## Whoever a sign would cover is drawn in front of it, along the same line of
+## sight, so size and place in the picture stay as they are. The sign itself, its
+## light and its shadow are left alone. The player came to be seen, so for them any
+## solid thing counts; whoever minds a stall stays behind its counter.
+func _clear_signs() -> void:
+	var from := _stand(turn)
+	var facing := Basis.looking_at(_aim - from)
+	var near := _clear_from(from)
+	var people := _people()
+	var hidden: Array[Sprite3D] = []
+	for sprite in people:
+		var at := sprite.global_position
+		if (at - from).dot(-facing.z) <= near: continue
+		if _under_sign(at, from, facing) or (sprite == _figure and _covered(at, from, facing)): hidden.append(sprite)
+	for sprite in people:
+		var way := sprite.global_position - from
+		var depth := way.dot(-facing.z)
+		var forward := sprite in hidden
+		# Anyone standing before them comes along, so nobody changes places.
+		for other in hidden:
+			var gap := sprite.global_position - other.global_position
+			if gap.dot(-facing.z) < 0.0 and absf(gap.dot(facing.x)) < SHOULDERS: forward = true
+		# Just behind the plane where the lens begins to see, nearest first.
+		var drawn := near + 0.0005 + (depth - near) * 0.0001
+		_step_forward(sprite, share_for(near, depth, drawn) if forward and drawn < depth else 1.0)
+	_focus_at = REACH if _figure not in hidden else (near + REACH) * 0.5
+
+
+## The engine blends the depth it stores, not the distance: 1 is where the figure
+## stands and 0 is the plane where the lens begins to see.
+static func share_for(near: float, depth: float, drawn: float) -> float:
+	return (1.0 - near / drawn) / (1.0 - near / depth)
+
+
+func _step_forward(sprite: Sprite3D, share: float) -> void:
+	var paint := sprite.material_override as ShaderMaterial
+	if paint != null: paint.set_shader_parameter("lens_share", share)
+
+
+## True when the board round some lettering lies over a face. `at` is the spot
+## between the soles.
+func _under_sign(at: Vector3, from: Vector3, facing: Basis) -> bool:
+	for label in _signs:
+		if not is_instance_valid(label) or not (label.get_parent() as Node3D).is_visible_in_tree(): continue
+		var onto := label.global_transform.affine_inverse()
+		var board := label.get_aabb()
+		var room := Rect2(board.position.x, board.position.y, board.size.x, board.size.y).grow(BOARD_EDGE)
+		for point in _face(at, facing):
+			var start := onto * from
+			var end := onto * point
+			if start.z * end.z >= 0.0: continue
+			var on_way := start.z / (start.z - end.z)
+			if room.has_point(Vector2(lerpf(start.x, end.x, on_way), lerpf(start.y, end.y, on_way))): return true
+	return false
+
+
+## The same for everything else the lens does not already leave out. Butterflies
+## and drifting ash only pass by.
+func _covered(at: Vector3, from: Vector3, facing: Basis) -> bool:
+	var scenario := world.get_world_3d().scenario
+	for point in _face(at, facing):
+		var start := from.move_toward(point, _clear_from(from))
+		for id: int in RenderingServer.instances_cull_ray(start, point, scenario):
+			var thing := instance_from_id(id) as GeometryInstance3D
+			if thing == null or thing == world.lens_finish or thing.find_parent("WorldAmbience") != null: continue
+			if _meets(thing, start, point, facing): return true
+	return false
+
+
+func _face(at: Vector3, facing: Basis) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for up: float in [1.8, 1.4, 1.0]:
+		for across: float in [-0.35, 0.0, 0.35]: points.append(at + Vector3(0, up, 0) + facing.x * across)
+	return points
+
+
+func _meets(thing: GeometryInstance3D, from: Vector3, to: Vector3, facing: Basis) -> bool:
+	if thing is MeshInstance3D: return _covers(thing, from, to)
+	if not thing.is_visible_in_tree() or thing.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY: return false
+	if thing is Sprite3D: return _picture_covers(thing, from, to, facing)
+	var batch := thing as MultiMeshInstance3D
+	if batch == null or batch.multimesh == null or batch.multimesh.mesh == null or batch.multimesh.instance_count > BATCH_LIMIT: return false
+	if not _batches.has(batch):
+		var places: Array[Transform3D] = []
+		for index in batch.multimesh.instance_count:
+			var place := batch.global_transform * batch.multimesh.get_instance_transform(index)
+			if absf(place.basis.determinant()) > 0.000001: places.append(place.affine_inverse())
+		_batches[batch] = places
+	var body := batch.multimesh.mesh.get_aabb()
+	for onto: Transform3D in _batches[batch]:
+		var start := onto * from
+		if body.has_point(start) or body.intersects_segment(start, onto * to) != null: return true
+	return false
+
+
+## Lamp posts and trees are pictures that turn to the lens. People are too, but
+## somebody standing before somebody else is what a group photo is.
+func _picture_covers(thing: Sprite3D, from: Vector3, to: Vector3, facing: Basis) -> bool:
+	var paint := thing.material_override as ShaderMaterial
+	if thing.texture == null or paint == null or int(paint.get_shader_parameter("motion_kind")) != 0: return false
+	var depth := (thing.global_position - from).dot(-facing.z)
+	var whole := (to - from).dot(-facing.z)
+	if depth <= 0.0 or depth >= whole: return false
+	var spot := from.lerp(to, depth / whole) - thing.global_position
+	var size := thing.global_basis.get_scale() * thing.pixel_size
+	return thing.get_item_rect().has_point(Vector2(spot.dot(facing.x) / size.x, -spot.dot(facing.y) / size.y))
+
+
+func _solid(shape: Mesh) -> TriangleMesh:
+	if shape == null: return null
+	if not _solids.has(shape): _solids[shape] = shape.generate_triangle_mesh()
+	return _solids[shape]
 
 
 func _way(angle: float) -> Vector3:
@@ -313,6 +469,10 @@ func advance(delta: float) -> void:
 		finished.emit(taken)
 		return
 	_point()
+	_since_look += delta
+	if _since_look >= LOOK_AGAIN:
+		_since_look = 0.0
+		_clear_signs()
 	_wish = Wishes.line(Wishes.closest(_save().wishes, {"who": company(), "zone": _zone, "phase": str(world.active_time_phase), "pose": pose, "source": "walk:" + _zone}))
 	if _busy > 0.0:
 		_busy -= delta
@@ -387,13 +547,14 @@ func snap() -> void:
 	if _busy > 0.0 or _closing or _share < 1.0 or shots.size() >= SHOTS: return
 	_busy = DEVELOP
 	_point()
+	_clear_signs()
 	var number := shots.size()
 	var row := {"image": null, "pose": pose, "guest": false, "who": company(), "phase": str(world.active_time_phase)}
 	shots.append(row)
 	flash(number)
 	cue.emit("shutter")
 	if DisplayServer.get_name() == "headless": return
-	if is_instance_valid(world.lens_finish): world.lens_finish.pull_focus(REACH)
+	if is_instance_valid(world.lens_finish): world.lens_finish.pull_focus(_focus_at)
 	_booth.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	if not is_instance_valid(_booth): return

@@ -201,6 +201,7 @@ func _check_run() -> void:
 	await _frames(3)
 	await _booth_fun(world)
 	await _hold_up(world)
+	await _behind_sign(world)
 	await _stand_ins(world)
 	await _grant(world)
 	_check(is_instance_valid(world.print_wall) and not world._point_by_id("booth:plaza").is_empty(), "the plaza has the sticker wall and its machine")
@@ -256,6 +257,38 @@ func _hold_up(world: Node3D) -> void:
 	machine.press("close")
 	await _frames(3)
 	_check(_main.modal_kind == "" and world.player.visible and not world.holding_camera, "and the walk goes on")
+
+
+## Behind a sign the player is drawn in front of it, and nothing else moves.
+func _behind_sign(world: Node3D) -> void:
+	var board: Label3D = world.get_node("WelcomeWayfinding/Avenue/Title")
+	var toward := Vector3(world.CAMERA_OFFSET.x, 0, world.CAMERA_OFFSET.z).normalized()
+	for step: float in [-0.7, 3.0]:
+		var spot: Vector3 = board.global_position + toward * step
+		spot.y = world.ground_surface_y(spot) + 0.1
+		world.place_player(spot)
+		await _frames(3)
+		_check(_main._raise_camera(), "the camera comes up near a sign")
+		var camera: Control = _main.photo_park.camera
+		if not is_instance_valid(camera): return
+		camera.turn = 0.0
+		camera.advance(1.0)
+		var share := float(camera._figure.material_override.get_shader_parameter("lens_share"))
+		var from: Vector3 = camera._lens.global_position
+		var ahead: Vector3 = -camera._lens.global_basis.z
+		var stands: float = (camera._figure.global_position - from).dot(ahead)
+		var near: float = camera._lens.near
+		var drawn := near / (1.0 - share * (1.0 - near / stands))
+		if step < 0.0: _check(share < 1.0 and drawn < (board.global_position - from).dot(ahead), "the sign is behind the player's face in the picture: %.3f" % share)
+		else: _check(is_equal_approx(share, 1.0), "in front of the sign nothing changes: %.3f" % share)
+		# The lettering needs a moment to come back; the camera takes longer to rise.
+		world.occlusion_controller._process(camera.RAISE)
+		_check(world.occlusion_controller.resting and is_zero_approx(board.transparency), "the photograph shows the sign as it was built")
+		camera.lower()
+		camera.advance(1.0)
+		camera.advance(1.0)
+		await _frames(2)
+		_check(not world.occlusion_controller.resting, "the walk has its openings back")
 
 
 ## The painted boards by the avenue: off the walk, with a mark to stand on, and

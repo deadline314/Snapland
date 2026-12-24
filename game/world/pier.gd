@@ -20,6 +20,7 @@ static func build(world: Node3D) -> Node3D:
 	world.add_child(pier)
 	pier.assemble()
 	pier.settle()
+	for words: Label3D in pier.find_children("*", "Label3D", true, false): world.occlusion_controller.register_sign(words)
 	return pier
 
 

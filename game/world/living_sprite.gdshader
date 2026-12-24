@@ -26,6 +26,9 @@ uniform vec4 actor_light = vec4(1.0, 1.0, 1.0, 0.0);
 uniform float portrait_fill : hint_range(0.0, 0.5) = 0.0;
 // Body lean in metres at the crown; the soles stay planted.
 uniform float lean = 0.0;
+// Below 1 the figure is drawn closer along its own line of sight, up to the near
+// plane at 0: same size and place on screen, but in front of a sign (hand_camera.gd).
+uniform float lens_share = 1.0;
 
 varying float neglect;
 
@@ -64,6 +67,7 @@ void vertex() {
 		VERTEX.x += sway * motion * root_safe_weight;
 	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
+	Z_CLIP_SCALE = lens_share;
 }
 
 void fragment() {

@@ -513,13 +513,57 @@ func _test_billboard_reveal() -> void:
 	controller.set_reveal_visual(sprite, true)
 	controller.refresh_visibility()
 	assert(controller.statistics().active, "a low foreground piece can cover boots before the body")
+	await _test_sign_lettering(world, controller)
 	var owned := StandardMaterial3D.new()
 	sprite.material_overlay = owned
 	controller.set_walk_protection(true)
 	controller.release()
+	assert(world.find_children("*", "Label3D", true, false).all(func(label: Label3D) -> bool: return is_zero_approx(label.transparency)), "release brings every sign back")
 	assert(sprite.material_overlay == owned, "the controller never overrides a scene's replacement")
 	viewport.queue_free()
 	await process_frame
+
+
+## Words between the camera and the figure step back smoothly and return; words
+## behind the figure, beside it or painted on the ground stay as they are.
+func _test_sign_lettering(world: Node3D, controller) -> void:
+	var signs := {}
+	for row: Array in [["front", Vector3(0, 1.2, 2.0)], ["behind", Vector3(0, 1.2, -2.0)], ["beside", Vector3(5.0, 1.2, 2.0)], ["ground", Vector3(0, 0.3, 2.0)]]:
+		var label := Label3D.new()
+		label.text = "SIGN"
+		label.position = row[1]
+		if row[0] == "ground": label.rotation.x = -PI * 0.5
+		world.add_child(label)
+		controller.register_sign(label)
+		signs[row[0]] = label
+	var front: Label3D = signs.front
+	var ink := front.modulate
+	await process_frame
+	controller.refresh_signs()
+	controller._fade_signs(OcclusionControllerScript.FADE_SECONDS * 0.5)
+	assert(front.transparency > 0.1 and front.transparency < OcclusionControllerScript.SIGN_FADE - 0.1, "the lettering fades over a moment")
+	controller._fade_signs(OcclusionControllerScript.FADE_SECONDS)
+	assert(is_equal_approx(front.transparency, OcclusionControllerScript.SIGN_FADE) and front.visible and front.modulate == ink, "faded lettering keeps its own colour and visibility")
+	for spot: String in ["behind", "beside", "ground"]: assert(is_zero_approx(signs[spot].transparency), "lettering that covers nobody stays: " + spot)
+	controller.set_resting(true)
+	controller.set_reduced_motion(true)
+	controller._fade_signs(0.0)
+	assert(is_zero_approx(front.transparency) and not controller.statistics().active, "another lens sees the sign and the building as built, at once with reduced motion")
+	controller.set_resting(false)
+	controller._fade_signs(0.0)
+	assert(is_equal_approx(front.transparency, OcclusionControllerScript.SIGN_FADE), "back on the walk the lettering gives way again")
+	signs.beside.free()
+	controller.refresh_signs()
+	assert(controller._signs.size() == 3, "a freed sign is forgotten")
+	controller.set_reduced_motion(false)
+	front.position = Vector3(5.0, 1.2, 2.0)
+	controller.refresh_signs()
+	controller._fade_signs(1.0)
+	assert(is_zero_approx(front.transparency) and controller._sign_fades.is_empty(), "the lettering is back once nobody is behind it")
+	front.position = Vector3(0, 1.2, 2.0)
+	controller.refresh_signs()
+	controller._fade_signs(1.0)
+	assert(front.transparency > 0.5, "still faded when the controller is released")
 
 
 func _path_midpoint(camera: Camera3D, player: Node3D) -> Vector3:

@@ -25,6 +25,10 @@ const VISUAL_MARGIN_PX := 4.0
 ## centre, lets a covered face open the view even when the torso is clear.
 const HEAD_SAMPLE_FRACTION := 0.6
 const ANKLE_SAMPLE_FRACTION := 0.88
+## Lettering in front of the figure steps back by this much, so the words on a
+## sign never run across the person behind it.
+const SIGN_FADE := 0.9
+const SIGN_REACH := 10.0
 
 var player: Node3D
 var camera: Camera3D
@@ -32,6 +36,8 @@ var camera: Camera3D
 ## centred and sized on what is actually drawn instead of a 1.9m vertical guess.
 var reveal_visual: SpriteBase3D
 var reduced_motion := false
+## Set while another lens frames the scene: the opening follows this camera only.
+var resting := false
 var _coastal_materials: Dictionary = {}
 var _standard_materials: Dictionary = {}
 var _shader_material: ShaderMaterial
@@ -39,6 +45,10 @@ var _ray_query: PhysicsRayQueryParameters3D
 var _ray_exclusions: Array[RID] = []
 var _building_groups: Array[Dictionary] = []
 var _label_groups: Dictionary = {}
+var _signs: Array = []
+## Signs over the figure right now, and how far each one has faded, by instance id.
+var _covering: Dictionary = {}
+var _sign_fades: Dictionary = {}
 var _foremost: ShaderMaterial
 var _protecting := false
 var _collider_to_group: Dictionary = {}
@@ -276,6 +286,50 @@ func register_visibility_label(target: Label3D) -> void:
 	_capture_labels.append(target)
 
 
+## Any sign or name tag in the park. Its lettering fades while it is between the
+## camera and the figure; board, light and shadow stay as built.
+func register_sign(target: Label3D) -> void:
+	_signs.append(target)
+
+
+func refresh_signs() -> void:
+	_covering.clear()
+	var frame := {} if resting else _reveal_frame()
+	if frame.is_empty() or not is_instance_valid(player): return
+	var centre := camera.unproject_position(frame.centre)
+	# The painted body fills the middle of its canvas.
+	var half := Vector2(centre.distance_to(camera.unproject_position(frame.centre + frame.half_right)) * 0.5,
+		centre.distance_to(camera.unproject_position(frame.centre + frame.half_up)) * 0.9)
+	var body := Rect2(centre - half, half * 2.0)
+	var depth := -camera.to_local(frame.centre).z
+	for index in range(_signs.size() - 1, -1, -1):
+		var label: Variant = _signs[index]
+		if not is_instance_valid(label):
+			_signs.remove_at(index)
+			continue
+		if label.global_position.distance_squared_to(player.global_position) > SIGN_REACH * SIGN_REACH: continue
+		# One character is a marker or an emblem, not lettering.
+		if label.text.length() < 2 or not label.is_visible_in_tree(): continue
+		if label.billboard == BaseMaterial3D.BILLBOARD_DISABLED and absf(label.global_basis.z.normalized().y) > 0.5: continue
+		if -camera.to_local(label.global_position).z >= depth or not _label_rect(label).intersects(body): continue
+		var id: int = label.get_instance_id()
+		_covering[id] = true
+		if not _sign_fades.has(id): _sign_fades[id] = 0.0
+
+
+func _fade_signs(delta: float) -> void:
+	for id: int in _sign_fades.keys():
+		var label := instance_from_id(id) as Label3D
+		if label == null:
+			_sign_fades.erase(id)
+			continue
+		var target := 1.0 if _covering.has(id) else 0.0
+		var weight: float = target if reduced_motion else move_toward(_sign_fades[id], target, delta / FADE_SECONDS)
+		label.transparency = weight * SIGN_FADE
+		if weight == 0.0: _sign_fades.erase(id)
+		else: _sign_fades[id] = weight
+
+
 func finish_building(blocker: CollisionObject3D) -> bool:
 	if not _capture_active:
 		return false
@@ -339,7 +393,7 @@ func refresh_visibility() -> void:
 	_ray_samples += 1
 	_active_group_id = 0
 	_active_group_ids.clear()
-	if _building_groups.is_empty() or not is_instance_valid(player) or not is_instance_valid(camera) or _ray_query == null:
+	if resting or _building_groups.is_empty() or not is_instance_valid(player) or not is_instance_valid(camera) or _ray_query == null:
 		return
 	var frame := _reveal_frame()
 	var samples: Array[Vector3] = [player.global_position + Vector3.UP * 1.0]
@@ -380,6 +434,12 @@ func _collect_blockers(space: PhysicsDirectSpaceState3D, body_point: Vector3) ->
 			if _active_group_id == 0:
 				_active_group_id = group_id
 		_ray_exclusions.append(collider.get_rid())
+
+
+func set_resting(value: bool) -> void:
+	resting = value
+	refresh_visibility()
+	refresh_signs()
 
 
 func set_reduced_motion(value: bool) -> void:
@@ -426,6 +486,12 @@ func release() -> void:
 	_restore_capture_labels()
 	_building_groups.clear()
 	_label_groups.clear()
+	_covering.clear()
+	for id: int in _sign_fades:
+		var label := instance_from_id(id) as Label3D
+		if label != null: label.transparency = 0.0
+	_sign_fades.clear()
+	_signs.clear()
 	_coastal_materials.clear()
 	_standard_materials.clear()
 	_collider_to_group.clear()
@@ -445,11 +511,13 @@ func _physics_process(delta: float) -> void:
 	if _sample_elapsed >= SAMPLE_INTERVAL:
 		_sample_elapsed = fposmod(_sample_elapsed, SAMPLE_INTERVAL)
 		refresh_visibility()
+		refresh_signs()
 
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(camera):
 		return
+	_fade_signs(delta)
 	var target_weight := 1.0 if not _active_group_ids.is_empty() else 0.0
 	if target_weight == 0.0 and _fade_weight == 0.0 and _published_weight == 0.0:
 		_refresh_registered_labels()
@@ -614,15 +682,10 @@ func _refresh_registered_labels() -> void:
 				label.modulate = modulate
 
 
-func _label_overlaps_mask(label: Label3D) -> bool:
-	if not is_instance_valid(player) or not is_instance_valid(camera) or _last_radius_px <= 0.0:
-		return false
-	var label_center := label.global_position
-	if -camera.to_local(label_center).z >= -camera.to_local(player.global_position + Vector3.UP).z:
-		return false
+func _label_rect(label: Label3D) -> Rect2:
 	var bounds := label.get_aabb()
 	if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
-		return camera.unproject_position(label_center).distance_to(_last_center_px) <= _last_radius_px
+		return Rect2(camera.unproject_position(label.global_position), Vector2.ZERO)
 	var minimum := Vector2(INF, INF)
 	var maximum := Vector2(-INF, -INF)
 	for corner_index in range(8):
@@ -635,6 +698,18 @@ func _label_overlaps_mask(label: Label3D) -> bool:
 		var screen_corner := camera.unproject_position(world_corner)
 		minimum = minimum.min(screen_corner)
 		maximum = maximum.max(screen_corner)
+	return Rect2(minimum, maximum - minimum)
+
+
+func _label_overlaps_mask(label: Label3D) -> bool:
+	if not is_instance_valid(player) or not is_instance_valid(camera) or _last_radius_px <= 0.0:
+		return false
+	var label_center := label.global_position
+	if -camera.to_local(label_center).z >= -camera.to_local(player.global_position + Vector3.UP).z:
+		return false
+	var room := _label_rect(label)
+	var minimum := room.position
+	var maximum := room.end
 	var closest := Vector2(clampf(_last_center_px.x, minimum.x, maximum.x), clampf(_last_center_px.y, minimum.y, maximum.y))
 	return closest.distance_to(_last_center_px) <= _last_radius_px
 

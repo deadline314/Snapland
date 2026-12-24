@@ -297,6 +297,7 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 	Kit.box(sign, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.07, 0.04), Vector3(width + 0.24, 0.07, 0.42), surface(world, look.roof))
 	var name_label := Kit.label(sign, title, Vector3(0.2, BOARD_Y + 0.08, 0.075), TITLE_SIZE, look.ink)
 	_pin(name_label, look.ink)
+	world.occlusion_controller.register_sign(name_label)
 	# The game's glyph on a small enamel plate bolted over the board's corner.
 	var plate_at := Vector3(-width * 0.5 + 0.08, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.12, 0.12)
 	Kit.box(sign, plate_at, Vector3(0.66, 0.66, 0.06), Showroom.enamel(world, (row.color as Color).lerp(Color("#39444a"), 0.45)))

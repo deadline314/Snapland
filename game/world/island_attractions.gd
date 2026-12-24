@@ -161,6 +161,7 @@ func _build_tide_carousel() -> void:
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(sign)
 	_world.local_sign_labels.append(sign)
+	_world.occlusion_controller.register_sign(sign)
 	_geometry_parent = null
 
 func _process(delta: float) -> void:
