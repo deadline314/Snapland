@@ -38,6 +38,8 @@ func _run() -> void:
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	for setting: String in ["roaming_thief", "island_events"]: Progress.settings[setting] = false
+	# The rides have their power.
+	Progress.mark_lesson_seen("first-loop")
 	_main = MainScene.instantiate()
 	add_child(_main)
 	await _frames(12)

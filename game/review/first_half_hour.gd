@@ -31,6 +31,8 @@ const LEG_LIMIT := 240.0
 ## How long the note may say nothing while the walker has the park.
 const BLANK := 1.0
 const BUDGET := 30.0 * 60.0
+## Minutes from having the controls to having seen what one print does.
+const LOOP_LIMIT := 5.0
 const MODES := {"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT, "move_up": Vector2.UP, "move_down": Vector2.DOWN}
 ## The order used when nothing on screen names a next stop.
 const FIXED: Array[String] = ["guide", "quest-002", "quest-001", "explore-002", "game-004", "ride:pier_coaster", "explore-001", "explore-003", "game-001", "gate"]
@@ -161,6 +163,10 @@ func _process(delta: float) -> void:
 	if Progress.prints.size() >= 1: _first("print", "第一張自己印的拍貼")
 	if Progress.rides.values().any(func(row: Dictionary) -> bool: return row.pasted): _first("ride_whole", "第一座設施亮起來")
 	if world.standing_region() != "welcome": _first("district", "走進第二區：" + Routes.title(world.standing_region()))
+	if main.modal_kind == "first_light": _first("light", "看到園區因為這張拍貼亮起來")
+	if _follow and firsts.has("control") and not firsts.has("light") and not firsts.has("late") and clock - float(firsts.control) > LOOP_LIMIT * 60.0:
+		_first("late", "還沒看到園區亮起來")
+		failures.append("可以走動之後 %.0f 分鐘，還沒看到園區因為拍貼亮起來" % LOOP_LIMIT)
 	if main.encounters.active:
 		_first("fight", "第一場架")
 		if _follow and not firsts.has("print"): failures.append("還沒印第一張拍貼就打架了")
@@ -357,6 +363,7 @@ func _settle() -> void:
 		if main.encounters.active: await _fight()
 		elif main.modal_kind == "dialogue": await _read()
 		elif main.modal_kind == "machine": await _print()
+		elif main.modal_kind == "first_light": await _until(func() -> bool: return main.modal_kind != "first_light", 40.0)
 		elif main.modal_kind != "" and main.session == null:
 			await _wait(LOOK)
 			main._close()

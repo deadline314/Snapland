@@ -8,6 +8,7 @@ extends RefCounted
 const LONGEST := 16
 const TABLE := {
 	"move": {"caps": ["move"], "text": "走動", "hold": 14.0},
+	"skip": {"caps": ["menu"], "text": "玩過的話，可以跳過引導", "hold": 7.0},
 	"interact": {"caps": ["interact"], "text": "跟人說話，或用眼前的東西", "hold": 10.0},
 	"photo": {"caps": ["photo"], "text": "拍一張照片，會收進拍貼本", "hold": 10.0},
 	"camera": {"caps": ["photo"], "text": "舉起相機，哪裡都能拍", "hold": 10.0},

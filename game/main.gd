@@ -52,6 +52,8 @@ const ClosingPartyPanel = preload("res://game/ui/closing_party_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
 const NextStop = preload("res://game/story/next_stop.gd")
+const FirstLoop = preload("res://game/story/first_loop.gd")
+const FirstLight = preload("res://game/story/first_light.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
 const AlbumMemory = preload("res://game/ui/album_memory.gd")
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
@@ -194,6 +196,8 @@ const NOTE_SECONDS := 0.2
 const NOTE_NEAR := 4.0
 const MET_PATROL := "met-patrol"
 var _going := {}
+## The scene after the first print, while it plays.
+var first_light: Control
 var _last_point := ""
 var _note_wait := 0.0
 ## The conversation on screen is one that is only ever said once.
@@ -1284,6 +1288,7 @@ func _stop_state() -> Dictionary:
 		if int(state.steps[quest])<steps.size(): goals[quest]=NextStop.goal_of(steps[int(state.steps[quest])])
 	state.merge({
 		"region":world_region, "goals":goals, "prints":Progress.prints.size(),
+		"loop_done":Progress.has_seen_lesson(FirstLoop.DONE),
 		"rides":Progress.rides.keys().filter(Progress.ride_whole).size(),
 		"fought":_met_patrol(),
 		"registered":(state.heard as Array).has("ticket-six"), "errand":Progress.errand_step(world_region),
@@ -1414,6 +1419,11 @@ func _guide_newcomer(delta: float) -> void:
 	_coach_clock+=delta
 	if not world.nearest.is_empty(): coach.teach("interact")
 	if not postcard_guide.active.is_empty(): coach.teach("photo")
+	# The first trip round is all there is to learn until it is over.
+	if FirstLoop.leading(first_loop_state()):
+		if _coach_clock>2.0: coach.teach("skip")
+		if Progress.normal_count()>0: coach.teach("map")
+		return
 	if _coach_clock>25.0: coach.teach("camera")
 	if _coach_clock>40.0 or Progress.normal_count()>0: coach.teach("map")
 	if _coach_clock>150.0: coach.teach("menu")
@@ -1438,6 +1448,9 @@ func _input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
 	if modal_kind=="camera":
 		if photo_park.steer_camera(event): get_viewport().set_input_as_handled()
+		return
+	if modal_kind=="first_light":
+		if is_instance_valid(first_light) and first_light.handle(event): get_viewport().set_input_as_handled()
 		return
 	if modal_kind=="machine":
 		if is_instance_valid(photo_park.machine) and photo_park.machine.handle(event): get_viewport().set_input_as_handled()
@@ -1502,6 +1515,61 @@ func show_machine(machine: Control) -> void:
 	hint_line.hide()
 	ui.add_child(machine)
 
+## What FirstLoop's rules read from the save.
+func first_loop_state() -> Dictionary:
+	return {"prints":Progress.prints.size(),"loop_done":Progress.has_seen_lesson(FirstLoop.DONE),"cards":Progress.normal_count(),"photos":Progress.photos,"steps":Progress.quests}
+
+## The first print has just been made: the player is shown what it did to the park.
+## Without a free screen (`staged` false) the lights simply come on.
+func show_first_light(staged := true) -> void:
+	Progress.mark_lesson_seen(FirstLoop.DONE)
+	if not Progress.save_progress(): push_warning("The first trip round could not be marked as seen; a print in the album still says so.")
+	first_light=FirstLight.new()
+	ui.add_child(first_light)
+	var person: String=world.homecomers.expected() if is_instance_valid(world.get("homecomers")) else ""
+	if not staged or not first_light.begin(world,person,bool(Progress.settings.get("reduced_motion",false)),audio.play_sfx):
+		first_light.queue_free()
+		first_light=null
+		photo_park.set_live(true)
+		return
+	# The scene says who is back; the slip under the banner need not repeat it.
+	if not person.is_empty(): _news.erase(str(Homecomers.person(person).name)+"回來了")
+	modal_kind="first_light"
+	world.blocked=true
+	hud.hide()
+	hint_line.hide()
+	first_light.finished.connect(_first_light_over)
+
+func _first_light_over() -> void:
+	if is_instance_valid(first_light): first_light.queue_free()
+	first_light=null
+	if modal_kind!="first_light": return
+	modal_kind=""
+	photo_park.set_live(true)
+	hint_line.show()
+	world.blocked=session!=null
+	hud.show()
+	PaperMotion.fade_in(hud,0.14)
+	_refresh_quest_line()
+
+## Somebody who knows the game does not need to be walked round once more.
+func _show_skip_guide() -> void:
+	var body := _open("要跳過開頭的引導嗎？",_region_name(),"skip_guide")
+	var words := Paper.label("跳過之後，園區的設施會直接通電，便條也不會再帶你走第一圈。照片、拍貼和道具都不會少。",22)
+	words.name="SkipGuideWords"
+	body.add_child(words)
+	var skip := Paper.button("跳過引導",_skip_guide,modal_footer)
+	skip.name="SkipGuideConfirm"
+	Collage.dress(skip,"stamp",0).primary=true
+	_back(body)
+
+func _skip_guide() -> void:
+	Progress.mark_lesson_seen(FirstLoop.DONE)
+	if not Progress.save_progress(): _tell("剛剛的進度沒有存到。打開選單按「再存一次」就可以重試。",true)
+	photo_park.set_live(true)
+	_close()
+	_refresh_quest_line()
+
 func hide_machine(machine: Control) -> void:
 	if is_instance_valid(machine): machine.queue_free()
 	modal_kind=""
@@ -1513,7 +1581,7 @@ func hide_machine(machine: Control) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind in ["machine", "camera"]: return
+	if modal_kind in ["machine", "camera", "first_light"]: return
 	if modal_kind in ["postcard", "party", "finale"]:
 		return
 	if is_instance_valid(title_screen) and modal_kind=="":
@@ -1786,6 +1854,8 @@ func _show_pause() -> void:
 	]: _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
 	if session==null and world_region=="welcome":
 		_pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
+	if session==null and FirstLoop.leading(first_loop_state()):
+		_pause_action(stack,"跳過引導",_show_skip_guide,"PauseSkipGuideButton","play")
 	if session!=null:
 		_pause_action(stack,"這款怎麼玩",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
 	var saved := Paper.label("上次沒有存到" if Progress.save_trouble else "自動存檔",16,Paper.CORAL if Progress.save_trouble else Paper.TEAL)
@@ -2766,7 +2836,7 @@ func _save_region_story_photo(region: String, source_id: String, image: Image) -
 func _complete_first_guide_conversation() -> void:
 	if not Progress.grant_photo("photo-welcome-story-1"): return
 	if is_instance_valid(world): world.react_story_npc("ticket", "interact")
-	_notice("報到照收進拍貼本了。拍滿六張之後，票票會幫你報到。")
+	_notice("報到照收進拍貼本了。便條上會寫你接下來要去哪裡。")
 
 func _character_conversation(character_id: String) -> Array:
 	var conversation: Dictionary=story.conversation_for(character_id,_story_snapshot())
@@ -3316,9 +3386,17 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		Paper.button("練習操作",func(): _launch_game(id,bool(result.get("assisted",false)),true),modal_footer)
 		Paper.button("輔助重試",func(): _launch_game(id,true),modal_footer)
 	if not practice: _strip_button(id,modal_footer)
+	var next_key: Button=null
 	if not saved_original_frames.is_empty() and photo_park!=null:
 		var decorate := Paper.button("拿去拍貼機裝飾",_decorate_result.bind(id,saved_original_frames),modal_footer)
 		decorate.name="ResultDecorate"
+		if FirstLoop.leading(first_loop_state()) and success:
+			# The next step of the first trip round is this one.
+			decorate.text="把照片印成拍貼"
+			modal_footer.move_child(decorate,0)
+			again_art.primary=false
+			Collage.dress(decorate,"stamp",0).primary=true
+			next_key=decorate
 	# One red key, the rest plain.
 	for index in range(modal_footer.get_child_count()):
 		var action := modal_footer.get_child(index) as Button
@@ -3326,6 +3404,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	_back(body)
 	# The row of keys still ends at its first one, now that pictures can be reached too.
 	(modal_footer.get_child(0) as Control).focus_neighbor_left=^"."
+	if next_key!=null: next_key.grab_focus()
 
 ## A red label for each sticker that went into the album.
 func _result_tag(text: String, devil: bool) -> Label:

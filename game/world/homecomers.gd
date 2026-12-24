@@ -278,6 +278,19 @@ func _meet(at: Vector3) -> void:
 	_next.push_front(id)
 
 
+## `id` steps up to the player now, even while something else has the screen.
+func welcome(id: String) -> void:
+	if not _is_back(id): return
+	_next.erase(id)
+	_waiting = id
+	_meet(world.player.global_position)
+
+
+## Who is about to step up to the player, or "".
+func expected() -> String:
+	return _waiting if not _waiting.is_empty() else _next[0] if not _next.is_empty() else ""
+
+
 ## Someone just back comes first; then mostly people of the zone the player is in.
 func _choose() -> String:
 	while not _next.is_empty():

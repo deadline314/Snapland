@@ -3,6 +3,7 @@ extends SceneTree
 ## the opening names one place, each district starts with its host, and the
 ## suggestion does not hop between equally near places.
 const NextStop := preload("res://game/story/next_stop.gd")
+const FirstLoop := preload("res://game/story/first_loop.gd")
 const Routes := preload("res://game/core/region_routes.gd")
 const Visit := preload("res://game/story/regional_visit.gd")
 const Errands := preload("res://game/story/resident_errands.gd")
@@ -44,7 +45,14 @@ func _expect(changes: Dictionary, id: String, point := "") -> void:
 
 func _opening() -> void:
 	_expect({"photos": {}}, "report", "guide")
-	_expect({"cards": 1}, "witness", "quest-002")
+	# The first trip round: a game, a print, a machine; then the people with requests.
+	_expect({"cards": 1}, "play", FirstLoop.GAME)
+	_expect({"cards": 2, "photos": {REPORT: {}, "photo-welcome-game-8": {}}}, "print", "booth:plaza")
+	_expect({"cards": 2, "prints": 1}, "fight", NextStop.PATROL)
+	_expect({"cards": 2, "prints": 1, "fought": true}, "witness", "quest-002")
+	# Whoever skipped it, or went their own way, is not walked round.
+	_expect({"cards": 1, "loop_done": true}, "witness", "quest-002")
+	_expect({"cards": 2, "loop_done": true, "steps": {"quest-002": 3}, "photos": {REPORT: {}, "photo-welcome-game-4": {}}}, "print", "booth:plaza")
 	_expect({"cards": 1, "steps": {"quest-002": 1}}, "witness", "explore-002")
 	var played := {REPORT: {}, "photo-welcome-game-4": {}}
 	_expect({"cards": 3, "steps": {"quest-002": 3}, "photos": played}, "print", "booth:plaza")

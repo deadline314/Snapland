@@ -16,6 +16,8 @@ const CHEER := 2.3
 const REST := 5.0
 ## Nights without its sticker a ride runs slower and half dark.
 const WORN := 0.4
+## Before the park has any power a ride only keeps a few dead bulbs.
+const COLD := 0.0
 const WHOLE := 1.0
 
 var id := ""
@@ -31,6 +33,8 @@ var clock := -REST
 var _spill: OmniLight3D
 var _night := 1.0
 var _whole := false
+## Whether the park has power at all; without it nothing turns and nobody boards.
+var live := true
 ## People who came back and got on: sprites in the seats, and who they are.
 var riders: Array[Rider] = []
 var aboard: Array[String] = []
@@ -77,9 +81,26 @@ func settle() -> void:
 
 
 func set_whole(whole: bool) -> void:
-	rig.set_power(WHOLE if whole else WORN)
-	front.set_power(WHOLE if whole else 0.62)
 	_whole = whole
+	_feed()
+
+
+## The power of the whole park coming on, or not there yet.
+func set_live(value: bool, seconds := 0.0) -> void:
+	if live == value: return
+	live = value
+	clock = -0.4
+	if not live and not boarded: rig.pose(0.0)
+	_feed()
+	rig.set_lit(1.0 if live else 0.0, seconds)
+	front.set_lit(1.0 if live else 0.0, seconds)
+
+
+func _feed() -> void:
+	rig.set_power(COLD if not live else WHOLE if _whole else WORN)
+	front.set_power(COLD if not live else WHOLE if _whole else 0.62)
+	rig.set_night(_night)
+	front.set_night(_night)
 	_light_up()
 
 
@@ -153,7 +174,7 @@ func set_night(share: float) -> void:
 
 func _light_up() -> void:
 	_spill.light_energy = _night * (3.2 if _whole else 1.7)
-	_spill.visible = _night > 0.3
+	_spill.visible = live and _night > 0.3
 
 
 func set_still(value: bool) -> void:
@@ -170,7 +191,7 @@ func wake(value: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if boarded or still: return
+	if boarded or still or not live: return
 	# Worn machines take their time.
 	clock += delta * lerpf(0.72, 1.0, rig.power)
 	if clock >= rig.seconds: clock = -REST

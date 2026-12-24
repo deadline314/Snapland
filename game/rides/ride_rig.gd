@@ -37,6 +37,7 @@ var glow := WARM
 var _materials: Array[ShaderMaterial] = []
 var _bulb_rows: Array = []
 var _bulb_parts: Dictionary = {}
+var _switching: Tween
 
 
 func assemble() -> void:
@@ -269,6 +270,25 @@ func set_night(share: float) -> void:
 	for paint in _materials:
 		if paint.shader == BULB: paint.set_shader_parameter("night", share)
 		elif paint.shader == BODY: paint.set_shader_parameter("power", power * lerpf(0.25, 1.0, share))
+
+
+## Bulbs with (1) or without (0) any current. Over `seconds` they stutter on.
+func set_lit(share: float, seconds := 0.0) -> void:
+	_switch(_materials.filter(func(paint: ShaderMaterial) -> bool: return paint.shader == BULB), share, seconds)
+
+
+func _switch(paints: Array, share: float, seconds: float) -> void:
+	if _switching != null: _switching.kill()
+	_switching = null
+	var give := func(value: float) -> void:
+		for paint: ShaderMaterial in paints: paint.set_shader_parameter("lit", value)
+	if seconds <= 0.0 or not is_inside_tree():
+		give.call(share)
+		return
+	_switching = create_tween()
+	for step: Array in [[0.55, 0.12], [0.1, 0.1], [0.8, 0.14], [0.25, 0.08]]:
+		_switching.tween_method(give, share * float(step[0]), share * float(step[0]), seconds * float(step[1]))
+	_switching.tween_method(give, share * 0.4, share, seconds * 0.56)
 
 
 func set_motion(on: bool) -> void:
