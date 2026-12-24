@@ -67,7 +67,7 @@ func begin(park: Node3D, person: String, reduced: bool, sound := Callable()) -> 
 	var who := str(Homecomers.person(person).get("name", ""))
 	var last := "之後也是這樣，玩遊戲拿照片，再印成拍貼，園區就會越來越亮。"
 	var home := {"at": world.player.global_position + Vector3(0, 1, 0), "size": 8.5, "words": last, "act": Callable()}
-	if not who.is_empty(): home.merge({"words": who + "回來了。" + last, "act": func() -> void: world.homecomers.welcome(person)}, true)
+	if not who.is_empty(): home.merge({"words": who + "回來了。\n" + last, "act": func() -> void: world.homecomers.welcome(person)}, true)
 	_shots.append(home)
 	_camera = LongLens.new()
 	_camera.name = "FirstLightCamera"
