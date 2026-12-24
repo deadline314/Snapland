@@ -31,6 +31,7 @@ func _ready() -> void:
 func _run() -> void:
 	Progress.reset_progress()
 	Progress.intro_seen = true
+	Progress.settings["unlock_all"] = true
 	Progress.prologue_seen = true
 	Progress.settings["reduced_motion"] = true
 	_main = MainScene.instantiate()

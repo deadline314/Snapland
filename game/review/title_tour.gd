@@ -72,6 +72,7 @@ func _run() -> void:
 
 func _film_the_game() -> void:
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	for index in 8: Progress.complete_game("game-%03d" % (index + 1), false)

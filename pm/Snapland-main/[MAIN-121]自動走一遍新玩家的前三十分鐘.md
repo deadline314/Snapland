@@ -26,7 +26,7 @@
 
 - Blocks：MAIN-122、MAIN-123、MAIN-124、ST-30
 - Blocked by：無
-- Related：MAIN-118、MAIN-125
+- Related：MAIN-118、MAIN-125、MAIN-129、MAIN-130
 
 ---
 

@@ -181,6 +181,9 @@ var points: Array[Dictionary] = []
 ## People who can be spoken to where they stand. Chosen like a point, but not a
 ## place: the maps and everything that keeps clear of `points` leave them out.
 var talk_spots: Array[Dictionary] = []
+## Point ids, or beginnings ending in ":" or "-", that belong to something not open yet -> its row of the
+## feature table; the host keeps this up to date (FeatureUnlocks.shut_points).
+var shut_points: Dictionary = {}
 var local_sign_labels: Array[Label3D] = []
 var daily_pick_ribbons: Array[Label3D] = []
 var _ribbon_count := 0
@@ -3150,15 +3153,29 @@ func _physics_process(delta: float) -> void:
 	var best := 2.4
 	for point in points:
 		var dist := player.position.distance_to(point.position)
-		if dist<best:
+		if dist<best and not _unheard_of(str(point.id)):
 			best=dist
 			nearest=point
 	for spot in talk_spots:
 		var dist := player.position.distance_to(spot.position)
-		if dist<best:
+		if dist<best and not _unheard_of(str(spot.id)):
 			best=dist
 			nearest=spot
 	_set_interaction_marker(nearest.get("marker") if _interaction_markers_allowed() else null)
+
+## The feature a point belongs to while that is closed, else {}.
+func shut_row(id: String) -> Dictionary:
+	for point: String in shut_points:
+		if id==point or (point.ends_with(":") or point.ends_with("-")) and id.begins_with(point): return shut_points[point]
+	return {}
+
+
+## A closed door with something to say still answers; the others are not offered.
+func _unheard_of(id: String) -> bool:
+	if shut_points.is_empty(): return false
+	var row := shut_row(id)
+	return not row.is_empty() and str(row.get("soon","")).is_empty()
+
 
 func _steer_avatar_horizontal(velocity: Vector2, movement: Vector2, speed: float, delta: float) -> Vector2:
 	var desired := movement * speed

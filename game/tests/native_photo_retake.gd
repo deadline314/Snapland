@@ -38,6 +38,7 @@ func _run() -> void:
 			get_tree().quit(1)
 			return
 		Progress.reset_progress()
+		Progress.settings["unlock_all"] = true
 		Progress.intro_seen = true
 		preload("res://game/tests/calm_daily_picks.gd").settle(Progress)
 		Progress.prologue_seen = true

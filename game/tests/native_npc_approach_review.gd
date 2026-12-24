@@ -40,6 +40,7 @@ func _run() -> void:
 		"movie_writer_active": OS.has_feature("movie"), "display": DisplayServer.get_name()})
 	get_window().size = Vector2i(1280, 720)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	for pass_index in range(2 if rebuild else 1):
 		_main = MainScene.instantiate()

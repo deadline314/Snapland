@@ -11,6 +11,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	for zone in ["welcome", "harbor", "candy", "nightmarket", "circus"]:

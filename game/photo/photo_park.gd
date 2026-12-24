@@ -10,6 +10,7 @@ const Verge := preload("res://game/world/avenue_verge.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
+const Unlocks := preload("res://game/core/feature_unlocks.gd")
 const GUESTS := "res://game/data/ride_guests.json"
 const SOUNDS := {"stamp": "ui_move", "print": "photo_shutter", "back": "ui_back", "move": "ui_move", "select": "interact"}
 
@@ -64,6 +65,13 @@ func _settle() -> void:
 		host.guests_home[id] = whole[id]
 		if whole[id]: _welcome_back(id)
 	host.set_whole(whole)
+	set_live(Progress.has_feature("rides"))
+
+
+## Whether the park has its power: the rides turn and the wall of prints is lit.
+func set_live(value: bool) -> void:
+	if world.ride_host.live != value: world.ride_host.set_live(value)
+	if is_instance_valid(world.get("print_wall")): world.print_wall.set_lit(1.0 if value else 0.0)
 
 
 # --- What the walker does ---------------------------------------------------------
@@ -74,7 +82,7 @@ func handles(id: String) -> bool:
 
 func prompt(id: String) -> String:
 	var key := id.get_slice(":", 1)
-	if id.begins_with("ride:"): return "搭" + str(Rides.ROWS[key].name)
+	if id.begins_with("ride:"): return ("搭%s" if world.ride_host.live else "看看%s") % Rides.ROWS[key].name
 	if id.begins_with("booth:"): return "用拍貼機拍一組"
 	if id.begins_with("lost:"): return "和%s說話" % people().get(key, {}).get("name", "這個人")
 	if id.begins_with("stand:"): return str(Verge.BOARDS.get(key, ["", 0, ""])[2])
@@ -84,7 +92,9 @@ func prompt(id: String) -> String:
 
 func activate(id: String) -> void:
 	var key := id.get_slice(":", 1)
-	if id.begins_with("ride:"): world.board_ride(key)
+	if id.begins_with("ride:"):
+		if world.ride_host.live: world.board_ride(key)
+		else: main._notice(str(Unlocks.row("rides").soon) % Rides.ROWS[key].name)
 	elif id.begins_with("booth:"): open_studio(str(Rides.ROWS.get(key, {"zone": "welcome"}).zone))
 	elif id.begins_with("lost:"): _talk(key)
 	elif id.begins_with("wish:"): _wish(key)
@@ -229,7 +239,7 @@ func _open(config: Dictionary) -> void:
 	machine.closed.connect(_closed)
 	machine.cue.connect(_sound)
 	machine.dress_wanted.connect(func() -> void:
-		_closed()
+		_closed(false)
 		main._show_wardrobe())
 	main.show_machine(machine)
 	machine.begin(config)
@@ -239,6 +249,7 @@ func _printed(record: Dictionary) -> void:
 	if not machine.slipped.is_empty(): _saying = {"id": machine.slipped, "line": Fun.line("printed" if machine.slipped in record.who else "skipped", machine.slipped)}
 	get_tree().call_group("wish_corners", "refresh")
 	if is_instance_valid(world.get("print_wall")): world.print_wall.refresh()
+	if not world.ride_host.live: set_meta("first_light", true)
 	if _ride.is_empty() or Progress.ride_whole(_ride): return
 	Progress.note_ride(_ride, {"pasted": true, "guest": _haunted})
 	world.ride_host.guests_home[_ride] = true
@@ -249,11 +260,15 @@ func _printed(record: Dictionary) -> void:
 	set_meta("news", _ride)
 
 
-func _closed() -> void:
+## `free` is false when another page opens right away and nothing may be staged.
+func _closed(free := true) -> void:
 	main.hide_machine(machine)
 	machine = null
 	Machine.forget()
 	_send_over()
+	if has_meta("first_light"):
+		remove_meta("first_light")
+		main.show_first_light(free)
 	var news := str(get_meta("news", ""))
 	if news.is_empty(): return
 	remove_meta("news")

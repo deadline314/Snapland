@@ -28,6 +28,7 @@ func _run() -> void:
 	get_window().content_scale_size=dimensions
 	get_window().size=dimensions
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen=true
 	Progress.prologue_seen=true
 	Progress.settings["ui_scale"]=1.25 if dimensions.x==800 else 1.0

@@ -56,6 +56,7 @@ func _run() -> void:
 		await _fail("Progress autoload is missing")
 		return
 	progress.reset_progress()
+	progress.settings["unlock_all"] = true
 	progress.intro_seen = true
 	if full_volume:
 		# Worst case for loudness: every slider at full.

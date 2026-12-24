@@ -41,6 +41,8 @@
     "settings.roaming_thief.hint": {"source": "關掉他就不會來，之前抓到的還是算。", "text": "關掉他就不會來，之前抓到的還是算。"},
     "settings.island_events": {"source": "隨機事件：陣雨、強風、傍晚煙火", "text": "隨機事件：陣雨、強風、傍晚煙火"},
     "settings.island_events.hint": {"source": "關掉就不會發生，拿到的拍貼還在。", "text": "關掉就不會發生，拿到的拍貼還在。"},
+    "settings.unlock_all": {"source": "全部功能都打開：不用等進度", "text": "全部功能都打開：不用等進度"},
+    "settings.unlock_all.hint": {"source": "玩過的人可以打開，選單和拍貼機的東西就會全部出現。", "text": "玩過的人可以打開，選單和拍貼機的東西就會全部出現。"},
     "settings.fullscreen": {"source": "使用全螢幕", "text": "使用全螢幕"},
     "settings.ui_scale": {"source": "文字大小", "text": "文字大小"},
     "settings.ui_scale.hint": {"source": "只有字會變大，按鈕大小不會變。", "text": "只有字會變大，按鈕大小不會變。"},

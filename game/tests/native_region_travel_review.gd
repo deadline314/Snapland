@@ -47,6 +47,7 @@ func _run() -> void:
 		var equipped: Dictionary=Progress.equipped.duplicate(true)
 		var owned: Array=Progress.owned_clothes.duplicate()
 		Progress.reset_progress()
+		Progress.settings["unlock_all"] = true
 		Progress.appearance=appearance
 		Progress.equipped=equipped
 		Progress.owned_clothes.assign(owned)

@@ -16,7 +16,7 @@ const BY_NAME := {
 	"PauseAlbumButton": "看已經拍到的照片",
 	"PauseWardrobeButton": "換外觀、用代幣買衣服",
 	"PauseTasksButton": "看目前的工作和進度",
-	"PauseTicketButton": "看各項功能和連玩挑戰",
+	"PauseTicketButton": "看今天推薦哪三攤",
 	"PauseAchievementsButton": "看你拿到的成就",
 	"PauseControlsButton": "查鍵盤與手把按鍵",
 	"PauseTimeButton": "從清晨到晚上都可以換",

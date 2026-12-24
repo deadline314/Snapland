@@ -70,7 +70,8 @@ func _process(delta: float) -> void:
 		var gains := PackedStringArray()
 		if _income.y > 0: gains.append("底片 +%d" % _income.y)
 		if _income.x > 0: gains.append("零件 +%d" % _income.x)
-		main._tell(_film_words("　".join(gains)))
+		# Counted all the same; it is only not mentioned before there is a use for it.
+		if Progress.has_feature("film"): main._tell(_film_words("　".join(gains)))
 		_income = Vector2i.ZERO
 	if not active or not is_instance_valid(fight) or not is_instance_valid(cut): return
 	# Once the card is up the room is quiet again; the score only leaves with the player.

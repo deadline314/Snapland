@@ -96,6 +96,7 @@ func _run() -> void:
 	_check(Progress.settings.font_style == "rounded", "saves from the pixel-font era load the rounded type system")
 
 	Progress.intro_seen = true
+	Progress.settings["unlock_all"] = true
 	Progress.save_progress()
 	main = MAIN_SCENE.instantiate()
 	get_tree().root.add_child(main)

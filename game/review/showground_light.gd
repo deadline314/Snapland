@@ -31,6 +31,7 @@ func _ready() -> void:
 	get_window().content_scale_size = Vector2i(1280, 720)
 	get_window().size = Vector2i(1280, 720)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	Progress.settings.fullscreen = false

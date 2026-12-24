@@ -4,7 +4,7 @@ extends RefCounted
 ## can never disagree. It only suggests: nothing here opens or closes anything.
 ##
 ## state: region, cards, photos, steps {quest: step}, goals {quest: {point, goal}},
-## prints, rides (finished), fought, registered (the ticket clerk kept her
+## prints, powered (the first trip is over or skipped, FirstLoop), rides (finished), fought, registered (the ticket clerk kept her
 ## promise), errand (this district's, -1 before it is asked), here (Vector3), place
 ## (Callable: point id -> Vector3, INF when it is not standing), going (the point
 ## suggested so far: of equals it stays, so the note does not turn around).
@@ -18,6 +18,7 @@ const Stops := preload("res://game/story/postcard_stops.gd")
 const Errands := preload("res://game/story/resident_errands.gd")
 const Rides := preload("res://game/rides/ride_catalog.gd")
 const Layout := preload("res://game/world/island_layout.gd")
+const FirstLoop := preload("res://game/story/first_loop.gd")
 
 const PATROL := "patrol"
 ## Photographs that open the first gates.
@@ -55,11 +56,15 @@ static func pick(state: Dictionary) -> Dictionary:
 # --- From the first report to the first gate ------------------------------------------
 
 static func _opening(state: Dictionary) -> Dictionary:
+	if FirstLoop.leading(state):
+		if not FirstLoop.has_picture(state): return _stop("play", FirstLoop.GAME, "去湧泉池玩「%s」，過關就有照片" % Catalog.find(FirstLoop.GAME).name)
+		return _stop("print", "booth:plaza", "去廣場的拍貼機，把照片印成拍貼")
 	var witness := int(state.steps.get(WITNESS, 0))
+	if witness == 0 and int(state.prints) > 0 and not state.fought: return _fight()
 	if witness == 0: return _stop("witness", WITNESS, "去廣播亭找阿浪，他在找人幫忙")
 	if witness < 3 and not state.photos.has(WITNESS_GAME): return _errand("witness", state.goals.get(WITNESS, {}), state)
 	if int(state.prints) == 0: return _stop("print", "booth:plaza", "去廣場的拍貼機，印一張自己的拍貼")
-	if not state.fought: return _stop("fight", PATROL, "去打附近的機器，趁它站不穩拍一張，會拿到底片")
+	if not state.fought: return _fight()
 	if int(state.cards) < RIDE_AT: return _next_sticker(state)
 	if int(state.rides) == 0:
 		var ride := _nearest(Rides.in_zone("welcome").map(func(id: String) -> String: return "ride:" + id), state)
@@ -68,6 +73,10 @@ static func _opening(state: Dictionary) -> Dictionary:
 	if guarantor == 0: return _stop("guarantor", GUARANTOR, "去拱門左邊找小角，他在找保人")
 	if guarantor == 1: return _errand("guarantor", state.goals.get(GUARANTOR, {}), state)
 	return _next_sticker(state)
+
+
+static func _fight() -> Dictionary:
+	return _stop("fight", PATROL, "去打附近的機器，趁它站不穩拍一張，會拿到底片")
 
 
 ## A request under way, in its own words. Without a place to go it is no use here.

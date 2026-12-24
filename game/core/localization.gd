@@ -49,6 +49,8 @@ const EMBEDDED_BASE_SOURCES := {
 	"settings.roaming_thief.hint": "關掉他就不會來，之前抓到的還是算。",
 	"settings.island_events": "隨機事件：陣雨、強風、傍晚煙火",
 	"settings.island_events.hint": "關掉就不會發生，拿到的拍貼還在。",
+	"settings.unlock_all": "全部功能都打開：不用等進度",
+	"settings.unlock_all.hint": "玩過的人可以打開，選單和拍貼機的東西就會全部出現。",
 	"settings.fullscreen": "使用全螢幕",
 	"settings.ui_scale": "文字大小",
 	"settings.ui_scale.hint": "只有字會變大，按鈕大小不會變。",

@@ -14,6 +14,7 @@ func _run_maps() -> void:
 		push_error("Map review requires a supported size and writable output");get_tree().quit(1);return
 	report["scripted_profile_setup"]=true
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen=true;Progress.prologue_seen=true
 	Progress.settings.ui_scale=1.25 if requested_size.x==800 else 1.0
 	Progress.settings.reduced_motion=requested_size.x==800

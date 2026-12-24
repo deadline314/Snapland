@@ -17,6 +17,7 @@ func _run() -> void:
  progress=root.get_node("Progress")
  if not returning:
   progress.reset_progress()
+  progress.settings["unlock_all"] = true
   progress.prologue_seen=true # This review targets the original arrival and twelve stations.
   progress.intro_seen=false
  else:

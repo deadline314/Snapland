@@ -61,6 +61,7 @@ func _run() -> void:
 	_report["save_profile_path"] = save_path
 	get_window().size = Vector2i(1280, 720)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	if not Progress.save_progress():
 		await _fail_and_quit("Could not initialize the isolated review save profile.")
@@ -116,6 +117,7 @@ func _run_source_cpu_diagnostic() -> void:
 		return
 	get_window().size = Vector2i(1280, 720)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	if not Progress.save_progress():
 		push_error("CPU diagnostic could not initialize its isolated save profile.")

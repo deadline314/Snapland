@@ -41,6 +41,10 @@ var clock := 0.0
 var shots: Array = []
 var hud: Control
 var reduced_motion := false
+## False until the player's first print: every ride stands dark and still.
+var live := true
+## A ride somebody is being shown from afar; it stays built and awake.
+var shown := ""
 ## Tests and photographs drive the clock by hand.
 var manual := false
 
@@ -88,9 +92,9 @@ func _stream(at: Vector3) -> bool:
 		var landmark := bool(row.get("landmark", false))
 		if sites.has(id):
 			var site: Node3D = sites[id]
-			var near := gap < SLEEP_RADIUS or id == active
+			var near := gap < SLEEP_RADIUS or id == active or id == shown
 			if site.awake != near: site.wake(near)
-			if landmark: site.visible = gap < LANDMARK_RADIUS
+			if landmark: site.visible = gap < LANDMARK_RADIUS or id == shown
 		elif gap < (LANDMARK_RADIUS if landmark else BUILD_RADIUS):
 			_raise(id)
 			return true
@@ -103,6 +107,7 @@ func _raise(id: String) -> void:
 	site.assemble(id)
 	sites[id] = site
 	site.settle()
+	site.set_live(live)
 	site.set_whole(bool(whole.get(id, false)))
 	_fill(id)
 	site.set_night(_night)
@@ -130,6 +135,21 @@ func _process(delta: float) -> void:
 func set_whole(rides: Dictionary) -> void:
 	whole = rides.duplicate()
 	for id: String in sites: sites[id].set_whole(bool(whole.get(id, false)))
+
+
+## Power for the whole park.
+func set_live(value: bool, seconds := 0.0) -> void:
+	live = value
+	for id: String in sites: sites[id].set_live(value, seconds)
+
+
+## Keep `id` standing and turning wherever the player is ("" lets go of it).
+func show_off(id: String) -> Node3D:
+	shown = id if Catalog.ROWS.has(id) else ""
+	if shown.is_empty(): return null
+	if not sites.has(shown): _raise(shown)
+	sites[shown].wake(true)
+	return sites[shown]
 
 
 func set_back(counts: Dictionary) -> void:
@@ -177,6 +197,7 @@ func ride_elapsed() -> float:
 ## The ride to be heard from `at`: {"sound", "level", "power"}, level 0 when none is near.
 func heard(at: Vector3) -> Dictionary:
 	var best := {"sound": "", "level": 0.0, "power": 1.0}
+	if not live: return best
 	for id: String in sites:
 		var row: Dictionary = Catalog.ROWS[id]
 		var level := 1.0 if id == active else 1.0 - smoothstep(HEARD_CLOSE, HEARD_FAR, Vector2(at.x, at.z).distance_to(row.at))
@@ -185,7 +206,7 @@ func heard(at: Vector3) -> Dictionary:
 
 
 func start_ride(id: String) -> bool:
-	if is_riding() or not Catalog.ROWS.has(id) or bool(world.blocked): return false
+	if is_riding() or not live or not Catalog.ROWS.has(id) or bool(world.blocked): return false
 	if world.player.global_position.distance_to(Catalog.gate_point(id)) > 4.0: return false
 	if not sites.has(id): _raise(id)
 	active = id

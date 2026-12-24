@@ -6,6 +6,7 @@
 - 介面：[interface.md](interface.md)
 - 小遊戲共用的規則：[one-strip.md](one-strip.md)
 - 拍貼機的四格漫畫、神秘格和跑進照片的人：[booth-fun.md](booth-fun.md)
+- 什麼時候開放什麼功能：[feature-unlocks.md](feature-unlocks.md)
 
 ## 一句話
 
