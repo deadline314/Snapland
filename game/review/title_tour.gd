@@ -63,7 +63,7 @@ func _run() -> void:
 				waited += get_process_delta_time()
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(out.path_join("title-%s-%s.png" % [hour, mark]))
-		print("FPS ", Engine.get_frames_per_second())
+		print("FPS ", Engine.get_frames_per_second(), ", menu ends at ", title.find_child("TitleQuit", true, false).get_global_rect().end.y, " of ", title.size.y)
 		title.queue_free()
 		await get_tree().process_frame
 	print("CAPTURED: title tour; acceptance requires image inspection")

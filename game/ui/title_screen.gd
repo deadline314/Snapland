@@ -159,12 +159,12 @@ func _layout() -> void:
 	var margin := roundf(size.x * 0.045)
 	var compact := size.y * factor < 620.0 or words > 1.3
 	_name.flat = compact
-	var grown := (size.x - margin * 2.0) / _name.extent().x if compact else minf(1.0, size.y / 720.0)
+	var grown := (size.x - margin * 2.0) / _name.extent().x if compact else 0.9 * minf(1.0, size.y / 720.0)
 	_name.scale = Vector2.ONE * minf(grown, 1.0)
 	_name.position = Vector2(margin, roundf(size.y * (0.02 if compact else 0.035)))
 	_name.size = _name.extent()
 	_status.add_theme_font_size_override("font_size", ceili(16.0 * words))
-	var top := _name.position.y + _name.extent().y * _name.scale.y + (10.0 if compact else 18.0)
+	var top := _name.position.y + _name.extent().y * _name.scale.y + (10.0 if compact else 12.0)
 	var gap := float(_menu.get_theme_constant("separation"))
 	# Five lines share what is left above the key hints.
 	var share := (size.y - LEGEND - top) / 5.0 - gap

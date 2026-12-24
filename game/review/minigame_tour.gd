@@ -11,6 +11,7 @@ extends Node
 const Session = preload("res://game/minigames/session.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const SideJobs = preload("res://game/core/side_jobs.gd")
+const Paper = preload("res://game/ui/paper_ui.gd")
 
 var options := {"games": "welcome", "at": "3.0,9.0", "reduced": "0", "phase": "dusk", "pilot": "play", "seed": "-1", "end": "-1", "twist": "0", "who": "harbor:2", "home": "0", "endless": "0", "speed": "1"}
 
@@ -39,6 +40,8 @@ func _run() -> void:
 	var progress := get_node_or_null("/root/Progress")
 	if progress != null: progress.settings["reduced_motion"] = options.reduced == "1"
 	Engine.time_scale = float(options.speed)
+	# The whole game picks its typeface while starting; a lone round has to ask.
+	Paper.font()
 	for id in ids: await _visit(id, out)
 	print("CAPTURED: minigame tour, %d games; acceptance requires image inspection" % ids.size())
 	get_tree().quit(0)
