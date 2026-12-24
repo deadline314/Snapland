@@ -40,6 +40,8 @@ const PhotoStrip = preload("res://game/ui/photo_strip.gd")
 const MinigameFeelScript = preload("res://game/ui/minigame_feel.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
+const ArcadeDriver = preload("res://game/minigames/arcade/arcade_driver.gd")
+const WelcomeMedals = preload("res://game/minigames/welcome_medals.gd")
 const ArcadeScripts = preload("res://game/core/arcade_scripts.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const FountainJumpViewScript = preload("res://game/minigames/fountain_jump_view.gd")
@@ -137,6 +139,24 @@ var strip: PhotoStrip
 ## to the same length.
 const PACE := [0.9, 0.98, 1.05, 1.1]
 const ENDLESS_PACE := Vector3(0.88, 0.05, 1.9)
+## The welcome games that can go on until the film is gone, lap after lap: points of
+## a good round, and its seconds. The other four are puzzles with one
+## answer each, or wait for the player; a second lap would only repeat them.
+const WELCOME_LAPS := {
+	"balloon_delivery": Vector2(450, 20),
+	"kite_rings": Vector2(400, 21),
+	"fountain_timing": Vector2(700, 8),
+	"crowd_traffic": Vector2(470, 14),
+	"hat_catching": Vector2(420, 14),
+	"ribbon_rhythm": Vector2(850, 12),
+	"sign_balance": Vector2(560, 20),
+	"bubble_photo": Vector2(180, 13),
+}
+const DETOUR_COST := 150
+## Open-ended run of a welcome game; the arcade games count their own film.
+var _film := {}
+var _lap := 0
+var _lap_due := false
 ## Losing the same game again and again slows the next round, three times at most.
 const EASE := 0.07
 const EASE_MOST := 3
@@ -707,6 +727,9 @@ func _leave_from_hud() -> void:
 
 ## A fresh strip for this round. Jobs and other spaces have none.
 func _open_strip() -> void:
+	_lap = 0
+	_lap_due = false
+	_film = {"films": ArcadeDriver.STRIP_FILMS, "strip_kept": 0, "strip_frame": 0, "frame_good": true, "from": 0, "clock": 0.0, "frame_goal": _film_price(0)} if _laps() else {}
 	_strip_score = 0
 	_strip_mistakes = 0
 	_strip_closed = false
@@ -716,6 +739,43 @@ func _open_strip() -> void:
 	strip.films = 3 if endless else -1
 	strip.open(strip_person, strip_home)
 	_set_pace()
+
+
+static func can_go_on(of_mode: String) -> bool:
+	return WELCOME_LAPS.has(of_mode)
+
+
+func _laps() -> bool:
+	return endless and active_driver == null and can_go_on(mode)
+
+
+func _film_price(index: int) -> int:
+	var line: Vector2 = WELCOME_LAPS[mode]
+	return ArcadeDriver.price_of(index, line.x, line.y)
+
+
+## The same rule as the arcade games: a picture is due every twelve seconds of play.
+func _turn_film(play: float) -> void:
+	_film.clock += play
+	if _film.clock < (_film.strip_frame + 1) * ArcadeDriver.STRIP_SECONDS: return
+	_film.frame_good = score >= _film.frame_goal
+	if _film.frame_good: _film.strip_kept += 1
+	else: _film.films -= 1
+	_film.from = mini(_film.frame_goal, score)
+	_film.strip_frame += 1
+	_film.frame_goal = _film.from + _film_price(_film.strip_frame)
+	_feedback("第 %d 格拍成了" % _film.strip_frame if _film.frame_good else "這一格沒拍成", MINT if _film.frame_good else PINK)
+	if _film.films <= 0:
+		_finish(_film.strip_kept >= ArcadeDriver.STRIP_GOALS[0])
+
+
+## Everything of the game starts over except the points, the film and the speed.
+func _next_lap() -> void:
+	_lap_due = false
+	_lap += 1
+	balloon_tutorial_seen = true
+	reset_round(true)
+	_feedback("第 %d 輪開始" % (_lap + 1), BLUE)
 
 
 ## 0..1 of an older round that has no picture count of its own.
@@ -739,13 +799,14 @@ func _sync_strip() -> void:
 	if active_driver == null: _set_pace()
 	if strip == null or not strip.visible: return
 	var before := strip.frame
-	if active_driver != null:
-		strip.frame = int(_driver_state.get("strip_frame", 0))
+	var film: Dictionary = _film if _laps() else _driver_state
+	if active_driver != null or _laps():
+		strip.frame = int(film.get("strip_frame", 0))
 		if endless:
-			strip.films = int(_driver_state.get("films", 0))
-			strip.kept = int(_driver_state.get("strip_kept", 0))
+			strip.films = int(film.get("films", 0))
+			strip.kept = int(film.get("strip_kept", 0))
 			strip.fill = minf(4.0, strip.kept)
-			strip.share = 1.0 - float(_driver_state.get("remaining", 0.0)) / 12.0
+			strip.share = 1.0 - (_film_left() if _laps() else float(film.get("remaining", 0.0))) / ArcadeDriver.STRIP_SECONDS
 		else:
 			var lines: Array = _driver_state.get("thresholds", [])
 			strip.fill = 4.0 * clampf(score / maxf(1.0, float(lines[0])), 0.0, 1.0) if not lines.is_empty() else 0.0
@@ -763,7 +824,7 @@ func _sync_strip() -> void:
 	var last := active_driver != null and not endless and not _strip_closed and str(_driver_state.get("stage", "")) == "closing"
 	if strip.frame <= before and not last: return
 	_strip_closed = last
-	strip.snap(bool(_driver_state.get("frame_good", true)))
+	strip.snap(bool(film.get("frame_good", true)))
 	if is_instance_valid(feel): feel.cue(&"frame")
 	feedback.emit("shutter")
 	frame_taken.emit(strip.frame if last else strip.frame - 1)
@@ -801,9 +862,17 @@ func _welcome_pace() -> float:
 	return base - EASE * mini(EASE_MOST, int(losses.get(game_id, 0)))
 
 
+func _film_left() -> float:
+	return maxf(0.0, (_film.strip_frame + 1) * ArcadeDriver.STRIP_SECONDS - _film.clock)
+
+
 func _set_pace() -> void:
 	var wanted := 1.0
-	if active_driver == null and welcome_pace and encounter.is_empty(): wanted = _welcome_pace()
+	if _laps():
+		# A beat never changes under the player: the two rhythm games speed up between laps.
+		if mode in ["fountain_timing", "ribbon_rhythm"] and elapsed > 0.0: return
+		wanted = minf(ENDLESS_PACE.z, ENDLESS_PACE.x + ENDLESS_PACE.y * int(_film.get("strip_frame", 0)))
+	elif active_driver == null and welcome_pace and encounter.is_empty(): wanted = _welcome_pace()
 	if active_driver != null and encounter.is_empty() and is_equal_approx(round_scale, 1.0):
 		var index := strip.frame if strip != null else 0
 		if endless: wanted = minf(ENDLESS_PACE.z, ENDLESS_PACE.x + ENDLESS_PACE.y * index)
@@ -816,6 +885,7 @@ func _set_pace() -> void:
 func _refresh_hud(force: bool = false) -> void:
 	if minigame_hud == null or not is_instance_valid(minigame_hud):
 		return
+	if _lap_due: return
 	if not force and _hud_refresh_clock < HUD_REFRESH_INTERVAL:
 		_hud_dirty = true
 		return
@@ -839,6 +909,7 @@ func _refresh_hud(force: bool = false) -> void:
 	if mode == "shadow_alignment":
 		var shadow_time_left := maxf(0.0, float(shadow_model.snapshot().time_left))
 		time_text = "%02d:%02d" % [int(shadow_time_left / 60.0), int(shadow_time_left) % 60]
+	if _laps() and not ended: time_text = "%d 秒" % ceili(_film_left())
 	var feedback_text := ""
 	if mode == "balloon_delivery" and not balloon_started:
 		feedback_text = prompt
@@ -853,7 +924,7 @@ func _refresh_hud(force: bool = false) -> void:
 	minigame_hud.set_state({
 		"title": str(info.get("name", "小遊戲")),
 		"objective": str(info.get("goal", "完成這個遊戲")),
-		"progress_text": _progress_text(),
+		"progress_text": _progress_text() + ("" if ended or active_driver != null or endless or WelcomeMedals.hope(self).is_empty() else "　" + WelcomeMedals.hope(self)),
 		"score": score,
 		"time_text": time_text,
 		"feedback_text": feedback_text,
@@ -874,6 +945,7 @@ func _refresh_hud(force: bool = false) -> void:
 
 func _progress_text() -> String:
 	if active_driver != null: return str(_driver_state.get("progress_text", ""))
+	if _laps(): return "拍成 %d 格　這一格還差 %d 分" % [_film.strip_kept, maxi(0, _film.frame_goal - score)] if score < _film.frame_goal else "拍成 %d 格　這一格的分數夠了" % _film.strip_kept
 	match mode:
 		"balloon_delivery": return "郵袋 %d / 3" % balloon_delivery_index
 		"kite_rings": return "風環 %d / 5　中心 %d　救援 %d" % [count, devil_progress, int(kite_model.snapshot().rescues_used)]
@@ -910,6 +982,11 @@ func _progress_text() -> String:
 
 func score_summary() -> Dictionary:
 	if active_driver != null: return active_driver.score_summary(practice_mode)
+	if _laps():
+		var run := ArcadeDriver.strip_summary(int(_film.strip_kept), score, _score_label(), practice_mode, assisted)
+		if mode == "bubble_photo": run.rule += "泡泡合照要拍到合格才有分數。"
+		if mode == "crowd_traffic": run.rule += "有隊伍等太久改走別條路，會扣 %d 分。" % DETOUR_COST
+		return run
 	var totals: Dictionary = {}
 	var labels: Dictionary = {}
 	var counts: Dictionary = {}
@@ -955,6 +1032,7 @@ func score_summary() -> Dictionary:
 	if rows.is_empty():
 		rows.append({"key": "no_score", "label": _score_label(), "amount": 0, "count": 0})
 	var summary := {"total": score, "label": _score_label(), "rule": _score_rule_text(), "rows": rows}
+	if WelcomeMedals.has(mode): summary["medal"] = WelcomeMedals.earned(self, won, devil_won)
 	if mode=="kite_rings" and ended and not practice_mode:
 		if not kite_model.won:
 			summary["qualification_text"]="五個環都要穿過才算過關（這次 %d / 5）。沒有開輔助，五個環都穿過正中間，也沒有用到救援，會再送你小惡魔拍貼。"%kite_model.ring_index
@@ -1020,7 +1098,7 @@ func _score_label() -> String:
 	return "得分"
 
 func _score_rule_text() -> String:
-	return _base_rule_text() + str(WelcomeTwists.RULES.get(mode, ""))
+	return _base_rule_text() + str(WelcomeTwists.RULES.get(mode, "")) + WelcomeMedals.rule(mode)
 
 func _base_rule_text() -> String:
 	match mode:
@@ -1079,9 +1157,9 @@ func set_time_of_day(phase_id: Variant) -> void:
 func _rng_reset() -> void:
 	rng.seed = hash(game_id) + int(Time.get_ticks_msec())
 
-func reset_round() -> void:
+func reset_round(next_lap := false) -> void:
 	_resume_presentation_rendering()
-	_open_strip()
+	if not next_lap: _open_strip()
 	if active_driver != null:
 		active_driver.reset(assisted, time_phase)
 		_fail_reported = false
@@ -1101,7 +1179,8 @@ func reset_round() -> void:
 	pipe_connected = false
 	pipe_finish_at = -1.0
 	elapsed = 0.0
-	score = 0
+	if _lap == 0: score = 0
+	if _laps(): _set_pace()
 	score_events.clear()
 	mistakes = 0
 	devil_progress = 0
@@ -1244,6 +1323,11 @@ func reset_round() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	_advance(delta)
+	if _lap_due: _next_lap()
+
+
+func _advance(delta: float) -> void:
 	var shadow_delta := delta if is_finite(delta) and delta > 0.0 else 0.0
 	if mode == "shadow_alignment":
 		shadow_delta = minf(shadow_delta, 0.5)
@@ -1337,6 +1421,9 @@ func _process(delta: float) -> void:
 	if mode not in ["melody_memory", "bench_swap", "shadow_alignment"] and elapsed >= round_seconds:
 		_finish(false)
 		return
+	if _laps():
+		_turn_film(play)
+		if ended: return
 	twist.tick(play)
 	if mode == "kite_rings":
 		_tick_kite(play)
@@ -1612,7 +1699,12 @@ func _tick_crowd(delta: float) -> void:
 		elif event.kind == "expired":
 			var expired: Dictionary = event.data
 			_record_score_event("crowd_group_%d" % int(expired.id), "%s・等太久，改走別條路" % _crowd_group_name(expired), 0)
-			_feedback("%s等太久，改走別條路了" % ("救援隊" if bool(expired.get("rescue", false)) else "隊伍"), PINK)
+			var detour := "%s等太久，改走別條路了" % ("救援隊" if bool(expired.get("rescue", false)) else "隊伍")
+			if _laps():
+				# An ordinary round is lost here; lap after lap it has to cost something too.
+				score = maxi(0, score - DETOUR_COST)
+				detour += " −%d" % DETOUR_COST
+			_feedback(detour, PINK)
 	if bool(state.finished): _finish(bool(state.success), bool(state.devil))
 
 func _crowd_group_name(data: Dictionary) -> String:
@@ -2237,7 +2329,8 @@ func _sync_bubble_photo_events() -> void:
 		var shot: Dictionary = photos[_bubble_photo_cursor]
 		var round_index := int(shot.get("round", _bubble_photo_cursor))
 		if bool(shot.get("captured", false)):
-			var amount := int(shot.get("score", 0))
+			# Round after round, snapping away blindly must not carry the run.
+			var amount := 0 if _laps() and not bool(shot.get("qualified", false)) else int(shot.get("score", 0))
 			var grade := "完美全身" if bool(shot.get("perfect", false)) else "全身合格" if bool(shot.get("qualified", false)) else "泡泡沒包到全身" if not bool(shot.get("bubble_enveloped", false)) else "相框切到人了" if not bool(shot.get("frame_enclosed", false)) else "構圖不合格"
 			_award_points("photo_%d" % round_index, "第 %d 張 · %s" % [round_index + 1, grade], amount)
 			if bool(shot.get("qualified", false)):
@@ -2583,6 +2676,7 @@ func _sync_atmosphere() -> void:
 	else:
 		feel.anchor = _feedback_anchor()
 		if mode not in ["melody_memory", "bubble_photo", "fountain_timing"] and (mode != "balloon_delivery" or balloon_started): remaining = round_seconds - elapsed
+		if _laps(): remaining = -1.0 if score >= _film.frame_goal else _film_left()
 		spoken = feedback_age < 0.1 and prompt.contains("+")
 		if not ended: feel.set_offer(twist.offer, twist.offer_tone)
 		if not twist.spit.is_zero_approx() and not paused: feel.puff(p, twist.spit)
@@ -2605,13 +2699,21 @@ func _cue_medal() -> void:
 
 func _finish(success: bool, devil: bool = false) -> void:
 	if ended: return
-	ended = true; won = success; devil_won = success and devil
+	if _laps() and _film.films > 0:
+		# One lap is over, not the run: the next one starts at the end of this frame.
+		_lap_due = true
+		ended = true
+		return
+	ended = true; won = success; devil_won = success and devil and not endless
 	var result := {"game_id": game_id, "success": success, "devil": devil_won, "score": score, "assisted": assisted, "practice": practice_mode, "mistakes": mistakes, "score_summary": score_summary(), "ordinary_eligible": not practice_mode}
 	if active_driver != null:
 		active_driver.clear_input()
 		result["ordinary_eligible"] = bool(_driver_state.get("ordinary_eligible", false)) and not practice_mode
 		if endless: result["strip"] = {"kept": int(_driver_state.get("strip_kept", 0)), "medal": int(_driver_state.get("medal", 0))}
 		if is_instance_valid(presentation): presentation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _laps():
+		result["ordinary_eligible"] = false
+		result["strip"] = {"kept": int(_film.strip_kept), "medal": ArcadeDriver.strip_medal(int(_film.strip_kept))}
 	if not endless and encounter.is_empty() and not practice_mode and not game_id.is_empty():
 		losses[game_id] = 0 if success else mini(EASE_MOST, int(losses.get(game_id, 0)) + 1)
 	if minigame_hud != null: minigame_hud.set_score_details(result.score_summary)

@@ -43,6 +43,8 @@ var replay_count := 0
 var completed_phrases := 0
 var error_count := 0
 var precise_notes := 0
+## Right notes that were a little off the beat.
+var close_notes := 0
 var score := 0
 var elapsed := 0.0
 var phase_elapsed := 0.0
@@ -85,6 +87,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	completed_phrases = 0
 	error_count = 0
 	precise_notes = 0
+	close_notes = 0
 	score = 0
 	elapsed = 0.0
 	phase_elapsed = 0.0
@@ -174,6 +177,7 @@ func play_note(index: int) -> Dictionary:
 		_advance_input(true)
 	else:
 		_phrase_precise = false
+		close_notes += 1
 		score += roundi(CLOSE_SCORE * (1.0 + bold))
 		last_event = "音是對的，節奏差一點點"
 		_advance_input(false)

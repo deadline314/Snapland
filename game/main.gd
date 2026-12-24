@@ -1353,7 +1353,7 @@ func _process(delta: float) -> void:
 		rift_shot=Image.new()
 		_grab_rift_shot.call_deferred(session.get_instance_id())
 	# An arcade round takes its own four pictures (frame_taken).
-	if session!=null and session.active_driver==null and DisplayServer.get_name()!="headless" and session.elapsed>=next_snapshot and not session.ended:
+	if session!=null and session.active_driver==null and not session.endless and DisplayServer.get_name()!="headless" and session.elapsed>=next_snapshot and not session.ended:
 		next_snapshot=session.elapsed+0.9
 		_sample_photo.call_deferred()
 	if is_instance_valid(world) and modal_kind=="" and session==null and not world.nearest.is_empty():
@@ -2907,9 +2907,12 @@ func _request_game_start(id: String, assist: bool) -> void:
 		return
 	_launch_game(id,assist)
 
-## The open-ended run is there once a game has given its ordinary sticker.
+## The open-ended run is there once a game has been passed. An arcade game gives its
+## ordinary sticker only for that; the welcome games keep a note of it.
 func _strip_open(id: String) -> bool:
-	return bool(_definition(id).get("arcade",false)) and Progress.photos.has(str(Catalog.identity(id).get("photo_id","")))
+	var definition := _definition(id)
+	if Session.can_go_on(str(definition.get("mode",""))): return Progress.has_passed(id)
+	return bool(definition.get("arcade",false)) and Progress.photos.has(str(Catalog.identity(id).get("photo_id","")))
 
 func _launch_strip(id: String) -> void:
 	if not _strip_open(id): return
@@ -3224,6 +3227,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		elif DisplayServer.get_name()!="headless":
 			photos_saved=false
 	celebrate_on_close=success and not practice and reward_saved
+	if success and not practice and Session.can_go_on(str(_definition(id).get("mode",""))): Progress.record_field_result(Progress.pass_record(id),1,0)
 	var daily_coins := 0
 	if not practice and _daily_picks().has(id):
 		daily_coins=int(Progress.record_daily_pick_medal(id,ParkVariety.medal_of(result),ParkVariety.today()).coins)
@@ -3260,7 +3264,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		_render_arcade_result(detail,result.score_summary)
 	else:
 		var score_record := Paper.label("練習 %d 分（不會記錄）"%int(result.get("score",0)) if practice else "本次成績 %d   ·   %s"%[int(result.get("score",0)),play_kind],22)
-		detail.add_child(score_record)
+		_add_with_medal(detail,score_record,result)
 		# The record keeps its full text from the first frame (readers and checks
 		# see the real score); it pops once instead of rolling (ART-76).
 		PaperMotion.pop(score_record,1.12,0.32)
@@ -3311,7 +3315,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	again.grab_focus()
 	if not practice:
 		# Stamp and confetti by medal; without one, a shrug and a swinging stamp.
-		var medal_node := overlay.find_child("ArcadeResultMedal",true,false) as Control
+		var medal_node := overlay.find_child("*ResultMedal",true,false) as Control
 		var tier := ParkVariety.medal_of(result) if success else 0
 		if tier>0: CollageLife.celebrate(medal_node if medal_node!=null else overlay.find_child("AdaptiveMenuTitle",true,false) as Control,tier,medal_node)
 		else: CollageLife.flop(overlay.find_child("CollageHeadline",true,false) as Control,again_art,medal_node)
@@ -3429,7 +3433,7 @@ func _strip_finished(result: Dictionary) -> void:
 
 ## An arcade round has taken all its pictures itself.
 func _strip_is_full() -> bool:
-	return session!=null and session.active_driver!=null and photo_frames.size()>=Progress.MAX_GAME_PHOTO_FRAMES
+	return session!=null and (session.active_driver!=null or session.endless) and photo_frames.size()>=Progress.MAX_GAME_PHOTO_FRAMES
 
 ## The four pictures of the round go into the sticker machine.
 func _decorate_result(id: String, originals: Array[String]) -> void:
@@ -3783,6 +3787,28 @@ func _render_arcade_result(parent: VBoxContainer, summary: Dictionary) -> void:
 	verdict.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	verdict.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	parent.add_child(verdict)
+
+## The welcome games keep their score breakdown; the medal stands beside the score.
+func _add_with_medal(parent: VBoxContainer, score_record: Label, result: Dictionary) -> void:
+	if not result.get("score_summary",{}).has("medal"):
+		parent.add_child(score_record)
+		return
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation",14)
+	parent.add_child(line)
+	var medal := ArcadeMedal.new()
+	medal.name="WelcomeResultMedal"
+	medal.medal=ParkVariety.medal_of(result)
+	medal.custom_minimum_size=Vector2(56,84)
+	line.add_child(medal)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	words.alignment=BoxContainer.ALIGNMENT_CENTER
+	line.add_child(words)
+	var rank := Paper.label(ArcadeMedal.NAMES[medal.medal],24,Paper.INK if medal.medal==0 else ArcadeMedal.SHADES[medal.medal].darkened(0.25))
+	rank.name="WelcomeResultRank"
+	words.add_child(rank)
+	words.add_child(score_record)
 
 func _render_score_row(parent: VBoxContainer, row: Dictionary, index: int) -> void:
 	var label := Paper.label(ResultPage.row_text(row),18)
@@ -4242,7 +4268,7 @@ func _capture_sequence() -> void:
 
 
 func _on_frame_taken(_index: int) -> void:
-	if session!=null and session.active_driver!=null: _sample_photo()
+	if session!=null and (session.active_driver!=null or session.endless): _sample_photo()
 
 func _sample_photo() -> void:
 	if DisplayServer.get_name()=="headless": return

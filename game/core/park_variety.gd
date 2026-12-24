@@ -52,11 +52,11 @@ static func daily_picks(day: String, opened: Array) -> Array[String]:
 	return picks
 
 
-## One medal scale for every booth: arcade games report theirs; other games
-## count a clear as bronze and a devil clear as gold.
+## One medal scale for every booth: a round reports its own; without one a clear
+## counts as bronze and a devil clear as gold.
 static func medal_of(result: Dictionary) -> int:
 	var summary: Variant = result.get("score_summary", {})
-	if summary is Dictionary and bool(summary.get("arcade", false)):
+	if summary is Dictionary and summary.has("medal"):
 		return clampi(int(summary.get("medal", 0)), 0, 3)
 	if not bool(result.get("success", false)):
 		return 0

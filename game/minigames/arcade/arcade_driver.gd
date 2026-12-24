@@ -246,7 +246,16 @@ func _turn_strip() -> void:
 
 
 func _picture_price(index: int) -> int:
-	return maxi(1, ceili(_bronze * STRIP_SECONDS / maxf(1.0, _declared_seconds) * (STRIP_FIRST + STRIP_MORE * index)))
+	return price_of(index, _bronze, _declared_seconds)
+
+
+## What picture `index` costs in a game that asks `line` points of `seconds` seconds.
+static func price_of(index: int, line: float, seconds: float) -> int:
+	return maxi(1, ceili(line * STRIP_SECONDS / maxf(1.0, seconds) * (STRIP_FIRST + STRIP_MORE * index)))
+
+
+static func strip_medal(kept: int) -> int:
+	return STRIP_GOALS.filter(func(goal: int) -> bool: return kept >= goal).size()
 
 
 func snapshot() -> Dictionary:
@@ -264,15 +273,19 @@ func consume_notes() -> Array[int]:
 	return notes
 
 
+static func strip_summary(kept: int, points: int, points_label: String, practice: bool, helped: bool) -> Dictionary:
+	var earned := strip_medal(kept)
+	return {
+		"total": kept, "label": "拍成的格數", "strip": true, "points": points,
+		"rule": "一格 12 秒，分數有到就拍得成，沒有到就浪費一張底片。三張底片用完就結束。",
+		"rows": [{"key": "score", "label": points_label, "amount": points, "count": 0}],
+		"qualification_text": "練習的時候不會留紀錄。" if practice else ("有開輔助的話，不會留紀錄。" if helped else ""),
+		"arcade": true, "medal": earned, "verdict": STRIP_VERDICTS[earned], "thresholds": STRIP_GOALS.duplicate(),
+	}
+
+
 func score_summary(practice: bool) -> Dictionary:
-	if endless:
-		return {
-			"total": strip_kept, "label": "拍成的格數", "strip": true, "points": score,
-			"rule": "一格 12 秒，分數有到就拍得成，沒有到就浪費一張底片。三張底片用完就結束。",
-			"rows": [{"key": "score", "label": score_label, "amount": score, "count": 0}],
-			"qualification_text": "練習的時候不會留紀錄。" if practice else ("有開輔助的話，不會留紀錄。" if assisted else ""),
-			"arcade": true, "medal": medal(), "verdict": STRIP_VERDICTS[medal()], "thresholds": STRIP_GOALS.duplicate(),
-		}
+	if endless: return strip_summary(strip_kept, score, score_label, practice, assisted)
 	var earned := medal()
 	var note := ""
 	if practice:

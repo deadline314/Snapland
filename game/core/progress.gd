@@ -579,6 +579,17 @@ static func strip_record(game_id: String) -> String:
 	return "strip-" + game_id
 
 
+## The welcome games give their sticker for a lost round too, so having passed one
+## is kept on its own. It is no medal: nothing is paid for it.
+static func pass_record(game_id: String) -> String:
+	return "pass-" + game_id
+
+
+func has_passed(game_id: String) -> bool:
+	var devil: Variant = photos.get(str(GameCatalog.identity(game_id).get("devil_photo_id", "")))
+	return field_records.has(pass_record(game_id)) or (devil is Dictionary and bool(devil.get("challenge_earned", false)))
+
+
 func best_strip(game_id: String) -> int:
 	return int(field_records.get(strip_record(game_id), {}).get("best", 0))
 

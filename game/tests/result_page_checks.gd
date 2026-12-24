@@ -29,7 +29,7 @@ static func open(main: Node, case: String, thumbs: Array[Image], originals: Arra
 	Progress.photos.erase(photo)
 	var good := case != "miss"
 	var summary := {"arcade": true, "medal": 2 if good else 0, "total": 1240 if good else 310, "verdict": "再快兩秒就是金牌，老闆說他等你明天再來一次。" if good else "這一次差一點，老闆說再試一次看看。", "rows": [], "thresholds": [600, 1100, 1700]}
-	if case == "rows": summary = {"qualification_text": "這次沒有拿到普通拍貼。可以再玩一次，或是開輔助。", "rows": ROWS}
+	if case == "rows": summary = {"qualification_text": "這次沒有拿到普通拍貼。可以再玩一次，或是開輔助。", "rows": ROWS, "medal": 2}
 	var result := {"game_id": id, "success": good, "score": 1240 if good else 310, "ordinary_eligible": good and case != "practice", "practice": case == "practice", "devil": case == "full", "score_summary": summary}
 	var small: Array[String] = []
 	var large: Array[String] = []
@@ -59,7 +59,7 @@ static func problems(main: Node, shown: Node = null) -> Array[String]:
 	for node in (main.overlay if shown == null else shown).find_children("*", "Control", true, false):
 		var control := node as Control
 		if not control.is_visible_in_tree(): continue
-		if not (control is Label or control is Button or control is TextureRect or control.name == &"ArcadeResultMedal"): continue
+		if not (control is Label or control is Button or control is TextureRect or str(control.name).ends_with("ResultMedal")): continue
 		if control.get_parent() is Button: continue
 		things.append(control)
 		if not view.grow(0.5).encloses(control.get_global_rect()): found.append("%s leaves the window: %s" % [_say(control), control.get_global_rect()])

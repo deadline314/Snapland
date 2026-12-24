@@ -35,7 +35,7 @@
       "revision_reason": "保留現行推動氣球並煞停，以「搶順風或提早煞車」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "balloon_delivery",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，失誤不超過兩次有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "風箏走線",
@@ -60,7 +60,7 @@
       "revision_reason": "保留現行調迎風角、衝刺及收線，以「借陣風或降張力保線」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "kite_rings",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，至少三個環從正中間穿過有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "水柱跳拍",
@@ -85,7 +85,7 @@
       "revision_reason": "保留現行亮拍時按鍵起跳，以「提早準備或等拍心」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "fountain_timing",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，至少兩次跳得完美有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "路口代班",
@@ -110,7 +110,7 @@
       "revision_reason": "保留現行Q／E安排雙向號誌，以「先救援隊或先清長隊」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "crowd_traffic",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，六隊過完有 380 分以上有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "撿帽領賞",
@@ -135,7 +135,7 @@
       "revision_reason": "保留左右走位並短按伸手；2026-10-23 加入成對陣風與帽形受風差異，讓「先救哪頂、是否連救」成為實際取捨；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "hat_catching",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，至少四頂用正中間接到有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "彩帶打卡",
@@ -160,7 +160,7 @@
       "revision_reason": "保留現行踩步、跳躍及長按揮帶，以「提前看兩拍或盯當前拍」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "ribbon_rhythm",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，踩中七拍以上有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "偷接水管",
@@ -185,7 +185,7 @@
       "revision_reason": "保留現行選管節並旋轉接管，以「共幹分流或繞開死端」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "flower_pipes",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，三張工單總共轉 25 次以內有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "扶正招牌",
@@ -210,7 +210,7 @@
       "revision_reason": "保留現行連續移動配重抵住海風，以「預移抵風或守中心修正」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "sign_balance",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，穩住六段以上有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "借影過關",
@@ -235,7 +235,7 @@
       "revision_reason": "保留現行左右前後移燈並定影，以「先調大小或先調位置」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "shadow_alignment",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，三輪都合格有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "泡泡封存",
@@ -260,7 +260,7 @@
       "revision_reason": "保留現行充氣、移框、放泡並快門，以「大泡容錯或小泡易控」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "bubble_photo",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，三張照片都合格有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "喬座位",
@@ -285,7 +285,7 @@
       "revision_reason": "保留現行選兩席交換朋友，以「先固定指定席或解好友鏈」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "bench_swap",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，三桌都沒有重排有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "四件樂器",
@@ -310,7 +310,7 @@
       "revision_reason": "保留現行聽看後以四樂器回奏，以「記旋律或分段重聽」維持決策差異；多人與異空間仍是規劃。",
       "implementation": "single_player_runtime_needs_full_acceptance",
       "runtime_mode": "melody_memory",
-      "demon_assist_policy": "依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
+      "demon_assist_policy": "過關有銅牌，敲錯不超過一次有銀牌，做到小惡魔的條件有金牌。依現行單人規則；明文排除輔助者仍按當前條件判定，不把未實作的同等惡魔取得方式說成已完成。"
     },
     {
       "name": "浪縫運貨",
