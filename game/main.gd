@@ -3359,7 +3359,7 @@ func _request_retake(id: String, devil: bool) -> void:
 		_notice("這張你已經有了，原圖在拍貼本裡看得到。")
 		return
 	if not Progress.has_attempted_game(id):
-		var body := _open("先練一次，才能補拍",photo_id,"retake_practice")
+		var body := _open("先練一次，才能補拍",str(definition.name),"retake_practice")
 		body.add_child(Paper.label("先進去練習一下，隨時可以退出，回來之後就能補拍。",20))
 		Paper.button("進入練習",_practice_for_retake.bind(id,devil),modal_footer).name="RetakePracticeStart"
 		_back(body)
