@@ -23,7 +23,6 @@ import os
 from pathlib import Path
 import select
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -41,6 +40,8 @@ CUT = "FILM_CUT "
 DRIVER_FOLDERS = (Path("/usr/share/vulkan/icd.d"), Path("/etc/vulkan/icd.d"))
 PACKAGES = "sudo apt-get install -y mesa-vulkan-drivers xvfb ffmpeg"
 DISPLAY_SECONDS = 15.0
+# What a run stopped by the kernel returns; Windows has no name for this signal.
+KILLED = -9
 IMPORT_SECONDS = 900.0
 
 
@@ -77,7 +78,7 @@ def read_take(log: str, returncode: int, frames: Sequence[Path] = ()) -> Take:
     stage = _rows(log, READY)
     if not stage:
         raise CaptureError("The engine stopped before the stage was ready; read the log above.")
-    if returncode == -signal.SIGKILL:
+    if returncode == KILLED:
         raise CaptureError("The machine ran out of memory and stopped the engine; use --jobs 1 or a smaller --batch.")
     if returncode != 0:
         raise CaptureError(f"The engine stopped with code {returncode}; read the log above.")
@@ -195,7 +196,12 @@ def _in_a_row(pictures: Sequence[Path], folder: Path) -> str:
     """Number `pictures` 0, 1, 2 ... in `folder`, the way ffmpeg reads them."""
     folder.mkdir()
     for number, picture in enumerate(pictures):
-        (folder / f"{number:06d}.png").symlink_to(picture.resolve())
+        linked = folder / f"{number:06d}.png"
+        try:
+            linked.symlink_to(picture.resolve())
+        except OSError:
+            # Windows lets only administrators make links.
+            shutil.copyfile(picture, linked)
     return str(folder / "%06d.png")
 
 
