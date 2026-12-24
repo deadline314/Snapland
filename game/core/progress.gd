@@ -1780,6 +1780,10 @@ func _apply_save(payload: Dictionary) -> void:
 		for key: Variant in loaded_stamps:
 			if _is_yes(loaded_stamps[key]) and SUPPORTED_REGIONS.has(str(key)) and str(key) != "welcome":
 				arrival_stamps[str(key)] = true
+	# A district somebody has walked through needs no first look any more, also in a
+	# save from before there were stamps.
+	for region: String in visited:
+		if region != "welcome" and SUPPORTED_REGIONS.has(region): arrival_stamps[region] = true
 	if not payload.has("attempted_games"):
 		for definition: Dictionary in GameCatalog.all_definitions():
 			var identity := GameCatalog.identity(definition.id)

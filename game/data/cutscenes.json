@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "films": {
+    "opening": {
+      "region": "welcome", "ends": "walker",
+      "shots": [
+        {"note": "七年前的晚上，從海上看整條長堤都是亮的", "seconds": 6.4, "enter": "fade", "ease": "none", "look": [[20, 8.2, 44], [22, 6.2, 43]], "yaw": [-10, -17], "pitch": [7, 10], "away": [70, 50], "height": [28, 21], "cues": [
+          {"phase": "night", "walker": false, "music": "welcome", "rides": {"pier_coaster": {"power": 1, "crowd": 1, "clock": 4}, "pier_swing": {"power": 1, "crowd": 1, "clock": 4}}},
+          {"at": 0.6, "firework": {"at": [10, 13, 26], "colour": "#ffc23d", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 0.9, "say": {"who": "阿浪", "text": "各位來賓晚安，今天也是美好的一天！", "seconds": 4.2}},
+          {"at": 1.5, "firework": {"at": [30, 12.5, 24], "colour": "#ff6f7d", "kind": "ring", "rise": 8}, "sfx": "launch"},
+          {"at": 2.5, "firework": {"at": [20, 13, 22], "colour": "#7fd8e8", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 3.5, "firework": {"at": [8, 10.5, 26], "colour": "#ff9d6e", "kind": "willow", "rise": 8}, "sfx": "launch"},
+          {"at": 4.3, "firework": {"at": [33, 10.5, 24], "colour": "#ffc23d", "kind": "peony", "rise": 8}, "sfx": "launch"}
+        ]},
+        {"note": "海灣飛車從海上衝過來，全車的人都在叫", "seconds": 3.4, "ease": "none", "look": [[35.2, 2.6, 46], [34, 2.2, 53.5], [24.5, 2.6, 57.5], [16, 2.0, 56.5]], "yaw": [-34, -30, -20, -12], "pitch": [6, 6, 7, 8], "away": [17, 15, 14, 14], "height": [7.4, 6.6, 6.0, 6.0], "cues": [
+          {"rides": {"pier_coaster": {"power": 1, "crowd": 1, "clock": 17.1}}, "sfx": "swing_heavy"},
+          {"at": 1.7, "sfx": "dash_slash"}
+        ]},
+        {"note": "鞦韆甩到最外面，鏡頭從底下往上看", "seconds": 3.8, "ease": "none", "look": [26.4, 6.2, 44.6], "yaw": [-24, 14], "pitch": [-4, -2], "away": [17, 14], "height": [13.5, 11.5], "cues": [
+          {"rides": {"pier_swing": {"power": 1, "crowd": 1, "clock": 9}}},
+          {"at": 0.0, "firework": {"at": [33, 13, 28], "colour": "#ffc23d", "kind": "willow", "rise": 8}, "sfx": "launch"},
+          {"at": 0.9, "firework": {"at": [17, 14, 26], "colour": "#7fd8e8", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 2.0, "firework": {"at": [34, 15, 26], "colour": "#ff6f7d", "kind": "ring", "rise": 8}, "sfx": "launch"}
+        ]},
+        {"note": "小米粒拿著棉花糖抬頭看煙火", "seconds": 5.2, "ease": "out", "look": [[21.099999999999998, 1.9, 46.4], [20.599999999999998, 1.75, 46.4]], "yaw": [-16, -8], "pitch": [1, 2], "away": [9, 7], "height": [4.9, 3.5], "cues": [
+          {"cast": [{"id": "girl", "who": "back:welcome:2", "at": [20.4, 0.22, 46.4], "pose": "own"}, {"id": "a", "who": "back:welcome:10", "at": [23.0, 0.22, 47.6], "pose": "own"}, {"id": "b", "who": "back:welcome:14", "at": [17.8, 0.22, 44.4], "to": [22.5, 0.22, 43.8]}]},
+          {"at": 0.3, "firework": {"at": [18, 11, 30], "colour": "#ff6f7d", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 1.4, "firework": {"at": [24, 12, 28], "colour": "#ffc23d", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 1.7, "pose": {"girl": "pose"}},
+          {"at": 1.7, "say": {"who": "小米粒", "text": "你看那個！好大喔！", "seconds": 2.4}},
+          {"at": 2.7, "firework": {"at": [15, 11, 30], "colour": "#7fd8e8", "kind": "ring", "rise": 8}, "sfx": "launch"},
+          {"at": 3.6, "firework": {"at": [22, 11, 28], "colour": "#ff9d6e", "kind": "willow", "rise": 8}, "sfx": "launch"}
+        ]},
+        {"note": "燈從遠到近一排一排熄掉，音樂也斷了", "seconds": 5.6, "ease": "none", "look": [[20, 3.5, 40], [20, 3, 41.5]], "yaw": [12, 10], "pitch": [27, 24], "away": [50, 42], "height": [25, 20], "cues": [
+          {"leave": ["girl", "a", "b"]},
+          {"at": 1.0, "lamps": 0.55, "sfx": "slam"},
+          {"at": 1.7, "rides": {"pier_coaster": {"power": 0, "crowd": 0, "clock": 12}}, "lamps": 0.2, "sfx": "slam", "hush": true},
+          {"at": 2.4, "rides": {"pier_swing": {"power": 0, "crowd": 0, "clock": 14}}, "lamps": 0, "sfx": "guard_break"},
+          {"at": 3.0, "say": {"who": "阿浪", "text": "……欸？燈怎麼全部都沒了？", "seconds": 2.4}}
+        ]},
+        {"note": "同一個地方，剛剛的人都不見了", "seconds": 3.0, "ease": "none", "look": [20.9, 1.7, 46.4], "yaw": [-8, -6], "pitch": [3, 3], "away": [7.4, 8.2], "height": [3.7, 4.1], "cues": []},
+        {"note": "黑畫面", "seconds": 5.4, "enter": "fade", "look": [5.5, 2.0, 23.5], "yaw": 160, "pitch": 26, "away": 20, "height": 9, "cues": [
+          {"title": {"text": "隔天園方說，昨天晚上停電，沒有人受傷。", "seconds": 3.3}},
+          {"at": 3.3, "title": {"text": "七年後", "seconds": 1.9}}
+        ]},
+        {"note": "船上：主角一個人站在甲板", "seconds": 5.4, "enter": "fade", "look": [[5.5, 1.4, 24], [5.5, 1.9, 23.2]], "yaw": [166, 158], "pitch": [30, 20], "away": [26, 17], "height": [12.5, 7.2], "cues": [
+          {"phase": "", "lamps": 1, "cast": [{"id": "me", "who": "hero", "at": [5.5, 1.04, 22.65], "pose": "plain"}]},
+          {"at": 0.5, "say": {"who": "主角", "text": "有人寄了一個箱子給我，裡面放了一張員工證。", "seconds": 4.2}}
+        ]},
+        {"note": "員工證：照片是自己，日期是七年前", "seconds": 5.8, "ease": "none", "look": [[6.6, 2.0, 23.3], [6.45, 2.0, 23.2]], "yaw": [150, 146], "pitch": [13, 12], "away": [10, 9], "height": [4.4, 4.0], "cues": [
+          {"at": 0.1, "pass": true, "sfx": "ui_open"},
+          {"at": 0.7, "say": {"who": "主角", "text": "照片上的人是我，可是我不記得我來過這裡。", "seconds": 4.2}},
+          {"at": 5.1, "pass": false}
+        ]},
+        {"note": "箱子裡的相機跟信", "seconds": 7.4, "ease": "none", "look": [5.5, 1.95, 22.65], "yaw": [146, 134], "pitch": [13, 15], "away": [9, 7.6], "height": [3.7, 3.0], "cues": [
+          {"pose": {"me": "camera"}, "sfx": "shutter_push"},
+          {"at": 0.4, "say": {"who": "主角", "text": "箱子裡還有這台相機，跟一封信。", "seconds": 3.0}},
+          {"at": 3.6, "pose": {"me": "plain"}},
+          {"at": 3.6, "say": {"who": "主角", "text": "信上只寫了一句話：「你拍到誰，誰就會回來。」", "seconds": 3.7}}
+        ]},
+        {"note": "信裡說的事：在沒有燈的長堤，對著空空的地方按快門", "seconds": 8.2, "enter": "fade", "look": [[19.7, 1.7, 46.6], [19.8, 1.8, 46.5]], "yaw": [14, 9], "pitch": [5, 4], "away": [8.6, 8.0], "height": [4.6, 4.2], "cues": [
+          {"phase": "night", "lamps": 0, "hush": true, "leave": ["me"], "cast": [{"id": "me2", "who": "hero", "at": [18.5, 0.22, 47.0], "pose": "camera"}, {"id": "girl2", "who": "back:welcome:2", "at": [20.4, 0.22, 46.4], "pose": "own"}], "rides": {"pier_coaster": {"power": 0, "crowd": 0, "clock": 12}, "pier_swing": {"power": 0, "crowd": 0, "clock": 16}}},
+          {"at": 1.5, "snap": {"reveal": ["girl2"]}},
+          {"at": 4.6, "lamps": 0.5, "rides": {"pier_swing": {"power": 1, "crowd": 1, "clock": 7}}, "hush": false, "sfx": "shutter_perfect"},
+          {"at": 5.3, "lamps": 1, "rides": {"pier_coaster": {"power": 1, "crowd": 1, "clock": 10}}, "pose": {"girl2": "pose", "me2": "cheer"}, "sfx": "slam"},
+          {"at": 5.6, "firework": {"at": [20, 14, 30], "colour": "#ffc23d", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 6.9, "firework": {"at": [26, 15, 28], "colour": "#ff6f7d", "kind": "ring", "rise": 8}, "sfx": "launch"}
+        ]},
+        {"note": "接著上一鏡一直往後退，整條長堤都亮起來了", "seconds": 4.6, "ease": "in", "look": [[19.8, 1.8, 46.5], [21, 5, 42]], "yaw": [9, 14], "pitch": [4, 14], "away": [8.0, 58], "height": [4.2, 25], "cues": [
+          {"at": 0.6, "firework": {"at": [14, 17, 24], "colour": "#7fd8e8", "kind": "peony", "rise": 8}, "sfx": "launch"},
+          {"at": 1.6, "firework": {"at": [30, 19, 24], "colour": "#ffc23d", "kind": "willow", "rise": 8}, "sfx": "launch"},
+          {"at": 2.9, "firework": {"at": [21, 21, 20], "colour": "#ff9d6e", "kind": "peony", "rise": 8}, "sfx": "launch"}
+        ]},
+        {"note": "回到現在：船靠岸，廣播還在唸同一句話", "seconds": 6.2, "enter": "fade", "look": [[3.0, 2.0, 24], [1.5, 2.4, 14]], "yaw": [8, 2], "pitch": [11, 17], "away": [42, 38], "height": [17, 15], "cues": [
+          {"phase": "", "lamps": 1, "leave": ["me2", "girl2"], "walker": true, "rides": {"pier_coaster": {"power": 0, "crowd": 0, "clock": 0}, "pier_swing": {"power": 0, "crowd": 0, "clock": 0}}},
+          {"at": 0.6, "say": {"who": "阿浪", "text": "今天也是美好的一天。……船靠岸了，行李請自己拿，請人搬要收費。", "seconds": 5.2}}
+        ]},
+        {"note": "票票看員工證", "seconds": 7.0, "ease": "none", "look": [-3.1, 1.5, 5.2], "yaw": [-5, 2], "pitch": [10, 9], "away": [8.2, 7.2], "height": [4.9, 4.1], "cues": [
+          {"cast": [{"id": "host", "who": "ticket", "at": [-3.1, 0, 5.2], "pose": "idle"}]},
+          {"at": 0.3, "say": {"who": "票票", "text": "這張員工證是七年前發的耶，系統裡也查不到你。", "seconds": 3.7}},
+          {"at": 4.0, "say": {"who": "票票", "text": "照規定我要叫清場機，可是我手痠，不叫了。", "seconds": 3.4}},
+          {"at": 5.2, "pose": {"host": "greet"}}
+        ]},
+        {"note": "鏡頭從廣場退回主角身上，接到走路的鏡頭", "seconds": 4.4, "home": true, "look": [[-2.0, 1.2, -13], [-0.6, 1.2, -6], [0, 1.2, 0]], "yaw": [-4, 0], "pitch": [14, 26], "away": [20, 28], "height": [9, 14], "cues": [
+          {"at": 0.3, "say": {"who": "票票", "text": "你先來導覽亭找我。", "seconds": 2.4}}
+        ]}
+      ]
+    }
+  }
+}

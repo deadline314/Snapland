@@ -65,6 +65,7 @@ func _shape() -> void:
 	label.outline_size = 14
 	label.outline_modulate = tint.darkened(0.72)
 	add_child(label)
+	sign_letters(label)
 	lids.append(label)
 
 

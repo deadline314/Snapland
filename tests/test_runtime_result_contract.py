@@ -130,6 +130,7 @@ class RuntimeResultContractTests(unittest.TestCase):
                 "pixel UI shell tests": 240,
                 "pixel tutorial page tests": 240,
                 "region travel tests": 180,
+                "film tests": 240,
                 "retake panel tests": 180,
             }
             self.assertEqual(timeout, expected_limits.get(label, 90))

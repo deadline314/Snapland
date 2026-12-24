@@ -27,6 +27,8 @@ SUITE_TIMEOUT_SECONDS = {
     # Walks every lesson at four window sizes, so it grows with each delivered game.
     "pixel tutorial page tests": 240,
     "region travel tests": 180,
+    # Starts the game about twenty times and plays the opening out twice.
+    "film tests": 240,
     # Leaves every arcade game untouched for fifty seeded rounds.
     "arcade driver tests": 180,
     "retake panel tests": 180,
@@ -172,6 +174,7 @@ PASS_MARKERS = {
     "delivered game catalog tests": "PASS: delivered game catalog, copies, regional identity and malformed data",
     "boat prologue state tests": "PASS: boat prologue state, save boundaries, and optional story validation",
     "boat prologue stage tests": "PASS: boat prologue reversible ferry stage, timing, and bounded preview",
+    "film tests": "PASS: films play once, can be skipped, and give the park back",
     "boat prologue integration tests": "PASS: boat prologue first-run, replay, interruption, and unchanged rewards",
     "avatar prop foreground tests": "PASS: prop foreground 128 complete-pose blends, independent hand/camera witnesses, rigid guards, exact-source rejection, bounded cache and 10 malformed inputs",
     "NPC departure lifecycle tests": "PASS: planted NPC departure, pause, dialogue, interruption, stride restart, reduced motion and damaged-source fallback",
@@ -711,6 +714,7 @@ def build_checks(executable: str) -> list[tuple[str, list[str]]]:
         ("balloon delivery tests", common + ["--script", "res://game/tests/test_balloon.gd"]),
         ("boat prologue state tests", common + ["--script", "res://game/tests/test_boat_prologue_state.gd"]),
         ("boat prologue stage tests", common + ["--script", "res://game/tests/test_boat_prologue_stage.gd"]),
+        ("film tests", common + ["res://game/tests/test_cutscenes.tscn"]),
         ("boat prologue integration tests", common + ["res://game/tests/test_boat_prologue_integration.tscn"]),
         ("story runtime tests", common + ["--script", "res://game/tests/test_story.gd"]),
         ("stage cue tests", common + ["res://game/tests/test_stage_cues.tscn"]),

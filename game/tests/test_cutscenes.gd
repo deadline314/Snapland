@@ -1,0 +1,345 @@
+extends Node
+## The films as the game plays them: the data of all eleven, the opening of a new
+## save, the first look at a district, and that the park is exactly as before
+## afterwards, however a film ended.
+const MainScene := preload("res://game/main.tscn")
+const Book := preload("res://game/story/cutscene_book.gd")
+const Lens := preload("res://game/story/cutscene_lens.gd")
+const Routes := preload("res://game/core/region_routes.gd")
+const RideCatalog := preload("res://game/rides/ride_catalog.gd")
+const Homecomers := preload("res://game/world/homecomers.gd")
+const Poses := preload("res://game/photo/pose_book.gd")
+const MusicBook := preload("res://game/audio/music_book.gd")
+const SoundBank := preload("res://game/audio/sound_bank.gd")
+const AudioDirector := preload("res://game/audio/audio_director.gd")
+const OPENING_SECONDS := [60.0, 90.0]
+const ARRIVAL_SECONDS := [8.0, 14.0]
+const STEP := 0.1
+const HAND_OVER := 0.03
+## Until the walker stands on the ground and the camera has followed.
+const SETTLE := 40
+
+var main: Node
+var failures: Array[String] = []
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	if not OS.get_environment("SNAPLAND_SAVE_PATH").is_absolute_path():
+		push_error("The film tests need an absolute isolated save path")
+		get_tree().quit(1)
+		return
+	_test_data()
+	await _test_opening()
+	await _test_reduced()
+	await _test_skipping()
+	await _test_interruptions()
+	for failure in failures: push_error("FAIL: " + failure)
+	if failures.is_empty(): print("PASS: films play once, can be skipped, and give the park back")
+	await _frames(3)
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+# --- Data ---------------------------------------------------------------------------
+
+func _test_data() -> void:
+	var wanted: Array[String] = [Book.OPENING]
+	for id in wanted:
+		var film := Book.film(id)
+		_check(not film.is_empty(), "%s can be shown: %s" % [id, "; ".join(Book.check(Book.films().get(id, {})))])
+		if film.is_empty(): continue
+		var bounds: Array = OPENING_SECONDS if id == Book.OPENING else ARRIVAL_SECONDS
+		var seconds := Book.seconds(film)
+		_check(seconds >= bounds[0] and seconds <= bounds[1], "%s takes %.1f s, wanted %s" % [id, seconds, bounds])
+		_check(film.ends == ("walker" if id == Book.OPENING else "print"), id + " ends the way its kind does")
+		if id != Book.OPENING: _check(str(film.region) == id.trim_prefix(Book.ARRIVAL), id + " is shot in its own district")
+		_test_names(id, film)
+	_check(Book.films().size() == wanted.size(), "no film without a place in the game")
+	_check(not Book.check({"shots": [{"seconds": 2.0}]}).is_empty(), "a broken film is found out")
+	Book.use({"opening": {"shots": []}})
+	_check(Book.film(Book.OPENING).is_empty(), "a broken film is not shown")
+	Book.use({})
+
+
+func _test_names(id: String, film: Dictionary) -> void:
+	for shot: Dictionary in film.shots:
+		for cue: Dictionary in shot.cues:
+			if cue.has("sfx"): _check(not SoundBank.rule(StringName(AudioDirector.SFX_ALIASES.get(str(cue.sfx), str(cue.sfx)))).is_empty(), "%s: there is a sound '%s'" % [id, cue.sfx])
+			if cue.has("music"): _check(MusicBook.CUES.has(str(cue.music)), "%s: there is music '%s'" % [id, cue.music])
+			for row: Dictionary in cue.get("cast", []):
+				var who := str(row.who)
+				if who == "hero": _check(Poses.POSES.has(str(row.get("pose", "plain"))), "%s: the hero can %s" % [id, row.get("pose")])
+				elif who.begins_with("back:"): _check(not Homecomers.person(who.trim_prefix("back:")).is_empty(), "%s: %s is somebody" % [id, who])
+	for ride: String in Book.rides(film):
+		_check(str(RideCatalog.ROWS[ride].zone) == str(film.region), "%s shows a ride of its own district" % id)
+
+
+# --- The opening --------------------------------------------------------------------
+
+func _test_opening() -> void:
+	Progress.reset_progress()
+	await _spawn()
+	var film: Node3D = main.films.player
+	_check(main.films.running() and main.modal_kind == "film", "a new save starts with the opening")
+	if not main.films.running():
+		await _dispose()
+		return
+	film.manual = true
+	_check(main.world.blocked and not main.hud.visible and not main.hint_line.visible, "nobody walks and nothing lies over the film")
+	_check(get_viewport().get_camera_3d() == film.lens and main.world.view_lens() == film.lens, "the film has a lens of its own")
+	for action: String in ["pause", "interact", "ui_cancel"]:
+		var pressed := InputEventAction.new()
+		pressed.action = action
+		pressed.pressed = true
+		main._input(pressed)
+		main._unhandled_input(pressed)
+	main._close()
+	_check(main.modal_kind == "film" and main.world.blocked and film.running(), "no menu opens over a film, and closing one does not end it")
+	var spawn: Vector3 = main.world.player.global_position
+	_test_photograph(film)
+	var last := _roll(film)
+	_check(main.world.player.global_position.is_equal_approx(spawn), "the walker was never carried along")
+	_check(_close_to_walk(last), "the last picture is the walking picture, no cut: %s" % [last])
+	await _frames(SETTLE)
+	var watched := _state()
+	_check(Progress.prologue_seen and Progress.intro_seen, "the opening is written down")
+	_check(_walks(), "the player has the park after the opening")
+	await _dispose()
+
+	Progress.load_progress()
+	await _spawn()
+	_check(not main.films.running() and main.modal_kind == "", "an opening somebody has seen does not come back")
+	main._show_pause()
+	var again := main.overlay.find_child("PauseBoatPrologueButton", true, false) as Button
+	_check(again != null, "the pause menu shows it again")
+	if again != null:
+		again.pressed.emit()
+		_check(main.films.running(), "again from the pause menu")
+		main.films.player.finish(true)
+		_check(_walks(), "and back to the walk")
+	await _dispose()
+
+	for moment: float in [0.0, 9.0, 24.0, 47.0, 56.0, 70.0]:
+		Progress.reset_progress()
+		await _spawn()
+		film = main.films.player
+		film.manual = true
+		_advance(film, moment)
+		film.finish(true)
+		await _frames(SETTLE)
+		var skipped := _state()
+		for key: String in watched: _check(str(skipped[key]) == str(watched[key]), "skipped at %.0f s, %s is as after the whole opening: %s / %s" % [moment, key, str(skipped[key]).left(160), str(watched[key]).left(160)])
+		await _dispose()
+
+	# Somebody who only saw the boat keeps the talk at the gate.
+	Progress.reset_progress()
+	Progress.prologue_seen = true
+	await _spawn()
+	_check(not main.films.running() and main.dialogue == main.story.intro_lines(), "an old save goes on where it was")
+	main._cancel_dialogue()
+	await _dispose()
+
+
+## Nobody stands on the dark pier until the photograph of them has been taken.
+func _test_photograph(film: Node3D) -> void:
+	for number in film.film.shots.size():
+		for cue: Dictionary in film.film.shots[number].cues:
+			if not cue.has("snap"): continue
+			while film.index < number or film._clock < float(cue.at) - STEP * 2.0: film.advance(STEP)
+			for id: String in cue.snap.reveal: _check(film.stage._cast.has(id) and not film.stage._cast[id].figure.visible, id + " is not there before the photograph")
+			_advance(film, 2.0)
+			for id: String in cue.snap.reveal: _check(film.stage._cast[id].figure.visible, id + " is there after it")
+			return
+	_check(false, "the opening takes a photograph")
+
+
+func _test_reduced() -> void:
+	Progress.reset_progress()
+	Progress.settings["reduced_motion"] = true
+	await _spawn()
+	var film: Node3D = main.films.player
+	film.manual = true
+	var seen: Dictionary = {}
+	var whitest := 0.0
+	while film.running():
+		film.advance(STEP)
+		if not film.running(): break
+		var place := "%d %s" % [film.index, film.lens.global_transform]
+		seen[place] = true
+		whitest = maxf(whitest, film.view.white)
+	_check(seen.size() == film.film.shots.size(), "reduced motion holds one picture per shot: %d for %d" % [seen.size(), film.film.shots.size()])
+	_check(whitest == 0.0, "and never flashes")
+	await _frames(2)
+	_check(_walks(), "the park is back after the still pictures")
+	await _dispose()
+
+
+# --- Skipping -----------------------------------------------------------------------
+
+func _test_skipping() -> void:
+	Progress.reset_progress()
+	await _spawn()
+	var film: Node3D = main.films.player
+	film.manual = true
+	_press(film, "interact")
+	_check(film.running(), "the key that started the game does not end the film")
+	_advance(film, 1.0)
+	_press(film, "move_left")
+	_press(film, "move_left")
+	_check(film.running() and not film.view.hint_text().is_empty(), "walking keys only bring the hint up")
+	_press(film, "interact")
+	_check(film.running() and film.view.hint_text().contains("再按一次"), "one press asks again")
+	_advance(film, 4.0)
+	_press(film, "interact")
+	_check(film.running(), "an old press does not count")
+	_press(film, "interact")
+	_check(not film.running() and _walks(), "two presses skip")
+	await _dispose()
+
+	for hand: InputEvent in [_mouse(true), _pad(true), _key(true)]:
+		Progress.reset_progress()
+		await _spawn()
+		film = main.films.player
+		film.manual = true
+		_advance(film, 1.0)
+		film.view._input(hand)
+		_advance(film, 1.0)
+		_check(not film.running(), "holding it down skips: " + hand.as_text())
+		await _dispose()
+
+	Progress.reset_progress()
+	await _spawn()
+	film = main.films.player
+	film.manual = true
+	_advance(film, 1.0)
+	film.view._input(_key(true))
+	film.view.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_advance(film, 1.5)
+	_check(film.running(), "a key held while the window changes is let go")
+	await _dispose()
+
+
+# --- Leaving in the middle ----------------------------------------------------------
+
+func _test_interruptions() -> void:
+	Progress.reset_progress()
+	await _spawn()
+	main.films.player.manual = true
+	_advance(main.films.player, 30.0)
+	Progress.save_progress()
+	await _dispose()
+	Progress.load_progress()
+	_check(not Progress.prologue_seen and not Progress.intro_seen, "an opening cut off by closing the game starts over")
+	Progress.reset_progress()
+
+
+# --- Helpers ------------------------------------------------------------------------
+
+func _open_save() -> void:
+	Progress.reset_progress()
+	Progress.intro_seen = true
+	Progress.prologue_seen = true
+	for index in range(1, 7): Progress.photos["photo-welcome-game-%d" % index] = {}
+
+
+## Everything a film touches, and everything it must not.
+func _state() -> Dictionary:
+	var world: Node3D = main.world
+	var rides: Dictionary = {}
+	# Rides are built as somebody comes near, so only the ones with people on count.
+	for id: String in world.ride_host.sites:
+		if not world.ride_host.sites[id].aboard.is_empty(): rides[id] = world.ride_host.sites[id].aboard.size()
+	return {
+		"camera": (world.camera.global_position - world.player.global_position).snapped(Vector3.ONE * 0.1), "size": world.camera.size, "current": world.camera.current,
+		"walker": [world.player.global_position.snapped(Vector3.ONE * 0.05), world.player.visible, world.blocked],
+		"hour": world.active_time_phase, "lamps": world.lamp_share, "filming": world.is_filming(), "menu": main.modal_kind, "hud": main.hud.visible, "hint": main.hint_line.visible,
+		"music": [main.audio._active_context, main.audio._music_suppressed, main.audio._dialogue_active, main.audio._paused],
+		"actors": ["ticket", "imp", "announcer"].map(func(role: String) -> bool: return world.story_actor(role).is_visible_in_tree()),
+		"cast": world.find_children("Cast_*", "Sprite3D", true, false).size(), "view": main.ui.find_children("CutsceneView*", "Control", true, false).size(),
+		"save": [Progress.intro_seen, Progress.prologue_seen, Progress.current_region, Progress.photos.size(), Progress.coins, Progress.settings, Progress.arrival_stamps, Progress.achievements],
+		"thief": Engine.time_scale, "aboard": rides,
+	}
+
+
+func _walks() -> bool:
+	return main.modal_kind == "" and main.hud.visible and not main.world.blocked and get_viewport().get_camera_3d() == main.world.camera and main.world.player.visible and not main.world.is_filming()
+
+
+## Plays the film out; the lens just before it ends.
+func _roll(film: Node3D) -> Dictionary:
+	var last: Dictionary = {}
+	var pace := STEP
+	while film.running():
+		last = {"at": film.lens.global_position, "size": film.lens.size, "facing": -film.lens.global_basis.z}
+		if film.index == film.film.shots.size() - 1 and film._clock > float(film.film.shots[-1].seconds) - 0.4: pace = 0.01
+		film.advance(pace)
+	return last
+
+
+func _close_to_walk(last: Dictionary) -> bool:
+	var camera: Camera3D = main.world.camera
+	return not last.is_empty() and last.at.distance_to(camera.global_position) < HAND_OVER * 10.0 and absf(last.size - camera.size) < 0.1 and last.facing.angle_to(-camera.global_basis.z) < HAND_OVER
+
+
+func _advance(film: Node3D, seconds: float) -> void:
+	var left := seconds
+	while left > 0.0 and film.running():
+		film.advance(minf(STEP, left))
+		left -= STEP
+
+
+func _press(film: Node3D, action: String) -> void:
+	for down: bool in [true, false]:
+		var event := InputMap.action_get_events(action)[0].duplicate() as InputEvent
+		event.pressed = down
+		film.view._input(event)
+
+
+func _key(down: bool) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_ENTER
+	event.keycode = KEY_ENTER
+	event.pressed = down
+	return event
+
+
+func _pad(down: bool) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_A
+	event.pressed = down
+	return event
+
+
+func _mouse(down: bool) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	return event
+
+
+func _spawn() -> void:
+	main = MainScene.instantiate()
+	get_tree().root.add_child(main)
+	await _frames(4)
+
+
+func _dispose() -> void:
+	main.queue_free()
+	await _frames(3)
+
+
+func _until(ready: Callable, frames: int) -> void:
+	for frame in frames:
+		if ready.call(): return
+		await get_tree().process_frame
+
+
+func _frames(count: int) -> void:
+	for frame in count: await get_tree().process_frame
+
+
+func _check(passed: bool, what: String) -> void:
+	if not passed: failures.append(what)

@@ -2,7 +2,8 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 // Every bulb of a ride as one batch of camera-facing discs with a soft halo.
 // INSTANCE_CUSTOM: x place in the chase, y 1 when this bulb died years ago,
-// z size in metres. `power` 0..1 brings the dead ones back and starts the chase.
+// z size in metres. `power` 0..1 brings the dead ones back and starts the chase; at 0 the
+// power is cut and none of them burns.
 uniform float power = 0.4;
 uniform float motion = 1.0;
 uniform float night = 1.0;
@@ -18,7 +19,7 @@ void vertex() {
 	// A little toward the camera, so a bulb is never cut in half by its own rail.
 	VERTEX.z += 0.12;
 	POSITION = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
-	float alive = max(1.0 - INSTANCE_CUSTOM.y, smoothstep(0.55, 0.95, power));
+	float alive = max(1.0 - INSTANCE_CUSTOM.y, smoothstep(0.55, 0.95, power)) * smoothstep(0.0, 0.12, power);
 	float wave = 0.5 + 0.5 * sin((INSTANCE_CUSTOM.x - TIME * chase * motion) * 6.28318);
 	float run = mix(0.62, 0.35 + 0.9 * wave * wave, smoothstep(0.5, 1.0, power));
 	float faulty = step(0.93, fract(INSTANCE_CUSTOM.x * 7.13)) * (1.0 - smoothstep(0.6, 0.9, power));

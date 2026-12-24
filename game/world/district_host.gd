@@ -179,7 +179,8 @@ func track(at: Vector3, delta: float) -> void:
 	var next := standing
 	if lead >= ENTER_WEIGHT: next = leader
 	elif standing != HOME and float(weights.get(standing, 0.0)) <= LEAVE_WEIGHT: next = HOME
-	if next != standing:
+	# A film looks at the edges of a district too; the walker has not moved.
+	if next != standing and not world.is_filming():
 		standing = next
 		world.district_changed.emit(standing)
 	_stream_elapsed += delta

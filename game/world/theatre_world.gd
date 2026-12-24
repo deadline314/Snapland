@@ -488,9 +488,13 @@ func practise_bow() -> String:
 func _process(delta: float) -> void:
 	super._process(delta)
 	if _life == null or not is_instance_valid(player): return
-	var spot := player_spot()
-	if is_below(spot.y) != _below and not _passing: _show_level(is_below(spot.y))
-	_check_passage(spot)
+	# A film may look at the level the walker is not on; only the walker takes the stairs.
+	var filming := is_filming()
+	var spot := to_local(_host().attention_spot()) if filming else player_spot()
+	if is_below(spot.y) != _below and not _passing:
+		if filming and is_below(spot.y): _house = HOUSE_DARK[_area_id(spot)]
+		_show_level(is_below(spot.y))
+	if not filming: _check_passage(spot)
 	_ease_house(spot, delta)
 	_update_playbill()
 	if reduced_motion:

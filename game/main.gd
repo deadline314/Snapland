@@ -27,6 +27,7 @@ const ArcadeDriver = preload("res://game/minigames/arcade/arcade_driver.gd")
 const ParkVariety = preload("res://game/core/park_variety.gd")
 const RegionTransitionScript = preload("res://game/ui/region_transition.gd")
 const ArrivalStampScript = preload("res://game/ui/arrival_stamp.gd")
+const FilmHost = preload("res://game/story/film_host.gd")
 const Story = preload("res://game/story/story_director.gd")
 const DistrictTalk = preload("res://game/story/district_talk.gd")
 const Audio = preload("res://game/audio/audio_director.gd")
@@ -74,6 +75,8 @@ var hud: Control
 var overlay: Control
 var region_transition: Control
 var arrival_stamp: Control
+## The opening and the first look at every district.
+var films: FilmHost
 ## Collection totals last shown on the HUD; gains since then are announced when it returns.
 var _hud_seen: Dictionary = {}
 ## The photo a new sticker peels off when the HUD next announces gains.
@@ -249,6 +252,7 @@ func _ready() -> void:
 	story=Story.new()
 	definitions=Session.definitions()
 	_build_ui()
+	films=FilmHost.attach(self)
 	_bind_world()
 	# A restored position decides the region the walker is really standing in.
 	_on_district_changed(world.standing_region())
@@ -280,8 +284,15 @@ func _launched_by_player() -> bool:
 ## First arrival on the island, for a save that has not had it.
 func _begin_shift() -> void:
 	if world_region!="welcome" or Progress.intro_seen: return
-	if not Progress.prologue_seen: _show_boat_prologue(true)
-	else: _show_arrival()
+	if Progress.prologue_seen: _show_arrival()
+	elif not films.opening(_opening_seen): _show_boat_lines(true)
+
+## The opening tells the boat trip and the gate; skipped or not, both are done.
+func _opening_seen() -> void:
+	Progress.prologue_seen=true
+	Progress.intro_seen=true
+	Progress.save_progress()
+	_refresh_quest_line()
 
 func show_title() -> void:
 	if is_instance_valid(title_screen): return
@@ -428,7 +439,7 @@ func _on_district_changed(region: String) -> void:
 	if not Progress.set_current_region(region):
 		world_region=previous
 		return
-	_stamp_arrival(region)
+	_greet_arrival(region)
 	_refresh_collection_labels()
 	_hud_seen=_collection_totals()
 	_refresh_quest_line()
@@ -511,15 +522,16 @@ func _begin_region_travel(destination: String) -> void:
 	_replace_region(destination,true)
 	if is_instance_valid(region_transition): region_transition.reveal()
 
-## First arrival in a district: press its passport stamp once (ART-66).
-func _stamp_arrival(region: String, delay := 0.0) -> void:
-	if is_instance_valid(arrival_stamp) and Progress.stamp_arrival(region):
-		# The two would lie on top of each other, so a message waits for the name.
-		if toast.visible and not toast.text.is_empty():
-			_tell(toast.text,true)
-			toast.visible=false
-			toast.text=""
-		arrival_stamp.show_region(region,delay)
+## First arrival in a district: its film, and its name once at the end (MAIN-127).
+func _greet_arrival(region: String) -> void:
+	if is_instance_valid(films): films.arrive(region)
+
+## A message under a film or a district's name would never be read: it waits its turn.
+func hold_message() -> void:
+	if not toast.visible or toast.text.is_empty(): return
+	_tell(toast.text,true)
+	toast.visible=false
+	toast.text=""
 
 func _replace_region(destination: String, returning: bool = false) -> void:
 	if quitting: return
@@ -542,8 +554,6 @@ func _replace_region(destination: String, returning: bool = false) -> void:
 		else:
 			world.place_player(spot)
 			world.settle_avatar()
-			# Let the cover open before the stamp lands.
-			_stamp_arrival(destination,0.4 if _transition_busy() else 0.0)
 		world.refresh_standing()
 	elif returning and destination=="welcome":
 		for point in world.points:
@@ -555,6 +565,8 @@ func _replace_region(destination: String, returning: bool = false) -> void:
 	_on_world_area_changed(world.current_area,world)
 	_refresh()
 	_hud_seen=_collection_totals()
+	# Behind the cover, so the film is what the cover opens onto.
+	if same_world and world_region==destination: _greet_arrival(destination)
 
 func _smoke_test() -> void:
 	if OS.get_environment("SNAPLAND_SAVE_PATH").is_empty():
@@ -697,6 +709,7 @@ func _quit_game() -> void:
 	_dispose_ensemble()
 	_dispose_retake()
 	_clear_boat_prologue()
+	films.drop()
 	world.blocked=true
 	audio.shutdown()
 	# Let the audio server consume stop commands before releasing the scene.
@@ -1062,6 +1075,8 @@ func _adapt_content_pagers(compact: bool) -> void:
 			_render_content_page(node,floori(float(first)/desired),true)
 
 func _close() -> void:
+	# A film gives the screen back by itself, whoever else is closing panels.
+	if modal_kind==FilmHost.MODAL: return
 	if modal_kind == "rift" and _rift_album_page >= 0 and not changing_region and not quitting:
 		_show_album(rift_zone, _rift_album_page)
 		return
@@ -1348,7 +1363,7 @@ func _process(delta: float) -> void:
 		if cue_hold_left<=0.0: _end_cue_hold()
 	if is_instance_valid(world) and _on_island(world_region):
 		Progress.player_position=world.player.global_position
-		audio.hear_from(Progress.player_position)
+		audio.hear_from(world.attention_spot())
 	if session!=null and not session.paused and rift_shot==null and session.game_id.begins_with("rift-") and DisplayServer.get_name()!="headless" and bool(session._driver_state.get("photo_ready",false)):
 		rift_shot=Image.new()
 		_grab_rift_shot.call_deferred(session.get_instance_id())
@@ -1447,7 +1462,7 @@ func _input(event: InputEvent) -> void:
 	if modal_kind=="machine":
 		if is_instance_valid(photo_park.machine) and photo_park.machine.handle(event): get_viewport().set_input_as_handled()
 		return
-	if modal_kind in ["postcard", "party", "finale"]:
+	if modal_kind in ["postcard", "party", "finale", FilmHost.MODAL]:
 		return
 	if is_instance_valid(album_memory) and modal_kind in ["dialogue", "visit_photo"] and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)):
 		if modal_kind == "dialogue": _cancel_dialogue()
@@ -1490,6 +1505,24 @@ func show_camera(camera: Control) -> void:
 	hint_line.hide()
 	ui.add_child(camera)
 
+## A film has the whole screen; the park goes on behind it.
+func show_film() -> void:
+	hold_message()
+	arrival_stamp.dismiss()
+	hud.hide()
+	modal_kind=FilmHost.MODAL
+	world.blocked=true
+	hint_line.hide()
+
+func hide_film() -> void:
+	modal_kind=""
+	hint_line.show()
+	world.blocked=session!=null
+	hud.show()
+	PaperMotion.fade_in(hud,0.14)
+	audio.play_context(_island_audio_context())
+	_sync_audio_environment()
+
 func hide_camera() -> void:
 	modal_kind=""
 	hint_line.show()
@@ -1519,7 +1552,7 @@ func hide_machine(machine: Control) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
 	if modal_kind in ["machine", "camera"]: return
-	if modal_kind in ["postcard", "party", "finale"]:
+	if modal_kind in ["postcard", "party", "finale", FilmHost.MODAL]:
 		return
 	if is_instance_valid(title_screen) and modal_kind=="":
 		var pad_back: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
@@ -1560,6 +1593,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _apply_time_phase() -> void:
 	var phase_id := TimeOfDay.normalize(Progress.settings.get("time_phase", TimeOfDay.DEFAULT_PHASE))
 	_sync_audio_environment()
+	# A film has hours of its own and puts the player's back at the end.
+	if is_instance_valid(films) and films.running(): return
 	if world.has_method("set_time_of_day"):
 		world.set_time_of_day(phase_id)
 	else:
@@ -1838,9 +1873,15 @@ func _pause_action(stack: GridContainer,label: String,callback: Callable,node_na
 	Collage.dress(button,"tag",stack.get_child_count()-1,motif)
 	return button
 
+## The opening again, from the pause menu.
 func _show_boat_prologue(first_run: bool = false) -> void:
 	if session!=null or is_instance_valid(boat_stage) or quitting or changing_region or world_region!="welcome": return
 	if modal_kind=="pause": _close()
+	if not films.opening(_opening_seen if first_run else Callable()): _show_boat_lines(first_run)
+
+## The boat trip in words, for a build whose opening cannot be shown.
+func _show_boat_lines(first_run: bool) -> void:
+	if session!=null or is_instance_valid(boat_stage) or quitting or changing_region or world_region!="welcome": return
 	var lines: Array = story.prologue_lines()
 	if lines.is_empty():
 		if first_run: _show_arrival()
@@ -4128,7 +4169,7 @@ func _tell(message: String, first := false) -> void:
 	else: _news.append(message)
 
 func _tell_next() -> void:
-	if _news.is_empty() or toast.visible or not hud.visible or not world.visible or arrival_stamp.showing(): return
+	if _news.is_empty() or toast.visible or not hud.visible or not world.visible or arrival_stamp.showing() or films.naming(): return
 	_notice(_news.pop_front())
 
 func _notice(message: String) -> void:

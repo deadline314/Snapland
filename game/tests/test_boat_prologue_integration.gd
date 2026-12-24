@@ -1,6 +1,7 @@
 extends Node
 
 const MainScene = preload("res://game/main.tscn")
+const Films = preload("res://game/story/cutscene_book.gd")
 var main: Node
 var failures: Array[String] = []
 
@@ -12,6 +13,8 @@ func _run() -> void:
 		push_error("Boat integration needs an absolute isolated save path")
 		get_tree().quit(1)
 		return
+	# The boat trip in words is what a build without its opening film shows.
+	Films.use({"none": {}})
 	if OS.get_cmdline_user_args().has("--boat-save-failure-child"):
 		await _save_failure_child()
 		return

@@ -115,9 +115,10 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = 0.35
-		_stream(world.player.global_position)
+		_stream(world.attention_spot())
+	var lens: Camera3D = world.view_lens()
 	for id: String in sites:
-		if id != active and sites[id].awake: sites[id].face_riders(world.camera, sites[id].clock)
+		if id != active and sites[id].awake: sites[id].face_riders(lens, sites[id].clock)
 	if active.is_empty() or manual: return
 	if bool(world.blocked):
 		end_ride()
@@ -152,6 +153,40 @@ func _fill(id: String) -> void:
 			for other: String in back:
 				if other != zone and number in back[other] and (number + int(id.hash() % 2)) % 2 == 0: ids.append("%s:%d" % [other, number])
 	sites[id].fill(ids, share)
+
+
+## A cutscene dresses a ride: how much of it is lit, how full its seats are (0..1)
+## and the second of the run it has reached. Keys left out stay as they are.
+## False when the ride does not stand yet.
+func stage(id: String, look: Dictionary) -> bool:
+	if not sites.has(id) or id == active: return false
+	var site: Node3D = sites[id]
+	if look.has("power"): site.set_lit(float(look.power))
+	if look.has("crowd"):
+		var people: Array[String] = []
+		for number in 18:
+			for zone: String in ["welcome", str(Catalog.ROWS[id].zone)]:
+				if "%s:%d" % [zone, number] not in people: people.append("%s:%d" % [zone, number])
+		site.fill(people, float(look.crowd))
+	if look.has("clock"): site.hold_at(float(look.clock))
+	return true
+
+
+## Build one more of `ids`; false when all of them stand.
+func raise_one(ids: Array) -> bool:
+	for id: String in ids:
+		if Catalog.ROWS.has(id) and not sites.has(id):
+			_raise(id)
+			return true
+	return false
+
+
+## The ride as the save has it again, after a cutscene.
+func unstage(id: String) -> void:
+	if not sites.has(id): return
+	sites[id].set_whole(bool(whole.get(id, false)))
+	sites[id].set_still(reduced_motion)
+	_fill(id)
 
 
 func set_lamplight(share: float) -> void:

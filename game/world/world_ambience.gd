@@ -103,7 +103,7 @@ func advance(delta: float) -> void:
 	if not is_instance_valid(_world) or not is_instance_valid(_world.player):
 		return
 	# Emitters and animals live in this layer's own space, which an embedded district offsets.
-	var focus: Vector3 = to_local(_world.player.global_position)
+	var focus: Vector3 = to_local(_world.attention_spot())
 	# Wind stands still and nothing reacts to the walker under reduced motion.
 	if _drives_wind: RenderingServer.global_shader_parameter_set(WIND_WALKER, NO_WALKER if _reduced_motion else focus)
 	if not _reduced_motion:
@@ -213,8 +213,9 @@ func _batch_instance(label: String, batch: MultiMesh, material: Material) -> voi
 
 func _write_critters() -> void:
 	var facing := Basis.IDENTITY
-	if is_instance_valid(_world.camera):
-		facing = _world.camera.global_basis
+	var lens: Camera3D = _world.view_lens()
+	if is_instance_valid(lens):
+		facing = lens.global_basis
 	for index in range(critters.count):
 		var shown := critters.visible_scale[index]
 		var extent := critters.size[index] * shown

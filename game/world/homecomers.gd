@@ -222,7 +222,7 @@ func _process(delta: float) -> void:
 	if staged:
 		_hush()
 		return
-	advance(minf(delta, 0.1), world.player.global_position)
+	advance(minf(delta, 0.1), world.attention_spot())
 
 
 func advance(delta: float, at: Vector3) -> void:
@@ -336,7 +336,7 @@ func _dismiss(figure: Visitor) -> void:
 
 ## Inside the picture, with a person's width to spare.
 func _in_view(spot: Vector3) -> bool:
-	var lens: Camera3D = world.camera
+	var lens: Camera3D = world.view_lens()
 	if not is_instance_valid(lens): return false
 	var view := get_viewport().get_visible_rect().size
 	var tall := lens.size * 0.5

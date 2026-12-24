@@ -206,6 +206,8 @@ var lamp_candidate_distances: Array[float] = []
 var lamp_selection_elapsed := 0.0
 var lamp_selection_player_position := Vector3(INF, INF, INF)
 var lamp_energy_for_phase := 0.0
+## What is left of it during a power cut (dim_lamps).
+var lamp_share := 1.0
 var _wayfinding_trim: StandardMaterial3D
 var sprite_frames: Array[Texture2D] = []
 var material_cache: Dictionary = {}
@@ -302,6 +304,9 @@ var residents: ResidentsScript
 var homecomers: Homecomers
 ## The player has their own camera up; it moves the lens until it comes down.
 var holding_camera := false
+## The lens of a running cutscene and the spot it shows (begin_film); INF without one.
+var film_lens: Camera3D
+var film_spot := Vector3.INF
 ## Raises only the avatar's picture (a hop); the body, shadow and footing stay put.
 var avatar_visual_lift := 0.0
 ## Embedded mode (see the district notes at the top of this file).
@@ -474,6 +479,42 @@ func _host() -> Node3D:
 ## The walker's position in this world's own coordinates.
 func player_spot() -> Vector3:
 	return to_local(player.global_position) if embedded_in != null else player.position
+
+## A cutscene shows the park through a lens of its own: the walker waits where the
+## save says, while the streaming, the lamps, the air and the people follow the
+## picture. The park keeps moving; walking, prompts and activities stay blocked.
+func begin_film(lens: Camera3D, spot: Vector3) -> void:
+	film_lens = lens
+	film_spot = spot
+	occlusion_controller.set_resting(true)
+	_set_interaction_marker(null)
+	_update_district_label_visibility()
+	sync_activity_pause()
+
+## Every part follows the walker again. Safe to call when no film is running.
+func end_film() -> void:
+	var was_filming := film_spot.is_finite()
+	film_lens = null
+	film_spot = Vector3.INF
+	if not was_filming: return
+	occlusion_controller.set_resting(false)
+	_update_district_label_visibility()
+	dim_lamps(1.0)
+	refresh_standing()
+	sync_activity_pause()
+
+func is_filming() -> bool:
+	return _host().film_spot.is_finite()
+
+## Where the park is looked at: the walker, or what a cutscene is showing.
+func attention_spot() -> Vector3:
+	var host := _host()
+	return host.film_spot if host.film_spot.is_finite() else player.global_position
+
+## The lens the picture comes from.
+func view_lens() -> Camera3D:
+	var host := _host()
+	return host.film_lens if is_instance_valid(host.film_lens) else host.camera
 
 ## Stand the walker at a spot given in this world's own coordinates and let the
 ## camera and pose catch up with the move.
@@ -683,7 +724,7 @@ func restore_walker(saved: Vector3, region: String) -> void:
 
 ## Work out again which district the walker stands in, after it was moved.
 func refresh_standing() -> void:
-	if is_instance_valid(district_host): district_host.track(player.position, 0.0)
+	if is_instance_valid(district_host): district_host.track(attention_spot(), 0.0)
 
 ## The district the walker stands in, or "welcome".
 func standing_region() -> String:
@@ -1273,8 +1314,13 @@ func _update_district_label_visibility() -> void:
 	var player_x := player.global_position.x
 	var player_z := player.global_position.z
 	var seated: bool = _host().is_riding()
+	var filming := is_filming()
 	for label in local_sign_labels:
 		if not is_instance_valid(label): continue
+		# A film sees boards from everywhere; an empty one would look unfinished.
+		if filming:
+			label.visible = true
+			continue
 		var dx := label.global_position.x-player_x
 		var dz := label.global_position.z-player_z
 		label.visible=not seated and dx*dx+dz*dz<=100.0 and absf(label.global_position.y - player.global_position.y) < 12.0 and _sign_fits_view(label)
@@ -3138,7 +3184,7 @@ func _physics_process(delta: float) -> void:
 	if avatar_motion_available: _sync_avatar_motion_camera()
 	_update_sprite_grounding()
 	_update_npc_name_labels()
-	if is_instance_valid(district_host): district_host.track(player.position, delta)
+	if is_instance_valid(district_host): district_host.track(attention_spot(), delta)
 	_follow_upkeep()
 	_frame_exploration(delta)
 	var area := _area_at_position(player.position)
@@ -3197,7 +3243,7 @@ func _lean_into_run(ground_velocity: Vector2, delta: float) -> void:
 	material.set_shader_parameter("lean", _run_lean)
 
 func _interaction_markers_allowed() -> bool:
-	if npc_dialogue_hold: return false
+	if npc_dialogue_hold or is_filming(): return false
 	# A district staging a story photo hides every glyph, the island's included.
 	if is_instance_valid(district_host):
 		for region: String in district_host.districts:
@@ -3255,17 +3301,18 @@ func _update_avatar_pivot(movement: Vector2, velocity: Vector2, delta: float, fr
 func _process(delta: float) -> void:
 	if embedded_in != null:
 		# The host owns the walker, the lamps and the dialogue; a district only keeps time.
-		blocked = embedded_in.blocked
+		# A film blocks the walker, not the scenery.
+		blocked = embedded_in.blocked and not embedded_in.is_filming()
 		if not blocked: time += delta
 		return
-	if not blocked:
+	if not blocked or is_filming():
 		time+=delta
 		if not reduced_motion:
 			for rotor in coastal_rotors:
 				rotor.rotate_z(delta*float(rotor.get_meta("play_speed",0.18)))
 	if is_instance_valid(player):
 		lamp_selection_elapsed += delta
-		if lamp_selection_elapsed >= LAMP_SELECTION_INTERVAL and player.global_position.distance_squared_to(lamp_selection_player_position) >= 0.04:
+		if lamp_selection_elapsed >= LAMP_SELECTION_INTERVAL and attention_spot().distance_squared_to(lamp_selection_player_position) >= 0.04:
 			_update_lamp_selection()
 	sync_activity_pause()
 	if not blocked and not pending_npc_interaction.is_empty():
@@ -3274,7 +3321,7 @@ func _process(delta: float) -> void:
 func sync_activity_pause() -> void:
 	if is_instance_valid(occlusion_controller) and is_instance_valid(camera) and embedded_in == null:
 		occlusion_controller.set_walk_protection(not blocked and camera.current and not is_riding() and not staging_photo())
-	var pause_activity := blocked and not npc_dialogue_hold
+	var pause_activity := blocked and not npc_dialogue_hold and not is_filming()
 	if is_instance_valid(npc_activity) and npc_activity_paused!=pause_activity:
 		npc_activity_paused=pause_activity
 		npc_activity.set_activity_paused(pause_activity)
@@ -3629,18 +3676,7 @@ func set_time_of_day(phase_id: Variant) -> void:
 		if active_time_phase == "dusk":
 			lamp_energy_for_phase = 0.54
 		_wayfinding_trim.emission_energy_multiplier = float({"dawn": 0.18, "noon": 0.0, "dusk": 0.52, "night": 0.72}[active_time_phase])
-	if is_instance_valid(island_attractions): island_attractions.set_lamplight(lamp_energy_for_phase)
-	if is_instance_valid(ride_host): ride_host.set_lamplight(lamp_energy_for_phase)
-	for lit: Node3D in [long_pier,print_wall]:
-		if is_instance_valid(lit): lit.set_night(clampf(0.25 + lamp_energy_for_phase * 0.75, 0.25, 1.0))
-	if is_instance_valid(outskirts): outskirts.set_lamplight(lamp_energy_for_phase)
-	if is_instance_valid(courts): courts.set_lamplight(lamp_energy_for_phase)
-	if welcome_sea_material != null:
-		welcome_sea_material.set_shader_parameter("dock_glow", lamp_energy_for_phase)
-	if ferry_window_glow != null:
-		ferry_window_glow.emission_energy_multiplier = lamp_energy_for_phase * 1.8
-	var band_glow := material_cache.get(DistrictBand.GLOW_KEY) as StandardMaterial3D
-	if band_glow != null: band_glow.emission_energy_multiplier = lamp_energy_for_phase * 2.4
+	_share_lamplight()
 	if is_instance_valid(ambience): ambience.set_phase(active_time_phase)
 	# The host chooses lamps, grades painted scenery and grounds shadows for every district.
 	if embedded_in != null: return
@@ -3652,6 +3688,33 @@ func set_time_of_day(phase_id: Variant) -> void:
 		var ground_offset: Vector3 = record.get("ground_offset",Vector3.ZERO)
 		shadow.position = ground_offset
 
+## Hand the current lamp level to everything that burns by itself.
+func _share_lamplight() -> void:
+	var level := lamp_energy_for_phase * lamp_share
+	if is_instance_valid(island_attractions): island_attractions.set_lamplight(level)
+	if is_instance_valid(ride_host): ride_host.set_lamplight(level)
+	for lit: Node3D in [long_pier,print_wall]:
+		if is_instance_valid(lit): lit.set_night(clampf(0.25 + level * 0.75, 0.25, 1.0))
+	if is_instance_valid(outskirts): outskirts.set_lamplight(level)
+	if is_instance_valid(courts): courts.set_lamplight(level)
+	if welcome_sea_material != null:
+		welcome_sea_material.set_shader_parameter("dock_glow", level)
+	if ferry_window_glow != null:
+		ferry_window_glow.emission_energy_multiplier = level * 1.8
+	var band_glow := material_cache.get(DistrictBand.GLOW_KEY) as StandardMaterial3D
+	if band_glow != null: band_glow.emission_energy_multiplier = level * 2.4
+
+## A power cut, or its end: every lamp of the island at `share` of what the hour
+## asks for. The end of a film puts the full level back.
+func dim_lamps(share: float) -> void:
+	lamp_share = clampf(share, 0.0, 1.0)
+	for lit: Node3D in [long_pier,print_wall]:
+		if not is_instance_valid(lit): continue
+		if not lit.has_meta("full_power"): lit.set_meta("full_power",lit.power)
+		lit.set_power(float(lit.get_meta("full_power"))*lamp_share)
+	_share_lamplight()
+	_update_lamp_selection(true)
+
 func _update_lamp_selection(force := false) -> void:
 	if embedded_in != null:
 		embedded_in._update_lamp_selection(force)
@@ -3659,7 +3722,8 @@ func _update_lamp_selection(force := false) -> void:
 	if not is_instance_valid(player): return
 	if not force and lamp_selection_elapsed < LAMP_SELECTION_INTERVAL: return
 	lamp_selection_elapsed = 0.0
-	lamp_selection_player_position = player.global_position
+	var watched := attention_spot()
+	lamp_selection_player_position = watched
 	for slot in range(ACTIVE_LAMP_LIMIT):
 		active_lamp_indices[slot] = -1
 		lamp_candidate_distances[slot] = INF
@@ -3667,7 +3731,7 @@ func _update_lamp_selection(force := false) -> void:
 		var lamp := lamps[lamp_index]
 		# A sleeping district's lamps are hidden with it and take no slot.
 		if not is_instance_valid(lamp) or not lamp.is_visible_in_tree(): continue
-		var distance := player.global_position.distance_squared_to(lamp.global_position)
+		var distance := watched.distance_squared_to(lamp.global_position)
 		for slot in range(ACTIVE_LAMP_LIMIT):
 			if distance >= lamp_candidate_distances[slot]: continue
 			for shift in range(ACTIVE_LAMP_LIMIT - 1, slot, -1):
@@ -3684,7 +3748,7 @@ func _update_lamp_selection(force := false) -> void:
 		var lamp_index := active_lamp_indices[slot]
 		if lamp_index < 0: continue
 		var lamp := lamps[lamp_index]
-		var level := _lamp_level(lamp)
+		var level := _lamp_level(lamp) * lamp_share
 		var enabled := level > 0.0 and slot < active_lamp_budget - reserved
 		lamp.light_energy = level if enabled else 0.0
 		lamp.shadow_enabled = false

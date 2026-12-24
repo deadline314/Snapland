@@ -229,6 +229,12 @@ func bulb_ring(parent: Node3D, center: Vector3, radius: float, count: int, color
 		bulb(parent, center + turn * Vector3(cos(angle), 0, sin(angle)) * radius, color, float(index) / count * laps, size)
 
 
+## How dark a sign gets without power, and how little power still keeps it lit.
+const DEAD_SIGN := 0.72
+const CUT := 0.12
+var _signs: Dictionary[Label3D, Color] = {}
+
+
 func _commit_bulbs() -> void:
 	var quad := QuadMesh.new()
 	for parent: Node3D in _bulb_parts:
@@ -262,6 +268,12 @@ func _commit_bulbs() -> void:
 func set_power(value: float) -> void:
 	power = clampf(value, 0.0, 1.0)
 	for paint in _materials: paint.set_shader_parameter("power", power)
+	for words in _signs: words.modulate = _signs[words].darkened(DEAD_SIGN * (1.0 - smoothstep(0.0, CUT, power)))
+
+
+## A lit sign: its letters go dark when the power is cut.
+func sign_letters(words: Label3D) -> void:
+	_signs[words] = words.modulate
 
 
 ## Follows the sky: bulbs and self-light matter less by day.

@@ -228,6 +228,7 @@ func _words(text: String, at: Vector3, points: int, pixel: float) -> void:
 	words.outline_size = 16
 	words.outline_modulate = Color("#173338")
 	add_child(words)
+	sign_letters(words)
 
 
 func _floor() -> void:

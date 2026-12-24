@@ -30,7 +30,7 @@ var clock := -REST
 ## The light all those bulbs throw on the ground and on whoever stands there.
 var _spill: OmniLight3D
 var _night := 1.0
-var _whole := false
+var _lit := WORN
 ## People who came back and got on: sprites in the seats, and who they are.
 var riders: Array[Rider] = []
 var aboard: Array[String] = []
@@ -77,10 +77,22 @@ func settle() -> void:
 
 
 func set_whole(whole: bool) -> void:
-	rig.set_power(WHOLE if whole else WORN)
-	front.set_power(WHOLE if whole else 0.62)
-	_whole = whole
+	set_lit(WHOLE if whole else WORN)
+
+
+## Only the bulbs, 0 (a power cut) to 1; who mended the ride is set_whole's business.
+func set_lit(power: float) -> void:
+	_lit = clampf(power, 0.0, 1.0)
+	rig.set_power(_lit)
+	rig.set_night(_night)
+	front.set_power(clampf(_lit * 1.55, 0.0, 1.0))
 	_light_up()
+
+
+## Jump to a second of the run; it goes on from there.
+func hold_at(second: float) -> void:
+	clock = clampf(second, 0.0, rig.seconds)
+	rig.pose(clock)
 
 
 ## Fill the free seats with people of `ids`, as many as `share` (0..1) asks for.
@@ -152,8 +164,8 @@ func set_night(share: float) -> void:
 
 
 func _light_up() -> void:
-	_spill.light_energy = _night * (3.2 if _whole else 1.7)
-	_spill.visible = _night > 0.3
+	_spill.light_energy = _night * remap(_lit, WORN, WHOLE, 1.7, 3.2) if _lit >= WORN else _night * 1.7 * _lit / WORN
+	_spill.visible = _night > 0.3 and _lit > 0.0
 
 
 func set_still(value: bool) -> void:
