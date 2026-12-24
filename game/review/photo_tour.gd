@@ -8,7 +8,7 @@ const MainScene := preload("res://game/main.tscn")
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 
-var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0"}
+var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0", "booth": ""}
 var main: Node
 var out := ""
 var count := 0
@@ -43,6 +43,7 @@ func _run() -> void:
 	var world: Node3D = main.world
 	for spot: String in options.extra.split(",", false): await _look_at_spot(spot)
 	for spot: String in options.walk.split(",", false): await _hold_camera(spot)
+	if not options.booth.is_empty(): await _booth(options.booth)
 	var wanted: Array = Catalog.ROWS.keys() if options.rides.is_empty() else Array(options.rides.split(","))
 	if options.rides == "none": wanted.clear()
 	for id: String in wanted:
@@ -109,6 +110,70 @@ func _hold_camera(spot: String) -> void:
 		world.place_player(world.player_spot() + Vector3(1.0, 0.1, 0.6))
 		await _frames(40)
 		await _shoot("gift-" + spot.replace(":", "-"))
+
+
+## The three extras of the sticker machine by the plaza wall, in the story of `zone`,
+## then the wall with every odd guest and somebody who has something to say.
+func _booth(zone: String) -> void:
+	var world: Node3D = main.world
+	world.place_player(world.print_wall.position + world.print_wall.booth + Vector3(-0.4, 0.2, 1.5))
+	for number in range(1, 13):
+		for from: String in ["welcome", "harbor", "candy"]: Progress.photos["photo-%s-game-%d" % [from, number]] = {}
+	main._bring_people_back()
+	await _frames(60)
+	var park: Node = main.photo_park
+	park.open_studio(zone)
+	var machine: Control = park.machine
+	machine.dice.seed = 5
+	machine._focus = "story"
+	await _shoot("booth-set")
+	machine.press("story")
+	var beats: Array = machine.story.beats
+	for index in 4:
+		# The second one goes wrong on purpose.
+		machine.press("pose:%d" % (machine.Poses.STUDIO.find(beats[index].pose) if index != 1 else 0))
+		machine._clock = 0.6
+		if index < 2: await _shoot("booth-story-call%d" % index)
+		machine.press("knob:go")
+	await _frames(4)
+	await _shoot("booth-story-strip")
+	machine.press("knob:back")
+	await _shoot("booth-story-pick")
+	machine.press("strip")
+	machine.press("tool:fill")
+	await _shoot("booth-story-deco")
+	machine.press("print")
+	await get_tree().create_timer(2.6).timeout
+	await _shoot("booth-story-done")
+	machine.press("close")
+	await _frames(50)
+	await _shoot("booth-visitor-talks")
+	for id: String in ["cat", "gull", "duck", "ghost", "fish", "robot", "octopus"]:
+		park.open_studio("welcome" if id != "cat" else zone)
+		machine = park.machine
+		machine.press("shoot")
+		machine._odd = id
+		for index in 4:
+			machine._pose = [2, 5, 1, 3][index]
+			machine._clock = 0.6
+			machine._preview()
+			if index == 3 and id == "cat":
+				machine._flash = 0.0
+				await _shoot("booth-covered-shoot")
+			machine.press("knob:go")
+		await _frames(3)
+		if id == "cat": await _shoot("booth-covered-pick")
+		machine.press("shot3")
+		if id == "cat": await _shoot("booth-covered-deco")
+		machine.press("print")
+		await get_tree().create_timer(1.6).timeout
+		await _shoot("booth-odd-" + id)
+		machine.press("close")
+		await _frames(4)
+	park._saying = {}
+	world.place_player(world.print_wall.position + Vector3(3.1, 0.2, 2.2))
+	await _frames(300)
+	await _shoot("booth-wall")
 
 
 func _ride(id: String) -> void:

@@ -1,0 +1,62 @@
+{
+	"model": "Qwen Image 2.1 (local)",
+	"packed_by": "tools/art/pack_booth_extras.py",
+	"pictures": {
+		"cat": {
+			"prompt": "Pixel art game character sticker: one fat orange tabby cat standing upright on its hind legs, stretching both front paws up towards the viewer, wide surprised round eyes staring straight at the viewer, mouth a little open. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 300,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"gull": {
+			"prompt": "Pixel art game character sticker: one cheeky plump white and grey seagull standing on orange feet, facing the viewer, holding a yellow straw hat in its beak, wings half spread. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 301,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"duck": {
+			"prompt": "Pixel art game character sticker: one big shiny inflatable yellow rubber duck swim ring toy, sitting upright, tilted a little to the left, orange beak, black dot eyes, a small patch of repair tape on its chest. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 302,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"ghost": {
+			"prompt": "Pixel art game character sticker: one small funny ghost costume, a white bed sheet with two uneven eye holes and a pink bow on its head, two little red sneakers sticking out below, both arms raised under the sheet. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 303,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"fish": {
+			"prompt": "Pixel art game character sticker: one very fat goldfish with bulging eyes looking at the viewer, inside a round clear plastic bag full of light blue water tied with a red string at the top. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 304,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"robot": {
+			"prompt": "Pixel art game character sticker: one old square tin wind-up toy robot, dented teal metal, a big brass key in its side, two round yellow lamp eyes, one arm raised making a clumsy wave. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 305,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"octopus": {
+			"prompt": "Pixel art game character sticker: one round pink octopus with a sailor cap, big round eyes, all arms spread out wide, one arm holding a small instant photo. Whole figure visible, nothing cut off. Chunky clean pixels, thick dark navy outline, soft painted shading, slightly faded summer colours of a cosy worn seaside amusement park, funny and friendly. Transparent background, isolated cut-out with an empty alpha channel behind it, no ground, no shadow, no text, no letters, no frame, no white border.",
+			"seed": 306,
+			"steps": 16,
+			"w": 1024,
+			"h": 1024
+		},
+		"cover": {
+			"prompt": "Pixel art game picture, vertical, filling the whole canvas to every edge: the closed velvet curtain of a pink photo sticker booth seen straight from the front, deep magenta folds, a string of small warm bulbs along the top, one very big glowing golden question mark painted on the middle of the curtain, a few small golden stars around it. Late-1990s HD pixel art game illustration, crisp hand-placed pixels, rich painterly shading, no people, no other letters, no watermark, no frame.",
+			"seed": 320,
+			"steps": 16,
+			"w": 832,
+			"h": 1040
+		}
+	}
+}

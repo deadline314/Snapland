@@ -5,6 +5,7 @@
 - 遊樂設施與長堤：[rides.md](rides.md)
 - 介面：[interface.md](interface.md)
 - 小遊戲共用的規則：[one-strip.md](one-strip.md)
+- 拍貼機的四格漫畫、神秘格和跑進照片的人：[booth-fun.md](booth-fun.md)
 
 ## 一句話
 

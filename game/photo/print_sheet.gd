@@ -4,10 +4,16 @@ extends Control
 const Stamps := preload("res://game/photo/stamp_book.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const Residents := preload("res://game/world/residents.gd")
+const Homecomers := preload("res://game/world/homecomers.gd")
+const Fun := preload("res://game/photo/booth_fun.gd")
 const SHEET := Vector2(480, 600)
 const BORDER := 20.0
 const MAX_STAMPS := 40
 const MAX_POINTS := 1600
+## A story: four pictures on one sticker, each with what the player says in it.
+const CELL := Vector2(212, 265)
+const CELL_AT := [Vector2(20, 20), Vector2(248, 20), Vector2(20, 291), Vector2(248, 291)]
+const LINE_TALL := 50.0
 ## The lamp in front of the player: name, colour of the light, haze over the picture.
 const LIGHTS := [
 	["一般", Color.WHITE, Color(1, 1, 1, 0)],
@@ -27,13 +33,28 @@ var foil := false
 var light := 0:
 	set(value):
 		light = posmod(value, LIGHTS.size())
+		for cell: Control in _cells: cell.light = light
 		queue_redraw()
+## Somebody who came back and ran into the picture ("harbor:2").
+var slip := ""
+## An odd guest of booth_fun.json in front of the lens.
+var extra := ""
+## Still behind the curtain: nobody knows yet what is in the picture.
+var covered := false
+## Four shots with a "line" each instead of one picture.
+var strip: Array = []:
+	set(value):
+		strip = value
+		_hang_strip()
 ## {id, at, size, turn}, bottom first.
 var stamps: Array = []
 ## {ink, points}: pen lines.
 var strokes: Array = []
 ## Order in which things were added, for undo.
 var _history: Array = []
+var _cells: Array[Control] = []
+## Held for as long as the picture is: a texture nobody holds is gone after the draw.
+var _slip_art: Texture2D
 
 
 func _init() -> void:
@@ -48,6 +69,26 @@ func use(shot: Dictionary) -> void:
 	backdrop = str(shot.get("backdrop", ""))
 	pose = str(shot.get("pose", "plain"))
 	companion = str(shot.get("companion", ""))
+	slip = str(shot.get("slip", ""))
+	extra = str(shot.get("extra", ""))
+	covered = bool(shot.get("covered", false))
+	queue_redraw()
+
+
+func _hang_strip() -> void:
+	for cell: Control in _cells: cell.queue_free()
+	_cells.clear()
+	for index in mini(strip.size(), CELL_AT.size()):
+		var cell: Control = (get_script() as GDScript).new()
+		cell.border = ""
+		cell.light = light
+		cell.use(strip[index])
+		cell.position = CELL_AT[index]
+		cell.scale = CELL / SHEET
+		# The words, stamps and pen lines of the whole sticker lie on top.
+		cell.show_behind_parent = true
+		add_child(cell)
+		_cells.append(cell)
 	queue_redraw()
 
 
@@ -95,15 +136,31 @@ func fill_up(open: Array, seed_value: int) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_value
 	const SPOTS := [Vector2(76, 80), Vector2(404, 92), Vector2(66, 300), Vector2(418, 330), Vector2(84, 512), Vector2(398, 516), Vector2(240, 60), Vector2(240, 548)]
+	# On a story they are smaller and stay off the words.
+	const STORY_SPOTS := [Vector2(56, 58), Vector2(424, 58), Vector2(240, 76), Vector2(240, 176), Vector2(56, 330), Vector2(424, 330), Vector2(240, 346), Vector2(240, 446)]
+	var told := not strip.is_empty()
 	for index in SPOTS.size():
 		if stamps.size() >= MAX_STAMPS: break
 		var pick: Dictionary = open[dice.randi_range(0, open.size() - 1)]
-		var near := SPOTS[index] as Vector2 + Vector2(dice.randf_range(-14, 14), dice.randf_range(-14, 14))
-		add_stamp(int(pick.id), near, dice.randf_range(84, 126), dice.randf_range(-0.4, 0.4))
+		var near := (STORY_SPOTS if told else SPOTS)[index] as Vector2 + Vector2(dice.randf_range(-14, 14), dice.randf_range(-14, 14))
+		add_stamp(int(pick.id), near, dice.randf_range(54, 74) if told else dice.randf_range(84, 126), dice.randf_range(-0.4, 0.4))
 
 
 func _draw() -> void:
+	if strip.is_empty(): _picture()
+	else: _lines()
+	for row: Dictionary in strokes: _stroke(row)
+	for row: Dictionary in stamps: Stamps.draw_stamp(self, int(row.id), row.at, float(row.size), float(row.turn))
+	if not border.is_empty(): _border()
+	if foil: _foil()
+
+
+func _picture() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SHEET), Color("#1a1620"))
+	if covered:
+		var curtain := Stamps.art("extra_cover")
+		if curtain != null: draw_texture_rect(curtain, Rect2(Vector2.ZERO, SHEET), false)
+		return
 	if picture != null:
 		# Fill the sheet, cropping whatever does not fit.
 		var area := picture.get_size()
@@ -111,11 +168,33 @@ func _draw() -> void:
 		var source := SHEET / fit
 		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, SHEET), Rect2((area - source) * 0.5, source), LIGHTS[light][1])
 	else: _studio()
+	if not extra.is_empty(): _odd_guest()
 	if light > 0: draw_rect(Rect2(Vector2.ZERO, SHEET), LIGHTS[light][2])
-	for row: Dictionary in strokes: _stroke(row)
-	for row: Dictionary in stamps: Stamps.draw_stamp(self, int(row.id), row.at, float(row.size), float(row.turn))
-	_border()
-	if foil: _foil()
+
+
+## What the player says, on the paper under each picture of a story.
+func _lines() -> void:
+	var paper := _paper()
+	draw_rect(Rect2(CELL_AT[0].x + CELL.x, 0, CELL_AT[1].x - CELL_AT[0].x - CELL.x, SHEET.y), paper)
+	draw_rect(Rect2(0, CELL_AT[0].y + CELL.y, SHEET.x, CELL_AT[2].y - CELL_AT[0].y - CELL.y), paper)
+	var font := get_theme_font("font", "Label")
+	for index in mini(strip.size(), CELL_AT.size()):
+		var area := Rect2(CELL_AT[index] + Vector2(0, CELL.y - LINE_TALL), Vector2(CELL.x, LINE_TALL))
+		draw_rect(area, Color("#fffaf2"))
+		draw_rect(Rect2(CELL_AT[index], CELL), Color("#2b2125"), false, 3.0)
+		draw_line(area.position, area.position + Vector2(CELL.x, 0), Color("#2b2125"), 3.0)
+		var said := str(strip[index].get("line", ""))
+		# Two short rows, broken after the comma when there is one.
+		var cut := said.find("，") + 1
+		var rows := [said] if cut < 1 or font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x < CELL.x - 14.0 else [said.left(cut), said.substr(cut)]
+		for number in rows.size():
+			var points := 19
+			while points > 14 and font.get_string_size(rows[number], HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > CELL.x - 12.0: points -= 1
+			draw_string(font, area.position + Vector2(5, 32 if rows.size() == 1 else 21 + number * 22), rows[number], HORIZONTAL_ALIGNMENT_CENTER, CELL.x - 10.0, points, Color("#2b2125"))
+
+
+func _paper() -> Color:
+	return (Stamps.ZONES[border].tint as Color).lerp(Color.WHITE, 0.16) if Stamps.ZONES.has(border) else Color("#fffaf2")
 
 
 func _studio() -> void:
@@ -123,11 +202,14 @@ func _studio() -> void:
 	if cloth != null: draw_texture_rect(cloth, Rect2(Vector2.ZERO, SHEET), false, LIGHTS[light][1])
 	var beside := not companion.is_empty()
 	if beside: _friend(Vector2(332, 612))
+	if not slip.is_empty(): _visitor(Vector2(44, 640) if beside else Vector2(414, 640), 0.12 if beside else -0.12)
 	var doll := Poses.texture(pose, Progress.appearance, Progress.equipped)
 	if doll == null: return
 	var tall := 640.0
 	var wide := tall * doll.get_width() / doll.get_height()
-	var middle := 176.0 if beside else 240.0
+	var middle := 176.0 if beside else 206.0 if not slip.is_empty() else 240.0
+	# Make room for whoever pushes in: the player's face stays in the picture.
+	if not beside and not extra.is_empty(): middle = 168.0 if float(Fun.extra(extra).at[0]) > 240.0 else 312.0
 	draw_texture_rect(doll, Rect2(middle - wide * 0.5, 96.0, wide, tall), false, LIGHTS[light][1])
 
 
@@ -139,6 +221,28 @@ func _friend(feet: Vector2) -> void:
 	var tall := 520.0
 	var wide := tall * float(cell[2]) / float(cell[3])
 	draw_texture_rect_region(sheet, Rect2(feet.x - wide * 0.5, feet.y - tall + 40.0, wide, tall), Rect2(cell[0], cell[1], cell[2], cell[3]), LIGHTS[light][1])
+
+
+## They ran in from the side, so they stand a little crooked and half behind.
+func _visitor(feet: Vector2, turn: float) -> void:
+	var found := Homecomers.portrait(slip, "pose")
+	if found.is_empty(): return
+	_slip_art = found[0]
+	var cell: Rect2 = found[1]
+	var grown := 2.7
+	draw_set_transform(feet, turn, Vector2.ONE * grown)
+	draw_texture_rect_region(_slip_art, Rect2(Vector2(-float(found[2]), -cell.size.y), cell.size), cell, LIGHTS[light][1])
+	draw_set_transform(Vector2.ZERO)
+
+
+func _odd_guest() -> void:
+	var row := Fun.extra(extra)
+	var art := Stamps.art("extra_" + extra) if not row.is_empty() else null
+	if art == null: return
+	var area := art.get_size() * float(row.size) / maxf(art.get_width(), art.get_height())
+	draw_set_transform(Vector2(row.at[0], row.at[1]), float(row.turn), Vector2.ONE)
+	draw_texture_rect(art, Rect2(area * -0.5, area), false, LIGHTS[light][1])
+	draw_set_transform(Vector2.ZERO)
 
 
 func _stroke(row: Dictionary) -> void:
@@ -158,9 +262,7 @@ func _stroke(row: Dictionary) -> void:
 
 ## "white" is plain photo paper; a zone's border is its colour with its stamps along it.
 func _border() -> void:
-	var paper := Color("#fffaf2")
-	if border != "white":
-		paper = (Stamps.ZONES[border].tint as Color).lerp(Color.WHITE, 0.16)
+	var paper := _paper()
 	for edge: Rect2 in [Rect2(0, 0, SHEET.x, BORDER), Rect2(0, 0, BORDER, SHEET.y), Rect2(SHEET.x - BORDER, 0, BORDER, SHEET.y), Rect2(0, SHEET.y - BORDER * 2.2, SHEET.x, BORDER * 2.2)]:
 		draw_rect(edge, paper)
 	if border != "white":
@@ -182,7 +284,8 @@ func _foil() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 46, 0), Vector2(x + 206, SHEET.y), Vector2(x + 160, SHEET.y)]), tone)
 
 
-## Render the finished sticker once, off screen.
+## Render the finished sticker once, off screen. This is where a curtain opens:
+## the twin is never covered.
 func develop(host: Node) -> Image:
 	if DisplayServer.get_name() == "headless": return null
 	var room := SubViewport.new()
@@ -192,7 +295,7 @@ func develop(host: Node) -> Image:
 	room.render_target_update_mode = SubViewport.UPDATE_ONCE
 	host.add_child(room)
 	var twin: Control = (get_script() as GDScript).new()
-	for key: String in ["picture", "backdrop", "pose", "companion", "border", "caption", "foil", "light", "stamps", "strokes", "theme"]: twin.set(key, get(key))
+	for key: String in ["picture", "backdrop", "pose", "companion", "border", "caption", "foil", "light", "stamps", "strokes", "theme", "slip", "extra", "strip"]: twin.set(key, get(key))
 	if twin.theme == null: twin.theme = preload("res://game/ui/paper_ui.gd").theme()
 	room.add_child(twin)
 	await RenderingServer.frame_post_draw

@@ -9,6 +9,8 @@ const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const PhotoPark := preload("res://game/photo/photo_park.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
+const Fun := preload("res://game/photo/booth_fun.gd")
+const Poses := preload("res://game/photo/pose_book.gd")
 const Verge := preload("res://game/world/avenue_verge.gd")
 const Layout := preload("res://game/world/island_layout.gd")
 const Residents := preload("res://game/world/residents.gd")
@@ -31,6 +33,7 @@ func _run() -> void:
 	_check_stamps()
 	_check_rides()
 	_check_wishes()
+	_check_fun()
 	Progress.reset_progress()
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
@@ -196,6 +199,7 @@ func _check_run() -> void:
 	_check(Progress.prints.size() == 2 and Progress.normal_count() == 0, "a free print never counts as a collected sticker")
 	machine.press("close")
 	await _frames(3)
+	await _booth_fun(world)
 	await _hold_up(world)
 	await _stand_ins(world)
 	await _grant(world)
@@ -330,6 +334,108 @@ func _grant(world: Node3D) -> void:
 	_check(kept is Dictionary and Store.valid_wishes(kept.get("wishes")) == Progress.wishes and str(Progress.wishes[who].frame) == "x", "the photo is still on its stand after a restart")
 
 
+## Stories, odd guests and what people say about them: the tables hold together.
+func _check_fun() -> void:
+	for zone: String in Stamps.ZONES:
+		var row := Fun.story(zone)
+		_check(row.beats.size() == 4 and not str(row.title).is_empty(), zone + " has a story of four pictures")
+		for beat: Dictionary in row.beats:
+			_check(beat.pose in Poses.STUDIO and [beat.call, beat.right, beat.wrong].all(func(text: String) -> bool: return not text.is_empty() and text.length() <= 16), "%s calls a pose the machine has, in short words: %s" % [zone, beat.call])
+	var dice := RandomNumberGenerator.new()
+	var album := []
+	for turn in Fun.table().extras.size():
+		var id := Fun.next_extra(album, dice)
+		_check(not Fun.found(album).has(id), "every curtain hides something new until all are found")
+		_check(Stamps.art("extra_" + id) != null and ResourceLoader.exists(Fun.PLACE_ART % id), id + " is painted for the picture and for the wall")
+		album.append({"extra": id, "who": []})
+	_check(Fun.found(album).size() == album.size() and not Fun.next_extra(album, dice).is_empty(), "and then they come again")
+	_check(Fun.next_visitor([], [], dice).is_empty() and Fun.next_visitor(["harbor:1", "harbor:2"], [{"who": ["harbor:1"]}], dice) == "harbor:2", "somebody new runs into the picture first")
+	var old := {"frame": "a", "zone": "harbor", "title": "", "source": "studio:harbor"}
+	var odd := old.merged({"extra": "cat"})
+	var kept: Array = Store.valid_prints([old, odd, old.merged({"extra": 7}), old.merged({"source": "story:harbor"}, true)])
+	_check(kept.size() == 4 and not kept[0].has("extra") and kept[1].extra == "cat" and not kept[2].has("extra"), "old stickers read as before and a broken guest is dropped")
+	_check(Fun.told("harbor", kept) and not Fun.told("harbor", kept.slice(0, 3)), "the machine knows which story is in the album")
+
+
+## By keys, by mouse and on the round button: a story, a covered picture, somebody
+## who runs in; then the park talks about them, also after a reload.
+func _booth_fun(world: Node3D) -> void:
+	var before: int = Progress.prints.size()
+	world.homecomers.set_back(["photo-harbor-game-1"])
+	_main.photo_park.open_studio("harbor")
+	var machine: Control = _main.photo_park.machine
+	_check(machine.visitors == ["harbor:0"], "whoever is back may run into a picture")
+	await _frames(3)
+	machine._focus = "shoot"
+	_key(machine, "ui_up")
+	_check(machine._focus in ["dress", "story"], "the arrows find the buttons above: " + machine._focus)
+	machine._focus = "story"
+	_key(machine, "ui_accept")
+	_check(machine.phase == "shoot" and machine.story.beats.size() == 4, "one press starts the story")
+	for beat: Dictionary in machine.story.beats.duplicate():
+		await _frames(2)
+		if machine.shots.size() == 1: await _tap(machine, "pose:%d" % Poses.STUDIO.find(beat.pose))
+		else:
+			while Poses.STUDIO[machine._pose] != beat.pose: _key(machine, "ui_right")
+		machine._clock = 1.0
+		_key(machine, "ui_accept")
+	_check(machine.phase == "deco" and machine.strip and machine.work.strip.size() == 4 and machine.foil, "four right poses are one shiny story")
+	_check(machine.shots.all(func(row: Dictionary) -> bool: return row.hit) and machine.shots.filter(func(row: Dictionary) -> bool: return row.has("slip")).size() == 1, "and somebody ran into one of them")
+	machine.press("tool:fill")
+	machine.press("print")
+	await _frames(3)
+	var made: Dictionary = Progress.prints[-1]
+	_check(Progress.prints.size() == before + 1 and made.source == "story:harbor" and made.title == Fun.story("harbor").title and "harbor:0" in made.who, "the story is in the album with everybody in it")
+	machine.press("close")
+	await _frames(4)
+	for step in 20:
+		if world.homecomers.figures.any(func(figure: Node3D) -> bool: return figure.id == "harbor:0"): break
+		await get_tree().physics_frame
+	await _frames(4)
+	_check(Fun.table().remarks.printed.any(func(line: String) -> bool: return _main.passing_words.words().contains(line)), "whoever ran in comes over and says so: " + _main.passing_words.words())
+	_main.photo_park.open_studio("harbor")
+	machine = _main.photo_park.machine
+	machine.press("story")
+	for beat: Dictionary in machine.story.beats.duplicate():
+		machine._pose = (Poses.STUDIO.find(beat.pose) + 1) % Poses.STUDIO.size()
+		machine._process(machine.SHOT_SECONDS + 0.01)
+	_check(machine.shots[1].line == Fun.story("harbor").beats[1].wrong and not machine.shots[1].hit, "a wrong pose tells the other joke")
+	machine.press("knob:back")
+	_check(machine.phase == "pick" and not machine.strip, "one step back shows the four pictures")
+	machine.press("shot0")
+	_check(machine.work.strip.is_empty() and machine.facts().source == "studio:harbor", "and one of them can be used alone")
+	machine.press("knob:back")
+	machine.press("again")
+	machine.press("shoot")
+	for step in 4: machine._process(machine.SHOT_SECONDS + 0.01)
+	_check(machine.phase == "pick" and machine.shots[3].covered and machine.shots.slice(0, 3).all(func(row: Dictionary) -> bool: return not row.has("covered")), "only the last picture stays behind the curtain")
+	machine.press("shot3")
+	_check(machine.work.covered and not machine.facts().has("extra"), "nobody can see it before it is printed")
+	machine.press("print")
+	await _frames(3)
+	var odd := str(Progress.prints[-1].get("extra", ""))
+	_check(not odd.is_empty() and world.print_wall._guests.has(odd), "what was in it now waits by the wall: " + odd)
+	machine.press("close")
+	await _frames(3)
+	Progress.load_progress()
+	_check(str(Progress.prints[-1].get("extra", "")) == odd and Fun.told("harbor", Progress.prints), "guest and story survive a reload")
+	_check(Fun.about_wall("candy:1", Progress.prints) == Fun.extra(odd).seen and not Fun.about_us("harbor:0", Progress.prints).is_empty(), "people have something to say about both")
+	var kept: Array = Progress.prints
+	Progress.prints = []
+	world.print_wall.refresh()
+	_check(world.print_wall._guests.is_empty(), "a guest leaves with its last print")
+	Progress.prints = kept
+	world.print_wall.refresh()
+	world.homecomers.set_back([])
+
+
+func _key(machine: Control, action: String) -> void:
+	var tap := InputEventAction.new()
+	tap.action = action
+	tap.pressed = true
+	machine.handle(tap)
+
+
 func _cabinet(machine: Control) -> void:
 	await _click(machine, "knob:light")
 	_check(machine.light == 1 and machine._small.all(func(sheet: Control) -> bool: return sheet.light == 1), "the light bar changes the light on all four pictures")
@@ -355,10 +461,21 @@ func _cabinet(machine: Control) -> void:
 
 
 func _click(machine: Control, id: String) -> void:
+	await _tap_at(machine, (machine.KNOBS[id] as Rect2).get_center())
+
+
+## Anything the screen offers just now, by its id.
+func _tap(machine: Control, id: String) -> void:
+	await _frames(2)
+	for row: Dictionary in machine._hits:
+		if row.id == id: await _tap_at(machine, (row.rect as Rect2).get_center())
+
+
+func _tap_at(machine: Control, at: Vector2) -> void:
 	await _frames(2)
 	for down: bool in [true, false]:
 		var tap := InputEventMouseButton.new()
 		tap.button_index = MOUSE_BUTTON_LEFT
 		tap.pressed = down
-		tap.position = machine._origin + (machine.KNOBS[id] as Rect2).get_center() * machine._scale
+		tap.position = machine._origin + at * machine._scale
 		machine._gui_input(tap)

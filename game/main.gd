@@ -1083,7 +1083,7 @@ func _bring_people_back() -> void:
 	people.set_back(Progress.photos)
 
 func _on_passing_words(figure: Node3D, who: String, line: String) -> void:
-	passing_words.say(figure,world.camera,who,line)
+	passing_words.say(figure,world.camera,who,photo_park.remark(figure,line) if is_instance_valid(photo_park) else line)
 
 ## Who just came back, in one line; a crowd is named by its first two.
 func _homecoming_line() -> String:

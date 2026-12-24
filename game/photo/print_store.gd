@@ -19,7 +19,7 @@ static func valid_prints(value: Variant) -> Array:
 		clean["foil"] = _yes(row.get("foil"))
 		clean["guest"] = _yes(row.get("guest"))
 		# What the residents' wishes look at; older prints simply do not have it.
-		for key: String in ["phase", "pose", "border"]:
+		for key: String in ["phase", "pose", "border", "extra"]:
 			if typeof(row.get(key)) == TYPE_STRING and (row[key] as String).length() <= 32: clean[key] = row[key]
 		clean["pen"] = _yes(row.get("pen"))
 		var light: Variant = row.get("light", 0)

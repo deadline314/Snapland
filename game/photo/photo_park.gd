@@ -7,6 +7,7 @@ const Rides := preload("res://game/rides/ride_catalog.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Verge := preload("res://game/world/avenue_verge.gd")
+const Fun := preload("res://game/photo/booth_fun.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
 const GUESTS := "res://game/data/ride_guests.json"
@@ -22,6 +23,11 @@ var camera: HandCamera
 var _ride := ""
 var _haunted := false
 var _aboard := ""
+## {id, line}: who ran into the last pictures and is about to say so.
+var _saying: Dictionary = {}
+## People who already talked about a picture since the game started, and how many passed.
+var _remarked: Dictionary = {}
+var _passed := 0
 
 
 static func people() -> Dictionary:
@@ -168,7 +174,17 @@ func _camera_down(shots: Array, zone: String) -> void:
 func open_studio(zone: String) -> void:
 	_ride = ""
 	_haunted = false
-	_open({"zone": zone, "title": str(Stamps.ZONES.get(zone, Stamps.ZONES.welcome).name), "source": "studio:" + zone, "companions": companions(zone)})
+	_open({"zone": zone, "title": str(Stamps.ZONES.get(zone, Stamps.ZONES.welcome).name), "source": "studio:" + zone, "companions": companions(zone), "visitors": visitors(zone)})
+
+
+## Everybody who is back and walks about here: the zone's own people if it has any.
+func visitors(zone: String) -> Array:
+	var people: Node3D = world.get("homecomers")
+	if not is_instance_valid(people): return []
+	var found := []
+	for from: String in [zone] if zone != "welcome" and not (people.back.get(zone, []) as Array).is_empty() else people.back.keys():
+		for number: int in people.back[from]: found.append("%s:%d" % [from, number])
+	return found
 
 
 ## Whoever the player has brought back, then the people who work in this zone.
@@ -219,7 +235,8 @@ func _open(config: Dictionary) -> void:
 	machine.begin(config)
 
 
-func _printed(_record: Dictionary) -> void:
+func _printed(record: Dictionary) -> void:
+	if not machine.slipped.is_empty(): _saying = {"id": machine.slipped, "line": Fun.line("printed" if machine.slipped in record.who else "skipped", machine.slipped)}
 	get_tree().call_group("wish_corners", "refresh")
 	if is_instance_valid(world.get("print_wall")): world.print_wall.refresh()
 	if _ride.is_empty() or Progress.ride_whole(_ride): return
@@ -236,6 +253,7 @@ func _closed() -> void:
 	main.hide_machine(machine)
 	machine = null
 	Machine.forget()
+	_send_over()
 	var news := str(get_meta("news", ""))
 	if news.is_empty(): return
 	remove_meta("news")
@@ -255,8 +273,57 @@ func _welcome_back(id: String) -> void:
 	world._point("lost:" + person, str(people().get(person, {}).get("name", "")), at + Vector3(0, 0.05, 0.4), 2.2)
 
 
+# --- What people say about the pictures ----------------------------------------------
+
+## Whoever ran into the picture is standing next to the player when the machine closes.
+func _send_over() -> void:
+	var people: Node3D = world.get("homecomers")
+	if _saying.is_empty() or not is_instance_valid(people): return
+	if not people._is_back(_saying.id):
+		_saying = {}
+		return
+	for figure: Node3D in people.figures.duplicate():
+		if figure.id == _saying.id: people._dismiss(figure)
+	people._waiting = _saying.id
+
+
+## A stall in front of the player keeps passers-by quiet; this one has a reason to talk.
+func _speak_up() -> void:
+	if _saying.is_empty() or world.blocked: return
+	var people: Node3D = world.homecomers
+	for figure: Node3D in people.figures:
+		if figure.id != _saying.id or figure.global_position.distance_to(world.player.global_position) > people.FORGET: continue
+		people._hush()
+		people.speaking = figure
+		figure.told = true
+		figure.talk = people.TALK + 1.5
+		people.spoke.emit(figure, figure.shown_name, "")
+		return
+
+
+## What a passer-by really says: about the picture they are in, now and then about
+## what hangs on the wall, or else their own `line`.
+func remark(figure: Node3D, line: String) -> String:
+	if figure == null: return line
+	var who: String = figure.id
+	if who == _saying.get("id", ""):
+		var pending: String = _saying.line
+		_saying = {}
+		_remarked[who] = true
+		return pending
+	if _remarked.has(who): return line
+	var ours := Fun.about_us(who, Progress.prints)
+	if ours.is_empty():
+		_passed += 1
+		if _passed % 3 == 0: ours = Fun.about_wall(who, Progress.prints)
+	if ours.is_empty(): return line
+	_remarked[who] = true
+	return ours
+
+
 func _process(_delta: float) -> void:
 	if not world.is_processing(): return
+	_speak_up()
 	var near: Dictionary = world.ride_host.heard(world.player.global_position)
 	main.audio.hear_ride(near.sound, near.level, near.power)
 	if is_instance_valid(world.homecomers): main.audio.hear_crowd(world.homecomers.bustle(world.player.global_position))

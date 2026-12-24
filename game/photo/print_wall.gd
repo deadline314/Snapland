@@ -2,6 +2,7 @@ extends "res://game/rides/ride_front.gd"
 ## The sticker wall beside the plaza, with a machine next to it. Whatever the
 ## player prints goes up here: an empty board on the first day, covered in their
 ## own pictures by the end.
+const Fun := preload("res://game/photo/booth_fun.gd")
 const IslandLayout := preload("res://game/world/island_layout.gd")
 const WALL := preload("res://assets/ui/photo/board.webp")
 const COLUMNS := 9
@@ -10,10 +11,16 @@ const CELL := Vector2i(72, 90)
 const WIDE := 5.4
 const TALL := 2.5
 const FOOT := 0.75
+## Where the odd guests of the prints wait, along the foot of the wall.
+const GUEST_Z := 0.66
+const GUEST_FROM := -1.6
+const GUEST_STEP := 0.7
 
 var _atlas: Image
 var _sheet: ImageTexture
 var _waiting: Array = []
+## Odd guest -> its figure.
+var _guests: Dictionary = {}
 
 
 static func raise(world: Node3D) -> Node3D:
@@ -24,7 +31,7 @@ static func raise(world: Node3D) -> Node3D:
 	wall.assemble()
 	wall.settle()
 	var kit := Kit.new(world)
-	kit.blocker(wall.position + Vector3(0, 1.4, 0), Vector3(WIDE + 0.5, 2.8, 0.7))
+	kit.blocker(wall.position + Vector3(0, 1.4, 0.3), Vector3(WIDE + 0.5, 2.8, 1.3))
 	kit.blocker(wall.position + wall.booth + Vector3(0, 1.4, -0.1), Vector3(2.0, 2.8, 1.2))
 	world._point("booth:plaza", "拍貼機", wall.position + wall.booth + Vector3(0, 0.02, 1.2), 3.2)
 	return wall
@@ -109,6 +116,42 @@ func refresh() -> void:
 	for index in range(maxi(0, _save().prints.size() - room), _save().prints.size()):
 		_waiting.append([index % room, str(_save().prints[index].frame)])
 	set_process(not _waiting.is_empty())
+	_gather_guests()
+
+
+## Whoever got in front of the lens stays by the wall as long as its print is kept.
+func _gather_guests() -> void:
+	var here := Fun.found(_save().prints)
+	for id: String in _guests.keys():
+		if id in here: continue
+		_guests[id].queue_free()
+		_guests.erase(id)
+	var order: Array = Fun.table().get("extras", {}).keys()
+	for id: String in here:
+		if _guests.has(id) or not ResourceLoader.exists(Fun.PLACE_ART % id): continue
+		var world: Node3D = get_parent()
+		var figure := Node3D.new()
+		figure.name = "OddGuest_" + id
+		figure.position = Vector3(GUEST_FROM + GUEST_STEP * order.find(id), 0.02, GUEST_Z + 0.16 * (order.find(id) % 2))
+		var sprite := Sprite3D.new()
+		sprite.texture = load(Fun.PLACE_ART % id)
+		sprite.pixel_size = float(Fun.extra(id).tall) / sprite.texture.get_height()
+		sprite.offset = Vector2(0, sprite.texture.get_height() * 0.5)
+		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world._set_living_sprite_material(sprite, 1, order.find(id) * 0.9, 0.5, 0, false)
+		figure.add_child(sprite)
+		if not world.material_cache.has("actor_contact"): world._make_contact_shadow_material(true)
+		var mark := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(sprite.texture.get_width() * sprite.pixel_size * 0.9, 0.34)
+		mark.mesh = plane
+		mark.material_override = world.material_cache.actor_contact
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mark.position.y = 0.02
+		figure.add_child(mark)
+		add_child(figure)
+		_guests[id] = figure
 
 
 func _process(_delta: float) -> void:

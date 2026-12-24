@@ -26,6 +26,8 @@ const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
+const Fun := preload("res://game/photo/booth_fun.gd")
+const Homecomers := preload("res://game/world/homecomers.gd")
 
 const STAGE := Vector2(1344, 756)
 ## The part of the painting that is the stage, in picture pixels.
@@ -63,6 +65,14 @@ var title := ""
 var source := ""
 var directory := ""
 var companions: Array = []
+## People who came back ("harbor:2"); one of them runs into a picture.
+var visitors: Array = []
+## Who did, this time.
+var slipped := ""
+## The story the machine is calling out, or {}; and its four pictures as one sticker.
+var story: Dictionary = {}
+var strip := false
+var dice := RandomNumberGenerator.new()
 var shots: Array = []
 var chosen := 0
 var phase := "set"
@@ -99,6 +109,8 @@ var _busy := false
 var _still := false
 ## Shot or old sticker last pointed at: what the round button acts on.
 var _aimed := ""
+var _slip_at := -1
+var _odd := ""
 ## How far each part of the cabinet is pushed in, 1 to 0.
 var _push: Dictionary = {}
 var _held := ""
@@ -116,8 +128,9 @@ func begin(config: Dictionary) -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	focus_mode = FOCUS_ALL
 	texture_filter = TEXTURE_FILTER_LINEAR
-	for key: String in ["zone", "title", "source", "directory", "companions", "shots"]:
+	for key: String in ["zone", "title", "source", "directory", "companions", "shots", "visitors"]:
 		if config.has(key): set(key, config[key])
+	dice.randomize()
 	_counts = Progress.photo_counts()
 	_stamps = Stamps.stamps(_counts, Progress.refit.stamps)
 	stamp_id = int(_stamps[0].id)
@@ -166,11 +179,14 @@ func _enter(next: String) -> void:
 	_drawing = false
 	_aimed = {"pick": "shot0", "swap": "swap0"}.get(next, "")
 	_focus = {"set": "shoot", "pick": "shot0", "deco": "tool:stamp", "swap": "swap0", "done": "close"}.get(next, "")
+	if next in ["set", "shoot", "pick"]: strip = false
 	if next == "pick":
 		_dressed = Stamps.suits(backdrop if source.begins_with("studio") else zone, Progress.equipped)
-		foil = _dressed or source.begins_with("ride") and shots.all(func(row: Dictionary) -> bool: return str(row.get("pose", "caught")) != "caught")
+		foil = _dressed or source.begins_with("ride") and shots.all(func(row: Dictionary) -> bool: return str(row.get("pose", "caught")) != "caught") or not story.is_empty() and shots.all(func(row: Dictionary) -> bool: return bool(row.get("hit", false)))
 	if next == "deco":
 		work.use(shots[chosen])
+		work.strip = shots if strip else []
+		work.caption = _name()
 		work.foil = foil
 		work.border = "white"
 	_lay_sheets()
@@ -227,9 +243,40 @@ func _process(delta: float) -> void:
 func _snap() -> void:
 	_clock = 0.0
 	_flash = 0.3 if _still else 1.0
-	shots.append({"backdrop": backdrop, "pose": Poses.STUDIO[_pose], "companion": companion})
+	var shot := {"backdrop": backdrop, "pose": Poses.STUDIO[_pose], "companion": companion}
+	var who := [companion] if not companion.is_empty() else []
+	if shots.size() == _slip_at and not slipped.is_empty():
+		shot.slip = slipped
+		who.append(slipped)
+	shot.who = who
+	if not story.is_empty():
+		var beat: Dictionary = story.beats[shots.size()]
+		shot.hit = shot.pose == beat.pose
+		shot.line = beat.right if shot.hit else beat.wrong
+	elif shots.size() == Fun.COVERED:
+		shot.extra = _odd
+		shot.covered = true
+	shots.append(shot)
 	cue.emit("shutter")
-	if shots.size() >= 4: _enter("pick")
+	if shots.size() < 4: return
+	_enter("pick")
+	if not story.is_empty(): press("strip")
+
+
+## Decided before the first flash: who runs in, when, and what is behind the curtain.
+func _start(told: Dictionary) -> void:
+	shots.clear()
+	story = told
+	slipped = Fun.next_visitor(visitors, Progress.prints, dice)
+	_slip_at = dice.randi_range(0, 3 if not story.is_empty() else Fun.COVERED - 1)
+	_odd = Fun.next_extra(Progress.prints, dice)
+	if not story.is_empty(): backdrop = zone if Stamps.ZONES.has(zone) else "welcome"
+	_enter("shoot")
+
+
+## What the sticker is called in the album and on its own edge.
+func _name() -> String:
+	return str(story.title) if strip else title
 
 
 ## Arrow keys carry the stamp or the pen over the print.
@@ -253,9 +300,14 @@ func press(id: String) -> void:
 	match parts[0]:
 		"cloth": backdrop = parts[1]
 		"beside": companion = parts[1]
-		"shoot":
-			shots.clear()
-			_enter("shoot")
+		"shoot": _start({})
+		"story": _start(Fun.story(zone))
+		"strip":
+			strip = true
+			_enter("deco")
+		"pose":
+			_pose = int(parts[1])
+			_preview()
 		"tool":
 			if parts[1] == "fill":
 				work.fill_up(_stamps.filter(func(row: Dictionary) -> bool: return row.open), hash(source) + work.stamps.size() * 7 + chosen)
@@ -379,8 +431,9 @@ func _print() -> void:
 			push_warning("Cannot save the sticker: " + path)
 			path = ""
 		_slip = ImageTexture.create_from_image(image)
-	record = {"frame": path, "title": title, "foil": foil, "guest": bool(shots[chosen].get("guest", false))}
+	record = {"frame": path, "title": _name(), "foil": foil, "guest": not strip and bool(shots[chosen].get("guest", false))}
 	record.merge(facts())
+	if not strip and not str(shots[chosen].get("extra", "")).is_empty(): record["extra"] = str(shots[chosen].extra)
 	_busy = false
 	if Progress.prints.size() >= Store.MAX_PRINTS: _enter("swap")
 	else: _keep(-1)
@@ -396,6 +449,14 @@ func facts() -> Dictionary:
 		row.pose = str(shot.get("pose", "plain"))
 		row.phase = str(shot.get("phase", ""))
 		row.who = shot.get("who", [shot.companion] if not str(shot.get("companion", "")).is_empty() else [])
+		if strip:
+			# All four are on it, so it has everybody in it and no single pose.
+			row.source = "story:" + zone
+			row.pose = ""
+			row.who = []
+			for one: Dictionary in shots:
+				for person: String in one.who:
+					if person not in row.who: row.who.append(person)
 	if phase in ["deco", "swap", "done"]:
 		row.border = work.border
 		row.pen = not work.strokes.is_empty()
@@ -579,9 +640,10 @@ func _draw_set() -> void:
 			draw_texture_rect_region(sheet, spot.grow(-5).grow_individual(0, 0, 0, -18), Rect2(cell[0], cell[1], wide, wide * 1.2))
 			_words(str(entry.name), spot.position + Vector2(5, 90), 15, MILK, 58)
 	_words("你", SIDE.position + Vector2(18, 40), 24)
-	_note("會拍四張。閃光前可以按左右換姿勢。", 72)
+	_note("會拍四張，閃光前可以換姿勢。第四張要印出來才看得到。", 48)
 	var fits := Stamps.suits(backdrop, Progress.equipped)
-	_note("你今天穿得很搭，拍貼會印在亮面紙上。" if fits else "穿「%s」來拍，拍貼會印在亮面紙上。" % str(Stamps.dress(backdrop).get("name", "")), 168)
+	_note("你今天穿得很搭，拍貼會印在亮面紙上。" if fits else "穿「%s」來拍，拍貼會印在亮面紙上。" % str(Stamps.dress(backdrop).get("name", "")), 134)
+	_button("story", "拍四格漫畫", Rect2(SIDE.position + Vector2(14, 234), Vector2(184, 48)))
 	_button("dress", "換衣服", Rect2(SIDE.position + Vector2(14, 292), Vector2(184, 48)))
 	_button("shoot", "開始拍", Rect2(SIDE.position + Vector2(14, 350), Vector2(184, 54)), true)
 
@@ -589,27 +651,48 @@ func _draw_set() -> void:
 func _draw_shoot() -> void:
 	var left := SHOT_SECONDS - _clock
 	var whole := clampi(ceili(left), 1, 3)
-	var at := MAIN.position + Vector2(128, 210)
+	var at := MAIN.position + Vector2(128, 296 if not story.is_empty() or shots.size() == Fun.COVERED else 210)
 	var part := fposmod(left, 1.0)
 	draw_circle(at, 74.0, Color.WHITE)
 	draw_circle(at, 65.0, HOT)
 	draw_arc(at, 69.5, -PI * 0.5, -PI * 0.5 + TAU * part, 48, Color("#ffd23f"), 9.0, true)
 	_words(str(whole), at + Vector2(-60, 30), 86, Color.WHITE, 120, HORIZONTAL_ALIGNMENT_CENTER)
 	_words("第 %d 張" % mini(shots.size() + 1, 4), MAIN.position + Vector2(620, 60), 30)
+	if not story.is_empty(): _call_out(str(story.beats[mini(shots.size(), 3)].call))
+	elif shots.size() == Fun.COVERED: _call_out("這張要印出來才看得到！")
 	for index in Poses.STUDIO.size():
 		var on := index == _pose
+		var row := Rect2(MAIN.position + Vector2(608, 88 + index * 44), Vector2(206, 42))
+		_hits.append({"id": "pose:%d" % index, "rect": row})
+		if _hover == "pose:%d" % index: draw_rect(row, Color("#6b2c6e"))
 		_words(str(Poses.POSES[Poses.STUDIO[index]][0]), MAIN.position + Vector2(636, 120 + index * 44), 28 if on else 21, Color("#ffd23f") if on else DIM)
 		if on: draw_colored_polygon(PackedVector2Array([MAIN.position + Vector2(612, 101 + index * 44), MAIN.position + Vector2(626, 110 + index * 44), MAIN.position + Vector2(612, 119 + index * 44)]), Color("#ffd23f"))
 	for index in 4:
 		var spot := Rect2(SIDE.position + Vector2(34 + (index % 2) * 76, 40 + (index / 2) * 100), Vector2(66, 84))
 		draw_rect(spot, MILK if index < shots.size() else GLASS)
 		draw_rect(spot, HOT, false, 3.0)
-	_note("左右鍵換姿勢，倒數完就會拍。", 270)
+	_note("按左右鍵換姿勢，也可以點名字。倒數完就會拍。", 270)
+
+
+## The machine talks: a paper bubble over the countdown.
+func _call_out(text: String) -> void:
+	var area := Rect2(MAIN.position + Vector2(12, 16), Vector2(228, 112))
+	var nod := 0.0 if _still else 4.0 * maxf(0.0, 1.0 - _clock * 3.0)
+	area.position.y += nod
+	var face := StyleBoxFlat.new()
+	face.bg_color = MILK
+	face.border_color = HOT
+	face.set_border_width_all(5)
+	face.set_corner_radius_all(22)
+	draw_style_box(face, area)
+	var rows := _folded(text, 196.0, 25).split("\n")
+	for index in rows.size():
+		_words(rows[index], area.position + Vector2(0, 65 + (index - (rows.size() - 1) * 0.5) * 33), 25, INK, area.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_pick() -> void:
 	_words("挑一張來裝飾", MAIN.position + Vector2(22, 52), 34)
-	if foil: _words("你今天穿得很搭，這次會印在亮面紙上！" if _dressed else "四張都有擺姿勢，這次會印在亮面紙上！", MAIN.position + Vector2(270, 50), 20, Color("#ffd23f"))
+	if foil: _words("你今天穿得很搭，這次會印在亮面紙上！" if _dressed else "四張都照著做了，這次會印在亮面紙上！" if not story.is_empty() else "四張都有擺姿勢，這次會印在亮面紙上！", MAIN.position + Vector2(270, 50), 20, Color("#ffd23f"))
 	for index in shots.size():
 		var spot := _shot_rect(index)
 		var on := _aimed == "shot%d" % index
@@ -617,10 +700,14 @@ func _draw_pick() -> void:
 		draw_rect(spot.grow(9.0 if on else 4.0), HOT if on else MILK)
 		var row: Dictionary = shots[index]
 		var pose: Array = Poses.POSES.get(str(row.get("pose", "plain")), Poses.POSES.plain)
-		_words(str(pose[0]), spot.position + Vector2(0, 268), 21, Color("#ffd23f") if on else DIM, spot.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		var under := "還不知道拍到什麼" if row.get("covered", false) else "有人跑進來了" if not str(row.get("slip", "")).is_empty() else str(pose[0])
+		_words(under, spot.position + Vector2(0, 268), 21, Color("#ffd23f") if on else DIM, spot.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	_words(title, SIDE.position + Vector2(16, 42), 25, MILK, 184)
 	var haunted := shots.any(func(row: Dictionary) -> bool: return bool(row.get("guest", false)))
-	_note("第三張好像多了一個人。" if haunted else "每一張都可以拿來裝飾。", 74)
+	if haunted: _note("第三張好像多了一個人。", 74)
+	elif not slipped.is_empty() and _slip_at < shots.size(): _note("第 %d 張有人跑進來了，是%s。" % [_slip_at + 1, Homecomers.person(slipped).get("name", "剛剛路過的人")], 74)
+	else: _note("每一張都可以拿來裝飾。", 74)
+	if not story.is_empty(): _button("strip", "四格一起印", Rect2(SIDE.position + Vector2(14, 238), Vector2(184, 48)), true)
 	if source.begins_with("studio"): _button("again", "重拍", Rect2(SIDE.position + Vector2(14, 296), Vector2(184, 48)))
 	_button("close", "先不印", Rect2(SIDE.position + Vector2(14, 354), Vector2(184, 48)))
 
@@ -707,7 +794,10 @@ func _draw_done() -> void:
 			draw_texture_rect(_slip, now, false)
 	_words("印好了", MAIN.position + Vector2(28, 66), 40)
 	_words("貼進拍貼本的第 %d 張" % Progress.prints.size(), MAIN.position + Vector2(28, 104), 19, DIM)
-	if source.begins_with("ride:"): _note("貼在%s上面，燈就會全部亮起來。" % title, 40)
+	var odd := Fun.extra(str(record.get("extra", "")))
+	if not odd.is_empty(): _note("%s%s現在待在廣場的拍貼牆旁邊。" % [odd.after, odd.name], 40)
+	elif strip: _note("這篇漫畫會貼在廣場的牆上，拍貼本的「自己印」也找得到。", 40)
+	elif source.begins_with("ride:"): _note("貼在%s上面，燈就會全部亮起來。" % title, 40)
 	else: _note("自己印的都收在拍貼本的「自己印」那一頁。", 40)
 	_button("close", "收好", Rect2(SIDE.position + Vector2(14, 340), Vector2(184, 62)), true)
 
@@ -772,6 +862,10 @@ func _draw_hint() -> void:
 				text = "%s的印章" % Stamps.ZONES[row.zone].name if row.open else _shut_words(row)
 	elif pointed.begins_with("cloth:"): text = "%s的布景" % Stamps.ZONES[pointed.trim_prefix("cloth:")].name
 	elif pointed == "tool:fill": text = "不知道要貼什麼的話，機器會幫你貼。"
+	elif pointed == "shoot" and phase == "set": text = "拍四張，再挑一張來裝飾。第四張印出來才知道拍到什麼。"
+	elif pointed == "story": text = "機器喊什麼，你就擺什麼姿勢。" + ("四張會變成一篇漫畫。" if not Fun.told(zone, Progress.prints) else "這篇你拍過了，可以再拍一次。")
+	elif pointed == "strip": text = "四張會排成一篇漫畫，印在同一張拍貼上。"
+	elif phase == "shoot" and not story.is_empty(): text = "機器喊什麼，你就擺什麼姿勢。"
 	elif phase == "set": text = "去別的園區拍到拍貼，這裡就會多一塊布景。"
 	var wish := Wishes.line(Wishes.closest(Progress.wishes, facts())) if phase in ["set", "pick", "deco"] else ""
 	if not wish.is_empty(): _words(wish, HINT.position + Vector2(0, 24), 18, Color("#8c1f4d"), HINT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
