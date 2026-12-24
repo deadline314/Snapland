@@ -4180,7 +4180,7 @@ func _save_bounded_photo_image(image: Image, path: String) -> bool:
 	if staged == null:
 		push_warning("Cannot write staged original photo: " + path)
 		return false
-	staged.store_buffer(encoded)
+	_put_photo(staged,encoded)
 	staged.flush()
 	var error := staged.get_error()
 	staged.close()
@@ -4190,14 +4190,19 @@ func _save_bounded_photo_image(image: Image, path: String) -> bool:
 		if saved_file != null:
 			file_size = saved_file.get_length()
 			saved_file.close()
-	if error == OK and file_size >= 45 and file_size <= 16 * 1024 * 1024:
+	# A full disk can cut the file short without an error; the old photo stays then.
+	if error == OK and file_size == encoded.size():
 		error=DirAccess.rename_absolute(temporary,path)
-	if error != OK or file_size < 45 or file_size > 16 * 1024 * 1024:
+	if error != OK or file_size != encoded.size():
 		if FileAccess.file_exists(temporary):
 			DirAccess.remove_absolute(temporary)
 		push_warning("Cannot save bounded original photo: " + path)
 		return false
 	return true
+
+## On its own so a check can stand in for a full disk.
+func _put_photo(file: FileAccess, bytes: PackedByteArray) -> void:
+	file.store_buffer(bytes)
 
 func _remove_photo_paths(paths: Array) -> void:
 	for path_value in paths:

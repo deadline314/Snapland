@@ -51,6 +51,7 @@ func _run() -> void:
 	_wrong_types()
 	_odd_values()
 	_missing_photos()
+	_half_a_photo()
 	_older_version()
 	await _what_the_player_sees()
 
@@ -287,6 +288,29 @@ func _missing_photos() -> void:
 	progress.save_progress()
 	_load()
 	_check(progress.photos["photo-harbor-game-1"].frames == ["C:/nowhere/a.png"] and progress.prints[0].frame == "C:/nowhere/print.png", "stickers whose picture file is gone stay, and remember where it was")
+
+
+## Written at run time: the game's main script needs the autoloads to be there first.
+func _half_a_photo() -> void:
+	var script := GDScript.new()
+	script.source_code = "extends \"res://game/main.gd\"\nvar half := false\nfunc _put_photo(file: FileAccess, bytes: PackedByteArray) -> void:\n\tfile.store_buffer(bytes.slice(0, bytes.size() / 2) if half else bytes)\n"
+	_check(script.reload() == OK, "the half-full disk stands in for the photo writer")
+	var writer: Node = script.new()
+	var folder := root_dir.path_join("half-photo")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var place := folder.path_join("photo.png")
+	var image := Image.create(320, 180, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#365776"))
+	_check(writer._save_bounded_photo_image(image, place), "a photo is written")
+	var before := FileAccess.get_file_as_bytes(place)
+	image.fill(Color("#e07a5f"))
+	for y in 180: image.set_pixel((y * 37) % 320, y, Color.WHITE)
+	writer.half = true
+	_check(not writer._save_bounded_photo_image(image, place), "half a photo is a failed photo")
+	_check(FileAccess.get_file_as_bytes(place) == before and DirAccess.get_files_at(folder).size() == 1, "the old photo is untouched and nothing is left beside it")
+	writer.half = false
+	_check(writer._save_bounded_photo_image(image, place) and FileAccess.get_file_as_bytes(place) != before, "trying again keeps the new photo")
+	writer.free()
 
 
 ## The first saves knew only these fields, and day or night as a yes or no.
