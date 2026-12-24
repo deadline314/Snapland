@@ -3,6 +3,8 @@ extends Control
 ##   encounter=road_1  arena=road  quality=high  modules=a,b  frames=600  every=12
 ##   strip=light1      one hero move on a dummy, every second frame
 ##   foe=usher         one enemy attacking an idle hero
+##   hp=20 power=100   begin hurt, or with the big move ready
+##   text=1.5          larger text, as in the settings
 ##   gpu=1             print the arena's GPU time instead of saving pictures
 
 const Session = preload("res://game/combat/combat_session.gd")
@@ -35,6 +37,7 @@ func _ready() -> void:
 	for word: String in OS.get_cmdline_user_args():
 		var pair := word.split("=")
 		if pair.size() == 2: options[pair[0]] = pair[1]
+	if options.has("text"): preload("res://game/ui/paper_ui.gd").set_text_scale(float(options.text))
 	folder = OS.get_environment("SNAPLAND_CAPTURE_DIR")
 	if folder.is_empty(): folder = "user://capture"
 	var encounter := Encounters.get_encounter(str(options.get("encounter", "road_1"))).duplicate(true)
@@ -52,6 +55,8 @@ func _ready() -> void:
 	fight.warmed.connect(func() -> void:
 		fight.start()
 		began = frame
+		if options.has("hp"): fight.model.hero.hp = float(options.hp)
+		if options.has("power"): fight.model.power = float(options.power)
 		for part: Node in fight.stage.arena.get_children():
 			if options.has("hide") and (options.hide == str(part.name).rstrip("0123456789") or options.hide == str(part.get_index())): (part as Node3D).hide()
 			if options.has("list"): print(part.get_index(), " ", part.name, " ", part.get("position"))

@@ -1,29 +1,44 @@
 extends Control
-## The fight's readouts, drawn as things a photographer carries: health is a
-## strip of film that burns frame by frame, exposures are the counter window
-## under it, the combo is a stamped number whose ring runs out. Drawn in one
-## pass; nothing here allocates per frame.
+## The fight's readouts, made of things a photographer carries: health is a strip
+## of film out of its can, every frame a picture of the hero in this very place,
+## that burns from the right and develops again; exposures are wet prints; the
+## combo sits in a lens ring that runs out. The parts are painted
+## (combat_prints.gd); this places them in one pass.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Pad = preload("res://game/combat/combat_input.gd")
+const Prints = preload("res://game/combat/combat_prints.gd")
 const FACES := "res://assets/combat/portraits/%s.webp"
 const Enemies = preload("res://game/combat/data/enemies.gd")
 const Actor = preload("res://game/combat/combat_actor.gd")
 const State = Actor.State
 const INK := Color("#e9e2cf")
 const DIM := Color("#e9e2cf", 0.45)
-const BACK := Color("#05090c", 0.72)
+const PRINT_INK := Color("#2b2125")
 const RED := Color("#ff4a36")
 const COLD := Color("#6fdcff")
 const FRAMES := 10
 const CARD_SECONDS := 1.6
+## Where the film lies, and its first picture on it.
+const STRIP := Vector2(92, 14)
+const WINDOW := Rect2(98, 26, 28, 34)
+const PITCH := 31.0
+const CARDS := Vector2(102, 74)
+const CARD_PITCH := 24.0
+const OWN := 1.16
 
 var model: Object
 var stage: Object
 var accent := Color("#ffb262")
 var calm := false
 var _shown_hp := 100.0
+var _last_hp := 100.0
 var _burn := 0.0
+## A picture coming back: from which health it develops, and how white it still is.
+var _develop := 0.0
+var _healed_from := 0.0
+var _place := 0
+var _base := Transform2D.IDENTITY
 var _combo_pop := 0.0
 var _combo_shown := 0
 var _combo_flash := 0.0
@@ -38,6 +53,7 @@ var _cue := ""
 var _cue_life := 0.0
 var _boss: Actor
 var _boss_hp := 1.0
+var _boss_face: Texture2D
 var _hint := ""
 var _hint_life := 0.0
 var _exposure_pop := 0.0
@@ -48,13 +64,17 @@ var _odds := 0.0
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 func begin(simulation: Object, picture: Object) -> void:
 	model = simulation
 	stage = picture
 	_shown_hp = model.hero.hp
+	_last_hp = _shown_hp
 	_burn = 0.0
+	_develop = 0.0
+	_place = Prints.place_of(str(stage.arena.row.backdrop))
 	_combo_shown = 0
 	_last_combo_life = 0.0
 	_cards.clear()
@@ -120,10 +140,17 @@ func advance(real: float) -> void:
 	_clock += real
 	_intro_age += real
 	var hp: float = model.hero.hp
-	if hp < _shown_hp - 0.01: _burn = 1.0
+	# Only a new loss lights the film again, or it would never burn out.
+	if hp < _last_hp - 0.01: _burn = 1.0
+	_last_hp = hp
 	_burn = maxf(0.0, _burn - real * 1.6)
-	if _burn <= 0.35: _shown_hp = move_toward(_shown_hp, hp, real * 90.0)
-	if hp > _shown_hp: _shown_hp = hp
+	if _burn <= 0.35 and hp < _shown_hp: _shown_hp = move_toward(_shown_hp, hp, real * 90.0)
+	_develop = maxf(0.0, _develop - real * 1.5)
+	if hp > _shown_hp:
+		# Small drips of health share one developing picture.
+		if _develop <= 0.0: _healed_from = _shown_hp
+		if hp - _shown_hp > 0.5: _develop = 1.0
+		_shown_hp = hp
 	if model.combo != _combo_shown:
 		if model.combo > _combo_shown: _combo_pop = 1.0
 		_combo_shown = model.combo
@@ -142,6 +169,8 @@ func advance(real: float) -> void:
 	_boss = null
 	for foe: Actor in model.foes:
 		if foe.boss() and not foe.fake: _boss = foe
+	if _boss == null: _boss_face = null
+	elif _boss_face == null: _boss_face = _face(_boss.kind)
 	if _boss != null: _boss_hp = move_toward(_boss_hp, _boss.hp / _boss.hp_max, real * 0.4)
 	queue_redraw()
 
@@ -149,13 +178,20 @@ func advance(real: float) -> void:
 func _draw() -> void:
 	if model == null or size.y < 2.0: return
 	var unit := size.y / 720.0
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * unit)
+	_base = Transform2D.IDENTITY.scaled(Vector2.ONE * unit)
+	_turn()
 	var area := size / unit
 	if not _intro.is_empty():
 		_draw_intro(area)
 		return
+	# The hero's own things are a size larger than the rest.
+	var plain := _base
+	_base = plain * Transform2D(0.0, Vector2.ONE * OWN, 0.0, Vector2(2, 2))
+	_turn()
 	_draw_film()
 	_draw_exposures()
+	_base = plain
+	_turn()
 	_draw_combo(area)
 	if _boss != null: _draw_boss(area)
 	_draw_prompt(area, unit)
@@ -163,7 +199,16 @@ func _draw() -> void:
 	_draw_cards(area)
 	_draw_found(area)
 	_draw_reward(area)
-	if _hint_life > 0.0: _plate(Vector2(area.x * 0.5, area.y - 58), _hint, 20, INK, clampf(_hint_life * 2.0, 0.0, 1.0))
+	if _hint_life > 0.0: _plate(Vector2(area.x * 0.5, area.y - (58 if _boss == null else 158)), _hint, 20, INK, clampf(_hint_life * 2.0, 0.0, 1.0))
+
+
+## Draws what follows turned round a point; without arguments, straight again.
+func _turn(centre := Vector2.ZERO, angle := 0.0, grow := 1.0) -> void:
+	draw_set_transform_matrix(_base * Transform2D(angle, Vector2.ONE * grow, 0.0, centre))
+
+
+func _wide(words: String, extent: int, font: Font = null) -> float:
+	return (font if font != null else Paper.font()).get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, extent).x
 
 
 func _text(at: Vector2, words: String, extent: int, color: Color, font: Font = null, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
@@ -172,88 +217,137 @@ func _text(at: Vector2, words: String, extent: int, color: Color, font: Font = n
 	draw_string(face, at, words, align, width, extent, color)
 
 
+func _plain(at: Vector2, words: String, extent: int, color: Color, font: Font = null) -> void:
+	draw_string(font if font != null else Paper.font(), at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, extent, color)
+
+
+## One key of the keyboard or pad with its name on it. Returns how wide it is.
+func _key(at: Vector2, words: String, alpha := 1.0) -> float:
+	const EXTENT := 17
+	var letters := _wide(words, EXTENT)
+	var wide := maxf(25.0, letters + 14.0)
+	Prints.card(self, "key", Rect2(at, Vector2(wide, 26)), Color(1, 1, 1, alpha))
+	_plain(at + Vector2((wide - letters) * 0.5, 17), words, EXTENT, Color(PRINT_INK, alpha))
+	return wide
+
+
+## Small print follows the text size chosen in the settings.
+func _sized(extent: int) -> int:
+	return int(extent * clampf(Paper.text_scale(), 1.0, 1.25))
+
+
 func _plate(centre: Vector2, words: String, extent: int, color: Color, alpha := 1.0) -> void:
-	var wide := Paper.font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, extent).x
-	draw_rect(Rect2(centre.x - wide * 0.5 - 18, centre.y - extent * 0.9, wide + 36, extent * 1.75), Color(BACK, BACK.a * alpha))
-	draw_rect(Rect2(centre.x - wide * 0.5 - 18, centre.y - extent * 0.9, 4, extent * 1.75), Color(accent, alpha))
-	_text(Vector2(centre.x - wide * 0.5, centre.y + extent * 0.38), words, extent, Color(color, alpha))
+	extent = _sized(extent)
+	var wide := _wide(words, extent)
+	var box := Rect2(centre.x - wide * 0.5 - 22, centre.y - extent, wide + 44, extent * 2.0)
+	Prints.card(self, "board", box, Color(1, 1, 1, alpha))
+	Prints.put(self, "corner", box.position - Vector2(3, 3), Color(accent, alpha))
+	_plain(Vector2(centre.x - wide * 0.5, centre.y + extent * 0.36), words, extent, Color(color, alpha))
 
 
-## Health: ten frames on a strip. Lost frames are burnt, the current one is
-## burning from the right.
+## Health. Lost pictures are burnt out of the film; the one being lost glows.
 func _draw_film() -> void:
-	const AT := Vector2(28, 26)
-	const CELL := Vector2(27, 34)
-	var strip := Rect2(AT, Vector2(CELL.x * FRAMES + 10, CELL.y + 14))
 	var low: bool = model.hero.hp <= 30.0
-	draw_rect(strip.grow(2), Color(0, 0, 0, 0.55))
-	draw_rect(strip, Color("#14100e"))
-	for hole in range(FRAMES * 2 + 1):
-		var x := AT.x + 5 + hole * CELL.x * 0.5
-		draw_rect(Rect2(x, AT.y + 2, 6, 3), Color("#5a4f45", 0.8))
-		draw_rect(Rect2(x, AT.y + CELL.y + 9, 6, 3), Color("#5a4f45", 0.8))
+	var shake := Vector2.ZERO if calm else Vector2(sin(_clock * 71.0), sin(_clock * 53.0 + 1.0)) * 2.4 * _burn * _burn
 	var per: float = model.hero.hp_max / FRAMES
+	# In the red the film is only seen by the dark-room lamp.
+	var lamp := 0.0 if not low else (0.8 if calm else 0.68 + 0.32 * sin(_clock * 7.0))
+	var tint := Color.WHITE.lerp(Color(1.0, 0.46, 0.38), lamp)
+	Prints.put(self, "strip", STRIP + shake, tint)
 	for index in range(FRAMES):
-		var frame := Rect2(AT + Vector2(6 + index * CELL.x, 7), CELL - Vector2(3, 0))
+		var window := Rect2(WINDOW.position + Vector2(index * PITCH, 0) + shake, WINDOW.size)
 		var share := clampf((model.hero.hp - index * per) / per, 0.0, 1.0)
 		var trail := clampf((_shown_hp - index * per) / per, 0.0, 1.0)
-		draw_rect(frame, Color("#0b0908"))
-		if trail > share: draw_rect(Rect2(frame.position, Vector2(frame.size.x * trail, frame.size.y)), Color(1.0, 0.45 + 0.3 * _burn, 0.2, 0.9))
-		if share > 0.0:
-			var tone := Color("#d8a467") if not low else (RED if fmod(_clock, 0.5) < 0.3 else Color("#8c2a20"))
-			draw_rect(Rect2(frame.position, Vector2(frame.size.x * share, frame.size.y)), tone)
-			# A tiny negative on every frame: horizon and a figure.
-			draw_rect(Rect2(frame.position + Vector2(0, 23), Vector2(frame.size.x * share, 11)), tone.darkened(0.35))
-			if share > 0.6: draw_rect(Rect2(frame.position + Vector2(9 + (index % 3) * 2, 12), Vector2(5, 13)), tone.darkened(0.6))
+		if share < 1.0: Prints.fill(self, "burnt%d" % (index % 4), window)
+		if trail > share: Prints.shot(self, _place, index, window, share, trail, Color(1.5, 0.62 + 0.5 * _burn, 0.3 + 0.3 * _burn, 0.95))
+		Prints.shot(self, _place, index, window, 0.0, share, tint)
+		if _develop > 0.0 and share > 0.0 and (index + 1) * per > _healed_from:
+			var from := clampf((_healed_from - index * per) / per, 0.0, share)
+			draw_rect(Rect2(window.position + Vector2(window.size.x * from, 0), Vector2(window.size.x * (share - from), window.size.y)), Color(0.86, 0.97, 1.0, _develop * 0.9))
+		var edge := trail if trail > share else share
+		if edge > 0.0 and edge < 1.0 or trail > share:
+			var heat := 1.0 if trail > share else 0.5 + (0.0 if calm else 0.14 * sin(_clock * 4.0 + index))
+			Prints.put(self, "ember", window.position + Vector2(window.size.x * edge - 7.0, 0), Color(1, 1, 1, heat))
+	Prints.put(self, "cassette", Vector2(64, 5) + shake * 0.4)
+	var face := "face"
+	if _burn > 0.0 or low: face = "face_hurt"
+	elif _exposure_pop > 0.0 or model.ultimate_ready(): face = "face_flash"
+	var flinch := 0.0 if calm else -0.16 * _burn
+	var extent := Prints.size(face)
+	_turn(Vector2(44, 46) + shake * 1.4, flinch, 1.0 if calm else 1.0 + 0.1 * _burn)
+	Prints.put(self, face, -extent * 0.5, Color.WHITE.lerp(Color(1.0, 0.6, 0.52), maxf(lamp, _burn * 0.8)))
+	_turn()
 
 
 func _draw_exposures() -> void:
-	const AT := Vector2(30, 86)
 	for index in range(model.exposure_cap):
-		var box := Rect2(AT + Vector2(index * 24, 0), Vector2(19, 14))
+		var at := CARDS + Vector2(index * CARD_PITCH, 0)
 		var full: bool = index < model.exposures
-		draw_rect(box.grow(2), Color(0, 0, 0, 0.6))
-		draw_rect(box, Color("#e9f4f6") if full else Color("#1b2124"))
-		if full: draw_rect(Rect2(box.position + Vector2(4, 3), Vector2(11, 8)), COLD.lerp(Color.WHITE, _exposure_pop * 0.7))
+		var extent := Prints.size("card")
+		# They lie the way they were dropped; the newest one lands.
+		var newest: bool = full and index == model.exposures - 1
+		var drop := 0.0 if calm or not newest else _exposure_pop
+		_turn(at + extent * 0.5 - Vector2(0, drop * 5.0), 0.0 if not full else [-0.05, 0.04, -0.03, 0.06, -0.04][index % 5], 1.0 + drop * 0.22)
+		Prints.put(self, "card" if full else "slot", -extent * 0.5)
+	_turn()
 	if model.ultimate().is_empty(): return
-	var bar := Rect2(AT + Vector2(model.exposure_cap * 24 + 10, 2), Vector2(112, 10))
-	draw_rect(bar.grow(2), Color(0, 0, 0, 0.6))
-	draw_rect(bar, Color("#1b2124"))
-	var full_power: bool = model.ultimate_ready()
-	var tone := accent if not full_power or fmod(_clock, 0.4) < 0.25 else Color.WHITE
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * model.power / 100.0, bar.size.y)), tone)
-	if full_power: _text(bar.position + Vector2(bar.size.x + 10, 13), "%s＋%s" % [Pad.label("light"), Pad.label("heavy")], 18, INK)
+	var tube := CARDS + Vector2(model.exposure_cap * CARD_PITCH + 6, 4)
+	Prints.put(self, "tube", tube)
+	var ready: bool = model.ultimate_ready()
+	var tone := accent.lightened(0.12)
+	if ready: tone = tone.lerp(Color.WHITE, 0.45 if calm else 0.4 + 0.35 * sin(_clock * 9.0))
+	Prints.fill(self, "charge", Rect2(tube + Vector2(7, 6), Vector2(121, 8)), clampf(model.power / 100.0, 0.0, 1.0), tone)
+	if not ready: return
+	var at := tube + Vector2(138, -2)
+	at.x += _key(at, Pad.label("light")) + 4.0
+	_text(at + Vector2(0, 18), "＋", 17, INK)
+	at.x += 21.0
+	_key(at, Pad.label("heavy"))
 
 
 func _draw_combo(area: Vector2) -> void:
-	var at := Vector2(area.x - 118, 150)
+	var at := Vector2(area.x - 100, 172)
 	if model.combo >= 2:
 		var share := clampf(float(model.combo_ticks) / 150.0, 0.0, 1.0)
 		var heat := clampf(model.combo / 30.0, 0.0, 1.0)
 		var tone := INK.lerp(accent, minf(1.0, heat * 2.0)).lerp(RED, maxf(0.0, heat * 2.0 - 1.0))
-		draw_arc(at, 50, -PI * 0.5, -PI * 0.5 + TAU, 40, Color(0, 0, 0, 0.45), 7)
-		draw_arc(at, 50, -PI * 0.5, -PI * 0.5 + TAU * share, 40, tone, 5)
-		var extent := int(46 + _combo_pop * 20)
+		Prints.put(self, "dial", at - Prints.size("dial") * 0.5)
+		if share > 0.01:
+			draw_arc(at, 53.3, -PI * 0.5, -PI * 0.5 + TAU * share, 64, Color(tone, 0.35), 6.0, true)
+			draw_arc(at, 53.3, -PI * 0.5, -PI * 0.5 + TAU * share, 64, tone, 3.2, true)
+		var extent := int(44 + (0.0 if calm else _combo_pop * 18))
 		var words := str(model.combo)
-		var wide := Paper.numeral_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, extent).x
-		_text(at + Vector2(-wide * 0.5, extent * 0.36), words, extent, tone, Paper.numeral_font())
-		_text(at + Vector2(-24, 74), "連段", 18, Color(tone, 0.85))
+		_text(at + Vector2(-_wide(words, extent, Paper.numeral_font()) * 0.5, extent * 0.27), words, extent, tone, Paper.numeral_font())
+		_text(at + Vector2(-_wide("連段", 16) * 0.5, 34), "連段", 16, Color(tone, 0.9))
 	elif _last_combo_life > 0.0:
-		_text(at + Vector2(-60, 12 - (1.0 - _last_combo_life) * 16), "%d 連段" % _last_combo, 26, Color(DIM, _last_combo_life * 0.8))
+		var words := "%d 連段" % _last_combo
+		_text(at + Vector2(-_wide(words, 26) * 0.5, 12 - (0.0 if calm else (1.0 - _last_combo_life) * 16)), words, 26, Color(INK, _last_combo_life * 0.7))
 
 
 func _draw_boss(area: Vector2) -> void:
-	var wide := minf(720.0, area.x - 260.0)
-	var at := Vector2((area.x - wide) * 0.5, area.y - 54)
-	draw_rect(Rect2(at - Vector2(4, 4), Vector2(wide + 8, 20)), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(at, Vector2(wide, 12)), Color("#1a0d0c"))
-	draw_rect(Rect2(at, Vector2(wide * _boss_hp, 12)), Color("#ffb08a"))
-	draw_rect(Rect2(at, Vector2(wide * clampf(_boss.hp / _boss.hp_max, 0.0, 1.0), 12)), RED)
-	draw_rect(Rect2(at + Vector2(0, 14), Vector2(wide * clampf(1.0 - _boss.poise / _boss.poise_max, 0.0, 1.0), 3)), accent)
-	for gate: float in _boss.body.get("phases", []): draw_rect(Rect2(at + Vector2(wide * gate - 1, -2), Vector2(3, 16)), INK)
-	_text(at + Vector2(0, -10), str(_boss.body.name), 22, INK, Paper.display_font())
-	var title := str(_boss.body.get("title", ""))
-	_text(at + Vector2(0, -10), title, 16, DIM, null, HORIZONTAL_ALIGNMENT_RIGHT, wide)
+	var wide := minf(720.0, area.x - 320.0)
+	var at := Vector2((area.x - wide) * 0.5 + 30, area.y - 60)
+	var inner := Rect2(at + Vector2(5, 3.5), Vector2(wide - 13, 12))
+	Prints.fill(self, "gauge", Rect2(at - Vector2(3, 4), Vector2(wide + 4, 30)))
+	Prints.fill(self, "red", inner, clampf(_boss_hp, 0.0, 1.0), Color("#ffcfa6"))
+	Prints.fill(self, "red", inner, clampf(_boss.hp / _boss.hp_max, 0.0, 1.0), RED)
+	var poise := clampf(1.0 - _boss.poise / _boss.poise_max, 0.0, 1.0)
+	Prints.fill(self, "charge", Rect2(at + Vector2(5, 23), Vector2(wide - 13, 4)), poise, accent)
+	for gate: float in _boss.body.get("phases", []): Prints.put(self, "pin", inner.position + Vector2(inner.size.x * gate - 5, -7))
+	_text(at + Vector2(46, -12), str(_boss.body.name), 24, INK, Paper.display_font())
+	_text(at + Vector2(0, -12), str(_boss.body.get("title", "")), _sized(16), Color(INK, 0.7), null, HORIZONTAL_ALIGNMENT_RIGHT, wide - 4)
+	if _boss_face == null: return
+	_turn(at + Vector2(0, -8), -0.07)
+	_print(_boss_face, Rect2(-36, -40, 72, 80))
+	_turn()
+
+
+## A machine's picture as a paper print with a white edge.
+func _print(face: Texture2D, box: Rect2, alpha := 1.0) -> void:
+	Prints.card(self, "paper", box, Color(1, 1, 1, alpha))
+	var window := Rect2(box.position + Vector2(5, 5), Vector2(box.size.x - 10, box.size.x - 10))
+	Prints.fill(self, "slot", window.grow(1.0), 1.0, Color(1.5, 1.6, 1.8, alpha))
+	draw_texture_rect_region(face, window, Rect2(face.get_size() * 0.08, face.get_size() * 0.84), Color(1, 1, 1, alpha))
 
 
 ## Over a foe on its knees: the two ways this can end.
@@ -261,18 +355,19 @@ func _draw_prompt(area: Vector2, unit: float) -> void:
 	var foe: Actor = model.finisher_prompt()
 	if foe == null or stage == null: return
 	var spot: Vector2 = _screen(foe.pos + Vector3(0, foe.height + 0.45, 0), area)
-	var left := "%s 拆解" % Pad.label("heavy")
-	var right := "%s 存證" % Pad.label("shutter")
-	_tag(spot + Vector2(-84, 0), left, Color("#ffb45a"))
-	_tag(spot + Vector2(84, 0), right, COLD)
+	spot = Vector2(clampf(spot.x, 164.0, area.x - 164.0), clampf(spot.y, 130.0, area.y - 120.0))
+	_tag(spot + Vector2(-82, 0), Pad.label("heavy"), "拆解", Color("#ffb45a"))
+	_tag(spot + Vector2(82, 0), Pad.label("shutter"), "存證", COLD)
 
 
-func _tag(centre: Vector2, words: String, tone: Color) -> void:
-	var wide := Paper.font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	var box := Rect2(centre - Vector2(wide * 0.5 + 12, 17), Vector2(wide + 24, 34))
-	draw_rect(box, Color("#05090c", 0.86))
-	draw_rect(Rect2(box.position + Vector2(0, box.size.y - 3), Vector2(box.size.x, 3)), tone)
-	_text(centre + Vector2(-wide * 0.5, 7), words, 20, INK)
+func _tag(centre: Vector2, key: String, words: String, tone: Color) -> void:
+	var cap := maxf(25.0, _wide(key, 17) + 14.0)
+	var wide := cap + 8.0 + _wide(words, 20)
+	var box := Rect2(centre - Vector2(wide * 0.5 + 12, 21), Vector2(wide + 24, 42))
+	Prints.card(self, "board", box)
+	Prints.put(self, "corner", box.position - Vector2(3, 3), tone)
+	_key(box.position + Vector2(12, 8), key)
+	_plain(centre + Vector2(-wide * 0.5 + cap + 8, 7), words, 20, tone.lightened(0.35))
 
 
 func _screen(world: Vector3, area: Vector2) -> Vector2:
@@ -284,11 +379,17 @@ func _screen(world: Vector3, area: Vector2) -> Vector2:
 func _draw_cue(area: Vector2) -> void:
 	if _cue_life <= 0.0: return
 	var alpha := clampf(_cue_life * 3.0, 0.0, 1.0)
-	var wide := Paper.display_font().get_string_size(_cue, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
-	draw_rect(Rect2(area.x * 0.5 - wide * 0.5 - 40, 116, wide + 80, 78), Color(0, 0, 0, 0.78 * alpha))
-	for stripe in range(int((wide + 80) / 26.0)):
-		if stripe % 2 == 0: draw_rect(Rect2(area.x * 0.5 - wide * 0.5 - 40 + stripe * 26, 110, 26, 6), Color(INK, alpha))
-	_text(Vector2(area.x * 0.5 - wide * 0.5, 174), _cue, 54, Color(accent, alpha), Paper.display_font())
+	var wide := _wide(_cue, 50, Paper.display_font())
+	# A clapperboard: its sticks repeat along the top.
+	var box := Rect2(area.x * 0.5 - wide * 0.5 - 40, 122, wide + 80, 82)
+	Prints.card(self, "board", box, Color(1, 1, 1, alpha))
+	var sticks := Prints.size("stripes")
+	var at := 0.0
+	while at < box.size.x:
+		var share := minf(1.0, (box.size.x - at) / sticks.x)
+		Prints.fill(self, "stripes", Rect2(box.position + Vector2(at, -4), sticks), share, Color(1, 1, 1, alpha))
+		at += sticks.x
+	_plain(Vector2(area.x * 0.5 - wide * 0.5, 184), _cue, 50, Color(accent.lightened(0.15), alpha), Paper.display_font())
 
 
 func _draw_intro(area: Vector2) -> void:
@@ -314,44 +415,58 @@ func _draw_intro(area: Vector2) -> void:
 	_text(at + Vector2(2, 74), str(body.get("trait", "")), 24, Color(INK, talk))
 
 
+## Who just walked in: a print of the face clipped to a dark card.
 func _draw_cards(area: Vector2) -> void:
 	for index in range(_cards.size()):
 		var card := _cards[index]
-		var enter := clampf(float(card.age) / 0.09, 0.0, 1.0)
+		var enter := 1.0 if calm else ease(clampf(float(card.age) / 0.14, 0.0, 1.0), 0.4)
 		var leave := clampf((CARD_SECONDS - float(card.age)) / 0.2, 0.0, 1.0)
-		var extent := 44 if card.boss else 28
-		var at := Vector2(area.x - 464 + (1.0 - enter) * 220, area.y - 96 - index * 70)
-		if card.boss: at = Vector2(area.x * 0.5 - 280 + (1.0 - enter) * 260, area.y * 0.4)
-		var wide := 560.0 if card.boss else 436.0
-		draw_rect(Rect2(at, Vector2(wide, extent + 34)), Color(0.02, 0.03, 0.04, 0.84 * leave))
-		draw_rect(Rect2(at, Vector2(6, extent + 34)), Color(RED, leave))
-		var indent := 22.0
+		var extent := 40 if card.boss else 27
+		var small := _sized(17)
+		var tall := extent + small + 23.0
+		var indent := 24.0 if card.face == null else 90.0
+		var wide := maxf(560.0 if card.boss else 360.0, indent + maxf(_wide(str(card.title), extent, Paper.display_font()), _wide(str(card.line), small)) + 26.0)
+		var at := Vector2(area.x - wide - 28 + (1.0 - enter) * 220, area.y - (168 if _boss == null else 268) - index * 88)
+		if card.boss: at = Vector2((area.x - wide) * 0.5 + (1.0 - enter) * 260, area.y * 0.4)
+		Prints.card(self, "board", Rect2(at, Vector2(wide, tall)), Color(1, 1, 1, leave))
+		Prints.put(self, "corner", at - Vector2(3, 3), Color(RED, leave))
 		if card.face != null:
-			# Cut from the middle of the picture, where the face is.
-			var frame := Rect2(at + Vector2(6, 0), Vector2(62, 62))
-			draw_rect(frame, Color(0.13, 0.17, 0.19, leave))
-			draw_texture_rect_region(card.face, frame, Rect2(card.face.get_size() * 0.08, card.face.get_size() * 0.84), Color(1, 1, 1, leave))
-			indent = 80.0
-		_text(at + Vector2(indent, extent + 2), str(card.title), extent, Color(INK, leave), Paper.display_font())
-		_text(at + Vector2(indent, extent + 25), str(card.line), 17, Color(accent, leave))
+			_turn(at + Vector2(44, tall * 0.5 - 2), -0.06)
+			_print(card.face, Rect2(-34, -37, 68, 74), leave)
+			_turn()
+		_plain(at + Vector2(indent, extent + 5), str(card.title), extent, Color(INK, leave), Paper.display_font())
+		_plain(at + Vector2(indent, extent + small + 11), str(card.line), small, Color(accent.lightened(0.2), leave))
 
 
+## A name that came back: a print and a line in the register.
 func _draw_found(area: Vector2) -> void:
 	for index in range(_found.size()):
 		var row := _found[index]
-		var enter := clampf(float(row.age) / 0.14, 0.0, 1.0)
+		var enter := 1.0 if calm else ease(clampf(float(row.age) / 0.16, 0.0, 1.0), 0.4)
 		var leave := clampf((2.6 - float(row.age)) / 0.4, 0.0, 1.0)
-		var at := Vector2(28 - (1.0 - enter) * 260, area.y - 128 - index * 74)
-		draw_rect(Rect2(at, Vector2(320, 62)), Color("#ece4cf", 0.95 * leave))
-		draw_rect(Rect2(at + Vector2(8, 8), Vector2(38, 46)), Color("#23282b", leave))
-		draw_circle(at + Vector2(27, 25), 8, Color("#8f959a", leave))
-		draw_rect(Rect2(at + Vector2(16, 36), Vector2(22, 16)), Color("#8f959a", leave))
-		draw_string(Paper.font(), at + Vector2(58, 27), str(row.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#17120d", leave))
-		draw_string(Paper.font(), at + Vector2(58, 49), str(row.line), HORIZONTAL_ALIGNMENT_LEFT, 254, 14, Color("#6a5a48", leave))
+		var at := Vector2(28 - (1.0 - enter) * 340, area.y - 134 - index * 80)
+		Prints.card(self, "paper", Rect2(at, Vector2(330, 66)), Color(1, 1, 1, leave))
+		_turn(at + Vector2(31, 33), -0.07, 1.75)
+		Prints.put(self, "card", -Prints.size("card") * 0.5, Color(1, 1, 1, leave))
+		_turn()
+		_plain(at + Vector2(64, 30), str(row.name), 22, Color(PRINT_INK, leave))
+		draw_string(Paper.font(), at + Vector2(64, 52), str(row.line), HORIZONTAL_ALIGNMENT_LEFT, 256, _sized(14), Color("#6a5a48", leave))
 
 
 func _draw_reward(area: Vector2) -> void:
-	_text(Vector2(area.x - 190, 44), "零件 %d" % model.parts, 20, Color("#ffb45a"))
-	_text(Vector2(area.x - 100, 44), "底片 %d" % model.film, 20, COLD)
+	var parts := str(model.parts)
+	var film := str(model.film)
+	var wide := 84.0 + _wide(parts, 21) + _wide(film, 21)
+	var box := Rect2(area.x - wide - 26, 22, wide, 38)
+	Prints.card(self, "board", box)
+	Prints.put(self, "part", box.position + Vector2(8, 6))
+	_plain(box.position + Vector2(36, 26), parts, 21, Color("#ffc47e"))
+	var next := box.position.x + 46 + _wide(parts, 21)
+	Prints.put(self, "film", Vector2(next, box.position.y + 6))
+	_plain(Vector2(next + 28, box.position.y + 26), film, 21, COLD)
 	var note: String = model.rule.hud_line()
-	if not note.is_empty(): _text(Vector2(area.x - 420, 76), note, 20, accent, null, HORIZONTAL_ALIGNMENT_RIGHT, 392)
+	if note.is_empty(): return
+	var long := _wide(note, 19)
+	var chip := Rect2(area.x - long - 56, 68, long + 30, 32)
+	Prints.card(self, "board", chip)
+	_plain(chip.position + Vector2(15, 23), note, 19, accent.lightened(0.15))

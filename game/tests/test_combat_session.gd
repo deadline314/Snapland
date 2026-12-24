@@ -6,6 +6,7 @@ const Session = preload("res://game/combat/combat_session.gd")
 const Encounters = preload("res://game/combat/data/encounters.gd")
 const Arenas = preload("res://game/combat/data/arenas.gd")
 const Bot = preload("res://game/combat/combat_bot.gd")
+const Prints = preload("res://game/combat/combat_prints.gd")
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
 
 var failures: Array[String] = []
@@ -50,6 +51,7 @@ func _run() -> void:
 		for path: String in ArenaSet.files(arena): check(ResourceLoader.exists(path), "%s ships %s" % [arena, path.get_file()])
 	await _check_fight_to_the_end()
 	await _check_keys_and_pause()
+	await _check_film()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -103,3 +105,38 @@ func _check_keys_and_pause() -> void:
 	fight.queue_free()
 	outcomes.clear()
 	await process_frame
+
+
+## The film: a loss burns for a moment and is then gone, health that comes back
+## develops, and every place has its own row of photographs.
+func _check_film() -> void:
+	var fight: Session = await _open("boss_presser", {"modules": ["powercut"]})
+	fight.start()
+	fight._end_intro()
+	var hud: Control = fight.hud
+	var hero: Object = fight.model.hero
+	fight.pause()
+	hud.advance(0.02)
+	check(hud._boss_face != null, "the head machine has its picture beside its bar")
+	hero.hp = 60.0
+	hud.advance(0.02)
+	check(hud._burn > 0.5 and hud._shown_hp > 90.0, "a hit sets the lost pictures on fire")
+	for index in range(90): hud.advance(0.02)
+	check(is_zero_approx(hud._burn) and is_equal_approx(hud._shown_hp, 60.0), "and they burn out")
+	hero.hp = 85.0
+	hud.advance(0.02)
+	check(hud._develop > 0.5 and is_equal_approx(hud._healed_from, 60.0), "health that comes back develops")
+	for index in range(90): hud.advance(0.02)
+	check(is_zero_approx(hud._develop) and is_zero_approx(hud._burn), "and then the film is quiet")
+	fight.quit()
+	fight.queue_free()
+	outcomes.clear()
+	await process_frame
+	var rows := {}
+	for id: String in Arenas.TABLE:
+		var backdrop := str(Arenas.TABLE[id].backdrop)
+		check(backdrop.trim_prefix("bg_") in Prints._places, "%s has photographs for the film" % id)
+		rows[Prints.place_of(backdrop)] = true
+	check(rows.size() == Prints._places.size() and Prints.SHOTS.get_height() == Prints._places.size() * 68, "one row of photographs a place")
+	for id: String in ["strip", "cassette", "ember", "burnt0", "burnt3", "face", "face_hurt", "face_flash", "card", "slot", "tube", "charge", "gauge", "red", "pin", "part", "film", "dial", "board", "paper", "key", "corner", "stripes"]:
+		check(Prints.has(id), "the readouts have a %s" % id)
