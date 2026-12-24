@@ -186,8 +186,9 @@ func _check_full_album() -> void:
 		_check(_party.mode == "keep", "a full album asks first")
 		_party._process(2.0)
 		if round_index == 0:
-			await _key(KEY_Q)
-			_check(_party.mode == "done" and Progress.prints.size() == Store.MAX_PRINTS and Progress.prints[0].title == "舊的 0", "leaving keeps every old sticker")
+			Input.joy_connection_changed.emit(0, false)
+			await _pad(6, JOY_BUTTON_B)
+			_check(_party.mode == "done" and Progress.prints.size() == Store.MAX_PRINTS and Progress.prints[0].title == "舊的 0", "any pad may say no, and every old sticker stays")
 		else:
 			await _key(KEY_D)
 			await _key(KEY_F)

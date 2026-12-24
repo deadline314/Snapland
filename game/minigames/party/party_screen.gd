@@ -124,7 +124,7 @@ func _fit() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
 		_send(hands.drop_all())
-		if mode in ["play", "booth"]: pause()
+		if mode in ["play", "score", "booth"]: pause()
 
 
 func _pad_changed(id: int, connected: bool) -> void:
@@ -166,11 +166,14 @@ func _menu() -> void:
 
 
 func _command(device: String, button: StringName, pressed: bool) -> void:
+	if mode in ["keep", "done"]:
+		if pressed: _after(button)
+		return
 	var seat := crew.seat_of(device)
 	if seat < 0:
 		if not pressed: return
 		if button == &"act" and mode in ["lobby", "play", "score", "booth"]: _sit(device)
-		elif button == &"leave" and mode in ["lobby", "done"]: _close()
+		elif button == &"leave" and mode == "lobby": _close()
 		return
 	match mode:
 		"lobby":
@@ -181,18 +184,22 @@ func _command(device: String, button: StringName, pressed: bool) -> void:
 			if pressed and button == &"act" and _clock > DEAF_SECONDS and not _machine.counting() and not _machine.pressed.has(seat):
 				_machine.pressed[seat] = true
 				_cue("ui_confirm")
-		"keep":
-			if not pressed: return
-			var by := int(button == &"right") - int(button == &"left") + 4 * (int(button == &"down") - int(button == &"up"))
-			if by != 0:
-				_machine.chosen = posmod(_machine.chosen + by, _machine.old_prints.size())
-				_cue("ui_move")
-			elif button == &"act" and _clock > DEAF_SECONDS: _keep(_machine.chosen)
-			elif button == &"leave": _keep(-1)
-		"done":
-			if not pressed or _clock < DEAF_SECONDS: return
-			if button == &"act": _gather()
-			elif button == &"leave": _close()
+
+
+## Once the photograph is printed anybody may answer, also with a pad that was
+## plugged in just now: the people who played may all be gone.
+func _after(button: StringName) -> void:
+	if mode == "done":
+		if _clock < DEAF_SECONDS: return
+		if button == &"act": _gather()
+		elif button == &"leave": _close()
+		return
+	var by := int(button == &"right") - int(button == &"left") + 4 * (int(button == &"down") - int(button == &"up"))
+	if by != 0:
+		_machine.chosen = posmod(_machine.chosen + by, _machine.old_prints.size())
+		_cue("ui_move")
+	elif button == &"act" and _clock > DEAF_SECONDS: _keep(_machine.chosen)
+	elif button == &"leave": _keep(-1)
 
 
 func _lobby_press(seat: int, device: String, button: StringName) -> void:
@@ -439,7 +446,7 @@ func _build_pause() -> Control:
 	for side: String in ["left", "right", "top", "bottom"]: room.add_theme_constant_override("margin_" + side, 26)
 	panel.add_child(room)
 	var list := VBoxContainer.new()
-	list.custom_minimum_size.x = 420
+	list.custom_minimum_size.x = 480
 	list.add_theme_constant_override("separation", 10)
 	room.add_child(list)
 	list.add_child(Paper.label("大家都離開了" if alone else "先休息一下", 34))
@@ -448,7 +455,8 @@ func _build_pause() -> Control:
 	if not alone: rows.push_front(["繼續玩", resume])
 	for index in rows.size():
 		var button := Paper.button(rows[index][0], rows[index][1], list)
-		button.custom_minimum_size.y = 54
+		button.custom_minimum_size.y = 58
+		button.add_theme_font_size_override("font_size", 26)
 		Collage.dress(button, "entry", index)
 		if index == 0: button.ready.connect(button.grab_focus, CONNECT_DEFERRED)
 	return middle

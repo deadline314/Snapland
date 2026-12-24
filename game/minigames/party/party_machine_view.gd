@@ -366,10 +366,7 @@ func _draw_score() -> void:
 	var seats := crew.players()
 	var best := tally.winners()
 	var over := not counting()
-	if final and over:
-		# Beside a single winner, whose tower may reach up here.
-		var aside := 0.5 if best.size() > 1 else 0.7 if seats.find(best[0]) * 2 < seats.size() else 0.3
-		Caption.draw(self, Vector2(MAIN.position.x + MAIN.size.x * aside, MAIN.position.y + 48), Cast.names(best) + "贏了！", 54 if best.size() < 3 else 40, true, clock - GAIN_AT - GAIN_EVERY * 3.0 - 0.3, still)
+	if final and over: _name_winners(best, seats, best.size() == 1)
 	else: _say(self, "第 %d 局的結果" % number, MAIN.position + Vector2(20, 38), 26, MILK)
 	for index in seats.size():
 		var seat := seats[index]
@@ -392,6 +389,7 @@ func _draw_score() -> void:
 		if won: Stamps.draw_stamp(self, CROWN, feet + Vector2(0, -158 * FIGURE), 66, 0.12)
 		_say(self, "%d 分" % count, Vector2(x - 90, FLOOR + 38), 26, MILK, 180, HORIZONTAL_ALIGNMENT_CENTER)
 		if pressed.has(seat): _say(self, "好了", Vector2(x + 34, FLOOR + 38), 18, Cast.tint(seat), 80, HORIZONTAL_ALIGNMENT_CENTER)
+	if final and over: _name_winners(best, seats, best.size() > 1)
 	_say(self, "這一局", SIDE.position + Vector2(0, 38), 24, MILK, SIDE.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	for index in gained.size():
 		var row: Dictionary = gained[index]
@@ -399,6 +397,15 @@ func _draw_score() -> void:
 		_say(self, "第 %d 名" % (row.place + 1), Vector2(SIDE.position.x + 12, y + 8), 20, DIM)
 		Cast.mark(self, row.seat, Vector2(SIDE.position.x + 104, y), 52)
 		_say(self, "+%d" % row.points, Vector2(SIDE.position.x + 140, y + 12), 32, Cast.tint(row.seat))
+
+
+## One winner is named beside their tower, which may reach the top; several across
+## all of the towers.
+func _name_winners(best: Array[int], seats: Array[int], now: bool) -> void:
+	if not now: return
+	var aside := 0.5 if best.size() > 1 else 0.7 if seats.find(best[0]) * 2 < seats.size() else 0.3
+	var at := MAIN.position + Vector2(MAIN.size.x * aside, 48.0 if best.size() == 1 else 270.0)
+	Caption.draw(self, at, Cast.names(best) + "贏了！", 54 if best.size() < 3 else 46, true, clock - GAIN_AT - GAIN_EVERY * 3.0 - 0.3, still)
 
 
 # --- The group photograph --------------------------------------------------------------
@@ -512,7 +519,7 @@ func _draw_keep() -> void:
 		if index == chosen: _card(self, spot.grow(8), Paper.TICKET, Paper.CORAL)
 		var old := Machine.thumbnail(str(old_prints[index].get("frame", "")))
 		if old != null: draw_texture_rect(old, spot, false)
-		else: _say(self, str(old_prints[index].get("title", "")), spot.position + Vector2(4, 90), 16, DIM, 124, HORIZONTAL_ALIGNMENT_CENTER)
+		else: _say(self, str(old_prints[index].get("title", "")), spot.position + Vector2(4, 90), 16, INK if index == chosen else DIM, 124, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_done() -> void:
