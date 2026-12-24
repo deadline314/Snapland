@@ -16,7 +16,7 @@ const PLACES := {
 	1: [[Vector2(240, 700), 3.9]],
 	2: [[Vector2(168, 716), 3.7], [Vector2(338, 632), 3.2]],
 	3: [[Vector2(240, 716), 3.4], [Vector2(108, 604), 2.9], [Vector2(374, 604), 2.9]],
-	4: [[Vector2(240, 712), 3.1], [Vector2(98, 616), 2.75], [Vector2(384, 616), 2.75], [Vector2(240, 466), 2.45]],
+	4: [[Vector2(240, 712), 3.1], [Vector2(98, 616), 2.75], [Vector2(384, 616), 2.75], [Vector2(240, 432), 2.45]],
 }
 ## A stamp covers this much of the figure's own pixels: the whole face, not the hair.
 const STAMP := 58.0
@@ -69,9 +69,9 @@ class Picture extends Control:
 		var pose: Array = Booth.POSES[row.pose]
 		var lean: float = 0.05 * [0, -1, 1, 0][index]
 		Cast.stand(self, cast.pose(row.seat, pose[1], pose[2]), place[0], place[1], lean)
-		var top: Vector2 = place[0] + Vector2(0, -146.0 * place[1]).rotated(lean)
-		if row.seat in crowned: Stamps.draw_stamp(self, CROWN, top, 44.0 * place[1], 0.14)
-		elif tags: Cast.mark(self, row.seat, top + Vector2(0, -6), 60.0)
+		var top: Vector2 = place[0] + Vector2(0, -139.0 * place[1]).rotated(lean)
+		if row.seat in crowned: Stamps.draw_stamp(self, CROWN, top, 34.0 * place[1], 0.14)
+		elif tags: Cast.mark(self, row.seat, top, 52.0)
 
 
 var cast: Cast
