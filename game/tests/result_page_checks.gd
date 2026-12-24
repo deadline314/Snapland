@@ -44,13 +44,19 @@ static func open(main: Node, case: String, thumbs: Array[Image], originals: Arra
 	main._game_finished(result, small, large)
 
 
-## Everything the page shows that leaves the window, is cut short or covers another thing.
-static func problems(main: Node) -> Array[String]:
+## The close-up of a picture, or null while none is held up.
+static func close_up(main: Node) -> Control:
+	return main.overlay.get_node_or_null("ResultPhotoViewer")
+
+
+## Everything the page (or the close-up on top of it) shows that leaves the window,
+## is cut short or covers another thing.
+static func problems(main: Node, shown: Node = null) -> Array[String]:
 	var found: Array[String] = []
 	var view: Rect2 = main.get_viewport().get_visible_rect()
 	view.size.y -= HintLine.reserve() / Paper.physical_scale(main.overlay)
 	var things: Array[Control] = []
-	for node in main.overlay.find_children("*", "Control", true, false):
+	for node in (main.overlay if shown == null else shown).find_children("*", "Control", true, false):
 		var control := node as Control
 		if not control.is_visible_in_tree(): continue
 		if not (control is Label or control is Button or control is TextureRect or control.name == &"ArcadeResultMedal"): continue
@@ -72,7 +78,10 @@ static func _say(control: Control) -> String:
 
 ## The picture as it is drawn, in window pixels.
 static func photo_size(main: Node, index := 0) -> Vector2:
-	var photo := main.overlay.find_child("ResultPhoto%d" % index, true, false) as TextureRect
+	return drawn(main, main.overlay.find_child("ResultPhoto%d" % index, true, false) as TextureRect)
+
+
+static func drawn(main: Node, photo: TextureRect) -> Vector2:
 	if photo == null: return Vector2.ZERO
 	var fit := minf(photo.size.x / 16.0, photo.size.y / 9.0)
 	return (Vector2(16, 9) * fit * photo.get_global_transform_with_canvas().get_scale() * main.get_viewport().get_final_transform().get_scale()).round()

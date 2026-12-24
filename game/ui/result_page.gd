@@ -23,6 +23,9 @@ const SMALLEST := 0.65
 const MEDAL := Vector2(112, 172)
 const SMALL_MEDAL := Vector2(84, 129)
 
+## A picture was pressed: it wants to be seen close up.
+signal photo_chosen(index: int)
+
 ## The final score: it counts up on the page and must not move the pictures.
 var score_text := ""
 var board: Prints
@@ -52,12 +55,32 @@ func paste(pictures: Array) -> void:
 		print_.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		print_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		board.add_child(print_)
-		if pictures[index] != null: continue
+		if pictures[index] != null:
+			_make_pressable(print_, index)
+			continue
 		var note := Paper.label("第 %d 格 · 沒有拍到" % (index + 1), 16, Paper.TEAL)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		print_.add_child(note)
+
+
+## The whole picture is the key; the paper round it lights up when it is reached.
+func _make_pressable(print_: TextureRect, index: int) -> void:
+	var press := TextureButton.new()
+	press.name = "ResultPhotoOpen%d" % index
+	press.tooltip_text = "按下去可以把這張照片放大來看"
+	press.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	press.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	press.pressed.connect(photo_chosen.emit.bind(index))
+	for change: Signal in [press.focus_entered, press.focus_exited, press.mouse_entered, press.mouse_exited]: change.connect(board.queue_redraw)
+	print_.add_child(press)
+
+
+## Back from the close-up: the keys are on the picture that was just looked at.
+func return_to(index: int) -> void:
+	var press := board.find_child("ResultPhotoOpen%d" % index, true, false) as Control
+	if press != null and press.is_visible_in_tree(): press.grab_focus.call_deferred()
 
 
 func _notification(what: int) -> void:
@@ -228,7 +251,10 @@ class Prints extends Container:
 				Collage.dashes(self, paper, Paper.WOOD)
 				Paper.Board.ticks(get_canvas_item(), paper.grow(-RIM), Paper.OUTLINE, 12.0)
 				continue
-			Paper.Board.lift(get_canvas_item(), paper, 6.0)
-			draw_rect(paper, Paper.TICKET)
+			var press := print_.get_child(0) as BaseButton
+			var reached := press.has_focus() or press.is_hovered()
+			Paper.Board.lift(get_canvas_item(), paper, 12.0 if reached else 6.0)
+			draw_rect(paper, Paper.KEY_LIT if reached else Paper.TICKET)
+			if press.has_focus(): Paper.Board.ring(get_canvas_item(), paper.grow(3.0), Paper.GOLD)
 			var tilt := -0.05 if index % 2 == 0 else 0.04
 			Collage.tape(self, Vector2(paper.get_center().x, paper.position.y - 1.0), clampf(paper.size.x * 0.22, 54.0, 96.0), tilt, Paper.TAPES[index % Paper.TAPES.size()])

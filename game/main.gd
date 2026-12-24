@@ -10,6 +10,7 @@ const CollageLife = preload("res://game/ui/collage_life.gd")
 const FieldGameChip = preload("res://game/ui/field_game_chip.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const ResultPage = preload("res://game/ui/result_page.gd")
+const PrintViewer = preload("res://game/ui/print_viewer.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
 const PassingWords = preload("res://game/ui/passing_words.gd")
 const Homecomers = preload("res://game/world/homecomers.gd")
@@ -3126,6 +3127,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		else:
 			for index in saved_frames.size(): pictures.append(_result_photo(index,saved_frames,saved_original_frames))
 		page.paste(pictures)
+		page.photo_chosen.connect(_enlarge_result_photo.bind(page,saved_frames,saved_original_frames))
 	body.add_child(page)
 	var detail := page.words
 	if arcade_result:
@@ -3209,6 +3211,8 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		var action := modal_footer.get_child(index) as Button
 		if action!=null and not action.has_node("CollageArt"): Collage.dress(action,"stamp",index+1)
 	_back(body)
+	# The row of keys still ends at its first one, now that pictures can be reached too.
+	(modal_footer.get_child(0) as Control).focus_neighbor_left=^"."
 
 ## A red label for each sticker that went into the album.
 func _result_tag(text: String, devil: bool) -> Label:
@@ -3217,16 +3221,24 @@ func _result_tag(text: String, devil: bool) -> Label:
 	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	return tag
 
-## A picture of the round at the size it was taken, so faces stay clear on the big
-## print. The small copy only stands in when the large one cannot be read.
-func _result_photo(index: int, saved_frames: Array[String], saved_original_frames: Array[String]) -> Texture2D:
+## A picture of the round, large enough for the big print on the page. The small copy
+## only stands in when the large one cannot be read.
+func _result_photo(index: int, saved_frames: Array[String], saved_original_frames: Array[String], widest := 1280) -> Texture2D:
 	var picture: Image=null
 	if photo_original_frames.size()==saved_frames.size(): picture=photo_original_frames[index].duplicate()
 	elif index<saved_original_frames.size() and FileAccess.file_exists(saved_original_frames[index]): picture=Image.load_from_file(saved_original_frames[index])
 	if picture==null or picture.is_empty(): return _photo_texture(saved_frames[index])
-	if picture.get_width()>1280: picture.resize(1280,maxi(1,roundi(1280.0*picture.get_height()/picture.get_width())),Image.INTERPOLATE_BILINEAR)
+	if widest>0 and picture.get_width()>widest: picture.resize(widest,maxi(1,roundi(float(widest)*picture.get_height()/picture.get_width())),Image.INTERPOLATE_BILINEAR)
 	picture.generate_mipmaps()
 	return ImageTexture.create_from_image(picture)
+
+## Hold one of them up over the whole page, at the size it was taken.
+func _enlarge_result_photo(index: int, page: ResultPage, saved_frames: Array[String], saved_original_frames: Array[String]) -> void:
+	if overlay.has_node("ResultPhotoViewer"): return
+	var viewer := PrintViewer.new()
+	viewer.setup(index,saved_frames.size(),func(which: int): return _result_photo(which,saved_frames,saved_original_frames,0))
+	viewer.put_down.connect(page.return_to)
+	overlay.add_child(viewer)
 
 ## The one this game was about: back now, or how much is missing until their face is clear.
 func _render_homecomer(parent: BoxContainer, who: String, result: Dictionary) -> void:

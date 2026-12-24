@@ -2,13 +2,14 @@ extends Node
 ## The page after a minigame, with pictures of a round that the rule test's pilot
 ## really plays (ART-140). Arguments after `--`:
 ##   cases=four,one  sizes=1280x720,800x450  text=1.0,1.25  game=game-009
+##   closeup=1  also reaches the second picture (or the only one) and holds it up
 ## Prints every control that leaves the window or covers another one. The pages are
 ## opened through the same function a finished round calls; nobody played them.
 const MainScene := preload("res://game/main.tscn")
 const Session := preload("res://game/minigames/session.gd")
 const Fit := preload("res://game/tests/result_page_checks.gd")
 
-var options := {"cases": "four,one,two,full,rows,miss,practice", "sizes": "1280x720,800x450", "text": "1.0,1.25", "game": "game-009"}
+var options := {"cases": "four,one,two,full,rows,miss,practice", "sizes": "1280x720,800x450", "text": "1.0,1.25", "game": "game-009", "closeup": "0"}
 var main: Node
 var thumbs: Array[Image] = []
 var originals: Array[Image] = []
@@ -58,10 +59,33 @@ func _run() -> void:
 				for problem: String in Fit.problems(main): print("PROBLEM %s: %s" % [label, problem])
 				print("PHOTO %s: %s" % [label, Fit.photo_size(main)])
 				pages += 1
+				if options.closeup == "1": await _hold_up(out, label)
 				main._close()
 				await _frames(3)
 	print("CAPTURED: result tour, %d pages; acceptance requires image inspection" % pages)
 	get_tree().quit(0)
+
+
+## The page with a picture reached by the keys, then that picture held up.
+func _hold_up(out: String, label: String) -> void:
+	var presses: Array = main.overlay.find_children("ResultPhotoOpen?", "TextureButton", true, false)
+	if presses.is_empty(): return
+	var press: BaseButton = presses[mini(1, presses.size() - 1)]
+	press.grab_focus()
+	await _shoot(out, label + "-reached")
+	press.pressed.emit()
+	await _frames(4)
+	var viewer := Fit.close_up(main)
+	await _shoot(out, label + "-closeup")
+	for problem: String in Fit.problems(main, viewer): print("PROBLEM %s close-up: %s" % [label, problem])
+	print("PHOTO %s close-up: %s" % [label, Fit.drawn(main, viewer.find_child("ResultPhotoLarge", true, false))])
+
+
+func _shoot(out: String, title: String) -> void:
+	await _frames(4)
+	await get_tree().create_timer(0.4).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out.path_join(title + ".png"))
 
 
 ## Four moments of one round, taken the way the game takes them.
