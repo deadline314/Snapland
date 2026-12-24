@@ -97,7 +97,7 @@ func _run() -> void:
 	if not bool(observed_result.success) or bool(observed_result.devil) or int(observed_result.score) != 2540 or int(_case_metrics.turns) != 23 or _case_metrics.order_turns != [8,7,8] or progress.normal_count() != 1 or progress.devil_count() != 0:
 		await _fail("23 genuine turns did not earn exactly the ordinary grade: " + str(observed_result) + str(_case_metrics))
 		return
-	if not _result_has_text("本次成績 2540") or not _result_has_text("普通拍貼收進名冊了") or _result_has_text("小惡魔拍貼收進名冊了") or not _result_has_text("23 次") or not _result_has_text("工單 1 · 目標 4 次 · 已供水"):
+	if not _result_has_text("本次成績 2540") or not _result_has_text("普通拍貼收進拍貼本了") or _result_has_text("小惡魔拍貼收進拍貼本了") or not _result_has_text("23 次") or not _result_has_text("工單 1 · 目標 4 次 · 已供水"):
 		await _fail("Ordinary result UI does not distinguish the non-perfect outcome")
 		return
 	_outcomes.append({"case":"ordinary-extra-turns", "result":observed_result.duplicate(true), "metrics":_case_metrics.duplicate(true), "retry_at_input":retry_state})

@@ -56,7 +56,7 @@ func _run() -> void:
 	await _frames(2)
 	if not bool(_earned_result.success) or bool(_earned_result.devil) or _earned_photos.size()!=3 or int(_earned_result.mistakes)!=1 or int(_earned_result.score)!=int(_earned_photos[0].score)+int(_earned_photos[1].score) or not progress.photos.has("photo-welcome-game-10") or progress.photos.has("photo-welcome-devil-10"):
 		await _fail("Two actual complete keyboard photos and a timeout did not earn ordinary only: "+str(_earned_result));return
-	if not bool(_earned_photos[0].perfect) or not bool(_earned_photos[1].perfect) or bool(_earned_photos[2].captured) or not _find_label_text(main.overlay,"完美全身") or not _find_label_text(main.overlay,"第 3 張 · 錯過快門") or not _find_label_text(main.overlay,"普通拍貼收進名冊了"):
+	if not bool(_earned_photos[0].perfect) or not bool(_earned_photos[1].perfect) or bool(_earned_photos[2].captured) or not _find_label_text(main.overlay,"完美全身") or not _find_label_text(main.overlay,"第 3 張 · 錯過快門") or not _find_label_text(main.overlay,"普通拍貼收進拍貼本了"):
 		await _fail("Ordinary result does not explain its real photo outcomes");return
 	if not main._capture("bubble-real-ordinary-result.png"):await _fail("Capture ordinary result");return
 	var file:=FileAccess.open(path.get_base_dir().path_join("outcomes.json"),FileAccess.WRITE)

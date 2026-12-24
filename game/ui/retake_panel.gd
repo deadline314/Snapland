@@ -347,7 +347,7 @@ func set_capture_result(saved: bool, message: String) -> void:
 	if not _awaiting_result or _closed: return
 	_awaiting_result = false
 	_saved = saved
-	_status.text = message if not message.is_empty() else ("收進名冊了。" if saved else "剛剛沒有存到，再試一次。")
+	_status.text = message if not message.is_empty() else ("收進拍貼本了。" if saved else "剛剛沒有存到，再試一次。")
 	_refresh()
 	(_close if saved else _shutter).grab_focus()
 

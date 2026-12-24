@@ -210,7 +210,7 @@ func _collect_current() -> void:
 		return
 	collected.append(card_id)
 	frame_paths[phase_id] = str(frame_path)
-	_set_status("%s的那張收進名冊了，代幣 +20。" % TimeOfDay.phase_for_id(phase_id).label)
+	_set_status("%s的那張收進拍貼本了，代幣 +20。" % TimeOfDay.phase_for_id(phase_id).label)
 	_refresh()
 
 

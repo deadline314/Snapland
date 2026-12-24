@@ -58,7 +58,7 @@ func _run() -> void:
 	await _shot("balloon-assisted-night-start")
 	if not await _drive_route(true) or not await _wait_for_result(): return
 	if not await _assert_completed_case("assisted-formal", true, false): return
-	if bool(_case_result.devil) or progress.photos.has("photo-welcome-devil-1") or not _result_text_contains("有開輔助，所以沒有") or _result_text_contains("小惡魔拍貼收進名冊了"):
+	if bool(_case_result.devil) or progress.photos.has("photo-welcome-devil-1") or not _result_text_contains("有開輔助，所以沒有") or _result_text_contains("小惡魔拍貼收進拍貼本了"):
 		await _fail("Assisted result falsely claimed a devil award");return
 	if progress.coins != coins_before or progress.achievements != achievements_before:
 		await _fail("Formal replay duplicated currency or achievements");return

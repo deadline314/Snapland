@@ -2430,7 +2430,7 @@ func _take_postcard() -> void:
 	elif stop.kind == "story" and not Progress.record_region_story_visit(world_region, "", ""):
 		owner.retry()
 		return
-	var notice := RegionalVisit.saved_notice(world_region) if stop.kind == "story" else "「%s」收進名冊了。" % stop.title
+	var notice := RegionalVisit.saved_notice(world_region) if stop.kind == "story" else "「%s」收進拍貼本了。" % stop.title
 	owner.show_print("重拍好了，第一張照片還在。" if replay else notice)
 	_refresh_quest_line()
 
@@ -2661,7 +2661,7 @@ func _save_region_story_photo(region: String, source_id: String, image: Image) -
 func _complete_first_guide_conversation() -> void:
 	if not Progress.grant_photo("photo-welcome-story-1"): return
 	if is_instance_valid(world): world.react_story_npc("ticket", "interact")
-	_notice("報到照收進名冊了。拍滿六張之後，票票會幫你送件。")
+	_notice("報到照收進拍貼本了。拍滿六張之後，票票會幫你送件。")
 
 func _character_conversation(character_id: String) -> Array:
 	var conversation: Dictionary=story.conversation_for(character_id,_story_snapshot())
@@ -3133,16 +3133,16 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		award.add_theme_constant_override("separation",8)
 		body.add_child(award)
 		award.add_child(Paper.icon("album",24,Paper.TEAL))
-		award.add_child(Paper.label("普通拍貼收進名冊了",20,Paper.TEAL))
+		award.add_child(Paper.label("普通拍貼收進拍貼本了",20,Paper.TEAL))
 		if success and result.get("devil",false):
 			award.add_child(Paper.icon("devil",24,Paper.CORAL))
-			award.add_child(Paper.label("小惡魔拍貼收進名冊了",20,Paper.CORAL))
+			award.add_child(Paper.label("小惡魔拍貼收進拍貼本了",20,Paper.CORAL))
 	elif ordinary_eligible:
 		body.add_child(Paper.label("剛剛沒有存到。按「重試」再存一次。",20,Paper.CORAL))
 	# Beside the score, not under it: a small window needs the height for the pictures.
 	if not practice and not wanted.is_empty(): _render_homecomer(result_summary,wanted,result)
 	if fresh_fail_sticker==id:
-		var fail_note := Paper.label("糗照收進名冊了。去拍貼本的「失敗拍貼」可以重播。",18,Paper.CORAL)
+		var fail_note := Paper.label("糗照收進拍貼本了。去拍貼本的「失敗拍貼」可以重播。",18,Paper.CORAL)
 		fail_note.name="FailStickerSaved"
 		body.add_child(fail_note)
 	fresh_fail_sticker=""
@@ -3437,7 +3437,7 @@ func _retake_capture(image: Image, owner: Control, generation: int, id: String, 
 			if not referenced: _remove_photo_paths([path])
 	retake_saving=false
 	if is_instance_valid(owner) and owner == retake_panel and generation == retake_generation:
-		owner.set_capture_result(saved,"收進名冊了。這張是補拍的，不算過關。" if saved else "剛剛沒有存到，再按一次快門。")
+		owner.set_capture_result(saved,"收進拍貼本了。這張是補拍的，不算過關。" if saved else "剛剛沒有存到，再按一次快門。")
 
 func _show_tasks() -> void:
 	if world_region!="welcome":
@@ -3839,7 +3839,7 @@ func _show_exploration(id: String) -> void:
 		_record_story_mission_event({"type":"photo_collected","id":photo_id})
 		audio.play_sfx("success")
 		_close()
-		_notice("拍貼收進名冊了："+titles[index-1])
+		_notice("這張收進拍貼本了："+titles[index-1])
 	,controls)
 	_back(body)
 
