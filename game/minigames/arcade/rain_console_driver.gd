@@ -2,8 +2,11 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/rain_console_view.gd")
 const Foley = preload("res://game/audio/arcade_foley.gd")
+## What getting the rain wrong costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 10
 var umbrella := true
 var wet := false
+var _pressed := false
 var cue_left := 0.0
 var cue_span := 0.0
 var fake := false
@@ -54,6 +57,7 @@ func _cue(open: bool) -> void:
 		cue_span *= 0.84
 	cue_left = cue_span
 	wrong = 0
+	_pressed = false
 	_good = 0
 	fake = umbrella and heat() > 0.16 and _shot % int(variant.interval) == 0
 
@@ -72,6 +76,7 @@ func _advance(delta: float) -> void:
 	if x >= 1027 or x <= 503:
 		facing *= -1
 	var rain := held(&"action")
+	_pressed = _pressed or rain
 	if rain and not wet:
 		sound(Foley.WATER)
 	wet = rain
@@ -82,10 +87,11 @@ func _advance(delta: float) -> void:
 		wrong = maxf(0, wrong - 1.6 * delta)
 		_good += delta
 	if wrong > grace():
-		stumble("水管噴到你了！" if wet else "這樣是晴天吧？", 1.42)
+		var word := "水管噴到你了！" if wet else "這樣是晴天吧？"
+		stumble(_fine(word) if wet or _pressed else word, 1.42)
 		sound(Foley.WATER)
 	elif cue_left <= 0:
-		var matched := _good > cue_span * 0.54
+		var matched := _good > cue_span * 0.62
 		if matched and (umbrella or _rain_take):
 			reward(10, "", 75 if umbrella else 81)
 		_rain_take = matched and umbrella
@@ -105,3 +111,10 @@ func _picture(into: Dictionary) -> void:
 	into.fake = fake and cue_left < cue_span * 0.65 and cue_left > cue_span * 0.39
 	into.warning = wrong / grace()
 	into.cue_phase = 1.0 - cue_left / cue_span
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

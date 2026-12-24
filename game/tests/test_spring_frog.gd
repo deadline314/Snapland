@@ -35,7 +35,7 @@ func _run() -> void:
 func _countdown_demonstrates_the_hop() -> void:
 	var game := _round("standard", false)
 	var start_block := game.frog_block
-	_check(game.stage == "ready" and game.frog_state == "sit" and game.thresholds == [200, 450, 660] and game.blocks.size() >= 6,
+	_check(game.stage == "ready" and game.frog_state == "sit" and game.thresholds == [180, 450, 660] and game.blocks.size() >= 6,
 		"a round opens with the frog on a block, a filled belt and its medal lines declared")
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_SPACE)

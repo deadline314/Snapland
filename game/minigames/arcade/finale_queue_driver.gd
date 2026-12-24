@@ -1,6 +1,8 @@
 extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/finale_queue_view.gd")
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 22
 var goal := 0
 var cast: Array[int] = []
 var lines: Array[Array] = [[], []]
@@ -21,7 +23,7 @@ func _init() -> void:
 	verb = "按左或右放人上台，剛好站滿燈圈"
 	hint = [["←", "放左邊那組"], ["→", "放右邊那組"]]
 	round_seconds = 35.0
-	thresholds = [33, 88, 154]
+	thresholds = [88, 143, 198]
 	verdicts = [
 		"有人少了一隻鞋，還在找。",
 		"大家都站好了，燈也還夠。",
@@ -112,7 +114,7 @@ func _enter_group(side: int) -> void:
 	_admit = lines[side].size()
 	cast.append_array(lines[side])
 	if cast.size() > goal:
-		stumble("擠不下了！", 1.68)
+		stumble(_fine("擠不下了！"), 1.68)
 		return
 	_queues()
 	_finish_act()
@@ -137,3 +139,10 @@ func _picture(into: Dictionary) -> void:
 	into.arriving = _admit
 	into.notice = _notice
 	into.event = surprise
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

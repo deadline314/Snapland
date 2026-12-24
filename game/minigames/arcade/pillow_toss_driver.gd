@@ -2,6 +2,8 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/pillow_toss_view.gd")
 const BEDS := [232.0, 436.0, 640.0, 844.0, 1048.0]
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 4
 var pillow := 0.0
 var slot := 0
 var hidden := false
@@ -79,7 +81,7 @@ func _push(button: StringName) -> void:
 		flight = 0.001
 		reward(10, "晚安！", 80)
 	else:
-		stumble("枕頭彈回來了！", 1.5)
+		stumble(_fine("枕頭彈回來了！"), 1.5)
 
 
 func _resume_play() -> void:
@@ -95,3 +97,10 @@ func _picture(into: Dictionary) -> void:
 	into.hit = hit
 	into.flight = flight
 	into.close = not hidden and absf(pillow - BEDS[slot]) <= window(70.0)
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

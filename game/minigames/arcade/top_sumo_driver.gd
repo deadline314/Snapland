@@ -42,6 +42,8 @@ const DROP_SECONDS := 0.5
 const RESPAWN_SECONDS := 1.8
 const HERO := 0
 const TABLE_MARGIN := 70.0
+## What rolling off the plate costs, so rushing about at random never pays. The first one in a round is free.
+const MISS_COST := 6
 
 ## {id, kind ("hero", "rival", "big"), pos, vel, r, spin, state ("drop", "spin", "out",
 ## "topple"), at (clock of the last state change), hit (clock of the last ram from the hero)}
@@ -322,7 +324,7 @@ func _fall(top: Dictionary, how: String) -> void:
 		sound(43)
 		var word := "你滾下桌了！" if how == "out" else "沒力了，轉不動！"
 		# The first fall of a round is a free look at what happens.
-		funny_fail(word, falls > 1)
+		funny_fail(_fine(word, falls > 1 and how == "out" and steer() != Vector2.ZERO), falls > 1)
 		return
 	sound(76)
 	if how != "out" or clock - float(top.hit) > CREDIT_SECONDS:
@@ -336,3 +338,10 @@ func _fall(top: Dictionary, how: String) -> void:
 		word = "連續撞出去！+%d"
 	last_ko_at = clock
 	add_score(points, word % points)
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

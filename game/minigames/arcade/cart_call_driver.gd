@@ -1,6 +1,9 @@
 extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/cart_call_view.gd")
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 22
+var _slips := 0
 var carts: Array[int] = [0, 1]
 var slot := 0
 var next := -1
@@ -31,6 +34,7 @@ func _init() -> void:
 
 
 func _start() -> void:
+	_slips = 0
 	calls = 0
 	_counter = rng.randi_range(0, 9)
 	_resume_play()
@@ -100,10 +104,10 @@ func _advance(delta: float) -> void:
 
 func _push(button: StringName) -> void:
 	if ready_to_throw() and button in [&"left", &"right"]:
-		_throw(int(button == &"right"))
+		_throw(int(button == &"right"), true)
 
 
-func _throw(side: int) -> void:
+func _throw(side: int, by_hand := false) -> void:
 	thrown = side * 2 - 1
 	landed = side == slot
 	phase = 0
@@ -113,8 +117,9 @@ func _throw(side: int) -> void:
 	else:
 		errors += 1
 		sound(52)
+		var word := _fine("丟錯車了！") if by_hand else "丟錯車了！"
 		if errors < 3:
-			say("丟錯車了！", false)
+			say(word, false)
 
 
 func _picture(into: Dictionary) -> void:
@@ -127,3 +132,11 @@ func _picture(into: Dictionary) -> void:
 	into.phase = clampf(phase, 0, 1)
 	into.live = ready_to_throw()
 	into.errors = errors
+
+
+func _fine(word: String) -> String:
+	_slips += 1
+	if _slips == 1:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

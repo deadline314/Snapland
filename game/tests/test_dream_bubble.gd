@@ -34,7 +34,7 @@ func _run() -> void:
 
 func _countdown_demonstrates_the_sway() -> void:
 	var game := _round("standard")
-	_check(game.stage == "ready" and game.thresholds == [200, 520, 600] and game.hazards.is_empty(), "a round opens at the dream-room door")
+	_check(game.stage == "ready" and game.thresholds == [200, 400, 480] and game.hazards.is_empty(), "a round opens at the dream-room door")
 	var swayed := 0.0
 	for tick in int(Base.READY_SECONDS / STEP) - 2:
 		_tap(game, KEY_RIGHT)

@@ -60,6 +60,8 @@ const GUST := 0.35
 ## Assist: a little more grip, and the drop spans holes as if it were this much bigger.
 const ASSIST_GRIP := 1.25
 const ASSIST_SPAN := 1.3
+## What rolling the drop away while still tipping the leaf costs, so holding one side never pays. The first one in a round is free.
+const MISS_COST := 14
 
 var tilt := 0.0
 var drop_x := START_X
@@ -336,7 +338,7 @@ func _lose(through: String) -> void:
 		return
 	splashes += 1
 	# The first splash of a round is a free look at the wet hair.
-	funny_fail("噗啾！", splashes > 1)
+	funny_fail(_fine("噗啾！", splashes > 1 and (_left > 0 or _right > 0)), splashes > 1)
 
 
 ## A fresh seed drop drips onto the middle of the leaf, in a gap that stays
@@ -382,3 +384,10 @@ func _walk_hero(delta: float) -> void:
 		return
 	var target := clampf(drop_x if drop_x >= 0.0 else START_X, 0.04, 0.9)
 	hero_x = move_toward(hero_x, target, HERO_SPEED * delta)
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

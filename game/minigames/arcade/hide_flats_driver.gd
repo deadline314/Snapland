@@ -3,6 +3,9 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/hide_flats_view.gd")
 const KEYS_BY_FLAT := [&"left", &"up", &"right"]
 const CAT := 2
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 8
+var _slips := 0
 var windows: Array[Dictionary] = []
 var pointing := -1
 var push_time := 0.0
@@ -28,6 +31,7 @@ func _init() -> void:
 
 
 func _start() -> void:
+	_slips = 0
 	_count = 0
 	_previous = -1
 	_resume_play()
@@ -98,10 +102,10 @@ func _push(button: StringName) -> void:
 	push_time = 0.27
 	var panel := windows[index]
 	if panel.kind == CAT:
-		_exposed("貓咪是演員！")
+		_exposed(_fine("貓咪是演員！"))
 		return
 	if panel.kind < 0:
-		_exposed("推錯了！")
+		_exposed(_fine("推錯了！"))
 		return
 	panel.kind = -1
 	panel.shut = 0.24
@@ -121,3 +125,11 @@ func _picture(into: Dictionary) -> void:
 	into.windows = windows
 	into.pointing = pointing if push_time > 0 else -1
 	into.leaks = leaks
+
+
+func _fine(word: String) -> String:
+	_slips += 1
+	if _slips == 1:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

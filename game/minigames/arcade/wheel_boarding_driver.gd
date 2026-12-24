@@ -3,6 +3,8 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/wheel_boarding_view.gd")
 const SEATS := 8
 const SPACING := TAU / SEATS
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 10
 var phase := 0.0
 var queue: Array[int] = []
 var party := 1
@@ -80,7 +82,7 @@ func _push(button: StringName) -> void:
 		party = 2 if heat() > 0.35 and rng.randf() < float(variant.pair) else 1
 	else:
 		rider = seat
-		stumble("開錯車廂了！", 1.87)
+		stumble(_fine("開錯車廂了！"), 1.87)
 
 
 func _resume_play() -> void:
@@ -96,3 +98,10 @@ func _picture(into: Dictionary) -> void:
 	into.broken = broken
 	into.nearest = nearest()
 	into.aligned = aligned()
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

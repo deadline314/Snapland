@@ -44,6 +44,8 @@ const CRASH_SECONDS := 1.2
 ## Points: 0 up, 1 straight on, 2 down, or STOP.
 const BRANCHES := 3
 const STOP := -1
+## What a wrong station costs, so guessing never pays. The first one in a round is free.
+const MISS_COST := 15
 
 ## Where the points send the next train; STOP holds it at the signal.
 var points := STOP
@@ -310,7 +312,7 @@ func _arrive(train: Dictionary) -> void:
 	crashes += 1
 	streak = 0
 	# The first wrong station of a round is a free look at the tumble.
-	funny_fail("開錯站了啦！", crashes > 1)
+	funny_fail(_fine("開錯站了啦！", crashes > 1), crashes > 1)
 
 
 func _shuffle() -> void:
@@ -320,3 +322,10 @@ func _shuffle() -> void:
 	shuffle_at = clock
 	say("車站換顏色了！", false)
 	sound(72)
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

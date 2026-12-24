@@ -1,6 +1,8 @@
 extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/mini_chase_view.gd")
+## What speeding past the cars costs, so holding the button all along never pays. The first one in a round is free.
+const MISS_COST := 8
 var speed := 0.0
 var lead_speed := 0.0
 var gap := 0.0
@@ -88,7 +90,7 @@ func _advance(delta: float) -> void:
 	if absf(gap) > tolerance():
 		out += delta
 		if out > window(0.86):
-			stumble("鑽進你褲管了！", 1.73)
+			stumble(_fine("鑽進你褲管了！") if held(&"action") else "鑽進你褲管了！", 1.73)
 		return
 	out = maxf(0, out - delta * 1.5)
 	if touched:
@@ -107,3 +109,10 @@ func _picture(into: Dictionary) -> void:
 	into.span = separation()
 	into.bound = tolerance()
 	into.boost = held(&"action")
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

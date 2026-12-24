@@ -2,7 +2,11 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/zoom_match_view.gd")
 const HEIGHT := 216.0
+## Long enough that sweeping straight past the right size never counts.
+const FOCUS_SECONDS := 0.72
 const NAMES := ["城堡","月亮","小恐龍"]
+## What zooming in too far costs, so holding the button all along never pays. The first one in a round is free.
+const MISS_COST := 10
 var size_now := 0.0
 var subject := 0
 var focused := 0.0
@@ -68,9 +72,9 @@ func _advance(delta: float) -> void:
 	drift = 52 * sin(_phase) * sway
 	size_now = _size + 18.0 * sway * sin(_phase * 0.87)
 	if size_now > 307:
-		stumble("太近了！", 1.43)
+		stumble(_fine("太近了！"), 1.43)
 	elif absf(size_now - HEIGHT) <= tolerance():
-		focused += delta / 0.46
+		focused += delta / FOCUS_SECONDS
 		if focused >= 1:
 			flashed = 0.001
 			reward(15 if absf(size_now - HEIGHT) <= 10.5 else 10, "剛剛好！", 80)
@@ -86,3 +90,10 @@ func _picture(into: Dictionary) -> void:
 	into.flash_age = flashed
 	into.drift = drift
 	into.error = tolerance()
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

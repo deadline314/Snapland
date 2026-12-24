@@ -2,6 +2,9 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/lost_drawers_view.gd")
 const REVEAL := 1.5
+## What a wrong pair costs, so opening drawers at random never pays. The first one in a round is free.
+const MISS_COST := 8
+var _slips := 0
 var cards: Array[int] = []
 var cursor := 0
 var first := -1
@@ -32,6 +35,7 @@ func _init() -> void:
 
 
 func _start() -> void:
+	_slips = 0
 	_wrong = 0
 	_fill()
 
@@ -127,7 +131,7 @@ func _push(button: StringName) -> void:
 				else:
 					sound(48)
 					_wrong += 1
-					say("再看看", false)
+					say(_fine("再看看"), false)
 
 
 func _close() -> void:
@@ -152,3 +156,11 @@ func _picture(into: Dictionary) -> void:
 	into.swapped = swapped
 	into.shuffle_at = shuffle_at
 	into.preview = _new_rack / window(REVEAL)
+
+
+func _fine(word: String) -> String:
+	_slips += 1
+	if _slips == 1:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

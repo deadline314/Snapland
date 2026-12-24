@@ -2,6 +2,8 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/clay_pose_view.gd")
 const REST := -1.21
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 5
 var angles := Vector2.ZERO
 var targets := Vector2.ZERO
 var arm := 0
@@ -86,7 +88,7 @@ func _lift(button: StringName) -> void:
 	rolling = false
 	var error := absf(angles[arm] - targets[arm])
 	if error > tolerance():
-		stumble("黏在一起了！", 1.58)
+		stumble(_fine("黏在一起了！"), 1.58)
 		return
 	angles[arm] = targets[arm]
 	if double_arm and is_equal_approx(angles[1 - arm], REST):
@@ -107,3 +109,10 @@ func _picture(into: Dictionary) -> void:
 	into.printed = printed
 	into.radius = tolerance()
 	into.frame = frame
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

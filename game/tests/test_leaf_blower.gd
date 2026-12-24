@@ -5,16 +5,19 @@ const Game = preload("res://game/minigames/arcade/leaf_blower_driver.gd")
 
 class Pilot extends Controls:
 	func play(game) -> void:
-		button(game, &"action", true)
-		var best := -1.0
+		# Waits for a full pile: blowing earlier pays little or costs points.
+		var best := -INF
 		var dx := 0.0
+		var ready := false
 		for i in 5:
 			var distance := float(game.CENTERS[i]) - float(game.nozzle)
 			var value := float(game.beds[i]) * 360.0 - absf(distance)
-			if game.beds[i] > 0 and value > best:
+			if value > best:
 				dx = distance
 				best = value
+				ready = game.beds[i] == game.LIMIT and absf(distance) < 80.0
 		steer(game, dx, 12.0)
+		button(game, &"action", ready)
 
 
 	func capture(game, step: int) -> bool:

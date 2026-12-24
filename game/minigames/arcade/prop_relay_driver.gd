@@ -3,6 +3,8 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/prop_relay_view.gd")
 const HAND := 474.0
 const GAP := 174.0
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 12
 var sequence := [0, 1, 2, 0, 1, 2]
 var belt := 0.0
 var wanted := 0
@@ -94,7 +96,7 @@ func _push(button: StringName) -> void:
 		flying = 0.001
 		reward(12, "接住！", 73 + wanted * 4)
 	else:
-		stumble("怎麼會有魚！", 1.45)
+		stumble(_fine("怎麼會有魚！"), 1.45)
 
 
 func _picture(into: Dictionary) -> void:
@@ -111,3 +113,10 @@ func _picture(into: Dictionary) -> void:
 	into.positions = PackedFloat32Array()
 	for i in sequence.size():
 		into.positions.append(position_of(i))
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

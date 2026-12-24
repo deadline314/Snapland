@@ -37,6 +37,8 @@ const STREAK_CAP := 6
 const DRIFT := 110.0
 const DRIFT_HEAT := 0.4
 const BONK_SECONDS := 1.6
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 3
 
 var phase := 0.0
 ## The stamp's swing angle right now, for drawing the cord.
@@ -73,7 +75,7 @@ func _init() -> void:
 	]
 	variants = [
 		{"id": "standard", "label": "今天沒有風"},
-		{"id": "quick", "label": "印章晃得很快", "speed": 1.25},
+		{"id": "quick", "label": "印章晃得很快", "speed": 1.15},
 		{"id": "drift", "label": "紙會飄走", "drift": true},
 	]
 	score_label = "印花得分"
@@ -215,7 +217,7 @@ func _print() -> void:
 			return
 		forehead += 1
 		# The first miss of a round is a free look at the flower forehead.
-		funny_fail("印到額頭了！", forehead > 1)
+		funny_fail(_fine("印到額頭了！", forehead > 1), forehead > 1)
 
 
 func _next_sheet() -> void:
@@ -243,3 +245,10 @@ func _reset_table() -> void:
 	streak = 0
 	prints = 0
 	sheets = 0
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

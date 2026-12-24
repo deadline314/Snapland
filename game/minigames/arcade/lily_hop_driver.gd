@@ -26,6 +26,8 @@ const ASHORE_POINTS := 50
 const DRIFT_HEAT := 0.2
 const BOUNCE_HEAT := 0.35
 const DEMO_GAP := 0.6
+## What a hop onto open water costs, so hopping at random never pays. The first one in a round is free.
+const MISS_COST := 32
 
 ## Pads of this pond: {column, lane (where it sits now), home, drift (0 still),
 ## phase, kind ("pad" or "bounce"), landed (clock, or -1), gone}.
@@ -252,7 +254,7 @@ func _dunk(why: String) -> void:
 	sound(43)
 	var words := "噗通！" if why == "missed" else "沉下去了！"
 	# The first dunk of a round is a free look at the frog.
-	funny_fail(words, dunks > 1 and not _demo)
+	funny_fail(_fine(words, dunks > 1 and not _demo and why == "missed"), dunks > 1 and not _demo)
 	_mode("dunk")
 
 
@@ -363,3 +365,10 @@ func _best_step() -> int:
 		if column + 1 > COLUMNS or pad_at(column + 1, target) >= 0:
 			return step
 	return 99
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

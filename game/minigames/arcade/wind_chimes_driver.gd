@@ -3,6 +3,8 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/wind_chimes_view.gd")
 const NOTES := [60, 64, 67]
 const KEYS_BY_BELL := [&"left", &"action", &"right"]
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 10
 var phrase: Array[int] = []
 var answer := 0
 var listening := true
@@ -107,7 +109,7 @@ func _push(button: StringName) -> void:
 	bell = index
 	struck = clock
 	if index != phrase[answer]:
-		stumble("嗡嗡嗡！", 1.46)
+		stumble(_fine("嗡嗡嗡！"), 1.46)
 		return
 	sound(NOTES[index])
 	answer += 1
@@ -132,3 +134,10 @@ func _picture(into: Dictionary) -> void:
 	into.fake = false_note
 	into.struck = struck
 	into.hint_bell = phrase[answer] if assisted and not listening and answer < phrase.size() else -1
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

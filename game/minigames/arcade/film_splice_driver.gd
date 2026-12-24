@@ -2,6 +2,9 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/film_splice_view.gd")
 const HEAD := 640.0
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 8
+var _slips := 0
 var splices: Array[Dictionary] = []
 var footage := 0.0
 var damage := 0
@@ -25,6 +28,7 @@ func _init() -> void:
 
 
 func _start() -> void:
+	_slips = 0
 	footage = 0.0
 	_index = 0
 	_resume_play()
@@ -93,9 +97,9 @@ func _push(button: StringName) -> void:
 			reward(10, "接好了！", 78)
 		elif cut.kind == "scratch":
 			cut.kind = "miss"
-			_skip("那只是刮痕！")
+			_skip(_fine("那只是刮痕！"))
 		return
-	_skip("慢了一拍！")
+	_skip(_fine("慢了一拍！"))
 
 
 func _picture(into: Dictionary) -> void:
@@ -104,3 +108,11 @@ func _picture(into: Dictionary) -> void:
 	into.damage = damage
 	into.margin = tolerance()
 	into.press = _cool > 0
+
+
+func _fine(word: String) -> String:
+	_slips += 1
+	if _slips == 1:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

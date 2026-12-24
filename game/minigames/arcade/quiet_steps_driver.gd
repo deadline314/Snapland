@@ -35,6 +35,8 @@ const BED_POINTS := 20
 const ROW_POINTS := 60
 const STREAK_POINTS := 3
 const STREAK_CAP := 10
+## What being caught costs a traveller who never stopped to wait since the last pillow, so marching straight through never pays. The first one in a round is free.
+const MISS_COST := 30
 
 var walker := 0.0
 var speed := 0.0
@@ -52,6 +54,8 @@ var streak := 0
 var _right := 0
 var _left := 0
 var _demo := false
+## True once the traveller has stood still on purpose since the last pillow.
+var _waited := false
 
 
 func _init() -> void:
@@ -187,6 +191,8 @@ func _creep(delta: float, side: int) -> void:
 		speed = 0.0
 		return
 	speed = lerpf(speed, CREEP * side, 1.0 - exp(-RESPONSE * delta))
+	if side == 0:
+		_waited = true
 	walker = clampf(walker + speed * delta, 0.0, 1.0)
 	var index := guest_at(walker)
 	if index >= 0 and absf(speed) > STILL and watching(index, window(REACT)) and not _demo:
@@ -221,7 +227,8 @@ func _caught(index: int) -> void:
 	sound(48)
 	sound(41)
 	# The first pillow of a round is a free look.
-	funny_fail("被枕頭砸到了！", caught > 1)
+	funny_fail(_fine("被枕頭砸到了！", caught > 1 and not _waited), caught > 1)
+	_waited = false
 	# The thrower lies back down and snores again a little later.
 	var guest: Dictionary = guests[index]
 	guest.peeks = (guest.peeks as Array).filter(func(peek: float) -> bool: return peek > clock + PILLOW_SECONDS)
@@ -277,3 +284,10 @@ func _cycle(start: float, snore_first: bool) -> Array:
 		at += length
 		snoring = not snoring
 	return spells
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

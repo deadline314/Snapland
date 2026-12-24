@@ -58,6 +58,8 @@ const STREAK_CAP := 6
 const SWELL_SECONDS := 1.9
 ## Flower clumps bees come off, as positions in the bed.
 const FLOWERS: Array[Vector2] = [Vector2(0.1, 0.55), Vector2(0.9, 0.5), Vector2(0.2, 0.92), Vector2(0.82, 0.9), Vector2(0.06, 0.2), Vector2(0.94, 0.22)]
+## What walking into a sting costs, so wandering at random never pays. Assist waives it. The first one in a round is free.
+const MISS_COST := 15
 
 var hero := HERO_START
 var hero_v := Vector2.ZERO
@@ -294,7 +296,7 @@ func _sting(at: Vector2, by: String) -> void:
 		return
 	stings += 1
 	# The first sting of a round is a free look at the balloon face.
-	funny_fail("被叮了！", stings > 1)
+	funny_fail(_fine("被叮了！", stings > 1 and not assisted and _move.values().max() > 0), stings > 1)
 
 
 func _spawn() -> void:
@@ -339,3 +341,10 @@ func _far_flower() -> Vector2:
 
 func _bee(at: Vector2, contrary: bool) -> Dictionary:
 	return {"pos": at, "vel": Vector2.ZERO, "contrary": contrary, "born": clock, "pushed": -99.0, "sulk": -99.0, "wander": rng.randf() * TAU}
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

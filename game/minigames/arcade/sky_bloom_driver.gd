@@ -1,6 +1,9 @@
 extends "res://game/minigames/arcade/arcade_challenge.gd"
 
 const View = preload("res://game/minigames/arcade/sky_bloom_view.gd")
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 4
+var _slips := 0
 var stars: Array[Dictionary] = []
 var blooms: Array[Dictionary] = []
 var wave := 0
@@ -24,6 +27,7 @@ func _init() -> void:
 
 
 func _start() -> void:
+	_slips = 0
 	wave = 0
 	_left = rng.randi_range(0, 1) == 0
 	_resume_play()
@@ -84,7 +88,7 @@ func _push(button: StringName) -> void:
 	if error > opening():
 		# An early tap makes a tiny spark, without a head impact.
 		_flower(0)
-		say("還太早！", false)
+		say(_fine("還太早！"), false)
 		sound(52)
 		return
 	var quality := 1.0 - error / opening()
@@ -107,3 +111,11 @@ func _picture(into: Dictionary) -> void:
 	into.stars = stars
 	into.blooms = blooms
 	into.opening = opening()
+
+
+func _fine(word: String) -> String:
+	_slips += 1
+	if _slips == 1:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

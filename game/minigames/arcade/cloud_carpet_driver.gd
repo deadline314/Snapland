@@ -3,6 +3,8 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/cloud_carpet_view.gd")
 const ORIGIN := Vector2(288, 414)
 const MAX_REACH := 902.0
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 4
 var island := Vector2.ZERO
 var length_px := 0.0
 var unrolling := false
@@ -86,7 +88,7 @@ func _lift(button: StringName) -> void:
 		reward(15 if center else 10, "正中間！" if center else "接上了！", 84 if center else 75)
 	else:
 		short = error < 0
-		stumble("掛在雲上了！" if short else "飛出去囉！", 1.38)
+		stumble(_fine("掛在雲上了！" if short else "飛出去囉！"), 1.38)
 
 
 func tolerance() -> float:
@@ -104,3 +106,10 @@ func _picture(into: Dictionary) -> void:
 	into.crossed = crossed
 	into.short = short
 	into.width = tolerance()
+
+
+func _fine(word: String) -> String:
+	if misses == 0:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

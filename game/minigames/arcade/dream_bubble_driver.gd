@@ -29,7 +29,7 @@ const WALK_RESPONSE := 5.0
 const STIFF := 18.0
 const DAMP := 2.0
 const SHOVE := 2.6
-const STEP_FORCE := 7.5
+const STEP_FORCE := 9.4
 const STEP_RATE := 4.3
 const GUST := 7.0
 ## Bubble radius in pixels for the first delivery and each one after.
@@ -83,7 +83,7 @@ func _init() -> void:
 	verb = "頂著夢泡泡走到對面，走慢一點不要碰破"
 	hint = [["← →", "走路"]]
 	round_seconds = 45.0
-	thresholds = [200, 520, 600]
+	thresholds = [200, 400, 480]
 	verdicts = [
 		"夢破掉了，有一隻羊坐在你頭上。",
 		"有送到，路上破了兩顆。",

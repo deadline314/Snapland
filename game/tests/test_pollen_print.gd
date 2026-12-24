@@ -150,7 +150,7 @@ func _variants_and_assist() -> void:
 	_check(ids == ["standard", "quick", "drift"], "three variants are declared")
 	var quick := _playing("quick")
 	var plain := _playing("standard")
-	_check(quick.speed() > plain.speed() * 1.2, "the quick stamp swings faster")
+	_check(quick.speed() > plain.speed() * 1.1, "the quick stamp swings faster")
 	var drift := _settled("drift")
 	var start := float(drift.frame.x)
 	var wander := 0.0

@@ -47,6 +47,8 @@ const FORK_EVERY := 3.2
 const FORK_LENGTH := 1.1
 ## How far ahead of the leaf things are planned, in screen heights.
 const AHEAD := 1.4
+## What a capsize costs, so paddling at random never pays. The first one in a round is free.
+const MISS_COST := 25
 
 var x := 0.5
 var vx := 0.0
@@ -272,7 +274,7 @@ func _capsize(why: String, thing: Dictionary) -> void:
 		return
 	flips += 1
 	# The first capsize of a round is a free look at the ants' rescue.
-	funny_fail("翻船了！", flips > 1)
+	funny_fail(_fine("翻船了！", flips > 1 and clock - last_stroke < 2.0), flips > 1)
 	# Clear the stretch ahead so the leaf is not dropped back onto trouble.
 	for other in things:
 		if other.kind != "ants" and float(other.y) < travel + 0.5 and float(other.taken_at) < 0.0:
@@ -351,3 +353,10 @@ func _reset_stream() -> void:
 	_last_ants = -99.0
 	_next_y = travel + 0.9
 	_next_fork = travel + 2.2
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

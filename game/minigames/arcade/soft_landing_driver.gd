@@ -3,6 +3,9 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/soft_landing_view.gd")
 const GROUND := 559.0
 const SPAWN := 280.0
+## What missing the pad with the umbrella open costs, so holding the button all along never pays. The first one in a round is free.
+const MISS_COST := 5
+var _opened := false
 var feet := Vector2.ZERO
 var speed := 0.0
 var canopy := false
@@ -36,6 +39,7 @@ func _start() -> void:
 
 
 func _new_jump() -> void:
+	_opened = false
 	cracked = false
 	resting = 0.0
 	canopy = false
@@ -78,6 +82,7 @@ func _advance(delta: float) -> void:
 	if not canopy and held(&"action"):
 		sound(68)
 	canopy = held(&"action")
+	_opened = _opened or canopy
 	# Limit the final integration step so braking after impact cannot save an egg.
 	while delta > 0.00001 and feet.y < GROUND:
 		var dt := minf(delta, 1.0 / 60.0)
@@ -93,7 +98,7 @@ func _advance(delta: float) -> void:
 		canopy = false
 		var error := absf(feet.x - pad_x)
 		if cracked or error > radius():
-			stumble("變荷包蛋了！" if cracked else "踩空了！")
+			stumble(_fine("變荷包蛋了！" if cracked else "踩空了！", misses > 0 and _opened))
 		else:
 			resting = 0.001
 			reward(15 if error <= 37 else 10, "很穩！", 82 if error <= 37 else 73)
@@ -113,3 +118,10 @@ func _picture(into: Dictionary) -> void:
 	into.wind = wind
 	into.resting = resting
 	into.cracked = cracked
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

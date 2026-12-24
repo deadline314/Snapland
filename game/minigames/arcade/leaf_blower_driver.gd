@@ -3,6 +3,10 @@ extends "res://game/minigames/arcade/arcade_challenge.gd"
 const View = preload("res://game/minigames/arcade/leaf_blower_view.gd")
 const CENTERS := [200.0, 420.0, 640.0, 860.0, 1080.0]
 const LIMIT := 3
+## Points for clearing two or three leaves at once: waiting for a full pile pays.
+const WORTH := [0, 0, 5, 20]
+## What blowing at a single leaf costs, so running the fan all along never pays. The first one in a round is free.
+const MISS_COST := 8
 var beds: Array[int] = []
 var falling: Array[Vector2] = []
 var nozzle := 640.0
@@ -12,13 +16,14 @@ var breeze := -99.0
 var _next := 0.0
 var _blast := 0.0
 var _cleared := 0
+var _slips := 0
 
 
 func _init() -> void:
-	verb = "把苗床上的落葉吹走"
+	verb = "等一盆積滿三片葉子，再一次吹走"
 	hint = [["← →", "推車"], ["空白鍵", "吹葉"]]
 	round_seconds = 38.0
-	thresholds = [60, 180, 320]
+	thresholds = [80, 200, 320]
 	verdicts = [
 		"機器把你種進盆子裡了。",
 		"幼苗終於看得到燈了。",
@@ -31,6 +36,7 @@ func _init() -> void:
 
 
 func _start() -> void:
+	_slips = 0
 	beds.resize(CENTERS.size())
 	nozzle = 640.0
 	_calm()
@@ -96,7 +102,12 @@ func _advance(delta: float) -> void:
 			_cleared += count
 			beds[slot] = 0
 			_blast = 0.26
-			reward(10 * count + (5 if count == LIMIT else 0), "整把吹走！" if count == LIMIT else "", 69 + count * 3)
+			if count == 1:
+				_slips += 1
+				say(_fine("太早吹了！", _slips > 1), false)
+				sound(57)
+			else:
+				reward(WORTH[count], "整把吹走！" if count == LIMIT else "", 69 + count * 3)
 			break
 	if beds.min() == LIMIT:
 		fan = false
@@ -104,13 +115,8 @@ func _advance(delta: float) -> void:
 
 
 func _drop(offset := 0.0) -> void:
-	# Prefer an uncovered bed. A full bed cannot starve another of its last leaf.
-	var slot := rng.randi_range(0, 4)
-	for _attempt in beds.size():
-		if beds[slot] < LIMIT:
-			break
-		slot = (slot + 1) % beds.size()
-	falling.append(Vector2(slot, offset))
+	# A leaf over a full bed is lost, so a fan that never moves runs out of leaves.
+	falling.append(Vector2(rng.randi_range(0, 4), offset))
 
 
 func _picture(into: Dictionary) -> void:
@@ -121,3 +127,10 @@ func _picture(into: Dictionary) -> void:
 	into.falling = falling
 	into.breeze = breeze
 	into.gust = gust
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

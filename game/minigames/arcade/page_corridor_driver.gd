@@ -45,6 +45,8 @@ const STREAK_CAP := 10
 const AHEAD := 1800.0
 ## How long the first crease of play takes to arrive.
 const FIRST_LEAD := 1.6
+## What a jump over nothing costs, so jumping at random never pays. The first one in a round is free.
+const MISS_COST := 8
 
 var distance := 0.0
 ## Planned creases, nearest first: {at, kind ("plain"/"hold"/"feint"), hold,
@@ -178,7 +180,7 @@ func _run(delta: float) -> void:
 			streak = 0
 			if not _demo:
 				stumbles += 1
-				say("白跳了！", false)
+				say(_fine("白跳了！", stumbles > 1), false)
 			sound(52)
 	if squashed():
 		return
@@ -274,3 +276,10 @@ func _plan() -> void:
 func _crease(at: float, kind: String, hold: float, pair: bool) -> Dictionary:
 	_made += 1
 	return {"number": _made, "at": at, "kind": kind, "hold": hold, "pair": pair, "arrived_at": -99.0, "snapped_at": -99.0, "cleared": false}
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

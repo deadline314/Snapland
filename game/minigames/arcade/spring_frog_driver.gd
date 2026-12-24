@@ -28,6 +28,8 @@ const GAP_START := Vector2(30, 80)
 const GAP_END := Vector2(100, 190)
 const WIDTHS: Array[float] = [88.0, 104.0, 120.0, 136.0, 152.0]
 const TINY_WIDTHS: Array[float] = [64.0, 72.0, 80.0, 88.0, 104.0]
+## Small blocks stand further apart, or the shortest hop would always reach the next one.
+const TINY_GAP := 22.0
 ## Heat (0..1 through the round) from which retracting blocks and springboards join.
 const RETRACT_HEAT := 0.25
 const RETRACT_CHANCE := 0.3
@@ -47,6 +49,8 @@ const CLAW_SECONDS := 0.6
 const CLAW_X := 520.0
 const PAINTS := 4
 const DEMO_WIND := 0.55
+## What a hop into thin air costs, so tapping at random never pays. The first one in a round is free.
+const MISS_COST := 18
 
 ## {id, x, w, kind ("plain", "retract", "spring"), paint, letter, phase}
 var blocks: Array[Dictionary] = []
@@ -87,7 +91,7 @@ func _init() -> void:
 	verb = "按住上發條，放開就跳到下一塊積木"
 	hint = [["空白鍵", "按住上發條，放開就跳"]]
 	round_seconds = 45.0
-	thresholds = [200, 450, 660]
+	thresholds = [180, 450, 660]
 	verdicts = [
 		"青蛙掉進壓碎機，只剩一根彈簧。",
 		"有跳過幾塊，腿掉了一隻。",
@@ -96,7 +100,7 @@ func _init() -> void:
 	]
 	variants = [
 		{"id": "standard", "label": "一般的輸送帶", "worth": 1.0, "speed": 1.0},
-		{"id": "tiny", "label": "積木很小", "worth": 1.15, "speed": 1.0, "tiny": true},
+		{"id": "tiny", "label": "積木很小", "worth": 1.6, "speed": 1.0, "tiny": true},
 		{"id": "springs", "label": "彈簧很多", "worth": 1.0, "speed": 1.0, "springs": true},
 		{"id": "rush", "label": "輸送帶會變快", "worth": 1.0, "speed": 1.22},
 	]
@@ -268,6 +272,8 @@ func _add_block(x: float, w: float, kind: String) -> void:
 func _spawn() -> void:
 	var gaps := GAP_START.lerp(GAP_END, heat())
 	var gap := rng.randf_range(gaps.x, gaps.y)
+	if bool(variant.get("tiny", false)):
+		gap += TINY_GAP
 	var widths := TINY_WIDTHS if bool(variant.get("tiny", false)) else WIDTHS
 	var w := widths[rng.randi() % widths.size()]
 	var kind := "plain"
@@ -381,6 +387,7 @@ func _land() -> void:
 		return
 	if same:
 		# Hopping in place along one block is safe but scores nothing.
+		streak = 0
 		say("跳在原地", false)
 		return
 	landings += 1
@@ -416,7 +423,7 @@ func _miss(into_bin: bool) -> void:
 	misses += 1
 	var word := "掉進玩具箱了！" if into_bin else "發條鬆掉了！"
 	# The first miss of a round is a free look at what happens.
-	funny_fail(word, misses > 1)
+	funny_fail(_fine(word, misses > 1 and not into_bin), misses > 1)
 
 
 func _send_claw() -> void:
@@ -432,3 +439,10 @@ func _send_claw() -> void:
 	frog_block = int(best.id)
 	frog_offset = 0.0
 	sound(64)
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]

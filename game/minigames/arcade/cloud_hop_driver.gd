@@ -28,6 +28,8 @@ const LEVEL_BONUS := 10
 const STREAK_BONUS := 2
 const STREAK_CAP := 5
 const GATE_BONUS := 30
+## What a wrong press costs, so pressing at random never pays. The first one in a round is free.
+const MISS_COST := 3
 
 ## "stand", "hop", "fall".
 var phase := "stand"
@@ -212,10 +214,17 @@ func _fall() -> void:
 	streak = 0
 	sound(40)
 	# The first fall of a round is a free look at the cotton-candy head.
-	funny_fail("掉到雲裡了！", falls > 1)
+	funny_fail(_fine("掉到雲裡了！", falls > 1 and not _vanished()), falls > 1)
 	_phase("fall")
 
 
 func _phase(next_phase: String) -> void:
 	phase = next_phase
 	phase_at = clock
+
+
+func _fine(word: String, charged: bool) -> String:
+	if not charged:
+		return word
+	add_score(-MISS_COST)
+	return "%s−%d" % [word, MISS_COST]
