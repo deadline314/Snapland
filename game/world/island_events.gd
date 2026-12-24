@@ -65,7 +65,7 @@ func configure(owner_world: Node3D) -> void:
 
 
 func enabled() -> bool:
-	return not is_instance_valid(_progress) or bool(_progress.settings.get(Catalog.SETTING, true))
+	return not is_instance_valid(_progress) or bool(_progress.settings.get(Catalog.SETTING, true)) and _progress.has_feature("events")
 
 
 ## True while the walker is free to roam: no menu, dialogue, game, ride,

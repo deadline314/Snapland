@@ -10,7 +10,7 @@ const Verge := preload("res://game/world/avenue_verge.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
-const FirstLoop := preload("res://game/story/first_loop.gd")
+const Unlocks := preload("res://game/core/feature_unlocks.gd")
 const GUESTS := "res://game/data/ride_guests.json"
 const SOUNDS := {"stamp": "ui_move", "print": "photo_shutter", "back": "ui_back", "move": "ui_move", "select": "interact"}
 
@@ -65,7 +65,7 @@ func _settle() -> void:
 		host.guests_home[id] = whole[id]
 		if whole[id]: _welcome_back(id)
 	host.set_whole(whole)
-	set_live(FirstLoop.powered(main.first_loop_state()))
+	set_live(Progress.has_feature("rides"))
 
 
 ## Whether the park has its power: the rides turn and the wall of prints is lit.
@@ -94,7 +94,7 @@ func activate(id: String) -> void:
 	var key := id.get_slice(":", 1)
 	if id.begins_with("ride:"):
 		if world.ride_host.live: world.board_ride(key)
-		else: main._notice("%s還沒有電。你先印一張拍貼，它就會亮起來。" % Rides.ROWS[key].name)
+		else: main._notice(str(Unlocks.row("rides").soon) % Rides.ROWS[key].name)
 	elif id.begins_with("booth:"): open_studio(str(Rides.ROWS.get(key, {"zone": "welcome"}).zone))
 	elif id.begins_with("lost:"): _talk(key)
 	elif id.begins_with("wish:"): _wish(key)

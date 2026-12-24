@@ -30,6 +30,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(output_dir)
 	var progress := get_tree().root.get_node_or_null("Progress")
 	progress.reset_progress()
+	progress.settings["unlock_all"] = true
 	progress.intro_seen = true
 	main = (load(MAIN_SCENE_PATH) as PackedScene).instantiate()
 	get_tree().root.add_child(main)

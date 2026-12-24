@@ -28,6 +28,7 @@ func prepare() -> bool:
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	get_window().size = extent
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	Progress.settings.fullscreen = false

@@ -3,8 +3,8 @@ extends RefCounted
 ## one, and see the park get its power back because of it. Pure rules over the plain
 ## state NextStop reads, so the note, the rides and the menu always agree.
 ##
-## Leading: the note walks the player round. Powered: the park has its lights. A
-## save with a print, or one that skipped the trip, is always powered and never led.
+## Leading: the note walks the player round. Whether the park has its power is the
+## "rides" row of the feature table; with power nobody is led.
 
 ## Kept with the lessons once the trip has been seen, or skipped.
 const DONE := "first-loop"
@@ -19,12 +19,8 @@ const WITNESS := "quest-002"
 const LED_UNTIL := 6
 
 
-static func powered(state: Dictionary) -> bool:
-	return int(state.get("prints", 0)) > 0 or bool(state.get("loop_done", false))
-
-
 static func leading(state: Dictionary) -> bool:
-	return not powered(state) and int(state.get("cards", 0)) < LED_UNTIL and int((state.get("steps", {}) as Dictionary).get(WITNESS, 0)) == 0
+	return not bool(state.get("powered", false)) and int(state.get("cards", 0)) < LED_UNTIL and int((state.get("steps", {}) as Dictionary).get(WITNESS, 0)) == 0
 
 
 ## The game of the trip has been won: a photograph is waiting to be printed.

@@ -30,6 +30,7 @@ func _run() -> void:
 	_check_paper_contrast()
 	Progress.reset_progress()
 	Progress.intro_seen=true
+	Progress.settings["unlock_all"] = true
 	Progress.settings["ui_scale"]=1.25
 	_main=MainScene.instantiate()
 	get_tree().root.add_child(_main)

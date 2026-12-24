@@ -21,6 +21,7 @@ func _ready() -> void:
 	if not restart:
 		report["scripted_profile_setup"] = true
 		Progress.reset_progress()
+		Progress.settings["unlock_all"] = true
 		Progress.intro_seen = true
 		Progress.prologue_seen = true
 		Progress.settings.ui_scale = 1.25 if scale_text == "1.25" else 1.0

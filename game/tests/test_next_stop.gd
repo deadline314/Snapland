@@ -48,11 +48,11 @@ func _opening() -> void:
 	# The first trip round: a game, a print, a machine; then the people with requests.
 	_expect({"cards": 1}, "play", FirstLoop.GAME)
 	_expect({"cards": 2, "photos": {REPORT: {}, "photo-welcome-game-8": {}}}, "print", "booth:plaza")
-	_expect({"cards": 2, "prints": 1}, "fight", NextStop.PATROL)
-	_expect({"cards": 2, "prints": 1, "fought": true}, "witness", "quest-002")
+	_expect({"cards": 2, "prints": 1, "powered": true}, "fight", NextStop.PATROL)
+	_expect({"cards": 2, "prints": 1, "powered": true, "fought": true}, "witness", "quest-002")
 	# Whoever skipped it, or went their own way, is not walked round.
-	_expect({"cards": 1, "loop_done": true}, "witness", "quest-002")
-	_expect({"cards": 2, "loop_done": true, "steps": {"quest-002": 3}, "photos": {REPORT: {}, "photo-welcome-game-4": {}}}, "print", "booth:plaza")
+	_expect({"cards": 1, "powered": true}, "witness", "quest-002")
+	_expect({"cards": 2, "powered": true, "steps": {"quest-002": 3}, "photos": {REPORT: {}, "photo-welcome-game-4": {}}}, "print", "booth:plaza")
 	_expect({"cards": 1, "steps": {"quest-002": 1}}, "witness", "explore-002")
 	var played := {REPORT: {}, "photo-welcome-game-4": {}}
 	_expect({"cards": 3, "steps": {"quest-002": 3}, "photos": played}, "print", "booth:plaza")

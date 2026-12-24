@@ -29,6 +29,7 @@ func _run() -> void:
 		var pair := argument.split("=", true, 1)
 		if pair.size() == 2 and options.has(pair[0]): options[pair[0]] = pair[1]
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	for setting: String in ["roaming_thief", "island_events", "fullscreen"]: Progress.settings[setting] = false

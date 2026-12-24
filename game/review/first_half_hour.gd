@@ -18,6 +18,7 @@ const Catalog := preload("res://game/core/game_catalog.gd")
 const Routes := preload("res://game/core/region_routes.gd")
 const Bot := preload("res://game/combat/combat_bot.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
+const Unlocks := preload("res://game/core/feature_unlocks.gd")
 
 ## Characters a second when reading silently, and the pause before pressing on.
 const READING := 7.0
@@ -43,6 +44,8 @@ var clock := 0.0
 var log_rows: Array[Dictionary] = []
 var failures: Array[String] = []
 var firsts: Dictionary = {}
+## Feature id -> second it opened (FeatureUnlocks).
+var opened: Dictionary = {}
 ## Seconds of walking while the screen did, or did not, name the stop walked to.
 var guided := 0.0
 var unguided := 0.0
@@ -167,6 +170,10 @@ func _process(delta: float) -> void:
 	if _follow and firsts.has("control") and not firsts.has("light") and not firsts.has("late") and clock - float(firsts.control) > LOOP_LIMIT * 60.0:
 		_first("late", "還沒看到園區亮起來")
 		failures.append("可以走動之後 %.0f 分鐘，還沒看到園區因為拍貼亮起來" % LOOP_LIMIT)
+	for id: String in Progress.unlocks.get("opened", []):
+		if opened.has(id): continue
+		opened[id] = snappedf(clock, 0.1)
+		_note("open", "%s (%s)" % [Unlocks.row(id).get("name", id), Unlocks.row(id).get("place", "")])
 	if main.encounters.active:
 		_first("fight", "第一場架")
 		if _follow and not firsts.has("print"): failures.append("還沒印第一張拍貼就打架了")
@@ -531,7 +538,7 @@ func _scene() -> void:
 func _finish(problem: String) -> void:
 	_steer(Vector2.ZERO)
 	if not problem.is_empty(): failures.append(problem)
-	var report := {"firsts": firsts, "guided": snappedf(guided, 0.1), "unguided": snappedf(unguided, 0.1), "longest_unguided": snappedf(longest_unguided, 0.1), "cut_short": cut_short, "minutes": snappedf(clock / 60.0, 0.01), "photos": Progress.normal_count(), "failures": failures, "log": log_rows}
+	var report := {"firsts": firsts, "opened": opened, "guided": snappedf(guided, 0.1), "unguided": snappedf(unguided, 0.1), "longest_unguided": snappedf(longest_unguided, 0.1), "cut_short": cut_short, "minutes": snappedf(clock / 60.0, 0.01), "photos": Progress.normal_count(), "failures": failures, "log": log_rows}
 	var path := OS.get_environment("SNAPLAND_WALK_LOG")
 	if not path.is_empty():
 		var file := FileAccess.open(path, FileAccess.WRITE)

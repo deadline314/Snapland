@@ -71,6 +71,7 @@ func _run() -> void:
 		_preflight_fail("Progress autoload is missing.")
 		return
 	progress.reset_progress()
+	progress.settings["unlock_all"] = true
 	progress.settings["time_phase"] = "noon"
 	progress.intro_seen = true
 	if not progress.save_progress():

@@ -4,7 +4,7 @@ extends RefCounted
 ## can never disagree. It only suggests: nothing here opens or closes anything.
 ##
 ## state: region, cards, photos, steps {quest: step}, goals {quest: {point, goal}},
-## prints, loop_done (the first trip is over or skipped, FirstLoop), rides (finished), fought, registered (the ticket clerk kept her
+## prints, powered (the first trip is over or skipped, FirstLoop), rides (finished), fought, registered (the ticket clerk kept her
 ## promise), errand (this district's, -1 before it is asked), here (Vector3), place
 ## (Callable: point id -> Vector3, INF when it is not standing), going (the point
 ## suggested so far: of equals it stays, so the note does not turn around).

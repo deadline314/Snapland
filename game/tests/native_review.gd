@@ -17,6 +17,7 @@ func _run() -> void:
  progress=get_tree().root.get_node_or_null('Progress')
  if progress==null: push_error('Progress autoload is missing');get_tree().quit(1);return
  progress.reset_progress()
+ progress.settings["unlock_all"] = true
  progress.intro_seen=true
  main=_instantiate_main()
  if main==null: get_tree().quit(1);return

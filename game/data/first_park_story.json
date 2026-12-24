@@ -127,7 +127,7 @@
         "id": "ticket-underway",
         "when": {"story_photo": true, "started_any": true},
         "lines": [
-          {"speaker": "票票", "text": "事情做到一半放著，不會罰你錢。做到哪裡員工證上都有寫，按 M 就看得到。"},
+          {"speaker": "票票", "text": "事情做到一半放著，不會罰你錢。做到哪裡都有寫下來，打開選單的「要做的事」就看得到。"},
           {"speaker": "票票", "text": "不要問我哪一件比較急。兩件都有人在等，只是他們兩個都不會承認。"}
         ]
       },

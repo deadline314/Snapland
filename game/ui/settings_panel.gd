@@ -103,6 +103,8 @@ func _fill_play() -> void:
 	(content.get_node("Value_roaming_thief") as Control).tooltip_text = _t("settings.roaming_thief.hint")
 	_add_toggle("island_events",_t("settings.island_events"))
 	(content.get_node("Value_island_events") as Control).tooltip_text = _t("settings.island_events.hint")
+	_add_toggle("unlock_all",_t("settings.unlock_all"))
+	(content.get_node("Value_unlock_all") as Control).tooltip_text = _t("settings.unlock_all.hint")
 
 func _fill_display() -> void:
 	_heading("settings.display.title")

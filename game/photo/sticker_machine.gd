@@ -28,6 +28,10 @@ const Residents := preload("res://game/world/residents.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
+const Unlocks := preload("res://game/core/feature_unlocks.gd")
+
+## Rows of the feature table this machine asks about, and the button each one is.
+const TOOLS := {"pen": "tool:pen", "frames": "tool:border", "story_strip": "story"}
 
 const STAGE := Vector2(1344, 756)
 ## The part of the painting that is the stage, in picture pixels.
@@ -107,6 +111,10 @@ var _drawing := false
 var _slip: Texture2D
 var _busy := false
 var _still := false
+## Feature id -> open; asked once, when the player sits down.
+var _open: Dictionary = {}
+## Tools that have just been opened -> what to say about them.
+var _fresh: Dictionary = {}
 ## Shot or old sticker last pointed at: what the round button acts on.
 var _aimed := ""
 var _slip_at := -1
@@ -131,6 +139,9 @@ func begin(config: Dictionary) -> void:
 	for key: String in ["zone", "title", "source", "directory", "companions", "shots", "visitors"]:
 		if config.has(key): set(key, config[key])
 	dice.randomize()
+	for id: String in TOOLS.keys() + ["film", "wardrobe"]: _open[id] = Progress.has_feature(id)
+	for id: String in TOOLS:
+		if Progress.feature_is_new(id): _fresh[id] = str(Unlocks.row(id).news)
 	_counts = Progress.photo_counts()
 	_stamps = Stamps.stamps(_counts, Progress.refit.stamps)
 	stamp_id = int(_stamps[0].id)
@@ -157,7 +168,7 @@ func _fit() -> void:
 
 ## Film from the fights brings a stamp out early. It keeps its place on the page.
 func _develop(row: Dictionary) -> bool:
-	if not bool(Progress.update_refit(func(ledger: Dictionary) -> bool: return Ledger.buy_stamp(ledger, int(row.id)))):
+	if not _open.film or not bool(Progress.update_refit(func(ledger: Dictionary) -> bool: return Ledger.buy_stamp(ledger, int(row.id)))):
 		cue.emit("back")
 		return false
 	row.open = true
@@ -167,6 +178,7 @@ func _develop(row: Dictionary) -> bool:
 
 func _shut_words(row: Dictionary) -> String:
 	var words := "再拍 %d 張%s的拍貼就會有這個印章" % [row.need, Stamps.ZONES[row.zone].name]
+	if not _open.film: return words + "。"
 	var film := int(Progress.refit.film)
 	if film < Ledger.STAMP_FILM: return words + "，或是用 %d 格底片換。" % Ledger.STAMP_FILM
 	return words + "。按下去可以用 %d 格底片換，你有 %d 格。" % [Ledger.STAMP_FILM, film]
@@ -289,8 +301,24 @@ func _steer(delta: float) -> void:
 
 # --- Doing things ---------------------------------------------------------------
 
+## The mark comes off what has been tried.
+func _look_at(id: String) -> void:
+	for tool_id: String in _fresh.keys():
+		if id != TOOLS[tool_id] and not (tool_id == "pen" and id == "knob:pen") and not (tool_id == "frames" and id == "knob:light"): continue
+		_fresh.erase(tool_id)
+		Progress.mark_feature_seen(tool_id)
+
+
+## What has just been opened and can be used right here, or "".
+func _fresh_words() -> String:
+	for tool_id: String in _fresh:
+		if phase == ("set" if tool_id == "story_strip" else "deco"): return _fresh[tool_id]
+	return ""
+
+
 func press(id: String) -> void:
 	if _busy: return
+	_look_at(id)
 	var parts := id.split(":")
 	if parts[0] == "knob":
 		_push[id] = 1.0
@@ -311,7 +339,7 @@ func press(id: String) -> void:
 		"tool":
 			if parts[1] == "fill":
 				work.fill_up(_stamps.filter(func(row: Dictionary) -> bool: return row.open), hash(source) + work.stamps.size() * 7 + chosen)
-				if work.border == "white" and Stamps.open_zones(_counts).has(zone): work.border = zone
+				if _open.frames and work.border == "white" and Stamps.open_zones(_counts).has(zone): work.border = zone
 				work.queue_redraw()
 			elif parts[1] == "undo": work.undo()
 			else:
@@ -378,8 +406,8 @@ func _turn_knob(id: String) -> void:
 
 func _live(id: String) -> bool:
 	match id:
-		"knob:light": return phase in ["set", "shoot", "pick", "deco"]
-		"knob:pen": return phase == "deco"
+		"knob:light": return _open.frames and phase in ["set", "shoot", "pick", "deco"]
+		"knob:pen": return _open.pen and phase == "deco"
 		"knob:slot": return phase in ["deco", "done"]
 		"knob:go": return phase != "shoot" or _clock >= FIRST_SNAP
 	return true
@@ -391,6 +419,8 @@ func _go_words() -> String:
 
 
 func _knob_hint(id: String) -> String:
+	if id == "knob:light" and not _open.frames: return str(Unlocks.row("frames").soon)
+	if id == "knob:pen" and not _open.pen: return str(Unlocks.row("pen").soon)
 	match id:
 		"knob:light": return "按燈條可以換照片的燈光。" if _live(id) else "照片已經印好了，燈光不能再換。"
 		"knob:pen":
@@ -642,9 +672,9 @@ func _draw_set() -> void:
 	_words("你", SIDE.position + Vector2(18, 40), 24)
 	_note("會拍四張，閃光前可以換姿勢。第四張要印出來才看得到。", 48)
 	var fits := Stamps.suits(backdrop, Progress.equipped)
-	_note("你今天穿得很搭，拍貼會印在亮面紙上。" if fits else "穿「%s」來拍，拍貼會印在亮面紙上。" % str(Stamps.dress(backdrop).get("name", "")), 134)
-	_button("story", "拍四格漫畫", Rect2(SIDE.position + Vector2(14, 234), Vector2(184, 48)))
-	_button("dress", "換衣服", Rect2(SIDE.position + Vector2(14, 292), Vector2(184, 48)))
+	if fits or _open.wardrobe: _note("你今天穿得很搭，拍貼會印在亮面紙上。" if fits else "穿「%s」來拍，拍貼會印在亮面紙上。" % str(Stamps.dress(backdrop).get("name", "")), 134)
+	if _open.story_strip: _button("story", "拍四格漫畫", Rect2(SIDE.position + Vector2(14, 234), Vector2(184, 48)))
+	if _open.wardrobe: _button("dress", "換衣服", Rect2(SIDE.position + Vector2(14, 292), Vector2(184, 48)))
 	_button("shoot", "開始拍", Rect2(SIDE.position + Vector2(14, 350), Vector2(184, 54)), true)
 
 
@@ -734,7 +764,8 @@ func _draw_deco() -> void:
 				_words("白邊" if id == "white" else str(Stamps.ZONES[id].name), spot.position + Vector2(0, 46), 17, MILK, 140, HORIZONTAL_ALIGNMENT_CENTER)
 				index += 1
 	var row := 0
-	for pair: Array in [["stamp", "印章"], ["pen", "筆"], ["border", "外框"], ["fill", "一鍵貼滿"], ["undo", "退一步"]]:
+	for pair: Array in [["stamp", "印章"], ["pen", "筆", "pen"], ["border", "外框", "frames"], ["fill", "一鍵貼滿"], ["undo", "退一步"]]:
+		if pair.size() > 2 and not _open[pair[2]]: continue
 		_button("tool:" + pair[0], pair[1], Rect2(SIDE.position + Vector2(14, 14 + row * 60), Vector2(184, 50)), tool == pair[0])
 		row += 1
 	_button("print", "印出來", Rect2(SIDE.position + Vector2(14, 340), Vector2(184, 66)), true)
@@ -846,7 +877,7 @@ func _draw_knobs() -> void:
 			draw_style_box(cover, spot)
 	_words("返回", Vector2(66, 702), 21, INK, 100, HORIZONTAL_ALIGNMENT_CENTER)
 	_words(_go_words(), Vector2(977, 667), 20, MILK if _live("knob:go") else DIM, 100, HORIZONTAL_ALIGNMENT_CENTER)
-	_words("燈光：%s" % Sheet.LIGHTS[light][0], Vector2(432, 703), 21, INK, 200, HORIZONTAL_ALIGNMENT_CENTER)
+	if _open.frames: _words("燈光：%s" % Sheet.LIGHTS[light][0], Vector2(432, 703), 21, INK, 200, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## Dark ink on the cabinet's cream panel: what the thing under the hand does.
@@ -856,6 +887,7 @@ func _draw_hint() -> void:
 	if _busy: text = "正在印……"
 	elif KNOBS.has(pointed) and (pointed == _hover or not in_hand): text = _knob_hint(pointed)
 	elif phase == "deco" and in_hand: text = "方向鍵移動，確認鍵%s，返回鍵放下。滑鼠可以直接點照片。" % ("蓋章" if tool == "stamp" else "下筆或停筆")
+	elif not _fresh_words().is_empty() and (_hover.is_empty() or TOOLS.values().has(_hover)): text = _fresh_words()
 	elif pointed.begins_with("stamp:"):
 		for row: Dictionary in _stamps:
 			if int(row.id) == int(pointed.trim_prefix("stamp:")):
@@ -891,6 +923,11 @@ func _button(id: String, words: String, spot: Rect2, strong := false) -> void:
 	face.shadow_size = 10 if lit else 0
 	draw_style_box(face, spot)
 	_words(words, spot.position + Vector2(0, spot.size.y * 0.5 + 9), 25 if spot.size.y > 44 else 22, Color.WHITE, spot.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	for tool_id: String in _fresh:
+		if TOOLS[tool_id] != id: continue
+		var tag := Rect2(spot.end.x - 42, spot.position.y - 6, 38, 28)
+		draw_rect(tag, Color("#ffd23f"))
+		_words("新", tag.position + Vector2(0, 21), 20, INK, tag.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## A few wrapped lines on the small screen.

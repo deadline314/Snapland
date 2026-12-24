@@ -13,7 +13,7 @@ const TABLE := {
 	"photo": {"caps": ["photo"], "text": "拍一張照片，會收進拍貼本", "hold": 10.0},
 	"camera": {"caps": ["photo"], "text": "舉起相機，哪裡都能拍", "hold": 10.0},
 	"map": {"caps": ["map"], "text": "打開地圖，看下一站在哪", "hold": 10.0},
-	"menu": {"caps": ["menu"], "text": "拍貼本、衣櫃、設定", "hold": 8.0},
+	"menu": {"caps": ["menu"], "text": "選單和設定都在這裡", "hold": 8.0},
 	"fight": {"caps": ["attack"], "text": "打機台，拿到照片會補血", "hold": 10.0},
 	"dodge": {"caps": ["dodge"], "text": "亮紅光的時候要閃開", "hold": 10.0},
 	"shutter": {"caps": ["shutter"], "text": "按快門可以把牠們定住", "hold": 10.0},
