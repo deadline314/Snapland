@@ -24,6 +24,8 @@ const APART := 14.0
 ## Clear of anything the walker can talk to or play.
 const POINT_CLEARANCE := 5.5
 const SHELTER := 3.2
+## How far past the last lamp a walker is led.
+const DARK := 9.0
 const FIRST_WAIT := 4.0
 const WAIT := 7.0
 ## A cleared beat stays empty this long.
@@ -36,6 +38,9 @@ var world: Node3D
 var guide: Node3D
 var patrols: Array[Patrol] = []
 var _rng := RandomNumberGenerator.new()
+## While set, no new machine comes out: the park belongs to someone still
+## finding out what a sticker is.
+var quiet := false
 var _wait := FIRST_WAIT
 var _grace := 0.0
 var _last_player := Vector3.INF
@@ -85,10 +90,23 @@ func advance(delta: float, player: Vector3) -> void:
 			encounter_requested.emit(patrol.encounter, "caught", patrol.position)
 			return
 	_wait -= delta
-	if _wait <= 0.0:
+	if _wait <= 0.0 and not quiet:
 		_wait = WAIT
 		if not _call_boss(player) and patrols.size() < MOST_AWAKE: spawn_near(player)
 	_offer(player)
+
+
+## Where the nearest machine is, for whoever shows the player the way. With none
+## about, the next one comes out at once; under the park's lamps, where they never
+## walk, it is the first dark stretch of the avenue.
+func lead(player: Vector3) -> Vector3:
+	var nearest := Vector3.INF
+	for patrol in patrols:
+		if not nearest.is_finite() or patrol.gap(player) < player.distance_to(nearest): nearest = patrol.position
+	if nearest.is_finite(): return nearest
+	if not is_worn(player): return Vector3(_upkeep.x, player.y, _upkeep.y - _upkeep.z - DARK)
+	_wait = minf(_wait, 0.2)
+	return Vector3.INF
 
 
 ## True where a machine may walk.
