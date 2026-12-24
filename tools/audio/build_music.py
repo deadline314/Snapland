@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/audio/music"
 MANIFEST = OUT / "manifest.json"
 QUALITY = {"region": 3.0, "stem": 3.0, "game": 2.0, "bed": 1.0, "spot": 1.0, "ride": 0.0}
+# The far version has nothing above 3 kHz, so it needs fewer bits.
+SPARE = {"welcome_worn": 0.0}
 FOLDER = {"game": "games", "bed": "../ambience", "spot": "../ambience/spots", "ride": "../ambience/rides"}
 
 
@@ -87,7 +89,7 @@ def render(job: tuple[str, str | None]) -> tuple[list[str], dict]:
             lines.append(f"{label:22} {len(x) / d.SR:6.1f}s {loudness(x):6.1f} LUFS {20 * np.log10(d.true_peak(x)):5.1f} dBTP ({time.time() - begun:.0f}s)")
             continue
         path = (OUT / FOLDER.get(kind, "") / f"{label}.ogg").resolve()
-        encode(x, path, QUALITY[kind])
+        encode(x, path, SPARE.get(label, QUALITY[kind]))
         y = decode(path)
         assert len(y) == len(x), f"{label}: encoder changed the length, the loop would drift"
         data = path.read_bytes()

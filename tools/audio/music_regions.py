@@ -52,72 +52,78 @@ def steps(pattern: str, unit: float = 0.25) -> list[tuple[float, float]]:
 
 # --- welcome -------------------------------------------------------------------
 
-def _welcome(tune: float) -> Score:
-    s = Score(104, 128, 11, loose=0.006, tune=tune)
-    D, Bm, Em, A13 = [38, 54, 57, 61, 64], [35, 57, 61, 62, 66], [40, 55, 59, 62, 66], [33, 55, 59, 61, 66]
-    Fsm, B7, A7 = [42, 52, 57, 61, 64], [35, 51, 57, 60, 66], [33, 55, 58, 61, 64]
-    G, C9, Gm6, DF, Asus, Bb = [43, 54, 57, 59, 62], [36, 52, 54, 58, 62], [43, 52, 55, 58, 62], [42, 57, 59, 62, 66], [33, 55, 59, 62, 66], [34, 52, 57, 62, 65]
-    form = [D, Bm, Em, A13, Fsm, B7, Em, A7] * 2 + [G, C9, Fsm, B7, Em, Gm6, DF, Asus] + [D, Bm, Em, A13, D, Bb, D, Asus]
-    for bar, chord in enumerate(form):
-        at = bar * 4
-        for beat, length in ((0, 1.2), (1.5, 1.1), (3, 0.8)) if bar % 2 == 0 else ((0.5, 1.2), (2, 1.2), (3.5, 0.45)):
-            s.play("keys", i.electric, chord[1:], at + beat, length, strum=0.012, vel=0.42 + 0.1 * (beat == 0))
-        root, fifth = chord[0], chord[0] + (7 if chord[0] < 40 else -5)
-        for beat, length, note in ((0, 1.35, root), (1.5, 0.4, fifth), (2, 1.35, fifth), (3.5, 0.45, root)):
-            s.play("bass", i.pluck, note, at + beat, length, vel=0.75, tone=0.25)
-        for beat in ((0, 1.5, 3) if bar % 2 == 0 else (1, 2.5)):
-            s.add("kit", i.wood(0.5, 1720), at + beat, -4, -0.35)
-        for k in range(16):
-            s.add("kit", i.brush((0.3, 0.12, 0.22, 0.14)[k % 4], 0.022, 5200, 13000, 0.012, k % 3), at + k * 0.25, -5, 0.4)
-        for beat in (0, 1.5, 2, 3.5):
-            s.add("kit", i.kick(0.5, 110, 52, 0.09, 1.2, 0.1), at + beat, -5 if beat in (0, 2) else -11)
-    call = [(at, n, note) for at, n, note in s.motif(74, minor=False)]
-    answer = [(8, 1, 76), (9, 0.5, 79), (9.5, 0.5, 78), (10, 1, 76), (11, 1, 71), (12, 3.4, 73)]
-    second = [(16, 1.5, 81), (17.5, 0.5, 78), (18, 1, 76), (19, 1, 73), (20, 1.5, 75), (21.5, 0.5, 78), (22, 2, 72), (24, 1.5, 79), (25.5, 0.5, 78), (26, 1, 74), (27, 1, 71), (28, 1.5, 70), (29.5, 2.4, 73)]
-    chime = lambda note, seconds, vel: i.vibes(note - 0.12, vel, 2.6)
-    for start in (0, 32):
-        melody(s, "tune", chime, call + answer + second, start, vel=0.75)
-    phrase(s, "flute", [(b, n, p + 12 if p < 76 else p) for b, n, p in answer], 32, shape="whistle", vibrato=22, breath=0.12)
-    phrase(s, "flute", [(28, 1.5, 82), (29.5, 2.2, 85)], 32, shape="whistle", vibrato=22, breath=0.12)
-    bridge = [(0, 3, 78), (3, 1, 76), (4, 3, 74), (7, 1, 78), (8, 2, 76), (10, 2, 73), (12, 4, 75), (16, 2, 79), (18, 1, 78), (19, 1, 76), (20, 3, 74), (23, 1, 70), (24, 3, 69), (27, 1, 74), (28, 4, 71)]
-    for beat, length, note in bridge:
-        s.play("strings", lambda n, sec: i.strings(n, sec, s.rng, 0.5), [note, note - 12], 64 + beat, length)
-    melody(s, "tune", chime, call, 96, vel=0.75)
-    melody(s, "tune", chime, [(112, 1.5, 74), (113.5, 0.5, 81), (114, 1, 79), (115, 1, 78), (116, 4, 77), (120, 1, 74), (121, 1, 73), (122, 5, 69)], 0, vel=0.62)
-    pads(s, "warm", [c for c in form], 4, bright=1100, dark=500, attack=0.5, release=0.8, shape="triangle")
-    s.chorus("keys", 2.2, 0.5)
-    s.reverb("tune", 1.6, 0.3, 300, 7000)
-    s.reverb("flute", 1.8, 0.35, 300, 7000)
-    s.reverb("strings", 1.7, 0.3)
-    s.reverb("keys", 1.1, 0.16)
-    s.reverb("kit", 0.6, 0.12)
-    return s
+def felt(note: float, seconds: float, vel: float) -> np.ndarray:
+    return i.piano(note, seconds, vel, 0.35)
+
+
+def box(note: float, seconds: float, vel: float) -> np.ndarray:
+    return i.music_box(note, vel)
+
+
+def nylon(note: float, seconds: float, vel: float) -> np.ndarray:
+    return i.pluck(note, seconds, vel, 0.55, 0.996)
+
+
+def _stroll() -> tuple[Score, dict[str, float]]:
+    """Ukulele, upright bass and brushes at walking pace; the call finally gets an answer."""
+    s = Score(92, 160, 11, swing=0.45, loose=0.007)
+    G, Bm, C, D, Em, A7, Am = [43, 59, 62, 66, 67], [35, 57, 62, 66, 69], [36, 59, 64, 67, 71], [38, 60, 62, 66, 69], [40, 59, 62, 67, 71], [45, 61, 64, 67, 69], [45, 60, 64, 67, 72]
+    DC, E7, Cm, GD, GB, Ds, G6 = [36, 57, 62, 66, 69], [40, 59, 62, 64, 68], [36, 60, 63, 67, 69], [38, 59, 62, 67, 71], [35, 59, 62, 67, 71], [38, 57, 62, 64, 67], [43, 59, 62, 64, 67]
+    one, two = [G, Bm, C, D, Em, A7, Am, D], [G, Bm, C, D, Em, A7, (Am, D), G6]
+    bridge, quiet = [C, DC, Bm, E7, Am, Cm, GD, (A7, D)], [Em, Bm, C, GB, Am, GB, C, Ds]
+    form = one + two + bridge + two + quiet
+    for bar, spot in enumerate(form):
+        at, thin = bar * 4, bar >= 32
+        halves = spot if isinstance(spot, tuple) else (spot, spot)
+        for beat, up, gain in ((0, 0, 0), (1, 0, -5), (1.5, 1, -7), (2.5, 1, -4), (3, 0, -5), (3.5, 1, -8)):
+            chord = halves[beat >= 2][1:]
+            if thin and beat not in (0, 2.5): continue
+            for k, note in enumerate(chord[::-1] if up else chord):
+                s.play("uke", i.pluck, note, at + beat + k * 0.022, 0.75 if beat in (0, 2.5) else 0.32, gain - k * 0.5, -0.3, vel=0.55, tone=0.75, ring=0.99)
+        for half, chord in enumerate(halves if halves[0] is not halves[1] else halves[:1]):
+            s.play("keys", i.electric, chord[1:], at + half * 2, 3.7 if halves[0] is halves[1] else 1.8, -half, 0.2, strum=0.02, vel=0.34)
+        ahead = form[(bar + 1) % len(form)]
+        goal = (ahead[0] if isinstance(ahead, tuple) else ahead)[0]
+        low, last = halves[0][0], halves[1][0]
+        fifth = low + 7 if low < 41 else low - 5
+        for beat, length, note, gain in ((0, 1.8, low, 0), (2, 1.3, last if last != low else fifth, -1.5), (3.5, 0.45, goal + (1 if goal < last else -1), -4)):
+            if not thin or beat == 0: s.play("bass", i.pluck, note, at + beat, length * (1.8 if thin else 1), gain, vel=0.72, tone=0.22)
+        if not thin:
+            s.add("kit", i.kick(0.5, 105, 50, 0.1, 1.2, 0.08), at, -4)
+            s.add("kit", i.kick(0.4, 105, 50, 0.09, 1.2, 0.05), at + 2.5, -9)
+            for beat in (1, 3): s.add("kit", i.brush(0.6, 0.06, 1500, 7500, 0.004, beat), at + beat, -5, 0.15)
+        for k in range(8): s.add("kit", i.brush((0.26, 0.16)[k % 2], 0.024, 5200, 11500, 0.014, k % 3), at + k * 0.5, -9 - 3 * thin, 0.4)
+    call = s.motif(67, minor=False)[:4] + [(4, 3, 66), (8, 1.5, 76), (9.5, 0.5, 74), (10, 1, 72), (11, 1, 71), (12, 3, 69), (16, 1.5, 71), (17.5, 0.5, 79), (18, 1, 78), (19, 1, 76), (20, 3.2, 73)]
+    asks = call + [(24, 1, 72), (25, 0.5, 74), (25.5, 1, 76), (26.5, 0.5, 79), (27, 1, 78), (28, 3, 74)]
+    answers = call + [(24, 1, 72), (25, 0.5, 74), (25.5, 1, 76), (26.5, 0.5, 74), (27, 1, 71), (28, 3.4, 67)]
+    middle = [(0, 1.5, 76), (1.5, 0.5, 79), (2, 2, 83), (4, 1.5, 81), (5.5, 0.5, 78), (6, 2, 74), (8, 1.5, 74), (9.5, 0.5, 78), (10, 2, 81), (12, 1.5, 80), (13.5, 0.5, 76), (14, 2, 71), (16, 1, 72), (17, 1, 76), (18, 1.5, 79), (19.5, 0.5, 76), (20, 3, 75), (23, 1, 72), (24, 1.5, 74), (25.5, 0.5, 71), (26, 2, 79), (28, 2, 73), (30, 1.6, 72)]
+    rest = [(0, 1.5, 71), (1.5, 0.5, 78), (2, 1, 76), (3, 1, 74), (4, 3, 69), (8, 1.5, 67), (9.5, 0.5, 74), (10, 1, 72), (11, 1, 71), (12, 3, 66), (16, 1, 72), (17, 1, 74), (18, 2, 76), (20, 1, 74), (21, 1, 76), (22, 2, 79), (24, 1, 76), (25, 1, 79), (26, 2, 83), (28, 3.6, 81)]
+    melody(s, "tune", felt, asks, 0, vel=0.6, pan=0.08)
+    melody(s, "tune", felt, answers, 32, vel=0.66, pan=0.08)
+    melody(s, "glint", box, [(b, n, p + 12) for b, n, p in answers], 32, vel=0.5, pan=-0.2)
+    melody(s, "nylon", nylon, middle, 64, vel=0.72, pan=0.1)
+    melody(s, "tune", felt, answers, 96, vel=0.68, pan=0.08)
+    melody(s, "glint", box, [(b, n, p + 12) for b, n, p in rest], 128, 3, vel=0.6)
+    # The strings only ever hold the note that moves between two chords.
+    for beat, length, note in ((64, 4, 67), (68, 4, 66), (72, 4, 66), (76, 4, 68), (80, 4, 69), (84, 4, 67), (88, 4, 67), (92, 2, 67), (94, 2, 66), (96, 4, 74), (100, 4, 74), (104, 4, 72), (108, 4, 72), (112, 4, 71), (116, 4, 69), (120, 2, 69), (122, 2, 66), (124, 4, 67)):
+        for n in (note, note - 12): s.add("strings", i.strings(n, length * s.beat, s.rng, 0.45, 0.5, 1.0), beat, 0, 0.25 if n == note else -0.25)
+    s.chorus("keys", 1.8, 0.4)
+    s.reverb("tune", 1.7, 0.22, 250, 6000); s.reverb("glint", 2.0, 0.35, 500, 8000); s.reverb("nylon", 1.6, 0.25, 250, 6500)
+    s.reverb("strings", 2.0, 0.35); s.reverb("uke", 0.9, 0.14); s.reverb("kit", 0.6, 0.1)
+    return s, {"uke": -26, "keys": -28, "bass": -23.5, "kit": -29, "tune": -21, "glint": -29, "nylon": -24.5, "strings": -30}
 
 
 @track("welcome")
 def welcome() -> Stems:
-    """Lobby bossa. The vibraphone is twelve cents flat and nobody has reported it.
-
-    The second stem is the same take on horns nobody has serviced since the line
-    was painted: half a semitone down, band-limited, with the tape slipping."""
-    levels = {"keys": -25, "bass": -22.5, "kit": -27, "tune": -21, "flute": -26, "strings": -25, "warm": -30}
-    clean, worn = _welcome(0.0), _welcome(-0.45)
-    clean.buses["all"] = clean.mix(levels)
-    clean.wobble("all", 0.35)
-    worn.buses["horn"] = worn.mix(levels)
-    worn.wobble("horn", 9.0, 0.16)
-    worn.eq("horn", ("high", 480), ("low", 2700), ("bell", 1500, 6, 0.6))
-    worn.buses["horn"] = d.drive(worn.bus("horn") * 6, 2.0) / 6
-    # Dropouts where the cable has gone, never on the first beat of the loop.
-    worn.ride("horn", [(0, 0), (29.5, 0), (29.6, -26), (30.4, -20), (30.5, 0), (61, 0), (61.1, -30), (62.6, -30), (62.7, 0), (99, 0), (99.1, -18), (99.7, 0), (127, 0)])
-    worn.reverb("horn", 3.4, 0.7, 350, 3000, 0.09)
-    drone = Score(104, 128, 12)
-    for k, note in enumerate((26, 26, 22, 21)):
-        drone.add("low", i.reese(note + 12, 33 * drone.beat, drone.rng, ((0, 150), (9, 320), (18, 150)), 1.6, 3.0), k * 32)
-        drone.add("low", i.choir(note + 36, 30 * drone.beat, drone.rng, "mm", attack=4, release=4), k * 32, -4)
-    drone.reverb("low", 4, 0.4, 90, 1800)
-    worn.buses["low"] = drone.bus("low")
-    return {"clean": master(clean.bus("all"), -18.5), "worn": master(worn.mix({"horn": -21, "low": -23}), -20)}
+    """A walk through the park by day. The second stem is the same take from an old
+    speaker a street away: still in tune, only thinner and further off."""
+    s, levels = _stroll()
+    near = s.mix(levels)
+    s.buses["far"] = near.copy()
+    s.eq("far", ("high", 260), ("low", 3000), ("bell", 1300, 3, 0.8))
+    s.wobble("far", 1.6)
+    s.reverb("far", 2.6, 0.5, 300, 3000, 0.06)
+    return {"clean": master(near, -18.5), "worn": master(s.bus("far"), -20)}
 
 
 # --- harbor --------------------------------------------------------------------

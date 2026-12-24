@@ -783,29 +783,29 @@
    }
   },
   "music/welcome_clean.ogg": {
-   "sha256": "ec17eac7fcd85e906ef94f5c63de5e7a0ef209313719564011bf3e0a5835d96c",
-   "bytes": 936742,
+   "sha256": "3ee974aeb3038b985b6f0065aaee3e8bd716694e35bfaf6aa245e9da2a54e52c",
+   "bytes": 1262682,
    "kind": "region",
-   "frames": 3276800,
+   "frames": 4608000,
    "lufs": -18.6,
-   "true_peak_db": -4.3,
+   "true_peak_db": -2.1,
    "seam": {
-    "sample_jump": 0.02726,
-    "usual_step_p999": 0.07816,
-    "level_step_db": 6.55
+    "sample_jump": 0.00196,
+    "usual_step_p999": 0.10896,
+    "level_step_db": 26.06
    }
   },
   "music/welcome_worn.ogg": {
-   "sha256": "ee59f6d2f8884aeab0865a951796c381620e0815c5425b2a3cb93303695a7522",
-   "bytes": 915484,
+   "sha256": "d2497c32e32477db566302eca295e61e0a0632a9cca5e9755cf6bd30aa97cbe9",
+   "bytes": 630319,
    "kind": "region",
-   "frames": 3276800,
-   "lufs": -20.1,
-   "true_peak_db": -8.6,
+   "frames": 4608000,
+   "lufs": -20.2,
+   "true_peak_db": -7.2,
    "seam": {
-    "sample_jump": 0.01228,
-    "usual_step_p999": 0.0311,
-    "level_step_db": -0.38
+    "sample_jump": 0.01342,
+    "usual_step_p999": 0.0391,
+    "level_step_db": 9.37
    }
   }
  }
