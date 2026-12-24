@@ -90,6 +90,8 @@ func show_print(before: Texture2D) -> void:
 	drop_print()
 	print_card = Print.new()
 	print_card.picture = before
+	# What somebody says stays readable over the paper.
+	print_card.show_behind_parent = true
 	add_child(print_card)
 	print_card.fit(size, 0.66, Vector2(0.5, 0.5))
 	print_card.rotation = 0.0 if reduced else -0.035

@@ -36,6 +36,7 @@ python tools/run_cloud_capture.py res://game/review/cutscene_reel.tscn --out bui
 
 ## 不能破壞的事
 
+- 動畫給設施的電是暫時的。分鏡裡寫 `{}` 就是回到存檔該有的樣子，動畫結束也會全部還回去，沒有電的園區看完還是沒有電。
 - 主角從頭到尾都站在原地。鏡頭看的地方由 `park_world.attention_spot()` 回答，區域、設施、環境音都跟著它，存檔位置不會動。
 - 播放的時候 `world.blocked` 是真的，機器、怪盜和島上活動都會停；`main.modal_kind` 是 `film`，選單和走路鍵都打不開東西。
 - 看完和跳過走同一條收尾 (`finish()`)，所以結果一定一樣。

@@ -45,7 +45,7 @@
           {"at": 3.3, "title": {"text": "七年後", "seconds": 1.9}}
         ]},
         {"note": "船上：主角一個人站在甲板", "seconds": 5.4, "enter": "fade", "look": [[5.5, 1.4, 24], [5.5, 1.9, 23.2]], "yaw": [166, 158], "pitch": [30, 20], "away": [26, 17], "height": [12.5, 7.2], "cues": [
-          {"phase": "", "lamps": 1, "cast": [{"id": "me", "who": "hero", "at": [5.5, 1.04, 22.65], "pose": "plain"}]},
+          {"phase": "", "lamps": 1, "rides": {"pier_coaster": {}, "pier_swing": {}}, "cast": [{"id": "me", "who": "hero", "at": [5.5, 1.04, 22.65], "pose": "plain"}]},
           {"at": 0.5, "say": {"who": "主角", "text": "有人寄了一個箱子給我，裡面放了一張員工證。", "seconds": 4.2}}
         ]},
         {"note": "員工證：照片是自己，日期是七年前", "seconds": 5.8, "ease": "none", "look": [[6.6, 2.0, 23.3], [6.45, 2.0, 23.2]], "yaw": [150, 146], "pitch": [13, 12], "away": [10, 9], "height": [4.4, 4.0], "cues": [
@@ -57,10 +57,12 @@
           {"pose": {"me": "camera"}, "sfx": "shutter_push"},
           {"at": 0.4, "say": {"who": "主角", "text": "箱子裡還有這台相機，跟一封信。", "seconds": 3.0}},
           {"at": 3.6, "pose": {"me": "plain"}},
-          {"at": 3.6, "say": {"who": "主角", "text": "信上只寫了一句話：「你拍到誰，誰就會回來。」", "seconds": 3.7}}
+          {"at": 3.6, "say": {"who": "主角", "text": "信上只寫了一句話：「你拍到誰，誰就會回來。」", "seconds": 3.7}},
+          {"at": 6.7, "pose": {"me": "camera"}, "sfx": "shutter_push"}
         ]},
-        {"note": "信裡說的事：在沒有燈的長堤，對著空空的地方按快門", "seconds": 8.2, "enter": "fade", "look": [[19.7, 1.7, 46.6], [19.8, 1.8, 46.5]], "yaw": [14, 9], "pitch": [5, 4], "away": [8.6, 8.0], "height": [4.6, 4.2], "cues": [
+        {"note": "主角想像信裡說的事：在沒有燈的長堤，對著空空的地方按快門", "seconds": 8.2, "enter": "flash", "look": [[19.7, 1.7, 46.6], [19.8, 1.8, 46.5]], "yaw": [14, 9], "pitch": [5, 4], "away": [8.6, 8.0], "height": [4.6, 4.2], "cues": [
           {"phase": "night", "lamps": 0, "hush": true, "leave": ["me"], "cast": [{"id": "me2", "who": "hero", "at": [18.5, 0.22, 47.0], "pose": "camera"}, {"id": "girl2", "who": "back:welcome:2", "at": [20.4, 0.22, 46.4], "pose": "own"}], "rides": {"pier_coaster": {"power": 0, "crowd": 0, "clock": 12}, "pier_swing": {"power": 0, "crowd": 0, "clock": 16}}},
+          {"at": 0.3, "say": {"who": "主角", "text": "所以我只要按下快門，那個人就會回來嗎？", "seconds": 3.4}},
           {"at": 1.5, "snap": {"reveal": ["girl2"]}},
           {"at": 4.6, "lamps": 0.5, "rides": {"pier_swing": {"power": 1, "crowd": 1, "clock": 7}}, "hush": false, "sfx": "shutter_perfect"},
           {"at": 5.3, "lamps": 1, "rides": {"pier_coaster": {"power": 1, "crowd": 1, "clock": 10}}, "pose": {"girl2": "pose", "me2": "cheer"}, "sfx": "slam"},
@@ -72,8 +74,13 @@
           {"at": 1.6, "firework": {"at": [30, 19, 24], "colour": "#ffc23d", "kind": "willow", "rise": 8}, "sfx": "launch"},
           {"at": 2.9, "firework": {"at": [21, 21, 20], "colour": "#ff9d6e", "kind": "peony", "rise": 8}, "sfx": "launch"}
         ]},
-        {"note": "回到現在：船靠岸，廣播還在唸同一句話", "seconds": 6.2, "enter": "fade", "look": [[3.0, 2.0, 24], [1.5, 2.4, 14]], "yaw": [8, 2], "pitch": [11, 17], "away": [42, 38], "height": [17, 15], "cues": [
-          {"phase": "", "lamps": 1, "leave": ["me2", "girl2"], "walker": true, "rides": {"pier_coaster": {"power": 0, "crowd": 0, "clock": 0}, "pier_swing": {"power": 0, "crowd": 0, "clock": 0}}},
+        {"note": "回到船上：剛剛都是他想的，他放下相機", "seconds": 4.2, "enter": "flash", "ease": "out", "look": [[5.5, 1.95, 22.65], [5.5, 1.9, 22.8]], "yaw": [134, 142], "pitch": [15, 13], "away": [7.6, 10], "height": [3.0, 4.2], "cues": [
+          {"phase": "", "lamps": 1, "leave": ["me2", "girl2"], "rides": {"pier_coaster": {}, "pier_swing": {}}, "cast": [{"id": "me", "who": "hero", "at": [5.5, 1.04, 22.65], "pose": "camera"}]},
+          {"at": 0.9, "pose": {"me": "plain"}},
+          {"at": 1.2, "say": {"who": "主角", "text": "……真的會有這種事嗎？", "seconds": 2.6}}
+        ]},
+        {"note": "船靠岸，廣播還在唸同一句話", "seconds": 6.2, "enter": "fade", "look": [[3.0, 2.0, 24], [1.5, 2.4, 14]], "yaw": [8, 2], "pitch": [11, 17], "away": [42, 38], "height": [17, 15], "cues": [
+          {"leave": ["me"], "walker": true},
           {"at": 0.6, "say": {"who": "阿浪", "text": "今天也是美好的一天。……船靠岸了，行李請自己拿，請人搬要收費。", "seconds": 5.2}}
         ]},
         {"note": "票票看員工證", "seconds": 7.0, "ease": "none", "look": [-3.1, 1.5, 5.2], "yaw": [-5, 2], "pitch": [10, 9], "away": [8.2, 7.2], "height": [4.9, 4.1], "cues": [

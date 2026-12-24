@@ -90,6 +90,8 @@ func _start_waiting(lead: bool) -> void:
 	waiting = ""
 	if not Progress.stamp_arrival(region): return
 	if not _show(Book.arrival(region), _sign.bind(region), lead): _sign(null, region)
+	# Knowing one more district opens things; the news of it waits behind the film.
+	main._refresh_quest_line()
 
 
 ## Nothing else has the screen or the walker's hands.

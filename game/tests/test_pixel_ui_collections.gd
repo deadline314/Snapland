@@ -474,6 +474,9 @@ func _check_main_album_host() -> void:
 	var previous_scale_size := get_window().content_scale_size
 	var previous_scale_mode := get_window().content_scale_mode
 	var previous_scale_aspect := get_window().content_scale_aspect
+	# A new save would open with the opening, and the opening takes the keys.
+	Progress.prologue_seen=true
+	Progress.intro_seen=true
 	Progress.photos.clear()
 	Progress.settings["ui_scale"]=1.25
 	get_window().content_scale_size=Vector2i(1280,720)
