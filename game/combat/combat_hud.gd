@@ -108,6 +108,8 @@ func take(events: Array[Dictionary]) -> void:
 				_cue = "再來一次"
 				_cue_life = 0.9
 			"rule": hint(str(event.text), 1.8)
+			"grabbed": hint("你被抓住了，連續按攻擊就能掙脫。", 1.1)
+			"read": hint("同一招他已經看穿了，換一招試試看。", 1.8)
 			"combo_end":
 				_last_combo = int(event.count)
 				_last_combo_life = 1.0

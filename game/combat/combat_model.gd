@@ -18,6 +18,11 @@ const State = Actor.State
 const STEP := 1.0 / 60.0
 const GRAVITY := 25.0
 const BUFFER_TICKS := 9
+## A dodge waits longer: it has to outlast the part of a heavy blow that cannot be cancelled.
+const DODGE_BUFFER_TICKS := 14
+## A follow-up this late after a move has ended still continues the string.
+const LATE_LINK_TICKS := 12
+const LATE_LINKS := ["light1", "light2", "launcher", "air_light1", "air_light2"]
 const ULTIMATE_CHORD := 5
 const HERO_SPEED := Vector2(4.7, 3.5)
 const DODGE_TICKS := 13
@@ -29,6 +34,12 @@ const DODGE_COOLDOWN := 16
 const CHARGE_READY := 24
 const CHARGE_TAP := 11
 const PERFECT_SHUTTER := 15
+## The first instant of the blow itself still counts for the camera.
+const LATE_SHUTTER := 4
+const BREAK_FREE_PRESSES := 5
+## The same big blow this often in a row and everybody in the fight sees it coming.
+const READ_AFTER := 3
+const READ_MEMORY := 240
 const FREEZE_TICKS := 72
 const STAGGER_TICKS := 165
 const CRITICAL_TICKS := 190
@@ -101,6 +112,14 @@ var heavy_held := false
 var light_held := false
 var _buffer := ""
 var _buffer_age := 99
+## Pressed while a dodge was still waiting for its moment; comes right after it.
+var _after_dodge := ""
+var _late_from := ""
+var _habit := ""
+var _habit_count := 0
+var _habit_tick := 0
+var _habit_new := false
+var _late_left := 0
 var _light_age := 99
 var _heavy_age := 99
 var _dodges := 1
@@ -114,7 +133,6 @@ var _air_used := false
 var _finish_kind := ""
 var _finish_target: Actor
 var _mash := 0
-var _wall_kick_ready := true
 var _attack_gap := 0
 var _next_id := 1
 var _brain: Brain
@@ -200,12 +218,17 @@ func drain_events() -> Array[Dictionary]:
 func press(verb: String) -> void:
 	if over: return
 	_mash += 1
+	var waiting := _wants("dodge") and _can_dodge()
 	if verb == "light": _light_age = 0
 	elif verb == "heavy": _heavy_age = 0
 	if _light_age <= ULTIMATE_CHORD and _heavy_age <= ULTIMATE_CHORD and ultimate_ready():
 		_buffer = "ultimate"
+	elif waiting and verb != "dodge":
+		_after_dodge = verb
+		return
 	else:
 		_buffer = verb
+	_after_dodge = ""
 	_buffer_age = 0
 
 
@@ -227,7 +250,7 @@ func step() -> void:
 	_light_age += 1
 	_heavy_age += 1
 	_keep_last()
-	if auto_combo and light_held and _buffer_age > BUFFER_TICKS: _auto_press()
+	if auto_combo and light_held and not _fresh(): _auto_press()
 	_step_hero()
 	if bullet_time > 0: bullet_time -= 1
 	if lightless > 0:
@@ -356,7 +379,9 @@ func _step_hero() -> void:
 		State.DODGE: _hero_dodge()
 		State.HURT:
 			_drift(hero, 0.86)
-			if hero.t > 8 and _wants("dodge") and _can_dodge(): _start_dodge()
+			if hero.t > 8 and _wants("dodge") and _can_dodge():
+				_use_buffer()
+				_start_dodge()
 			elif hero.t >= 19: hero.set_state(State.FREE)
 		State.AIR:
 			_fall(hero)
@@ -375,7 +400,12 @@ func _step_hero() -> void:
 		State.RISE:
 			if hero.t >= 13: hero.set_state(State.FREE)
 		State.HELD:
-			if _mash >= 7 and hero.hold > 6:
+			if not _is_held():
+				# Whoever had him was broken by something else.
+				hero.hold = 0
+				hero.iframes = 24
+				hero.set_state(State.FREE)
+			elif _mash >= BREAK_FREE_PRESSES and hero.hold > 6:
 				hero.hold = 0
 				hero.iframes = 24
 				hero.set_state(State.FREE)
@@ -394,13 +424,26 @@ func _hero_free() -> void:
 	hero.vel = Vector3(now.x, 0, now.y)
 	hero.pos += hero.vel * STEP
 	if absf(stick.x) > 0.25: hero.facing = 1 if stick.x > 0.0 else -1
-	_try_action("")
+	if not _try_late(): _try_action("")
+
+
+## A press that comes just after the move has ended still continues its string.
+func _try_late() -> bool:
+	if _late_left <= 0: return false
+	_late_left -= 1
+	return _try_action(_late_from)
+
+
+func _is_held() -> bool:
+	for foe in foes:
+		if foe.state == State.ATTACK and foe.hold > 0 and foe.attack.get("kind", "") == "grab": return true
+	return false
 
 
 ## Runs the buffered press if the current situation allows it. `after` is the
 ## move being cancelled ("" when standing free).
 func _try_action(after: String) -> bool:
-	if _buffer_age > BUFFER_TICKS or _buffer.is_empty(): return false
+	if not _fresh(): return false
 	var verb := _buffer
 	var chain: Dictionary = HeroMoves.MOVES[after].chain if HeroMoves.MOVES.has(after) else {}
 	match verb:
@@ -465,8 +508,12 @@ func _use_buffer() -> void:
 	_buffer_age = 99
 
 
+func _fresh() -> bool:
+	return not _buffer.is_empty() and _buffer_age <= (DODGE_BUFFER_TICKS if _buffer in ["dodge", "ultimate"] else BUFFER_TICKS)
+
+
 func _wants(verb: String) -> bool:
-	return _buffer == verb and _buffer_age <= BUFFER_TICKS
+	return _buffer == verb and _fresh()
 
 
 ## Holding light with the auto combo assist plays a varied string by itself.
@@ -513,6 +560,8 @@ func start_move(id: String) -> void:
 	hero.move = move
 	hero.struck.clear()
 	hero.landed = false
+	_late_left = 0
+	_habit_new = true
 	hero.set_state(State.MOVE)
 	if auto_combo: _auto_step += 1
 	if not practice: verbs[id] = int(verbs.get(id, 0)) + 1
@@ -540,18 +589,22 @@ func start_move(id: String) -> void:
 
 
 func _move_speed_scale() -> int:
-	return 2 if has("tempo") and combo >= TEMPO_COMBO and str(hero.move.get("weight", "")) == "light" else 1
+	return 2 if has("tempo") and combo >= TEMPO_COMBO and (hero.move_id.begins_with("light") or hero.move_id.begins_with("air_light")) else 1
 
 
 func _hero_move() -> void:
 	var move := hero.move
 	# Refit 超轉: two clock ticks in one step for every other step.
-	if _move_speed_scale() == 2 and tick % 2 == 0: hero.t += 1
+	var paces := 1.0
+	if _move_speed_scale() == 2 and tick % 2 == 0:
+		hero.t += 1
+		paces = 2.0
 	var id := hero.move_id
 	var window: Array = move.step
 	if hero.t >= int(window[0]) and hero.t <= int(window[1]):
-		hero.pos.x += hero.step_speed * float(hero.facing) * STEP
-		hero.pos.z += hero.step_z * STEP
+		# A quicker step still covers the whole distance.
+		hero.pos.x += hero.step_speed * float(hero.facing) * STEP * paces
+		hero.pos.z += hero.step_z * STEP * paces
 	var in_air := bool(move.get("air", false))
 	if in_air and id != "slam": _fall(hero)
 	elif not in_air and hero.pos.y > 0.0: _fall(hero)
@@ -564,6 +617,7 @@ func _hero_move() -> void:
 		if hero.t == first: _flash()
 	elif hero.t >= first and hero.t <= last: _hero_strike()
 	if hero.state != State.MOVE or hero.move_id != id: return
+	if hero.t >= 2 and _wants("ultimate") and ultimate_ready() and _try_action(id): return
 	if hero.landed or hero.t > last:
 		if hero.t >= int(move.link) and _try_action(id): return
 	if hero.t >= int(move.dodge) and _wants("dodge") and _try_action(id): return
@@ -571,11 +625,15 @@ func _hero_move() -> void:
 		_land()
 		return
 	if hero.t >= HeroMoves.total(move):
+		if LATE_LINKS.has(id):
+			_late_from = id
+			_late_left = LATE_LINK_TICKS
 		if hero.pos.y > 0.0: hero.set_state(State.AIR)
 		else: hero.set_state(State.FREE)
 
 
 func _hero_air_actions() -> void:
+	if _try_late(): return
 	if _wants("heavy"):
 		_use_buffer()
 		start_move("slam")
@@ -657,6 +715,8 @@ func _hero_charge() -> void:
 	_drift(hero, 0.8)
 	if absf(stick.x) > 0.4: hero.facing = 1 if stick.x > 0.0 else -1
 	if hero.charge == CHARGE_READY: say("charged", hero.pos)
+	# Both buttons together often arrive heavy first.
+	if _wants("ultimate") and ultimate_ready() and _try_action(""): return
 	if _wants("dodge") and _can_dodge():
 		_use_buffer()
 		_start_dodge()
@@ -682,17 +742,24 @@ func _start_dodge() -> void:
 	_dodge_wait = DODGE_COOLDOWN + DODGE_TICKS + DODGE_REST if not has("twostep") else 58
 	_perfect_given = false
 	_dodge_paid = false
+	_late_left = 0
+	if not _after_dodge.is_empty():
+		_buffer = _after_dodge
+		_buffer_age = 0
+		_after_dodge = ""
 	hero.struck.clear()
 	var way := stick
 	if way.length() < 0.25: way = Vector2(-hero.facing, 0)
 	hero.dodge_dir = way.normalized()
 	# A dodge is always a full step, but depth is foreshortened like walking.
 	hero.dodge_dir.y *= 0.72
-	if has("wallkick") and absf(hero.dodge_dir.x) > 0.5 and _wall_kick_ready:
+	if has("wallkick") and absf(hero.dodge_dir.x) > 0.5:
 		var ahead := hero.pos.x + signf(hero.dodge_dir.x) * 0.9
 		if absf(ahead) >= half.x - 0.35:
 			hero.facing = -int(signf(hero.dodge_dir.x))
 			start_move("wall_kick")
+			# Always off the wall, even when the nearest foe stands against it.
+			hero.facing = -int(signf(hero.dodge_dir.x))
 			hero.iframes = 14
 			hero.pos.y = maxf(hero.pos.y, 0.3)
 			hero.vel.y = 6.4
@@ -727,7 +794,7 @@ func _hero_dodge() -> void:
 		if target != null: hero.facing = 1 if target.pos.x > hero.pos.x else -1
 		start_move("dash_slash")
 		return
-	if hero.t >= 8 and _buffer_age <= BUFFER_TICKS and _buffer in ["heavy", "shutter", "ultimate", "dodge"]:
+	if hero.t >= 8 and _fresh() and _buffer in ["heavy", "shutter", "ultimate", "dodge"]:
 		if _buffer != "dodge" or _dodges > 0:
 			hero.pos.y = maxf(0.0, hero.pos.y)
 			if _try_action(""): return
@@ -817,6 +884,14 @@ func _hit_foe(foe: Actor, move: Dictionary, id: String) -> void:
 			foe.frozen_store += damage * 1.35
 			damage = 0.0
 		else: damage *= 1.25
+	var lift := float(move.lift)
+	if _reads(foe, id, weight):
+		# He has seen this one: it still hurts, but he keeps his feet and swings back.
+		damage *= 0.75
+		poise *= 0.4
+		lift = 0.0
+		foe.armour_ticks = maxi(foe.armour_ticks, 50)
+		foe.rest = 0
 	if _sure_break:
 		_sure_break = false
 		poise = 9999.0
@@ -828,7 +903,24 @@ func _hit_foe(foe: Actor, move: Dictionary, id: String) -> void:
 	if has("slipstream") and id == "dash_slash":
 		_dodges = maxi(_dodges, 1)
 		_dodge_wait = maxi(_dodge_wait, 1)
-	_apply_blow(foe, damage, poise, float(move.push) * float(hero.facing), float(move.lift), int(move.stun), move)
+	var way := float(hero.facing)
+	# The full sweep throws those behind the hero backwards, not through him.
+	if id == "light3" and has("sweep") and (foe.pos.x - hero.pos.x) * way < -0.3: way = -way
+	_apply_blow(foe, damage, poise, float(move.push) * way, lift, int(move.stun), move)
+
+
+## The same big blow again and again, on one foe or on the next: from the third
+## swing on they expect it. Any other big blow makes them forget.
+func _reads(foe: Actor, id: String, weight: String) -> bool:
+	if practice or weight == "light" or foe.breakable() or foe.state == State.FROZEN: return false
+	if _habit_new:
+		_habit_new = false
+		if _habit != id or tick - _habit_tick > READ_MEMORY: _habit_count = 0
+		_habit = id
+		_habit_tick = tick
+		_habit_count += 1
+		if _habit_count == READ_AFTER: say("read", _contact(foe), {"id": foe.id})
+	return _habit_count >= READ_AFTER
 
 
 func _contact(foe: Actor) -> Vector3:
@@ -871,7 +963,7 @@ func _apply_blow(foe: Actor, damage: float, poise: float, push: float, lift: flo
 	if foe.hp <= 0.0:
 		_kill_or_critical(foe, push, lift)
 		return
-	if foe.poise <= 0.0 and foe.state != State.AIR and not foe.airborne():
+	if foe.poise <= 0.0 and foe.state != State.AIR and (not foe.airborne() or foe.hover() > 0.0):
 		_break_poise(foe)
 		foe.vel.x = push * 0.3
 		return
@@ -912,7 +1004,23 @@ func _flinch(foe: Actor, stun: int, push: float, way: int) -> void:
 
 
 func _break_poise(foe: Actor, first := 0) -> void:
+	if foe.state == State.FROZEN and foe.frozen_store > 0.0:
+		# Losing balance ends the still: what the picture owes is paid now.
+		var owed := foe.frozen_store
+		foe.frozen_store = 0.0
+		say("latent_burst", foe.pos + Vector3(0, foe.height * 0.5, 0), {"id": foe.id, "damage": owed})
+		if not practice: foe.hp = maxf(0.0, foe.hp - owed)
+		if foe.hp <= 0.0:
+			_go_critical(foe)
+			return
 	_release(foe)
+	if foe.hover() > 0.0 and foe.pos.y > 0.3 and foe.state != State.AIR:
+		# A flying one drops first and kneels where it lands.
+		foe.poise = 0.0
+		foe.since_hit = 0
+		foe.vel = Vector3(0, 1.5, 0)
+		foe.set_state(State.AIR)
+		return
 	foe.poise = foe.poise_max
 	foe.vel = Vector3.ZERO
 	foe.pos.y = 0.0
@@ -950,8 +1058,10 @@ func _go_critical(foe: Actor) -> void:
 				else: _collapse(other)
 
 
-## Gives the attack token back and forgets the attack.
+## Gives the attack token back and forgets the attack, floor marks included: a
+## blow that was interrupted never goes off on its own.
 func _release(foe: Actor) -> void:
+	_drop_zones(foe)
 	foe.token = false
 	foe.token_age = 0
 	foe.attack = {}
@@ -984,8 +1094,7 @@ func _flash() -> void:
 	for foe in foes:
 		if not _hittable(foe) or foe.fake: continue
 		if not _in_reach(foe, hero.move, false): continue
-		var window := PERFECT_SHUTTER + (8 if long_warning else 0)
-		if foe.state == State.WARN and foe.warn_left() <= window and foe.attack.get("kind", "") != "feint":
+		if _snappable(foe):
 			caught = true
 			_freeze(foe)
 			if has("spread"):
@@ -1018,6 +1127,16 @@ func _flash() -> void:
 		else:
 			shot.dead = true
 			say("shot_cut", shot.pos)
+
+
+## How long before the blow the camera can catch it; the white frame opens a little earlier.
+func shutter_window() -> int:
+	return PERFECT_SHUTTER + (8 if long_warning else 0)
+
+
+func _snappable(foe: Actor) -> bool:
+	if foe.attack.get("kind", "feint") == "feint": return false
+	return foe.state == State.WARN and foe.warn_left() <= shutter_window() or foe.state == State.ATTACK and foe.t <= LATE_SHUTTER
 
 
 func _freeze(foe: Actor) -> void:
@@ -1104,6 +1223,7 @@ func finisher_prompt() -> Actor:
 func _start_finisher(kind: String, target: Actor) -> void:
 	_finish_kind = kind
 	_finish_target = target
+	_late_left = 0
 	hero.facing = 1 if target.pos.x >= hero.pos.x else -1
 	hero.move_id = "dismantle" if kind == "dismantle" else "evidence"
 	hero.set_state(State.FINISH)
@@ -1206,12 +1326,18 @@ func _bank_evidence(count: int, named: bool) -> void:
 
 # --- the hero gets hit ------------------------------------------------------------------
 
+## Nothing touches him here. Knocked off his feet he cannot act, so nothing may
+## follow him down either; a jump of his own is no shelter.
+func hero_safe() -> bool:
+	return over or hero.iframes > 0 or hero.state in [State.DOWN, State.RISE, State.FINISH, State.HELD] or hero.state == State.AIR and not _air_used
+
+
 ## Every blow against the hero comes through here. True when it landed.
 func strike_hero(damage: float, push: float, way: int, heavy: bool, from: Actor = null, slow := 0) -> bool:
 	if hero.state == State.DODGE and hero.iframes > 0:
 		_perfect_dodge()
 		return false
-	if hero.iframes > 0 or hero.state in [State.DOWN, State.RISE, State.FINISH, State.HELD] or over: return false
+	if hero_safe(): return false
 	if hero.pos.y > 1.2 and not heavy: return false
 	var dealt := damage * (0.5 if half_damage else 1.0) * (1.6 if twists.has("glass") else 1.0)
 	if practice: dealt = 0.0
@@ -1225,6 +1351,7 @@ func strike_hero(damage: float, push: float, way: int, heavy: bool, from: Actor 
 	hero.stop = 7 if heavy else 4
 	if from != null: from.stop = maxi(from.stop, 4)
 	_relaunch = 0
+	_late_left = 0
 	rule.hero_hurt()
 	say("hurt", hero.pos + Vector3(0, 1.1, 0), {"dir": way, "heavy": heavy, "damage": dealt})
 	if heavy or hero.hp <= 0.0 or hero.pos.y > 0.0:
@@ -1325,7 +1452,7 @@ func _foe_landed(foe: Actor) -> void:
 		return
 	foe.vel = Vector3(foe.vel.x * 0.5, 0, 0)
 	say("fall", foe.pos, {"id": foe.id})
-	_relaunch = 0
+	if not foes.any(func(other: Actor) -> bool: return other != foe and other.state == State.AIR): _relaunch = 0
 	if foe.hp <= 0.0: _go_critical(foe)
 	elif foe.poise <= 0.0: _break_poise(foe)
 	else: foe.set_state(State.DOWN)

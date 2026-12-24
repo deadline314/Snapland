@@ -392,11 +392,11 @@ func _present_finders() -> void:
 	for foe: Actor in model.foes:
 		if used >= _finders.size(): break
 		var frozen := foe.state == State.FROZEN
-		var open: bool = foe.state == State.WARN and foe.warn_left() <= model.PERFECT_SHUTTER + 4 and foe.attack.get("kind", "") != "feint" and not foe.fake
+		var open: bool = foe.state == State.WARN and foe.warn_left() <= model.shutter_window() + 4 and foe.attack.get("kind", "") != "feint" and not foe.fake
 		if not frozen and not open: continue
 		var part := _finders[used]
 		var skin := part.material_override as ShaderMaterial
-		var share := 1.0 if frozen else 1.0 - float(foe.warn_left()) / float(model.PERFECT_SHUTTER + 4)
+		var share := 1.0 if frozen else 1.0 - float(foe.warn_left()) / float(model.shutter_window() + 4)
 		var size := Vector2(foe.height * 0.95 + 0.5, foe.height * 1.14 + 0.35) * (1.0 if frozen else 1.35 - share * 0.3)
 		part.scale = Vector3(size.x, size.y, 1.0)
 		part.position = foe.pos + Vector3(0, foe.height * 0.55 - (0.08 if frozen else 0.0), 0.1)

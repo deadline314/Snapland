@@ -38,6 +38,11 @@ func _init() -> void:
 	_check_input()
 	_check_demos()
 	_check_rules()
+	_check_late_and_early()
+	_check_every_move_can_be_dodged()
+	_check_nothing_unfair()
+	_check_refits_do_what_they_say()
+	_check_one_button_beats_no_boss()
 	if failures.is_empty(): print("COMBAT MODEL PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -438,3 +443,246 @@ func _check_rules() -> void:
 	_steps(model, 222)
 	check(model.zones.size() == 1 and model.zones[0].shape == "row" and model.zones[0].hits_all, "a row of racks lets go")
 	model.dispose()
+
+
+## A hand that is a little early or a little late still gets the move it asked for.
+func _check_late_and_early() -> void:
+	for plan: Array in [[["light"], 28, "light", "light2"], [["light"], 28, "heavy", "breaker"], [["light", "light"], 30, "light", "light3"], [["light", "light"], 30, "heavy", "launcher"], [["light", "light", "heavy"], 38, "light", "air_light1"]]:
+		var model := practice()
+		for index in range(plan[0].size()):
+			model.press(plan[0][index])
+			run(model, 13 if index < plan[0].size() - 1 else int(plan[1]))
+		model.press(plan[2])
+		check(run(model, 12).has("swing:" + str(plan[3])), "%s, then %s a little late, is still %s" % [plan[0], plan[2], plan[3]])
+		model.dispose()
+	var model := practice()
+	model.press("light")
+	run(model, 60)
+	model.press("light")
+	check(run(model, 6).has("swing:light1"), "after a real pause the string starts over")
+	model.dispose()
+	model = practice()
+	model.press("heavy")
+	run(model, 3)
+	model.press("dodge")
+	check(run(model, 30).has("dodge"), "a dodge pressed at the start of a heavy blow comes out")
+	model.dispose()
+	model = practice()
+	model.press("light")
+	run(model, 3)
+	model.press("dodge")
+	run(model, 1)
+	model.press("light")
+	var log := run(model, 24)
+	check(log.has("dodge") and log.has("swing:dash_slash"), "a light right behind a dodge does not eat the dodge: %s" % [log])
+	model.dispose()
+	model = Model.new()
+	model.setup({"id": "practice", "waves": [["dummy"]], "practice": true, "seed": 3, "power": 100.0}, {"modules": ["powercut"]})
+	model.heavy_held = true
+	model.press("heavy")
+	run(model, 2)
+	model.press("light")
+	check(run(model, 4).has("ultimate"), "both buttons count when heavy arrives first")
+	model.dispose()
+
+
+const HARMLESS := ["buff", "heal", "summon", "doubles"]
+
+
+## Every blow in the book, alone: it is announced, it reaches somebody who does
+## nothing, and one dodge at the right moment, or a short walk, is enough to get away.
+func _check_every_move_can_be_dodged() -> void:
+	for kind: String in Enemies.BODIES:
+		var body: Dictionary = Enemies.BODIES[kind]
+		var ids: Array = body.attacks.duplicate()
+		for stage: String in body.get("later", {}): ids.append_array(body.later[stage])
+		for id: String in ids.duplicate():
+			for more: String in ["then", "follow"]:
+				if Enemies.ATTACKS[id].has(more) and not ids.has(Enemies.ATTACKS[id][more]): ids.append(Enemies.ATTACKS[id][more])
+		for id: String in ids:
+			var data: Dictionary = Enemies.ATTACKS[id]
+			if HARMLESS.has(data.kind): continue
+			var chained := float(data.use[0]) >= 9.0
+			var gap := 1.8 if chained else maxf(0.9, (float(data.use[0]) + minf(float(data.use[1]), 6.0)) * 0.5)
+			var idle := _face(kind, id, gap, [])
+			check(idle.warned >= Enemies.MIN_WARN, "%s: %s warns before it lands (%d)" % [kind, id, idle.warned])
+			check(idle.hits > 0, "%s: %s reaches somebody who stands still" % [kind, id])
+			var clean := 0
+			for early: int in [14, 10, 6, 2]:
+				for way in range(8):
+					if clean == 0 and _face(kind, id, gap, [[maxi(15, idle.warned - early), Vector2.from_angle(way * PI / 4.0), true]]).hits == 0: clean += 1
+			if clean == 0:
+				# The register's last page takes three steps: out of the row, along it, back in.
+				var at: int = idle.warned
+				clean += int(_face(kind, id, gap, [[15, Vector2.DOWN, false], [at + 2, Vector2.LEFT, false], [at + 23, Vector2.UP, false], [at + 60, Vector2.ZERO, false]]).hits == 0)
+			check(clean > 0, "%s: %s can be dodged" % [kind, id])
+
+
+## One attack against a hero who follows `plan`: rows of [tick, stick, dodge].
+func _face(kind: String, id: String, gap: float, plan: Array) -> Dictionary:
+	var model := Model.new()
+	model.setup({"id": "x", "waves": [[kind]], "seed": 11}, {})
+	run(model, 28)
+	var foe: Actor = model.foes[0]
+	model.hero.pos = Vector3(-gap * 0.5, 0, 0.2)
+	foe.pos = Vector3(gap * 0.5, foe.hover(), 0.2)
+	foe.phase = (foe.body.get("phases", []) as Array).size()
+	foe.set_state(State.FREE)
+	foe.token = true
+	model._brain.begin(foe, id)
+	var warned := 0
+	for index in range(1, 220):
+		for row: Array in plan:
+			if int(row[0]) != index: continue
+			model.stick = row[1]
+			if row[2]: model.press("dodge")
+		if foe.state == State.FREE: foe.rest = 999
+		model.step()
+		if warned == 0 and (model.hits_taken > 0 or model.hero.state == State.HELD): warned = index
+	var hits := model.hits_taken
+	model.dispose()
+	return {"hits": hits, "warned": warned}
+
+
+func duel(foes: Array, modules: Array = []) -> Model:
+	var model := Model.new()
+	model.setup({"id": "x", "waves": [foes], "seed": 9}, {"modules": modules})
+	run(model, 28)
+	model.hero.pos = Vector3(-0.6, 0, 0)
+	for index in range(foes.size()):
+		var foe: Actor = model.foes[index]
+		foe.set_state(State.FREE)
+		foe.rest = 9999
+		foe.pos = Vector3(0.7 + index * 1.2, foe.hover(), 0)
+	return model
+
+
+func _check_nothing_unfair() -> void:
+	var model := duel(["choir"])
+	model._brain.begin(model.foes[0], "choir_scream")
+	run(model, 10)
+	model.press("light")
+	run(model, 12)
+	check(model.foes[0].state == State.HURT and model.zones.is_empty(), "an interrupted scream leaves no mark behind")
+	run(model, 60)
+	check(model.hits_taken == 0, "and never goes off")
+	model.dispose()
+
+	model = duel(["usher"])
+	model.strike_hero(5.0, 4.0, -1, true)
+	run(model, 22)
+	check(model.hero.state == State.AIR and not model.strike_hero(5.0, 4.0, -1, true), "nobody is hit again while he is thrown through the air")
+	model.dispose()
+
+	model = duel(["porter"])
+	model._brain.begin(model.foes[0], "porter_grab")
+	for index in range(90):
+		if model.hero.state == State.HELD: break
+		run(model, 1)
+	check(model.hero.state == State.HELD, "a porter grabs")
+	run(model, 6)
+	model._break_poise(model.foes[0])
+	run(model, 2)
+	check(model.hero.state == State.FREE, "a porter who loses his balance lets go")
+	model.dispose()
+
+	for early: int in [0, 14, 26]:
+		model = duel(["usher", "sweeper"])
+		model._brain.begin(model.foes[0], "usher_lunge")
+		run(model, early)
+		model._brain.begin(model.foes[1], "sweeper_brush")
+		var gap := absi(model.foes[0].warn_left() - model.foes[1].warn_left())
+		check(gap <= 8 or gap >= 40, "two foes leave room for a second dodge (%d)" % gap)
+		model.dispose()
+
+	model = duel(["usher"])
+	model.foes[0].poise_max = 9999.0
+	model.foes[0].poise = 9999.0
+	model.foes[0].hp = 9999.0
+	var seen: Array[String] = []
+	for index in range(5):
+		model.foes[0].pos = model.hero.pos + Vector3(1.3, 0, 0)
+		model.press("heavy")
+		seen.append_array(run(model, 45))
+		model._release(model.foes[0])
+		model.foes[0].set_state(State.FREE)
+		if index < 2: check(not seen.has("read"), "two heavy blows are no habit")
+	check(seen.has("read"), "the same heavy blow over and over is seen coming")
+	model.dispose()
+
+
+func _check_refits_do_what_they_say() -> void:
+	var model := duel(["balloon"], ["counter"])
+	model._sure_break = true
+	model.press("light")
+	run(model, 60)
+	check(model.foes[0].state == State.STAGGER, "a counter brings down one that flies")
+	model.dispose()
+
+	model = duel(["porter"], ["latent"])
+	var foe: Actor = model.foes[0]
+	model._freeze(foe)
+	foe.frozen_store = 30.0
+	var health := foe.hp
+	model._break_poise(foe)
+	check(is_equal_approx(foe.hp, health - 30.0), "what a still has stored is paid even when the foe loses balance")
+	model.dispose()
+
+	var reach := []
+	for combo: int in [0, 15]:
+		model = practice(["tempo"])
+		model.foes[0].pos.x = 2.4
+		model.combo = combo
+		model.combo_ticks = 200
+		model.press("light")
+		var ticks := 0
+		while ticks < 60 and (ticks < 2 or model.hero.state == State.MOVE):
+			run(model, 1)
+			ticks += 1
+		reach.append([model.hero.pos.x, ticks])
+		model.dispose()
+	check(reach[1][1] < reach[0][1] and absf(reach[1][0] - reach[0][0]) < 0.25, "tempo is quicker and still gets there: %s" % [reach])
+
+	model = duel(["usher", "usher"], ["wallkick"])
+	model.hero.pos = Vector3(7.7, 0, 0)
+	model.foes[0].pos = Vector3(8.2, 0, 0.3)
+	model.stick = Vector2.RIGHT
+	model.press("dodge")
+	run(model, 12)
+	check(model.hero.pos.x < 7.4, "a wall kick always leaves the wall")
+	model.dispose()
+
+	model = duel(["usher", "swan", "balloon"], ["powercut"])
+	model._fire_ultimate()
+	run(model, 45)
+	check(model.foes.all(func(other: Actor) -> bool: return other.state == State.STAGGER), "a power cut takes everybody's balance")
+	model.dispose()
+
+
+## Walking up and pressing the same button all night must not be a way through.
+func _check_one_button_beats_no_boss() -> void:
+	for id: String in Encounters.TABLE:
+		if not Encounters.TABLE[id].has("boss"): continue
+		for verb: String in ["light", "heavy", "charge"]:
+			var model := Model.new()
+			model.setup(Encounters.get_encounter(id), {})
+			while not model.over and model.tick < 60 * 100:
+				_mash(model, verb)
+				model.step()
+				model.drain_events()
+			check(not model.won, "%s cannot be beaten with nothing but %s" % [id, verb])
+			model.dispose()
+
+
+func _mash(model: Model, verb: String) -> void:
+	var near: Actor = null
+	for foe in model.foes:
+		if not foe.fake and (near == null or foe.pos.distance_to(model.hero.pos) < near.pos.distance_to(model.hero.pos)): near = foe
+	model.stick = Vector2.ZERO
+	model.heavy_held = verb == "charge" and model.hero.state == State.CHARGE and model.hero.charge < 25
+	if near == null: return
+	var rel := near.pos - model.hero.pos
+	if absf(rel.x) > 1.6 + near.radius or absf(rel.z) > 0.6: model.stick = Vector2(signf(rel.x), clampf(rel.z * 2.0, -1, 1))
+	elif model.tick % 8 == 0 and model.hero.state != State.CHARGE:
+		model.press("light" if verb == "light" else "heavy")
+		model.heavy_held = verb == "charge"

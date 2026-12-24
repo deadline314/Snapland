@@ -60,7 +60,7 @@ const ATTACKS := {
 	"choir_scream": {"kind": "zones", "pose": "attack2", "warn": 48, "lock": 12, "active": 8, "recovery": 60, "use": [0.0, 3.6],
 		"zones": [{"shape": "circle", "at": "self", "radius": 2.2, "delay": 0, "active": 8, "damage": 9, "push": 8.0}], "heavy": false},
 	"porter_grab": {"kind": "grab", "pose": "attack", "warn": 46, "lock": 14, "active": 10, "recovery": 52, "travel": 2.3, "use": [0.8, 3.8],
-		"reach": [-0.2, 1.7], "depth": 0.55, "height": [0.0, 2.2], "damage": 18, "push": 9.0, "heavy": true, "armour": true, "hold": 44},
+		"reach": [-0.2, 1.7], "depth": 0.55, "height": [0.0, 2.2], "damage": 18, "push": 9.0, "heavy": true, "armour": true, "hold": 54},
 	"porter_slam": {"kind": "strike", "pose": "attack2", "warn": 48, "lock": 12, "active": 6, "recovery": 56, "travel": 0.6, "use": [0.0, 2.4],
 		"reach": [-0.4, 2.3], "depth": 1.1, "height": [0.0, 2.6], "damage": 16, "push": 7.0, "heavy": true, "armour": true},
 	"porter_throw": {"kind": "shot", "pose": "attack", "warn": 54, "lock": 18, "active": 2, "recovery": 60, "use": [4.0, 9.0], "shots": 1, "gap": 0,

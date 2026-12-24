@@ -9,6 +9,11 @@ const State = Actor.State
 const STEP := 1.0 / 60.0
 const TOKEN_PATIENCE := 170
 const DEPTH_TOLERANCE := 0.42
+## Two foes' blows land either close enough for one dodge or far enough apart
+## for a second one. In between lies the moment when nobody could get away.
+const SAME_BLOW := 8
+const NEXT_BLOW := 40
+const HARMFUL := ["strike", "lunge", "grab", "charge", "shot", "zones"]
 const CUES := ["dodge", "shutter", "launch"]
 const CUE_WORDS := {"dodge": "閃開", "shutter": "拍下來", "launch": "把人挑起來"}
 
@@ -171,22 +176,52 @@ func _company(foe: Actor, fakes := false) -> int:
 
 # --- the blow -----------------------------------------------------------------------
 
-func begin(foe: Actor, id: String) -> void:
+func begin(foe: Actor, id: String, extra := 0) -> void:
 	var data: Dictionary = Enemies.ATTACKS[id]
 	foe.attack_id = id
 	foe.attack = data
 	foe.last_attack = id
-	foe.warn_total = maxi(Enemies.MIN_WARN, int(roundf(float(data.warn) * (1.45 if model.long_warning else 1.0) * (0.88 if foe.phase >= 2 else 1.0))))
+	foe.warn_total = maxi(Enemies.MIN_WARN, int(roundf(float(data.warn) * (1.45 if model.long_warning else 1.0) * (0.88 if foe.phase >= 2 else 1.0)))) + extra
 	foe.struck.clear()
 	foe.vel = Vector3.ZERO
+	foe.hold = 0
 	foe.shots_left = int(data.get("shots", 0))
 	if data.has("cool"): foe.cools[id] = int(data.cool)
 	_aim(foe)
 	foe.set_state(State.WARN)
+	if not model.practice or model.spar: _space_out(foe)
 	if not foe.fake: model.note_attack()
 	model.say("telegraph", foe.pos, {"id": foe.id, "attack": id, "attack_kind": data.kind})
 	if data.kind == "zones": _place_zones(foe, data)
 	elif data.kind == "cue": _call_cue(foe)
+
+
+## Waits a little longer when the blow would land just after somebody else's.
+func _space_out(foe: Actor) -> void:
+	if _arrival(foe) < 0: return
+	var taken: Array[int] = []
+	for other: Actor in model.foes:
+		if other != foe and _arrival(other) >= 0: taken.append(_arrival(other))
+	for shot: Object in model.shots:
+		var ahead: float = (model.hero.pos.x - shot.pos.x) * signf(shot.vel.x)
+		if not shot.turned and not shot.dead and ahead > 0.0: taken.append(int(ahead / maxf(1.0, absf(shot.vel.x)) / STEP))
+	for attempt in range(4):
+		var push := 0
+		for at in taken:
+			var gap := _arrival(foe) - at
+			if gap > SAME_BLOW and gap < NEXT_BLOW: push = maxi(push, NEXT_BLOW - gap)
+			elif gap < -SAME_BLOW and gap > -NEXT_BLOW: push = maxi(push, -gap)
+		if push == 0: return
+		foe.warn_total += push
+
+
+## Ticks until this foe's blow reaches the hero; -1 when nothing is on its way.
+func _arrival(foe: Actor) -> int:
+	if not HARMFUL.has(str(foe.attack.get("kind", ""))): return -1
+	var speed := float(foe.attack.get("speed", 0.0))
+	var flight := int(absf(model.hero.pos.x - foe.pos.x) / speed / STEP) if speed > 0.0 else 0
+	if foe.state == State.WARN: return foe.warn_left() + flight
+	return flight if foe.state == State.ATTACK and foe.attack.kind == "charge" and not foe.struck.has(model.hero.id) else -1
 
 
 func _aim(foe: Actor) -> void:
@@ -252,7 +287,7 @@ func _attack(foe: Actor) -> void:
 			_travel(foe, float(data.travel) / (active * STEP))
 			if foe.t < active and _touches(foe) and model.hero.pos.y < 0.7:
 				if model.hero.state == State.DODGE and model.hero.iframes > 0: model.strike_hero(0.0, 0.0, foe.facing, false)
-				elif model.hero.iframes <= 0 and model.hero.state not in [State.DOWN, State.RISE, State.FINISH, State.HELD]:
+				elif not model.hero_safe():
 					foe.hold = int(data.hold)
 					foe.t = 0
 					model.hold_hero(foe, foe.hold)
@@ -285,8 +320,7 @@ func _attack(foe: Actor) -> void:
 			foe.set_state(State.FREE)
 			foe.rest = 0
 			model.say("feint", foe.pos, {"id": foe.id})
-			begin(foe, next)
-			foe.warn_total += 12
+			begin(foe, next, 12)
 		"buff":
 			if foe.t == 2:
 				for other: Actor in model.foes:

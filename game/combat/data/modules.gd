@@ -17,11 +17,11 @@ const ORDER := {
 }
 const TABLE := {
 	"sweep": {"name": "橫掃", "line": "blade", "parts": 3, "film": 0, "verb": "輕三", "text": "第三下會掃一整圈，連背後的也打得到。", "with": ["tempo", "scrapburst"]},
-	"rechase": {"name": "再追", "line": "blade", "parts": 5, "film": 0, "verb": "空中 重", "text": "砸地之後對方會彈起來，再按輕可以追第二次。", "with": ["tempo", "slipstream"]},
+	"rechase": {"name": "再追", "line": "blade", "parts": 5, "film": 0, "verb": "空中 重", "text": "砸地之後對方會彈起來，這時候按輕可以再追上去打。", "with": ["tempo", "slipstream"]},
 	"batter": {"name": "回擊棒", "line": "blade", "parts": 8, "film": 0, "verb": "蓄力", "text": "蓄力重擊可以把飛過來的東西打回去。", "with": ["counter", "return"]},
 	"scrapburst": {"name": "拆解炸開", "line": "blade", "parts": 11, "film": 0, "verb": "拆解", "text": "拆完之後會炸開，旁邊的也會被炸到。", "with": ["counter", "sweep"]},
 	"tempo": {"name": "超轉", "line": "blade", "parts": 14, "film": 0, "verb": "輕", "text": "連段到 15 之後輕攻擊會變快，斷掉才會停。", "with": ["sweep", "rechase"]},
-	"powercut": {"name": "斷電", "line": "blade", "parts": 18, "film": 2, "verb": "輕＋重", "text": "電量滿的時候按輕＋重，全場都會失衡。", "with": ["scrapburst", "tempo"], "ultimate": true},
+	"powercut": {"name": "斷電", "line": "blade", "parts": 18, "film": 2, "verb": "輕＋重", "text": "電量滿的時候按輕＋重，全場都會失衡，頭目會失去大半的平衡。", "with": ["scrapburst", "tempo"], "ultimate": true},
 	"twostep": {"name": "兩步", "line": "shadow", "parts": 2, "film": 1, "verb": "閃避", "text": "閃避可以連按兩次。", "with": ["afterimage", "slipstream"]},
 	"afterimage": {"name": "殘影", "line": "shadow", "parts": 3, "film": 2, "verb": "閃避", "text": "從敵人身上閃過去會留下殘影，他們會去打它。", "with": ["twostep", "latent"]},
 	"counter": {"name": "還手", "line": "shadow", "parts": 5, "film": 2, "verb": "完美閃避", "text": "剛好閃過的話，下一擊一定會讓對方失衡。", "with": ["scrapburst", "fixative"]},
