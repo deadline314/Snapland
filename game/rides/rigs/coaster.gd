@@ -37,7 +37,7 @@ func _shape() -> void:
 		part("Body", _car_shape(index == 0), skin, car)
 		var width := float(course.gauge) * 0.5
 		for row: float in [-0.52, 0.42] if index > 0 else [-0.3]:
-			for side: float in [-0.36, 0.36]: seat(car, Vector3(side * width / 0.55, 0.16, row), 0.0)
+			for side: float in [-0.36, 0.36]: seat(car, Vector3(side * width / 0.55, 0.16, row), 0.0, Vector3(0, 0.58, 0.24), Vector3(0, 1.0, -0.44))
 		for side: float in [-1.0, 1.0]:
 			bulb_line(car, Vector3(side * (width + 0.27), 0.4, -0.95), Vector3(side * (width + 0.27), 0.4, 0.95), 5, glow, 0.18)
 		if index == 0:

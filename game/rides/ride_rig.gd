@@ -27,6 +27,8 @@ var power := 0.4: set = set_power
 var seats: Array[Marker3D] = []
 ## Pieces that would stand between the camera and a face: a picture leaves them out.
 var unseen: Array[Node3D] = []
+## Roofs and gates that turn to glass while the player rides behind them.
+var lids: Array[Node3D] = []
 ## Where the light of the ride sits, for the paint's glow, and how far it goes.
 var heart := Vector3(0, 3, 0)
 var reach := 9.0
@@ -70,17 +72,6 @@ func photo_view(seat: int, _shot: int) -> Array[Vector3]:
 ## park behind them does not.
 func photo_up(seat: int) -> Vector3:
 	return (seats[seat].global_basis.y.normalized() * 0.75 + Vector3.UP * 0.25).normalized()
-
-
-## Turns a painted rider flat toward `lens` while they stay strapped into their
-## seat, a hand's width in front of its poles and bars.
-static func face(figure: Sprite3D, lens: Camera3D) -> void:
-	var seat := figure.get_parent() as Node3D
-	var back := lens.global_basis.z.normalized()
-	var up := seat.global_basis.y.normalized()
-	up -= back * up.dot(back)
-	up = up.normalized() if up.length() > 0.2 else lens.global_basis.y.normalized()
-	figure.global_transform = Transform3D(Basis(up.cross(back), up, back), seat.global_position + back * 0.17)
 
 
 ## 0 at rest, 1 at full speed: up over `rise` seconds, down over the last `fall`.
@@ -142,14 +133,31 @@ func pivot(label: String, at := Vector3.ZERO, parent: Node3D = null) -> Node3D:
 	return made
 
 
-func seat(parent: Node3D, at: Vector3, yaw := 0.0) -> Marker3D:
+## `bar` and `rest` say where the car hides whoever sits here, seen from the front
+## and from behind: the top of the lap bar and of the backrest, from the seat.
+func seat(parent: Node3D, at: Vector3, yaw := 0.0, bar := Vector3.ZERO, rest := Vector3.ZERO) -> Marker3D:
 	var made := Marker3D.new()
 	made.name = "Seat%d" % seats.size()
 	made.position = at
 	made.rotation.y = yaw
+	if bar != Vector3.ZERO: made.set_meta("bar", bar)
+	if rest != Vector3.ZERO: made.set_meta("rest", rest)
 	parent.add_child(made)
 	seats.append(made)
 	return made
+
+
+## A chair in the open air: its backrest never covers the face of who sits in it.
+func chair(parent: Node3D, at: Vector3, yaw := 0.0) -> Marker3D:
+	var made := seat(parent, at, yaw)
+	made.set_meta("open", true)
+	return made
+
+
+func see_through(on: bool) -> void:
+	for lid in lids:
+		for shape: Node in lid.find_children("*", "GeometryInstance3D", true, false) + [lid]:
+			if shape is GeometryInstance3D: shape.transparency = 0.8 if on else 0.0
 
 
 ## A square lattice beam: four rails with zigzag bracing on every side.

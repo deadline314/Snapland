@@ -5,7 +5,7 @@ extends Node3D
 ## have brought enough people back to fill them.
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const Front := preload("res://game/rides/ride_front.gd")
-const Rig := preload("res://game/rides/ride_rig.gd")
+const Rider := preload("res://game/rides/rider.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const PropTouch := preload("res://game/world/prop_touch.gd")
 ## A full ride still keeps a seat or two free.
@@ -32,7 +32,7 @@ var _spill: OmniLight3D
 var _night := 1.0
 var _whole := false
 ## People who came back and got on: sprites in the seats, and who they are.
-var riders: Array[Sprite3D] = []
+var riders: Array[Rider] = []
 var aboard: Array[String] = []
 var _cheer := false
 
@@ -95,12 +95,10 @@ func fill(ids: Array[String], share: float) -> void:
 	for piece in riders: piece.queue_free()
 	riders.clear()
 	aboard.clear()
+	ids = _mixed(ids)
 	for index in many:
 		# Spread out over the ride, not all in the first car.
-		var made := Sprite3D.new()
-		made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		made.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var made := Rider.new()
 		rig.seats[free[index * free.size() / many]].add_child(made)
 		riders.append(made)
 		aboard.append(ids[index])
@@ -108,8 +106,27 @@ func fill(ids: Array[String], share: float) -> void:
 	_light_riders()
 
 
+## Everybody who looks like nobody before them first, so no twins share a car.
+static func _mixed(ids: Array[String]) -> Array[String]:
+	var seen := {}
+	var twins: Array[String] = []
+	var order: Array[String] = []
+	for who in ids:
+		var look := str(Homecomers.person(who).get("look", "")).get_slice("_", 0)
+		(twins if seen.has(look) else order).append(who)
+		seen[look] = true
+	order.append_array(twins)
+	return order
+
+
 func _seat_riders() -> void:
-	for index in riders.size(): Homecomers.dress(riders[index], aboard[index], "pose" if _cheer and index % 3 != 0 else "look")
+	var standing := bool(row.get("standing", false))
+	for index in riders.size():
+		# Arms go up only where nobody can see that the picture stands.
+		var glad := _cheer and index % 3 != 0 and (standing or riders[index].get_parent().has_meta("bar"))
+		var cell := "pose" if glad else "look" if standing else "sit"
+		Homecomers.dress(riders[index], aboard[index], cell)
+		riders[index].dressed(0.0 if standing or cell == "sit" else Homecomers.sink(aboard[index]))
 
 
 func _light_riders() -> void:
@@ -123,7 +140,7 @@ func face_riders(lens: Camera3D, at: float) -> void:
 	if cheer != _cheer:
 		_cheer = cheer
 		_seat_riders()
-	for made in riders: Rig.face(made, lens)
+	for made in riders: made.face(lens)
 
 
 func set_night(share: float) -> void:

@@ -52,8 +52,10 @@ func _shape() -> void:
 		s.box(gate + Vector3((a + b) * 0.9, y - 0.4, -0.7), Vector3(3.6 / PARTS + 0.02, 0.09, 0.24), tint.darkened(0.25))
 		bulb(self, gate + Vector3((a + b) * 0.9, y + 0.41, -0.56), WARM, index * 0.11, 0.27)
 		bulb(self, gate + Vector3((a + b) * 0.9, y - 0.39, -0.56), WARM, 1.0 - index * 0.11, 0.27)
-	_machine(s)
-	part("Front", s, paint)
+	lids.append(part("Gate", s, paint))
+	var machine := Kit.Sculpt.new()
+	_machine(machine)
+	part("Machine", machine, paint)
 	label = Label3D.new()
 	label.text = title
 	label.font_size = 64
@@ -63,6 +65,7 @@ func _shape() -> void:
 	label.outline_size = 14
 	label.outline_modulate = tint.darkened(0.72)
 	add_child(label)
+	lids.append(label)
 
 
 func _apron() -> void:

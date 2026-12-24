@@ -26,6 +26,7 @@ func _shape() -> void:
 	bulb_ring(self, Vector3(0, 0.26, 0), 4.22, 44, COLD, 0.22, 4.0)
 	_spin = pivot("Spin")
 	var deck := Kit.Sculpt.new()
+	var roof := Kit.Sculpt.new()
 	for slice in 40:
 		var a := TAU * slice / 40
 		var b := TAU * (slice + 1) / 40
@@ -34,16 +35,16 @@ func _shape() -> void:
 		deck.quad(p.call(b, 4.05, 0.32), p.call(a, 4.05, 0.32), p.call(a, 4.05, 0.2), p.call(b, 4.05, 0.2), GILT)
 		# Canvas roof, scalloped hem, and the round moulding under it.
 		var tone := RED if (slice / 2) % 2 else IVORY.darkened(0.12)
-		deck.quad(p.call(b, 2.2, ROOF + 1.05), p.call(a, 2.2, ROOF + 1.05), p.call(a, 4.55, ROOF + 0.28), p.call(b, 4.55, ROOF + 0.28), tone)
-		deck.tri(Vector3(0, ROOF + 1.95, 0), p.call(a, 2.2, ROOF + 1.05), p.call(b, 2.2, ROOF + 1.05), tone.darkened(0.08))
+		roof.quad(p.call(b, 2.2, ROOF + 1.05), p.call(a, 2.2, ROOF + 1.05), p.call(a, 4.55, ROOF + 0.28), p.call(b, 4.55, ROOF + 0.28), tone)
+		roof.tri(Vector3(0, ROOF + 1.95, 0), p.call(a, 2.2, ROOF + 1.05), p.call(b, 2.2, ROOF + 1.05), tone.darkened(0.08))
 		var dip := 0.22 if slice % 2 else 0.12
-		deck.quad(p.call(b, 4.56, ROOF + 0.28), p.call(a, 4.56, ROOF + 0.28), p.call(a, 4.56, ROOF - 0.34), p.call(b, 4.56, ROOF - 0.34), RED.darkened(0.2))
-		deck.tri(p.call(b, 4.57, ROOF - 0.34), p.call(a, 4.57, ROOF - 0.34), p.call((a + b) * 0.5, 4.57, ROOF - 0.34 - dip), GILT)
-		deck.quad(p.call(b, 4.5, ROOF - 0.3), p.call(a, 4.5, ROOF - 0.3), p.call(a, 1.3, ROOF - 0.12), p.call(b, 1.3, ROOF - 0.12), COAL.lightened(0.05))
-	hoop(deck, Vector3(0, ROOF + 0.3, 0), 4.6, 0.09, GILT, 40)
-	hoop(deck, Vector3(0, ROOF - 0.32, 0), 4.58, 0.07, GILT, 40)
-	deck.tube(Vector3(0, ROOF + 2.0, 0), 0.34, 0.2, 0.4, GILT, 12)
-	deck.ball(Vector3(0, ROOF + 2.4, 0), 0.24, COLD)
+		roof.quad(p.call(b, 4.56, ROOF + 0.28), p.call(a, 4.56, ROOF + 0.28), p.call(a, 4.56, ROOF - 0.34), p.call(b, 4.56, ROOF - 0.34), RED.darkened(0.2))
+		roof.tri(p.call(b, 4.57, ROOF - 0.34), p.call(a, 4.57, ROOF - 0.34), p.call((a + b) * 0.5, 4.57, ROOF - 0.34 - dip), GILT)
+		roof.quad(p.call(b, 4.5, ROOF - 0.3), p.call(a, 4.5, ROOF - 0.3), p.call(a, 1.3, ROOF - 0.12), p.call(b, 1.3, ROOF - 0.12), COAL.lightened(0.05))
+	hoop(roof, Vector3(0, ROOF + 0.3, 0), 4.6, 0.09, GILT, 40)
+	hoop(roof, Vector3(0, ROOF - 0.32, 0), 4.58, 0.07, GILT, 40)
+	roof.tube(Vector3(0, ROOF + 2.0, 0), 0.34, 0.2, 0.4, GILT, 12)
+	roof.ball(Vector3(0, ROOF + 2.4, 0), 0.24, COLD)
 	# The mirror drum: gilt posts between tall panes.
 	for pane in 12:
 		var a := TAU * pane / 12
@@ -52,6 +53,7 @@ func _shape() -> void:
 	hoop(deck, Vector3(0, 0.55, 0), 1.22, 0.1, GILT, 24)
 	hoop(deck, Vector3(0, 3.7, 0), 1.22, 0.12, GILT, 24)
 	part("Deck", deck, paint, _spin)
+	lids.append(part("Roof", roof, paint, _spin))
 	_mirrors()
 	_boards()
 	bulb_ring(_spin, Vector3(0, ROOF + 0.32, 0), 4.68, 60, Color("#ffe6be"), 0.3, 6.0)
@@ -75,7 +77,8 @@ func _shape() -> void:
 func _horse(coat: Color, tack: Color) -> Kit.Sculpt:
 	var s := Kit.Sculpt.new()
 	var mane := coat.darkened(0.45)
-	s.tube(Vector3(0, 1.0, 0.02), 0.035, 0.035, 4.6, GILT, 8)
+	# Before the saddle, where the hands go, and not through the rider's face.
+	s.tube(Vector3(0, 1.0, 0.27), 0.035, 0.035, 4.6, GILT, 8)
 	for section: Array in [[-0.42, 0.2, 0.23], [-0.2, 0.25, 0.25], [0.05, 0.24, 0.24], [0.3, 0.23, 0.24]]:
 		s.ball(Vector3(0, 0.0, section[0]), section[2], coat, Color.TRANSPARENT, 10, 6, 1.0)
 	s.tube(Vector3(0, 0, -0.05), 0.23, 0.23, 0.6, coat, 10, Basis(Vector3.RIGHT, PI * 0.5))
@@ -149,6 +152,7 @@ func _boards() -> void:
 	made.mesh = tool.commit()
 	made.material_override = board(sheet)
 	_spin.add_child(made)
+	lids.append(made)
 
 
 func pose(t: float) -> void:

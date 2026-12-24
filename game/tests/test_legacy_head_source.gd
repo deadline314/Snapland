@@ -2,8 +2,8 @@ extends SceneTree
 const Avatar = preload("res://game/world/avatar_renderer.gd")
 const Heads = preload("res://game/world/legacy_head_source.gd")
 const FigureScale = preload("res://game/world/figure_scale.gd")
-# Independently captured from a26a65d before reviewed legacy ownership existed.
-const ORIGINAL_RENDER_SHA := "ac5ae00803018d473727c82512bc3bd61c6c353787e7a73484b4e0c391315c2f"
+# Viewed on 2026-12-24, when coat, cuffs and shorts got their own colours (MAIN-111).
+const ORIGINAL_RENDER_SHA := "81731ff120fd70dfef796e6ebdd8e63f8754a7de01bd00e4306a579ad6e41016"
 const FALLBACK_DIRECTION := "back"
 const FACE_HAND := [Vector2i(111,114),Vector2i(162,114),Vector2i(115,99),Vector2i(158,99),Vector2i(140,135),Vector2i(170,139),Vector2i(43,86),Vector2i(233,83)]
 class MissingOpening:

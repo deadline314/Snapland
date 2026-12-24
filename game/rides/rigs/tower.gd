@@ -40,8 +40,11 @@ func _shape_spring() -> void:
 		still.box(turn * Vector3(0, 0.75, 1.81), Vector3(0.75, 0.75, 0.05), BRICK.darkened(0.3), turn * Basis(Vector3.BACK, PI * 0.25))
 		still.box(turn * Vector3(1.75, 0.75, 1.75), Vector3(0.22, 1.56, 0.22), Color("#a77f38"), turn)
 		still.box(turn * Vector3(0, 1.5, 1.72), Vector3(3.6, 0.12, 0.16), Color("#a77f38"), turn)
-	still.box(Vector3(0, 2.75, -2.05), Vector3(3.5, 2.6, 0.16), BRICK.darkened(0.1), Basis(Vector3.RIGHT, -0.22))
-	still.box(Vector3(0, 2.75, -1.95), Vector3(2.9, 2.0, 0.06), YELLOW.darkened(0.1), Basis(Vector3.RIGHT, -0.22))
+	# Thrown right back, or the seats behind the mast would come down on it.
+	var lid := Basis(Vector3.RIGHT, -1.3)
+	var hinge := Vector3(0, 1.5, -1.8)
+	still.box(hinge + lid * Vector3(0, 1.3, 0), Vector3(3.5, 2.6, 0.16), BRICK.darkened(0.1), lid)
+	still.box(hinge + lid * Vector3(0, 1.3, 0.1), Vector3(2.9, 2.0, 0.06), YELLOW.darkened(0.1), lid)
 	truss(still, Vector3(0, 1.5, 0), Vector3(0, HEIGHTS.spring + 1.0, 0), 0.9, OIL.lightened(0.25), 0.1)
 	part("Box", still, paint)
 	for side in 4:
@@ -89,7 +92,7 @@ func _ring_car(paint: Material, main: Color, trim: Color) -> void:
 	part("Seats", s, paint, _car)
 	for index in 8:
 		var turn := TAU * index / 8
-		seat(_car, Basis(Vector3.UP, turn) * Vector3(0, -0.22, 1.72), turn)
+		chair(_car, Basis(Vector3.UP, turn) * Vector3(0, -0.22, 1.72), turn)
 	bulb_ring(_car, Vector3(0, 1.85, 0), 1.3, 20, trim.lightened(0.2), 0.3, 2.0)
 
 
@@ -145,22 +148,22 @@ func _shape_seed() -> void:
 		# A dandelion parachute: glowing filaments over a hanging husk.
 		for hair in 18:
 			var spread := TAU * hair / 18
-			var tip := Vector3(cos(spread) * 1.05, 3.3 + 0.12 * sin(hair * 2.0), sin(spread) * 1.05)
-			strut(s, Vector3(0, 2.35, 0), tip, 0.025, CREAM)
-			s.sheet(tip, tip + Vector3(cos(spread) * 0.24, 0.16, sin(spread) * 0.24), Vector3(cos(spread + 0.34) * 1.05, 3.34, sin(spread + 0.34) * 1.05), CREAM)
-		strut(s, Vector3(0, 2.4, 0), Vector3(0, 1.7, -0.2), 0.05, MOSS)
+			var tip := Vector3(cos(spread) * 1.05, 3.9 + 0.12 * sin(hair * 2.0), sin(spread) * 1.05)
+			strut(s, Vector3(0, 2.95, 0), tip, 0.025, CREAM)
+			s.sheet(tip, tip + Vector3(cos(spread) * 0.24, 0.16, sin(spread) * 0.24), Vector3(cos(spread + 0.34) * 1.05, 3.94, sin(spread + 0.34) * 1.05), CREAM)
+		strut(s, Vector3(0, 3.0, 0), Vector3(0, 1.7, -0.2), 0.05, MOSS)
 		for side: float in [-1.0, 1.0]:
 			strut(s, Vector3(0, 1.75, -0.18), Vector3(side * 0.42, 0.95, -0.2), 0.04, MOSS)
 			strut(s, Vector3(side * 0.42, 0.95, -0.2), Vector3(side * 0.42, 0.12, 0.05), 0.05, MOSS)
 		s.box(Vector3(0, 0.15, 0.0), Vector3(0.95, 0.14, 0.62), Color("#7a6034"))
 		s.box(Vector3(0, 0.6, -0.27), Vector3(0.95, 0.8, 0.09), Color("#8b6f3d"))
 		s.box(Vector3(0, 0.16, 0.33), Vector3(0.98, 0.2, 0.06), MOSS.lightened(0.1))
-		pipe(s, Vector3(-0.45, 0.38, 0.32), Vector3(0.45, 0.38, 0.32), 0.045, SPORE.darkened(0.3))
+		for side: float in [-0.45, 0.45]: pipe(s, Vector3(side, 0.38, -0.24), Vector3(side, 0.38, 0.26), 0.045, SPORE.darkened(0.3))
 		part("Seed", s, enamel, pod)
 		for spark in 14:
 			var spread := TAU * spark / 14
-			bulb(pod, Vector3(cos(spread) * 1.12, 3.4, sin(spread) * 1.12), SPORE, spark / 7.0, 0.3)
-		seat(pod, Vector3(0, -0.42, 0.06), 0.0)
+			bulb(pod, Vector3(cos(spread) * 1.12, 4.0, sin(spread) * 1.12), SPORE, spark / 7.0, 0.3)
+		chair(pod, Vector3(0, -0.42, 0.06), 0.0)
 		_petals.append(pod)
 
 
@@ -228,13 +231,13 @@ func height_at(t: float) -> float:
 	var top: float = HEIGHTS[skin]
 	match skin:
 		"spring":
-			# Winds up twice, slower each time, then the box goes off.
-			if t < 5.0: return 0.7 + 2.4 * smoothstep(1.0, 4.6, t) - 0.35 * smoothstep(4.6, 5.0, t)
+			# The car sits on the box, not in it. Winds up twice, slower each time, then the box goes off.
+			if t < 5.0: return 1.85 + 1.25 * smoothstep(1.0, 4.6, t) - 0.35 * smoothstep(4.6, 5.0, t)
 			if t < 5.9: return lerpf(2.75, top, 1.0 - pow(1.0 - (t - 5.0) / 0.9, 3.0))
 			var gone := t - 5.9
 			var bounce := absf(cos(gone * 1.25)) * exp(-gone * 0.15)
 			var settle := smoothstep(seconds - 4.5, seconds - 0.5, t)
-			return lerpf(lerpf(2.4, top, bounce), 0.7, settle)
+			return lerpf(lerpf(2.4, top, bounce), 1.85, settle)
 		"seed":
 			var up := smoothstep(0.6, 8.5, t)
 			var down := smoothstep(11.0, seconds - 1.0, t)
@@ -255,7 +258,7 @@ func pose(t: float) -> void:
 	_car.position.y = y
 	match skin:
 		"spring":
-			_coil.scale = Vector3(1, maxf(y - 1.0, 0.3), 1)
+			_coil.scale = Vector3(1, maxf(y - 1.5, 0.3), 1)
 			_car.rotation.y = travel(t) * 0.35
 			var pop := smoothstep(5.75, 6.0, t) * exp(-maxf(t - 6.0, 0.0) * 0.9)
 			_box.position.y = HEIGHTS.spring + 1.2 + pop * 1.1

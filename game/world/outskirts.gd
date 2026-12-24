@@ -205,10 +205,12 @@ func _string_poles(path: Dictionary) -> void:
 		if previous != Vector3.INF and previous.distance_to(top) < POLE_STEP * 1.7:
 			var kit := cold((previous + top) * 0.5)
 			var chance := ColdKit._chance(at)
+			# Whoever put up a ride cut the wires that hung in its way.
+			var cut := IslandLayout.RideCatalog.crossed(Vector2(previous.x, previous.z), Vector2(top.x, top.z))
 			for x: float in [-0.7, 0.0, 0.7]:
 				var from := previous + Vector3(x, 0, 0)
 				var to := top + Vector3(x, 0, 0)
-				if chance < 0.3 and x > 0.0:
+				if cut or (chance < 0.3 and x > 0.0):
 					# Parted: one end hangs down the pole.
 					kit.cable(from, from + Vector3(0.5, -3.4, 0.4), 0.2, 0.028)
 				else:

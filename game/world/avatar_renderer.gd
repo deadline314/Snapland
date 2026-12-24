@@ -932,17 +932,22 @@ func _tint_portrait(image: Image, skin: Color, coat: Color, hair: PackedInt32Arr
 	for index in props: blocked[index] = 1
 	for index in hair: blocked[index] = 2
 	for y in size.y:
-		var face := y >= size.y * 0.16 and y <= size.y * 0.57
-		var body := y >= size.y * 0.62 and y <= size.y * 0.87
+		var skin_rows := y >= size.y * 0.16 and y <= size.y * 0.87
 		for x in size.x:
 			var pixel := image.get_pixel(x, y)
 			var owner := blocked[y * size.x + x]
 			if owner == 2 or pixel.a < 0.05: continue
-			if (face or body) and _is_color_family(pixel, Dyes.SKIN, 0.055, 0.35):
+			if skin_rows and _is_portrait_skin(pixel):
 				image.set_pixel(x, y, _shade_preserving(pixel, Dyes.SKIN, skin))
-			elif owner == 0 and y >= size.y * 0.35 and y <= size.y * 0.78 and _is_color_family(pixel, Dyes.COAT, 0.075, 0.12):
-				if x >= size.x * 0.40 and x <= size.x * 0.61 and y >= size.y * 0.54: continue
+			elif owner == 0 and y >= size.y * 0.25 and y <= size.y * 0.78 and _is_color_family(pixel, Dyes.COAT, 0.075, 0.12):
 				image.set_pixel(x, y, _shade_preserving(pixel, Dyes.COAT, coat))
+
+
+## In these portraits the shorts are the same hue as skin but paler, straps and
+## boots are darker, and the cuffs are redder and as bright as paint gets.
+static func _is_portrait_skin(color: Color) -> bool:
+	if color.h < 0.025 or color.h > 0.1 or color.s < 0.42 or color.v < 0.66: return false
+	return color.h > 0.042 or color.v < (0.96 if color.h > 0.033 else 0.9)
 
 
 func _paint_materials(image: Image, direction: String, skin_target: Color, coat_target: Color, exclusion: PackedInt32Array, foreground_indices: PackedInt32Array, key: String) -> void:

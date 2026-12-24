@@ -12,7 +12,7 @@ signal cue(sound: String)
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const Site := preload("res://game/rides/ride_site.gd")
 const Hud := preload("res://game/rides/ride_hud.gd")
-const Rig := preload("res://game/rides/ride_rig.gd")
+const Rider := preload("res://game/rides/rider.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const BUILD_RADIUS := 62.0
 const SLEEP_RADIUS := 58.0
@@ -24,6 +24,8 @@ const POSE_WINDOW := 2.2
 ## Metres in front of the rider that a photo keeps; anything nearer the lens is cut.
 const CLEAR := 1.9
 const HOLD_AFTER := 1.1
+## Metres the doll is taller on its feet than in a seat.
+const STANDS_UP := 0.11
 ## Metres at which a ride is loudest, and at which it is gone.
 const HEARD_CLOSE := 5.0
 const HEARD_FAR := 34.0
@@ -42,8 +44,8 @@ var reduced_motion := false
 ## Tests and photographs drive the clock by hand.
 var manual := false
 
-var _rider: Sprite3D
-var _guest: Sprite3D
+var _rider: Rider
+var _guest: Rider
 ## Whoever this ride gave back now rides along, in plain sight.
 var _friend := false
 var _layer: CanvasLayer
@@ -195,6 +197,8 @@ func start_ride(id: String) -> bool:
 	_held = 0.0
 	var site: Node3D = sites[id]
 	site.boarded = true
+	site.rig.see_through(true)
+	site.front.see_through(true)
 	site.rig.pose(0.0)
 	_saved = world.player.position
 	var lens: Camera3D = world.camera
@@ -203,9 +207,10 @@ func start_ride(id: String) -> bool:
 	_v_offset = lens.v_offset
 	_focus_depth = lens.focus_depth
 	_rider = _figure(site.rig.seats[0])
-	Poses.dress(_rider, "sit", world.avatar_appearance, world.avatar_equipped)
+	_wear("sit")
 	_guest = _figure(site.rig.seats[int(Catalog.ROWS[id].get("guest", 1))])
 	Poses.dress_guest(_guest, id)
+	_guest.dressed()
 	_friend = bool(guests_home.get(id, false))
 	_guest.visible = _friend
 	if _friend: _guest.modulate = Color.WHITE
@@ -235,7 +240,7 @@ func advance(delta: float) -> void:
 		_held -= delta
 		if _held <= 0.0:
 			_pose = ""
-			Poses.dress(_rider, "sit", world.avatar_appearance, world.avatar_equipped)
+			_wear("sit")
 	var left := times[_next] - clock if _next < times.size() else INF
 	hud.tick(left, _pose)
 	if left <= 0.0:
@@ -255,7 +260,7 @@ func strike(pose: String) -> void:
 	var left: float = sites[active].rig.flashes()[_next] - clock
 	if left > POSE_WINDOW or _pose == pose: return
 	_pose = pose
-	Poses.dress(_rider, pose, world.avatar_appearance, world.avatar_equipped)
+	_wear(pose)
 	hud.posed(pose)
 	cue.emit("select")
 
@@ -274,7 +279,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _fire(shot: int) -> void:
 	var rig: Node3D = sites[active].rig
 	var pose := _pose if not _pose.is_empty() else "caught"
-	if _pose.is_empty(): Poses.dress(_rider, "caught", world.avatar_appearance, world.avatar_equipped)
+	if _pose.is_empty(): _wear("caught")
 	_held = HOLD_AFTER
 	var haunted := shot == 2 and not _friend
 	_guest.visible = haunted or _friend
@@ -291,8 +296,8 @@ func _fire(shot: int) -> void:
 	_lens.near = maxf(0.1, view[0].distance_to(view[1]) - CLEAR)
 	_flash.show()
 	_developing = true
-	for figure: Sprite3D in [_rider, _guest]:
-		if figure != null: Rig.face(figure, _lens)
+	for figure: Rider in [_rider, _guest]:
+		if figure != null: figure.face(_lens)
 	sites[active].face_riders(_lens, clock)
 	var row := {"image": null, "pose": pose, "guest": haunted}
 	shots.append(row)
@@ -331,6 +336,8 @@ func _leave() -> void:
 	hud = null
 	if is_instance_valid(site):
 		site.boarded = false
+		site.rig.see_through(false)
+		site.front.see_through(false)
 		site.clock = -site.REST
 		site.rig.pose(0.0)
 	if is_instance_valid(world):
@@ -374,18 +381,22 @@ func frame_rider() -> void:
 	lens.global_position = _aim + offset
 	lens.look_at(_aim, Vector3.UP)
 	if _developing: return
-	for figure: Sprite3D in [_rider, _guest]:
-		if is_instance_valid(figure): Rig.face(figure, lens)
+	for figure: Rider in [_rider, _guest]:
+		if is_instance_valid(figure): figure.face(lens)
 	site.face_riders(lens, clock)
 
 
 # --- Pieces ---------------------------------------------------------------------
 
-func _figure(seat: Node3D) -> Sprite3D:
-	var made := Sprite3D.new()
-	made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	made.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _wear(pose: String) -> void:
+	var barred: bool = _rider.get_parent().has_meta("bar")
+	if barred or bool(Catalog.ROWS[active].get("standing", false)): Poses.dress(_rider, "plain" if pose == "sit" and not barred else pose, world.avatar_appearance, world.avatar_equipped)
+	else: Poses.dress_seated(_rider, pose, world.avatar_appearance, world.avatar_equipped)
+	_rider.dressed(STANDS_UP if barred and pose != "sit" else 0.0)
+
+
+func _figure(seat: Node3D) -> Rider:
+	var made := Rider.new()
 	seat.add_child(made)
 	return made
 

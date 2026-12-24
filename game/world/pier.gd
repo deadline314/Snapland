@@ -191,12 +191,14 @@ func _stalls(s: Kit.Sculpt) -> void:
 
 ## Festoon lines from mast to mast over the whole deck.
 func _lines(s: Kit.Sculpt) -> void:
-	var masts := [Vector3(-6.4, 0, -9.9), Vector3(9.8, 0, -9.9), Vector3(9.8, 0, 10.9), Vector3(-6.4, 0, 10.9)]
+	var masts := [Vector3(-6.4, 0, -9.9), Vector3(8.4, 0, -9.2), Vector3(8.4, 0, 8.9), Vector3(-6.4, 0, 10.9)]
 	for mast: Vector3 in masts:
 		s.tube(mast + Vector3(0, 2.4, 0), 0.1, 0.06, 4.6, CREAM, 8)
 		s.tube(mast + Vector3(0, 0.6, 0), 0.17, 0.14, 0.8, TEAL, 8)
 		s.ball(mast + Vector3(0, 4.8, 0), 0.16, BRASS)
 	for index in masts.size():
+		# None along the water: that is where the swing's chairs fly.
+		if index == 1: continue
 		_festoon(s, masts[index] + Vector3(0, 4.65, 0), masts[(index + 1) % 4] + Vector3(0, 4.65, 0), 1.1, 18)
 	_festoon(s, Vector3(1.25, 4.7, -14.6), masts[0] + Vector3(0, 4.65, 0), 0.8, 9)
 	_festoon(s, Vector3(6.75, 4.7, -14.6), masts[1] + Vector3(0, 4.65, 0), 0.6, 7)

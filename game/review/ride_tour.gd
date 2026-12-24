@@ -5,7 +5,7 @@ extends Node3D
 ## motion only: it does not play the game.
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const LongLens := preload("res://game/world/long_lens.gd")
-const Rig := preload("res://game/rides/ride_rig.gd")
+const Rider := preload("res://game/rides/rider.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 
 var options := {"rides": "", "at": "0,0.45", "power": "0.4", "shots": "0", "phase": "night"}
@@ -52,7 +52,7 @@ func _run() -> void:
 			lens.global_position = aim + offset
 			lens.look_at(aim)
 			lens.focus_depth = offset.length()
-			for rider: Sprite3D in riders: Rig.face(rider, lens)
+			for rider: Rider in riders: rider.face(lens)
 			await _shoot(out.path_join("%s-%s.png" % [id, share.replace(".", "_")]))
 			count += 1
 		if options.shots == "1":
@@ -63,7 +63,7 @@ func _run() -> void:
 				close.global_position = view[0]
 				close.look_at(view[1], rig.photo_up(0))
 				close.make_current()
-				for rider: Sprite3D in riders: Rig.face(rider, close)
+				for rider: Rider in riders: rider.face(close)
 				await _shoot(out.path_join("%s-shot%d.png" % [id, number]))
 				number += 1
 				count += 1
@@ -80,11 +80,10 @@ func _shoot(path: String) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 
 
-func _rider(seat: Node3D) -> Sprite3D:
-	var rider := Sprite3D.new()
+func _rider(seat: Node3D) -> Rider:
+	var rider := Rider.new()
 	Poses.dress(rider, "sit", Progress.appearance, Progress.equipped)
-	rider.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-
+	rider.dressed()
 	seat.add_child(rider)
 	return rider
 

@@ -2,8 +2,11 @@ extends "res://game/rides/ride_rig.gd"
 ## The big wheel on the east breakwater, twelve enamel cabins round a double
 ## rim. Built the year the old one in the clouds was written off.
 const RADIUS := 6.4
-const HUB := 8.0
+const HUB := 9.9
 const CABINS := 12
+## Where the riders' feet are under the pivot, and the rim of the tub from there.
+const SEAT := -2.42
+const BAR := Vector3(0, 0.62, 0.7)
 const NAVY := Color("#27405a")
 const SKY := Color("#8fd4ff")
 const PAINTS := [Color("#c2402f"), Color("#e0a637"), Color("#3f8f8a"), Color("#d8cdb6")]
@@ -75,28 +78,30 @@ func _shape() -> void:
 	for index in CABINS:
 		var hang := pivot("Cabin%d" % index)
 		part("Shell", _cabin(PAINTS[index % 4]), paint, hang)
-		bulb(hang, Vector3(0, -0.5, -0.55), Color("#fff0cf"), 0.0, 0.5)
-		bulb_line(hang, Vector3(-0.62, -0.36, 0.72), Vector3(0.62, -0.36, 0.72), 4, WARM, 0.2)
-		seat(hang, Vector3(-0.3 if index == 0 else 0.0, -2.02, 0.12), 0.0)
+		bulb(hang, Vector3(0, -0.62, -0.5), Color("#fff0cf"), 0.0, 0.5)
+		bulb_line(hang, Vector3(-0.62, -1.8, 0.72), Vector3(0.62, -1.8, 0.72), 4, WARM, 0.2)
+		seat(hang, Vector3(-0.3 if index == 0 else 0.0, SEAT, 0.12), 0.0, BAR)
 		_cabins.append(hang)
 	# The other half of the first cabin.
-	seat(_cabins[0], Vector3(0.36, -2.02, 0.04), 0.0)
+	seat(_cabins[0], Vector3(0.36, SEAT, 0.04), 0.0, BAR)
 
 
 func _cabin(tone: Color) -> Kit.Sculpt:
 	var s := Kit.Sculpt.new()
-	pipe(s, Vector3.ZERO, Vector3(0, -0.3, 0), 0.06, STEEL)
-	# A round hat of a roof, four posts and a tub.
-	s.tube(Vector3(0, -0.24, 0), 0.92, 0.3, 0.26, tone, 14)
-	s.tube(Vector3(0, -0.4, 0), 0.96, 0.96, 0.07, CREAM, 14)
-	for post in 4:
-		var a := TAU * post / 4 + PI * 0.25
-		pipe(s, Vector3(cos(a) * 0.78, -0.4, sin(a) * 0.78), Vector3(cos(a) * 0.74, -1.25, sin(a) * 0.74), 0.035, CREAM)
-	s.tube(Vector3(0, -1.62, 0), 0.66, 0.84, 0.72, tone, 14)
-	s.tube(Vector3(0, -1.24, 0), 0.88, 0.88, 0.08, CREAM, 14)
-	s.tube(Vector3(0, -1.72, 0), 0.8, 0.82, 0.08, CREAM, 14)
-	s.tube(Vector3(0, -2.05, 0), 0.4, 0.62, 0.16, DARK, 14)
-	s.tube(Vector3(0, -1.2, 0), 0.74, 0.74, 0.02, DARK, 14)
+	# A yoke, a small hat of a roof over the back half so faces show from above,
+	# four posts and a tub.
+	pipe(s, Vector3.ZERO, Vector3(0, -0.32, 0), 0.06, STEEL)
+	pipe(s, Vector3(-0.72, -0.34, 0), Vector3(0.72, -0.34, 0), 0.05, STEEL)
+	s.tube(Vector3(0, -0.2, -0.4), 0.7, 0.24, 0.26, tone, 14)
+	s.tube(Vector3(0, -0.36, -0.4), 0.74, 0.74, 0.07, CREAM, 14)
+	for side: float in [-1.0, 1.0]:
+		pipe(s, Vector3(side * 0.72, -0.34, 0), Vector3(side * 0.72, -1.8, 0.36), 0.035, CREAM)
+		pipe(s, Vector3(side * 0.5, -0.38, -0.7), Vector3(side * 0.56, -1.8, -0.56), 0.035, CREAM)
+	s.tube(Vector3(0, -2.17, 0), 0.66, 0.84, 0.72, tone, 14)
+	s.tube(Vector3(0, -1.79, 0), 0.88, 0.88, 0.08, CREAM, 14)
+	s.tube(Vector3(0, -2.27, 0), 0.8, 0.82, 0.08, CREAM, 14)
+	s.tube(Vector3(0, -2.6, 0), 0.4, 0.62, 0.16, DARK, 14)
+	s.tube(Vector3(0, -1.75, 0), 0.74, 0.74, 0.02, DARK, 14)
 	return s
 
 

@@ -84,17 +84,19 @@ func _shape() -> void:
 		made.mesh = chair
 		made.material_override = steel
 		hang.add_child(made)
-		seat(hang, Vector3(0, -CHAIN - 0.62, 0.0), 0.0)
+		chair(hang, Vector3(0, -CHAIN - 0.62, 0.0), 0.0)
 		_arms.append(hang)
-		bulb(hang, Vector3(0, -CHAIN + 0.95, -0.24), WARM, float(index) / CHAIRS * 4.0, 0.2)
+		bulb(hang, Vector3(0, -CHAIN + 1.0, -0.42), WARM, float(index) / CHAIRS * 4.0, 0.2)
 
 
 func _chair_mesh() -> ArrayMesh:
 	var s := Kit.Sculpt.new()
 	for side: float in [-1.0, 1.0]:
-		strut(s, Vector3(side * 0.12, 0, 0), Vector3(side * 0.34, -CHAIN + 0.7, -0.12), 0.028, STEEL.darkened(0.2))
-		strut(s, Vector3(side * 0.34, -CHAIN + 0.7, -0.12), Vector3(side * 0.34, -CHAIN + 0.05, 0.24), 0.025, STEEL)
-		strut(s, Vector3(side * 0.34, -CHAIN + 0.7, -0.12), Vector3(side * 0.34, -CHAIN, -0.28), 0.03, STEEL)
+		# The chains hold the chair by its back: nothing hangs before a face.
+		var ring := Vector3(side * 0.34, -CHAIN + 1.0, -0.42)
+		strut(s, Vector3(side * 0.12, 0, 0), ring, 0.028, STEEL.darkened(0.2))
+		strut(s, ring, Vector3(side * 0.34, -CHAIN + 0.6, -0.3), 0.03, STEEL)
+		strut(s, ring, Vector3(side * 0.34, -CHAIN, -0.3), 0.025, STEEL)
 		s.box(Vector3(side * 0.34, -CHAIN + 0.25, 0.0), Vector3(0.06, 0.06, 0.5), RED)
 	s.box(Vector3(0, -CHAIN, 0.0), Vector3(0.66, 0.07, 0.52), RED)
 	s.box(Vector3(0, -CHAIN + 0.36, -0.28), Vector3(0.66, 0.62, 0.06), CREAM)
