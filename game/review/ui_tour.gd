@@ -11,7 +11,7 @@ var options := {"screens": "", "text": "1.0", "still": "0", "region": "", "night
 var main: Node
 var out := ""
 
-const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "combat_pause", "wardrobe", "time", "time_booth", "time_taken", "ticket", "achievements", "tasks", "quest", "controls", "controls_pad", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow", "party", "party_invitation", "finale", "postcard", "postcard_visit", "visit_photo", "retake", "retake_set", "retake_practice", "job", "job_result", "marathon_result", "region_tutorials", "strip", "invite", "fail_replay", "camera"]
+const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "victory", "combat_pause", "wardrobe", "time", "time_booth", "time_taken", "ticket", "achievements", "tasks", "quest", "controls", "controls_pad", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow", "party", "party_invitation", "finale", "postcard", "postcard_visit", "visit_photo", "retake", "retake_set", "retake_practice", "job", "job_result", "marathon_result", "region_tutorials", "strip", "invite", "fail_replay", "camera"]
 
 
 func _ready() -> void:
@@ -196,6 +196,15 @@ func _open_defeat() -> void:
 	card.theme = preload("res://game/ui/paper_ui.gd").theme()
 	main.ui.add_child(card)
 	card.build({"cleared": false, "seconds": 41.6, "max_combo": 17, "hits_taken": 9, "dropped_parts": 4, "names": []}, {"parts": 0, "film": 1}, Progress.refit, "倒影大道．第三班", true, true)
+
+## The card after a fight that was won, for the first time.
+func _open_victory() -> void:
+	var card := preload("res://game/combat/combat_results.gd").new()
+	card.add_to_group("ui_tour_extra")
+	card.calm = true
+	card.theme = preload("res://game/ui/paper_ui.gd").theme()
+	main.ui.add_child(card)
+	card.build({"cleared": true, "rank": "A", "seconds": 38.2, "max_combo": 26, "hits_taken": 1, "names": []}, {"parts": 6, "film": 2, "first": true}, Progress.refit, "倒影大道．第三班", false, false)
 
 func _open_combat_pause() -> void:
 	var card := preload("res://game/combat/combat_pause.gd").new()
