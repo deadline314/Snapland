@@ -11,7 +11,7 @@ var options := {"screens": "", "text": "1.0", "still": "0", "region": "", "night
 var main: Node
 var out := ""
 
-const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "combat_pause", "wardrobe", "time", "time_booth", "time_taken", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow", "party", "party_invitation", "finale", "postcard", "postcard_visit", "visit_photo", "retake", "retake_set", "retake_practice", "job", "job_result", "marathon_result", "region_tutorials", "strip", "invite", "fail_replay", "camera"]
+const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "combat_pause", "wardrobe", "time", "time_booth", "time_taken", "ticket", "achievements", "tasks", "quest", "controls", "controls_pad", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow", "party", "party_invitation", "finale", "postcard", "postcard_visit", "visit_photo", "retake", "retake_set", "retake_practice", "job", "job_result", "marathon_result", "region_tutorials", "strip", "invite", "fail_replay", "camera"]
 
 
 func _ready() -> void:
@@ -246,7 +246,10 @@ func _open_quest() -> void:
 	main._show_quest("quest-001")
 
 func _open_controls() -> void:
-	main._show_controls()
+	main._show_controls(false)
+
+func _open_controls_pad() -> void:
+	main._show_controls(true)
 
 func _open_game_info() -> void:
 	main._show_game_info("game-001")

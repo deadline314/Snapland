@@ -13,7 +13,7 @@ const Coach = preload("res://game/ui/coach.gd")
 const PANELS := {
 	"pause": ["_show_pause"], "ticket": ["_show_ticket"], "album": ["_show_album"], "map": ["_show_map"],
 	"settings": ["_show_settings"], "wardrobe": ["_show_wardrobe"], "time": ["_show_time_panel"],
-	"achievements": ["_show_achievements"], "tasks": ["_show_tasks"], "controls": ["_show_controls"],
+	"achievements": ["_show_achievements"], "tasks": ["_show_tasks"], "controls": ["_show_controls", false], "controls pad": ["_show_controls", true],
 	"quest": ["_show_quest", "quest-001"], "invite": ["_show_game_info", "game-001"],
 	"rules": ["_show_game_rules", "game-001"], "region games": ["_show_region_games"],
 	"exploration": ["_show_exploration", "explore-3"], "rift": ["_open_rift", "welcome", "底片層"],

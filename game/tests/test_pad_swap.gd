@@ -38,6 +38,7 @@ func _run() -> void:
 	await _frames(6)
 	_check_bindings()
 	await _check_walk()
+	await _check_camera()
 	await _check_round()
 	await _check_idle_pad()
 	await _check_fight()
@@ -76,6 +77,28 @@ func _check_walk() -> void:
 	_check(_push().x < -0.5, "the pad walks again under another number")
 	_check(Prompts.pad, "the keys on screen follow the pad")
 	await _stick(3, 0.0)
+
+
+## The hand camera follows the pad in use, not the first one.
+func _check_camera() -> void:
+	await _tap(2, JOY_BUTTON_X)
+	_check(_main.modal_kind == "camera", "X on pad 2 raises the camera")
+	if _main.modal_kind != "camera": return
+	var camera: Control = _main.photo_park.camera
+	await _frames(20)
+	var turn: float = camera.turn
+	await _stick(2, 1.0)
+	_check(camera.turn > turn, "the stick of pad 2 turns the camera")
+	await _stick(2, 0.0)
+	var height: float = camera.height
+	await _button(2, JOY_BUTTON_RIGHT_SHOULDER, true)
+	_check(not is_equal_approx(camera.height, height), "RB on pad 2 zooms")
+	await _button(2, JOY_BUTTON_RIGHT_SHOULDER, false)
+	await _tap(2, JOY_BUTTON_B)
+	for frame in 300:
+		if _main.modal_kind == "": break
+		await get_tree().process_frame
+	_check(_main.modal_kind == "", "B on pad 2 puts the camera away")
 
 
 func _check_round() -> void:

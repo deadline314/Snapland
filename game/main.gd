@@ -4473,11 +4473,23 @@ func _interact_nearest() -> void:
 	if not world.nearest.is_empty():
 		world.interact()
 
-func _show_controls() -> void:
+## One device at a time: both lists together do not fit a small window.
+func _show_controls(pad := InputPrompts.pad) -> void:
 	var body := _open("操作速查","鍵盤與手把","controls")
-	body.add_child(Paper.section_title("移動與互動"))
-	body.add_child(Paper.label("移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F　·　舉起相機：R",20))
-	body.add_child(Paper.label("衣櫃：C　·　時段：T　·　員工證：M　·　暫停：Esc",20))
+	var lines := [
+		"移動：左搖桿　·　互動：A　·　返回：B　·　舉起相機：X　·　暫停：Menu",
+		"拍照的時候：左搖桿轉方向　·　LB、RB 調遠近　·　十字鍵換姿勢　·　A 拍照",
+		"大部分的小遊戲：左搖桿或十字鍵選方向　·　動作按 A，第二個動作按 X 或 Y",
+		"戰鬥的時候：X 斬擊　·　Y 重擊　·　A 或 B 閃避　·　RB 快門",
+	] if pad else [
+		"移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F　·　舉起相機：R",
+		"衣櫃：C　·　時段：T　·　員工證：M　·　暫停：Esc",
+	]
+	body.add_child(Paper.section_title("用手把玩" if pad else "用鍵盤玩"))
+	for line: String in lines: body.add_child(Paper.label(line,20))
+	var other := Paper.button("看鍵盤的按鍵" if pad else "看手把的按鍵",_show_controls.bind(not pad),modal_footer)
+	other.name="ControlsOtherButton"
+	other.tooltip_text="換成看另一種的按鍵"
 	_back(body)
 
 func _append_photo_snapshot() -> void:

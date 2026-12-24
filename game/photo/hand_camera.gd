@@ -321,10 +321,12 @@ func advance(delta: float) -> void:
 
 func _steer(delta: float) -> void:
 	if _closing: return
-	var push := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	# The pad used last holds the camera, whatever its number is.
+	var pad := maxi(Prompts.device, 0)
+	var push := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
 	if push.length() < 0.25: push = Vector2.ZERO
 	push += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
-	var closer := float(Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_physical_key_pressed(KEY_Q) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER))
+	var closer := float(Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(pad, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_physical_key_pressed(KEY_Q) or Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_SHOULDER))
 	look(push * delta * Vector2(0.9, -0.5))
 	zoom(-closer * delta * 3.2)
 
