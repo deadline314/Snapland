@@ -126,6 +126,7 @@ class RuntimeResultContractTests(unittest.TestCase):
                 "arcade driver tests": 180,
                 "avatar renderer tests": 240,
                 "figure scale tests": 240,
+                "first half hour tests": 240,
                 "pixel UI shell tests": 240,
                 "pixel tutorial page tests": 240,
                 "region travel tests": 180,

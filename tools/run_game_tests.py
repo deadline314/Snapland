@@ -30,6 +30,8 @@ SUITE_TIMEOUT_SECONDS = {
     # Leaves every arcade game untouched for fifty seeded rounds.
     "arcade driver tests": 180,
     "retake panel tests": 180,
+    # Walks about ten minutes of play through the real park.
+    "first half hour tests": 240,
 }
 
 # Each half visits the entire range of districts, so adding a new district
@@ -218,6 +220,7 @@ PASS_MARKERS = {
     "postcard route tests": "PASS: postcard route at permanent landmarks, navigation and shutter lifecycle",
     "story lines tests": "PASS: story lines fit their paper",
     "curtain call tests": "PASS: curtain call eligibility, audience, autograph, rollback and immutable encore",
+    "first half hour tests": "PASS: first half hour, title to second district",
     "closing party tests": "PASS: closing party eligibility, staging, controls, save, album and replay",
     "postcard sources tests": "PASS: 180 normal sources, 47 landmarks, ten districts and replayable actions",
     "theatre programme tests": "PASS: theatre programme, album, counters, persistence and exit",
@@ -481,6 +484,7 @@ def build_checks(executable: str) -> list[tuple[str, list[str]]]:
         ("postcard route tests", common + ["--fixed-fps", "60", "res://game/review/postcard_route.tscn"]),
         ("story lines tests", common + ["--fixed-fps", "60", "res://game/review/story_lines.tscn"]),
         ("curtain call tests", common + ["--fixed-fps", "60", "res://game/review/curtain_call.tscn"]),
+        ("first half hour tests", common + ["--fixed-fps", "30", "res://game/review/first_half_hour.tscn"]),
         ("closing party tests", common + ["--fixed-fps", "60", "res://game/review/closing_night.tscn"]),
         ("postcard sources tests", common + ["--script", "res://game/tests/test_postcard_sources.gd"]),
         ("theatre programme tests", common + ["res://game/review/theatre_programme.tscn"]),

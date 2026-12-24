@@ -49,8 +49,9 @@ func _moved(button: BaseButton, pointer: bool) -> void:
 
 
 ## During play the buttons on a board belong to the minigame, which scores them itself.
+## A button that starts the park over leaves with it before its sound is due.
 func _listening() -> bool:
-	return is_instance_valid(director) and not director.is_playing_round()
+	return is_instance_valid(director) and director.is_inside_tree() and not director.is_playing_round()
 
 
 static func _is_back(button: BaseButton) -> bool:
