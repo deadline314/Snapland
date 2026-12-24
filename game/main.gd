@@ -283,15 +283,15 @@ func show_title() -> void:
 	if not Progress.load_news.is_empty(): _save_line(Progress.load_news,true)
 	Progress.load_news=""
 
-## The three newest stickers the player printed, newest first.
+## The newest stickers the player printed, newest first: they ride the title's wheel.
 func _title_prints() -> Array[Texture2D]:
 	var found: Array[Texture2D]=[]
-	for index in range(Progress.prints.size()-1,maxi(-1,Progress.prints.size()-4),-1):
+	for index in range(Progress.prints.size()-1,maxi(-1,Progress.prints.size()-13),-1):
 		var picture:=StickerMachine.thumbnail(str(Progress.prints[index].frame))
 		if picture!=null: found.append(picture)
 	return found
 
-## The still covers the park, so nothing behind it needs to run or draw.
+## The title has a small park of its own, so nothing behind it needs to run or draw.
 func _back_to_title() -> void:
 	hud.hide()
 	world.blocked=true
@@ -305,6 +305,7 @@ func _back_to_title() -> void:
 
 func _leave_title() -> void:
 	if not is_instance_valid(title_screen): return
+	title_screen.say_goodbye(ui)
 	title_screen.queue_free()
 	title_screen=null
 	get_viewport().disable_3d=false
