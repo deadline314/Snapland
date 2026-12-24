@@ -7,6 +7,7 @@ const Catalog := preload("res://game/rides/ride_catalog.gd")
 const Front := preload("res://game/rides/ride_front.gd")
 const Rig := preload("res://game/rides/ride_rig.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
+const PropTouch := preload("res://game/world/prop_touch.gd")
 ## A full ride still keeps a seat or two free.
 const FULL := 0.8
 ## Seconds between arms down and arms up.
@@ -167,6 +168,14 @@ func _block() -> void:
 		_box(body, Vector3(area.get_center().x, 1.0, area.get_center().y), Vector3(area.size.x, 2.4, area.size.y))
 	_box(body, (row.booth as Vector3) + Vector3(0, 1.0, 0), Vector3(1.9, 2.4, 1.2))
 	for side: float in [-1.0, 1.0]: _box(body, (row.gate as Vector3) + Vector3(side * 1.75, 1.0, -0.75), Vector3(0.45, 2.4, 0.45))
+	_answer("flash", row.booth, 1.5)
+	for side: float in [-1.0, 1.0]: _answer("lamp", (row.gate as Vector3) + Vector3(side * 1.75, 0.0, -0.75), 0.9)
+
+
+## Whoever bumps into the machine or a gate post gets an answer.
+func _answer(kind: String, at: Vector3, reach: float) -> void:
+	var park := get_parent().get("world") as Node3D
+	if park != null: PropTouch.add(park, kind, park.to_local(to_global(at)), reach, 1.4)
 
 
 func _box(body: StaticBody3D, at: Vector3, size: Vector3) -> void:
