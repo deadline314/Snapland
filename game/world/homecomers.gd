@@ -97,17 +97,31 @@ static func portrait(id: String, cell: String) -> Array:
 	return [load(path), Rect2(area[0], area[1], area[2], area[3]), float(area[4])]
 
 
-## Their face for the album: the head of the standing figure.
+## Their head, for a small picture beside a line.
 static func face(id: String) -> Texture2D:
-	var row := person(id)
-	var path := ART % str(row.get("look", ""))
-	if row.is_empty() or not ResourceLoader.exists(path): return null
-	var cell: Array = table().looks[row.look.get_slice("_", 0)].cells.look
+	return _upper(id, "look", 0.56)
+
+
+## Down to the knees, posing: how a photograph shows them.
+static func bust(id: String) -> Texture2D:
+	return _upper(id, "pose", 0.84)
+
+
+static func _upper(id: String, cell: String, share: float) -> Texture2D:
+	var part := portrait(id, cell)
+	if part.is_empty(): return null
 	var cut := AtlasTexture.new()
-	cut.atlas = load(path)
-	var side := minf(float(cell[2]), float(cell[3]) * 0.62)
-	cut.region = Rect2(cell[0] + (cell[2] - side) * 0.5, cell[1], side, side)
+	cut.atlas = part[0]
+	cut.region = Rect2(part[1].position, Vector2(part[1].size.x, roundf(part[1].size.y * share)))
 	return cut
+
+
+## Metres their standing pictures are taller than the sitting one.
+static func sink(id: String) -> float:
+	var row := person(id)
+	if row.is_empty(): return 0.0
+	var cells: Dictionary = table().looks[row.look.get_slice("_", 0)].cells
+	return (float(cells.look[3]) - float(cells.sit[3])) / float(table().pixels_per_metre)
 
 
 ## Their picture on a plain sprite, feet at the origin.
@@ -229,7 +243,7 @@ func advance(delta: float, at: Vector3) -> void:
 	if _wait <= 0.0 and not gathered:
 		_wait = SPAWN_EVERY
 		if figures.size() < wanted(): _invite(at, false)
-	_listen(at)
+	_listen(at, delta)
 
 
 # --- Coming and going ----------------------------------------------------------------
@@ -243,9 +257,8 @@ func _invite(at: Vector3, anywhere: bool) -> void:
 	# Now and then somebody has company.
 	if _next.is_empty() and figures.size() < wanted() and _rng.randf() < 0.4:
 		var other := _choose()
-		var beside := spot + Vector3(0.95, 0, 0.35)
-		beside.y = world.ground_surface_y(beside)
-		if not other.is_empty() and stand_ok(beside): _stand(other, beside).leader = made
+		var place := beside(made)
+		if not other.is_empty() and place.is_finite(): _stand(other, Vector3(place.x, world.ground_surface_y(place), place.z)).leader = made
 
 
 ## The one the player has just photographed back: a step away, glad about it.
@@ -342,14 +355,27 @@ func stand_ok(spot: Vector3) -> bool:
 
 ## A place to stop: clear of stalls, talk spots and each other.
 func free_spot(spot: Vector3, who: Visitor = null) -> bool:
-	if not stand_ok(spot): return false
-	for list: Array in [world.points, world.talk_spots]:
-		for point: Dictionary in list:
-			var there: Vector3 = point.position
-			if absf(there.x - spot.x) < CLEAR_OF_POINTS and absf(there.z - spot.z) < CLEAR_OF_POINTS: return false
+	if not stand_ok(spot) or in_front(spot): return false
 	for other in figures:
 		if other != who and Vector2(other.position.x - spot.x, other.position.z - spot.z).length() < ELBOW: return false
 	return not _solid(spot + Vector3(0, 0.55, 0), spot + Vector3(0, 0.55, 0.01))
+
+
+## Right before a stall, a door or somebody the player wants to talk to.
+func in_front(spot: Vector3) -> bool:
+	for list: Array in [world.points, world.talk_spots]:
+		for point: Dictionary in list:
+			var there: Vector3 = point.position
+			if absf(there.x - spot.x) < CLEAR_OF_POINTS and absf(there.z - spot.z) < CLEAR_OF_POINTS: return true
+	return false
+
+
+## Where somebody's company stands: at one side or the other, never before a stall.
+func beside(who: Visitor) -> Vector3:
+	for side: float in [-0.95, 0.95] if who._left else [0.95, -0.95]:
+		var spot := who.position + Vector3(side, 0, 0.35)
+		if stand_ok(spot) and not in_front(spot): return spot
+	return Vector3.INF
 
 
 ## Straight on without a wall, a drop or water on the way.
@@ -393,15 +419,16 @@ func errand(who: Visitor) -> Vector3:
 
 # --- Talking -------------------------------------------------------------------------
 
-func _listen(at: Vector3) -> void:
+func _listen(at: Vector3, delta := 0.0) -> void:
 	if is_instance_valid(speaking):
 		var gap := Vector2(speaking.position.x - at.x, speaking.position.z - at.z).length()
-		speaking.talk -= get_process_delta_time()
+		speaking.talk -= delta
 		if speaking.talk > 0.0 and gap < FORGET and not world.blocked and not gathered: return
 		_hush()
 	if world.blocked or gathered or not world.nearest.is_empty() or is_instance_valid(world.ride_host) and world.ride_host.is_riding(): return
 	for figure in figures:
-		if figure.told or Vector2(figure.position.x - at.x, figure.position.z - at.z).length() > HEAR: continue
+		# Nobody stops for a chat in a doorway.
+		if figure.told or in_front(figure.position) or Vector2(figure.position.x - at.x, figure.position.z - at.z).length() > HEAR: continue
 		speaking = figure
 		figure.told = true
 		figure.talk = TALK
@@ -560,12 +587,15 @@ class Visitor extends Node3D:
 		_rest -= delta
 		if _rest > 0.0 or _park._still: return
 		if is_instance_valid(leader):
-			var beside: Vector3 = leader.position + Vector3(0.95 if not leader._left else -0.95, 0, 0.35)
-			if beside.distance_to(position) > 1.3 and _park.stand_ok(beside) and _park.way_clear(position, beside): _goal = beside
-			else: _pause(0.5)
-			return
+			var beside: Vector3 = _park.beside(leader)
+			if beside.is_finite() and beside.distance_to(position) > 1.3 and _park.way_clear(position, beside):
+				_goal = beside
+				return
+			if not _park.in_front(position):
+				_pause(0.5)
+				return
 		_goal = _park.errand(self)
-		if not _goal.is_finite(): _pause(2.0)
+		if not _goal.is_finite(): _pause(0.3 if _park.in_front(position) else 2.0)
 
 	func _walk(delta: float, player: Vector3) -> void:
 		var flat := Vector3(_goal.x - position.x, 0, _goal.z - position.z)
@@ -575,7 +605,7 @@ class Visitor extends Node3D:
 			position.z = _goal.z
 			_goal = Vector3.INF
 			_settle()
-			if not _posing: _pause(_park._rng.randf_range(2.5, 6.5))
+			if not _posing: _pause(0.5 if _park.in_front(position) else _park._rng.randf_range(2.5, 6.5))
 			return
 		var way := flat.normalized()
 		var next := position + way * reach

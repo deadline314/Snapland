@@ -25,6 +25,7 @@ const RegionRoutes = preload("res://game/core/region_routes.gd")
 const FailReplayViewer = preload("res://game/ui/fail_replay_viewer.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const StickerMachine = preload("res://game/photo/sticker_machine.gd")
+const Stamps = preload("res://game/photo/stamp_book.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 ## Each album category is a postage stamp of its own colour.
@@ -721,17 +722,19 @@ func _photo_tile(entry: Dictionary) -> Control:
 	content_row.add_child(photo_frame)
 	var texture: Texture2D = null
 	if entry.has("print_frame"): texture = StickerMachine.thumbnail(str(entry.print_frame))
-	elif entry.has("homecomer"): texture = Homecomers.face(str(entry.homecomer)) if collected else null
+	elif entry.has("homecomer"): texture = Homecomers.bust(str(entry.homecomer)) if collected else null
 	elif collected: texture = _fail_texture(str(entry.fail_game)) if entry.has("fail_game") else _saved_texture(str(entry.id))
 	if texture!=null:
+		if entry.has("homecomer"): photo_frame.add_child(_backdrop())
 		var thumbnail := TextureRect.new()
 		thumbnail.texture=texture
 		thumbnail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED if entry.has("print_frame") else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED if entry.has("print_frame") or entry.has("homecomer") else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		thumbnail.custom_minimum_size=Vector2.ZERO if compact_layout else Vector2(180.0/menu_scale,92.0/menu_scale)
 		thumbnail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		thumbnail.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		if entry.has("homecomer"): thumbnail.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 		photo_frame.add_child(thumbnail)
 	else:
 		var fallback_text := "照片糊了" if collected else ("空的" if entry.has("homecomer") else "還沒拍")
@@ -954,6 +957,16 @@ func _blank_tile() -> Control:
 	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	blank.add_child(label)
 	return blank
+
+## The curtain of the zone's sticker machine, behind somebody who came back.
+func _backdrop() -> TextureRect:
+	var cloth := TextureRect.new()
+	cloth.name="HomecomerBackdrop"
+	cloth.texture=Stamps.art("bg_"+_region)
+	cloth.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	cloth.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	cloth.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	return cloth
 
 func _saved_texture(photo_id: String) -> Texture2D:
 	var saved := _read_thumbnail(photo_id)

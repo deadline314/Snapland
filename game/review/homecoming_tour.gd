@@ -1,7 +1,8 @@
 extends Node
 ## Photographs the people the stickers brought back, in the real park.
 ## Arguments after `--`: `people=180 spots=plaza,harbor,candy night=0 wait=240
-## look=stroll,talk,photo,album,gain rides=coaster,wheel quality=low`. counts.txt holds how many were out
+## look=stroll,talk,photo,album,gain rides=coaster,wheel quality=low`. `look=seats` also
+## cuts out who sits in a ride at ten moments of a run, three of them posing. counts.txt holds how many were out
 ## and what a frame cost with and without them. A picture survey, not a playtest.
 const MainScene := preload("res://game/main.tscn")
 const Rides := preload("res://game/rides/ride_catalog.gd")
@@ -107,6 +108,8 @@ func _visit(spot: String) -> void:
 ## The machine from its gate, then the pictures its own camera takes.
 func _ride(id: String) -> void:
 	var host: Node3D = main.world.ride_host
+	if DistrictSites.SITES.has(str(Rides.ROWS[id].zone)): main.world.district_host.ensure(str(Rides.ROWS[id].zone))
+	if not host.sites.has(id): host._raise(id)
 	main.world.place_player(Rides.gate_point(id) + Vector3(0, 0.1, 0.6))
 	await _frames(40)
 	var site: Node3D = host.sites[id]
@@ -118,9 +121,23 @@ func _ride(id: String) -> void:
 		push_error("Could not board " + id)
 		return
 	host.manual = true
-	while host.is_riding() and host.shots.size() < 4 and host.clock < site.rig.seconds - 0.2:
+	var close: bool = options.look.contains("seats")
+	var sheet := Image.create(420 * 5, 420 * 2, false, Image.FORMAT_RGB8)
+	var cut := 0
+	while host.is_riding() and host.clock < site.rig.seconds - 0.2 and (close or host.shots.size() < 4):
+		var next: float = site.rig.flashes()[host.shots.size()] - host.clock if host.shots.size() < 4 else INF
+		if close and next < 1.0: host.strike(["cheer", "wave", "camera", ""][host.shots.size()])
 		host.advance(0.05)
 		await get_tree().process_frame
+		if not close or cut > 9 or host.clock < site.rig.seconds * (cut + 0.5) / 10.0: continue
+		await RenderingServer.frame_post_draw
+		var picture := get_viewport().get_texture().get_image()
+		picture.convert(Image.FORMAT_RGB8)
+		var middle: Vector2 = main.world.camera.unproject_position(site.rig.seats[0].global_position + Vector3(0, 0.6, 0))
+		var part := Rect2i(Vector2i(middle) - Vector2i(210, 210), Vector2i(420, 420)).intersection(Rect2i(Vector2i.ZERO, picture.get_size()))
+		sheet.blit_rect(picture, part, Vector2i(cut % 5, cut / 5) * 420)
+		cut += 1
+	if close: sheet.save_jpg(out.path_join("seats-%s.jpg" % id), 0.9)
 	for number in host.shots.size():
 		if host.shots[number].image != null: host.shots[number].image.save_png(out.path_join("ride-%s-%d.png" % [id, number + 1]))
 	host.end_ride()

@@ -6,8 +6,10 @@ const Homecomers := preload("res://game/world/homecomers.gd")
 const Park := preload("res://game/world/park_world.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Sites := preload("res://game/world/district_sites.gd")
+const Poses := preload("res://game/photo/pose_book.gd")
+const Rider := preload("res://game/rides/rider.gd")
 const ZONES := ["welcome", "harbor", "candy", "nightmarket", "circus", "toy", "garden", "hotel", "sky", "cinema"]
-const CELLS := ["walk", "pass", "look", "pose", "own"]
+const CELLS := ["walk", "pass", "look", "pose", "own", "sit"]
 var failures: Array[String] = []
 var _heard: Array[String] = []
 
@@ -48,9 +50,9 @@ func _check_table() -> void:
 	var names := {}
 	for person: Dictionary in Residents.table().people.values(): names[str(person.name)] = true
 	_check((table.people as Dictionary).keys() == ZONES, "every zone has its list, in the order of the save")
-	_check((table.looks as Dictionary).size() >= 24, "at least 24 different people were painted")
+	_check((table.looks as Dictionary).size() >= 36, "at least 36 different people were painted")
 	for look: String in table.looks:
-		for turn in 3:
+		for turn in 5:
 			var path := Homecomers.ART % ("%s_%d" % [look, turn])
 			_check(ResourceLoader.exists(path), path + " exists")
 			if not ResourceLoader.exists(path): continue
@@ -148,6 +150,8 @@ func _check_talk(world: Park, people: Homecomers) -> void:
 	people.spoke.connect(func(figure: Node3D, _name: String, line: String) -> void: _heard.append(line if figure != null else ""))
 	world.nearest = {}
 	var figure: Homecomers.Visitor = people.figures[0]
+	for other in people.figures:
+		if not people.in_front(other.position): figure = other
 	for other in people.figures: other.told = other != figure
 	figure._goal = Vector3.INF
 	people._listen(figure.position + Vector3(1.0, 0, 0))
@@ -183,9 +187,31 @@ func _check_still(world: Park, people: Homecomers) -> void:
 	people.set_reduced_motion(false)
 
 
+## Changing pose over and over never sinks the player into the car, and nobody's
+## face is behind a backrest or a rim.
+func _check_seated(host: Node3D) -> void:
+	for id: String in ["pier_coaster", "sky_wheel", "pier_swing"]:
+		if not host.sites.has(id): host._raise(id)
+		var rig: Node3D = host.sites[id].rig
+		var figure := Rider.new()
+		rig.seats[0].add_child(figure)
+		var heads: Array[float] = []
+		for turn in 4:
+			for pose: String in ["sit", "cheer"]:
+				Poses.dress(figure, pose, {}, {})
+				figure.dressed()
+				figure.face(host.world.camera)
+				if pose == "sit": heads.append(figure.global_transform.origin.y + (figure.offset.y + figure.region_rect.size.y * 0.5) * figure.pixel_size)
+		_check(heads.all(func(top: float) -> bool: return absf(top - heads[0]) < 0.01), "%s: the player stays at the same height after every pose" % id)
+		_check(figure.region_rect.size.y * figure.pixel_size > 0.9, "%s: more than the head shows above the bar" % id)
+		figure.queue_free()
+	_check(host.sites.pier_swing.rig.seats.all(func(seat: Node3D) -> bool: return seat.has_meta("open")), "no chair of the swing covers a face")
+
+
 ## The seats fill with the stickers; the player's and the one that was never empty stay free.
 func _check_rides(world: Park, people: Homecomers) -> void:
 	var host: Node3D = world.ride_host
+	_check_seated(host)
 	for id in ["pier_coaster", "pier_swing", "harbor_ship"]:
 		if not host.sites.has(id): host._raise(id)
 		var site: Node3D = host.sites[id]
@@ -207,7 +233,7 @@ func _check_rides(world: Park, people: Homecomers) -> void:
 func _in_the_way(world: Park, people: Homecomers) -> Dictionary:
 	var found := {}
 	for figure in people.figures:
-		if figure._goal.is_finite() or is_instance_valid(figure.leader): continue
+		if figure._goal.is_finite(): continue
 		for point: Dictionary in world.points:
 			if Vector2(point.position.x - figure.position.x, point.position.z - figure.position.z).length() <= 1.0: found[figure.id] = str(point.id)
 	return found
