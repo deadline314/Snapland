@@ -1,11 +1,13 @@
 extends Control
 ## First screen of the game: the park running in the background, the name as two
-## strips of sticker pictures, and four lines to choose from. It follows the
+## strips of sticker pictures, and a few lines to choose from. It follows the
 ## computer's clock, and opens by running up to the present hour. With reduced
 ## motion everything stands still at that hour.
 
 signal continue_requested
 signal new_requested
+## Two to four people on this computer.
+signal party_requested
 signal settings_requested
 signal quit_requested
 
@@ -19,6 +21,8 @@ const Farewell = preload("res://game/ui/title_farewell.gd")
 ## The opening starts this many hours back and catches up in this many seconds.
 const RUN_BACK := 9.0
 const RUN_SECONDS := 3.4
+## Height of the key hints at the foot of the screen.
+const LEGEND := 34.0
 
 var _menu: VBoxContainer
 var _ask: VBoxContainer
@@ -28,6 +32,9 @@ var _veil: ColorRect
 var _status: Label
 var _has_shift := false
 var _photos := 0
+## Nobody started the story yet, but people have played together.
+var _shared := false
+var _opened := false
 var _run := 0.0
 var _tick := 0.0
 
@@ -42,10 +49,14 @@ func _init() -> void:
 func setup(has_shift: bool, photos: int, prints: Array[Texture2D] = []) -> void:
 	_has_shift = has_shift
 	_photos = photos
+	_shared = photos == 0 and not prints.is_empty()
 	if PaperMotion.has_display(): _stage.build(prints)
-	_run = RUN_SECONDS if PaperMotion.enabled() else 0.0
+	# The opening runs once; coming back from playing together finds the park as it is.
+	if not _opened:
+		_opened = true
+		_run = RUN_SECONDS if PaperMotion.enabled() else 0.0
+		_name.open(Clock.phase(Clock.hour()), RUN_SECONDS * 0.45)
 	_follow_clock()
-	_name.open(Clock.phase(Clock.hour()), RUN_SECONDS * 0.45)
 	_layout()
 	_show_menu()
 
@@ -74,6 +85,7 @@ func _ready() -> void:
 	_menu = _list("TitleMenu")
 	_entry(_menu, "繼續玩", "回到上次離開的地方", continue_requested.emit, "TitleContinue")
 	_entry(_menu, "從頭開始", "把進度清掉，重新來過", _new_shift, "TitleNew")
+	_entry(_menu, "一起玩", "兩到四個人用同一台電腦玩", party_requested.emit, "TitleParty")
 	_entry(_menu, "設定", "聲音、畫面和輔助", settings_requested.emit, "TitleSettings")
 	_entry(_menu, "離開", "關閉遊戲", quit_requested.emit, "TitleQuit")
 	_ask = _list("TitleAsk")
@@ -152,21 +164,28 @@ func _layout() -> void:
 	_name.position = Vector2(margin, roundf(size.y * (0.02 if compact else 0.035)))
 	_name.size = _name.extent()
 	_status.add_theme_font_size_override("font_size", ceili(16.0 * words))
+	var top := _name.position.y + _name.extent().y * _name.scale.y + (10.0 if compact else 18.0)
+	var gap := float(_menu.get_theme_constant("separation"))
+	# Five lines share what is left above the key hints.
+	var share := (size.y - LEGEND - top) / 5.0 - gap
 	for list: VBoxContainer in [_menu, _ask]:
 		for node: Control in list.get_children():
 			if node is Button:
-				node.add_theme_font_size_override("font_size", roundi(24.0 * words) if compact else roundi(36.0 * minf(Paper.text_scale(), 1.0 if factor >= 1.0 else 1.25) / factor))
-				node.custom_minimum_size = Vector2(0, maxf(44.0 / factor, 48.0 if compact else 54.0))
+				node.add_theme_font_size_override("font_size", roundi(24.0 * words) if compact else roundi(minf(36.0 * minf(Paper.text_scale(), 1.0 if factor >= 1.0 else 1.25) / factor, share * 0.58)))
+				node.custom_minimum_size = Vector2(0, maxf(44.0 / factor, 48.0 if compact else minf(54.0, share)))
 			else:
 				node.add_theme_font_size_override("font_size", roundi(20.0 * words))
 		list.size = Vector2(maxf(340.0, 260.0 * words), 0.0)
-		list.position = Vector2(margin + 8.0, _name.position.y + _name.extent().y * _name.scale.y + (10.0 if compact else 22.0))
+		list.position = Vector2(margin + 8.0, top)
 	_say()
 
 
 ## The line in the corner, under everything else.
 func _say() -> void:
-	_status.text = "%s，拍貼本裡有 %d 張" % [Clock.greeting(Clock.hour()), _photos] if _has_shift else "%s，拍貼本還是空的" % Clock.greeting(Clock.hour())
+	var book := "拍貼本裡有 %d 張" % _photos if _has_shift else "拍貼本還是空的"
+	# Only stickers from the machine so far: "0" would look as if they were gone.
+	if _shared: book = "拍貼本裡有大家拍的拍貼"
+	_status.text = Clock.greeting(Clock.hour()) + "，" + book
 	_status.size = _status.get_combined_minimum_size()
 	# Beside the name in a tall window, under everything when the name takes the whole width.
 	var low := _name.flat

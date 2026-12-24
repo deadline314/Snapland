@@ -50,6 +50,8 @@ const CLOTHS := ["welcome", "candy", "circus", "sky", "nightmarket", "harbor", "
 var hour := 12.0: set = set_hour
 var _room: SubViewport
 var _view: TextureRect
+## Where the wheel's pictures were drawn; its texture stays in use.
+var _prints: SubViewport
 var _light: DirectionalLight3D
 var _air: Environment
 var _sky: ShaderMaterial
@@ -94,6 +96,7 @@ func _ready() -> void:
 	_view.material = water
 	add_child(_view)
 	resized.connect(_fit)
+	visibility_changed.connect(_rest)
 	get_window().size_changed.connect(_fit)
 	_fit()
 
@@ -101,6 +104,9 @@ func _ready() -> void:
 ## `prints`: the player's own stickers, newest first.
 func build(prints: Array[Texture2D]) -> void:
 	_moving = PaperMotion.enabled()
+	if _wheel != null:
+		_rehang(prints)
+		return
 	var level := RenderQuality.profile(Progress.settings.get("render_quality", ""))
 	RenderQuality.apply_viewport(_room, level)
 	_set_the_light(level)
@@ -223,6 +229,8 @@ func _print_all(prints: Array[Texture2D]) -> Texture2D:
 	room.disable_3d = true
 	room.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(room)
+	if is_instance_valid(_prints): _prints.queue_free()
+	_prints = room
 	for index in GRID * GRID:
 		var sheet: Control = Sheet.new()
 		sheet.theme = preload("res://game/ui/paper_ui.gd").theme()
@@ -266,6 +274,16 @@ func _hang(sheet: Texture2D, own: int) -> void:
 		_cards.append(card)
 		# A new album still has a few curtains nobody has opened.
 		_shows.append(CURTAIN if own < Wheel.CABINS and index % 4 == 2 else index)
+		_show(index, _shows[index])
+	_next = Wheel.CABINS
+
+
+## Back from the sticker machine: the newest pictures go up first.
+func _rehang(prints: Array[Texture2D]) -> void:
+	var sheet := _print_all(prints)
+	for paint in _paint: paint.albedo_texture = sheet
+	for index in _shows.size():
+		_shows[index] = CURTAIN if prints.size() < Wheel.CABINS and index % 4 == 2 else index
 		_show(index, _shows[index])
 	_next = Wheel.CABINS
 
@@ -370,6 +388,13 @@ func _send_up() -> void:
 		_show(goal, picture))
 	fly.tween_property(_cards[goal], "scale", Vector3.ONE * 1.22, 0.1)
 	fly.tween_property(_cards[goal], "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Nothing is drawn while something else covers the title.
+func _rest() -> void:
+	if _room == null: return
+	if not is_visible_in_tree(): _room.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	else: _room.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _moving else SubViewport.UPDATE_ONCE
 
 
 # --- Size -----------------------------------------------------------------------

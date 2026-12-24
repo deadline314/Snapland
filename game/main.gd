@@ -276,12 +276,42 @@ func show_title() -> void:
 	ui.move_child(title_screen,overlay.get_index())
 	title_screen.continue_requested.connect(_leave_title)
 	title_screen.new_requested.connect(_start_over)
+	title_screen.party_requested.connect(_show_party)
 	title_screen.settings_requested.connect(_show_settings)
 	title_screen.quit_requested.connect(_quit_game)
-	title_screen.setup(Progress.prologue_seen or Progress.intro_seen or Progress.normal_count()>0,Progress.normal_count(),_title_prints())
+	_fill_title()
 	_back_to_title()
 	if not Progress.load_news.is_empty(): _save_line(Progress.load_news,true)
 	Progress.load_news=""
+
+## A sticker alone is something to go back to as well: people may have played
+## together before anybody started the story.
+func _fill_title() -> void:
+	title_screen.setup(Progress.prologue_seen or Progress.intro_seen or Progress.normal_count()>0 or not Progress.prints.is_empty(),Progress.normal_count(),_title_prints())
+
+## People playing together on this computer. It covers the title like a sticker
+## machine does, and is loaded only when somebody asks for it.
+func _show_party() -> void:
+	if quitting or modal_kind!="" or not is_instance_valid(title_screen): return
+	var scene: GDScript=load("res://game/minigames/party/party_screen.gd")
+	if scene==null:
+		push_error("The party screen could not be loaded")
+		return
+	var party: Control=scene.new()
+	party.setup({"audio":audio,"save":Progress,"directory":_photo_directory(),"still":bool(Progress.settings.get("reduced_motion",false))})
+	party.closed.connect(_hide_party.bind(party))
+	modal_kind="machine"
+	title_screen.hide()
+	hint_line.hide()
+	ui.add_child(party)
+
+func _hide_party(party: Control) -> void:
+	party.queue_free()
+	modal_kind=""
+	hint_line.show()
+	title_screen.show()
+	_fill_title()
+	_back_to_title()
 
 ## The newest stickers the player printed, newest first: they ride the title's wheel.
 func _title_prints() -> Array[Texture2D]:
