@@ -44,6 +44,30 @@ const ANSWERS := {
 	"cable": [&"ui_move", 0.0, Bit.SPARK, 6, ["#ffd08a", "#ffffff"], 0.5, 0.055, 0.0],
 	"paper": [&"step_dirt", 0.3, Bit.PAPER, 5, ["#fff2c7", "#f2d9b0", "#e9b8a0"], 1.8, 0.16, 0.0],
 	"ribbon": [&"step_dirt", 0.2, Bit.PAPER, 7, ["#e8705c", "#ffd08a", "#64b9bd"], 1.6, 0.11, 0.0],
+	# What the districts are furnished with.
+	"stand": [&"game_touch", 0.0, Bit.SPARK, 6, ["#ffd76a", "#fff6d8", "#ff9f7a"], 0.6, 0.075, 0.022],
+	"stall": [&"game_touch", 0.0, Bit.SPARK, 5, ["#ffd76a", "#ffb36b"], 0.6, 0.07, 0.0],
+	"metal": [&"step_metal", 0.6, Bit.DUST, 3, ["#8a7364", "#a08a72"], 0.6, 0.17, 0.0],
+	"bell": [&"hit_metal", 0.1, Bit.SPARK, 3, ["#ffe7ab"], 0.4, 0.05, 0.0],
+	"steam": [&"step_metal", 0.3, Bit.DUST, 6, ["#e3e8e6", "#c9d2d0"], 1.1, 0.26, 0.0],
+	"glass": [&"pickup_part", 0.0, Bit.SPARK, 4, ["#dff6ff", "#ffffff"], 0.45, 0.05, 0.0],
+	"dishes": [&"pickup_part", 0.0, Bit.DUST, 3, ["#e8d6c0"], 0.8, 0.14, 0.0],
+	"syrup": [&"step_wet", 0.5, Bit.DROP, 7, ["#ff5b98", "#ff9cc2"], 0.6, 0.085, 0.0],
+	"sweets": [&"step_wood", 0.5, Bit.PAPER, 6, ["#ff7fae", "#ffd0e0", "#fff2c7"], 1.4, 0.1, 0.0],
+	"neon": [&"ui_move", 0.0, Bit.SPARK, 7, ["#ff62c0", "#62f0ff"], 0.5, 0.055, 0.0],
+	"ember": [&"step_stone", 0.3, Bit.MOTH, 6, ["#ff6a3d", "#ffb36b"], 1.8, 0.055, 0.0],
+	"plush": [&"step_dirt", 0.4, Bit.PAPER, 6, ["#f4efe0", "#e4d8c4"], 1.9, 0.15, 0.0],
+	"blocks": [&"step_wood", 0.7, Bit.DUST, 3, ["#d9b25a"], 0.6, 0.16, 0.0],
+	"spring": [&"step_metal", 0.5, Bit.SPARK, 6, ["#ffc13d", "#fff0b8"], 0.6, 0.06, 0.0],
+	"drip": [&"step_wet", 0.4, Bit.DROP, 6, ["#5df5c0", "#c9ffe9"], 0.55, 0.07, 0.0],
+	"spores": [&"step_dirt", 0.25, Bit.MOTH, 8, ["#5df5c0", "#b8ffe4"], 2.6, 0.065, 0.0],
+	"glow": [&"ui_move", 0.0, Bit.SPARK, 4, ["#bff8ec", "#ffffff"], 0.5, 0.055, 0.0],
+	"linen": [&"step_dirt", 0.35, Bit.DUST, 4, ["#eef2ee"], 1.1, 0.22, 0.0],
+	"cases": [&"step_wood", 0.5, Bit.PAPER, 3, ["#efe6cf", "#d9c9a4"], 1.5, 0.14, 0.0],
+	"rope": [&"step_wood", 0.4, Bit.PAPER, 3, ["#ff9d52", "#fff2dd"], 1.8, 0.13, 0.0],
+	"flash": [&"ui_move", 0.0, Bit.SPARK, 8, ["#ffffff", "#ffe9b8"], 0.35, 0.09, 0.0],
+	"film": [&"step_metal", 0.3, Bit.PAPER, 4, ["#4a4238", "#8a7a5c"], 1.6, 0.13, 0.0],
+	"velvet": [&"step_dirt", 0.3, Bit.DUST, 4, ["#b3533f", "#d9886a"], 1.0, 0.18, 0.0],
 }
 
 class Spot:
@@ -53,6 +77,9 @@ class Spot:
 	## Height the bits start from.
 	var height: float
 	var body: Node3D
+	## Where a solid body stands when nobody touches it.
+	var rest: Transform3D
+	var rested := false
 	var asleep_until := -1.0
 	var inside := false
 
@@ -190,7 +217,7 @@ func _answer(spot: Spot, side: Vector2) -> void:
 	var away := -side.normalized() if side.length() > 0.05 else Vector2.RIGHT
 	for index in int(says[3]):
 		_throw(spot, says, away)
-	if float(says[7]) > 0.0 and is_instance_valid(spot.body): _rock(spot.body, says[7], away.x)
+	if float(says[7]) > 0.0 and is_instance_valid(spot.body): _rock(spot, says[7], away.x)
 
 
 func _throw(spot: Spot, says: Array, away: Vector2) -> void:
@@ -213,13 +240,29 @@ func _throw(spot: Spot, says: Array, away: Vector2) -> void:
 
 
 ## A stiff board on its feet: over, back, and settling.
-func _rock(body: Node3D, crown: float, side: float) -> void:
-	var paint := (body as GeometryInstance3D).material_override as ShaderMaterial
-	if paint == null: return
+func _rock(spot: Spot, crown: float, side: float) -> void:
+	var paint := (spot.body as GeometryInstance3D).material_override as ShaderMaterial
+	if paint != null and not paint.shader.get_shader_uniform_list().any(func(entry: Dictionary) -> bool: return entry.name == "lean"): paint = null
+	# A tween only finds a uniform that has been set once.
+	if paint != null and paint.get_shader_parameter("lean") == null: paint.set_shader_parameter("lean", 0.0)
 	var way := 1.0 if side >= 0.0 else -1.0
+	if paint == null and not spot.rested:
+		spot.rested = true
+		spot.rest = spot.body.transform
 	var swing := create_tween()
+	var from := 0.0
 	for step: Array in [[1.0, 0.11], [-0.6, 0.17], [0.32, 0.15], [-0.14, 0.13], [0.0, 0.12]]:
-		swing.tween_property(paint, "shader_parameter/lean", crown * way * float(step[0]), step[1]).set_trans(Tween.TRANS_SINE)
+		var to := crown * way * float(step[0])
+		# A painted card leans in its shader, a solid thing about its own feet.
+		if paint != null: swing.tween_property(paint, "shader_parameter/lean", to, step[1]).set_trans(Tween.TRANS_SINE)
+		else: swing.tween_method(_lean.bind(spot), from, to, step[1]).set_trans(Tween.TRANS_SINE)
+		from = to
+
+
+func _lean(angle: float, spot: Spot) -> void:
+	if not is_instance_valid(spot.body): return
+	var foot: Vector3 = (spot.body.get_parent() as Node3D).to_local(spot.at)
+	spot.body.transform = Transform3D(Basis.IDENTITY, foot) * Transform3D(Basis(Vector3.BACK, -angle), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -foot) * spot.rest
 
 
 func apply_motion(reduced: bool) -> void:

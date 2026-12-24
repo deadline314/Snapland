@@ -230,7 +230,7 @@ func _build_sign_bench() -> void:
 	for rung in range(5):
 		detail.box(at + Vector3(0.95, 0.35 + 0.4 * float(rung), -0.02 - 0.08 * float(rung)), Vector3(0.44, 0.04, 0.04), Props.BAMBOO)
 	props.tall_sign("招牌維修台", Vector3(11.7, GROUND_Y, -2.0), CYAN)
-	_kit.blocker(at + Vector3(0, 0.95, 0), Vector3(1.6, 1.9, 0.7))
+	_kit.blocker(at + Vector3(0, 0.95, 0), Vector3(1.6, 1.9, 0.7), 0.0, "neon")
 
 func begin_story_photo() -> bool:
 	if is_instance_valid(_story_photo_camera) or not is_instance_valid(player):

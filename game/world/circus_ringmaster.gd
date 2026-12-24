@@ -67,7 +67,7 @@ func build(kit: Kit, cold: ColdKit) -> void:
 	cold.led(GROUND + STOOP * Vector3(0, 2.35, 1.1), Vector3(1.05, 1.05, 0.04), Color("#8a2a20"), Basis.IDENTITY, 0.6)
 	for side: float in [-1.0, 1.0]:
 		var hand := GROUND + Vector3(side * 3.45, 1.0, 3.5)
-		kit.blocker(hand, Vector3(1.9, 2.0, 1.7))
+		kit.blocker(hand, Vector3(1.9, 2.0, 1.7), 0.0, "metal")
 		kit.contact(GROUND + Vector3(side * 3.45, 0.02, 3.3), 2.4, 1.9)
 	kit.contact(GROUND + Vector3(0, 0.02, 0.6), 6.4, 4.0)
 	# One hard light from over his left shoulder; the other side stays in the dark.

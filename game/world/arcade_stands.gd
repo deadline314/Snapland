@@ -7,6 +7,7 @@ extends RefCounted
 
 const Kit := preload("res://game/world/scenery_kit.gd")
 const GameCatalog := preload("res://game/core/game_catalog.gd")
+const PropTouch := preload("res://game/world/prop_touch.gd")
 ## Where each stand is and where the visitor stands to play: region -> rows.
 ## `stand` is the centre of the booth on the ground; `point` must be walkable and
 ## sits to one side, so the visitor does not hide the counter.
@@ -263,6 +264,9 @@ static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 		body.position = at + Vector3(0, FOOTPRINT.y * 0.5, 0)
 		body.add_child(shape)
 		stand.add_child(body)
+		# The stand gives a little when somebody bumps it; what stops the walker does not.
+		body.top_level = true
+		PropTouch.add(world, "stand", at, 1.35, 1.7, stand)
 		# The lettering shares the sign plane. A camera-facing label cuts
 		# diagonally through the board and loses its last characters.
 		var game_name := GameCatalog.title_of(str(row.id), str(row.title))

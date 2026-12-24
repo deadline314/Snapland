@@ -409,7 +409,7 @@ func _build_lobby() -> void:
 	trim.box(desk + Vector3(-1.0, 1.20, 0.18), Vector3(0.30, 0.015, 0.03), RUBBER)
 	cold.screen(desk + Vector3(-1.35, 1.52, -0.28), Vector2(0.72, 0.46), Color("#8fe6d6"), 0.0, 0.15)
 	cold.sign_board(desk + Vector3(0, 0.62, 0.45), "每小時 40　先付", Vector2(1.9, 0.36), Color("#141a19"), PAPER)
-	kit.blocker(desk + Vector3(0, 1.0, 0), Vector3(3.9, 2.0, 1.0))
+	kit.blocker(desk + Vector3(0, 1.0, 0), Vector3(3.9, 2.0, 1.0), 0.0, "bell")
 	# The meter wall: one clock per capsule. Dark ones are waiting for the porter.
 	var wall := Vector3(-13.6, G + 2.45, FACE + 0.10)
 	cold.slab("plates", wall, Vector3(4.6, 1.9, 0.12), Color("#46524d"))
@@ -426,19 +426,19 @@ func _build_lobby() -> void:
 			var at := Vector3(-15.6 + 0.78 * float(seat), G, -5.9 + 1.55 * float(row))
 			_chair(at, 7 * row + seat)
 		trim.box(Vector3(-14.04, G + 0.30, -6.0 + 1.55 * float(row)), Vector3(3.9, 0.07, 0.07), IRON)
-		kit.blocker(Vector3(-14.04, 1.0, -5.95 + 1.55 * float(row)), Vector3(4.0, 1.6, 0.62))
+		kit.blocker(Vector3(-14.04, 1.0, -5.95 + 1.55 * float(row)), Vector3(4.0, 1.6, 0.62), 0.0, "linen")
 	_drip_stand(Vector3(-11.75, G, -5.6))
 	_drip_stand(Vector3(-16.15, G, -4.0))
 	# The palm lock by the door and the coin meter by the corridor.
 	trim.box(LOCK + Vector3(0, -0.66, 0), Vector3(0.12, 1.32, 0.12), IRON)
 	trim.box(LOCK, Vector3(0.44, 0.56, 0.12), ENAMEL)
-	kit.blocker(LOCK * Vector3(1, 0, 1) + Vector3(0, 1.0, 0), Vector3(0.4, 1.8, 0.4))
+	kit.blocker(LOCK * Vector3(1, 0, 1) + Vector3(0, 1.0, 0), Vector3(0.4, 1.8, 0.4), 0.0, "metal")
 	trim.box(METER + Vector3(0, -0.68, 0), Vector3(0.16, 1.3, 0.16), IRON)
 	trim.box(METER, Vector3(0.62, 0.74, 0.26), PAINT_LOW.lightened(0.08))
 	trim.box(METER + Vector3(0, 0.13, 0.135), Vector3(0.50, 0.24, 0.02), RUBBER)
 	trim.box(METER + Vector3(0.16, -0.16, 0.14), Vector3(0.03, 0.12, 0.03), PAPER)
 	trim.box(METER + Vector3(-0.12, -0.24, 0.16), Vector3(0.22, 0.10, 0.08), STEEL)
-	kit.blocker(METER * Vector3(1, 0, 1) + Vector3(0, 1.0, 0), Vector3(0.6, 1.8, 0.4))
+	kit.blocker(METER * Vector3(1, 0, 1) + Vector3(0, 1.0, 0), Vector3(0.6, 1.8, 0.4), 0.0, "metal")
 	# Porridge machine beside the door.
 	cold.slab("panel", VENDING + Vector3(0, 0.98, 0), Vector3(1.2, 1.96, 0.72), Color("#5f7a6c"))
 	trim.box(VENDING + Vector3(-0.14, 1.28, 0.365), Vector3(0.78, 1.04, 0.02), Color("#0f1614"))
@@ -449,7 +449,7 @@ func _build_lobby() -> void:
 			trim.tube(VENDING + Vector3(-0.42 + 0.14 * float(cup), 1.52 - 0.34 * float(shelf), 0.40), 0.04, 0.052, 0.13, [PAPER, SCREEN, Color("#8d8f7a")][(cup + shelf) % 3], 7)
 	trim.box(VENDING + Vector3(0.44, 1.35, 0.37), Vector3(0.18, 0.5, 0.03), STEEL)
 	trim.box(VENDING + Vector3(-0.1, 0.36, 0.365), Vector3(0.62, 0.24, 0.02), RUBBER)
-	kit.blocker(VENDING + Vector3(0, 1.0, 0), Vector3(1.2, 2.0, 0.76))
+	kit.blocker(VENDING + Vector3(0, 1.0, 0), Vector3(1.2, 2.0, 0.76), 0.0, "glow")
 	_tube(Vector3(-13.2, G + 3.35, -8.2), 2.6)
 	_tube(Vector3(-8.2, G + 3.35, -8.2), 1.8, 0.63, false)
 	cold.reflection(Vector3(-13.2, G + 0.01, -7.6), 2.6, ACCENT, 1.8, 0.35, false)
@@ -570,7 +570,7 @@ func _bed(at: Vector3, yaw: float, someone: bool, solid := true) -> void:
 	kit.batch("hotel-beds:%s" % someone, bed_mesh(someone), world._vertex_color_material("scenery-detail")).add(at, Vector3.ONE, Basis(Vector3.UP, yaw))
 	if someone: kit.batch("hotel-covered", covered_mesh(), world._vertex_color_material("scenery-detail")).add(at + Vector3(0, 0.67, 0.02), Vector3.ONE, Basis(Vector3.UP, yaw))
 	kit.contact(at, 1.2, 2.3, Basis(Vector3.UP, yaw))
-	if solid: kit.blocker(at + Vector3(0, 0.8, 0), Vector3(0.9, 1.6, 2.1), yaw)
+	if solid: kit.blocker(at + Vector3(0, 0.8, 0), Vector3(0.9, 1.6, 2.1), yaw, "linen")
 
 
 func _build_corridor() -> void:
@@ -648,7 +648,7 @@ func _build_lost_room() -> void:
 			var at := Vector3(2.72 + 0.432 * float(tray), y + 0.20, shelf_z + 0.04)
 			trim.box(at, Vector3(0.38, 0.32 + 0.10 * float(salt % 3) * 0.6, 0.50), [Color("#5f7a6c"), Color("#6d7772"), Color("#7b8878"), Color("#4f625a")][salt % 4])
 			trim.box(at + Vector3(0, -0.03, 0.256), Vector3(0.18, 0.10, 0.01), PAPER)
-	kit.blocker(Vector3(4.45, 1.2, shelf_z), Vector3(4.2, 2.4, 0.7))
+	kit.blocker(Vector3(4.45, 1.2, shelf_z), Vector3(4.2, 2.4, 0.7), 0.0, "cases")
 	# Two washing machines; the drums are hotel_life's.
 	for drum: Vector3 in DRUMS:
 		cold.slab("panel", Vector3(drum.x, G + 0.78, -12.88), Vector3(0.92, 1.56, 0.84), ENAMEL)
@@ -656,7 +656,7 @@ func _build_lost_room() -> void:
 		trim.box(Vector3(drum.x, G + 1.40, -12.45), Vector3(0.80, 0.18, 0.02), IRON)
 		cold.led(Vector3(drum.x - 0.24, G + 1.40, -12.43), Vector3(0.16, 0.06, 0.02), ACCENT, Basis.IDENTITY, 0.7)
 		trim.box(Vector3(drum.x + 0.2, G + 1.40, -12.43), Vector3(0.08, 0.08, 0.03), PAPER)
-	kit.blocker(Vector3(7.95, 1.0, -12.88), Vector3(2.0, 2.0, 0.9))
+	kit.blocker(Vector3(7.95, 1.0, -12.88), Vector3(2.0, 2.0, 0.9), 0.0, "cases")
 	trim.box(Vector3(8.45, G + 1.70, -12.85), Vector3(0.62, 0.26, 0.46), SHEET)
 	# The heap under the rail: cases nobody came back for.
 	var heap: Vector3 = world.LOST_TOWER
@@ -668,7 +668,7 @@ func _build_lost_room() -> void:
 		var at := heap + Vector3(cos(turn) * ring, 0.17 + 0.32 * float(tier), sin(turn) * ring * 0.85)
 		cases.add(at, Vector3.ONE * (1.25 - 0.1 * float(piece % 3)), Basis(Vector3.UP, turn * 1.3) * Basis(Vector3.RIGHT, PI * 0.5 - 0.12 * float(piece % 3)), CASES[piece % CASES.size()])
 	kit.contact(heap, 2.9, 2.5)
-	kit.blocker(heap + Vector3(0, 1.0, 0), Vector3(2.0, 2.0, 1.8))
+	kit.blocker(heap + Vector3(0, 1.0, 0), Vector3(2.0, 2.0, 1.8), 0.0, "cases")
 	# The overhead rail the porter runs: up, round and back over the same heap.
 	var corners: Array[Vector3] = []
 	for step in 25: corners.append(track_point(float(step) / 24.0) + Vector3(0, 0.10, 0))
@@ -678,7 +678,7 @@ func _build_lost_room() -> void:
 	for post: Vector2 in [Vector2(2.6, -6.2), Vector2(8.4, -6.2)]:
 		trim.box(Vector3(post.x, G + 1.85, post.y), Vector3(0.12, 3.7, 0.12), IRON)
 		trim.box(Vector3(lerpf(post.x, 5.5, 0.12), TRACK_Y + 0.24, post.y), Vector3(0.9, 0.08, 0.08), IRON)
-		kit.blocker(Vector3(post.x, 1.2, post.y), Vector3(0.3, 2.4, 0.3))
+		kit.blocker(Vector3(post.x, 1.2, post.y), Vector3(0.3, 2.4, 0.3), 0.0, "metal")
 	for hang: float in [3.6, 7.4]: trim.box(Vector3(hang, TRACK_Y + 0.22, -12.4), Vector3(0.08, 0.08, 2.1), IRON)
 	# Shoe lockers by the exit: pairs in, singles out.
 	var rack := Vector3(3.3, G, -4.6)
@@ -696,7 +696,7 @@ func _build_lost_room() -> void:
 	for shoe in 7:
 		var at := rack + Vector3(-0.8 + 0.27 * float(shoe), 1.16, 0.02 * float(shoe % 3))
 		trim.box(at, Vector3(0.10, 0.09, 0.27), [Color("#6d5a48"), RUBBER.lightened(0.15), SCREEN, PAPER.darkened(0.2)][shoe % 4], Basis(Vector3.UP, 0.3 * float(shoe % 3)))
-	kit.blocker(rack + Vector3(0, 0.8, 0), Vector3(1.95, 1.6, 0.5))
+	kit.blocker(rack + Vector3(0, 0.8, 0), Vector3(1.95, 1.6, 0.5), 0.0, "linen")
 	_tube(Vector3(5.5, G + 3.0, -8.2), 2.0, 1.0)
 	kit.detail.box(Vector3(5.5, G + 3.5, -8.2), Vector3(0.05, 0.7, 0.05), IRON)
 	_litter(Vector2(6.8, -7.4), 1.2, 8)
@@ -746,7 +746,7 @@ func _build_dream_room() -> void:
 	cold.neon([bed + Vector3(-0.72, 0.64, 1.5), bed + Vector3(-0.72, 0.64, -1.3)], ACCENT, 0.022)
 	cold.neon([bed + Vector3(0.72, 0.64, 1.5), bed + Vector3(0.72, 0.64, -1.3)], ACCENT, 0.022, 0.58)
 	kit.contact(bed, 2.4, 3.6)
-	kit.blocker(bed + Vector3(0, 1.0, 0.1), Vector3(1.8, 2.0, 3.2))
+	kit.blocker(bed + Vector3(0, 1.0, 0.1), Vector3(1.8, 2.0, 3.2), 0.0, "linen")
 	# The machine that breathes for it, its hose and its screen.
 	cold.slab("panel", Vector3(BELLOWS.x, G + 0.46, BELLOWS.z), Vector3(0.95, 0.92, 0.72), ENAMEL)
 	trim.box(Vector3(BELLOWS.x, G + 0.5, BELLOWS.z + 0.37), Vector3(0.7, 0.4, 0.02), IRON)
@@ -754,11 +754,11 @@ func _build_dream_room() -> void:
 	for post: float in [-0.36, 0.36]: trim.box(Vector3(BELLOWS.x + post, G + 1.35, BELLOWS.z - 0.2), Vector3(0.05, 0.9, 0.05), STEEL)
 	trim.box(Vector3(BELLOWS.x, G + 1.82, BELLOWS.z - 0.2), Vector3(0.8, 0.06, 0.1), STEEL)
 	cold.pipe([BELLOWS + Vector3(-0.3, 0.05, 0.1), BELLOWS + Vector3(-0.9, 0.25, 0.3), bed + Vector3(0.45, 0.95, -0.7)], 0.05, Color("#8ea69a"), false)
-	kit.blocker(Vector3(BELLOWS.x, 1.0, BELLOWS.z), Vector3(1.0, 2.0, 0.8))
+	kit.blocker(Vector3(BELLOWS.x, 1.0, BELLOWS.z), Vector3(1.0, 2.0, 0.8), 0.0, "steam")
 	cold.screen(Vector3(10.7, G + 1.62, -11.85), Vector2(0.86, 0.60), Color("#9ff0e0"), 0.25, 0.08)
 	trim.box(Vector3(10.7, G + 0.66, -11.95), Vector3(0.07, 1.32, 0.07), STEEL)
 	trim.box(Vector3(10.7, G + 0.05, -11.95), Vector3(0.6, 0.08, 0.5), IRON)
-	kit.blocker(Vector3(10.7, 1.0, -11.9), Vector3(0.7, 2.0, 0.5))
+	kit.blocker(Vector3(10.7, 1.0, -11.9), Vector3(0.7, 2.0, 0.5), 0.0, "metal")
 	# Two sleep tubes on the floor, for guests the wall has no room for.
 	for spot: Vector2 in FLOOR_TUBES: _floor_tube(Vector3(spot.x, G, spot.y))
 	_drip_stand(Vector3(11.55, G, -10.0))
@@ -782,7 +782,7 @@ func _floor_tube(at: Vector3) -> void:
 	trim.tube(at + Vector3(0, 0.66, 1.18), 0.36, 0.36, 0.06, PAINT_LOW, 16, lie)
 	trim.box(at + Vector3(0, 0.66, 1.22), Vector3(0.34, 0.06, 0.05), STEEL, Basis(Vector3.BACK, 0.7))
 	kit.contact(at, 1.4, 2.8)
-	kit.blocker(at + Vector3(0, 0.9, 0), Vector3(1.1, 1.8, 2.45))
+	kit.blocker(at + Vector3(0, 0.9, 0), Vector3(1.1, 1.8, 2.45), 0.0, "steam")
 
 
 # --- Terrace -----------------------------------------------------------------
@@ -807,10 +807,10 @@ func _build_terrace() -> void:
 		number.outline_size = 0
 		number.visibility_range_end = 0.0
 		number.name = "HotelRoomNumber_" + String(area.number)
-		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45))
+		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45), 0.0, "metal")
 	for spot: Vector2 in LAMP_POSTS:
 		cold.work_lamp(Vector3(spot.x, G, spot.y), 2.9, Color("#cffff4"), PI if spot.y > 8.0 else 2.4, 9.5).set_meta(&"strength", 1.8)
-		kit.blocker(Vector3(spot.x, 1.0, spot.y), Vector3(0.4, 2.0, 0.4))
+		kit.blocker(Vector3(spot.x, 1.0, spot.y), Vector3(0.4, 2.0, 0.4), 0.0, "lamp")
 	# Overflow beds in the chalked bays outside the lobby.
 	for bay in 3: _bed(Vector3(-15.2 + 1.45 * float(bay), G, -1.4), 0.03 * float(bay - 1), bay != 1)
 	_drip_stand(Vector3(-14.48, G, -2.1))
@@ -822,20 +822,20 @@ func _build_terrace() -> void:
 		trim.tube(at + Vector3(0, 0.52, 0), 0.12, 0.12, 1.04, SCREEN if bottle % 2 == 0 else ENAMEL, 10)
 		trim.ball(at + Vector3(0, 1.02, 0), 0.12, STEEL, Color.TRANSPARENT, 8, 4)
 		trim.tube(at + Vector3(0, 1.17, 0), 0.035, 0.035, 0.12, IRON, 6)
-	kit.blocker(Vector3(3.05, 0.8, -2.5), Vector3(1.6, 1.6, 0.45))
+	kit.blocker(Vector3(3.05, 0.8, -2.5), Vector3(1.6, 1.6, 0.45), 0.0, "bench")
 	var trolley := Vector3(10.2, G, -1.5)
 	for level in 3:
 		trim.box(trolley + Vector3(0, 0.28 + 0.36 * float(level), 0), Vector3(1.0, 0.04, 0.56), STEEL)
 		for bowl in 3: trim.tube(trolley + Vector3(-0.3 + 0.3 * float(bowl), 0.34 + 0.36 * float(level), 0.02), 0.07, 0.11, 0.07, PAPER if (bowl + level) % 3 > 0 else SCREEN, 9)
 	for x: float in [-0.48, 0.48]:
 		for z: float in [-0.26, 0.26]: trim.box(trolley + Vector3(x, 0.58, z), Vector3(0.035, 1.14, 0.035), STEEL.darkened(0.2))
-	kit.blocker(trolley + Vector3(0, 0.8, 0), Vector3(1.1, 1.6, 0.6))
+	kit.blocker(trolley + Vector3(0, 0.8, 0), Vector3(1.1, 1.6, 0.6), 0.0, "linen")
 	# Bags for collection, tied and tagged.
 	for bag in 6:
 		var at := Vector3(13.95 + 0.50 * float(bag % 3), G + 0.22 * float(bag / 3), -2.1 + 0.34 * float(bag % 2))
 		trim.ball(at + Vector3(0, 0.02, 0), 0.32, Color("#2c3532"), Color("#38433f"), 9, 5, 0.9, true)
 		trim.tube(at + Vector3(0, 0.33, 0), 0.05, 0.02, 0.12, Color("#38433f"), 6)
-	kit.blocker(Vector3(14.45, 0.7, -2.0), Vector3(1.6, 1.4, 0.9))
+	kit.blocker(Vector3(14.45, 0.7, -2.0), Vector3(1.6, 1.4, 0.9), 0.0, "cases")
 	_litter(Vector2(-1.4, 2.7), 1.6, 12)
 	_litter(Vector2(9.6, 6.6), 1.2, 9)
 	_slippers(Vector3(-9.0, G, 3.3), 0.2)
@@ -845,7 +845,7 @@ func _build_terrace() -> void:
 func _wheelchair(at: Vector3, yaw: float) -> void:
 	kit.batch("hotel-wheelchairs", _wheelchair_mesh(), world._vertex_color_material("scenery-detail")).add(at, Vector3.ONE, Basis(Vector3.UP, yaw))
 	kit.contact(at, 0.9, 0.9)
-	kit.blocker(at + Vector3(0, 0.7, 0), Vector3(0.62, 1.4, 0.62), yaw)
+	kit.blocker(at + Vector3(0, 0.7, 0), Vector3(0.62, 1.4, 0.62), yaw, "metal")
 
 
 static func _wheelchair_mesh() -> ArrayMesh:

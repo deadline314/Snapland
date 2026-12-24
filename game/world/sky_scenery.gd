@@ -488,8 +488,8 @@ func _build_wheel_base() -> void:
 	cold.slab("grate", stage + Vector3(0, 0.1, 0), Vector3(3.8, 0.2, 1.35), STEEL.lightened(0.08))
 	kit.detail.box(stage + Vector3(0, 0.215, 0.62), Vector3(3.8, 0.02, 0.1), ORANGE)
 	for stripe in 9: kit.detail.box(stage + Vector3(-1.7 + stripe * 0.425, 0.1, 0.685), Vector3(0.2, 0.18, 0.015), ORANGE if stripe % 2 == 0 else DARK)
-	kit.blocker(base + Vector3(0, 1.0, 0.0), Vector3(8.0, 2.0, 2.6))
-	kit.blocker(stage + Vector3(0, 1.0, 0.1), Vector3(3.8, 2.0, 1.4))
+	kit.blocker(base + Vector3(0, 1.0, 0.0), Vector3(8.0, 2.0, 2.6), 0.0, "metal")
+	kit.blocker(stage + Vector3(0, 1.0, 0.1), Vector3(3.8, 2.0, 1.4), 0.0, "metal")
 	cold.stencil("迴轉範圍", base + Vector3(-4.9, 0.02, 2.6), 0.42, ORANGE)
 	# Swept area: a worn double line on the floor round the whole machine.
 	for step in 26:
@@ -507,7 +507,7 @@ func _build_wheel_base() -> void:
 	cold.cable(house + Vector3(-1.55, 1.0, 0.35), hub + Vector3(4.6, -5.2, 0.5), 0.5, 0.04)
 	cold.vent(house + Vector3(-0.4, 1.3, 0.56), 0.0, 0.62, BONE.darkened(0.2))
 	cold.led(house + Vector3(0.75, 1.45, 0.57), Vector3(0.14, 0.14, 0.03), SUN, Basis.IDENTITY, 0.35)
-	kit.blocker(house + Vector3(-0.3, 1.0, 0), Vector3(3.2, 2.0, 1.9))
+	kit.blocker(house + Vector3(-0.3, 1.0, 0), Vector3(3.2, 2.0, 1.9), 0.0, "metal")
 	# Days since it last went round.
 	var board := Vector3(12.9, world.GROUND_Y, -15.95)
 	for x: float in [-0.95, 0.95]: kit.detail.tube(board + Vector3(x, 1.1, -0.06), 0.05, 0.05, 2.2, STEEL.darkened(0.2), 6)
@@ -566,7 +566,7 @@ func _dress_plaza() -> void:
 	# A cabin came down on the south edge and was left there; its intercom still works.
 	var cabin := Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.BACK, 0.2), world.WRECK)
 	props.wreck(cabin, Props.ENAMEL, "07")
-	kit.blocker(cabin.origin + Vector3(0, 0.9, 0), Vector3(1.5, 1.8, 1.3), 0.5)
+	kit.blocker(cabin.origin + Vector3(0, 0.9, 0), Vector3(1.5, 1.8, 1.3), 0.5, "metal")
 	kit.contact(cabin.origin, 2.1, 1.8)
 	cold.led(cabin * Vector3(0.36, 0.62, 0.61), Vector3(0.1, 0.1, 0.03), SUN, cabin.basis, 0.5)
 	for shard in 9:
@@ -581,7 +581,7 @@ func _dress_plaza() -> void:
 	kit.detail.box(booth + Vector3(0, 0.8, 0.74), Vector3(1.6, 0.07, 0.3), PALE.darkened(0.2))
 	cold.led(booth + Vector3(0.0, 1.0, 0.63), Vector3(1.2, 0.05, 0.02), SUN, Basis.IDENTITY, 0.7)
 	cold.sign_board(booth + Vector3(0, 2.46, 0.7), "單程 停售", Vector2(1.7, 0.42), DARK, PALE)
-	kit.blocker(booth + Vector3(0, 1.0, 0), Vector3(2.0, 2.0, 1.5))
+	kit.blocker(booth + Vector3(0, 1.0, 0), Vector3(2.0, 2.0, 1.5), 0.0, "paper")
 	kit.contact(booth, 2.6, 2.0)
 	# Loose things: ticket stubs, screws in chalk, cones, cable.
 	for stub in 16:
@@ -621,7 +621,7 @@ func _dress_wheel_deck() -> void:
 	# Two cabins taken down before anyone counted, stacked in the corner.
 	props.wreck(Transform3D(Basis(Vector3.UP, 0.25), Vector3(1.1, y, -6.15)), Props.FADED, "11", false)
 	props.wreck(Transform3D(Basis(Vector3.UP, -0.35) * Basis(Vector3.RIGHT, 1.35), Vector3(-0.3, y + 0.62, -7.0)), Props.ENAMEL.darkened(0.2), "")
-	kit.blocker(Vector3(0.6, 1.0, -6.4), Vector3(2.6, 2.0, 1.6))
+	kit.blocker(Vector3(0.6, 1.0, -6.4), Vector3(2.6, 2.0, 1.6), 0.0, "metal")
 	kit.contact(Vector3(0.7, y, -6.4), 3.4, 2.4)
 	cold.barrel(Vector3(16.6, y, -7.2), ORANGE.darkened(0.25))
 	cold.barrel(Vector3(16.9, y, -8.0), STEEL)
@@ -648,7 +648,7 @@ func _dress_isles() -> void:
 	cold.sign_board(plant + Vector3(0, 2.28, 0.0), "空氣不佳 請勿深呼吸", Vector2(2.5, 0.4), DARK, PALE)
 	var duct: Array[Vector3] = [plant + Vector3(1.1, 0.5, -0.4), plant + Vector3(1.9, 0.5, -0.4), plant + Vector3(1.9, -0.7, -0.4)]
 	cold.pipe(duct, 0.16, STEEL)
-	kit.blocker(plant + Vector3(0, 1.0, -0.2), Vector3(2.4, 2.0, 1.2))
+	kit.blocker(plant + Vector3(0, 1.0, -0.2), Vector3(2.4, 2.0, 1.2), 0.0, "steam")
 	kit.contact(plant, 3.0, 2.0)
 	props.coil(Vector3(-9.4, y, -7.0), 0.4, ORANGE.darkened(0.3))
 	cold.barrel(Vector3(-15.6, y, -3.4), STEEL.darkened(0.15))
@@ -664,7 +664,7 @@ func _dress_isles() -> void:
 	kit.detail.tube(stake + Vector3(0, 0.55, 0), 0.24, 0.24, 0.62, ORANGE.darkened(0.15), 12, Basis(Vector3.BACK, PI * 0.5))
 	for flange: float in [-0.36, 0.36]: kit.detail.tube(stake + Vector3(flange, 0.55, 0), 0.38, 0.38, 0.06, STEEL.darkened(0.2), 12, Basis(Vector3.BACK, PI * 0.5))
 	props.coil(stake + Vector3(0.95, 0, 0.35), 0.32, DARK)
-	kit.blocker(stake + Vector3(0.3, 1.0, 0.1), Vector3(1.6, 2.0, 1.3))
+	kit.blocker(stake + Vector3(0.3, 1.0, 0.1), Vector3(1.6, 2.0, 1.3), 0.0, "rope")
 	for bottle: Vector2 in [Vector2(-19.5, 0.1), Vector2(-19.1, -0.15), Vector2(-19.75, 0.6)]: props.bottle(Vector3(bottle.x, y, bottle.y), STEEL.lightened(0.1 * Props.scatter(bottle.x)))
 	var rack := Vector3(-19.4, y, 3.7)
 	cold.slab("planks", rack + Vector3(0, 0.72, 0), Vector3(0.7, 0.07, 1.7), Color("#8d8274"))
@@ -688,7 +688,7 @@ func _dress_isles() -> void:
 	cold.led(hut + Vector3(0.75, 1.3, 0.35), Vector3(0.12, 0.16, 0.12), SUN)
 	# Fines, pinned up in the order they came.
 	for slip in 11: kit.detail.box(hut + Vector3(-0.85 + (slip % 6) * 0.31, 1.32 - 0.3 * (slip / 6), -0.28), Vector3(0.2, 0.24, 0.012), PALE.darkened(0.2 * Props.scatter(slip)), Basis(Vector3.BACK, (Props.scatter(slip * 2.0) - 0.5) * 0.3))
-	kit.blocker(hut + Vector3(0, 0.9, 0), Vector3(2.0, 1.8, 0.9))
+	kit.blocker(hut + Vector3(0, 0.9, 0), Vector3(2.0, 1.8, 0.9), 0.0, "metal")
 	kit.contact(hut, 2.6, 1.7)
 	cold.crate(Vector3(-10.7, y, 5.4), 0.6, Color("#8d8a80"), 0.4)
 	props.screw(Vector3(-5.9, y + 0.02, 5.2))
@@ -703,7 +703,7 @@ func _dress_isles() -> void:
 	cold.slab("plates", davit + Vector3(0, 0.08, 0), Vector3(0.7, 0.16, 0.7), STEEL.darkened(0.2))
 	kit.detail.box(davit + Vector3(0.62, 1.78, -0.32), Vector3(1.6, 0.12, 0.12), ORANGE.darkened(0.1), arm)
 	kit.detail.box(davit + Vector3(0.4, 1.45, -0.2), Vector3(0.95, 0.08, 0.08), ORANGE.darkened(0.25), arm * Basis(Vector3.BACK, 0.8))
-	kit.blocker(davit + Vector3(0, 0.9, 0), Vector3(0.6, 1.8, 0.6))
+	kit.blocker(davit + Vector3(0, 0.9, 0), Vector3(0.6, 1.8, 0.6), 0.0, "rope")
 	# What it has brought up so far.
 	for shoe in 5:
 		var at := Vector3(-1.95 + (shoe % 3) * 0.3, y, 8.0 + 0.36 * (shoe / 3))
@@ -770,7 +770,7 @@ func _dress_kite_terrace() -> void:
 	for level in 3: _flags().add(mast + Vector3(0.2, 2.3 + level * 0.85, 0.05), Vector3(1.0, 0.5, 1.0), _downwind(), [ORANGE, PALE.darkened(0.15), Props.FADED][level])
 	_windsock(mast + Vector3(0, 5.2, 0))
 	cold.led(mast + Vector3(0, 5.42, 0), Vector3(0.14, 0.14, 0.14), SUN, Basis.IDENTITY, 0.4)
-	kit.blocker(mast + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.9))
+	kit.blocker(mast + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.9), 0.0, "rope")
 	# The arrow in the floor, painted over more than once.
 	var middle := Vector3(-12.0, y + 0.028, 12.6)
 	var flat := _downwind()
@@ -790,7 +790,7 @@ func _dress_kite_terrace() -> void:
 		for flange: float in [-0.09, 0.09]: kit.detail.tube(reel + Vector3(flange, 0.78, 0.05), 0.23, 0.23, 0.03, ORANGE.darkened(0.1), 12, side_on)
 		kit.detail.tube(reel + Vector3(0, 0.78, 0.05), 0.14, 0.14, 0.16, PALE.darkened(0.2), 10, side_on)
 		kite_reels.append(reel + Vector3(0, 0.9, 0.05))
-		kit.blocker(reel + Vector3(0, 1.0, 0), Vector3(0.4, 2.0, 0.4))
+		kit.blocker(reel + Vector3(0, 1.0, 0), Vector3(0.4, 2.0, 0.4), 0.0, "rope")
 	# Spare kites on a rack, and filters waiting to go up.
 	var rack := Vector3(-18.6, y, 9.6)
 	kit.detail.box(rack + Vector3(0, 0.95, 0), Vector3(1.7, 0.07, 0.07), STEEL.darkened(0.2))
@@ -802,7 +802,7 @@ func _dress_kite_terrace() -> void:
 	kit.detail.tube(horn + Vector3(0, 0.55, 0), 0.05, 0.07, 1.1, STEEL.darkened(0.2), 7)
 	structure.tube(horn + Vector3(0, 1.25, 0.05), 0.2, 0.2, 0.34, ORANGE, 14, Basis(Vector3.RIGHT, PI * 0.5))
 	structure.tube(horn + Vector3(0, 1.25, 0.3), 0.27, 0.2, 0.2, ORANGE.darkened(0.2), 14, Basis(Vector3.RIGHT, -PI * 0.5))
-	kit.blocker(horn + Vector3(0, 0.9, 0), Vector3(0.5, 1.8, 0.5))
+	kit.blocker(horn + Vector3(0, 0.9, 0), Vector3(0.5, 1.8, 0.5), 0.0, "bell")
 	kit.contact(horn, 0.7, 0.6)
 
 
@@ -859,7 +859,7 @@ func _dress_photo_point() -> void:
 	var title := cold.sign_board(frame + Vector3(0, 2.86, 0.12), "雲霄攝影點", Vector2(2.7, 0.5), DARK, SUN.lightened(0.2))
 	title.name = "SkyPhotoSign"
 	cold.stencil("後退一步", frame + Vector3(0, 0.03, 1.05), 0.34, ORANGE)
-	kit.blocker(frame + Vector3(0, 1.0, 0), Vector3(WIDTH + 0.6, 2.0, 0.6))
+	kit.blocker(frame + Vector3(0, 1.0, 0), Vector3(WIDTH + 0.6, 2.0, 0.6), 0.0, "paper")
 	kit.contact(frame, 4.2, 1.2)
 	kit.lamp_light(frame + Vector3(0, 2.1, 1.3), 6.5, Color("#ffb070"))
 	# The camera that takes it, on its tripod.
@@ -872,12 +872,12 @@ func _dress_photo_point() -> void:
 	kit.detail.box(tripod + Vector3(0, 1.48, 0), Vector3(0.46, 0.32, 0.34), DARK, Basis(Vector3.UP, -0.9))
 	kit.detail.tube(tripod + Vector3(0.14, 1.48, -0.12), 0.11, 0.09, 0.22, STEEL, 8, Basis(Vector3.UP, -0.9) * Basis(Vector3.RIGHT, PI * 0.5))
 	cold.led(tripod + Vector3(-0.1, 1.68, 0.05), Vector3(0.07, 0.07, 0.07), SUN, Basis.IDENTITY, 0.4)
-	kit.blocker(tripod + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.9))
+	kit.blocker(tripod + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.9), 0.0, "metal")
 	# The coin telescope, jammed on one bearing; its barrel is in sky_life.
 	var scope: Vector3 = world.SCOPE
 	kit.detail.tube(scope + Vector3(0, 0.06, 0), 0.26, 0.24, 0.12, STEEL.darkened(0.25), 12)
 	kit.detail.tube(scope + Vector3(0, 0.62, 0), 0.08, 0.07, 1.1, STEEL, 8)
-	kit.blocker(scope + Vector3(0, 0.9, 0), Vector3(0.55, 1.8, 0.55))
+	kit.blocker(scope + Vector3(0, 0.9, 0), Vector3(0.55, 1.8, 0.55), 0.0, "glass")
 	kit.contact(scope, 0.8, 0.7)
 	# Wrist tags tied along the west rail. The staff say the wind brings them.
 	for tag in 26:
@@ -904,13 +904,13 @@ func _build_signposts() -> void:
 		var title := cold.sign_board(at + Vector3(0, 1.72, 0.07), text, Vector2(width, 0.42), DARK, PALE)
 		kit.detail.box(at + Vector3(0, 1.46, 0.09), Vector3(width, 0.05, 0.03), ORANGE)
 		title.name = "SkySignpost_" + String(spec[0])
-		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45))
+		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45), 0.0, "sign")
 	for index in LAMP_POSTS.size():
 		var spot := LAMP_POSTS[index]
 		var foot := Vector3(spot.x, world.floor_height(spot), spot.y)
 		cold.work_lamp(foot, 2.9, Color("#ffa257"), LAMP_YAWS[index], 7.5)
 		cold.pool(foot + Basis(Vector3.UP, LAMP_YAWS[index]) * Vector3(0, 0, 0.8), 1.9, SUN, 0.34)
-		kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.4, 2.0, 0.4))
+		kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.4, 2.0, 0.4), 0.0, "sign")
 
 
 ## On the island the park dresses its own stretch of beach (see DistrictSites

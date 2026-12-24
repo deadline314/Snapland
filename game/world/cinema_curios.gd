@@ -42,7 +42,7 @@ func _sun_switch(at: Vector3) -> void:
 	_text("太陽", foot + Vector3(0, 1.43, 0.18), 0.0052, Color("#ffd9a0"))
 	cold.cable(foot + Vector3(-0.2, 1.4, -0.1), Vector3(Scenery.SUN.x + 0.4, 3.2, Scenery.SUN.z - 0.3), 0.8, 0.04)
 	kit.contact(foot, 0.9, 0.7)
-	kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.6, 2.0, 0.4))
+	kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.6, 2.0, 0.4), 0.0, "flash")
 	var handle := Kit.Sculpt.new()
 	handle.box(Vector3(0, 0.16, 0.06), Vector3(0.07, 0.36, 0.07), Props.STEEL)
 	handle.box(Vector3(0, 0.36, 0.06), Vector3(0.28, 0.08, 0.09), Props.TALLY.darkened(0.25))
@@ -65,7 +65,7 @@ func _prompter(at: Vector3) -> void:
 	var second := _text("美好的一天", foot + tilt * Vector3(0, -0.14, 0.08) + Vector3(0, 1.42, 0), 0.0050, Color("#e6f0f5"))
 	for label: Label3D in [line, second]: label.basis = tilt
 	kit.contact(foot, 1.1, 0.9)
-	kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.5))
+	kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.5), 0.0, "film")
 	var bar := lamp(foot + tilt * Vector3(0, -0.31, 0.085) + Vector3(0, 1.42, 0), Vector3(0.9, 0.03, 0.02), Props.TALLY, 0.3, tilt)
 	world.add_curio("cinema:curio:prompter", "看提詞機", at, func() -> String:
 		shine(bar, 4.0, 1.2, 0.3)
@@ -107,7 +107,7 @@ func _id_rack(at: Vector3) -> void:
 			trim.box(hang + Vector3(0, 0.05, 0.012), Vector3(0.035, 0.04, 0.006), Color("#4a3a34"), swing)
 			trim.box(hang + Vector3(0, -0.06, 0.008), Vector3(0.08, 0.015, 0.006), Props.CHROMA_DIM, swing)
 	kit.contact(foot, 1.5, 0.8)
-	kit.blocker(foot + Vector3(0, 0.9, 0), Vector3(1.2, 1.8, 0.4))
+	kit.blocker(foot + Vector3(0, 0.9, 0), Vector3(1.2, 1.8, 0.4), 0.0, "paper")
 	var blank := Kit.Sculpt.new()
 	blank.box(Vector3(0, -0.13, 0), Vector3(0.13, 0.24, 0.012), Color("#e6e1d2"))
 	blank.box(Vector3(0, -0.1, 0.009), Vector3(0.09, 0.1, 0.006), Props.BLACK)
@@ -126,7 +126,7 @@ func _chair(at: Vector3) -> void:
 	Props.canvas_chair(body, Vector3.ZERO, PI + 0.2)
 	var chair := part(body, foot, "CinemaDirectorChair")
 	kit.contact(foot, 0.9, 0.8)
-	kit.blocker(foot + Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 0.5))
+	kit.blocker(foot + Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 0.5), 0.0, "bench")
 	# A megaphone and tomorrow's script, the same as today's.
 	var trim := kit.detail
 	trim.tube(foot + Vector3(0.62, 0.16, 0.05), 0.17, 0.05, 0.36, Props.TALLY.darkened(0.35), 12, Basis(Vector3.BACK, 0.12))

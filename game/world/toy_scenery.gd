@@ -367,7 +367,7 @@ func _build_hook_line() -> void:
 		for side: float in [-0.18, 0.18]: kit.detail.box(middle + turn * Vector3(side, 0.08, 0), Vector3(0.03, 0.18, run.length() + 0.2), Props.HAZARD.darkened(0.3), turn)
 	Props.eye_bin(cold, EYE_BIN_AT, EYE_BIN_SIZE)
 	cold.sign_board(EYE_BIN_AT + Vector3(0, 0.44, EYE_BIN_SIZE.z * 0.5 + 0.08), "玻璃眼 回收 1／4", Vector2(1.9, 0.34), Props.CONCRETE.darkened(0.1), Props.INK)
-	kit.blocker(EYE_BIN_AT + Vector3(0, 0.7, 0), Vector3(2.8, 1.4, 3.55))
+	kit.blocker(EYE_BIN_AT + Vector3(0, 0.7, 0), Vector3(2.8, 1.4, 3.55), 0.0, "plush")
 
 
 # --- West: the press street ---------------------------------------------------------
@@ -380,7 +380,7 @@ func _build_press_street() -> void:
 		ram_rests.append(Props.press(cold, Vector3(STREET_X, _ground_y, float(PRESSES[index])), ["積木街 02", "積木街 01"][index]))
 	# Belt drums, the feed hopper to the south and the cage it empties into.
 	for end: Vector3 in [south, north]: kit.detail.tube(end + Vector3(0, BELT_TOP - 0.16, 0), 0.15, 0.15, 1.1, Props.INK, 10, Props.ACROSS)
-	kit.blocker(Vector3(-10.83, 1.2, -0.2), Vector3(2.55, 2.4, 7.2))
+	kit.blocker(Vector3(-10.83, 1.2, -0.2), Vector3(2.55, 2.4, 7.2), 0.0, "blocks")
 	# Warning plate on its own post, facing the walk.
 	var plate := Vector3(-9.15, _ground_y, 3.95)
 	kit.detail.box(plate + Vector3(0, 0.75, -0.05), Vector3(0.08, 1.5, 0.08), Props.STEEL)
@@ -423,7 +423,7 @@ func _build_workshop() -> void:
 	kit.detail.tube(bench + Vector3(0.2, 1.42, -0.36), 0.025, 0.025, 1.0, Props.STEEL, 5)
 	kit.detail.tube(bench + Vector3(0.0, 1.9, -0.16), 0.2, 0.06, 0.18, Props.IRON, 10, Basis(Vector3.RIGHT, 0.3))
 	cold.lit_panel(bench + Vector3(0.0, 1.81, -0.13), Vector3(0.24, 0.02, 0.24), Color("#ffe2a8"))
-	kit.blocker(Vector3(-8.05, 1.3, -9.9), Vector3(5.7, 2.6, 1.8))
+	kit.blocker(Vector3(-8.05, 1.3, -9.9), Vector3(5.7, 2.6, 1.8), 0.0, "metal")
 	# Rack of heads down the west side, four shelves, every face to the aisle.
 	var rack := Vector3(-10.25, _ground_y, -6.35)
 	for shelf in 4:
@@ -438,7 +438,7 @@ func _build_workshop() -> void:
 		for x: float in [-0.44, 0.44]: kit.detail.box(rack + Vector3(x, 1.05, z), Vector3(0.07, 2.1, 0.07), Props.HAZARD.darkened(0.4))
 	cold.sign_board(rack + Vector3(0.5, 2.2, 0), "缺眼 ・ 缺嘴 ・ 缺人", Vector2(2.6, 0.3), Props.INK, Props.CONCRETE.lightened(0.2), PI * 0.5)
 	kit.contact(rack, 1.6, 5.6)
-	kit.blocker(Vector3(-10.2, 1.3, -6.4), Vector3(1.4, 2.6, 5.2))
+	kit.blocker(Vector3(-10.2, 1.3, -6.4), Vector3(1.4, 2.6, 5.2), 0.0, "blocks")
 
 
 # --- The clock --------------------------------------------------------------------------
@@ -486,7 +486,7 @@ func _build_clock_tower() -> void:
 	pendulum_at = at + Vector3(0, 3.2, 0.55)
 	_add_key(Transform3D(Basis.IDENTITY, at + Vector3(0.62, 0.74, 0.94)), 1.1)
 	cold.sign_board(at + Vector3(-0.35, 0.73, 1.0), "整點報數", Vector2(1.5, 0.36), Props.INK, Props.HAZARD)
-	kit.blocker(at + Vector3(0, 1.5, 0), Vector3(3.4, 3.0, 2.1))
+	kit.blocker(at + Vector3(0, 1.5, 0), Vector3(3.4, 3.0, 2.1), 0.0, "bell")
 	# Time clock and card rack on the tower's east side.
 	var punch := Vector3(3.15, _ground_y, -10.05)
 	cold.slab("panel", punch + Vector3(0, 0.8, 0), Vector3(0.9, 1.6, 0.7), Props.GREASE.lightened(0.35))
@@ -496,7 +496,7 @@ func _build_clock_tower() -> void:
 	punch_label = cold.sign_board(punch + Vector3(0, 1.26, 0.4), "312", Vector2(0.5, 0.3), Props.INK, Props.EYE)
 	cold.lit_panel(punch + Vector3(0, 1.72, 0.1), Vector3(0.7, 0.1, 0.3), Color("#f4ead0"), Basis.IDENTITY, 0.7)
 	kit.contact(punch, 1.3, 1.1)
-	kit.blocker(punch + Vector3(0, 1.3, 0), Vector3(1.0, 2.6, 1.0))
+	kit.blocker(punch + Vector3(0, 1.3, 0), Vector3(1.0, 2.6, 1.0), 0.0, "metal")
 
 
 # --- East: the scrap railway --------------------------------------------------------------
@@ -515,7 +515,7 @@ func _build_station() -> void:
 	for lump in 60:
 		var spot := Vector2(YARD_BED.position.x + 0.2 + 6.4 * _scatter(lump * 1.9), YARD_BED.position.y + 0.2 + 6.9 * _scatter(lump * 3.7))
 		kit.detail.box(Vector3(spot.x, YARD_TOP + 0.02, spot.y), Vector3.ONE * (0.07 + 0.07 * _scatter(lump * 5.3)), [Props.IRON, Props.RUST, Props.GREASE][lump % 3], Basis.from_euler(Vector3(lump, lump * 1.7, 0)))
-	kit.blocker(Vector3(8.225, 1.0, -1.375), Vector3(7.75, 2.0, 5.05))
+	kit.blocker(Vector3(8.225, 1.0, -1.375), Vector3(7.75, 2.0, 5.05), 0.0, "blocks")
 	kit.blocker(Vector3(YARD_TAIL.get_center().x, 1.0, 1.5), Vector3(YARD_TAIL.size.x, 2.0, 0.8))
 	# Loading platform: a hopper on four legs over a chute, scrap waiting beside it.
 	var platform := Vector3(6.85, YARD_TOP, -0.28)
@@ -657,12 +657,12 @@ func _build_plaza() -> void:
 		for edge: float in [-1.0, 1.0]: kit.detail.box(JACK_AT + Vector3(side * JACK_SIZE * 0.5, JACK_SIZE * 0.5, edge * JACK_SIZE * 0.5), Vector3(0.08, JACK_SIZE + 0.02, 0.08), Props.IRON)
 	cold.sign_board(JACK_AT + Vector3(0, 0.5, JACK_SIZE * 0.5 + 0.03), "試作 03", Vector2(0.62, 0.28), Color("#a68f6c"), Props.INK)
 	kit.contact(JACK_AT, 1.3, 1.2)
-	kit.blocker(JACK_AT + Vector3(0, 0.65, 0), Vector3(JACK_SIZE, 1.3, JACK_SIZE))
+	kit.blocker(JACK_AT + Vector3(0, 0.65, 0), Vector3(JACK_SIZE, 1.3, JACK_SIZE), 0.0, "spring")
 	# The balancing rotor keeps to its worn ring.
 	kit.detail.tube(TOP_AT + Vector3(0, 0.006, 0), 0.86, 0.86, 0.012, Props.INK, 24)
 	kit.detail.tube(TOP_AT + Vector3(0, 0.01, 0), 0.72, 0.72, 0.012, Props.STEEL.darkened(0.2), 24)
 	for mark in 12: kit.detail.box(TOP_AT + Basis(Vector3.UP, TAU * mark / 12.0) * Vector3(0.79, 0.014, 0), Vector3(0.12, 0.008, 0.2), Props.HAZARD if mark % 2 == 0 else Props.INK, Basis(Vector3.UP, TAU * mark / 12.0))
-	kit.blocker(TOP_AT + Vector3(0, 0.65, 0), Vector3(0.9, 1.3, 0.9))
+	kit.blocker(TOP_AT + Vector3(0, 0.65, 0), Vector3(0.9, 1.3, 0.9), 0.0, "spring")
 	# The bay kept for a new stand is taped off and numbered.
 	for index in STAND_BAYS.size():
 		var bay := STAND_BAYS[index]

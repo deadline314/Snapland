@@ -526,7 +526,7 @@ static func console(cold: ColdKit, at: Vector3, tone: Color) -> void:
 	for slit in 4: detail.box(at + Vector3(0, 0.34 + 0.07 * slit, 0.29), Vector3(0.5, 0.02, 0.01), STEEL)
 	cold.lit_panel(at + Vector3(0.38, 0.6, 0.28), Vector3(0.1, 0.07, 0.02), HAZARD, Basis.IDENTITY, 0.8)
 	hazard_bar(detail, at + Vector3(0, 0.006, 0.75), 1.1, true, 0.18)
-	cold.kit.blocker(at + Vector3(0, 0.65, 0), Vector3(0.95, 1.3, 0.6))
+	cold.kit.blocker(at + Vector3(0, 0.65, 0), Vector3(0.95, 1.3, 0.6), 0.0, "metal")
 	cold.kit.contact(at, 1.3, 0.95)
 
 
@@ -550,5 +550,5 @@ static func rift_gate(cold: ColdKit, at: Vector3, caption: String) -> void:
 	cold.neon(coil, EYE, 0.02, 0.7)
 	cold.sign_board(at + Vector3(0, 2.5, 0.36), caption, Vector2(1.9, 0.3), INK, HAZARD)
 	cold.lit_panel(at + Vector3(0, 0.03, 0.42), Vector3(1.5, 0.03, 0.06), EYE, Basis.IDENTITY, 0.7)
-	cold.kit.blocker(at + Vector3(0, 1.22, 0), Vector3(2.08, 2.44, 0.65))
+	cold.kit.blocker(at + Vector3(0, 1.22, 0), Vector3(2.08, 2.44, 0.65), 0.0, "metal")
 	cold.kit.contact(at, 2.6, 1.23)

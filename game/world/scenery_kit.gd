@@ -303,7 +303,9 @@ static func set_emission(target: GeometryInstance3D, energy: float) -> void:
 		material.emission_energy_multiplier = energy
 
 ## Invisible obstacle. Keep it taller than 1.2 m so floor probes that start inside it ignore it.
-func blocker(center: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D:
+## `answer` is what it does when somebody bumps into it, a kind of prop_touch.gd.
+func blocker(center: Vector3, size: Vector3, yaw := 0.0, answer := "") -> StaticBody3D:
+	if not answer.is_empty(): _answer_along(center, size, yaw, answer)
 	if share_body: return _shared_blocker(center, size, yaw)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -315,6 +317,16 @@ func blocker(center: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D:
 	body.rotation.y = yaw
 	world.add_child(body)
 	return body
+
+## One answer for a small thing, several in a row for a long one.
+func _answer_along(center: Vector3, size: Vector3, yaw: float, answer: String) -> void:
+	var long := maxf(size.x, size.z)
+	var short := minf(size.x, size.z)
+	var count := maxi(1, roundi(long / maxf(1.6, short)))
+	var along := Basis(Vector3.UP, yaw) * (Vector3.RIGHT if size.x >= size.z else Vector3.BACK)
+	for index in count:
+		var at := center + along * long * ((index + 0.5) / count - 0.5)
+		touch(answer, Vector3(at.x, center.y - size.y * 0.5, at.z), maxf(short, long / count) * 0.5 + 0.7, minf(size.y * 0.6, 1.5))
 
 ## Every blocker of this kit on one body: two nodes fewer for each of them.
 func _shared_blocker(center: Vector3, size: Vector3, yaw: float) -> StaticBody3D:

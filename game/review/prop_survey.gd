@@ -5,7 +5,7 @@ extends Node
 const MainScene := preload("res://game/main.tscn")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 
-var options := {"zones": "welcome", "spots": "6", "night": "0", "at": "", "wait": "50"}
+var options := {"zones": "welcome", "spots": "6", "night": "0", "at": "", "wait": "50", "touch": "0"}
 var main: Node
 var out := ""
 
@@ -39,13 +39,26 @@ func _run() -> void:
 		var spots := _spots(zone)
 		for number in spots.size():
 			main.world.place_player(spots[number])
+			# The district wakes at once instead of within the next moments.
+			main.world.district_host.track(spots[number], 1.0)
 			await _frames(int(options.wait))
 			main.hud.hide()
+			if options.touch == "1": await _brush(spots[number])
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(out.path_join("%s-%d%s.png" % [zone, number + 1, "n" if options.night == "1" else ""]))
 			_list("%s-%d" % [zone, number + 1])
 	print("CAPTURED: prop survey; acceptance requires image inspection")
 	get_tree().quit(0)
+
+
+## Everything within a few steps answers at once, as if somebody had just run past it.
+func _brush(at: Vector3) -> void:
+	var touch: Node3D = main.world.prop_touch
+	for cell: Vector2i in touch._cells:
+		for spot: Object in touch._cells[cell]:
+			var side := Vector2(at.x - spot.at.x, at.z - spot.at.z)
+			if side.length() < 7.0: touch._answer(spot, side)
+	await _frames(16)
 
 
 ## Places to stand, as far from each other as the zone allows.
@@ -104,10 +117,19 @@ func _list(shot: String) -> void:
 		if camera.is_position_behind(at): continue
 		var place := camera.unproject_position(at)
 		if not Rect2(0, 0, 1280, 720).has_point(place): continue
-		rows.append("%s\t%d,%d\t%s\t%.1fx%.1fx%.1f\t%.1f\t%.1f,%.1f\t%s\t%s" % [shot, place.x, place.y, body.get_class().left(6), size.x, size.y, size.z, at.y - size.y * 0.5 - main.world.ground_surface_y(at), at.x, at.z, _look(body), str(main.world.get_path_to(body))])
+		rows.append("%s\t%d,%d\t%s\t%.1fx%.1fx%.1f\t%.1f\t%.1f,%.1f\t%s\t%s\t%.1f" % [shot, place.x, place.y, body.get_class().left(6), size.x, size.y, size.z, at.y - size.y * 0.5 - main.world.ground_surface_y(at), at.x, at.z, _look(body), str(main.world.get_path_to(body)), _answer(at)])
 	var sheet := FileAccess.open(out.path_join(shot + ".tsv"), FileAccess.WRITE)
 	sheet.store_string("\n".join(rows))
 	sheet.close()
+
+
+## How far the nearest thing that answers a touch stands from here.
+func _answer(at: Vector3) -> float:
+	var near := INF
+	var touch: Node3D = main.world.prop_touch
+	for cell: Vector2i in touch._cells:
+		for spot: Object in touch._cells[cell]: near = minf(near, Vector2(spot.at.x - at.x, spot.at.z - at.z).length())
+	return near
 
 
 func _look(body: GeometryInstance3D) -> String:

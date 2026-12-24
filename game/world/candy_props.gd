@@ -636,6 +636,6 @@ static func rift_gate(cold: ColdKit, pools: Pools, at: Vector3, wide: float) -> 
 			var rise := 3.05 + drop * 0.34
 			pools.stock.ball(foot + Vector3(sin(drop * 1.9 + side) * 0.12, rise, 0.02), 0.15 - 0.018 * drop, TOXIC, Color.TRANSPARENT, 8, 5, 1.4)
 		pools.run_down(foot, 0.26, 3.02, 0.26, PI * 0.5, 0.2)
-		cold.kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.36, 2.0, 0.36))
+		cold.kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.36, 2.0, 0.36), 0.0, "metal")
 	cold.neon([at + Vector3(-wide * 0.5, 0.35, 0.3), at + Vector3(-wide * 0.5, 2.5, 0.3), at + Vector3(wide * 0.5, 2.5, 0.3), at + Vector3(wide * 0.5, 0.35, 0.3)] as Array[Vector3], TOXIC, 0.03, 0.75)
 	return cold.sign_board(at + Vector3(0, 2.86, 0.1), "反重力糖廠", Vector2(wide - 0.5, 0.5), INK, Color("#ffb3d2"))

@@ -512,7 +512,7 @@ func _build_lines() -> void:
 	Props.hood(cold, Vector3(CONVEYOR_X, YARD_Y, 17.0), Vector3(1.7, 1.2, 1.1), Props.LEAD)
 	Props.placard(cold, Vector3(-4.35, 0.2, 11.4), "故障 勿踢", 0.1, true, 0.95)
 	sample_cup = Props.dispenser(cold, DISPENSER_AT)
-	kit.blocker(DISPENSER_AT + Vector3(0, 0.9, 0), Vector3(0.6, 1.8, 0.6))
+	kit.blocker(DISPENSER_AT + Vector3(0, 0.9, 0), Vector3(0.6, 1.8, 0.6), 0.0, "syrup")
 
 
 func _build_vats() -> void:
@@ -543,7 +543,7 @@ func _build_gallery_and_channel() -> void:
 	for tank: Array in [[Vector3(11.9, _ground_y, -7.95), Props.WHITE, 0.75], [Vector3(9.9, _ground_y, -7.95), Props.LEAD, 0.4]]:
 		var at: Vector3 = tank[0]
 		Props.dosing_tank(cold, pools, at, tank[1], float(tank[2]))
-		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.4))
+		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.4), 0.0, "syrup")
 		cold.pipe([at + Vector3(0, 3.3, 0), at + Vector3(0, 3.8, 0), Vector3(at.x, _ground_y + 3.8, HALL_FACE_Z)] as Array[Vector3], 0.11, Props.LEAD)
 		cold.cable(at + Vector3(-0.6, 1.0, 0.4), at + Vector3(-1.1, 0.06, 0.9), 0.3, 0.045, Props.STAIN)
 	cold.sign_board(Vector3(9.0, 1.85, -8.75), "投料管廊", Vector2(1.7, 0.42), Props.WHITE.darkened(0.1), Props.INK)
@@ -576,12 +576,12 @@ func _build_gallery_and_channel() -> void:
 
 func _build_dock() -> void:
 	Props.centrifuge(cold, CENTRIFUGE_AT)
-	kit.blocker(CENTRIFUGE_AT + Vector3(0, 0.9, 0), Vector3(2.2, 1.8, 2.2))
+	kit.blocker(CENTRIFUGE_AT + Vector3(0, 0.9, 0), Vector3(2.2, 1.8, 2.2), 0.0, "steam")
 	cold.sign_board(CENTRIFUGE_AT + Vector3(1.0, 1.9, -1.42), "離心機 2 號", Vector2(1.3, 0.34), Props.WHITE.darkened(0.1), Props.INK)
 	# Pallets waiting for a truck since the night the power went.
 	var pallet := Vector3(12.0, _ground_y, 11.1)
 	Props.sacks(cold, pallet, 0.05, 7)
-	kit.blocker(pallet + Vector3(0, 0.8, 0), Vector3(1.6, 1.6, 1.2))
+	kit.blocker(pallet + Vector3(0, 0.8, 0), Vector3(1.6, 1.6, 1.2), 0.0, "sweets")
 	for stripe in 9: kit.detail.box(Vector3(4.5 + stripe * 0.9, _ground_y + 0.005, 11.45), Vector3(0.5, 0.01, 0.26), Props.CHALK if stripe % 2 == 0 else Props.INK, Basis(Vector3.UP, 0.5))
 	# Accident board on the channel rail.
 	kit.detail.box(BOARD_AT, Vector3(1.9, 1.0, 0.1), Props.INK)
@@ -601,13 +601,13 @@ func _build_dock() -> void:
 
 func _build_lab() -> void:
 	needle_pivot = Props.bench(cold, pools, BENCH_AT)
-	kit.blocker(BENCH_AT + Vector3(0, 0.9, 0), Vector3(2.5, 1.8, 3.1))
+	kit.blocker(BENCH_AT + Vector3(0, 0.9, 0), Vector3(2.5, 1.8, 3.1), 0.0, "glass")
 	var shelf_at := Vector3(-11.5, _ground_y, -4.3)
 	Props.shelf(cold, shelf_at)
-	kit.blocker(shelf_at + Vector3(0, 0.9, -0.12), Vector3(2.3, 1.8, 0.6))
+	kit.blocker(shelf_at + Vector3(0, 0.9, -0.12), Vector3(2.3, 1.8, 0.6), 0.0, "glass")
 	var table_at := Vector3(-6.1, _ground_y, 0.3)
 	Props.mold_table(cold, table_at)
-	kit.blocker(table_at + Vector3(0, 0.9, 0), Vector3(1.3, 1.8, 0.9))
+	kit.blocker(table_at + Vector3(0, 0.9, 0), Vector3(1.3, 1.8, 0.9), 0.0, "glass")
 	Props.fume_hood(cold, pools, Vector3(-6.9, YARD_Y, -5.75))
 	cold.pipe([Vector3(-6.9, 2.4, -5.75), Vector3(-6.9, 3.6, -5.75), Vector3(-6.9, 3.6, HALL_FACE_Z)] as Array[Vector3], 0.2, Props.LEAD)
 	shower_head = Props.drench_shower(cold, SHOWER_AT)

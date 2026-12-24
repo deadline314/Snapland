@@ -86,7 +86,7 @@ func _key() -> void:
 	kit_down.detail.box(at + Vector3(0, 0.93, 0.06), Vector3(1.08, 0.08, 0.62), Props.ASH, Basis(Vector3.RIGHT, 0.24))
 	for index in 9: cold.led(at + Vector3(-0.4 + (index % 3) * 0.13, 0.99 - (index / 3) * 0.03, -0.08 + (index / 3) * 0.12), Vector3(0.07, 0.03, 0.06), Props.SAFE.darkened(0.5 if index % 4 else 0.0))
 	cold.screen(at + Vector3(-0.22, 1.28, -0.16), Vector2(0.5, 0.36), Props.SAFE, 0.0, 0.15)
-	kit_down.blocker(at + Vector3(0, 1.0, 0), Vector3(1.0, 2.0, 0.6))
+	kit_down.blocker(at + Vector3(0, 1.0, 0), Vector3(1.0, 2.0, 0.6), 0.0, "bell")
 	kit_down.contact(at, 1.6, 1.1)
 	var made := Kit.Sculpt.new()
 	made.tube(Vector3.ZERO, 0.13, 0.12, 0.1, Color("#b5231c"), 14)

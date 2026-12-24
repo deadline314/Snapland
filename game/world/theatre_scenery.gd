@@ -387,7 +387,7 @@ func _build_booth() -> void:
 	cold_up.sign_board(at + Vector3(0, 2.36, 0.72), "售票亭", Vector2(1.05, 0.38), SOOT, PAPER)
 	cold_up.led(at + Vector3(0, 2.62, 0.6), Vector3(0.16, 0.12, 0.16), SAFE.darkened(1.0 - (0.5)))
 	kit_up.contact(at, 2.3, 2.25)
-	kit_up.blocker(at + Vector3(0, 1.0, 0), Vector3(1.5, 2.0, 1.5))
+	kit_up.blocker(at + Vector3(0, 1.0, 0), Vector3(1.5, 2.0, 1.5), 0.0, "paper")
 
 
 ## The bridge from the island's gate: plates on concrete piles, the trunk cable
@@ -436,7 +436,7 @@ func _build_playbill() -> void:
 	playbill.pixel_size = 0.0095
 	playbill.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	playbill.name = "TheatrePlaybill"
-	kit_up.blocker(at + Vector3(0, 1.0, -0.1), Vector3(2.2, 2.0, 0.3))
+	kit_up.blocker(at + Vector3(0, 1.0, -0.1), Vector3(2.2, 2.0, 0.3), 0.0, "paper")
 
 
 ## The notice's words for a sticker count (-1 when the count is not known).
@@ -452,7 +452,7 @@ func _dress_islet() -> void:
 	var y: float = world.ISLET_Y
 	for spec: Array in [[Vector3(-12.0, y, -1.45), 1.5, 1.7], [Vector3(-3.5, y, 2.45), 0.75, 1.3]]:
 		props_up.racks(spec[0], Vector3(spec[1], spec[2], 0.7))
-		kit_up.blocker((spec[0] as Vector3) + Vector3(0, 1.0, 0), Vector3(maxf(0.9, spec[1]), 2.0, 0.9))
+		kit_up.blocker((spec[0] as Vector3) + Vector3(0, 1.0, 0), Vector3(maxf(0.9, spec[1]), 2.0, 0.9), 0.0, "ember")
 		kit_up.contact(spec[0], spec[1] + 0.7, 1.4)
 	for spec: Array in [[Vector3(6.6, -0.75, -5.6), 1.7, 0.16], [Vector3(8.6, -0.9, -7.2), 1.4, -0.24], [Vector3(-15.6, -0.8, -5.4), 1.9, 0.1], [Vector3(10.2, -0.95, 4.6), 1.1, 0.3], [Vector3(-16.8, -0.9, -8.2), 1.5, -0.12]]:
 		var turn := Basis(Vector3.UP, spec[2]) * Basis(Vector3.BACK, spec[2])
@@ -477,7 +477,7 @@ func _dress_islet() -> void:
 		cold_up.led(post + Vector3(0, 2.39, 0.42), Vector3(0.34, 0.05, 0.34), SAFE)
 		cold_up.pool(post + Vector3(0, 0.02, 0.42), 1.7, SAFE, 0.45)
 		kit_up.lamp_light(post + Vector3(0, 2.2, 0.5), 6.5, Color("#ff5a44"))
-		kit_up.blocker(post + Vector3(0, 1.0, 0), Vector3(0.4, 2.0, 0.4))
+		kit_up.blocker(post + Vector3(0, 1.0, 0), Vector3(0.4, 2.0, 0.4), 0.0, "ember")
 
 
 # =============================================================================
@@ -570,7 +570,7 @@ func _build_machine() -> void:
 	cold_down.slab("panel", foot + Vector3(0, 2.0, 0.2), Vector3(0.9, 1.5, 0.4), Color("#4a3d3f"))
 	cold_down.led(foot + Vector3(0, 1.85, 0.42), Vector3(0.07, 0.9, 0.03), SAFE.darkened(1.0 - (0.8)))
 	cold_down.sign_board(foot + Vector3(0, 0.12, 0.5), "名冊主機 請保持安靜", Vector2(2.9, 0.3), SOOT, PAPER)
-	kit_down.blocker(Vector3((world.CURTAIN_FROM + world.CURTAIN_TO) * 0.5, y + 1.0, -8.55), Vector3(world.CURTAIN_TO - world.CURTAIN_FROM + 0.4, 2.0, 1.9))
+	kit_down.blocker(Vector3((world.CURTAIN_FROM + world.CURTAIN_TO) * 0.5, y + 1.0, -8.55), Vector3(world.CURTAIN_TO - world.CURTAIN_FROM + 0.4, 2.0, 1.9), 0.0, "metal")
 	for side: float in [-1.0, 1.0]: cold_down.reflection(Vector3(foot.x + side * EYE_SPREAD, y, -7.9), 1.6, SAFE, 1.7, 0.4)
 	cold_down.reflection(Vector3(foot.x, y, -8.2), 0.8, SAFE, 4.6, 0.28)
 
@@ -641,7 +641,7 @@ func _build_pit() -> void:
 	cold_down.slab("planks", podium + Vector3(0, 0.12, 0), Vector3(0.9, 0.24, 0.7), Color("#54464a"))
 	kit_down.detail.box(podium + Vector3(0, 0.72, -0.26), Vector3(0.05, 1.0, 0.05), IRON)
 	kit_down.detail.box(podium + Vector3(0, 1.1, -0.24), Vector3(0.56, 0.36, 0.04), SOOT.lightened(0.08), Basis(Vector3.RIGHT, -0.5))
-	kit_down.blocker(podium + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.7))
+	kit_down.blocker(podium + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.7), 0.0, "paper")
 
 
 ## 104 seats, numbered; theatre_life hangs the numbers and lights them.
@@ -663,7 +663,7 @@ func _build_seats() -> void:
 			if row[0] == "stalls" and row[1] > 2.0: continue
 			var depth := 2.1 if row[0] == "stalls" else 1.0
 			var centre_z := z + (0.55 if row[0] == "stalls" else 0.02)
-			kit_down.blocker(Vector3((from + to) * 0.5, floor.y + 1.0, centre_z), Vector3(to - from + 0.1, 2.0, depth))
+			kit_down.blocker(Vector3((from + to) * 0.5, floor.y + 1.0, centre_z), Vector3(to - from + 0.1, 2.0, depth), 0.0, "bench")
 	# The aisle: a runner worn through to the concrete, and where to queue.
 	for id: String in ["stalls", "tier1", "tier2"]:
 		var floor: Dictionary = world.pad(id)
@@ -720,7 +720,7 @@ func _build_corridor() -> void:
 		kit_down.detail.box(rail + Vector3(0, 0.05, end * 1.25), Vector3(0.5, 0.1, 0.1), IRON)
 	kit_down.detail.box(rail + Vector3(0, 1.88, 0), Vector3(0.05, 0.05, 2.6), ASH)
 	kit_down.contact(rail, 1.17, 3.38)
-	kit_down.blocker(rail + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 2.7))
+	kit_down.blocker(rail + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 2.7), 0.0, "velvet")
 	# The developing bench: three trays, a tap, a clock stopped on the hour it happened.
 	var bench := Vector3(-22.72, y, 0.35)
 	cold_down.slab("plates", bench + Vector3(0, 0.72, 0), Vector3(0.72, 0.07, 3.5), ASH)
@@ -728,7 +728,7 @@ func _build_corridor() -> void:
 	for index in 4: kit_down.detail.tube(bench + Vector3(0.1, 0.2, -1.3 + index * 0.8), 0.14, 0.14, 0.38, [BONE, IRON, VELVET, ASH][index], 9)
 	for z: float in TRAYS:
 		kit_down.detail.box(Vector3(bench.x, y + 0.80, z), Vector3(0.62, 0.1, 0.92), SOOT.lightened(0.05))
-	kit_down.blocker(bench + Vector3(0.05, 1.0, 0), Vector3(0.75, 2.0, 3.5))
+	kit_down.blocker(bench + Vector3(0.05, 1.0, 0), Vector3(0.75, 2.0, 3.5), 0.0, "velvet")
 	# The night desk: a log, a lamp, a chair pushed back.
 	var desk := Vector3(-22.75, y, 13.0)
 	cold_down.slab("planks", desk + Vector3(0, 0.74, 0), Vector3(0.8, 0.07, 1.5), Color("#5e4d4c"))
@@ -739,13 +739,13 @@ func _build_corridor() -> void:
 	kit_down.detail.tube(desk + Vector3(0.18, 1.02, -0.52), 0.15, 0.06, 0.14, IRON, 10)
 	cold_down.led(desk + Vector3(0.18, 0.945, -0.52), Vector3(0.2, 0.03, 0.2), SAFE)
 	kit_down.detail.tube(desk + Vector3(0.24, 0.88, -0.52), 0.02, 0.02, 0.24, IRON, 5)
-	kit_down.blocker(desk + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 1.5))
+	kit_down.blocker(desk + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 1.5), 0.0, "paper")
 	kit_down.contact(desk, 1.4, 2.1)
 	# Crates of film between the stand sites.
 	for spec: Vector3 in [Vector3(-26.4, -6.4, 1.0), Vector3(-26.5, 15.9, 2.0), Vector3(-26.4, -1.0, 0.0)]:
 		cold_down.crate(Vector3(spec.x, y, spec.y), 0.8, Color("#5b4c4b"), 0.2 + spec.y)
 		props_down.can_stack(Vector3(spec.x, y + 0.8, spec.y), 3 + int(spec.z) * 2, spec.y * 3.0)
-		kit_down.blocker(Vector3(spec.x, y + 1.0, spec.y), Vector3(0.9, 2.0, 0.9))
+		kit_down.blocker(Vector3(spec.x, y + 1.0, spec.y), Vector3(0.9, 2.0, 0.9), 0.0, "velvet")
 	# The way out at the south end, kept low: it stands between the lens and the walker.
 	var door := Vector3(rect.get_center().x, y, rect.end.y + 0.3)
 	for step in 3: cold_down.slab("concrete", door + Vector3(0, 0.08 + float(step) * 0.16, 0.2 + float(step) * 0.28), Vector3(2.6, 0.16, 0.3), Color("#655a5c").darkened(0.06 * float(step)))
@@ -755,7 +755,7 @@ func _build_corridor() -> void:
 	cold_down.pool(door + Vector3(0, 0.02, -0.5), 1.4, Color("#ffb9a8"), 0.5)
 	var exit := cold_down.sign_board(door + Vector3(0, 1.3, 0.8), "出口 · 回到地面", Vector2(1.9, 0.36), SOOT, Color("#ffd9cf"))
 	exit.name = "TheatreExit"
-	kit_down.blocker(door + Vector3(0, 1.0, 1.1), Vector3(3.4, 2.0, 0.5))
+	kit_down.blocker(door + Vector3(0, 1.0, 1.1), Vector3(3.4, 2.0, 0.5), 0.0, "velvet")
 
 
 ## The house's side walls are cabinets, low enough to see over, with a doorway
@@ -794,7 +794,7 @@ func _build_roster_wall() -> void:
 	for side: float in [-1.0, 1.0]: kit_down.detail.box(wall + Vector3(side * 2.32, 1.9, -0.02), Vector3(0.18, 3.3, 0.2), IRON)
 	cold_down.sign_board(wall + Vector3(-0.3, 3.62, 0.02), "未歸 312 人 感謝配合", Vector2(3.6, 0.4), SOOT, PAPER)
 	cold_down.reflection(Vector3(wall.x, y, wall.z + 0.15), 1.5, SAFE, 4.0, 0.34)
-	kit_down.blocker(wall + Vector3(0, 1.0, 0.0), Vector3(4.9, 2.0, 0.4))
+	kit_down.blocker(wall + Vector3(0, 1.0, 0.0), Vector3(4.9, 2.0, 0.4), 0.0, "paper")
 	# Floor: a cross to stand on, the words round it, a rail that stops at the drop.
 	for bar: float in [0.785, -0.785]: kit_down.detail.box(spot + Vector3(0, 0.02, 0), Vector3(0.9, 0.012, 0.13), PAPER, Basis(Vector3.UP, bar))
 	var label := cold_down.stencil("合照位置", spot + Vector3(0, 0.03, 0.85), 0.34, PAPER)
@@ -810,7 +810,7 @@ func _build_roster_wall() -> void:
 	kit_down.detail.box(camera + Vector3(0, 1.3, 0), Vector3(0.36, 0.28, 0.3), SOOT.lightened(0.08), Basis(Vector3.UP, 0.5))
 	kit_down.detail.tube(camera + Vector3(-0.1, 1.3, -0.2), 0.1, 0.08, 0.2, IRON, 9, Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, PI * 0.5))
 	cold_down.led(camera + Vector3(0.05, 1.47, 0), Vector3(0.06, 0.05, 0.06), SAFE.darkened(1.0 - (0.35)))
-	kit_down.blocker(camera + Vector3(0, 1.0, 0), Vector3(0.7, 2.0, 0.7))
+	kit_down.blocker(camera + Vector3(0, 1.0, 0), Vector3(0.7, 2.0, 0.7), 0.0, "flash")
 
 
 func _build_signs() -> void:

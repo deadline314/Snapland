@@ -374,12 +374,12 @@ func _build_wrecks() -> void:
 func _build_clutter() -> void:
 	for index in range(CARGO.size()):
 		Props.cargo(kit, CARGO[index], index)
-		kit.blocker(CARGO[index] + Vector3(0, 0.9, 0.2), Vector3(1.5, 1.8, 1.6))
+		kit.blocker(CARGO[index] + Vector3(0, 0.9, 0.2), Vector3(1.5, 1.8, 1.6), 0.0, "crate")
 	for heap: Array in RUBBLE: cold.rubble(Vector3(heap[0], _ground_y, heap[1]), heap[2], 8, Props.BONE.darkened(0.2))
 	for drum: Array in DRUMS:
 		var at := Vector3(drum[0], _ground_y, drum[1])
 		cold.barrel(at, Props.PAINTS[int(absf(at.x * 3.0)) % 4], drum[2], drum[3])
-		if not drum[2]: kit.blocker(at + Vector3(0, 0.75, 0), Vector3(0.5, 1.5, 0.5))
+		if not drum[2]: kit.blocker(at + Vector3(0, 0.75, 0), Vector3(0.5, 1.5, 0.5), 0.0, "drum")
 	for at: Array in TYRES: Props.tyre(kit, Vector3(at[0], _ground_y + 0.1, at[1]))
 	for leak: Array in LEAKS: cold.drip(Vector3(leak[0], leak[1], leak[2]), leak[3])
 	# Barriers that funnel the queue past the counting desk.
@@ -395,7 +395,7 @@ func _build_clutter() -> void:
 	# Hose and pump that keep the basin where it is.
 	cold.pipe([Vector3(-8.6, 0.32, 10.9), Vector3(-6.0, 0.32, 11.3), Vector3(-4.2, 0.32, 11.2), Vector3(-4.0, 0.32, 12.3)] as Array[Vector3], 0.1, Props.DARK.lightened(0.08), false)
 	cold.slab("panel", Vector3(-8.6, _ground_y + 0.45, 10.7), Vector3(1.3, 0.9, 0.8), Props.OCHRE, 0.1)
-	kit.blocker(Vector3(-8.6, _ground_y + 0.75, 10.7), Vector3(1.4, 1.5, 0.9))
+	kit.blocker(Vector3(-8.6, _ground_y + 0.75, 10.7), Vector3(1.4, 1.5, 0.9), 0.0, "crate")
 	cold.vent(Vector3(-8.6, _ground_y + 0.5, 11.12), 0.1, 0.6, Props.BONE.darkened(0.35))
 	# Stencils: orders nobody took down.
 	Props.stencil(world, "禁止停留", Vector3(-12.0, _ground_y + 0.03, 6.75), 0.5)

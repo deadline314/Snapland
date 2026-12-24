@@ -392,7 +392,7 @@ func _build_small_motors() -> void:
 	fan = world._mesh(Props.fan_mesh(), hub.origin, paint)
 	fan.basis = hub.basis
 	fan.name = "CinemaWindBlades"
-	scenery.kit.blocker(Vector3(-7.85, world.GROUND_Y + 1.0, 11.0), Vector3(1.4, 2.0, 0.8))
+	scenery.kit.blocker(Vector3(-7.85, world.GROUND_Y + 1.0, 11.0), Vector3(1.4, 2.0, 0.8), 0.0, "film")
 
 
 ## The wind machine runs up, and slows down by itself.

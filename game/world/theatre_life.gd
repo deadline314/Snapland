@@ -333,7 +333,7 @@ func _build_band() -> void:
 	world.add_child(band)
 	_drawn(band, kit.mesh(), scenery._painted(), "Instruments")
 	for spot: Vector3 in [piano, drums, bass]:
-		world._kit_down.blocker(Vector3(spot.x, y + 1.0, spot.z), Vector3(1.4 if spot == piano else 0.9, 2.0, 1.2 if spot == piano else 0.8))
+		world._kit_down.blocker(Vector3(spot.x, y + 1.0, spot.z), Vector3(1.4 if spot == piano else 0.9, 2.0, 1.2 if spot == piano else 0.8), 0.0, "bell")
 	var made := Kit.Sculpt.new()
 	made.box(Vector3(0, 0.44, 0), Vector3(0.44, 0.06, 0.42), Scenery.VELVET)
 	made.box(Vector3(0.2, 0.78, 0), Vector3(0.05, 0.3, 0.42), Scenery.VELVET.darkened(0.15))

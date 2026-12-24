@@ -9,6 +9,7 @@ const SceneryKit = preload("res://game/world/scenery_kit.gd")
 const ColdKit = preload("res://game/world/cold_kit.gd")
 const Showroom = preload("res://game/world/showroom.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
+const PropTouch = preload("res://game/world/prop_touch.gd")
 const CANDY_TILE := "res://game/world/candy_tile.gdshader"
 const GARDEN_PAVING := "res://game/world/garden_paving.gdshader"
 
@@ -289,6 +290,7 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 	sign.position = ground
 	sign.rotation.y = SIGN_YAW
 	parent.add_child(sign)
+	PropTouch.add(world, "sign", ground, width * 0.5 + 0.5, BOARD_Y)
 	var posts: Array[Vector3] = []
 	for side: float in [-1.0, 1.0]:
 		var foot := sign.transform * Vector3(side * (width * 0.5 - 0.16), 0, -0.1)

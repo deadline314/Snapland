@@ -126,7 +126,7 @@ func _scope() -> void:
 func _harness(at: Vector3) -> void:
 	kit.detail.tube(at + Vector3(0, 0.8, 0), 0.05, 0.05, 1.6, Props.STEEL.darkened(0.2), 7)
 	kit.detail.box(at + Vector3(0.12, 1.55, 0), Vector3(0.28, 0.05, 0.05), Props.STEEL.darkened(0.2))
-	kit.blocker(at + Vector3(0, 0.9, 0), Vector3(0.35, 1.8, 0.35))
+	kit.blocker(at + Vector3(0, 0.9, 0), Vector3(0.35, 1.8, 0.35), 0.0, "rope")
 	var made := Kit.Sculpt.new()
 	for side: float in [-1.0, 1.0]:
 		made.box(Vector3(side * 0.11, -0.24, 0), Vector3(0.05, 0.5, 0.03), Props.ORANGE, Basis(Vector3.BACK, side * 0.24))

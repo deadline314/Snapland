@@ -135,7 +135,7 @@ func rift_gate(at: Vector3, wide: float) -> Label3D:
 		detail.box(foot + Vector3(0, 2.1, -0.14), Vector3(0.22, 3.4, 0.22), DARK_WOOD)
 		detail.box(foot + Vector3(0, 0.9, -0.14), Vector3(0.3, 0.1, 0.3), BRASS)
 		neon.box(foot + Vector3(0, 2.1, -0.02), Vector3(0.05, 2.6, 0.03), buzzing(CYAN if side < 0.0 else MAGENTA, side + 3.0))
-		kit.blocker(foot + Vector3(0, 1.0, -0.14), Vector3(0.36, 2.0, 0.36))
+		kit.blocker(foot + Vector3(0, 1.0, -0.14), Vector3(0.36, 2.0, 0.36), 0.0, "neon")
 	detail.box(at + Vector3(0, 3.82, -0.14), Vector3(wide + 0.8, 0.3, 0.34), DARK_WOOD.lightened(0.1))
 	detail.box(at + Vector3(0, 3.98, -0.14), Vector3(wide + 1.0, 0.06, 0.42), BRASS)
 	# The midnight clock on the beam: both hands up.
@@ -353,7 +353,7 @@ func cart(frame: Transform3D, stripe: Color, top: String, variation := 0, roofed
 	# The loading-lane cart stands in the walkway between two streets, where
 	# visitors have always been able to pass.
 	if top != "cargo":
-		kit.blocker(frame * Vector3(0, 0.95, 0), Vector3(1.8, 1.9, 0.9), frame.basis.get_euler().y)
+		kit.blocker(frame * Vector3(0, 0.95, 0), Vector3(1.8, 1.9, 0.9), frame.basis.get_euler().y, "stall")
 
 ## Wares on a cart counter (its top is 0.965 m up); `kit.detail.frame` is the cart.
 func _cart_top(top: String, variation: int) -> void:

@@ -252,7 +252,7 @@ func _build_covered_alley() -> void:
 			detail.box(Vector3(x, 1.88, z), Vector3(0.14, 3.35, 0.14), iron)
 			detail.box(Vector3(x, 0.4, z), Vector3(0.3, 0.42, 0.3), iron.darkened(0.25))
 			detail.box(Vector3(x * 0.9, 3.3, z), Vector3(0.5, 0.06, 0.06), iron, Basis(Vector3.BACK, signf(x) * -0.7))
-			kit.blocker(Vector3(x, 1.88, z), Vector3(0.15, 3.35, 0.15))
+			kit.blocker(Vector3(x, 1.88, z), Vector3(0.15, 3.35, 0.15), 0.0, "neon")
 	for side: float in [-1.0, 1.0]:
 		detail.box(Vector3(side * 1.88, 3.52, 0.97), Vector3(0.42, 0.17, 7.4), iron, Basis(Vector3.BACK, -side * 0.15))
 		for z: float in [-0.9, 2.85]:
@@ -308,7 +308,7 @@ func _build_roof_terrace() -> void:
 		props.neon.tube(table + Vector3(0, 0.80, 0), 0.05, 0.05, 0.08, Props.BULB, 6)
 		for seat in range(4):
 			props.stool(table + Basis(Vector3.UP, TAU * (float(seat) + 0.5) / 4.0) * Vector3(1.12, 0, 0), [Props.RUST, Props.STEEL.darkened(0.3)][seat % 2])
-		kit.blocker(table + Vector3(0, 0.95, 0), Vector3(0.64, 1.9, 0.64))
+		kit.blocker(table + Vector3(0, 0.95, 0), Vector3(0.64, 1.9, 0.64), 0.0, "dishes")
 	props.sign("屋頂餐桌", Vector3(0, roof_y + 1.82, -13.3), Props.MAGENTA, "", roof_y)
 	# The roof's machines stand on plinths beside the ramp, behind the north stalls.
 	for side: float in [-1.0, 1.0]:
@@ -361,7 +361,7 @@ func _build_poles_and_strings() -> void:
 func _build_corner_altar() -> void:
 	var at := Vector3(-11.0, STREET_Y, 8.75)
 	props.altar(at)
-	kit.blocker(at + Vector3(0, 0.95, 0), Vector3(1.3, 1.9, 0.8))
+	kit.blocker(at + Vector3(0, 0.95, 0), Vector3(1.3, 1.9, 0.8), 0.0, "ember")
 	var stand := at + Vector3(1.25, 0, 0.1)
 	props.tout(stand)
 	tout_arm = world._mesh(Props.tout_arm_mesh(), stand + Vector3(0.24, 1.2, 0.05), world._vertex_color_material("scenery-detail"))

@@ -53,7 +53,61 @@ func _run() -> void:
 	for step in 12: touch.advance(0.1, from.lerp(chosen.at + Vector3(0.3, 0, 0), (step + 1) / 12.0))
 	_check(touch._next == 0 and touch._stir == 0.0, "reduced motion throws nothing and rocks nothing")
 	_check(PropTouch.stands_stiff("board_shark") and PropTouch.stands_stiff("lamp") and not PropTouch.stands_stiff("oak"), "boards and lamps never sway like trees")
+	var known: int = touch.spot_count()
+	world.ride_host.ensure(Vector3(world.ride_host.Catalog.ROWS["pier_coaster"].at.x, 0, world.ride_host.Catalog.ROWS["pier_coaster"].at.y))
+	_check(world.ride_host.sites.has("pier_coaster") and touch._cells.values().any(func(held: Array) -> bool: return held.any(func(spot: Object) -> bool: return spot.kind == "flash")), "a ride's sticker machine and gate answer too (%d more)" % (touch.spot_count() - known))
+	await _districts(world)
 	world.queue_free()
 	await process_frame
 	print("Prop touch checks finished with %d failures" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## Every district is furnished with things that answer in more than a couple of ways,
+## and a stand that was bumped stands straight again.
+func _districts(world: Node3D) -> void:
+	var touch: Node3D = world.prop_touch
+	touch.apply_motion(false)
+	for region: String in ["harbor", "toy", "hotel", "theatre"]:
+		var before: Dictionary = {}
+		for cell: Vector2i in touch._cells:
+			for spot: Object in touch._cells[cell]: before[spot] = true
+		_check(world.district_host.ensure(region) != null, region + " is built")
+		var kinds := {}
+		var added := 0
+		var stand: Object = null
+		for cell: Vector2i in touch._cells:
+			for spot: Object in touch._cells[cell]:
+				if before.has(spot): continue
+				added += 1
+				kinds[spot.kind] = true
+				if spot.kind == "stand" and stand == null: stand = spot
+		_check(added >= 12 and kinds.size() >= 4, "%s answers in %d places, %d ways" % [region, added, kinds.size()])
+		if stand == null: continue
+		var rest: Transform3D = stand.body.transform
+		touch._rock(stand, 0.022, 1.0)
+		touch._lean(0.022, stand)
+		_check(not stand.body.transform.is_equal_approx(rest), region + ": a bumped stand leans")
+		touch._lean(0.0, stand)
+		_check(stand.body.transform.is_equal_approx(rest), region + ": and stands straight again")
+	await _cards(touch)
+
+
+## Every lamp and board on a painted card sways the first time somebody bumps into it.
+func _cards(touch: Node3D) -> void:
+	# Building the districts makes one very long frame; a swing would be over in it.
+	for step in 3: await process_frame
+	var cards: Array[ShaderMaterial] = []
+	for held: Array in touch._cells.values():
+		for spot: Object in held:
+			if spot.kind not in ["lamp", "board", "stand"] or not is_instance_valid(spot.body): continue
+			var paint := (spot.body as GeometryInstance3D).material_override as ShaderMaterial
+			if paint == null or paint in cards or not paint.shader.get_shader_uniform_list().any(func(entry: Dictionary) -> bool: return entry.name == "lean"): continue
+			cards.append(paint)
+			touch._rock(spot, 0.022, 1.0)
+	var still: Array[ShaderMaterial] = cards.duplicate()
+	for step in 120:
+		await process_frame
+		still = still.filter(func(paint: ShaderMaterial) -> bool: return is_zero_approx(float(paint.get_shader_parameter("lean"))))
+		if still.is_empty(): break
+	_check(not cards.is_empty() and still.is_empty(), "%d painted cards sway when bumped, %d stay stiff" % [cards.size(), still.size()])

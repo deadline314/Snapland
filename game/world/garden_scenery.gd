@@ -504,7 +504,7 @@ func _build_raceway() -> void:
 		var at := Vector3(-11.45 + 0.62 * float(tank), 0.2, 4.15)
 		cold.drum("panel", at + Vector3(0, 0.42, 0), 0.52, 0.84, [Color("#6f8578"), Color("#55655c"), Color("#6f8578")][tank])
 		kit.detail.tube(at + Vector3(0, 0.88, 0), 0.12, 0.09, 0.1, Props.RUBBER, 7)
-	kit.blocker(Vector3(-10.83, 0.9, 4.15), Vector3(1.8, 1.4, 0.55))
+	kit.blocker(Vector3(-10.83, 0.9, 4.15), Vector3(1.8, 1.4, 0.55), 0.0, "drip")
 	cold.pipe([VALVE + Vector3(0.1, 0.05, 0), VALVE + Vector3(0.1, 0.66, 0), VALVE + Vector3(-0.32, 0.66, -0.2), VALVE + Vector3(-0.32, 0.0, -0.6)], 0.06, Props.STEEL)
 	# Overflow drain across the floor: tank to raceway, rack sump to tank.
 	var channel := _water("garden:rill-water", {"channel_flow": 0.4})
@@ -532,7 +532,7 @@ func _build_tank() -> void:
 	solid.kit.commit()
 	world.get_node("SceneryDetail").name = "GardenTankTrim"
 	world.occlusion_controller.finish_building(blocker)
-	kit.blocker(TANK + Vector3(0, 0.8, 0), Vector3(2.9, 1.6, 2.9))
+	kit.blocker(TANK + Vector3(0, 0.8, 0), Vector3(2.9, 1.6, 2.9), 0.0, "drip")
 	# Spill held by the bund.
 	var pool := _water("garden:pond-water", {"bank": 0.0})
 	var disc := CylinderMesh.new()
@@ -608,9 +608,9 @@ func _tank_structure(solid: ColdKit) -> void:
 func _build_bud_court() -> void:
 	var detail := kit.detail
 	Props.harvest_bench(cold, BENCH, 0.0)
-	kit.blocker(BENCH + Vector3(0, 0.8, 0), Vector3(3.0, 1.6, 0.9))
+	kit.blocker(BENCH + Vector3(0, 0.8, 0), Vector3(3.0, 1.6, 0.9), 0.0, "spores")
 	bag_hook = Props.drip_stand(cold, DRIP_STAND)
-	kit.blocker(DRIP_STAND + Vector3(0, 0.8, 0), Vector3(0.4, 1.6, 0.4))
+	kit.blocker(DRIP_STAND + Vector3(0, 0.8, 0), Vector3(0.4, 1.6, 0.4), 0.0, "drip")
 	# The line from the bags runs along the floor and into the bud.
 	cold.cable(DRIP_STAND + Vector3(0.1, 1.2, 0.05), DRIP_STAND + Vector3(0.7, 0.03, -0.35), 0.1, 0.022, Color("#3a7a62"))
 	cold.cable(DRIP_STAND + Vector3(0.7, 0.03, -0.35), BUD + Vector3(-0.5, -0.05, 0.3), 0.01, 0.022, Color("#3a7a62"))
@@ -620,11 +620,11 @@ func _build_bud_court() -> void:
 		var bed := Vector3((span.x + span.y) * 0.5, 0, -10.95)
 		cold.slab("panel", bed + Vector3(0, 0.44, 0), Vector3(width, 0.48, 1.0), Color("#6b7f74"))
 		cold.slab("planks", bed + Vector3(0, 0.67, 0), Vector3(width - 0.16, 0.06, 0.84), Color("#221f19"))
-		kit.blocker(bed + Vector3(0, 0.9, 0), Vector3(width, 1.5, 1.0))
+		kit.blocker(bed + Vector3(0, 0.9, 0), Vector3(width, 1.5, 1.0), 0.0, "spores")
 	# Bench of soil under the closed bud: somebody built it a bed.
 	cold.drum("concrete", BUD + Vector3(0, -0.04, 0), 1.9, 0.2, Color("#66716b"))
 	kit.detail.tube(BUD + Vector3(0, 0.08, 0), 0.86, 0.78, 0.08, Props.SOIL, 12)
-	kit.blocker(BUD + Vector3(0, 0.7, -0.05), Vector3(1.5, 1.6, 1.0))
+	kit.blocker(BUD + Vector3(0, 0.7, -0.05), Vector3(1.5, 1.6, 1.0), 0.0, "spores")
 	cold.sign_board(Vector3(1.75, 1.0, -11.35), "夜芽庭 編號 313", Vector2(1.5, 0.34), Color("#1b2723"), Color("#b8d6c4"))
 	detail.box(Vector3(1.75, 0.6, -11.4), Vector3(0.06, 0.8, 0.06), Props.IRON)
 	# Glass from the breach, swept into a heap and left.
@@ -655,10 +655,10 @@ func _build_racks() -> void:
 			for plug in int(long / 0.42):
 				if Props.scatter(float(plug) * 2.1 + float(shelf) + middle) < 0.14: continue
 				sprigs.add(at + Vector3(-0.03, 0.06, -long * 0.5 + 0.22 + 0.42 * float(plug)), Vector3.ONE * (0.8 + 0.5 * Props.scatter(float(plug * 7 + shelf))), Basis(Vector3.UP, float(plug)))
-		kit.blocker(Vector3(11.72, 1.0, middle), Vector3(0.7, 1.7, long + 0.1))
+		kit.blocker(Vector3(11.72, 1.0, middle), Vector3(0.7, 1.7, long + 0.1), 0.0, "spores")
 	# Pump cabinet that feeds them, and hose down to the drain.
 	cold.slab("panel", Vector3(4.72, 0.72, -3.4), Vector3(0.7, 1.05, 0.62), Color("#6b7f74"))
-	kit.blocker(Vector3(4.72, 0.9, -3.4), Vector3(0.7, 1.5, 0.62))
+	kit.blocker(Vector3(4.72, 0.9, -3.4), Vector3(0.7, 1.5, 0.62), 0.0, "drip")
 	detail.box(Vector3(4.72, 0.9, -3.08), Vector3(0.5, 0.34, 0.03), Props.IRON)
 	cold.led(Vector3(4.60, 0.95, -3.06), Vector3(0.10, 0.05, 0.02), ACCENT, Basis.IDENTITY, 0.4)
 	cold.led(Vector3(4.78, 0.95, -3.06), Vector3(0.10, 0.05, 0.02), Color("#235c48"))
@@ -693,12 +693,12 @@ func _build_clutter() -> void:
 			detail.tube(spot + Vector3(0, tall * 0.5, 0), 0.085, 0.035, tall, Color("#28443a"), 7)
 			detail.tube(spot + Vector3(0, tall + 0.03, 0), 0.032, 0.036, 0.07, Color("#5d776b"), 6)
 			if flask % 3 != 1: cold.led(spot + Vector3(0, 0.035, 0), Vector3(0.13, 0.05, 0.13), ACCENT if flask % 2 == 0 else Color("#2c8f6b"))
-		kit.blocker(at + Vector3(0, 0.8, 0), Vector3(long + 0.1, 1.6, 0.66), float(bench[1]))
+		kit.blocker(at + Vector3(0, 0.8, 0), Vector3(long + 0.1, 1.6, 0.66), float(bench[1]), "spores")
 	_build_locker()
 	# Oxygen gauge on the west wall. The needle belongs to garden_life.
 	detail.box(GAUGE + Vector3(-0.06, 0, 0), Vector3(0.12, 0.9, 1.5), Props.IRON)
 	cold.slab("panel", GAUGE + Vector3(0.18, -0.62, 0), Vector3(0.5, 0.9, 1.3), Color("#6b7f74"))
-	kit.blocker(GAUGE + Vector3(0.18, -0.5, 0), Vector3(0.5, 1.6, 1.3))
+	kit.blocker(GAUGE + Vector3(0.18, -0.5, 0), Vector3(0.5, 1.6, 1.3), 0.0, "metal")
 	gauge_pivot = GAUGE + Vector3(0.30, 0.34, 0.46)
 	detail.box(GAUGE + Vector3(0.22, 0.34, 0), Vector3(1.0, 0.86, 0.9), Props.IRON)
 	detail.tube(gauge_pivot, 0.36, 0.36, 0.04, Props.PAPER, 18, Basis(Vector3.RIGHT, PI * 0.5))
@@ -732,7 +732,7 @@ func _build_locker() -> void:
 	# Used filters hang by number. Hook 39 is empty but for a slip of paper.
 	var detail := kit.detail
 	cold.slab("panel", LOCKER + Vector3(0, 0.95, 0.16), Vector3(2.5, 1.9, 0.24), Color("#5a6a61"))
-	kit.blocker(LOCKER + Vector3(0, 0.95, 0.1), Vector3(2.5, 1.9, 0.5))
+	kit.blocker(LOCKER + Vector3(0, 0.95, 0.1), Vector3(2.5, 1.9, 0.5), 0.0, "metal")
 	for slot in 40:
 		var at := LOCKER + Vector3(-1.08 + 0.24 * float(slot % 10), 1.62 - 0.40 * float(slot / 10), 0.0)
 		detail.box(at + Vector3(0, 0.11, 0.0), Vector3(0.03, 0.03, 0.1), Props.STEEL)

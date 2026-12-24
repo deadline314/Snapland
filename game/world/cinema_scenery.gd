@@ -439,7 +439,7 @@ func _build_screen() -> void:
 		for depth: float in [-0.22, 0.22]: Rig.truss(trim, tower + Vector3(0, 0.3, depth), tower + Vector3(0, top + 1.5, depth), 0.6, Props.IRON.lightened(0.06))
 		# Line arrays: the applause comes from here.
 		for box in 5: trim.box(tower + Vector3(side * 0.05, top + 0.7 - box * 0.42, 0.5), Vector3(0.62, 0.36, 0.36), Props.BLACK.lightened(0.03 * (box % 2)), Basis(Vector3.RIGHT, 0.07 * box))
-		kit.blocker(tower + Vector3(0, 1.0, 0.2), Vector3(1.2, 2.0, 1.2))
+		kit.blocker(tower + Vector3(0, 1.0, 0.2), Vector3(1.2, 2.0, 1.2), 0.0, "flash")
 	Rig.truss(trim, base + Vector3(-half - 0.6, top + 1.2, 0), base + Vector3(half + 0.6, top + 1.2, 0), 0.5, Props.IRON.lightened(0.06))
 	var middle := base + Vector3(0, SCREEN_BOTTOM + SCREEN_HEIGHT * 0.5, 0)
 	trim.box(middle + Vector3(0, 0, -0.16), Vector3(SCREEN_WIDTH + 0.36, SCREEN_HEIGHT + 0.36, 0.24), Props.BLACK)
@@ -460,7 +460,7 @@ func _build_screen() -> void:
 			var at := base + Vector3(side * (half + 0.62), 1.15 + row * 0.86, 0.56)
 			trim.box(at - Vector3(0, 0, 0.07), Vector3(1.08, 0.76, 0.14), Props.BLACK)
 			monitors.pane(at + Vector3(0, 0, 0.01), Vector2(0.94, 0.62), Basis.IDENTITY, Props.PHOSPHOR if row != 1 else Props.TUNGSTEN, [0.3, 0.7, 0.05][(row + int(side + 1.0)) % 3])
-	kit.blocker(base + Vector3(0, 1.0, -0.2), Vector3(SCREEN_WIDTH + 2.2, 2.0, 0.6))
+	kit.blocker(base + Vector3(0, 1.0, -0.2), Vector3(SCREEN_WIDTH + 2.2, 2.0, 0.6), 0.0, "film")
 	for lamp in 5: Props.par_can(cold, base + Vector3(-4.0 + lamp * 2.0, top + 0.72, 0.32), Vector3(0, -1.0, 1.3), 0.4, Props.TUNGSTEN)
 
 
@@ -485,14 +485,14 @@ func _build_control_room() -> void:
 				# A cup, a script, a lit cigarette nobody holds.
 				kit.detail.tube(Vector3(x + 0.3, y + 0.86, z + 0.18), 0.045, 0.035, 0.11, Props.PAPER, 7)
 				kit.detail.box(Vector3(x - 0.18, y + 0.815, z + 0.22), Vector3(0.22, 0.02, 0.28), Props.PAPER.darkened(0.1), Basis(Vector3.UP, chance))
-			kit.blocker(Vector3((from + to) * 0.5, y + 1.0, z + 0.02), Vector3(to - from + 0.1, 2.0, 1.0))
+			kit.blocker(Vector3((from + to) * 0.5, y + 1.0, z + 0.02), Vector3(to - from + 0.1, 2.0, 1.0), 0.0, "screen")
 			row += 1
 	# Studio cameras watch the wall instead of the park.
 	for spot: Vector2 in CAMERAS:
 		var ground := Vector3(spot.x, world.floor_height(spot), spot.y)
 		camera_heads.append(Props.pedestal(kit.detail, ground))
 		kit.contact(ground, 1.1, 1.0)
-		kit.blocker(ground + Vector3(0, 1.0, 0), Vector3(0.76, 2.0, 0.76))
+		kit.blocker(ground + Vector3(0, 1.0, 0), Vector3(0.76, 2.0, 0.76), 0.0, "cable")
 	# The box that laughs and claps, with its sign.
 	var trim := kit.detail
 	cold.slab("panel", LAUGH_BOX + Vector3(0, 0.62, 0), Vector3(1.15, 1.24, 0.6), Color("#5b5348"))
@@ -502,7 +502,7 @@ func _build_control_room() -> void:
 	for side: float in [-1.0, 1.0]: trim.box(LAUGH_BOX + Vector3(side * 0.5, 1.72, 0), Vector3(0.06, 0.8, 0.06), Props.STEEL)
 	trim.box(LAUGH_BOX + Vector3(0, 2.18, 0), Vector3(1.5, 0.46, 0.16), Props.BLACK)
 	kit.contact(LAUGH_BOX, 1.6, 1.1)
-	kit.blocker(LAUGH_BOX + Vector3(0, 1.0, 0), Vector3(1.2, 2.0, 0.66))
+	kit.blocker(LAUGH_BOX + Vector3(0, 1.0, 0), Vector3(1.2, 2.0, 0.66), 0.0, "bell")
 
 
 ## The deck over the desks: the tape machine under its canopy, racks and a dish.
@@ -521,7 +521,7 @@ func _build_deck() -> void:
 	for corner: Vector2 in [Vector2(-0.95, -0.75), Vector2(0.95, -0.75), Vector2(-0.95, 0.85), Vector2(0.95, 0.85)]:
 		kit.posts().add(at + Vector3(corner.x, 1.4, corner.y), Vector3(0.07, 2.8, 0.07), Basis.IDENTITY, Props.STEEL)
 	cold.slab("corrugated", at + Vector3(0, 2.86, 0.05), Vector3(2.3, 0.08, 2.0), Color("#565f66"))
-	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.0))
+	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.0), 0.0, "film")
 	# Seven years of the same day, boxed by month.
 	for stack: Array in [[-14.05, 2.7, 0.0], [-13.2, 2.85, 0.12]]:
 		var rack := Vector3(float(stack[0]), at.y, float(stack[1]))
@@ -529,7 +529,7 @@ func _build_deck() -> void:
 		trim.box(rack + Vector3(0, 0.8, 0), Vector3(0.78, 1.6, 0.42), Props.BLACK, turn)
 		for shelf in 4:
 			for tape in 7: trim.box(rack + turn * Vector3(-0.3 + tape * 0.1, 0.28 + shelf * 0.38, 0.2), Vector3(0.075, 0.27, 0.05), Props.CHROMA_DIM if (tape * 3 + shelf) % 5 == 0 else Props.PAPER.darkened(0.1 * float((tape + shelf) % 4)), turn)
-		kit.blocker(rack + Vector3(0, 0.9, 0), Vector3(0.8, 1.8, 0.46))
+		kit.blocker(rack + Vector3(0, 0.9, 0), Vector3(0.8, 1.8, 0.46), 0.0, "film")
 		kit.contact(rack, 1.1, 0.8)
 	Props.dish(cold, Vector3(-17.0, -0.3, 0.6), 1.7, 0.7)
 	cold.container(Vector3(-17.3, -0.05, -5.6), 4.4, Props.CHROMA_DIM.darkened(0.25), PI * 0.5, false)
@@ -635,10 +635,10 @@ func _build_premiere() -> void:
 		var pot := Vector3(door.x + side * 1.95, y, face_z + 0.75)
 		kit.detail.tube(pot + Vector3(0, 0.25, 0), 0.32, 0.24, 0.5, Color("#7a6a45"), 10)
 		kit.billboard("palm", pot, 2.6)
-		kit.blocker(pot + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 0.8))
+		kit.blocker(pot + Vector3(0, 1.0, 0), Vector3(0.8, 2.0, 0.8), 0.0, "shrub")
 		kit.detail.box(Vector3(door.x + side * 2.3, y + 4.9, face_z - 0.4), Vector3(0.7, 0.1, 0.7), Props.BLACK)
 		kit.detail.tube(Vector3(door.x + side * 2.3, y + 5.15, face_z - 0.4), 0.06, 0.06, 0.4, Props.STEEL, 6)
-	kit.blocker(Vector3(door.x, y + 1.0, face_z - 0.3), Vector3(6.4, 2.0, 1.2))
+	kit.blocker(Vector3(door.x, y + 1.0, face_z - 0.3), Vector3(6.4, 2.0, 1.2), 0.0, "ribbon")
 	# Footlights along the terrace's front edge, under the shot.
 	for lamp in 5:
 		var at := Vector3(12.2 + lamp * 0.85, y, -12.2)
@@ -662,7 +662,7 @@ func _build_flash_rigs() -> void:
 		trim.box(at + turn * Vector3(0, 1.78, 0.075), Vector3(0.38, 0.22, 0.012), Color("#dfe8ee"), turn)
 		cold.led(at + turn * Vector3(-0.12, 1.56, 0.125), Vector3(0.05, 0.05, 0.02), Props.TALLY, turn)
 		flash_spots.append(at + turn * Vector3(0, 1.78, 0.16))
-		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.6, 2.0, 0.5))
+		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.6, 2.0, 0.5), 0.0, "flash")
 		kit.contact(at, 0.9, 0.8)
 
 
@@ -679,7 +679,7 @@ func _build_flats() -> void:
 		if look == "gate": _gate(middle, to - from, height)
 		elif look != "castle":
 			lot.place(look, middle, height, to - from + 0.1)
-			kit.blocker(middle + Vector3(0, 1.0, 0), Vector3(to - from, 2.0, 0.18))
+			kit.blocker(middle + Vector3(0, 1.0, 0), Vector3(to - from, 2.0, 0.18), 0.0, "board")
 		Props.braces(structure, Transform3D(Basis.IDENTITY, middle), to - from, height * 0.86, Vector2(STAIR_X - middle.x, 1.25) if look == "gate" else Vector2.INF)
 	# A spare, turned round: this is what all of them look like from behind.
 	var spare := Transform3D(Basis(Vector3.UP, 1.25), Vector3(-13.6, world.GROUND_Y, 8.4))
@@ -688,7 +688,7 @@ func _build_flats() -> void:
 	for rail: float in [0.12, 1.4, 2.68]: structure.box(spare * Vector3(0, rail, 0.05), Vector3(1.9, 0.09, 0.07), Props.TIMBER, spare.basis)
 	_sign("背面", spare * Vector3(0.45, 2.0, 0.09), 40, 0.012, Color("#3a2f22"), 1.25)
 	Rig.line(structure, spare * Vector3(0.0, 2.2, -0.05), spare * Vector3(0.0, 0.0, -1.0), Props.TIMBER, 0.08)
-	kit.blocker(spare.origin + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.4))
+	kit.blocker(spare.origin + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.4), 0.0, "board")
 
 
 ## The way down from the deck: an arch of bare ply with one side painted.
@@ -711,12 +711,12 @@ func _build_street() -> void:
 	var y: float = world.GROUND_Y
 	lamp_faces.append(Props.fresnel(cold, Vector3(-4.0, y, 11.15), PI + 0.35, 1.55, -0.05))
 	lamp_faces.append(Props.fresnel(cold, Vector3(-1.95, y, 11.15), PI - 0.2, 1.55, -0.05))
-	kit.blocker(Vector3(-4.0, y + 1.0, 11.1), Vector3(0.9, 2.0, 0.9))
-	kit.blocker(Vector3(-1.95, y + 1.0, 11.1), Vector3(0.9, 2.0, 0.9))
+	kit.blocker(Vector3(-4.0, y + 1.0, 11.1), Vector3(0.9, 2.0, 0.9), 0.0, "crate")
+	kit.blocker(Vector3(-1.95, y + 1.0, 11.1), Vector3(0.9, 2.0, 0.9), 0.0, "crate")
 	Props.flight_case(cold, Vector3(-0.7, y, 11.1), Vector3(1.1, 0.62, 0.66), 0.1)
 	Props.flight_case(cold, Vector3(-9.4, y, 11.2), Vector3(0.9, 0.5, 0.6), -0.2, Props.CHROMA_DIM)
-	kit.blocker(Vector3(-0.7, y + 1.0, 11.2), Vector3(1.2, 2.0, 0.7))
-	kit.blocker(Vector3(-9.4, y + 1.0, 11.25), Vector3(1.0, 2.0, 0.6))
+	kit.blocker(Vector3(-0.7, y + 1.0, 11.2), Vector3(1.2, 2.0, 0.7), 0.0, "film")
+	kit.blocker(Vector3(-9.4, y + 1.0, 11.25), Vector3(1.0, 2.0, 0.6), 0.0, "film")
 	for spot: Vector2 in [Vector2(-5.4, 11.2), Vector2(4.8, 5.6), Vector2(1.6, 2.6), Vector2(4.9, -3.6)]: Props.coil(kit.detail, Vector3(spot.x, y, spot.y))
 	# Footlights the length of the fronts.
 	for lamp in 9:
@@ -761,7 +761,7 @@ func _build_stage() -> void:
 	Props.braces(structure, Transform3D(Basis.IDENTITY, Vector3((LEFT + RIGHT) * 0.5, y - 0.6, -0.2)), RIGHT - LEFT, TOP + 0.6)
 	Rig.truss(trim, Vector3(LEFT - 0.2, y + TOP + 0.3, -0.2), Vector3(RIGHT + 0.2, y + TOP + 0.3, -0.2), 0.4, Props.IRON.lightened(0.05))
 	for lamp in 4: Props.par_can(cold, Vector3(LEFT + 0.7 + lamp * 1.2, y + TOP + 0.05, 0.1), Vector3(0, -1.0, 0.55), 0.34)
-	kit.blocker(Vector3((LEFT + RIGHT) * 0.5, y + 1.0, -0.2), Vector3(RIGHT - LEFT, 2.0, 0.4))
+	kit.blocker(Vector3((LEFT + RIGHT) * 0.5, y + 1.0, -0.2), Vector3(RIGHT - LEFT, 2.0, 0.4), 0.0, "board")
 	var on_air := Vector3((LEFT + RIGHT) * 0.5, y + TOP + 0.75, -0.1)
 	trim.box(on_air, Vector3(1.7, 0.52, 0.16), Props.BLACK)
 	cold.led(on_air + Vector3(0, 0, 0.085), Vector3(1.54, 0.38, 0.01), Props.TALLY.darkened(0.2), Basis.IDENTITY, 0.85)
@@ -770,19 +770,19 @@ func _build_stage() -> void:
 	stage_lamps_from = lamp_faces.size()
 	lamp_faces.append(Props.fresnel(cold, Vector3(rect.position.x + 0.7, y, rect.end.y - 0.4), 2.5, 1.9, 0.05))
 	lamp_faces.append(Props.fresnel(cold, Vector3(rect.end.x - 0.6, y, rect.end.y - 2.2), -2.2, 1.9, 0.05))
-	kit.blocker(Vector3(rect.position.x + 0.7, y + 1.0, rect.end.y - 0.4), Vector3(0.9, 2.0, 0.8))
-	kit.blocker(Vector3(rect.end.x - 0.6, y + 1.0, rect.end.y - 2.2), Vector3(1.0, 2.0, 1.0))
+	kit.blocker(Vector3(rect.position.x + 0.7, y + 1.0, rect.end.y - 0.4), Vector3(0.9, 2.0, 0.8), 0.0, "film")
+	kit.blocker(Vector3(rect.end.x - 0.6, y + 1.0, rect.end.y - 2.2), Vector3(1.0, 2.0, 1.0), 0.0, "film")
 	kit.lamp_light(Vector3(rect.get_center().x - 0.6, y + 2.6, 2.4), 7.5, Color("#ffd8a8"), 1.2)
 	cold.light_cone(Vector3(MODEL.x, y + 3.6, MODEL.z + 0.2), MODEL + Vector3(0, 0.85, 0), 1.0, Props.TUNGSTEN, 0.16)
 	Props.model_plaza(cold, MODEL)
-	kit.blocker(MODEL + Vector3(0, 1.0, 0), Vector3(1.9, 2.0, 1.3))
+	kit.blocker(MODEL + Vector3(0, 1.0, 0), Vector3(1.9, 2.0, 1.3), 0.0, "blocks")
 	# The crane's turntable and post.
 	var crane: Vector3 = world.CRANE
 	kit.contact(crane, 2.2, 2.0)
 	trim.tube(crane + Vector3(0, 0.1, 0), 0.7, 0.75, 0.2, Props.BLACK, 14)
 	trim.tube(crane + Vector3(0, 0.24, 0), 0.5, 0.5, 0.08, Props.STEEL, 14)
 	trim.tube(crane + Vector3(0, 0.95, 0), 0.14, 0.18, 1.4, Props.IRON, 10)
-	kit.blocker(crane + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.4))
+	kit.blocker(crane + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 1.4), 0.0, "metal")
 	Props.coil(trim, Vector3(16.5, y, 6.3), 0.36)
 	Props.coil(trim, Vector3(10.6, y, 9.7), 0.3, Props.CHROMA_DIM)
 
@@ -823,7 +823,7 @@ func _build_signposts() -> void:
 		var title := _sign(world._area_label(String(spec[0])), at + Vector3(0, 2.1, 0.085), 28, 0.0125, Color("#f0ead8"))
 		title.name = "CinemaSignpost_" + String(spec[0])
 		_sign(String(spec[3]), at + Vector3(0, 1.72, 0.092), 24, 0.0068, Color("#cfdcf2"))
-		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45))
+		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.45, 2.0, 0.45), 0.0, "sign")
 
 
 func _build_floods() -> void:
@@ -839,7 +839,7 @@ func _build_floods() -> void:
 		cold.light_cone(lens, foot, 1.5, Props.TUNGSTEN, 0.11)
 		if not is_nan(world.floor_height(Vector2(foot.x, foot.z))): cold.pool(Vector3(foot.x, world.floor_height(Vector2(foot.x, foot.z)) + 0.012, foot.z), 1.7, Props.TUNGSTEN, 0.3)
 		kit.contact(at, 0.8, 0.8)
-		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.3, 2.0, 0.3))
+		kit.blocker(at + Vector3(0, 1.0, 0), Vector3(0.3, 2.0, 0.3), 0.0, "flash")
 		kit.lamp_light(at + Basis(Vector3.UP, yaw) * Vector3(0, 2.4, 0.9), 6.5, Color("#ffbf80"))
 
 

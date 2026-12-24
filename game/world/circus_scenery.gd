@@ -243,7 +243,7 @@ func _build_masts(heads: Array[Vector3]) -> void:
 		Props.truss(trim, foot, foot + Vector3(0, MAST_HEIGHT, 0), 0.32, Props.IRON)
 		trim.box(foot + Vector3(0, 0.14, 0), Vector3(0.72, 0.28, 0.72), Props.CHAR)
 		for stripe in 3: trim.box(foot + Vector3(0, 0.6 + stripe * 0.42, 0.0), Vector3(0.37, 0.2, 0.37), Props.RED if stripe % 2 == 0 else Props.BONE.darkened(0.25))
-		kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.5, 2.0, 0.5))
+		kit.blocker(foot + Vector3(0, 1.0, 0), Vector3(0.5, 2.0, 0.5), 0.0, "metal")
 	for pair: Array in [[0, 2], [1, 3]]:
 		cold.cable(MASTS[pair[0]] + Vector3(0, MAST_HEIGHT, 0), MASTS[pair[1]] + Vector3(0, MAST_HEIGHT, 0), 0.5, 0.035)
 	cold.cable(MASTS[0] + Vector3(0, MAST_HEIGHT, 0), heads[RIB_COUNT - 1], 0.8)
@@ -289,7 +289,7 @@ func _crash_mat(frame: Transform3D) -> void:
 		trim.box(frame * Vector3(0.58 + (chance - 0.5) * 0.62, 0.012 + 0.004 * float(stub % 3), near), Vector3(0.12, 0.01, 0.07), Props.BONE if stub % 3 != 0 else Props.RED.lightened(0.15), frame.basis * Basis(Vector3.UP, chance * 5.0))
 	Props.spool(trim, frame * Vector3(-1.15, 0, 0.35), 0.26, 0.5)
 	kit.contact(frame.origin, 2.1, 1.4, frame.basis)
-	kit.blocker(frame * Vector3(0, 0.4, 0), Vector3(1.7, 0.8, 1.0), 0.38)
+	kit.blocker(frame * Vector3(0, 0.4, 0), Vector3(1.7, 0.8, 1.0), 0.38, "plush")
 
 
 ## Numbered seats either side of the aisle, filled with cardboard.
@@ -300,7 +300,7 @@ func _build_stalls() -> void:
 			var row: Array = STALL_ROWS[index]
 			var at := Vector3(side * STALL_X, y, float(row[0]))
 			Props.bench(cold, at, 2.2, float(row[1]), index * 4)
-			kit.blocker(at + Vector3(0, 0.75, 0), Vector3(2.2, 1.5, 0.66))
+			kit.blocker(at + Vector3(0, 0.75, 0), Vector3(2.2, 1.5, 0.66), 0.0, "bench")
 			for seat in 4:
 				var spot := at + Vector3((seat + 0.5) * 0.55 - 1.1, float(row[1]) + 0.03, -0.04)
 				var chance := ColdKit._chance(spot)
@@ -313,9 +313,9 @@ func _build_stalls() -> void:
 
 func _build_forecourt() -> void:
 	Props.siren_organ(cold, SIREN)
-	kit.blocker(SIREN + Vector3(0, 0.9, 0), Vector3(2.8, 1.8, 1.3))
+	kit.blocker(SIREN + Vector3(0, 0.9, 0), Vector3(2.8, 1.8, 1.3), 0.0, "bell")
 	Props.register_booth(cold, REGISTER)
-	kit.blocker(REGISTER + Vector3(0, 1.2, 0), Vector3(2.1, 2.4, 1.6))
+	kit.blocker(REGISTER + Vector3(0, 1.2, 0), Vector3(2.1, 2.4, 1.6), 0.0, "metal")
 	cold.sign_board(REGISTER + Vector3(0, 2.78, 0.62), "受測登記", Vector2(1.9, 0.44), Props.CHAR, Props.COLD)
 	cold.led(REGISTER + Vector3(0, 2.52, 0.7), Vector3(1.8, 0.05, 0.05), Props.COLD)
 	# The name of the place, one character a plate, on a tower beside the road.
@@ -336,7 +336,7 @@ func _build_forecourt() -> void:
 	drawn.name = "CircusSignTower"
 	photo_clutter.append(drawn)
 	photo_clutter.append_array(plates)
-	kit.blocker(SIGN_TOWER + Vector3(0, 1.2, 0), Vector3(0.9, 2.4, 0.9))
+	kit.blocker(SIGN_TOWER + Vector3(0, 1.2, 0), Vector3(0.9, 2.4, 0.9), 0.0, "metal")
 
 
 ## Everyone who comes in walks through the frame; circus_life runs its light.
@@ -349,7 +349,7 @@ func _build_scan_gate() -> void:
 		trim.box(foot + Vector3(0, 2.66, 0), Vector3(0.56, 0.12, 0.8), Props.CHAR)
 		for slot in 5: trim.box(foot + Vector3(0, 0.55 + slot * 0.42, 0.36), Vector3(0.26, 0.05, 0.02), Props.SOOT)
 		cold.led(foot + Vector3(-side * 0.24, 1.3, 0.2), Vector3(0.03, 2.2, 0.05), Props.COLD, Basis.IDENTITY)
-		kit.blocker(foot + Vector3(0, 1.3, 0), Vector3(0.6, 2.6, 0.8))
+		kit.blocker(foot + Vector3(0, 1.3, 0), Vector3(0.6, 2.6, 0.8), 0.0, "metal")
 		cold.barrier(SCAN_GATE + Vector3(side * 3.6, 0, 0.1), 2.0, 0.0, true)
 	trim.box(SCAN_GATE + Vector3(0, 2.66, 0), Vector3(4.2, 0.22, 0.4), Props.CHAR)
 	trim.box(SCAN_GATE + Vector3(0, 2.4, 0.05), Vector3(1.9, 0.42, 0.2), Props.SOOT)
@@ -382,7 +382,7 @@ func _build_mirror_hall() -> void:
 		var frame := Transform3D(Basis.IDENTITY, Vector3(float(spec[0]), y, HALL_MIRROR_Z))
 		Props.mirror_stand(trim, frame, 1.5, 0.28)
 		Props.mirror(trim, glass, frame * Transform3D(Basis.IDENTITY, Vector3(0, 0.3, 0.06)), spec[1], Vector2(1.5, 1.72), spec[2])
-		kit.blocker(frame.origin + Vector3(0, 1.0, 0), Vector3(1.7, 2.0, 0.6))
+		kit.blocker(frame.origin + Vector3(0, 1.0, 0), Vector3(1.7, 2.0, 0.6), 0.0, "glass")
 	Props.height_chart(trim, Transform3D(Basis.IDENTITY, Vector3(-7.0, y, HALL_MIRROR_Z - 0.05)), 2.3)
 	trim.box(Vector3(-7.0, y + 0.06, HALL_MIRROR_Z), Vector3(0.6, 0.12, 0.5), Props.CHAR)
 	photo_clutter.append(cold.sign_board(Vector3(-7.0, y + 2.62, HALL_MIRROR_Z), "鏡廊", Vector2(0.86, 0.4), Props.CHAR, Props.COLD))
@@ -428,7 +428,7 @@ func _build_gait_stage() -> void:
 	cold.fence(Vector3(4.75, y, -7.7), Vector3(8.8, y, -7.7), 1.7, Props.IRON)
 	Props.file_cabinet(trim, Vector3(10.72, y, -4.86), 0.0, 2)
 	Props.file_cabinet(trim, Vector3(10.72, y, -4.2), 0.05)
-	kit.blocker(Vector3(10.7, y + 1.0, -4.6), Vector3(0.5, 2.0, 1.3))
+	kit.blocker(Vector3(10.7, y + 1.0, -4.6), Vector3(0.5, 2.0, 1.3), 0.0, "metal")
 	for stack in 3: cold.crate(Vector3(5.9 + stack * 1.1, y, -5.3 - 0.5 * (stack % 2)), 0.7 + 0.1 * (stack % 2), Color("#6c675c"), stack * 0.4)
 
 
@@ -500,7 +500,7 @@ func _console(at: Vector3, title: String, id: String, trim: Color, in_photo := f
 	label.outline_size = 0
 	label.visibility_range_end = 0.0
 	photo_clutter.append(label)
-	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.2, 2.0, 0.9))
+	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.2, 2.0, 0.9), 0.0, "stall")
 	kit.contact(at, 1.6, 1.25)
 	return body
 
@@ -637,7 +637,7 @@ func _work_lamp(ground: Vector3, reach: float, strength: float) -> void:
 	cold.led(top + Vector3(0, -0.06, 0.64), Vector3(0.66, 0.06, 0.2), Props.COLD)
 	cold.light_cone(top + Vector3(0, -0.08, 0.62), ground + Vector3(0, 0, 0.9), 1.5, Color("#c6dcec"), 0.13)
 	kit.contact(ground, 0.8, 0.8)
-	kit.blocker(ground + Vector3(0, 1.0, 0), Vector3(0.3, 2.0, 0.3))
+	kit.blocker(ground + Vector3(0, 1.0, 0), Vector3(0.3, 2.0, 0.3), 0.0, "lamp")
 	cold.pool(Vector3(ground.x, maxf(ground.y, _floor_under(ground)), ground.z + 0.9), 1.9, Color("#c6dcec"), 0.34)
 	_glow_pool(ground + Vector3(0, 2.5, 0.8), reach, strength)
 

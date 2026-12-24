@@ -30,7 +30,7 @@ static func watchtower(world: Node3D, kit: Kit, cold: Cold, at: Vector3) -> Dict
 	# What is left of the white paint, then bare concrete above it.
 	cold.drum("concrete", at + Vector3(0, 2.6, 0), 1.86, 2.6, Color("#c9c6ba"))
 	cold.drum("concrete", at + Vector3(0, 5.05, 0), 1.72, 2.4, BONE.darkened(0.2))
-	kit.blocker(at + Vector3(0, SHAFT * 0.5, 0), Vector3(1.9, SHAFT, 1.9))
+	kit.blocker(at + Vector3(0, SHAFT * 0.5, 0), Vector3(1.9, SHAFT, 1.9), 0.0, "metal")
 	kit.contact(at, 3.6, 3.2)
 	var trim := Kit.Sculpt.new()
 	trim.frame = Transform3D(Basis.IDENTITY, at)
@@ -179,7 +179,7 @@ static func stall(world: Node3D, kit: Kit, cold: Cold, ground: Vector3, yaw: flo
 	cold.pool(foot, 1.5, SODIUM, 0.34)
 	cold.reflection(foot, 1.9, SODIUM, 0.75, 0.55, false)
 	kit.contact(ground + frame.basis * Vector3(0, -0.02, 0.1), 2.8, 1.9, frame.basis)
-	kit.blocker(frame * Vector3(0, 0.95, -0.02), Vector3(1.9, 1.9, 1.24), yaw)
+	kit.blocker(frame * Vector3(0, 0.95, -0.02), Vector3(1.9, 1.9, 1.24), yaw, "stall")
 
 
 ## A steel box with a serving hatch cut into its side.
@@ -321,7 +321,7 @@ static func emblem(sculpt: Kit.Sculpt, kind: String) -> void:
 static func tide_clock(world: Node3D, kit: Kit, cold: Cold, at: Vector3) -> Dictionary:
 	cold.slab("concrete", at + Vector3(0, 0.25, 0), Vector3(1.5, 0.5, 0.9), BONE.darkened(0.25))
 	cold.slab("panel", at + Vector3(0, 1.15, -0.05), Vector3(0.9, 1.4, 0.55), GREEN.lightened(0.08))
-	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 0.8))
+	kit.blocker(at + Vector3(0, 1.0, 0), Vector3(1.4, 2.0, 0.8), 0.0, "bell")
 	kit.contact(at, 2.2, 1.7)
 	var detail := kit.detail
 	detail.frame = Transform3D(Basis.IDENTITY, at)
@@ -364,7 +364,7 @@ static func rift_gate(world: Node3D, kit: Kit, cold: Cold, at: Vector3, wide: fl
 		var x := side * wide * 0.5
 		cold.slab("concrete", at + Vector3(x, 0.3, 0), Vector3(1.0, 0.6, 1.0), BONE.darkened(0.3))
 		cold.slab("concrete", at + Vector3(x, 2.2, 0), Vector3(0.62, 3.8, 0.66), BONE.darkened(0.16))
-		kit.blocker(at + Vector3(x, 1.0, 0), Vector3(0.8, 2.0, 0.8))
+		kit.blocker(at + Vector3(x, 1.0, 0), Vector3(0.8, 2.0, 0.8), 0.0, "metal")
 		kit.contact(at + Vector3(x, 0, 0), 1.7, 1.5)
 		detail.frame = Transform3D(Basis.IDENTITY, at)
 		detail.box(Vector3(x - side * 0.34, 2.2, 0), Vector3(0.1, 3.7, 0.24), STEEL.darkened(0.2))
