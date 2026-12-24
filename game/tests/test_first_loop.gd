@@ -5,6 +5,7 @@ extends Node
 ## whoever has printed before never sees any of it. Runs without a display.
 const MainScene := preload("res://game/main.tscn")
 const FirstLoop := preload("res://game/story/first_loop.gd")
+const Homecomers := preload("res://game/world/homecomers.gd")
 const NextStop := preload("res://game/story/next_stop.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
 ## The longest the reveal may keep the player from walking on.
@@ -102,6 +103,8 @@ func _check_reveal(reduced: bool) -> void:
 			if not scene.words.is_empty(): told[scene.step] = scene.words
 		_check(told.size() == 3 and seconds <= LONGEST, "three pictures, a line each, inside %.0f seconds: %s in %.1f" % [LONGEST, told, seconds])
 		_check(str(told.get(2, "")).contains("印成拍貼"), "the last line says what the game is about")
+		_check(str(told.get(2, "")).contains("%s回來了" % Homecomers.person(Homecomers.of_photo("photo-welcome-game-3")).name), "and names who is back: %s" % told.get(2, ""))
+		_check(world.homecomers.figures.any(func(figure: Node3D) -> bool: return figure.id == Homecomers.of_photo("photo-welcome-game-3") and figure.position.distance_to(world.player.global_position) < 5.0), "who stands beside the player")
 	await _frames(4)
 	_check(world.ride_host.live and Progress.has_seen_lesson(FirstLoop.DONE), "afterwards the rides run, and it is kept")
 	_check(_main.modal_kind == "" and not world.blocked and _main.hud.visible and world.camera.current, "and the walk goes on from the same view")
