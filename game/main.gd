@@ -188,6 +188,8 @@ var quit_unsaved := false
 var last_conversation_id := ""
 ## A quest result finished during a game is announced after returning to the park.
 var pending_story_notice := ""
+## The conversation on screen is one that is only ever said once.
+var _said_once := false
 const STORY_CHARACTER_BY_POINT := {"guide": "ticket", "quest-001": "imp", "quest-002": "announcer"}
 const STORY_CELEBRATION := {"quest-001": ["imp", "dance"], "quest-002": ["announcer", "special"]}
 
@@ -2174,7 +2176,9 @@ func _interact(id: String, title: String) -> void:
 		_start_dialogue(story.intro_lines(),func(): Progress.intro_seen=true; Progress.save_progress(),func(): Progress.intro_seen=true; Progress.save_progress())
 	elif id=="guide":
 		if Progress.photos.has("photo-welcome-story-1"):
-			_start_dialogue(_character_conversation("ticket"),Callable(),Callable(),"","ticket")
+			var lines := _character_conversation("ticket")
+			var kept := _keep_conversation.bind(last_conversation_id)
+			_start_dialogue(lines,kept,kept,"","ticket")
 		else:
 			_start_dialogue(story.main_lines(), _complete_first_guide_conversation,Callable(),"","ticket")
 	elif id=="quest-001" or id=="quest-002":
@@ -2694,7 +2698,7 @@ func _save_region_story_photo(region: String, source_id: String, image: Image) -
 func _complete_first_guide_conversation() -> void:
 	if not Progress.grant_photo("photo-welcome-story-1"): return
 	if is_instance_valid(world): world.react_story_npc("ticket", "interact")
-	_notice("報到照收進拍貼本了。拍滿六張之後，票票會幫你送件。")
+	_notice("報到照收進拍貼本了。拍滿六張之後，票票會幫你報到。")
 
 func _character_conversation(character_id: String) -> Array:
 	var conversation: Dictionary=story.conversation_for(character_id,_story_snapshot())
@@ -2768,8 +2772,17 @@ func _show_game_rules(id: String) -> void:
 		{"kind":"instructions","text":str(definition.get("instructions","照畫面上寫的按就可以了。"))},
 		{"text":"小惡魔："+str(definition.get("devil_hint","條件要到現場才看得到。")),"color":Paper.TEAL},
 		{"text":"玩到結束就有普通拍貼，輸贏都算。小惡魔照上面的條件，或直接補拍。","color":Paper.INK},
+	_said_once=bool(conversation.get("once",false))
 		{"text":"輔助：時間或判定會放寬，一樣拿得到普通拍貼。練習的時候不會記分。","color":Paper.TEAL},
 	]
+## Something said only once stays said, in the save.
+func _keep_conversation(id: String) -> void:
+	if not _said_once: return
+	_said_once=false
+	Progress.mark_lesson_seen(id)
+	if not Progress.save_progress(): push_warning("The conversation '%s' could not be marked as heard; it will be said again." % id)
+	_refresh_quest_line()
+
 	if bool(definition.get("arcade",false)):
 		notes[3].text = "拿到銅牌就會有普通拍貼。沒拿到牌就沒有，但是可以馬上再玩一次。"
 		notes[4].text = "輔助：速度會變慢，判定會變寬。沒有開輔助拿到金牌，才會有小惡魔。"
@@ -2781,6 +2794,7 @@ func _show_game_rules(id: String) -> void:
 	row.add_theme_constant_override("h_separation",8)
 	row.add_theme_constant_override("v_separation",8)
 	var retakes := HBoxContainer.new()
+		"heard":Progress.lessons_seen(),
 	retakes.name="GameRulesRetakes"
 	row.add_child(retakes)
 	var canonical: String=definition.id

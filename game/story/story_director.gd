@@ -5,7 +5,7 @@ const STORY_DATA_PATH := "res://game/data/first_park_story.json"
 const REQUIRED_CHARACTER_IDS := ["ticket", "imp", "announcer"]
 const ALLOWED_SPEAKERS := ["票票", "小角", "阿浪", "主角"]
 ## Conversation conditions. Each listed atom adds one point of salience.
-const CONVERSATION_CONDITIONS := ["story_photo", "steps", "complete", "incomplete", "started_any", "time_phase", "cards", "photos", "answer"]
+const CONVERSATION_CONDITIONS := ["story_photo", "steps", "complete", "incomplete", "started_any", "time_phase", "cards", "photos", "answer", "once"]
 ## Later turns of the main story outrank small talk about the opening errands:
 ## a promotion ("cards": [from, to] ordinary stickers), a kept group photograph
 ## ("photos": [ids]) and the finale's last frame ("answer": "signed" or "blank").
@@ -192,6 +192,8 @@ func _validate_conversations() -> Array[String]:
 				errors.append("%s names unknown time phase" % label)
 			if when.has("cards") and not (when.cards is Array and (when.cards as Array).size() == 2):
 				errors.append("%s needs a [from, to] sticker range" % label)
+			if when.has("once") and not when.once is bool:
+				errors.append("%s says once with something other than true or false" % label)
 			if when.has("answer") and not FINALE_ANSWERS.has(str(when.answer)):
 				errors.append("%s names an unknown finale answer" % label)
 			for line in entry.lines:
@@ -208,7 +210,8 @@ func _validate_conversations() -> Array[String]:
 ## Picks what a character says for the current saved state. The most specific
 ## matching entry wins; equally specific entries rotate by least recent view.
 ## state: {"story_photo": bool, "steps": {quest_id: int}, "time_phase": String,
-## "cards": int, "photos": Dictionary, "answer": String}.
+## "cards": int, "photos": Dictionary, "answer": String, "heard": Array of ids}.
+## An entry marked "once" is skipped after its id turns up in "heard".
 func conversation_for(character_id: String, state: Dictionary) -> Dictionary:
 	var conversations: Dictionary = _story_data.get("conversations", {})
 	var entries: Array = conversations.get(character_id, [])
@@ -217,7 +220,7 @@ func conversation_for(character_id: String, state: Dictionary) -> Dictionary:
 	var best_view := 0
 	for entry: Dictionary in entries:
 		var when: Dictionary = entry.get("when", {})
-		if not _conversation_matches(when, state):
+		if not _conversation_matches(when, state) or (bool(when.get("once", false)) and (state.get("heard", []) as Array).has(str(entry.get("id", "")))):
 			continue
 		var salience := _conversation_salience(when)
 		var view := int(_conversation_views.get(str(entry.get("id", "")), 0))
@@ -236,7 +239,7 @@ func conversation_for(character_id: String, state: Dictionary) -> Dictionary:
 		lines.append({"speaker": str(character_profile(character_id).get("name", "")), "text": aside})
 		_last_aside_phase[character_id] = str(state.get("time_phase", ""))
 		aside_added = true
-	return {"id": str(best.get("id", "")), "lines": lines, "time_aside": aside_added, "salience": best_salience}
+	return {"id": str(best.get("id", "")), "lines": lines, "time_aside": aside_added, "salience": best_salience, "once": bool(best.get("when", {}).get("once", false))}
 
 func time_aside(character_id: String, phase_id: String) -> String:
 	var asides: Dictionary = _story_data.get("time_asides", {})

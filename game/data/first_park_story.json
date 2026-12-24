@@ -51,6 +51,7 @@
     {"speaker": "小角", "text": "少騙我了，那扇門七年沒有理過我。", "cue": {"frame": "imp", "zoom": 0.4, "emote": "…"}},
     {"speaker": "小角", "text": "……它說歡迎光臨。它居然跟我說歡迎光臨。", "cue": {"hold": 1.0}},
     {"speaker": "票票", "text": "相機我就當作沒看到。你多拍一張臉，名冊就多一個人，這個我也沒看到。", "cue": {"frame": "ticket", "zoom": 0.44}},
+    {"speaker": "票票", "text": "攤子玩完會有照片，長堤上的設施也會幫你拍。拿去拍貼機就可以印。"},
     {"speaker": "票票", "text": "你先拍滿六張，我就用臨時工的名義幫你報到。"},
     {"speaker": "主角", "text": "職稱要寫什麼？", "cue": {"frame": "player", "zoom": 0.6}},
     {"speaker": "票票", "text": "寫雜工，就是死了公司不用賠的那種。", "cue": {"frame": "ticket", "zoom": 0.44}}
@@ -65,7 +66,7 @@
       "steps": [
         {"step_id": "meet_imp", "kind": "interaction", "target_id": "quest-001", "title": "到大道左側找小角", "goal": "去問小角要做什麼，順便聽他開價。", "evidence": "玩家與既有 quest-001 互動點互動。"},
         {"step_id": "frame_the_tail", "kind": "photo", "target_id": "photo-welcome-explore-3", "title": "拍一張保人合照", "goal": "走到大道後段的長椅，跟小角的立牌拍一張合照。", "evidence": "既有 explore-003 拍照成功，Progress.photos 含指定 photo_id。"},
-        {"step_id": "test_bubble_camera", "kind": "minigame_result", "target_id": "game-010", "title": "補保人全身照", "goal": "玩一次泡泡合照，把自己的全身拍下來。", "evidence": "game-010 正式或輔助回合成功；practice 回合不算。"}
+        {"step_id": "test_bubble_camera", "kind": "minigame_result", "target_id": "game-010", "title": "補保人全身照", "goal": "玩一次泡泡封存，把自己的全身拍下來。", "evidence": "game-010 正式或輔助回合成功；practice 回合不算。"}
       ],
       "outcome": "小角在拱門上綁了彩帶，剛好蓋住那顆掃描鏡頭。"
     },
@@ -78,7 +79,7 @@
       "steps": [
         {"step_id": "meet_announcer", "kind": "interaction", "target_id": "quest-002", "title": "到大道右側找阿浪", "goal": "到廣播亭找他，等他關掉麥克風再聽他講。", "evidence": "玩家與既有 quest-002 互動點互動。"},
         {"step_id": "inspect_welcome_sign", "kind": "observation", "target_id": "explore-002", "proof_photo_id": "photo-welcome-explore-2", "title": "核對入口箭頭", "goal": "走到展示燈前面，看箭頭指到哪裡。", "evidence": "既有 explore-002 展示燈／影子互動完成；可用其成功拍照 photo-welcome-explore-2 記錄。"},
-        {"step_id": "guide_the_crowd", "kind": "minigame_result", "target_id": "game-004", "title": "把人帶過路口", "goal": "玩一次路口指揮，讓六隊人都走過去。", "evidence": "game-004 正式或輔助回合成功；practice 回合不算。"}
+        {"step_id": "guide_the_crowd", "kind": "minigame_result", "target_id": "game-004", "title": "把人帶過路口", "goal": "玩一次路口代班，讓六隊人都走過去。", "evidence": "game-004 正式或輔助回合成功；practice 回合不算。"}
       ],
       "outcome": "入口牌轉正了。阿浪今天少唸了一句『美好的』。"
     }
@@ -137,6 +138,17 @@
           {"speaker": "票票", "text": "拱門左邊那個在找保人，廣播亭那個在找證人。你挑一個去幫忙。"},
           {"speaker": "主角", "text": "有差嗎？"},
           {"speaker": "票票", "text": "當保人會賠錢，當證人會被記名字。不然大道上的攤子也都可以打工。"}
+        ]
+      },
+      {
+        "id": "ticket-six",
+        "when": {"story_photo": true, "cards": [6, 29], "once": true},
+        "lines": [
+          {"speaker": "票票", "text": "六張都有拍到臉。我用臨時工的名義幫你報到了。職稱寫雜工。"},
+          {"speaker": "主角", "text": "那有薪水嗎？"},
+          {"speaker": "票票", "text": "有啊，可是要先扣員工證的錢，所以你現在欠公司一千二。"},
+          {"speaker": "票票", "text": "碼頭、糖果工廠和夜市的門都認得你了。三邊都可以進去。"},
+          {"speaker": "票票", "text": "到了那邊先找人拍合照。有照片，才有人能證明你去過。"}
         ]
       },
       {

@@ -1302,6 +1302,10 @@ func has_seen_lesson(id: String) -> bool:
 	var seen: Variant = _extra_fields.get("lessons_seen")
 	return seen is Array and (seen as Array).has(id)
 
+func lessons_seen() -> Array:
+	var seen: Variant = _extra_fields.get("lessons_seen")
+	return (seen as Array).duplicate() if seen is Array else []
+
 func mark_lesson_seen(id: String) -> void:
 	if has_seen_lesson(id): return
 	var seen: Variant = _extra_fields.get("lessons_seen")
