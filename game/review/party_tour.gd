@@ -72,7 +72,7 @@ func _run() -> void:
 	await _wait(1.9)
 	_shoot("done")
 	await _wait(1.2)
-	print("PARTY: %s after %.1f s, %d stickers in the album" % [_name(), clock, Progress.prints.size()])
+	print("PARTY: %s after %.1f s, %d stickers in the album, winners %s, pranks %s" % [_name(), clock, Progress.prints.size(), party.booth.winners if party.booth != null else [], party.booth.pranks if party.booth != null else []])
 	if options.stop.is_empty():
 		await _tap("left", &"leave")
 		await _wait(1.6)

@@ -8,16 +8,19 @@ const FLOOR := 632.0
 const FIGURE := 1.32
 const SCRAPS := 11
 
-static var _balloons: Array[Texture2D] = []
+var _balloons: Array[Texture2D] = []
 
 
 func _bound() -> void:
-	if _balloons.is_empty(): _dye()
+	# Kept with the cast, so that a second evening does not dye them again.
+	if not cast.keep.has("balloons"): cast.keep["balloons"] = _dye()
+	_balloons = cast.keep["balloons"]
 
 
 ## The painted balloon once per player: its red turns into their colour, the
 ## shading, the moon and the ribbon stay.
-static func _dye() -> void:
+static func _dye() -> Array[Texture2D]:
+	var made: Array[Texture2D] = []
 	var sheet := SHEET.get_image()
 	if sheet.is_compressed(): sheet.decompress()
 	for seat in Cast.WHO.size():
@@ -30,7 +33,8 @@ static func _dye() -> void:
 				if pixel.a < 0.05 or pixel.s < 0.3 or pixel.h > 0.09 and pixel.h < 0.9: continue
 				image.set_pixel(x, y, Color.from_hsv(tone.h, clampf(pixel.s * tone.s * 1.35, 0.0, 1.0), minf(1.0, pixel.v * 1.06), pixel.a))
 		image.generate_mipmaps()
-		_balloons.append(ImageTexture.create_from_image(image))
+		made.append(ImageTexture.create_from_image(image))
+	return made
 
 
 func _place(index: int) -> Vector2:

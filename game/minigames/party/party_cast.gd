@@ -25,6 +25,8 @@ const SHEET := Vector2(Guest.SIZE * Guest.PIXELS)
 const FACE := Vector2(0, -98)
 const SOOT := Color(0.42, 0.37, 0.4)
 
+## Pictures a game made for these four, for as long as they are here.
+var keep: Dictionary = {}
 var _guests: Array[Guest] = []
 var _todo: Array[Callable] = []
 
