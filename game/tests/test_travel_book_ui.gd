@@ -407,6 +407,16 @@ func _test_small_physical_menus() -> void:
 			_check(invitation!=null and window.get_visible_rect().encloses(invitation.get_global_rect()) and _all_visible_rects_fit(invitation,window.get_visible_rect()),"compact invitation and every visible control fit actual 800px window")
 		else:
 			_check(panel!=null and scroll!=null and window.get_visible_rect().encloses(panel.get_global_rect()) and window.get_visible_rect().encloses(scroll.get_global_rect()),"bounded modal with scrolling content fits actual 800px window: "+kind)
+		if kind=="map":
+			# The thief, an island event and the next stop can all be marked at once.
+			var legend := _main.overlay.find_child("IslandMapLegend",true,false) as Label
+			var chart: Control=legend.get_parent()
+			chart.thief_area={"center":Vector3(10,0,-20),"radius":8.0}
+			chart.event_area={"center":Vector3(-10,0,-20),"radius":8.0}
+			chart.errand_marks.append(Vector3(0,0,-20))
+			chart._layout_map_buttons()
+			await _frames(3)
+			_check(legend.get_line_count()==1 and legend.text.contains("小旗") and legend.text.contains("怪盜") and legend.text.contains("活動") and window.get_visible_rect().encloses(panel.get_global_rect()),"every mark's meaning fits the small map on one line")
 		if kind=="album":
 			window.content_scale_size=previous_scale_size
 			window.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND

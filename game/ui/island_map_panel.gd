@@ -430,7 +430,7 @@ func _ready() -> void:
 	_photo.clip_contents = true
 	_detail_body.add_child(_photo)
 
-	var legend := Paper.label("大頭照：你　紅框：目的地　相機：還沒拍過的設施　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這附近" if not thief_area.is_empty() else "") + ("　小旗：下一步要去的地方" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
+	var legend := Paper.label(_legend_words(false), 15, Paper.INK)
 	legend.name = "IslandMapLegend"
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Drawn above the focused back stub's rim, which reaches up past the footer.
@@ -438,6 +438,17 @@ func _ready() -> void:
 	add_child(legend)
 	_select_hub()
 	_layout_map_buttons()
+
+## What the marks mean. A small window has one line for it, so there it leaves out
+## the two roads and says the rest shortly.
+func _legend_words(brief: bool) -> String:
+	var words := PackedStringArray(["大頭照：你", "紅框：目的地"])
+	words.append("相機：還沒拍過" if brief else "相機：還沒拍過的設施")
+	if not brief: words.append_array(["淺線：迎賓大道", "灰線：海岸環線"])
+	if not thief_area.is_empty(): words.append("紅圈：怪盜" if brief else "紅圈：怪盜在這附近")
+	if not errand_marks.is_empty(): words.append("小旗：下一步" if brief else "小旗：下一步要去的地方")
+	if not event_area.is_empty(): words.append("金十字：活動" if brief else "金十字：島上活動")
+	return "　".join(words)
 
 func _add_destination_buttons() -> void:
 	_hub = _make_button("海風碼頭", "MapHub")
@@ -533,7 +544,9 @@ func _layout_map_buttons() -> void:
 	_photo.visible = not compact
 	_detail_text.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	# Large text in a small window needs the row; the chart marks speak for themselves.
-	(get_node("IslandMapLegend") as Control).visible = not compact or Paper.text_scale() < 1.1
+	var legend := get_node("IslandMapLegend") as Label
+	legend.visible = not compact or Paper.text_scale() < 1.1
+	legend.text = _legend_words(compact)
 	var unit := 1.0 / menu_scale
 	var hub_size := Vector2(99.0, 44.0) * unit
 	var minimum_hit := ceili(44.0 * unit) * Vector2.ONE
