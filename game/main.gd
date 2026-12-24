@@ -9,6 +9,7 @@ const Collage = preload("res://game/ui/collage_kit.gd")
 const CollageLife = preload("res://game/ui/collage_life.gd")
 const FieldGameChip = preload("res://game/ui/field_game_chip.gd")
 const Coach = preload("res://game/ui/coach.gd")
+const ResultPage = preload("res://game/ui/result_page.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
 const PassingWords = preload("res://game/ui/passing_words.gd")
 const Homecomers = preload("res://game/world/homecomers.gd")
@@ -3115,49 +3116,57 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	var definition := _definition(id)
 	var result_title := "練習結束" if practice else ("過關了，照片是你的" if result.get("success",false) else "沒過關，不過攤子還開著")
 	var body := _open(result_title,"本局紀錄  /  "+str(definition.get("name",id)),"result")
-	var result_summary := HBoxContainer.new()
-	result_summary.add_theme_constant_override("separation",8)
-	body.add_child(result_summary)
-	result_summary.add_child(Paper.icon("album",23,Paper.CORAL if practice else Paper.TEAL))
 	var arcade_result := bool(result.get("score_summary",{}).get("arcade",false))
-	var score_line := "練習 %d 分（不會記錄）"%int(result.get("score",0)) if practice else "本次成績 %d   ·   %s"%[int(result.get("score",0)),"輔助遊玩" if result.get("assisted",false) else "標準遊玩"]
-	# An arcade result shows its one score on the medal card below.
-	if arcade_result: score_line="練習（不會記錄）" if practice else ("輔助遊玩" if result.get("assisted",false) else "標準遊玩")
-	var score_record := Paper.label(score_line,20)
-	result_summary.add_child(score_record)
-	# The record keeps its full text from the first frame (readers and checks
-	# see the real score); it pops once instead of rolling (ART-76).
-	if not arcade_result: PaperMotion.pop(score_record,1.12,0.32)
+	var play_kind := "輔助遊玩" if result.get("assisted",false) else "標準遊玩"
+	# The pictures lead the page; the score and the notes stand beside them.
+	var page := ResultPage.new()
+	if not practice:
+		var pictures: Array=[]
+		if saved_frames.is_empty(): pictures.resize(4)
+		else:
+			for index in saved_frames.size(): pictures.append(_result_photo(index,saved_frames,saved_original_frames))
+		page.paste(pictures)
+	body.add_child(page)
+	var detail := page.words
+	if arcade_result:
+		# An arcade result shows its one score on the medal card.
+		var kind_tag := Paper.label("練習（不會記錄）" if practice else play_kind,17,Paper.TEAL)
+		kind_tag.name="ResultPlayKind"
+		kind_tag.autowrap_mode=TextServer.AUTOWRAP_OFF
+		kind_tag.size_flags_horizontal=Control.SIZE_SHRINK_END
+		kind_tag.size_flags_vertical=Control.SIZE_SHRINK_END
+		(overlay.find_child("AdaptiveMenuHeader",true,false) as Control).add_child(kind_tag)
+		page.score_text="%d 分"%int(result.score_summary.get("total",0))
+		_render_arcade_result(detail,result.score_summary)
+	else:
+		var score_record := Paper.label("練習 %d 分（不會記錄）"%int(result.get("score",0)) if practice else "本次成績 %d   ·   %s"%[int(result.get("score",0)),play_kind],22)
+		detail.add_child(score_record)
+		# The record keeps its full text from the first frame (readers and checks
+		# see the real score); it pops once instead of rolling (ART-76).
+		PaperMotion.pop(score_record,1.12,0.32)
 	if ordinary_eligible and reward_saved:
-		var award := HBoxContainer.new()
-		award.add_theme_constant_override("separation",8)
-		body.add_child(award)
-		award.add_child(Paper.icon("album",24,Paper.TEAL))
-		award.add_child(Paper.label("普通拍貼收進拍貼本了",20,Paper.TEAL))
-		if success and result.get("devil",false):
-			award.add_child(Paper.icon("devil",24,Paper.CORAL))
-			award.add_child(Paper.label("小惡魔拍貼收進拍貼本了",20,Paper.CORAL))
+		detail.add_child(_result_tag("普通拍貼收進拍貼本了",false))
+		if success and result.get("devil",false): detail.add_child(_result_tag("小惡魔拍貼收進拍貼本了",true))
 	elif ordinary_eligible:
-		body.add_child(Paper.label("剛剛沒有存到。按「重試」再存一次。",20,Paper.CORAL))
-	# Beside the score, not under it: a small window needs the height for the pictures.
-	if not practice and not wanted.is_empty(): _render_homecomer(result_summary,wanted,result)
+		detail.add_child(Paper.label("剛剛沒有存到。按「重試」再存一次。",20,Paper.CORAL))
+	if not practice and not wanted.is_empty(): _render_homecomer(detail,wanted,result)
 	if fresh_fail_sticker==id:
 		var fail_note := Paper.label("糗照收進拍貼本了。去拍貼本的「失敗拍貼」可以重播。",18,Paper.CORAL)
 		fail_note.name="FailStickerSaved"
-		body.add_child(fail_note)
+		detail.add_child(fail_note)
 	fresh_fail_sticker=""
 	if daily_coins>0:
 		var bonus := Paper.label("這是今日推薦的攤位，獎牌代幣加倍 +%d"%daily_coins,20,Paper.GOLD)
 		bonus.name="DailyPickBonus"
-		body.add_child(bonus)
+		detail.add_child(bonus)
 	elif practice:
-		body.add_child(Paper.label("練習的時候不會記分，也不會給照片。",20,Paper.DEEP_TEAL))
+		detail.add_child(Paper.label("練習的時候不會記分，也不會給照片。",20,Paper.DEEP_TEAL))
 	elif not arcade_result:
 		var comment := Paper.label(Catalog.verdict_of(id,ParkVariety.medal_of(result) if success else 0),22)
 		comment.name="ResultVerdict"
-		body.add_child(comment)
+		detail.add_child(comment)
 	if ordinary_eligible and reward_saved and not photos_saved:
-		body.add_child(Paper.label("拍貼拿到了，可是照片沒有存到。按「重試」再存一次。",18,Paper.CORAL))
+		detail.add_child(Paper.label("拍貼拿到了，可是照片沒有存到。按「重試」再存一次。",18,Paper.CORAL))
 	if ordinary_eligible and (not reward_saved or not photos_saved):
 		var retry := Paper.button("重試",_game_finished.bind(result,saved_frames,saved_original_frames,story_notified),modal_footer)
 		retry.name="RetryGameSave"
@@ -3167,51 +3176,15 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		qualification.name="ResultQualification"
 		qualification.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		qualification.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		body.add_child(qualification)
-	var result_columns := HBoxContainer.new()
-	result_columns.name="ResultColumns"
-	result_columns.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	result_columns.add_theme_constant_override("separation",16)
-	body.add_child(result_columns)
-	var detail := VBoxContainer.new()
-	detail.name="ResultScoreDetail"
-	detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	detail.size_flags_stretch_ratio=0.65
-	result_columns.add_child(detail)
-	var score_summary: Dictionary=result.get("score_summary",{})
-	if arcade_result:
-		_render_arcade_result(detail,score_summary)
-	else:
+		detail.add_child(qualification)
+	if not arcade_result:
 		detail.add_child(Paper.section_title("得分明細"))
-		var score_rows: Array=score_summary.get("rows",[])
+		var score_rows: Array=result.get("score_summary",{}).get("rows",[])
 		var rows: Array=[]
 		for score_row in score_rows:
 			if score_row is Dictionary: rows.append(score_row)
 		if rows.is_empty(): rows.append({"label":"分數寫在上面。","empty":true})
 		_content_pager(detail,"ResultScorePages",rows,_render_score_row,1)
-	if not practice:
-		var frames := GridContainer.new()
-		frames.name="ResultPhotoFrames"
-		frames.columns=2
-		frames.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		frames.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		frames.add_theme_constant_override("h_separation",8)
-		frames.add_theme_constant_override("v_separation",8)
-		result_columns.add_child(frames)
-		for i in range(4):
-			var content := VBoxContainer.new()
-			content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-			content.size_flags_vertical=Control.SIZE_EXPAND_FILL
-			frames.add_child(content)
-			var thumbnail := TextureRect.new()
-			thumbnail.name="ResultPhoto%d"%i
-			if saved_frames.is_empty(): thumbnail.draw.connect(_draw_blank_frame.bind(thumbnail))
-			thumbnail.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-			thumbnail.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			thumbnail.size_flags_vertical=Control.SIZE_EXPAND_FILL
-			if not saved_frames.is_empty(): thumbnail.texture=_photo_texture(saved_frames[mini(i,saved_frames.size()-1)])
-			content.add_child(thumbnail)
-			content.add_child(Paper.label("第 %d 格%s"%[i+1," · 沒有拍到" if saved_frames.is_empty() else ""],16,Paper.TEAL))
 	var again := Paper.button("再練一次" if practice else "再玩一次",func(): _launch_game(id,bool(result.get("assisted",false)),practice),modal_footer)
 	var again_art := Collage.dress(again,"stamp",0)
 	again_art.primary=true
@@ -3237,12 +3210,31 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		if action!=null and not action.has_node("CollageArt"): Collage.dress(action,"stamp",index+1)
 	_back(body)
 
+## A red label for each sticker that went into the album.
+func _result_tag(text: String, devil: bool) -> Label:
+	var tag := Paper.dymo(text,20,devil)
+	tag.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	tag.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	return tag
+
+## A picture of the round at the size it was taken, so faces stay clear on the big
+## print. The small copy only stands in when the large one cannot be read.
+func _result_photo(index: int, saved_frames: Array[String], saved_original_frames: Array[String]) -> Texture2D:
+	var picture: Image=null
+	if photo_original_frames.size()==saved_frames.size(): picture=photo_original_frames[index].duplicate()
+	elif index<saved_original_frames.size() and FileAccess.file_exists(saved_original_frames[index]): picture=Image.load_from_file(saved_original_frames[index])
+	if picture==null or picture.is_empty(): return _photo_texture(saved_frames[index])
+	if picture.get_width()>1280: picture.resize(1280,maxi(1,roundi(1280.0*picture.get_height()/picture.get_width())),Image.INTERPOLATE_BILINEAR)
+	picture.generate_mipmaps()
+	return ImageTexture.create_from_image(picture)
+
 ## The one this game was about: back now, or how much is missing until their face is clear.
 func _render_homecomer(parent: BoxContainer, who: String, result: Dictionary) -> void:
 	var home := Progress.photos.has(Homecomers.photo_of(who))
 	var card := HBoxContainer.new()
 	card.name="ResultHomecomer"
 	card.add_theme_constant_override("separation",12)
+	card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	parent.add_child(card)
 	var face := TextureRect.new()
 	face.texture=Homecomers.face(who)
@@ -3261,13 +3253,6 @@ func _render_homecomer(parent: BoxContainer, who: String, result: Dictionary) ->
 	line.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(line)
-	# Ask for the whole line at any text size: a squeezed label takes a second line
-	# and pushes the photographs below off a small window.
-	var ask := func() -> void:
-		var whole := line.get_theme_font("font").get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,line.get_theme_font_size("font_size")).x
-		line.custom_minimum_size.x=minf(ceilf(whole)+4.0,640.0)
-	line.theme_changed.connect(ask)
-	ask.call()
 	if home: PaperMotion.pop(line,1.12,0.32)
 
 ## The film is used up: how many pictures came out, and what they were worth.
@@ -3670,12 +3655,7 @@ func _render_arcade_result(parent: VBoxContainer, summary: Dictionary) -> void:
 	parent.add_child(verdict)
 
 func _render_score_row(parent: VBoxContainer, row: Dictionary, index: int) -> void:
-	var text := str(row.get("label","得分"))
-	if bool(row.get("progress_only",false)):
-		text+="  ·  %d 次"%int(row.get("count",0))
-	elif not bool(row.get("empty",false)):
-		text+="  ·  %d 分"%int(row.get("amount",0))
-	var label := Paper.label(text,18)
+	var label := Paper.label(ResultPage.row_text(row),18)
 	label.name="ResultScoreRow%d"%index
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -4273,17 +4253,12 @@ func _adapt_hud() -> void:
 	toast.offset_top=190.0/scale_factor
 	toast.offset_bottom=toast.offset_top
 
-## An exposure that never happened: the ruled cell the print would have filled.
-func _draw_blank_frame(cell: Control) -> void:
-	var area := Rect2(Vector2.ONE,cell.size-Vector2.ONE*2.0)
-	Paper.Board.outline(cell.get_canvas_item(),area,Paper.WOOD)
-	cell.draw_line(area.position,area.end,Paper.OUTLINE)
-	cell.draw_line(Vector2(area.position.x,area.end.y),Vector2(area.end.x,area.position.y),Paper.OUTLINE)
-
 func _menu_preferred_size(kind: String) -> Vector2:
 	if kind=="pause": return Vector2(1120,640)
 	if kind=="ticket": return Vector2(1060,560)
 	if kind=="album": return Vector2(1200,660)
+	# The pictures of the round take the whole page.
+	if kind=="result" and overlay.find_child("ResultPhoto0",true,false)!=null: return Vector2(1240,680)
 	if kind=="rift": return Vector2(908, 554)
 	if kind=="job": return Vector2(860, 590)
 	if kind=="retake_practice": return Vector2(860,400)
@@ -4322,6 +4297,7 @@ func _adapt_open_menu() -> void:
 		title_label.add_theme_font_size_override("font_size",ceili(22.0*Paper.text_scale()/scale_factor))
 	var panel := overlay.find_child("AdaptiveMenuPanel",true,false) as Control
 	if panel!=null: _layout_open_panel(panel)
+	if modal_kind=="result" and panel!=null and footer!=null: ResultPage.fit_keys(footer,panel.custom_minimum_size.x-28.0,scale_factor)
 	# Wrapped lines only know their height once the page has been laid out.
 	if not get_tree().process_frame.is_connected(_fit_modal_viewport):
 		get_tree().process_frame.connect(_fit_modal_viewport,CONNECT_ONE_SHOT)
