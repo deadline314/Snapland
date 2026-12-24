@@ -1481,6 +1481,7 @@ func _capture_time_postcard_frame(phase_id: String, token: int) -> Dictionary:
 	var hud_was_visible := hud.visible
 	overlay.hide()
 	hud.hide()
+	hint_line.hide()
 	await get_tree().process_frame
 	if not _can_capture_time_postcard(phase_id, token):
 		_restore_time_capture_ui(token, overlay_was_visible, hud_was_visible)
@@ -1511,6 +1512,8 @@ func _capture_time_postcard_frame(phase_id: String, token: int) -> Dictionary:
 	return {"thumbnail": path, "original": original_path}
 
 func _restore_time_capture_ui(token: int, overlay_visible: bool, hud_visible: bool) -> void:
+	# The camera and the sticker machine keep the whole screen to themselves.
+	if modal_kind not in ["camera","machine"]: hint_line.show()
 	if token != time_capture_token or modal_kind != "time":
 		return
 	overlay.visible = overlay_visible

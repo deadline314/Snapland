@@ -284,6 +284,7 @@ func _run() -> void:
 	else:
 		await _rules_size(Vector2i(800, 600))
 	await _check_rules_callbacks()
+	await _check_photo_pages()
 	var theme := Paper.theme()
 	var disabled := theme.get_stylebox("disabled","Button") as Paper.Board
 	_check(_contrast(theme.get_color("font_disabled_color","Button"),disabled.bg_color)>=4.5,"default disabled button meets 4.5 contrast")
@@ -641,6 +642,34 @@ func _check_rules_callbacks() -> void:
 		await _frames(3)
 		await _click_return(get_window().size)
 	print("Rules callbacks: two selected games; real tutorial/practice/formal/assist, both retakes before/after attempt, Tab, Enter, pointer and back")
+
+## The page before a retake names the game, and a photo of the time of day is only
+## the park: the line of keys leaves the screen for it and comes back afterwards.
+func _check_photo_pages() -> void:
+	var id := "game-025"
+	RulesReview.set_context(id,0)
+	_main._request_retake(id,false)
+	await _frames(2)
+	var words := ""
+	for label: Label in _main.overlay.find_children("*","Label",true,false): words+=label.text+"\n"
+	_check(_main.modal_kind=="retake_practice" and words.contains(str(_main._definition(id).name)) and not words.contains("photo-"),"the page before a retake says which game it is")
+	_main._close()
+	await _frames(2)
+	_main._show_time_panel()
+	await _frames(2)
+	var near: Dictionary=_main.world.nearest
+	_main.world.nearest={"id":"guide"}
+	var phase := str(Progress.settings.get("time_phase",""))
+	var records: Dictionary=Progress.photos.duplicate()
+	Progress.photos.erase(_main.TimeOfDay.postcard_id(phase))
+	_check(_main._can_capture_time_postcard(phase,_main.time_capture_token),"a photo of this time of day can be taken")
+	_main._capture_time_postcard_frame(phase,_main.time_capture_token)
+	_check(not _main.hint_line.visible and not _main.hud.visible and not _main.overlay.visible,"the photo of a time of day shows no keys")
+	_main._close()
+	await _frames(3)
+	_check(_main.hint_line.visible and _main.hud.visible,"the keys come back after the photo")
+	Progress.photos=records
+	_main.world.nearest=near
 
 # Keep callback inspection out of the coroutine frame: only the weak reference
 # may survive while queued controls and their signal connections are freed.
