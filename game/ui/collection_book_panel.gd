@@ -864,7 +864,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	elif entry.has("story_errand"):
 		replay = func(): errand_replay_requested.emit(str(entry.story_errand))
 	if illustration: viewer.source_label = "存檔照片"
-	elif not original and texture != null: viewer.source_label = "相簿畫格"
+	elif not original and texture != null: viewer.source_label = "拍貼本裡的那一格"
 	viewer.focus_resolver = _resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,replay,back)
 	modal_overlay.add_child(viewer)

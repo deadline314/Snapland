@@ -45,7 +45,7 @@ static func invitation(progress: Node) -> String:
 	var left := missing(progress)
 	var count := int(progress.normal_count())
 	if count < REQUIRED:
-		return "還差 %d 張拍貼。相簿的空格有寫要去哪裡拍。" % (REQUIRED - count)
+		return "還差 %d 張拍貼。拍貼本的空格有寫要去哪裡拍。" % (REQUIRED - count)
 	if not left.is_empty():
 		var district := left.front() as String
 		if district == "welcome": return "先回迎賓大道找票票報到。"
@@ -160,5 +160,5 @@ func tip() -> String:
 		Beat.CALL: return "小角旁邊有一顆鈴，你搖一下他就會過來"
 		Beat.JOIN: return "馬戲團說他去出差了，已經出差七年。"
 		Beat.SHUTTER: return "重拍不會蓋掉第一張" if old_print else "合照會收進迎賓大道那一冊"
-		Beat.SIGNED: return "第一張還在" if old_print else "合照已收進相簿"
+		Beat.SIGNED: return "第一張還在" if old_print else "合照已收進拍貼本"
 	return "地底劇場還有一台機器。要拍滿 180 張，它才會開門。"

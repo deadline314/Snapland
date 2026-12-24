@@ -74,7 +74,7 @@
     "locale.zh_TW": {"source": "繁體中文", "text": "繁體中文"},
     "locale.en": {"source": "English（QA）", "text": "English（QA）"},
     "pause.resume": {"source": "回園區", "text": "回園區"},
-    "pause.album": {"source": "相簿", "text": "相簿"},
+    "pause.album": {"source": "拍貼本", "text": "拍貼本"},
     "pause.settings": {"source": "設定與輔助", "text": "設定與輔助"},
     "pause.controls": {"source": "操作速查", "text": "操作速查"},
     "hud.normal_count": {"source": "普通 {count} / 18", "text": "普通 {count} / 18"},

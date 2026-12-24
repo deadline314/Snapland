@@ -93,7 +93,7 @@ func _ready() -> void:
 		replay.tooltip_text = "在原地再演一次"
 	var close_button := Paper.button("返回",_close,controls)
 	close_button.name="PhotoViewerClose"
-	close_button.tooltip_text="回到相簿"
+	close_button.tooltip_text="回到拍貼本"
 	close_button.custom_minimum_size=Vector2(156,48)
 	close_button.grab_focus()
 	get_viewport().size_changed.connect(_fit)

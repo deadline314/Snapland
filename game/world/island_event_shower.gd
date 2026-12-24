@@ -136,7 +136,7 @@ func prompt(_player: Vector3) -> String:
 func shutter(_player: Vector3) -> void:
 	photographed = true
 	if participation >= SPLASH_GOAL and _director.earn("shower"):
-		_director.say("拍到了。「午後陣雨」收進相簿了。")
+		_director.say("拍到了。「午後陣雨」收進拍貼本了。")
 	elif participation >= SPLASH_GOAL:
 		_director.say("拍到了。")
 	else:

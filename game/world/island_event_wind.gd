@@ -171,7 +171,7 @@ func _catch(player: Vector3) -> void:
 	if is_instance_valid(_world.ambience): _world.ambience.gust = 0.0
 	_float = player + Vector3(0.25, 1.95, 0)
 	if _director.earn("wind"):
-		_director.say("抓到了。「追風氣球」收進相簿了。")
+		_director.say("抓到了。「追風氣球」收進拍貼本了。")
 	else:
 		_director.say("抓到了。")
 

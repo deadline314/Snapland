@@ -34,7 +34,7 @@ func _ready() -> void:
 	_shutter.name = "StoryPhotoShutter"
 	_shutter.tooltip_text = "把框裡的合照拍下來"
 	if replay:
-		cancel.text = "回相簿"
+		cancel.text = "回到拍貼本"
 		cancel.tooltip_text = "回到原本的照片"
 		_shutter.text = "重拍一次 · P"
 		_shutter.tooltip_text = "原本的照片會留著"

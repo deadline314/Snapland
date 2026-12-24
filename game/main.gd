@@ -1799,7 +1799,7 @@ func _render_dialogue() -> void:
 		dialogue_panel.cancel_button.tooltip_text="不看了，直接下船去" if boat_first_run else "不看了，回原地"
 	elif not dialogue_skip_label.is_empty():
 		dialogue_panel.cancel_button.text=dialogue_skip_label
-		dialogue_panel.cancel_button.tooltip_text="回到這張照片" if is_instance_valid(album_memory) and dialogue_skip_label in ["略過", "回相簿"] else "跳過後面的對話"
+		dialogue_panel.cancel_button.tooltip_text="回到這張照片" if is_instance_valid(album_memory) and dialogue_skip_label in ["略過", "回到拍貼本"] else "跳過後面的對話"
 	else:
 		dialogue_panel.cancel_button.text="結束對話"
 		dialogue_panel.cancel_button.tooltip_text=""
@@ -2229,7 +2229,7 @@ func _start_party() -> void:
 		body.add_child(Paper.label("人數不夠，相機不會動。拍貼不會被扣掉。", 18))
 		if not left.is_empty() and left[0] != "welcome" and Progress.normal_count() >= RegionRoutes.threshold(left[0]):
 			Paper.button("前往" + RegionRoutes.title(left[0]), _travel_to_region.bind(left[0]), body)
-		Paper.button("翻相簿", _show_album, body)
+		Paper.button("打開拍貼本", _show_album, body)
 		_back(body)
 		return
 	_start_ensemble(ClosingPartyPanel.new(), "party")
@@ -2488,7 +2488,7 @@ func _start_region_story_visit(region: String, from_album := false, errand := fa
 			_start_dialogue(_unstaged(lines), back_to_album, back_to_album, "略過")
 		return
 	if welcome:
-		_start_dialogue(lines, back_to_album, back_to_album, "回相簿")
+		_start_dialogue(lines, back_to_album, back_to_album, "回到拍貼本")
 		return
 	if not from_album and Progress.normal_count() < RegionRoutes.threshold(region):
 		_notice("要拍滿 %d 張，才能在這裡合照。" % RegionRoutes.threshold(region))
@@ -3122,7 +3122,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	# Beside the score, not under it: a small window needs the height for the pictures.
 	if not practice and not wanted.is_empty(): _render_homecomer(result_summary,wanted,result)
 	if fresh_fail_sticker==id:
-		var fail_note := Paper.label("糗照收進名冊了。去相簿的「失敗拍貼」可以重播。",18,Paper.CORAL)
+		var fail_note := Paper.label("糗照收進名冊了。去拍貼本的「失敗拍貼」可以重播。",18,Paper.CORAL)
 		fail_note.name="FailStickerSaved"
 		body.add_child(fail_note)
 	fresh_fail_sticker=""
@@ -3316,7 +3316,7 @@ func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[Str
 
 func _show_album(album_region := "", devil_page := -1) -> void:
 	_rift_album_page = -1
-	var body := _open("相簿","已經拍到的都在這裡","album")
+	var body := _open("拍貼本","已經拍到的都在這裡","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
@@ -3356,7 +3356,7 @@ func _request_retake(id: String, devil: bool) -> void:
 	var identity := Catalog.identity(id)
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
 	if Progress.photos.has(photo_id):
-		_notice("這張你已經有了，原圖在相簿裡看得到。")
+		_notice("這張你已經有了，原圖在拍貼本裡看得到。")
 		return
 	if not Progress.has_attempted_game(id):
 		var body := _open("先練一次，才能補拍",photo_id,"retake_practice")
@@ -3451,7 +3451,7 @@ func _show_tasks() -> void:
 func _errand_status(region: String) -> String:
 	var host := RegionalVisit.host_name(region)
 	var step := Progress.errand_step(region)
-	if Progress.photos.has(Errands.photo_id(region)): return "%s · 已經完成了，合照在相簿裡。" % Errands.title(region)
+	if Progress.photos.has(Errands.photo_id(region)): return "%s · 已經完成了，合照在拍貼本裡。" % Errands.title(region)
 	if not Progress.photos.has(RegionalVisit.photo_id(region)): return "先去找%s報到。%s還有事情沒跟你說。" % [host,host]
 	if step<0: return "%s在躲人。你去找%s問清楚。" % [host,host]
 	return "%s · 進度 %d / 3\n%s" % [Errands.title(region),step+1,Errands.step(region,step).goal]
@@ -3673,7 +3673,7 @@ func _show_quest(id: String) -> void:
 		var outcome := str(mission.get("outcome","")).strip_edges()
 		if not outcome.is_empty():
 			body.add_child(Paper.label(outcome,22,Paper.DEEP_TEAL))
-		body.add_child(Paper.label("這個工作完成了。照片在相簿裡，帳記在保人名下。",24))
+		body.add_child(Paper.label("這個工作完成了。照片在拍貼本裡，帳記在保人名下。",24))
 		_back(body)
 		return
 	var steps: Array=mission.get("steps",[])
@@ -4412,7 +4412,7 @@ func _show_ticket() -> void:
 	var lesson_label: String = {"candy":"工廠教學","nightmarket":"夜市教學","circus":"馬戲團教學","toy":"玩具城教學","garden":"溫室教學","hotel":"旅館教學","sky":"雲端教學","cinema":"影城教學","theatre":"劇場教學"}.get(world_region,"本區教學")
 	var entries := [
 		["島嶼地圖",_show_map,"看你在哪裡、各區要幾張","map"], ["工作",_show_tasks,"看目前的工作和進度","task"],
-		["相簿",_show_album,"看已經拍到的照片","album"], ["成就",_show_achievements,"看你拿到的成就","star"],
+		["拍貼本",_show_album,"看已經拍到的照片","album"], ["成就",_show_achievements,"看你拿到的成就","star"],
 		["衣櫃與服飾店",_show_wardrobe,"換外觀、用代幣買衣服","hat"], ["切換時段",_open_time_panel_from_ticket,"從清晨到晚上都可以換","clock"],
 		["設定與輔助",_show_settings,"聲音、畫面和輔助","gear"], [lesson_label,_show_region_tutorial,"看每一款遊戲怎麼玩","book"],
 	]

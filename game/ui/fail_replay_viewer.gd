@@ -93,7 +93,7 @@ func _ready() -> void:
 		again.tooltip_text = "再看你摔一次"
 	var close := Paper.button("返回", _close, controls)
 	close.name = "FailReplayClose"
-	close.tooltip_text = "回到相簿"
+	close.tooltip_text = "回到拍貼本"
 	close.custom_minimum_size = Vector2(156, 48)
 	close.grab_focus()
 	restart()

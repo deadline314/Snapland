@@ -82,7 +82,7 @@ const EMBEDDED_BASE_SOURCES := {
 	"locale.zh_TW": "繁體中文",
 	"locale.en": "English（QA）",
 	"pause.resume": "回園區",
-	"pause.album": "相簿",
+	"pause.album": "拍貼本",
 	"pause.settings": "設定與輔助",
 	"pause.controls": "操作速查",
 	"hud.normal_count": "普通 {count} / 18",

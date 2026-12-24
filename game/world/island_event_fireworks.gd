@@ -140,7 +140,7 @@ func shutter(_player: Vector3) -> void:
 	else:
 		line += "（最佳 %d 分）" % best
 	if score >= STICKER_SCORE and _director.earn("fireworks"):
-		line += " 「海灣煙火」收進相簿了。"
+		line += " 「海灣煙火」收進拍貼本了。"
 	_director.say(line)
 
 

@@ -18,7 +18,7 @@ const VISITS := {
 		"id": "photo-harbor-story-1", "point": "harbor:story", "host": "阿浪",
 		"anchor": "harbor:ferry:shore", "spot": "岸邊渡船", "art": 1,
 		"title": "第二聲汽笛", "instructions": "到潮汐碼頭岸邊的渡船旁邊，按 R 找阿浪。",
-		"saved_notice": "潮汐碼頭報到完成，合照收進相簿了。",
+		"saved_notice": "潮汐碼頭報到完成，合照收進拍貼本了。",
 		"lines": [
 			{"speaker": "阿浪", "text": "噓，我在錄汽笛，廣播要用的。"},
 			{"speaker": "主角", "text": "剛剛有響兩聲。"},
@@ -32,7 +32,7 @@ const VISITS := {
 		"id": "photo-candy-story-1", "point": "candy:story", "host": "小角",
 		"anchor": "candy:info:workbench", "spot": "材料工作台", "art": 8,
 		"title": "多泡的那一杯", "instructions": "到糖果工廠的材料工作台，按 R 找小角。",
-		"saved_notice": "糖果工廠報到完成，合照收進相簿了。",
+		"saved_notice": "糖果工廠報到完成，合照收進拍貼本了。",
 		"lines": [
 			{"speaker": "小角", "text": "那杯不要碰。糖姨每天晚上都多泡一杯，說是要給值班的。"},
 			{"speaker": "主角", "text": "值班的人是誰？"},
@@ -46,7 +46,7 @@ const VISITS := {
 		"id": "photo-hotel-story-1", "point": "hotel:story", "host": "票票",
 		"anchor": "hotel:bell", "spot": "櫃檯服務鈴", "art": 18,
 		"title": "907 的手", "instructions": "到幽幽旅館櫃檯的服務鈴，按 R 找票票。",
-		"saved_notice": "幽幽旅館報到完成，合照收進相簿了。",
+		"saved_notice": "幽幽旅館報到完成，合照收進拍貼本了。",
 		"lines": [
 			{"speaker": "票票", "text": "春姨要打掃 907。阿福說那間門已經七年打不開了。"},
 			{"speaker": "主角", "text": "是用這塊板子開嗎？"},
@@ -60,7 +60,7 @@ const VISITS := {
 		"id": "photo-sky-story-1", "point": "sky:story", "host": "阿浪",
 		"anchor": "sky:wheel", "spot": "摩天輪", "art": 22,
 		"title": "沒關燈的窗", "instructions": "到雲端遊樂場的摩天輪，按 R 找阿浪。",
-		"saved_notice": "雲端遊樂場報到完成，合照收進相簿了。",
+		"saved_notice": "雲端遊樂場報到完成，合照收進拍貼本了。",
 		"lines": [
 			{"speaker": "阿浪", "text": "最高那節車廂你不要看。那個燈七年沒有熄過，高仔去修車都不敢敲門。"},
 			{"speaker": "阿浪", "text": "你看塔那邊好了。總控的窗戶也亮著，可是位子上沒有人。"},
@@ -74,7 +74,7 @@ const VISITS := {
 		"id": "photo-cinema-story-1", "point": "cinema:story", "host": "小角",
 		"anchor": "cinema:carpet", "spot": "紅毯", "art": 26,
 		"title": "少一張臉", "instructions": "到星光影城的紅毯，按 R 找小角。",
-		"saved_notice": "星光影城報到完成，合照收進相簿了。",
+		"saved_notice": "星光影城報到完成，合照收進拍貼本了。",
 		"lines": [
 			{"speaker": "小角", "text": "這張是開幕那天的合照，露露把它壓在抽屜最底下。說是有十個人，你數一下有幾張臉。"},
 			{"speaker": "主角", "text": "只有九張。"},
@@ -88,7 +88,7 @@ const VISITS := {
 		"id": NIGHTMARKET_PHOTO,
 		"point": NIGHTMARKET_POINT,
 		"host": "阿浪",
-		"saved_notice": "霓虹夜市報到完成，合照收進相簿了。",
+		"saved_notice": "霓虹夜市報到完成，合照收進拍貼本了。",
 		"title": "七年前寄的包裹",
 		"instructions": "到夜市入口找阿浪，在燈牌下面合照。",
 		# 阿浪 shouts for a parcel, the whole street hears a debt collector and ducks;
@@ -108,7 +108,7 @@ const VISITS := {
 		"id": CIRCUS_PHOTO,
 		"point": CIRCUS_POINT,
 		"host": "小角",
-		"saved_notice": "馬戲團報到完成，合照收進相簿了。",
+		"saved_notice": "馬戲團報到完成，合照收進拍貼本了。",
 		"title": "倒影多戴了臂章",
 		"instructions": "到馬戲團入口找小角，在帳篷裡面合照。",
 		# The reflection bows first; 小角, who never had one, notices a beat late.
@@ -125,7 +125,7 @@ const VISITS := {
 		"id": TOY_PHOTO,
 		"point": TOY_POINT,
 		"host": "阿浪",
-		"saved_notice": "玩具城報到完成，合照收進相簿了。",
+		"saved_notice": "玩具城報到完成，合照收進拍貼本了。",
 		"title": "不報的第四站",
 		"instructions": "到玩具城入口東側找阿浪，在車站前面合照。",
 		# 阿浪 faces the wrong way, notices a beat late, and turns back.
@@ -142,7 +142,7 @@ const VISITS := {
 		"id": GARDEN_PHOTO,
 		"point": GARDEN_POINT,
 		"host": "票票",
-		"saved_notice": "溫室報到完成，合照收進相簿了。",
+		"saved_notice": "溫室報到完成，合照收進拍貼本了。",
 		"title": "312 個花盆",
 		"instructions": "到日照窗東南側找票票，在植床前面合照。",
 		# 票票 holds up a numbered leaf tag, then has nowhere to put it; the count of

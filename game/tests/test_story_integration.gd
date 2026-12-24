@@ -104,7 +104,7 @@ func _check_completed_announcer() -> void:
 		_check(main.world.react_story_npc(str(reaction[0]), str(reaction[1])), "finished-request reaction %s plays an authored %s action" % [reaction[0], reaction[1]])
 	main._show_quest("quest-002")
 	await _frames(2)
-	_check_quest_card("被轉過的入口牌", "工作 · 完成", "這個工作完成了。照片在相簿裡，帳記在保人名下。", "completed quest-002")
+	_check_quest_card("被轉過的入口牌", "工作 · 完成", "這個工作完成了。照片在拍貼本裡，帳記在保人名下。", "completed quest-002")
 	var labels: Array[String] = []
 	_collect_label_texts(main.modal_body, labels)
 	_check(_label_text_contains(labels, "入口牌轉正了"), "completed ticket states the visible result")

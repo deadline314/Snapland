@@ -123,4 +123,4 @@ func tip() -> String:
 		Beat.CHOICE: return COSTS[answer]
 		Beat.SHUTTER: return "這次重拍不會蓋掉第一張" if old_print else "照片和選擇都會留下來，之後不能改"
 		Beat.SIGNED: return "第一張還在" if old_print else "合照會收進劇場那一冊"
-	return "背面是日誌的最後一頁，在劇場相簿裡翻得到。"
+	return "背面是日誌的最後一頁，翻到拍貼本裡劇場那幾頁就看得到。"

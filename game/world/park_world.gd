@@ -1913,7 +1913,7 @@ func _build_plaza() -> void:
 	_npc(Vector3(-3.8,0,5.0),CORAL,"票票")
 	_point("guide","找票票報到",Vector3(-3.8,0,5.0))
 	_kiosk(Vector3(8,0,5),"拍貼本")
-	_point("album","翻相簿",Vector3(8,0,7))
+	_point("album","打開拍貼本",Vector3(8,0,7))
 	_kiosk(Vector3(-9,0,-5),"借用道具")
 	_point("settings","設定與輔助",Vector3(-9,0,-3))
 	_local_label("日夜鐘",Vector3(9,3.5,-5),26)

@@ -21,7 +21,7 @@ const ERRANDS := {
 		"id": "photo-circus-quest-1",
 		"title": "逾期未還的領結",
 		"instructions": "先去鏡廊把領結追回來，再找小角合照。",
-		"saved_notice": "領結拿回來了，合照也收進相簿了。",
+		"saved_notice": "領結拿回來了，合照也收進拍貼本了。",
 		# The reflection bows, holds up 小角's bowtie and slips away with it.
 		"intro": [
 			{"speaker": "小角", "text": "", "pantomime": true, "cue": {"frame": "imp", "zoom": 0.55, "action": "greet", "action_on": "imp_mirror", "prop": "bowtie", "prop_on": "imp_mirror", "hold": 1.4}},
@@ -45,7 +45,7 @@ const ERRANDS := {
 		"id": "photo-toy-quest-1",
 		"title": "兵兵卡在立正",
 		"instructions": "先陪兵兵玩木頭人，再把螺絲送到維修台，最後找阿浪合照。",
-		"saved_notice": "兵兵終於稍息了，合照也收進相簿了。",
+		"saved_notice": "兵兵終於稍息了，合照也收進拍貼本了。",
 		"intro": [
 			{"speaker": "阿浪", "text": "兵兵卡在立正的姿勢，已經站三天了。順子都不敢開車。"},
 			{"speaker": "主角", "text": "他是在跟誰敬禮？"},
@@ -66,7 +66,7 @@ const ERRANDS := {
 		"id": "photo-garden-quest-1",
 		"title": "第三十九顆濾芯",
 		"instructions": "先去濕地看粉從哪裡來，再吹散蒲公英，最後找票票合照。",
-		"saved_notice": "紅燈熄了，合照也收進相簿了。",
+		"saved_notice": "紅燈熄了，合照也收進拍貼本了。",
 		"intro": [
 			{"speaker": "票票", "text": "溫室裡面在飄粉。濾芯應該一個月換一次，阿苔一顆用三個月。"},
 			{"speaker": "主角", "text": "換一顆要多少錢？"},

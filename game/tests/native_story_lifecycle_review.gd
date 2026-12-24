@@ -286,7 +286,7 @@ func _check_finished_request(quest_id: String, conversation_id: String, outcome_
 	await get_tree().process_frame
 	main._show_quest(quest_id)
 	await get_tree().process_frame
-	if not _find_label_text(main.overlay, "這個工作完成了。照片在相簿裡，帳記在保人名下。"):
+	if not _find_label_text(main.overlay, "這個工作完成了。照片在拍貼本裡，帳記在保人名下。"):
 		await _fail("Finished %s ticket does not show its completed state" % quest_id)
 		return false
 	return true
