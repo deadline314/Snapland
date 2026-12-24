@@ -50,6 +50,9 @@ const EASE := 0.12
 var _slack := 1.0
 var _ledger: Array[Dictionary] = []
 var _puppet_vertices := PackedVector2Array()
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var round_solutions: Array[Vector2] = ROUND_SOLUTIONS
+var round_start_offsets: Array[Vector2] = ROUND_START_OFFSETS
 var _cast_vertices := PackedVector2Array()
 var _target_vertices := PackedVector2Array()
 var _snapshot: Dictionary = {}
@@ -174,7 +177,7 @@ func projection_for(source: Vector2, vertices: PackedVector2Array) -> PackedVect
 	return output
 
 func round_solution(round_index: int) -> Vector2:
-	return ROUND_SOLUTIONS[clampi(round_index, 0, 2)]
+	return round_solutions[clampi(round_index, 0, 2)]
 
 func puppet_vertices() -> PackedVector2Array:
 	return _puppet_vertices
@@ -193,7 +196,7 @@ func _set_lamp_position(target: Vector2) -> void:
 
 func _set_round_start() -> void:
 	var solution := round_solution(round)
-	var offset := ROUND_START_OFFSETS[round]
+	var offset := round_start_offsets[round]
 	lamp_position = Vector2(clampf(solution.x + offset.x, LAMP_X_MIN, LAMP_X_MAX), clampf(solution.y + offset.y, LAMP_Z_MIN, LAMP_Z_MAX))
 	_rebuild_projection()
 

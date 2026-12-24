@@ -14,6 +14,7 @@ func _run():
  root.size=Vector2i(800,450)
  var progress=root.get_node("Progress")
  progress.reset_progress()
+ progress.settings["unlock_all"] = true
  progress.intro_seen=true
  main=load("res://game/main.tscn").instantiate()
  root.add_child(main)

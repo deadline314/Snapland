@@ -34,6 +34,7 @@ func _run() -> void:
 	progress = get_tree().root.get_node("Progress")
 	progress.reset_progress()
 	progress.intro_seen = true
+	progress.settings["unlock_all"] = true
 	progress.prologue_seen = true
 	progress.save_progress()
 	main = MAIN_SCENE.instantiate()

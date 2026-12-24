@@ -6,6 +6,7 @@ signal axis_requested(horizontal: float, depth: float)
 signal lamp_target_requested(target: Vector2)
 signal shutter_requested
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const ModelScript = preload("res://game/minigames/shadow_theatre_model.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
@@ -337,10 +338,13 @@ func _build_theatre() -> void:
 		_stage.add_child(marker)
 		geometry_build_count += 1
 
+func retell_controls() -> void:
+	_shutter_button.text = "定影　" + Prompts.pick("Space", "A")
+
 func _build_shutter_button() -> void:
 	_shutter_button = Button.new()
 	_shutter_button.name = "ShadowShutterButton"
-	_shutter_button.text = "定影　Space"
+	retell_controls()
 	_shutter_button.tooltip_text = "按下去就會定影，照現在牆上的影子判定"
 	_shutter_button.focus_mode = Control.FOCUS_ALL
 	_shutter_button.mouse_filter = Control.MOUSE_FILTER_STOP

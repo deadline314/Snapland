@@ -43,6 +43,7 @@ func _run() -> void:
 	_devices.assign(["left", "right", "pad:0", "pad:1"].slice(0, clampi(int(options.people), 1, 4)))
 	Engine.time_scale = float(options.speed)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	Progress.settings["fullscreen"] = false

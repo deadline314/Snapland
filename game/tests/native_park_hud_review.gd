@@ -13,7 +13,7 @@ func _initialize() -> void:
  if not save.is_absolute_path() or DisplayServer.get_name()=="headless":push_error("Native HUD review requires a window and absolute isolated save");quit(1);return
  out=save.get_base_dir();DirAccess.make_dir_recursive_absolute(out);deadline=Time.get_ticks_msec()+100000;call_deferred("_run")
 func _run() -> void:
- var progress=root.get_node("Progress");progress.reset_progress();progress.intro_seen=true;progress.settings.ui_scale=1.25;progress.save_progress()
+ var progress=root.get_node("Progress");progress.reset_progress();progress.intro_seen=true;progress.settings.ui_scale=1.25;progress.settings.unlock_all=true;progress.save_progress()
  main=load("res://game/main.tscn").instantiate();root.add_child(main);await _frames(6)
  for dimensions in [Vector2i(800,450),Vector2i(1280,720),Vector2i(1920,1080)]:
   root.size=dimensions;await _frames(5)

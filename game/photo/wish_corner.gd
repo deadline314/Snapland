@@ -60,7 +60,7 @@ func refresh() -> void:
 	var row: Dictionary = _save().wishes.get(person, {})
 	var stage := int(row.get("stage", 0))
 	var ready := stage == Wishes.ASKED and not Wishes.match_in(person, _save().prints).is_empty()
-	visible = stage == 0 or ready
+	visible = (stage == 0 or ready) and _save().has_feature("wishes")
 	if visible: _paint(load(ART % ("bubble_heart" if ready else "bubble_camera")))
 	set_process(visible)
 	if stage == Wishes.DONE and _stand == null: _mount(str(row.get("frame", "")))

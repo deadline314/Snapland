@@ -3,6 +3,7 @@ class_name BenchSwapView
 
 signal seat_requested(index: int)
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -10,6 +11,7 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const LEGEND := Color("#f1eadc")
 const LEGEND_EDGE := Color("#0b1013")
 const CONTROLS_HELP := "選兩個座位交換　方向鍵移動 · Enter 選取"
+const PAD_HELP := "選兩個座位交換　左搖桿移動 · A 選取"
 const SAFE_PLAYFIELD := Rect2(70.0, 130.0, 1140.0, 510.0)
 const FOOTER_LEFT := 70.0
 const FOOTER_WIDTH := 1140.0
@@ -183,7 +185,7 @@ func _handle_input(event: InputEvent) -> void:
 ## Controls and the medal rule stay one hover away; the rules board and the
 ## status line are what stays on screen.
 func _get_tooltip(_at_position: Vector2) -> String:
-	return "%s\n%s" % [CONTROLS_HELP, footer_text_contracts()[1].text]
+	return "%s\n%s" % [Prompts.pick(CONTROLS_HELP, PAD_HELP), footer_text_contracts()[1].text]
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
@@ -293,7 +295,7 @@ func _draw_seat(index: int, center: Vector2, guest: int, highlight: String, pale
 	draw_string_outline(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, 7, LEGEND_EDGE)
 	draw_string(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, LEGEND)
 	_draw_seat_number(Vector2(x, y + 125), index + 1, palette)
-	if _keyboard_seat == index and has_focus():
+	if _keyboard_seat == index and (has_focus() or Prompts.pad):
 		draw_arc(Vector2(x, y + 54), 66.0, 0.0, TAU, 48, palette.focus, 3.0, true)
 
 func _draw_avatar(guest: int, baseline_center: Vector2, palette: Dictionary) -> void:

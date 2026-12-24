@@ -4,6 +4,7 @@ class_name MelodyMemoryView
 signal note_requested(index: int)
 signal replay_requested
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
@@ -27,6 +28,7 @@ const INSTRUMENT_CENTERS: Array[Vector2] = [Vector2(215, 466), Vector2(497, 466)
 const INSTRUMENT_SIZES: Array[Vector2] = [Vector2(212, 202), Vector2(212, 202), Vector2(218, 218), Vector2(212, 202)]
 const INSTRUMENT_NAMES: Array[String] = ["貝殼簧片", "玻璃潮鈴", "漂木音板", "小港鼓"]
 const KEY_LABELS: Array[String] = ["1", "2", "3", "4"]
+const PAD_LABELS: Array[String] = ["←", "↑", "↓", "→"]
 const SECONDARY_KEYS: Array[String] = ["A", "S", "D", "F"]
 const PHASES: Array[String] = ["dawn", "noon", "dusk", "night"]
 const REPLAY_RECT := Rect2(1080, 586, 150, 58)
@@ -366,8 +368,8 @@ func _draw_instruments(ink: Color, paper: Color, brass: Color, teal: Color, cora
 		var box: Rect2 = instrument_label_bounds(index)
 		var sink := 6.0 if active else 0.0
 		Props.key_cap(self, box, active, true, Color("#1f4c5a"))
-		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 18 + sink), KEY_LABELS[index] + "  " + INSTRUMENT_NAMES[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 16, Color("#f4eedc"))
-		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 35 + sink), "或按 " + SECONDARY_KEYS[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 12, Color("#c7dbd4"))
+		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 18 + sink), Prompts.pick(KEY_LABELS[index], PAD_LABELS[index]) + "  " + INSTRUMENT_NAMES[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 16, Color("#f4eedc"))
+		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 35 + sink), Prompts.pick("或按 " + SECONDARY_KEYS[index], "搖桿或十字鍵"), HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 12, Color("#c7dbd4"))
 
 ## Offset, tilt and scale for one instrument this frame (identity when motion is reduced).
 func _instrument_motion(index: int, active: bool) -> Dictionary:
@@ -463,7 +465,7 @@ func _draw_controls(ink: Color, paper: Color, coral: Color) -> void:
 		# Replay is a kit key cap at the same rect; it greys out between turns.
 		Props.key_cap(self, REPLAY_RECT, false)
 		Props.icon(self, "replay", REPLAY_RECT.position + Vector2(28, 25), Color("#ffc66d"), 3.0)
-		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 48, REPLAY_RECT.position.y + 32), "重聽 %d/%d" % [int(_snapshot.get("replay_count", 0)), int(_snapshot.get("replay_limit", 2))], HORIZONTAL_ALIGNMENT_LEFT, 95, 17, ivory)
+		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 48, REPLAY_RECT.position.y + 32), Prompts.pick("重聽 %d/%d", "X 重聽 %d/%d") % [int(_snapshot.get("replay_count", 0)), int(_snapshot.get("replay_limit", 2))], HORIZONTAL_ALIGNMENT_LEFT, 95, 17, ivory)
 	else:
 		Props.key_cap(self, REPLAY_RECT, false, false)
 		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 10, REPLAY_RECT.position.y + 32), "重聽（換你敲時）", HORIZONTAL_ALIGNMENT_CENTER, 130, 14, Color("#a7b8b6"))

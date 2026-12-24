@@ -30,6 +30,8 @@ const INK_BRASS := Paper.GOLD
 ## One tint per district or option; all sit in the same faded print range.
 const SWATCHES := [Color("#8aa0a6"), Color("#b98a5e"), Color("#a7a07a"), Color("#7f93a8"), Color("#9a7f8f"), Color("#7f9580")]
 
+## Beside something that has just been opened, until it is looked at.
+const NEW_TAG := "新"
 const FLY_SECONDS := 0.1
 const LEAF_SECONDS := 0.14
 const LIFT_SECONDS := 0.09
@@ -313,6 +315,11 @@ class Item extends Control:
 	var icon_name := ""
 	var index := 0
 	var bleed := 0.0
+	## Has just been opened and nobody has looked at it yet: wears a small tag.
+	var fresh := false:
+		set(value):
+			fresh = value
+			queue_redraw()
 	## Resting face is already red: the one thing to do on this screen.
 	var primary := false:
 		set(value):
@@ -445,6 +452,18 @@ class Item extends Control:
 			"headline": _draw_headline()
 			"sheet": _draw_sheet()
 			"leaf": _draw_scan()
+		if fresh: _draw_fresh()
+
+	## The amber "new" tag at the far end of the line, where the words never reach.
+	func _draw_fresh() -> void:
+		var font := Paper.font()
+		var type := maxi(11, roundi(button.get_theme_font_size("font_size") * (0.5 if kind == "entry" else 0.72)))
+		var room := font.get_string_size(NEW_TAG, HORIZONTAL_ALIGNMENT_LEFT, -1, type)
+		var tag := Rect2(0, 0, room.x + 12.0, room.y + 2.0)
+		tag.position = Vector2(_shift() + size.x - tag.size.x - 6.0, (size.y - tag.size.y) * 0.5).round()
+		var lit := lift > 0.5
+		draw_rect(tag, Paper.ON_ACCENT if lit else Paper.GOLD)
+		draw_string(font, tag.position + Vector2(6.0, 1.0 + font.get_ascent(type)).round(), NEW_TAG, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.GOLD if lit else Paper.ON_ACCENT)
 
 	func _shift() -> float:
 		return roundf(wiggle - 12.0 * (1.0 - enter))

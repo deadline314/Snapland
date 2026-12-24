@@ -20,6 +20,7 @@ func _run() -> void:
 		_finish(); return
 	progress.reset_progress()
 	progress.intro_seen=true
+	progress.settings["unlock_all"] = true
 	progress.save_progress()
 	main=MAIN_SCENE.instantiate()
 	get_tree().root.add_child(main)

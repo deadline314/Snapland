@@ -56,6 +56,8 @@ func _run() -> void:
 	get_window().size = Vector2i(1280, 720)
 	Progress.reset_progress()
 	Progress.intro_seen = true
+	# Every panel is open from the start: news of one opening would come up mid-count.
+	Progress.settings["unlock_all"] = true
 	main = load("res://game/main.tscn").instantiate()
 	get_tree().root.add_child(main)
 	await _frames(30)

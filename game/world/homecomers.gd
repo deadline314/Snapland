@@ -57,6 +57,8 @@ var _last := Vector3.INF
 var _staged := false
 var _events: Node
 var _next: Array[String] = []
+## Whoever came back last since the save was read.
+var _latest := ""
 ## Back from a game: this one waits right beside the player.
 var _waiting := ""
 var _all := 0
@@ -159,6 +161,7 @@ func set_back(photos: Variant) -> void:
 			numbers.append(number)
 			if not _known or _is_back(id): continue
 			news.append(id)
+			_latest = id
 			# Their game has just ended: they stand right there when it closes.
 			if world.is_visible_in_tree(): _next.append(id)
 			else: _waiting = id
@@ -278,6 +281,25 @@ func _meet(at: Vector3) -> void:
 	_next.push_front(id)
 
 
+## `id` steps up to the player now, even while something else has the screen.
+func welcome(id: String) -> void:
+	if not _is_back(id): return
+	_next.erase(id)
+	for figure in figures:
+		if figure.id != id or figure.position.distance_to(world.player.global_position) > NEAR: continue
+		# Already here: glad once more.
+		_waiting = ""
+		figure.greet()
+		return
+	_waiting = id
+	_meet(world.player.global_position)
+
+
+## Who the player has just brought back, whether they have stepped up yet or not.
+func expected() -> String:
+	return _latest if _is_back(_latest) else ""
+
+
 ## Someone just back comes first; then mostly people of the zone the player is in.
 func _choose() -> String:
 	while not _next.is_empty():
@@ -313,7 +335,10 @@ func _doorway(at: Vector3, anywhere: bool) -> Vector3:
 		var reach := _rng.randf_range(NEAR if anywhere else 13.0, 17.0 if anywhere else FAR)
 		var spot := at + Vector3(cos(way), 0, sin(way)) * reach
 		if not anywhere and _in_view(spot): continue
-		if free_spot(spot): return Vector3(spot.x, world.ground_surface_y(spot), spot.z)
+		if not free_spot(spot): continue
+		# The ground there may be higher or lower than where the player stands.
+		spot.y = world.ground_surface_y(spot)
+		if anywhere or not _in_view(spot): return spot
 	return Vector3.INF
 
 

@@ -50,6 +50,7 @@ func _run() -> void:
 		elif arg.begins_with("--games="): games = Array(arg.trim_prefix("--games=").split(",", false))
 	DirAccess.make_dir_recursive_absolute(out)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	Progress.settings.fullscreen = false

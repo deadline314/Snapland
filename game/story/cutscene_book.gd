@@ -24,7 +24,7 @@ extends RefCounted
 ##   cues: things that happen, each {"at": seconds (default 0), ...}:
 ##     phase: "night"...; "" gives the player's own hour back
 ##     lamps: 0..1 of the island's lamps; walker: whether the player is in sight
-##     rides: {id: {power, crowd, clock}} (RideHost.stage)
+##     rides: {id: {power, crowd, clock}} (RideHost.stage); {} is the ride as the save has it
 ##     cast: [{id, who, at, pose, to, left, shade}] people put in the picture (CutsceneStage)
 ##     pose: {cast id: pose}; leave: [cast ids]
 ##     firework: {at: [x, y, z], colour: "#rrggbb", kind: peony|ring|willow, rise: metres}

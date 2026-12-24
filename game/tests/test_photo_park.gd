@@ -38,6 +38,7 @@ func _run() -> void:
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	for setting: String in ["roaming_thief", "island_events"]: Progress.settings[setting] = false
+	Progress.settings["unlock_all"] = true
 	_main = MainScene.instantiate()
 	add_child(_main)
 	await _frames(12)

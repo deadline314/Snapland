@@ -31,6 +31,11 @@ const MAX_STEP := 0.025
 ## the player must plan a route (or choose which one to save).
 const GUST_STARTS: Array[float] = [0.52, 3.32, 6.1, 9.9]
 const GUST_DIRECTIONS: Array[int] = [1, -1, -1, 1]
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var spawn_x: Array[float] = SPAWN_X
+var initial_vx: Array[float] = INITIAL_VX
+var gust_directions: Array[int] = GUST_DIRECTIONS
+var wind_directions: Array[int] = WIND_DIRECTIONS
 const HAT_GUST: Array[int] = [0, 1, 2, 2, 3, 3]
 const SPAWN_TIMES: Array[float] = [0.0, 2.8, 5.6, 6.7, 9.4, 10.65]
 const SPAWN_X: Array[float] = [346.0, 918.0, 520.0, 780.0, 300.0, 620.0]
@@ -102,8 +107,8 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon", p_lead_in: f
 	_hat_states.clear()
 	_ledger.clear()
 	for index in HAT_COUNT:
-		_hat_states.append({"active": false, "resolved": false, "x": SPAWN_X[index], "y": SPAWN_Y[index], "vx": INITIAL_VX[index], "vy": INITIAL_VY[index], "rotation": 0.0, "spin": (-1.0 if index % 2 == 0 else 1.0) * (0.48 + float(index % 3) * 0.14)})
-		_ledger.append({"index": index, "name": HAT_NAMES[index], "status": "waiting", "grade": "", "offset": 0.0, "wind_direction": WIND_DIRECTIONS[index], "points": 0, "contact_time": 0.0})
+		_hat_states.append({"active": false, "resolved": false, "x": spawn_x[index], "y": SPAWN_Y[index], "vx": initial_vx[index], "vy": INITIAL_VY[index], "rotation": 0.0, "spin": (-1.0 if index % 2 == 0 else 1.0) * (0.48 + float(index % 3) * 0.14)})
+		_ledger.append({"index": index, "name": HAT_NAMES[index], "status": "waiting", "grade": "", "offset": 0.0, "wind_direction": wind_directions[index], "points": 0, "contact_time": 0.0})
 	_snapshot_revision += 1
 	_refresh_snapshot()
 
@@ -286,7 +291,7 @@ func wind_at(at_time: float) -> float:
 	var rise := smoothstep(0.0, 0.24, local_time)
 	var fall := 1.0 - smoothstep(GUST_DURATION - 0.3, GUST_DURATION, local_time)
 	var scale := 0.68 if assisted else 1.0
-	return float(GUST_DIRECTIONS[gust]) * WIND_STRENGTH * rise * fall * scale
+	return float(gust_directions[gust]) * WIND_STRENGTH * rise * fall * scale
 
 func _gust_at(at_time: float) -> int:
 	for gust in GUST_STARTS.size():
@@ -300,11 +305,11 @@ func _gust_force(index: int, at_time: float) -> float:
 
 func _refresh_snapshot() -> void:
 	if _snapshot.is_empty():
-		_snapshot = {"revision": 0, "elapsed": 0.0, "time_left": ROUND_SECONDS, "time_phase": "noon", "player_x": player_x, "player_velocity": 0.0, "catch_window": 0.0, "catch_pose": 0.0, "catch_y": CATCH_Y, "caught": 0, "misses": 0, "center_catches": 0, "edge_catches": 0, "combo": 0, "best_combo": 0, "score": 0, "assisted": false, "finished": false, "success": false, "devil": false, "timed_out": false, "last_event": "", "wind_direction": 0, "wind_strength": 0.0, "forecast_direction": 0, "forecast_seconds": 0.0, "forecast_visible": false, "wind_hat_index": -1, "next_hat_index": 0, "next_spawn_x": SPAWN_X[0], "next_spawn_time": SPAWN_TIMES[0], "airborne_count": 0, "gust_hat_count": 0, "lead_in_left": 0.0, "hats": [], "ledger": []}
+		_snapshot = {"revision": 0, "elapsed": 0.0, "time_left": ROUND_SECONDS, "time_phase": "noon", "player_x": player_x, "player_velocity": 0.0, "catch_window": 0.0, "catch_pose": 0.0, "catch_y": CATCH_Y, "caught": 0, "misses": 0, "center_catches": 0, "edge_catches": 0, "combo": 0, "best_combo": 0, "score": 0, "assisted": false, "finished": false, "success": false, "devil": false, "timed_out": false, "last_event": "", "wind_direction": 0, "wind_strength": 0.0, "forecast_direction": 0, "forecast_seconds": 0.0, "forecast_visible": false, "wind_hat_index": -1, "next_hat_index": 0, "next_spawn_x": spawn_x[0], "next_spawn_time": SPAWN_TIMES[0], "airborne_count": 0, "gust_hat_count": 0, "lead_in_left": 0.0, "hats": [], "ledger": []}
 	if _snapshot["hats"].is_empty():
 		for index in HAT_COUNT:
-			_snapshot["hats"].append({"index": index, "name": HAT_NAMES[index], "active": false, "resolved": false, "caught": false, "x": SPAWN_X[index], "y": SPAWN_Y[index], "vx": INITIAL_VX[index], "vy": INITIAL_VY[index], "rotation": 0.0, "midpoint_x": SPAWN_X[index], "midpoint_y": SPAWN_Y[index], "landing_x": SPAWN_X[index], "eta": 0.0, "spawn_time": SPAWN_TIMES[index], "wind_direction": WIND_DIRECTIONS[index], "wind_response": HAT_WIND_RESPONSE[index], "airborne_rank": 0})
-			_snapshot["ledger"].append({"index": index, "name": HAT_NAMES[index], "status": "waiting", "grade": "", "offset": 0.0, "wind_direction": WIND_DIRECTIONS[index], "points": 0, "contact_time": 0.0})
+			_snapshot["hats"].append({"index": index, "name": HAT_NAMES[index], "active": false, "resolved": false, "caught": false, "x": spawn_x[index], "y": SPAWN_Y[index], "vx": initial_vx[index], "vy": INITIAL_VY[index], "rotation": 0.0, "midpoint_x": spawn_x[index], "midpoint_y": SPAWN_Y[index], "landing_x": spawn_x[index], "eta": 0.0, "spawn_time": SPAWN_TIMES[index], "wind_direction": wind_directions[index], "wind_response": HAT_WIND_RESPONSE[index], "airborne_rank": 0})
+			_snapshot["ledger"].append({"index": index, "name": HAT_NAMES[index], "status": "waiting", "grade": "", "offset": 0.0, "wind_direction": wind_directions[index], "points": 0, "contact_time": 0.0})
 	_snapshot["revision"] = _snapshot_revision
 	_snapshot["elapsed"] = elapsed
 	_snapshot["time_left"] = maxf(0.0, ROUND_SECONDS - elapsed)
@@ -335,7 +340,7 @@ func _refresh_snapshot() -> void:
 	var gust_hat_count := 0
 	var current_gust := _gust_at(elapsed)
 	if current_gust >= 0:
-		wind_direction = GUST_DIRECTIONS[current_gust]
+		wind_direction = gust_directions[current_gust]
 		wind_strength = wind_at(elapsed)
 		forecast_direction = wind_direction
 	else:
@@ -343,7 +348,7 @@ func _refresh_snapshot() -> void:
 			var until_gust := GUST_STARTS[gust] + lead_in - elapsed
 			if until_gust >= 0.0 and until_gust <= FORECAST_SECONDS:
 				current_gust = gust
-				forecast_direction = GUST_DIRECTIONS[gust]
+				forecast_direction = gust_directions[gust]
 				forecast_seconds = until_gust
 				forecast_visible = true
 				break
@@ -368,7 +373,8 @@ func _refresh_snapshot() -> void:
 			next_hat_index = index
 			break
 	_snapshot["next_hat_index"] = next_hat_index
-	_snapshot["next_spawn_x"] = SPAWN_X[next_hat_index] if next_hat_index >= 0 else -1.0
+	_snapshot["spawn_x"] = spawn_x
+	_snapshot["next_spawn_x"] = spawn_x[next_hat_index] if next_hat_index >= 0 else -1.0
 	_snapshot["next_spawn_time"] = SPAWN_TIMES[next_hat_index] + lead_in if next_hat_index >= 0 else -1.0
 	_snapshot["lead_in_left"] = maxf(0.0, lead_in - elapsed)
 	for index in HAT_COUNT:
@@ -382,7 +388,7 @@ func _refresh_snapshot() -> void:
 		view["vx"] = hat["vx"]
 		view["vy"] = hat["vy"]
 		view["rotation"] = hat["rotation"]
-		view["wind_direction"] = WIND_DIRECTIONS[index]
+		view["wind_direction"] = wind_directions[index]
 		var eta := _time_to_contact(float(hat["y"]), float(hat["vy"])) if bool(hat["active"]) and not bool(hat["resolved"]) else 0.0
 		view["eta"] = eta
 		if bool(hat["active"]) and not bool(hat["resolved"]):
@@ -392,9 +398,9 @@ func _refresh_snapshot() -> void:
 			view["midpoint_y"] = midpoint.y
 			view["landing_x"] = landing.x
 		else:
-			view["midpoint_x"] = SPAWN_X[index]
+			view["midpoint_x"] = spawn_x[index]
 			view["midpoint_y"] = SPAWN_Y[index]
-			view["landing_x"] = SPAWN_X[index]
+			view["landing_x"] = spawn_x[index]
 		var ledger_view: Dictionary = _snapshot["ledger"][index]
 		for key in LEDGER_FIELDS:
 			ledger_view[key] = _ledger[index][key]

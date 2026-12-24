@@ -2,6 +2,7 @@ extends Control
 class_name BubblePhotoView
 
 ## Close portrait view for SG-25. Session owns inputs and uses the model as truth.
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const BubblePhotoModelScript = preload("res://game/minigames/bubble_photo_model.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
@@ -184,7 +185,7 @@ func bubble_status_text() -> String:
 		if bool(_bubble_state.get("enveloped", false)): return "全身入泡"
 		return "泡泡漂浮 · %0.1fs" % float(_bubble_state.get("remaining", 0.0))
 	if bubble_phase == "popped": return "泡泡破了"
-	return "按住 E / 右鍵吹泡泡"
+	return Prompts.pick("按住 E / 右鍵吹泡泡", "按住 X 吹泡泡")
 
 func camera_body_rect() -> Rect2:
 	return CAMERA_BODY
@@ -326,7 +327,7 @@ func plaque_title_text() -> String:
 	return "港灣紀念相機  /  PORTRAIT 03"
 
 func shutter_label_texts() -> Array[String]:
-	return ["快門", "Space", "%d%% 入框" % roundi(float(_model_snapshot.get("coverage", 0.0)) * 100.0)]
+	return ["快門", Prompts.pick("Space", "A"), "%d%% 入框" % roundi(float(_model_snapshot.get("coverage", 0.0)) * 100.0)]
 
 func photo_body_rect(index: int) -> Rect2:
 	var photos: Array = _model_snapshot.get("photos", [])
@@ -605,7 +606,7 @@ func _draw_camera_controls() -> void:
 	# (the coverage tab names it), so the column carries one word.
 	var key_rect := Rect2(SHUTTER_KEY_RECT.position + Vector2(14.0, -12.0), Vector2(SHUTTER_KEY_RECT.size.x - 28.0, 30.0))
 	Props.key_cap(self, key_rect, _phase == "exposure")
-	draw_string(ThemeDB.fallback_font, key_rect.position + Vector2(0.0, 16.0 + (6.0 if _phase == "exposure" else 0.0)), "Space", HORIZONTAL_ALIGNMENT_CENTER, key_rect.size.x, 13, Color("#f0f0d8"))
+	draw_string(ThemeDB.fallback_font, key_rect.position + Vector2(0.0, 16.0 + (6.0 if _phase == "exposure" else 0.0)), Prompts.pick("Space", "A"), HORIZONTAL_ALIGNMENT_CENTER, key_rect.size.x, 13, Color("#f0f0d8"))
 	var coverage := clampf(float(_model_snapshot.get("coverage", 0.0)), 0.0, 1.0)
 	var slot := Rect2(996.0, 262.0, 68.0, 8.0)
 	draw_rect(slot.grow(2.0), Props.deepen(Color("#2a4a4e"), 0.5))

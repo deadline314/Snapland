@@ -60,6 +60,7 @@ const DEFAULT_APPEARANCE := {
 }
 const PrintStore = preload("res://game/photo/print_store.gd")
 const RefitLedger = preload("res://game/combat/refit_ledger.gd")
+const FeatureUnlocks = preload("res://game/core/feature_unlocks.gd")
 const CombatInput = preload("res://game/combat/combat_input.gd")
 const DEFAULT_EQUIPPED := {"outfit": "outfit-tide", "hat": "hat-none"}
 const DEFAULT_SETTINGS := {
@@ -83,6 +84,7 @@ const DEFAULT_SETTINGS := {
 	"combat_auto_combo": false,
 	"combat_intro": true,
 	"combat_keys": {},
+	"unlock_all": false,
 }
 const WELCOME_GAME_IDS := [
 	"game-001", "game-002", "game-003", "game-004", "game-005", "game-006",
@@ -128,6 +130,8 @@ var thief_catches := 0
 var errands: Dictionary = {}
 ## Districts whose arrival stamp was already shown: {region: true}.
 var arrival_stamps: Dictionary = {}
+## Which features have opened and been looked at (FeatureUnlocks).
+var unlocks: Dictionary = FeatureUnlocks.fresh()
 ## Parts, film, refits and best fights; every change goes through RefitLedger.
 var refit: Dictionary = RefitLedger.fresh()
 ## The last save did not reach the disk.
@@ -1176,6 +1180,7 @@ func _write_save() -> bool:
 		"arrival_stamps": arrival_stamps,
 		"refit": refit,
 		"errands": errands,
+		"unlocks": unlocks,
 	}, true)
 	var temporary := path + ".tmp"
 	if not _write_whole(temporary, JSON.stringify(payload, "\t")):
@@ -1323,6 +1328,23 @@ func mark_lesson_seen(id: String) -> void:
 	var kept: Array = (seen as Array).duplicate() if seen is Array else []
 	kept.append(id)
 	_extra_fields["lessons_seen"] = kept
+
+# --- What is open --------------------------------------------------------------------
+
+## The one question every entrance asks: a menu key, a door, a tool of the sticker
+## machine, somebody who wants to speak up. Ids are rows of feature_unlocks.json.
+func has_feature(id: String) -> bool:
+	return FeatureUnlocks.is_open(id, self)
+
+## Rows that have opened since this was last asked, already kept; save when there are any.
+func open_features() -> Array[Dictionary]:
+	return FeatureUnlocks.note_opened(self)
+
+func feature_is_new(id: String) -> bool:
+	return FeatureUnlocks.is_new(id, self)
+
+func mark_feature_seen(id: String) -> void:
+	FeatureUnlocks.note_seen(id, self)
 
 func reset_progress() -> void:
 	_reset_memory()
@@ -1678,7 +1700,7 @@ func _apply_save(payload: Dictionary) -> void:
 	_loading = true
 	_reset_memory()
 	for key in payload:
-		if key not in ["version", "photos", "achievements", "quests", "settings", "visited", "intro_seen", "prologue_seen", "current_region", "platform_pending_achievements", "appearance", "equipped", "owned_clothes", "coins", "wardrobe_rewarded_games", "tutorial_seen_games", "attempted_games", "field_records", "daily_bonus", "fail_stickers", "prints", "rides", "wishes", "player_position", "thief_catches", "errands", "arrival_stamps", "refit"]:
+		if key not in ["version", "photos", "achievements", "quests", "settings", "visited", "intro_seen", "prologue_seen", "current_region", "platform_pending_achievements", "appearance", "equipped", "owned_clothes", "coins", "wardrobe_rewarded_games", "tutorial_seen_games", "attempted_games", "field_records", "daily_bonus", "fail_stickers", "prints", "rides", "wishes", "player_position", "thief_catches", "errands", "arrival_stamps", "refit", "unlocks"]:
 			_extra_fields[key] = payload[key]
 	var loaded_photos: Variant = payload.get("photos", {})
 	if typeof(loaded_photos) == TYPE_DICTIONARY:
@@ -1775,6 +1797,7 @@ func _apply_save(payload: Dictionary) -> void:
 		push_warning("Invalid 'thief_catches' field in progress file '%s'; starting the thief over." % _save_path())
 	errands = _validated_errands(payload.get("errands", {}))
 	refit = RefitLedger.validated(payload.get("refit"))
+	unlocks = FeatureUnlocks.validated(payload.get("unlocks"), intro_seen or not photos.is_empty())
 	var loaded_stamps: Variant = payload.get("arrival_stamps", {})
 	if typeof(loaded_stamps) == TYPE_DICTIONARY:
 		for key: Variant in loaded_stamps:
@@ -1875,6 +1898,7 @@ func _reset_memory() -> void:
 	thief_catches = 0
 	arrival_stamps = {}
 	refit = RefitLedger.fresh()
+	unlocks = FeatureUnlocks.fresh()
 	errands = {}
 	settings["time_phase"] = TimeOfDay.DEFAULT_PHASE
 	_extra_fields = {}

@@ -156,6 +156,14 @@
       "text": "Off stops them. Stickers you have stay.",
       "source": "關掉就不會發生，拿到的拍貼還在。"
     },
+    "settings.unlock_all": {
+      "text": "Open every feature: no need to wait for progress",
+      "source": "全部功能都打開：不用等進度"
+    },
+    "settings.unlock_all.hint": {
+      "text": "For returning players. Everything in the menu and the sticker machine appears.",
+      "source": "玩過的人可以打開，選單和拍貼機的東西就會全部出現。"
+    },
     "settings.fullscreen": {
       "text": "Fullscreen",
       "source": "使用全螢幕"

@@ -34,6 +34,10 @@ const CLOSE_SCORE := 12
 const ENCORE_DELAY := 0.35
 const ENCORE_TAIL := 0.75
 
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var phrases: Array[Array] = PHRASES
+var rhythms: Array[Array] = RHYTHMS
+
 var assisted := false
 var time_phase := "noon"
 var phase := "listen"
@@ -137,8 +141,8 @@ func step(delta: float) -> Dictionary:
 
 ## Stop listening and play from memory. Worth more the less was heard.
 func cut_in() -> bool:
-	if ended or phase != "listen" or _listen_index < 1 or _listen_index >= PHRASES[phrase_index].size(): return false
-	bold = 1.0 - float(_listen_index) / float(PHRASES[phrase_index].size())
+	if ended or phase != "listen" or _listen_index < 1 or _listen_index >= phrases[phrase_index].size(): return false
+	bold = 1.0 - float(_listen_index) / float(phrases[phrase_index].size())
 	phase = "ready"
 	phase_elapsed = 0.0
 	current_cue = -1
@@ -153,7 +157,7 @@ func play_note(index: int) -> Dictionary:
 		return snapshot()
 	if _has_input_anchor and _input_clock - _last_input_time < MIN_INPUT_INTERVAL:
 		return snapshot()
-	var expected: int = PHRASES[phrase_index][input_index]
+	var expected: int = phrases[phrase_index][input_index]
 	current_cue = index
 	cue_index = index
 	note_start_serial += 1
@@ -220,9 +224,9 @@ func _step_slice(dt: float) -> void:
 	elapsed += dt
 	phase_elapsed += dt
 	if phase == "listen":
-		if _listen_index < PHRASES[phrase_index].size() and phase_elapsed >= _next_note_time:
-			var notes: Array = PHRASES[phrase_index]
-			var rhythm: Array = RHYTHMS[phrase_index]
+		if _listen_index < phrases[phrase_index].size() and phase_elapsed >= _next_note_time:
+			var notes: Array = phrases[phrase_index]
+			var rhythm: Array = rhythms[phrase_index]
 			current_cue = int(notes[_listen_index])
 			cue_index = current_cue
 			note_start_serial += 1
@@ -232,7 +236,7 @@ func _step_slice(dt: float) -> void:
 				_next_note_time += float(rhythm[_listen_index])
 			else:
 				_next_note_time += LISTEN_TAIL
-		elif _listen_index >= PHRASES[phrase_index].size() and phase_elapsed >= _next_note_time:
+		elif _listen_index >= phrases[phrase_index].size() and phase_elapsed >= _next_note_time:
 			phase = "ready"
 			phase_elapsed = 0.0
 			current_cue = -1
@@ -258,14 +262,14 @@ func _step_slice(dt: float) -> void:
 	elif phase == "active":
 		_input_clock += dt
 	elif phase == "encore":
-		var encore_notes: Array = PHRASES[_encore_phrase]
+		var encore_notes: Array = phrases[_encore_phrase]
 		if _encore_index < encore_notes.size() and phase_elapsed >= _next_encore_time:
 			current_cue = int(encore_notes[_encore_index])
 			cue_index = current_cue
 			note_start_serial += 1
 			_heard_notes.append(current_cue)
 			_encore_index += 1
-			_next_encore_time += float(RHYTHMS[_encore_phrase][_encore_index]) if _encore_index < encore_notes.size() else ENCORE_TAIL
+			_next_encore_time += float(rhythms[_encore_phrase][_encore_index]) if _encore_index < encore_notes.size() else ENCORE_TAIL
 		elif _encore_index >= encore_notes.size() and phase_elapsed >= _next_encore_time:
 			_begin_next_phrase()
 
@@ -275,9 +279,9 @@ func _advance_input(precise: bool) -> void:
 	_has_input_anchor = true
 	_last_input_time = _input_clock
 	input_index += 1
-	if input_index < PHRASES[phrase_index].size():
-		_expected_input_time = _last_input_time + float(RHYTHMS[phrase_index][input_index])
-	if input_index >= PHRASES[phrase_index].size():
+	if input_index < phrases[phrase_index].size():
+		_expected_input_time = _last_input_time + float(rhythms[phrase_index][input_index])
+	if input_index >= phrases[phrase_index].size():
 		completed_phrases += 1
 		last_event = "第 %d 句完成了" % (phrase_index + 1)
 		if _phrase_precise:
@@ -344,7 +348,7 @@ func _begin_listen(delay: float, is_manual_replay: bool) -> void:
 
 func _total_notes() -> int:
 	var total := 0
-	for phrase: Array in PHRASES:
+	for phrase: Array in phrases:
 		total += phrase.size()
 	return total
 
@@ -356,7 +360,7 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["phrase_number"] = mini(phrase_index + 1, PHRASE_COUNT)
 	_snapshot_cache["phrase_count"] = PHRASE_COUNT
 	_snapshot_cache["input_index"] = input_index
-	_snapshot_cache["phrase_length"] = PHRASES[mini(phrase_index, PHRASE_COUNT - 1)].size()
+	_snapshot_cache["phrase_length"] = phrases[mini(phrase_index, PHRASE_COUNT - 1)].size()
 	_snapshot_cache["replay_count"] = replay_count
 	_snapshot_cache["replay_limit"] = REPLAY_LIMIT
 	_snapshot_cache["replays"] = _replays
@@ -372,7 +376,7 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["current_cue"] = current_cue
 	_snapshot_cache["note_start_serial"] = note_start_serial
 	_snapshot_cache["heard_notes"] = _heard_notes
-	_snapshot_cache["rhythm"] = RHYTHMS[mini(phrase_index, PHRASE_COUNT - 1)] if phase == "listen" else (RHYTHMS[_encore_phrase] if phase == "encore" and _encore_phrase >= 0 else [])
+	_snapshot_cache["rhythm"] = rhythms[mini(phrase_index, PHRASE_COUNT - 1)] if phase == "listen" else (rhythms[_encore_phrase] if phase == "encore" and _encore_phrase >= 0 else [])
 	_snapshot_cache["last_event"] = last_event
 	_snapshot_cache["ended"] = ended
 	_snapshot_cache["success"] = success

@@ -15,6 +15,9 @@ const JAM_MOST := 2.0
 const NORMAL_PATIENCE := 5.5
 const RESCUE_PATIENCE := 3.5
 const ARRIVAL_LANES: Array[int] = [0, 0, 1, 0, 1, 1]
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var arrival_times: Array[float] = ARRIVAL_TIMES
+var arrival_lanes: Array[int] = ARRIVAL_LANES
 const ARRIVAL_PEOPLE: Array[int] = [2, 3, 2, 4, 2, 3]
 const RESCUE_INDEX := 3
 const DEVIL_SCORE := 430
@@ -173,14 +176,14 @@ func _refresh_forecast() -> void:
 	_snapshot_upcoming.resize(0)
 	for slot in FORECAST_COUNT:
 		var index := arrival_index + slot
-		if index >= ARRIVAL_TIMES.size():
+		if index >= arrival_times.size():
 			break
 		var row: Dictionary = _upcoming_pool[slot]
 		row["id"] = index
-		row["lane"] = ARRIVAL_LANES[index]
+		row["lane"] = arrival_lanes[index]
 		row["people"] = ARRIVAL_PEOPLE[index]
 		row["rescue"] = index == RESCUE_INDEX
-		row["eta"] = maxf(0.0, ARRIVAL_TIMES[index] - elapsed)
+		row["eta"] = maxf(0.0, arrival_times[index] - elapsed)
 		row["patience"] = (RESCUE_PATIENCE if index == RESCUE_INDEX else NORMAL_PATIENCE) + (2.2 if assisted else 0.0)
 		_snapshot_upcoming.append(row)
 	var free_in := time_to_free()
@@ -226,8 +229,8 @@ func _update_group_view(view: Dictionary) -> void:
 
 func _next_slice(limit: float) -> float:
 	var until_boundary := limit
-	if arrival_index < ARRIVAL_LANES.size():
-		until_boundary = minf(until_boundary, maxf(0.0, ARRIVAL_TIMES[arrival_index] - elapsed))
+	if arrival_index < arrival_lanes.size():
+		until_boundary = minf(until_boundary, maxf(0.0, arrival_times[arrival_index] - elapsed))
 	if phase == "walk":
 		until_boundary = minf(until_boundary, maxf(0.0, WALK_DURATION - phase_time))
 	elif phase == "clearance":
@@ -241,7 +244,7 @@ func _next_slice(limit: float) -> float:
 	return maxf(0.0, until_boundary)
 
 func _process_boundaries() -> void:
-	while arrival_index < ARRIVAL_LANES.size() and elapsed + 0.000001 >= ARRIVAL_TIMES[arrival_index]:
+	while arrival_index < arrival_lanes.size() and elapsed + 0.000001 >= arrival_times[arrival_index]:
 		_enqueue_arrival(arrival_index)
 		arrival_index += 1
 	# Expire waiting groups only. A group already in the crossing always clears safely.
@@ -292,7 +295,7 @@ func red_seconds() -> float:
 	return ALL_RED_DURATION + minf(JAM_MOST, maxi(0, changes - FREE_CHANGES) * JAM_STEP)
 
 func _enqueue_arrival(index: int) -> void:
-	var lane := ARRIVAL_LANES[index]
+	var lane := arrival_lanes[index]
 	var group := {
 		"id": index, "lane": lane, "people": ARRIVAL_PEOPLE[index],
 		"arrived_at": elapsed, "patience": (RESCUE_PATIENCE if index == RESCUE_INDEX else NORMAL_PATIENCE) + (2.2 if assisted else 0.0),
@@ -349,7 +352,7 @@ func _complete_active_group() -> void:
 	active_progress = 0.0
 
 func _maybe_finish() -> void:
-	if arrival_index < ARRIVAL_LANES.size() or not active_group.is_empty() or phase in ["walk", "clearance", "all_red"]:
+	if arrival_index < arrival_lanes.size() or not active_group.is_empty() or phase in ["walk", "clearance", "all_red"]:
 		return
 	if not queues[0].is_empty() or not queues[1].is_empty():
 		return

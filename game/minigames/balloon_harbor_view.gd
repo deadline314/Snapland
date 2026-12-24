@@ -27,6 +27,8 @@ var _canopy: MeshInstance3D
 var _wind_streams: Array[Node3D] = []
 var _harbor_flags: Array[Node3D] = []
 var _night_lanterns: Array[Node3D] = []
+## Which letterbox each of the three stops is.
+var route: Array[int] = [0, 1, 2]
 var _mailbox_beacons: Array[MeshInstance3D] = []
 var _mailbox_lights: Array[OmniLight3D] = []
 var _water_shader_material: ShaderMaterial
@@ -96,7 +98,7 @@ func present(position: Vector2, velocity: Vector2, wind: Vector2, forecast: Vect
 		stream.visible = vector.length_squared() > 0.01
 	if _water_shader_material != null:
 		_water_shader_material.set_shader_parameter("wave_time", 0.0 if reduced else elapsed)
-	var active_index := clampi(mailbox_index, 0, _dock_rings.size() - 1)
+	var active_index := route[clampi(mailbox_index, 0, _dock_rings.size() - 1)]
 	for i in _dock_rings.size():
 		var active := i == active_index
 		_dock_rings[i].visible = active
@@ -106,13 +108,14 @@ func present(position: Vector2, velocity: Vector2, wind: Vector2, forecast: Vect
 			(lights[light_index] as MeshInstance3D).visible = light_index < lit_count
 	var completed := clampi(delivered, 0, _delivery_bags.size())
 	if completed > _last_delivered:
-		_last_delivery_index = completed - 1
+		_last_delivery_index = route[completed - 1]
 		_delivery_event_started_at = elapsed
 	for i in _delivery_bags.size():
-		_delivery_bags[i].visible = i < completed
-		_delivery_stamps[i].visible = i < completed
+		var served := route.find(i) < completed
+		_delivery_bags[i].visible = served
+		_delivery_stamps[i].visible = served
 		var is_arriving := i == _last_delivery_index and elapsed - _delivery_event_started_at < 0.42 and not reduced
-		if i < completed:
+		if served:
 			var bag_rest_y := 0.92
 			if is_arriving:
 				var age := clampf((elapsed - _delivery_event_started_at) / 0.42, 0.0, 1.0)

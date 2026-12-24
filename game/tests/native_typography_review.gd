@@ -42,6 +42,7 @@ func _run() -> void:
 	Paper.set_font_style(font_style)
 	Paper.set_text_scale(ui_scale)
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.settings["font_style"] = font_style
 	Progress.settings["ui_scale"] = ui_scale

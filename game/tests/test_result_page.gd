@@ -29,6 +29,8 @@ func _run() -> void:
 		return
 	Progress.reset_progress()
 	Progress.intro_seen = true
+	# Past the first trip, where printing comes first (test_first_loop.gd).
+	Progress.mark_lesson_seen("first-loop")
 	Progress.prologue_seen = true
 	main = MainScene.instantiate()
 	get_tree().root.add_child(main)

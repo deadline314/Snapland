@@ -8,6 +8,8 @@ uniform float power = 0.4;
 uniform float motion = 1.0;
 uniform float night = 1.0;
 uniform float chase = 1.6;
+// 0 is a park without power: not one of them is on.
+uniform float lit = 1.0;
 
 varying vec3 light;
 
@@ -24,7 +26,7 @@ void vertex() {
 	float run = mix(0.62, 0.35 + 0.9 * wave * wave, smoothstep(0.5, 1.0, power));
 	float faulty = step(0.93, fract(INSTANCE_CUSTOM.x * 7.13)) * (1.0 - smoothstep(0.6, 0.9, power));
 	float buzz = 1.0 - faulty * step(0.6, fract(sin(floor(TIME * motion * 9.0) * 12.98 + INSTANCE_CUSTOM.x * 51.0) * 43758.5));
-	light = COLOR.rgb * alive * run * buzz * mix(0.55, 1.0, night) * mix(0.7, 1.25, power);
+	light = COLOR.rgb * alive * run * buzz * mix(0.55, 1.0, night) * mix(0.7, 1.25, power) * lit;
 }
 
 void fragment() {

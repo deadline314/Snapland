@@ -21,6 +21,8 @@ var _sheet: ImageTexture
 var _waiting: Array = []
 ## Odd guest -> its figure.
 var _guests: Dictionary = {}
+## The bulbs over the pictures; the machine beside them always has current.
+var _lamps: Node3D
 
 
 static func raise(world: Node3D) -> Node3D:
@@ -58,13 +60,16 @@ func _shape() -> void:
 			var x := lerpf(-WIDE * 0.5 - 0.35, WIDE * 0.5 + 0.35, (index + 0.5) / 16.0)
 			frame.box(Vector3(x, 3.62 - row * 0.09, 0.02 + row * 0.24), Vector3(0.38, 0.05, 0.32), Color("#5e2f2a").lightened(0.05 * ((index * 7 + row * 5) % 4)), Basis(Vector3.RIGHT, 0.36))
 	part("Frame", frame, wood)
+	_lamps = Node3D.new()
+	_lamps.name = "Lamps"
+	add_child(_lamps)
 	var fittings := Kit.Sculpt.new()
 	for index in 4:
 		var x := lerpf(-WIDE * 0.5 + 0.6, WIDE * 0.5 - 0.6, index / 3.0)
 		pipe(fittings, Vector3(x, 3.3, 0.1), Vector3(x, 3.42, 0.72), 0.025, Color("#b98f45"), 6)
 		fittings.tube(Vector3(x, 3.36, 0.74), 0.17, 0.06, 0.16, Color("#2f6f75"), 12)
-		bulb(self, Vector3(x, 3.26, 0.76), WARM, index * 0.2, 0.9)
-	bulb_line(self, Vector3(-WIDE * 0.5, FOOT - 0.1, 0.18), Vector3(WIDE * 0.5, FOOT - 0.1, 0.18), 18, WARM, 0.22, 2.0)
+		bulb(_lamps, Vector3(x, 3.26, 0.76), WARM, index * 0.2, 0.9)
+	bulb_line(_lamps, Vector3(-WIDE * 0.5, FOOT - 0.1, 0.18), Vector3(WIDE * 0.5, FOOT - 0.1, 0.18), 18, WARM, 0.22, 2.0)
 	_machine(fittings)
 	part("Fittings", fittings, paint)
 	# The blue cloth, cut from the painted notice board where nothing hangs yet.
@@ -103,6 +108,10 @@ func _quads(label_text: String, rows: Array, picture: Texture2D) -> void:
 	made.material_override = board(picture)
 	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(made)
+
+
+func set_lit(share: float, seconds := 0.0) -> void:
+	_switch([(_lamps.get_node("Bulbs") as MultiMeshInstance3D).material_override], share, seconds)
 
 
 func _save() -> Node:

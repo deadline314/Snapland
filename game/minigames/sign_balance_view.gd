@@ -3,10 +3,12 @@ class_name SignBalanceView
 
 signal balance_requested(value: float)
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const StageProps = preload("res://game/minigames/stage_props.gd")
 const INPUT_HELP := "按住方向鍵移動配重　·　拖滑軌微調"
+const PAD_HELP := "左搖桿往兩邊推，移動配重"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const HUD_SAFE_RECT := Rect2(34.0, 18.0, 1212.0, 112.0)
 const SCENE_BOUNDS := Rect2(0.0, 0.0, 1280.0, 720.0)
@@ -471,7 +473,7 @@ func _balance_from_x(x: float) -> float:
 func _get_tooltip(at_position: Vector2) -> String:
 	if not CONTROLS_PANEL.has_point(at_position):
 		return ""
-	return "%s\n撞線 %d / 3　穩住 %d / 7　精準 %d / 7" % [INPUT_HELP, int(_snapshot.get("impacts", 0)), int(_snapshot.get("safe_stages", 0)), int(_snapshot.get("precise_stages", 0))]
+	return "%s\n撞線 %d / 3　穩住 %d / 7　精準 %d / 7" % [Prompts.pick(INPUT_HELP, PAD_HELP), int(_snapshot.get("impacts", 0)), int(_snapshot.get("safe_stages", 0)), int(_snapshot.get("precise_stages", 0))]
 
 func _board(rect: Rect2) -> void:
 	Props.block_shadow(self, rect, Vector2(4, 6), 0.35)

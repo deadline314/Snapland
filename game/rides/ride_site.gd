@@ -16,6 +16,8 @@ const CHEER := 2.3
 const REST := 5.0
 ## Nights without its sticker a ride runs slower and half dark.
 const WORN := 0.4
+## Before the park has any power a ride only keeps a few dead bulbs.
+const COLD := 0.0
 const WHOLE := 1.0
 
 var id := ""
@@ -30,7 +32,12 @@ var clock := -REST
 ## The light all those bulbs throw on the ground and on whoever stands there.
 var _spill: OmniLight3D
 var _night := 1.0
-var _lit := WORN
+var _whole := false
+## Whether the park has power at all; without it nothing turns and nobody boards.
+var live := true
+## What a cutscene has turned the power to, 0 (a power cut) to 1; below zero the
+## park decides.
+var _staged := -1.0
 ## People who came back and got on: sprites in the seats, and who they are.
 var riders: Array[Rider] = []
 var aboard: Array[String] = []
@@ -77,15 +84,64 @@ func settle() -> void:
 
 
 func set_whole(whole: bool) -> void:
-	set_lit(WHOLE if whole else WORN)
+	_whole = whole
+	_feed()
 
 
-## Only the bulbs, 0 (a power cut) to 1; who mended the ride is set_whole's business.
-func set_lit(power: float) -> void:
-	_lit = clampf(power, 0.0, 1.0)
-	rig.set_power(_lit)
+## The power of the whole park coming on, or not there yet.
+func set_live(value: bool, seconds := 0.0) -> void:
+	if live == value: return
+	live = value
+	clock = -0.4
+	_halt()
+	_feed()
+	_switch(seconds)
+
+
+## Show another power than the park has, 0 to 1. unstage() gives the park's back.
+func stage(power: float) -> void:
+	_staged = clampf(power, 0.0, 1.0)
+	_feed()
+	_switch()
+
+
+func unstage() -> void:
+	if _staged < 0.0: return
+	_staged = -1.0
+	_halt()
+	_feed()
+	_switch()
+
+
+## Something is there to turn the machine: the park's power, or a cutscene.
+func runs() -> bool:
+	return live or _staged >= 0.0
+
+
+func _power() -> float:
+	if _staged >= 0.0: return _staged
+	return COLD if not live else WHOLE if _whole else WORN
+
+
+## Without anything to turn it the machine is back at its platform.
+func _halt() -> void:
+	if runs() or boarded: return
+	clock = -0.4
+	rig.pose(0.0)
+
+
+func _switch(seconds := 0.0) -> void:
+	rig.set_lit(1.0 if runs() else 0.0, seconds)
+	front.set_lit(1.0 if runs() else 0.0, seconds)
+
+
+func _feed() -> void:
+	var power := _power()
+	rig.set_power(power)
+	front.set_power(clampf(power * 1.55, 0.0, 1.0))
 	rig.set_night(_night)
-	front.set_power(clampf(_lit * 1.55, 0.0, 1.0))
+	front.set_night(_night)
+	front.dim_signs(_staged >= 0.0)
 	_light_up()
 
 
@@ -164,8 +220,9 @@ func set_night(share: float) -> void:
 
 
 func _light_up() -> void:
-	_spill.light_energy = _night * remap(_lit, WORN, WHOLE, 1.7, 3.2) if _lit >= WORN else _night * 1.7 * _lit / WORN
-	_spill.visible = _night > 0.3 and _lit > 0.0
+	var power := _power()
+	_spill.light_energy = _night * (remap(power, WORN, WHOLE, 1.7, 3.2) if power >= WORN else 1.7 * power / WORN)
+	_spill.visible = _night > 0.3 and power > 0.0
 
 
 func set_still(value: bool) -> void:
@@ -182,7 +239,7 @@ func wake(value: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if boarded or still: return
+	if boarded or still or not runs(): return
 	# Worn machines take their time.
 	clock += delta * lerpf(0.72, 1.0, rig.power)
 	if clock >= rig.seconds: clock = -REST

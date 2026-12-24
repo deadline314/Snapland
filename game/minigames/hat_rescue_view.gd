@@ -5,6 +5,7 @@ signal axis_requested(value: float)
 signal target_x_requested(value: float)
 signal catch_requested(pressed: bool)
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const HatRescueModelScript = preload("res://game/minigames/hat_rescue_model.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
@@ -189,7 +190,7 @@ func bottom_control_hint() -> String:
 		return "兩頂一起來：先接 1 號"
 	if _active_hat_index() >= 0:
 		return "跟著帽子的影子跑"
-	return "← → 跑　Space 伸手　｜　滑鼠移動／點一下"
+	return Prompts.pick("← → 跑　Space 伸手　｜　滑鼠移動／點一下", "左搖桿 跑　A 伸手")
 
 func visible_rack_hat_count(snapshot: Dictionary = {}) -> int:
 	var state := snapshot if not snapshot.is_empty() else _snapshot
@@ -298,8 +299,9 @@ func _draw_ferry(ink: Color, brass: Color) -> void:
 	var hats_value: Variant = _snapshot.get("hats", [])
 	var hats: Array = hats_value if hats_value is Array else []
 	var next_index := int(_snapshot.get("next_hat_index", -1))
+	var deck: Array = _snapshot.get("spawn_x", HatRescueModelScript.SPAWN_X)
 	for index in HatRescueModelScript.HAT_COUNT:
-		var x := HatRescueModelScript.SPAWN_X[index]
+		var x := float(deck[index])
 		var head := Vector2(x, HatRescueModelScript.SPAWN_Y[index] + 24.0)
 		var hat_gone := false
 		if index < hats.size() and hats[index] is Dictionary:

@@ -50,7 +50,7 @@
           "image": "res://assets/ui/tutorials/game-001-step-01.png",
           "alt": "示範畫面：先試飛一下",
           "goal": "出發前先推幾下，看看氣球會滑多遠。",
-          "input": "用方向鍵或 WASD 推氣球，也可以用滑鼠帶。",
+          "input": "用方向鍵、WASD 或左搖桿推氣球，也可以用滑鼠帶。",
           "success": "你按下 Enter 之後才會開始計時。"
         },
         {
@@ -59,7 +59,7 @@
           "image": "res://assets/ui/tutorials/game-001-step-02.png",
           "alt": "出發前的練習航線和收件圈",
           "goal": "慢慢開進亮圈，在裡面停半秒。",
-          "input": "按住 Space 或滑鼠右鍵就會煞車。",
+          "input": "按住 Space、滑鼠右鍵或手把 A 就會煞車。",
           "success": "停好郵袋就會送出去，衝過頭會算一次失誤。"
         },
         {
@@ -86,7 +86,7 @@
           "image": "res://assets/ui/tutorials/game-002-step-01.png",
           "alt": "懸崖旁邊的航線、風箏和前面的風環",
           "goal": "輕輕按一下修正高低就好，風箏會自己回正。",
-          "input": "滑鼠上下移動，或按 ↑↓ 調整風箏的角度。",
+          "input": "滑鼠上下移動，或用 ↑↓、左搖桿調整風箏的角度。",
           "success": "角度對了，風箏就會一直往前飛。"
         },
         {
@@ -95,7 +95,7 @@
           "image": "res://assets/ui/tutorials/game-002-step-02.png",
           "alt": "風箏和前面的風環",
           "goal": "畫面會先告訴你 1.25 秒後的風，先把高度調好。",
-          "input": "按 Space 或左鍵往前衝，按 Shift 或右鍵收線。",
+          "input": "按 Space、左鍵或手把 A 往前衝，按 Shift、右鍵或手把 X 收線。",
           "success": "穿過正中間 100 分，擦到邊 60 分，沒穿到會退回來重穿。"
         },
         {
@@ -122,7 +122,7 @@
           "image": "res://assets/ui/tutorials/game-003-step-01.png",
           "alt": "噴泉庭院",
           "goal": "旁邊的水柱會湧三次，第四拍中間那根升到最高。",
-          "input": "按 Space 或點一下就會跳。",
+          "input": "按 Space、手把 A 或點一下就會跳。",
           "success": "太早按不會算，也不會浪費掉這次機會。"
         },
         {
@@ -130,8 +130,8 @@
           "title": "沒聲音的拍子自己數",
           "image": "res://assets/ui/tutorials/game-003-step-02.png",
           "alt": "第三段",
-          "goal": "第三段的第三拍沒有聲音，你還是要照樣數。",
-          "input": "數到第四拍再按 Space，或點一下。",
+          "goal": "有一段的第三拍沒有聲音，你還是要照樣數。",
+          "input": "數到第四拍再按 Space 或手把 A，點一下也可以。",
           "success": "完美 300 分，準確 200 分，踩中 100 分。"
         },
         {
@@ -158,7 +158,7 @@
           "image": "res://assets/ui/tutorials/game-004-step-01.png",
           "alt": "剛開始的路口",
           "goal": "先看兩邊各有幾個人、最急的還剩幾秒。",
-          "input": "按 Q 或 E 選要放行的方向，也可以點卡片。",
+          "input": "按 Q 或 E 選要放行的方向，手把按 ← 或 →，也可以點卡片。",
           "success": "選好之後，那一邊的欄杆就會升起來。"
         },
         {
@@ -194,7 +194,7 @@
           "image": "res://assets/ui/tutorials/game-005-step-01.png",
           "alt": "遊戲中的畫面",
           "goal": "看船桅上的旗子往哪邊飄，帽子就會往哪邊飛。",
-          "input": "按住 ←→ 或 WASD 跑，用滑鼠也可以。",
+          "input": "按住 ←→、WASD 或左搖桿跑，用滑鼠也可以。",
           "success": "帽簷越寬會飄得越遠，鴨舌帽最穩。"
         },
         {
@@ -203,7 +203,7 @@
           "image": "res://assets/ui/tutorials/game-005-step-02.png",
           "alt": "帽簷到手邊了，站好再伸手",
           "goal": "等帽簷飛到手邊再伸手。",
-          "input": "短短按一下 Space 或點一下，不要一直按住。",
+          "input": "短短按一下 Space、手把 A 或點一下，不要一直按住。",
           "success": "正中間接到 120 分，擦到邊 70 分。"
         },
         {
@@ -230,7 +230,7 @@
           "image": "res://assets/ui/tutorials/game-006-step-01.png",
           "alt": "遊戲中的畫面",
           "goal": "圓圈縮到跟圖示一樣大，就是要按的時候。",
-          "input": "按 ←、→、Space，或點左、中、右的按鈕。",
+          "input": "按 ←、→、Space（手把按 A），或點左、中、右的按鈕。",
           "success": "太早按、按錯、沒按到都會算失誤。"
         },
         {
@@ -266,7 +266,7 @@
           "image": "res://assets/ui/tutorials/game-007-step-01.png",
           "alt": "泉口、水管和這張工單要接的花床",
           "goal": "從泉口順著看過去，每一座花床都要接到。",
-          "input": "用方向鍵選水管，或直接點它。",
+          "input": "用方向鍵或左搖桿選水管，或直接點它。",
           "success": "後面兩張工單各有兩座花床要接。"
         },
         {
@@ -275,7 +275,7 @@
           "image": "res://assets/ui/tutorials/game-007-step-02.png",
           "alt": "示範畫面：轉水管",
           "goal": "把管口跟管口接在一起。",
-          "input": "按 Space 或滑鼠左鍵，水管就會轉。",
+          "input": "按 Space、手把 A 或滑鼠左鍵，水管就會轉。",
           "success": "水流到花床之後，就會換下一張工單。"
         },
         {
@@ -302,7 +302,7 @@
           "image": "res://assets/ui/tutorials/game-008-step-01.png",
           "alt": "招牌、風向預告和配重的滑軌",
           "goal": "先看旗子，再把配重往另一邊推。",
-          "input": "按住 ←→ 移動，或直接拖滑軌。",
+          "input": "按住 ←→ 或左搖桿移動，或直接拖滑軌。",
           "success": "招牌就會慢慢回到安全帶裡。"
         },
         {
@@ -338,7 +338,7 @@
           "image": "res://assets/ui/tutorials/game-009-step-01.png",
           "alt": "第一輪定影前的畫面",
           "goal": "燈離紙偶越近，影子就會越大。",
-          "input": "用方向鍵或 WASD 移動燈，也可以拖滑鼠。",
+          "input": "用方向鍵、WASD 或左搖桿移動燈，也可以拖滑鼠。",
           "success": "你移動燈，影子就會跟著動。"
         },
         {
@@ -347,7 +347,7 @@
           "image": "res://assets/ui/tutorials/game-009-step-02.png",
           "alt": "第三輪定影前的畫面",
           "goal": "等輪廓都貼齊了再按。",
-          "input": "按住 Shift 再按方向鍵可以微調，按 Space 定影。",
+          "input": "按住 Shift 或手把 X 再移動可以微調，按 Space 或手把 A 定影。",
           "success": "沒有貼齊就按，會算一次失誤。"
         },
         {
@@ -356,7 +356,7 @@
           "image": "res://assets/ui/tutorials/game-009-step-03.png",
           "alt": "三輪的結算畫面",
           "goal": "三輪的印記都長得不一樣。",
-          "input": "每一輪只要按一次 Space。",
+          "input": "每一輪只要按一次 Space 或手把 A。",
           "success": "三輪裡面有兩輪合格就過關。"
         }
       ]
@@ -374,7 +374,7 @@
           "image": "res://assets/ui/tutorials/game-010-step-01.png",
           "alt": "泡泡放出去之後，人和相框的位置",
           "goal": "先用相框框住人，然後再吹泡泡。",
-          "input": "用方向鍵或滑鼠移動相框，按住 E 或右鍵吹。",
+          "input": "用方向鍵、左搖桿或滑鼠移動相框，按住 E、右鍵或手把 X 吹。",
           "success": "放開之後泡泡就會飛出去，一輪只能吹一次。"
         },
         {
@@ -383,7 +383,7 @@
           "image": "res://assets/ui/tutorials/game-010-step-02.png",
           "alt": "按下 Space 之後的曝光畫面",
           "goal": "從頭髮到鞋底都要在泡泡裡面。",
-          "input": "按 Space 或滑鼠左鍵就會拍照。",
+          "input": "按 Space、手把 A 或滑鼠左鍵就會拍照。",
           "success": "還沒合焦的時候按，不會算。"
         },
         {
@@ -410,7 +410,7 @@
           "image": "res://assets/ui/tutorials/game-011-step-01.png",
           "alt": "示範畫面：先看條件",
           "goal": "看看誰要坐在一起、誰要坐窗邊。",
-          "input": "按 1 到 6 選座位，或直接點兩個座位。",
+          "input": "按 1 到 6 選座位，或直接點兩個座位。手把用左右移動、按 A 選。",
           "success": "選好兩個座位之後，才會交換。"
         },
         {
@@ -455,7 +455,7 @@
           "image": "res://assets/ui/tutorials/game-012-step-02.png",
           "alt": "正在記旋律",
           "goal": "照剛才聽到的順序敲。",
-          "input": "按 1 到 4、ASDF，或直接點樂器。",
+          "input": "按 1 到 4、ASDF 或手把的四個方向，也可以直接點樂器。",
           "success": "敲錯會再播一次，每句還可以多聽兩次。"
         },
         {

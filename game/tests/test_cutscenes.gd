@@ -107,11 +107,13 @@ func _test_opening() -> void:
 	var watched := _state()
 	_check(Progress.prologue_seen and Progress.intro_seen, "the opening is written down")
 	_check(_walks(), "the player has the park after the opening")
+	_check(not main.world.ride_host.live and _as_the_park_is(), "the rides are dark and still again until the first print")
 	await _dispose()
 
 	Progress.load_progress()
 	await _spawn()
 	_check(not main.films.running() and main.modal_kind == "", "an opening somebody has seen does not come back")
+	Progress.settings["unlock_all"] = true
 	main._show_pause()
 	var again := main.overlay.find_child("PauseBoatPrologueButton", true, false) as Button
 	_check(again != null, "the pause menu shows it again")
@@ -119,7 +121,7 @@ func _test_opening() -> void:
 		again.pressed.emit()
 		_check(main.films.running(), "again from the pause menu")
 		main.films.player.finish(true)
-		_check(_walks(), "and back to the walk")
+		_check(_walks() and _as_the_park_is(), "and back to the walk")
 	await _dispose()
 
 	for moment: float in [0.0, 9.0, 24.0, 47.0, 56.0, 70.0]:
@@ -262,6 +264,15 @@ func _state() -> Dictionary:
 		"save": [Progress.intro_seen, Progress.prologue_seen, Progress.current_region, Progress.photos.size(), Progress.coins, Progress.settings, Progress.arrival_stamps, Progress.achievements],
 		"thief": Engine.time_scale, "aboard": rides,
 	}
+
+
+## No ride keeps what a film gave it: all of them run, or none does.
+func _as_the_park_is() -> bool:
+	var host: Node3D = main.world.ride_host
+	for id: String in host.sites:
+		var site: Node3D = host.sites[id]
+		if site.runs() != host.live or (site.rig.power > 0.0) != host.live: return false
+	return not host.sites.is_empty()
 
 
 func _walks() -> bool:

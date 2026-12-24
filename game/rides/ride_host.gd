@@ -41,6 +41,10 @@ var clock := 0.0
 var shots: Array = []
 var hud: Control
 var reduced_motion := false
+## False until the player's first print: every ride stands dark and still.
+var live := true
+## A ride somebody is being shown from afar; it stays built and awake.
+var shown := ""
 ## Tests and photographs drive the clock by hand.
 var manual := false
 
@@ -88,9 +92,9 @@ func _stream(at: Vector3) -> bool:
 		var landmark := bool(row.get("landmark", false))
 		if sites.has(id):
 			var site: Node3D = sites[id]
-			var near := gap < SLEEP_RADIUS or id == active
+			var near := gap < SLEEP_RADIUS or id == active or id == shown
 			if site.awake != near: site.wake(near)
-			if landmark: site.visible = gap < LANDMARK_RADIUS
+			if landmark: site.visible = gap < LANDMARK_RADIUS or id == shown
 		elif gap < (LANDMARK_RADIUS if landmark else BUILD_RADIUS):
 			_raise(id)
 			return true
@@ -103,6 +107,7 @@ func _raise(id: String) -> void:
 	site.assemble(id)
 	sites[id] = site
 	site.settle()
+	site.set_live(live)
 	site.set_whole(bool(whole.get(id, false)))
 	_fill(id)
 	site.set_night(_night)
@@ -133,6 +138,21 @@ func set_whole(rides: Dictionary) -> void:
 	for id: String in sites: sites[id].set_whole(bool(whole.get(id, false)))
 
 
+## Power for the whole park.
+func set_live(value: bool, seconds := 0.0) -> void:
+	live = value
+	for id: String in sites: sites[id].set_live(value, seconds)
+
+
+## Keep `id` standing and turning wherever the player is ("" lets go of it).
+func show_off(id: String) -> Node3D:
+	shown = id if Catalog.ROWS.has(id) else ""
+	if shown.is_empty(): return null
+	if not sites.has(shown): _raise(shown)
+	sites[shown].wake(true)
+	return sites[shown]
+
+
 func set_back(counts: Dictionary) -> void:
 	back = counts.duplicate()
 	for id: String in sites: _fill(id)
@@ -156,12 +176,16 @@ func _fill(id: String) -> void:
 
 
 ## A cutscene dresses a ride: how much of it is lit, how full its seats are (0..1)
-## and the second of the run it has reached. Keys left out stay as they are.
+## and the second of the run it has reached. Keys left out stay as they are; an empty
+## look is the ride as the save has it, power or no power.
 ## False when the ride does not stand yet.
 func stage(id: String, look: Dictionary) -> bool:
 	if not sites.has(id) or id == active: return false
+	if look.is_empty():
+		unstage(id)
+		return true
 	var site: Node3D = sites[id]
-	if look.has("power"): site.set_lit(float(look.power))
+	if look.has("power"): site.stage(float(look.power))
 	if look.has("crowd"):
 		var people: Array[String] = []
 		for number in 18:
@@ -184,7 +208,7 @@ func raise_one(ids: Array) -> bool:
 ## The ride as the save has it again, after a cutscene.
 func unstage(id: String) -> void:
 	if not sites.has(id): return
-	sites[id].set_whole(bool(whole.get(id, false)))
+	sites[id].unstage()
 	sites[id].set_still(reduced_motion)
 	_fill(id)
 
@@ -213,6 +237,7 @@ func ride_elapsed() -> float:
 func heard(at: Vector3) -> Dictionary:
 	var best := {"sound": "", "level": 0.0, "power": 1.0}
 	for id: String in sites:
+		if not sites[id].runs(): continue
 		var row: Dictionary = Catalog.ROWS[id]
 		var level := 1.0 if id == active else 1.0 - smoothstep(HEARD_CLOSE, HEARD_FAR, Vector2(at.x, at.z).distance_to(row.at))
 		if level > float(best.level): best = {"sound": row.sound, "level": level, "power": 1.0 if bool(whole.get(id, false)) else 0.0}
@@ -220,7 +245,7 @@ func heard(at: Vector3) -> Dictionary:
 
 
 func start_ride(id: String) -> bool:
-	if is_riding() or not Catalog.ROWS.has(id) or bool(world.blocked): return false
+	if is_riding() or not live or not Catalog.ROWS.has(id) or bool(world.blocked): return false
 	if world.player.global_position.distance_to(Catalog.gate_point(id)) > 4.0: return false
 	if not sites.has(id): _raise(id)
 	active = id

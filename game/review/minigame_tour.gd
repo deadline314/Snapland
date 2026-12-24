@@ -5,6 +5,7 @@ extends Node
 ##   twist=1  opens a welcome game at the point where its extra offer stands
 ##   who=harbor:2 home=1  whose strip it is, and whether they are back; endless=1  the run without an end
 ##   speed=3  plays that much faster
+##   pad=1  names the gamepad's buttons on screen
 ##   end=8  jumps an arcade round to its last second at that mark, to see the closing card
 ## Arcade games are played by the pilot of their rule test when it has one.
 ## Not a claim that a person played them.
@@ -12,8 +13,9 @@ const Session = preload("res://game/minigames/session.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const SideJobs = preload("res://game/core/side_jobs.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts = preload("res://game/ui/input_prompts.gd")
 
-var options := {"games": "welcome", "at": "3.0,9.0", "reduced": "0", "phase": "dusk", "pilot": "play", "seed": "-1", "end": "-1", "twist": "0", "who": "harbor:2", "home": "0", "endless": "0", "speed": "1"}
+var options := {"games": "welcome", "at": "3.0,9.0", "reduced": "0", "phase": "dusk", "pilot": "play", "seed": "-1", "end": "-1", "twist": "0", "who": "harbor:2", "home": "0", "endless": "0", "speed": "1", "pad": "0"}
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func _run() -> void:
 	var progress := get_node_or_null("/root/Progress")
 	if progress != null: progress.settings["reduced_motion"] = options.reduced == "1"
 	Engine.time_scale = float(options.speed)
+	Prompts.pad = options.pad == "1"
 	# The whole game picks its typeface while starting; a lone round has to ask.
 	Paper.font()
 	for id in ids: await _visit(id, out)

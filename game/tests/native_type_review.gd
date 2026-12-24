@@ -33,6 +33,7 @@ func _run() -> void:
 		if str(argument).begins_with("--prefix="):
 			size_arg = str(argument).trim_prefix("--prefix=")
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = true
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	main = MainScene.instantiate()

@@ -98,6 +98,7 @@ func _run() -> void:
 		await _finish(false, "Progress autoload missing")
 		return
 	progress.reset_progress()
+	progress.settings["unlock_all"] = true
 	progress.intro_seen = true
 	if args.has("--coral-jacket"):
 		progress.equipped["outfit"] = "outfit-coral"

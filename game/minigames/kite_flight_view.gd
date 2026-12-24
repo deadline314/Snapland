@@ -53,6 +53,7 @@ var _tension_warning := false
 var _tension_risk := 0.0
 var _rescues_used := 0
 var _next_ring := 0
+var _ring_heights: Array = RING_WORLD_HEIGHT
 var _event_markers: Array = []
 var _event := ""
 var _geometry_revision := -1
@@ -105,6 +106,7 @@ func update_frame(snapshot: Dictionary, phase: String, reduced_motion: bool, tim
 	_tension_risk = clampf(float(snapshot.get("tension_risk", 0.0)), 0.0, 1.0)
 	_rescues_used = clampi(int(snapshot.get("rescues_used", 0)), 0, 2)
 	_next_ring = clampi(int(snapshot.get("nextRing", 0)), 0, 5)
+	_ring_heights = snapshot.get("ring_heights", RING_WORLD_HEIGHT)
 	_event_markers = snapshot.get("eventmarkers", EMPTY_MARKERS)
 	_event = str(snapshot.get("event", ""))
 	_light_center = _phase_light_position()
@@ -124,7 +126,7 @@ func height_to_screen_y(world_height: float) -> float:
 func ring_screen_center(index: int) -> Vector2:
 	if index < 0 or index >= 5:
 		return Vector2(-1.0, -1.0)
-	return Vector2(world_to_screen_x(RING_WORLD_X[index]), height_to_screen_y(RING_WORLD_HEIGHT[index]))
+	return Vector2(world_to_screen_x(RING_WORLD_X[index]), height_to_screen_y(_ring_heights[index]))
 
 func ring_visual_bounds(index: int) -> Rect2:
 	var center := ring_screen_center(index)

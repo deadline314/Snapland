@@ -1,7 +1,7 @@
 extends RefCounted
 class_name RibbonRhythmModel
 
-## A fixed eight-count stage phrase. The verb changes between directional steps,
+## The authored eight-count stage phrase. The verb changes between directional steps,
 ## jumps, and sustained ribbon sweeps; it is not eight copies of one tap.
 const GESTURES: Array[Dictionary] = [
 	{"action": "left", "pose": "walk_left", "hold": 0.0, "strong": true, "ribbon": "low_left", "label": "左步"},
@@ -13,6 +13,9 @@ const GESTURES: Array[Dictionary] = [
 	{"action": "right", "pose": "wave_front", "hold": 0.40, "strong": false, "ribbon": "high_right_sweep", "label": "按住往右"},
 	{"action": "left", "pose": "walk_left", "hold": 0.0, "strong": true, "ribbon": "low_left", "label": "收步"},
 ]
+
+## This round's dance, dealt by welcome_deals.gd.
+static var gestures: Array[Dictionary] = GESTURES
 
 const BEAT_INTERVAL := 0.94
 const FIRST_BEAT_TIME := 1.02
@@ -83,7 +86,7 @@ func reset(p_assisted: bool = false, p_time_phase: String = "noon") -> void:
 	last_judged_at = -1.0
 	last_event = "先看後面兩拍是什麼，再跟著節奏踩步、跳起來或按住揮彩帶"
 	_cue_times.clear()
-	for index in range(GESTURES.size()):
+	for index in range(gestures.size()):
 		_cue_times.append(cue_time(index))
 	_played_cues.clear()
 	_held_action = ""
@@ -123,13 +126,13 @@ func press_action(action: String) -> Dictionary:
 		return snapshot()
 	_last_press_at = elapsed
 	_last_pressed_action = action
-	if gesture_index >= GESTURES.size():
+	if gesture_index >= gestures.size():
 		return snapshot()
 	if not _held_action.is_empty():
 		_register_error("要先放開上一個按鍵")
 		_refresh_snapshot()
 		return snapshot()
-	var cue: Dictionary = GESTURES[gesture_index]
+	var cue: Dictionary = gestures[gesture_index]
 	if action != str(cue.action):
 		# One slip may be put right within the beat; two are the beat gone, or
 		# hammering all three keys would pass.
@@ -166,7 +169,7 @@ func press_action(action: String) -> Dictionary:
 func release_action(action: String) -> Dictionary:
 	if ended or _held_action.is_empty() or action != _held_action or _held_index != gesture_index:
 		return snapshot()
-	var cue: Dictionary = GESTURES[gesture_index]
+	var cue: Dictionary = gestures[gesture_index]
 	var held_for := maxf(0.0, elapsed - _held_started_at)
 	var required := float(cue.hold)
 	_held_action = ""
@@ -220,15 +223,15 @@ func _hold_tolerance() -> float:
 	return ASSISTED_HOLD_TOLERANCE if assisted else HOLD_TOLERANCE
 
 func _update_audio_cues() -> void:
-	for index in range(GESTURES.size()):
+	for index in range(gestures.size()):
 		if elapsed >= _cue_times[index] and not _played_cues.has(index):
 			_played_cues[index] = true
 			note_played_serial += 1
 
 func _resolve_expired_gesture() -> void:
-	if ended or gesture_index >= GESTURES.size():
+	if ended or gesture_index >= gestures.size():
 		return
-	var cue: Dictionary = GESTURES[gesture_index]
+	var cue: Dictionary = gestures[gesture_index]
 	var expires_at := _cue_times[gesture_index] + _timing_window() + float(cue.hold) + _hold_tolerance()
 	if elapsed > expires_at:
 		_held_action = ""
@@ -236,9 +239,9 @@ func _resolve_expired_gesture() -> void:
 		_register_miss("這一拍沒有按到")
 
 func _complete_gesture(timing_error: float, hold_error: float) -> void:
-	if gesture_index >= GESTURES.size():
+	if gesture_index >= gestures.size():
 		return
-	var cue: Dictionary = GESTURES[gesture_index]
+	var cue: Dictionary = gestures[gesture_index]
 	var precise := timing_error <= PRECISE_WINDOW and hold_error <= HOLD_TOLERANCE * 0.5
 	correct_count += 1
 	last_judged_at = elapsed
@@ -262,7 +265,7 @@ func _complete_gesture(timing_error: float, hold_error: float) -> void:
 	_finish_if_complete()
 
 func _register_miss(message: String) -> void:
-	if gesture_index >= GESTURES.size():
+	if gesture_index >= gestures.size():
 		return
 	missed_count += 1
 	_register_error(message)
@@ -280,23 +283,23 @@ func _register_error(message: String) -> void:
 	last_event = message
 
 func _finish_if_complete() -> void:
-	if gesture_index < GESTURES.size():
+	if gesture_index < gestures.size():
 		return
 	ended = true
 	phase = "complete"
 	success = correct_count >= ORDINARY_SUCCESS_HITS
-	devil_success = success and precise_count == GESTURES.size() and error_count == 0 and not assisted
+	devil_success = success and precise_count == gestures.size() and error_count == 0 and not assisted
 	last_event = "八拍都跳完了，謝幕" if success else "八拍跳完了，再試一次，把節奏跟好"
 	if devil_success:
 		last_event += "｜八拍全部精準"
 
 func _refresh_snapshot() -> void:
-	var current: Dictionary = GESTURES[gesture_index].duplicate(true) if gesture_index < GESTURES.size() else {}
+	var current: Dictionary = gestures[gesture_index].duplicate(true) if gesture_index < gestures.size() else {}
 	var upcoming: Array[Dictionary] = []
 	for offset in [1, 2]:
 		var index := gesture_index + int(offset)
-		if index < GESTURES.size():
-			var cue := GESTURES[index].duplicate(true)
+		if index < gestures.size():
+			var cue := gestures[index].duplicate(true)
 			cue["time"] = _cue_times[index]
 			cue["index"] = index
 			upcoming.append(cue)
@@ -308,9 +311,9 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["phase"] = phase
 	_snapshot_cache["elapsed"] = elapsed
 	_snapshot_cache["gesture_index"] = gesture_index
-	_snapshot_cache["gesture_count"] = GESTURES.size()
+	_snapshot_cache["gesture_count"] = gestures.size()
 	_snapshot_cache["current_gesture"] = current
-	_snapshot_cache["gestures"] = GESTURES
+	_snapshot_cache["gestures"] = gestures
 	_snapshot_cache["upcoming"] = upcoming
 	_snapshot_cache["cue_times"] = _cue_times
 	_snapshot_cache["timing_window"] = _timing_window()

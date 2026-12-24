@@ -41,6 +41,11 @@ static func forget_pad() -> void:
 	pad = not Input.get_connected_joypads().is_empty()
 
 
+## The line for whoever is playing: keys and mouse, or the gamepad.
+static func pick(keys: String, on_pad: String) -> String:
+	return on_pad if pad else keys
+
+
 static func cap(action: String) -> String:
 	var pair: Array = CAPS.get(action, [action, action])
 	return str(pair[1 if pad else 0])

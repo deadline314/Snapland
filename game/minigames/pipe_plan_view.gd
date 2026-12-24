@@ -287,7 +287,7 @@ func _draw_board(paper: Color) -> void:
 		Props.surface(self, tile, "grain", Color("#f3e8cd"))
 		draw_line(tile.position, Vector2(tile.end.x, tile.position.y), Color(1, 1, 1, 0.5), 2.0)
 		draw_line(tile.position, Vector2(tile.position.x, tile.end.y), Color(1, 1, 1, 0.35), 2.0)
-		draw_rect(tile, Color(CORAL if selected else OCHRE, 0.9 if selected else 0.48), false, 2.5 if selected else 1.0)
+		draw_rect(tile, Color(CORAL if selected else OCHRE, 0.9 if selected else 0.48), false, 6.0 if selected else 1.0)
 		_draw_pipe(index, tile)
 		if selected:
 			draw_circle(tile.position + Vector2(12, 12), 8, CORAL)

@@ -53,6 +53,9 @@ const ClosingPartyPanel = preload("res://game/ui/closing_party_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
 const NextStop = preload("res://game/story/next_stop.gd")
+const FirstLoop = preload("res://game/story/first_loop.gd")
+const Unlocks = preload("res://game/core/feature_unlocks.gd")
+const FirstLight = preload("res://game/story/first_light.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
 const AlbumMemory = preload("res://game/ui/album_memory.gd")
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
@@ -96,6 +99,8 @@ var premiere_stub: Button
 var toast: Label
 ## HUD values by id: photos, parts, film.
 var stock_labels := {}
+## The word before each of those numbers.
+var stock_captions := {}
 var place_row: Control
 var _place_left := 0.0
 var _pointer_left := 0.0
@@ -195,8 +200,10 @@ var last_conversation_id := ""
 ## What the note says and where it leads; see next_stop().
 const NOTE_SECONDS := 0.2
 const NOTE_NEAR := 4.0
-const MET_PATROL := "met-patrol"
+const MET_PATROL := Unlocks.MET_PATROL
 var _going := {}
+## The scene after the first print, while it plays.
+var first_light: Control
 var _last_point := ""
 var _note_wait := 0.0
 ## The conversation on screen is one that is only ever said once.
@@ -759,6 +766,7 @@ func _build_ui() -> void:
 		caption.autowrap_mode=TextServer.AUTOWRAP_OFF
 		caption.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		stock.add_child(caption)
+		stock_captions[entry[0]]=caption
 		var value := Paper.label("",20,Paper.PAPER)
 		value.name="Stock_"+str(entry[0])
 		value.theme_type_variation=&"NumeralLabel"
@@ -790,7 +798,7 @@ func _build_ui() -> void:
 	keepsakes.add_child(devil_count_label)
 	coin_count_label=Paper.label("",18,Paper.GOLD)
 	keepsakes.add_child(coin_count_label)
-	ticket_button=Paper.button("員工證  M",_show_ticket,hud)
+	ticket_button=Paper.button("員工證  M",_press_ticket,hud)
 	ticket_button.name="VoyageTicket"
 	ticket_button.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	ticket_button.anchor_left=1.0
@@ -1282,7 +1290,8 @@ func _refresh() -> void:
 ## elsewhere (its game may be on the meadow), else the group photographs once
 ## they are ready, else whatever NextStop suggests.
 func _refresh_quest_line() -> void:
-	if is_instance_valid(patrols): patrols.quiet=Progress.prints.is_empty() and Progress.normal_count()<NextStop.FIRST_GATE and not _met_patrol()
+	_open_features()
+	if is_instance_valid(patrols): patrols.quiet=not Progress.has_feature("fights")
 	_going={}
 	for region: String in [world_region]+Errands.regions():
 		var errand_line := Errands.hud_line(region,Progress.errand_step(region))
@@ -1296,6 +1305,58 @@ func _refresh_quest_line() -> void:
 	if _going.is_empty() and is_instance_valid(world) and Progress.intro_seen: _going=NextStop.pick(_stop_state())
 	_write_note()
 
+## Whatever the last thing done has opened: kept, told once, and marked in the menu
+## until it has been looked at. Every entrance asks Progress.has_feature by itself.
+func _open_features() -> void:
+	if not Progress.intro_seen or capture_mode: return
+	if Unlocks.everything(Progress) and is_instance_valid(photo_park): photo_park.set_live(true)
+	var opened := Progress.open_features()
+	for row in opened:
+		# What a sticker machine can do is said by the machine, where it is seen.
+		if not str(row.news).is_empty() and not bool(row.get("tool",false)): _tell(str(row.news))
+		# Without a word and without a key there is nothing to look at.
+		if not row.has("button") and not bool(row.get("tool",false)): Progress.mark_feature_seen(str(row.id))
+	if not opened.is_empty() and not Progress.save_progress(): push_warning("What has just opened could not be saved; it will be said again.")
+	var shut := Unlocks.shut_points(Progress)
+	if is_instance_valid(world) and world.shut_points.keys()!=shut.keys():
+		world.shut_points=shut
+		get_tree().call_group("wish_corners","refresh")
+	_dress_hud()
+
+## The numbers over the park appear with what they are for.
+func _dress_hud() -> void:
+	var with_film := Progress.has_feature("film")
+	for id: String in ["parts","film"]:
+		if stock_labels.has(id):
+			stock_labels[id].visible=with_film
+			stock_captions[id].visible=with_film
+	var words := ("員工證  " if Progress.has_feature("ticket") else "園區地圖  ")+"M"
+	if ticket_button.text!=words: ticket_button.text=words
+	ticket_button.tooltip_text="" if Progress.has_feature("ticket") else "看你在哪裡、各區要幾張"
+
+## A page of the menu has been opened: its mark has done its work.
+func _look_at(id: String, show_page: Callable) -> void:
+	if Progress.feature_is_new(id):
+		Progress.mark_feature_seen(id)
+		if not Progress.save_progress(): push_warning("The mark on '%s' could not be saved as seen." % id)
+	show_page.call()
+
+## The menu's entry for a feature, or [] while it is closed.
+func _menu_entry(id: String, label: String, page: Callable, node_name: String, motif := "") -> Array:
+	return [label,_look_at.bind(id,page),node_name,motif,id] if Progress.has_feature(id) else []
+
+## Says why something does not open yet. False when it does.
+func _still_shut(id: String) -> bool:
+	if Progress.has_feature(id): return false
+	var soon := str(Unlocks.row(id).get("soon",""))
+	if not soon.is_empty(): _notice(soon)
+	return true
+
+## The key beside the clock: the staff card, and the map until there is one.
+func _press_ticket() -> void:
+	if Progress.has_feature("ticket"): _look_at("ticket",_show_ticket)
+	else: _show_map()
+
 func _stop_state() -> Dictionary:
 	var state := _story_snapshot()
 	var goals := {}
@@ -1304,6 +1365,7 @@ func _stop_state() -> Dictionary:
 		if int(state.steps[quest])<steps.size(): goals[quest]=NextStop.goal_of(steps[int(state.steps[quest])])
 	state.merge({
 		"region":world_region, "goals":goals, "prints":Progress.prints.size(),
+		"powered":Progress.has_feature("rides"),
 		"rides":Progress.rides.keys().filter(Progress.ride_whole).size(),
 		"fought":_met_patrol(),
 		"registered":(state.heard as Array).has("ticket-six"), "errand":Progress.errand_step(world_region),
@@ -1434,6 +1496,11 @@ func _guide_newcomer(delta: float) -> void:
 	_coach_clock+=delta
 	if not world.nearest.is_empty(): coach.teach("interact")
 	if not postcard_guide.active.is_empty(): coach.teach("photo")
+	# The first trip round is all there is to learn until it is over.
+	if FirstLoop.leading(first_loop_state()):
+		if _coach_clock>2.0: coach.teach("skip")
+		if Progress.normal_count()>0: coach.teach("map")
+		return
 	if _coach_clock>25.0: coach.teach("camera")
 	if _coach_clock>40.0 or Progress.normal_count()>0: coach.teach("map")
 	if _coach_clock>150.0: coach.teach("menu")
@@ -1459,6 +1526,9 @@ func _input(event: InputEvent) -> void:
 	if modal_kind=="camera":
 		if photo_park.steer_camera(event): get_viewport().set_input_as_handled()
 		return
+	if modal_kind=="first_light":
+		if is_instance_valid(first_light) and first_light.handle(event): get_viewport().set_input_as_handled()
+		return
 	if modal_kind=="machine":
 		if is_instance_valid(photo_park.machine) and photo_park.machine.handle(event): get_viewport().set_input_as_handled()
 		return
@@ -1477,14 +1547,14 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
 		if modal_kind == "time":
 			_close()
-		elif modal_kind == "":
-			_show_time_panel()
+		elif modal_kind == "" and not _still_shut("time"):
+			_look_at("time",_show_time_panel)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P and modal_kind == "visit_photo":
 		_take_region_story_photo()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M and modal_kind=="" and session==null:
-		_show_ticket()
+		_press_ticket()
 		get_viewport().set_input_as_handled()
 
 ## R anywhere on the walk: the player's own camera comes up.
@@ -1493,6 +1563,7 @@ func _raise_camera() -> bool:
 	if world.blocked or world.is_riding() or world.staging_photo() or not Progress.intro_seen: return false
 	if is_instance_valid(world.field_games) and world.field_games.is_busy(): return false
 	if is_instance_valid(world.coastal_play) and is_instance_valid(world.coastal_play.discoveries) and world.coastal_play.discoveries.controlling: return false
+	if _still_shut("camera"): return true
 	coach.done("camera")
 	photo_park.raise_camera(world_region)
 	return true
@@ -1540,6 +1611,65 @@ func show_machine(machine: Control) -> void:
 	hint_line.hide()
 	ui.add_child(machine)
 
+## What FirstLoop's rules read from the save.
+func first_loop_state() -> Dictionary:
+	return {"powered":Progress.has_feature("rides"),"cards":Progress.normal_count(),"photos":Progress.photos,"steps":Progress.quests}
+
+## The first print has just been made: the player is shown what it did to the park.
+## Without a free screen (`staged` false) the lights simply come on.
+func show_first_light(staged := true) -> void:
+	Progress.mark_lesson_seen(FirstLoop.DONE)
+	if not Progress.save_progress(): push_warning("The first trip round could not be marked as seen; a print in the album still says so.")
+	first_light=FirstLight.new()
+	ui.add_child(first_light)
+	var person: String=world.homecomers.expected() if is_instance_valid(world.get("homecomers")) else ""
+	if not staged or not first_light.begin(world,person,bool(Progress.settings.get("reduced_motion",false)),audio.play_sfx):
+		first_light.queue_free()
+		first_light=null
+		photo_park.set_live(true)
+		return
+	# One thing at a time: a message comes back afterwards, a district's name does not.
+	hold_message()
+	arrival_stamp.dismiss()
+	films.clear_name()
+	# The scene says who is back; the slip under the banner need not repeat it.
+	if not person.is_empty(): _news.erase(str(Homecomers.person(person).name)+"回來了")
+	modal_kind="first_light"
+	world.blocked=true
+	hud.hide()
+	hint_line.hide()
+	first_light.finished.connect(_first_light_over)
+
+func _first_light_over() -> void:
+	if is_instance_valid(first_light): first_light.queue_free()
+	first_light=null
+	if modal_kind!="first_light": return
+	modal_kind=""
+	photo_park.set_live(true)
+	hint_line.show()
+	world.blocked=session!=null
+	hud.show()
+	PaperMotion.fade_in(hud,0.14)
+	_refresh_quest_line()
+
+## Somebody who knows the game does not need to be walked round once more.
+func _show_skip_guide() -> void:
+	var body := _open("要跳過開頭的引導嗎？",_region_name(),"skip_guide")
+	var words := Paper.label("跳過之後，園區的設施會直接通電，便條也不會再帶你走第一圈。照片、拍貼和道具都不會少。",22)
+	words.name="SkipGuideWords"
+	body.add_child(words)
+	var skip := Paper.button("跳過引導",_skip_guide,modal_footer)
+	skip.name="SkipGuideConfirm"
+	Collage.dress(skip,"stamp",0).primary=true
+	_back(body)
+
+func _skip_guide() -> void:
+	Progress.mark_lesson_seen(FirstLoop.DONE)
+	if not Progress.save_progress(): _tell("剛剛的進度沒有存到。打開選單按「再存一次」就可以重試。",true)
+	photo_park.set_live(true)
+	_close()
+	_refresh_quest_line()
+
 func hide_machine(machine: Control) -> void:
 	if is_instance_valid(machine): machine.queue_free()
 	modal_kind=""
@@ -1551,7 +1681,7 @@ func hide_machine(machine: Control) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
-	if modal_kind in ["machine", "camera"]: return
+	if modal_kind in ["machine", "camera", "first_light"]: return
 	if modal_kind in ["postcard", "party", "finale", FilmHost.MODAL]:
 		return
 	if is_instance_valid(title_screen) and modal_kind=="":
@@ -1585,7 +1715,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
 		if modal_kind=="" and session==null:
-			_show_wardrobe()
+			if not _still_shut("wardrobe"): _look_at("wardrobe",_show_wardrobe)
 		elif modal_kind=="wardrobe":
 			_close()
 		get_viewport().set_input_as_handled()
@@ -1802,14 +1932,15 @@ func _show_pause() -> void:
 	for entry: Array in [
 		["回去玩",_close,"PauseResumeButton"],
 		["園區地圖",_show_map,"PauseMapButton"],
-		["拍貼本",_show_album,"PauseAlbumButton"],
-		["換衣服",_show_wardrobe,"PauseWardrobeButton"],
+		_menu_entry("album","拍貼本",_show_album,"PauseAlbumButton"),
+		_menu_entry("wardrobe","換衣服",_show_wardrobe,"PauseWardrobeButton"),
 	]:
+		if entry.is_empty(): continue
 		var line := Paper.button(str(entry[0]),entry[1],board)
 		line.name=str(entry[2])
 		line.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		line.theme_type_variation=&"TitleLabel"
-		Collage.dress(line,"entry",board.get_child_count()-1)
+		Collage.dress(line,"entry",board.get_child_count()-1).fresh=entry.size()>4 and Progress.feature_is_new(str(entry[4]))
 	var stack := GridContainer.new()
 	stack.name="PauseActionGrid"
 	stack.columns=3
@@ -1817,15 +1948,20 @@ func _show_pause() -> void:
 	stack.add_theme_constant_override("v_separation",8)
 	actions.add_child(stack)
 	for entry: Array in [
-		["要做的事",_show_tasks,"PauseTasksButton","task"],
-		["員工證",_show_ticket,"PauseTicketButton","ticket"],
-		["成就",_show_achievements,"PauseAchievementsButton","star"],
+		_menu_entry("tasks","要做的事",_show_tasks,"PauseTasksButton","task"),
+		_menu_entry("ticket","員工證",_show_ticket,"PauseTicketButton","ticket"),
+		_menu_entry("achievements","成就",_show_achievements,"PauseAchievementsButton","star"),
 		["怎麼操作",_show_controls,"PauseControlsButton","book"],
-		["換時間",_show_time_panel,"PauseTimeButton","clock"],
+		_menu_entry("time","換時間",_show_time_panel,"PauseTimeButton","clock"),
 		["設定",_show_settings,"PauseSettingsButton","gear"],
-	]: _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
-	if session==null and world_region=="welcome":
+	]:
+		if entry.is_empty(): continue
+		var key := _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
+		(key.get_node("CollageArt") as Collage.Item).fresh=entry.size()>4 and Progress.feature_is_new(str(entry[4]))
+	if session==null and world_region=="welcome" and Progress.has_feature("replay"):
 		_pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
+	if session==null and FirstLoop.leading(first_loop_state()):
+		_pause_action(stack,"跳過引導",_show_skip_guide,"PauseSkipGuideButton","play")
 	if session!=null:
 		_pause_action(stack,"這款怎麼玩",func(): _open_tutorial(session.game_id,"session",session.assisted),"PauseTutorialButton","book")
 	var saved := Paper.label("上次沒有存到" if Progress.save_trouble else "自動存檔",16,Paper.CORAL if Progress.save_trouble else Paper.TEAL)
@@ -2152,6 +2288,10 @@ func _interact(id: String, title: String) -> void:
 	if quitting or changing_region or session!=null or modal_kind!="": return
 	coach.done("interact")
 	audio.play_sfx("interact")
+	var shut: Dictionary=world.shut_row(id)
+	if not shut.is_empty():
+		_notice(str(shut.get("soon","")))
+		return
 	if is_instance_valid(world.field_games) and world.field_games.activate(id):
 		if id.begins_with("toy:"): _errand_event("toy",id)
 		return
@@ -2812,7 +2952,7 @@ func _save_region_story_photo(region: String, source_id: String, image: Image) -
 func _complete_first_guide_conversation() -> void:
 	if not Progress.grant_photo("photo-welcome-story-1"): return
 	if is_instance_valid(world): world.react_story_npc("ticket", "interact")
-	_notice("報到照收進拍貼本了。拍滿六張之後，票票會幫你報到。")
+	_notice("報到照收進拍貼本了。便條上會寫你接下來要去哪裡。")
 
 func _character_conversation(character_id: String) -> Array:
 	var conversation: Dictionary=story.conversation_for(character_id,_story_snapshot())
@@ -2951,6 +3091,7 @@ func _request_game_start(id: String, assist: bool) -> void:
 ## The open-ended run is there once a game has been passed. An arcade game gives its
 ## ordinary sticker only for that; the welcome games keep a note of it.
 func _strip_open(id: String) -> bool:
+	if not Progress.has_feature("strip"): return false
 	var definition := _definition(id)
 	if Session.can_go_on(str(definition.get("mode",""))): return Progress.has_passed(id)
 	return bool(definition.get("arcade",false)) and Progress.photos.has(str(Catalog.identity(id).get("photo_id","")))
@@ -3008,6 +3149,7 @@ func _launch_game(id: String, assist: bool, practice: bool = false, endless: boo
 	if session.has_signal("funny_failed"): session.funny_failed.connect(_on_funny_failed)
 	if not marathon.is_empty(): session.round_scale=ParkVariety.MARATHON_ROUND_SCALE
 	session.endless=endless
+	session.vary=Progress.has_attempted_game(id)
 	session.strip_person=_strip_person(id)
 	session.strip_home=not session.strip_person.is_empty() and Progress.photos.has(Homecomers.photo_of(session.strip_person))
 	session.pace_changed.connect(audio.set_round_pace)
@@ -3366,9 +3508,17 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 		Paper.button("練習操作",func(): _launch_game(id,bool(result.get("assisted",false)),true),modal_footer)
 		Paper.button("輔助重試",func(): _launch_game(id,true),modal_footer)
 	if not practice: _strip_button(id,modal_footer)
+	var next_key: Button=null
 	if not saved_original_frames.is_empty() and photo_park!=null:
 		var decorate := Paper.button("拿去拍貼機裝飾",_decorate_result.bind(id,saved_original_frames),modal_footer)
 		decorate.name="ResultDecorate"
+		if FirstLoop.leading(first_loop_state()) and success:
+			# The next step of the first trip round is this one.
+			decorate.text="把照片印成拍貼"
+			modal_footer.move_child(decorate,0)
+			again_art.primary=false
+			Collage.dress(decorate,"stamp",0).primary=true
+			next_key=decorate
 	# One red key, the rest plain.
 	for index in range(modal_footer.get_child_count()):
 		var action := modal_footer.get_child(index) as Button
@@ -3376,6 +3526,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	_back(body)
 	# The row of keys still ends at its first one, now that pictures can be reached too.
 	(modal_footer.get_child(0) as Control).focus_neighbor_left=^"."
+	if next_key!=null: next_key.grab_focus()
 
 ## A red label for each sticker that went into the album.
 func _result_tag(text: String, devil: bool) -> Label:
@@ -3662,8 +3813,12 @@ func _render_rules_note(parent: VBoxContainer, note: Dictionary, index: int) -> 
 func _daily_picks() -> Array[String]:
 	return ParkVariety.daily_picks(ParkVariety.today(),ParkVariety.opened_games(Progress.normal_count()))
 
+## The ribbons on stalls and maps come with the staff card that explains them.
+func _picks_on_show() -> Array[String]:
+	return _daily_picks() if Progress.has_feature("ticket") else [] as Array[String]
+
 func _mark_daily_picks() -> void:
-	if is_instance_valid(world) and world.has_method("mark_daily_picks"): world.mark_daily_picks(_daily_picks())
+	if is_instance_valid(world) and world.has_method("mark_daily_picks"): world.mark_daily_picks(_picks_on_show())
 
 func _daily_picks_line() -> Label:
 	var names: Array[String]=[]
@@ -4033,7 +4188,7 @@ func _show_map() -> void:
 		var harbor_body := _open(RegionRoutes.map_title(world_region),"本區平面圖","map")
 		var harbor_map = load("res://game/ui/harbor_map_panel.gd").new()
 		var region_snapshot: Dictionary=region_world().map_snapshot()
-		region_snapshot["daily_picks"]=_daily_picks()
+		region_snapshot["daily_picks"]=_picks_on_show()
 		var errand_at := _errand_target(world_region)
 		if errand_at.is_finite():
 			region_snapshot["errand"]={"position":region_world().to_local(errand_at),"goal":str(Errands.step(world_region,Progress.errand_step(world_region)).goal)}
@@ -4072,7 +4227,7 @@ func _show_island_map() -> void:
 	var map_panel = map_script.new()
 	var park_data: Dictionary=world.park_data()
 	map_panel.setup(park_data.get("zones",[]),definitions,Progress.normal_count(),world.points,world.player.global_position)
-	map_panel.daily_picks=_daily_picks()
+	map_panel.daily_picks=_picks_on_show()
 	map_panel.footer=modal_footer
 	if is_instance_valid(thief): map_panel.thief_area=thief.map_area()
 	for region: String in Errands.regions():
@@ -4086,6 +4241,7 @@ func _show_island_map() -> void:
 	var party_button := Paper.button("找員工大合照", _pin_party, modal_footer)
 	party_button.name = "PinClosingParty"
 	party_button.tooltip_text = "在地圖上標出月影劇台的相機"
+	party_button.visible = Progress.has_feature("party")
 	_back(body)
 
 func _show_region_games() -> void:
@@ -4133,11 +4289,14 @@ func _show_wardrobe() -> void:
 ## A notice too long for one line turns at its comma, not one character from the end.
 func _two_lines(message: String) -> String:
 	var wide := toast.offset_right-toast.offset_left-48.0
-	if message.contains("\n") or Paper.font().get_string_size(message,HORIZONTAL_ALIGNMENT_LEFT,-1,toast.get_theme_font_size("font_size")).x<=wide: return message
+	var fits := func(line: String) -> bool: return Paper.font().get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,toast.get_theme_font_size("font_size")).x<=wide
+	if message.contains("\n") or fits.call(message): return message
 	var turn := -1
 	for place in range(4,message.length()-4):
 		if "，。！？".contains(message[place]) and absi(place*2-message.length())<absi(turn*2-message.length()): turn=place
-	return message if turn<0 else message.left(turn+1)+"\n"+message.substr(turn+1)
+	# Halves that would each wrap again are left to the label.
+	if turn<0 or not fits.call(message.left(turn+1)) or not fits.call(message.substr(turn+1)): return message
+	return message.left(turn+1)+"\n"+message.substr(turn+1)
 
 ## News about the save has to be seen wherever the player is. The title and every
 ## open page hide the toast, so there it gets a strip of its own at the top.
@@ -4169,7 +4328,7 @@ func _tell(message: String, first := false) -> void:
 	else: _news.append(message)
 
 func _tell_next() -> void:
-	if _news.is_empty() or toast.visible or not hud.visible or not world.visible or arrival_stamp.showing() or films.naming(): return
+	if _news.is_empty() or toast.visible or not hud.visible or not world.visible or arrival_stamp.showing() or films.busy(): return
 	_notice(_news.pop_front())
 
 func _notice(message: String) -> void:
@@ -4181,7 +4340,8 @@ func _notice(message: String) -> void:
 	if not message.is_empty():
 		PaperMotion.page_turn(toast)
 		PaperMotion.flash(toast,PaperMotion.GAIN_TINT,0.3)
-	var timer := get_tree().create_timer(3.5)
+	# A long line stays until it can have been read.
+	var timer := get_tree().create_timer(maxf(3.5,message.length()/8.0))
 	timer.timeout.connect(func(): if is_instance_valid(toast) and toast.text==message: toast.text=""; toast.visible=false)
 
 ## An island event's goal was met: keep the moment on screen as its souvenir
@@ -4238,6 +4398,8 @@ func _on_thief_arc_finished() -> void:
 	],Callable())
 
 func _achievement_toast(id: String) -> void:
+	# Before there is a page for them they are only kept.
+	if not Progress.has_feature("achievements"): return
 	var label := ""
 	if id.begins_with("ACH_GAME_"):
 		label=str(_definition("game-%03d"%int(id.trim_prefix("ACH_GAME_"))).get("name","小遊戲"))+"，第一張"
@@ -4612,6 +4774,7 @@ func _show_ticket() -> void:
 	marathon_button.name="MarathonStartButton"
 	marathon_button.tooltip_text="連續玩五款，比總分"
 	Collage.dress(marathon_button,"stamp",1).primary=true
+	marathon_button.visible=Progress.has_feature("marathon")
 	var groups := GridContainer.new()
 	groups.columns=2
 	groups.add_theme_constant_override("h_separation",16)
@@ -4627,9 +4790,11 @@ func _show_ticket() -> void:
 		["衣櫃與服飾店",_show_wardrobe,"換外觀、用代幣買衣服","hat"], ["切換時段",_open_time_panel_from_ticket,"從清晨到晚上都可以換","clock"],
 		["設定與輔助",_show_settings,"聲音、畫面和輔助","gear"], [lesson_label,_show_region_tutorial,"看每一款遊戲怎麼玩","book"],
 	]
+	var needs := {1:"tasks",2:"album",3:"achievements",4:"wardrobe",5:"time"}
 	for index in range(entries.size()):
+		if needs.has(index) and not Progress.has_feature(needs[index]): continue
 		var entry: Array=entries[index]
-		var button := Paper.button(str(entry[0]),entry[1],groups)
+		var button := Paper.button(str(entry[0]),_look_at.bind(needs[index],entry[1]) if needs.has(index) else entry[1],groups)
 		button.name="TicketAction%d"%index
 		button.tooltip_text=str(entry[2])
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -4672,13 +4837,13 @@ func _interact_nearest() -> void:
 func _show_controls(pad := InputPrompts.pad) -> void:
 	var body := _open("操作速查","鍵盤與手把","controls")
 	var lines := [
-		"移動：左搖桿　·　互動：A　·　返回：B　·　舉起相機：X　·　暫停：Menu",
+		"移動：左搖桿　·　互動：A　·　返回：B"+("　·　舉起相機：X" if Progress.has_feature("camera") else "")+"　·　暫停：Menu",
 		"拍照的時候：左搖桿轉方向　·　LB、RB 調遠近　·　十字鍵換姿勢　·　A 拍照",
-		"大部分的小遊戲：左搖桿或十字鍵選方向　·　動作按 A，第二個動作按 X 或 Y",
+		"小遊戲：左搖桿或十字鍵選方向　·　動作按 A，第二個動作按 X 或 Y",
 		"戰鬥的時候：X 斬擊　·　Y 重擊　·　A 或 B 閃避　·　RB 快門",
 	] if pad else [
-		"移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F　·　舉起相機：R",
-		"衣櫃：C　·　時段：T　·　員工證：M　·　暫停：Esc",
+		"移動：WASD／方向鍵　·　按住 Shift 慢走　·　互動：E　·　招呼：F"+("　·　舉起相機：R" if Progress.has_feature("camera") else ""),
+		("衣櫃：C　·　" if Progress.has_feature("wardrobe") else "")+("時段：T　·　" if Progress.has_feature("time") else "")+("員工證：M" if Progress.has_feature("ticket") else "地圖：M")+"　·　暫停：Esc",
 	]
 	body.add_child(Paper.section_title("用手把玩" if pad else "用鍵盤玩"))
 	for line: String in lines: body.add_child(Paper.label(line,20))

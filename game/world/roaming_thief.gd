@@ -155,7 +155,7 @@ func _goal() -> int:
 
 func _enabled() -> bool:
 	if catches >= _goal(): return false
-	return not is_instance_valid(_progress) or bool(_progress.settings.get(SETTING, true))
+	return not is_instance_valid(_progress) or bool(_progress.settings.get(SETTING, true)) and _progress.has_feature("thief")
 
 
 ## True while the walker is free to roam: no menu, dialogue, game, ride,

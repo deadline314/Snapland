@@ -39,6 +39,17 @@ func naming() -> bool:
 	return is_instance_valid(_named)
 
 
+## A film, the wait for one, or the name after it: whatever else has news waits.
+func busy() -> bool:
+	return running() or naming() or not waiting.is_empty()
+
+
+## Take the picture with the name away: something else needs the whole screen.
+func clear_name() -> void:
+	if naming(): _named.queue_free()
+	_named = null
+
+
 ## The opening, for the first time or again. False when it cannot be shown; the
 ## caller then goes on without it. `after` is called when the player has the park.
 func opening(after: Callable) -> bool:

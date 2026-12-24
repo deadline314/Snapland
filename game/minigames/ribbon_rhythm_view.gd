@@ -4,6 +4,7 @@ class_name RibbonRhythmView
 signal action_pressed(action: String)
 signal action_released(action: String)
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
@@ -552,6 +553,7 @@ func _draw_controls(palette: Dictionary) -> void:
 		var rect: Rect2 = CONTROL_RECTS[action]
 		var active: bool = str(_snapshot.get("hold_action", "")) == action
 		var label := "←  A / ←" if action == "left" else ("跳起  SPACE" if action == "jump" else "D / →  →")
+		if Prompts.pad: label = {"left": "←", "jump": "跳起  A", "right": "→"}[action]
 		# Physical keys that sink while held, at the same rects and labels.
 		Props.control_key(self, rect, active, {"left": "left", "jump": "up", "right": "right"}[action], label, FontProfiles.current_font(), 15)
 
@@ -577,7 +579,7 @@ func _draw_beat_guides(palette: Dictionary) -> void:
 		# Decorative lamp pulse on every beat of the groove (count-in included).
 		var beat_clock := float(_snapshot.get("elapsed", 0.0)) - float(_snapshot.get("count_in_left", 0.0)) - RibbonModel.FIRST_BEAT_TIME
 		var since := fposmod(beat_clock, BEAT_INTERVAL)
-		for index in RibbonModel.GESTURES.size():
+		for index in RibbonModel.gestures.size():
 			var after := beat_clock + RibbonModel.FIRST_BEAT_TIME - RibbonModel.cue_time(index)
 			if after >= 0.0: since = after
 		var pulse := exp(-since * 7.0)

@@ -68,6 +68,7 @@ func _run() -> void:
 	await _dispose()
 	Progress.intro_seen = true
 	Progress.prologue_seen = false
+	Progress.settings["unlock_all"] = true
 	await _spawn()
 	_check(main.boat_stage == null and main.modal_kind == "", "seen arrival never forces a boat after update")
 	var position: Transform3D = main.world.player.transform

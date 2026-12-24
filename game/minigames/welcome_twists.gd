@@ -10,6 +10,7 @@ extends RefCounted
 ## The session calls `tick` every frame and `awarded` after each payment.
 ## `offer`, `dim`, `push` and `puffs` are read back by the session and view.
 
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const AMBER := Color("#ffcf73")
 const COLD := Color("#9fdfe6")
 const ALARM := Color("#ff6a5c")
@@ -27,7 +28,7 @@ const RULES := {
 	"shadow_alignment": "燈泡快要燒掉了，越早定影加越多。",
 	"bubble_photo": "照片合格的話，泡泡吹得越小加越多。",
 	"bench_swap": "第三桌有人會反悔換條件，早一點坐好有小費。",
-	"melody_memory": "聽到一半按空白鍵就會搶拍，沒聽完的部分會加價。",
+	"melody_memory": "聽到一半就搶拍，沒聽完的部分會加價。",
 }
 const LEAK_PERIOD := 2.6
 const LEAK_WARNING := 0.45
@@ -113,7 +114,7 @@ func tick(delta: float) -> void:
 		"melody_memory":
 			var state: Dictionary = _session.melody_model.snapshot()
 			var pay := int(roundf(float(state.get("bold", 0.0)) * 100.0))
-			offer = "搶拍中 +%d%%" % pay if pay > 0 else ("按空白鍵搶拍 會加價" if str(state.phase) == "listen" else "")
+			offer = "搶拍中 +%d%%" % pay if pay > 0 else (Prompts.pick("按空白鍵搶拍 會加價", "按 A 搶拍 會加價") if str(state.phase) == "listen" else "")
 			offer_tone = AMBER if pay > 0 else COLD
 
 
