@@ -356,6 +356,9 @@ func _draw_medal_strip() -> void:
 		var at := Vector2(STRIP.position.x + STRIP.size.x * float(lines[index]) / full, STRIP.get_center().y)
 		var lit := earned > index
 		Medal.paint(self, at + Vector2(0, 2), 2.0, index + 1, lit)
+		# Its own dark tab: the picture behind may be as pale as the figures.
+		var wide := _digits.get_string_size(str(lines[index]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x if _digits != null else 30.0
+		draw_rect(Rect2(at + Vector2(34.0 - wide * 0.5 - 4.0, -24.0), Vector2(wide + 8.0, 17.0)), Color(TERM_PLATE, 0.92)) # flat: meter
 		label(at + Vector2(34, -15), str(lines[index]), 16, Medal.FACES[index + 1] if lit else TERM_DIM, 1.0, 1.0, true, _digits)
 
 

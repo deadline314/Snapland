@@ -12,22 +12,23 @@ extends Control
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const AIR_SHADER := preload("res://game/ui/minigame_atmosphere.gdshader")
 
+## Every zone's stages are painted in their own light by now, so the grade only binds
+## them together; a strong one turned them nearly black.
 ## Per-zone air: grade (shadow and light tints, how much grey keeps its colour,
 ## exposure, contrast), motes and shafts. Unknown zones use "welcome", the one
 ## place on the island that is still painted. One accent per region (art-bible).
 const THEMES := {
 	"welcome": {"shadow": Color("#25384f"), "light": Color("#fff0d2"), "keep": 0.66, "exposure": 0.88, "contrast": 1.12, "mote": Color("#ffe9b8"), "shaft": Color("#ffe3a8"), "drift": Vector2(10.0, -5.0), "count": 18},
-	# Painted dark and cold already (SG-154), like the side jobs below.
 	"harbor": {"shadow": Color("#12303a"), "light": Color("#ffe6c8"), "keep": 0.9, "exposure": 1.3, "contrast": 1.02, "mote": Color("#c9d6cf"), "shaft": Color("#ff9a3c"), "drift": Vector2(-46.0, 90.0), "count": 28},
-	"candy": {"shadow": Color("#2a2633"), "light": Color("#ffdfe6"), "keep": 0.44, "exposure": 0.88, "contrast": 1.2, "mote": Color("#ff7fae"), "shaft": Color("#ff5b98"), "drift": Vector2(4.0, -16.0), "count": 24},
+	"candy": {"shadow": Color("#2a2633"), "light": Color("#ffdfe6"), "keep": 0.8, "exposure": 1.08, "contrast": 1.06, "mote": Color("#ff7fae"), "shaft": Color("#ff5b98"), "drift": Vector2(4.0, -16.0), "count": 24},
 	"nightmarket": {"shadow": Color("#161233"), "light": Color("#ffd2ea"), "keep": 0.56, "exposure": 0.84, "contrast": 1.28, "mote": Color("#ff62c0"), "shaft": Color("#ff3fae"), "drift": Vector2(-30.0, 130.0), "count": 32},
-	"circus": {"shadow": Color("#1b1a24"), "light": Color("#eef4ff"), "keep": 0.42, "exposure": 0.98, "contrast": 1.2, "mote": Color("#dfe8f5"), "shaft": Color("#dcebff"), "drift": Vector2(-5.0, 8.0), "count": 18},
-	"toy": {"shadow": Color("#262420"), "light": Color("#ffe7b0"), "keep": 0.44, "exposure": 0.97, "contrast": 1.16, "mote": Color("#ffb02e"), "shaft": Color("#ffb02e"), "drift": Vector2(8.0, -34.0), "count": 22},
-	"garden": {"shadow": Color("#0c2420"), "light": Color("#d9ffe9"), "keep": 0.5, "exposure": 0.84, "contrast": 1.22, "mote": Color("#5df5c0"), "shaft": Color("#62e6b8"), "drift": Vector2(-5.0, -10.0), "count": 26},
-	"hotel": {"shadow": Color("#1a2b2c"), "light": Color("#e2fff8"), "keep": 0.4, "exposure": 0.88, "contrast": 1.2, "mote": Color("#d7efe8"), "shaft": Color("#c6fff0"), "drift": Vector2(3.0, 6.0), "count": 14},
-	"sky": {"shadow": Color("#26384f"), "light": Color("#ffe3c2"), "keep": 0.5, "exposure": 0.84, "contrast": 1.18, "mote": Color("#ffd2a0"), "shaft": Color("#ff9d52"), "drift": Vector2(34.0, -3.0), "count": 18},
-	"cinema": {"shadow": Color("#14182b"), "light": Color("#ffe6bd"), "keep": 0.46, "exposure": 0.86, "contrast": 1.28, "mote": Color("#ffe0a3"), "shaft": Color("#ffc46b"), "drift": Vector2(-4.0, -6.0), "count": 16},
-	"theatre": {"shadow": Color("#22090d"), "light": Color("#ffc9b8"), "keep": 0.42, "exposure": 0.82, "contrast": 1.3, "mote": Color("#ff6a55"), "shaft": Color("#ff3b30"), "drift": Vector2(-3.0, -8.0), "count": 14},
+	"circus": {"shadow": Color("#1b1a24"), "light": Color("#eef4ff"), "keep": 0.9, "exposure": 1.24, "contrast": 1.02, "mote": Color("#dfe8f5"), "shaft": Color("#dcebff"), "drift": Vector2(-5.0, 8.0), "count": 18},
+	"toy": {"shadow": Color("#262420"), "light": Color("#ffe7b0"), "keep": 0.9, "exposure": 1.2, "contrast": 1.02, "mote": Color("#ffb02e"), "shaft": Color("#ffb02e"), "drift": Vector2(8.0, -34.0), "count": 22},
+	"garden": {"shadow": Color("#0c2420"), "light": Color("#d9ffe9"), "keep": 0.9, "exposure": 1.16, "contrast": 1.02, "mote": Color("#5df5c0"), "shaft": Color("#62e6b8"), "drift": Vector2(-5.0, -10.0), "count": 26},
+	"hotel": {"shadow": Color("#1a2b2c"), "light": Color("#e2fff8"), "keep": 0.9, "exposure": 1.2, "contrast": 1.02, "mote": Color("#d7efe8"), "shaft": Color("#c6fff0"), "drift": Vector2(3.0, 6.0), "count": 14},
+	"sky": {"shadow": Color("#26384f"), "light": Color("#ffe3c2"), "keep": 0.92, "exposure": 1.12, "contrast": 1.02, "mote": Color("#ffd2a0"), "shaft": Color("#ff9d52"), "drift": Vector2(34.0, -3.0), "count": 18},
+	"cinema": {"shadow": Color("#14182b"), "light": Color("#ffe6bd"), "keep": 0.85, "exposure": 1.08, "contrast": 1.08, "mote": Color("#ffe0a3"), "shaft": Color("#ffc46b"), "drift": Vector2(-4.0, -6.0), "count": 16},
+	"theatre": {"shadow": Color("#22090d"), "light": Color("#ffc9b8"), "keep": 0.8, "exposure": 1.08, "contrast": 1.08, "mote": Color("#ff6a55"), "shaft": Color("#ff3b30"), "drift": Vector2(-3.0, -8.0), "count": 14},
 	"island": {"shadow": Color("#0f1b26"), "light": Color("#fff4e4"), "keep": 0.9, "exposure": 1.0, "contrast": 1.04, "mote": Color("#c7d8dc"), "shaft": Color("#9fc4c9"), "drift": Vector2(-18.0, 40.0), "count": 16},
 	# The rebuilt night market paintings are dark already; this keeps their neon and adds rain.
 	"blackmarket": {"shadow": Color("#191436"), "light": Color("#ffe3f2"), "keep": 0.94, "exposure": 1.22, "contrast": 1.02, "mote": Color("#ff8fd0"), "shaft": Color("#ff3fae"), "drift": Vector2(-30.0, 130.0), "count": 20},
