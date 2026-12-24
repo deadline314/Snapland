@@ -4,6 +4,7 @@ extends Control
 ## Falls back to the saved still when the replay or picture is unavailable.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Collage = preload("res://game/ui/collage_kit.gd")
 const DESIGN := Vector2(1280, 720)
 const LEAD_IN := 0.35
 const PLAY_SECONDS := 2.6
@@ -46,11 +47,14 @@ func _ready() -> void:
 	add_child(center)
 	var panel := PanelContainer.new()
 	panel.name = "FailReplayPanel"
-	panel.add_theme_stylebox_override("panel", Paper.plaque())
 	center.add_child(panel)
+	Collage.sheet(panel)
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 24)
+	panel.add_child(margin)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
-	panel.add_child(body)
+	margin.add_child(body)
 	var heading := HBoxContainer.new()
 	body.add_child(heading)
 	var title := Paper.label(_title, 24)

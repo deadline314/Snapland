@@ -2,7 +2,9 @@ extends RefCounted
 ## Phase picker and optional, location-gated time-postcard collection panel.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Collage = preload("res://game/ui/collage_kit.gd")
 const TimeOfDay = preload("res://game/core/time_of_day.gd")
+const TAPE_ROOM := 14.0
 
 var host: Node
 var body: VBoxContainer
@@ -58,21 +60,30 @@ func open(
 
 
 func _build() -> void:
-	# Keep phase choices and the selected postcard in a fixed, non-scrolling page.
+	# One fixed, non-scrolling page: the taped photo of the chosen phase on the
+	# left, the four phases as a list on the right.
 	phase_summary = Paper.label("", 25)
 	phase_summary.tooltip_text = "只會換光線，不影響進度。"
+	# The lit line in the list says the same; a very low window needs the room.
+	phase_summary.visible = body.get_viewport_rect().size.y * Paper.physical_scale(body) >= 520.0
 	body.add_child(phase_summary)
-	var choices := GridContainer.new()
-	choices.columns = 2
-	choices.add_theme_constant_override("h_separation", 8)
-	choices.add_theme_constant_override("v_separation", 8)
-	body.add_child(choices)
+	var spread := HBoxContainer.new()
+	spread.name = "TimeSpread"
+	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spread.add_theme_constant_override("separation", 26)
+	body.add_child(spread)
+	var choices := VBoxContainer.new()
+	choices.name = "TimePhaseList"
+	choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choices.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	choices.add_theme_constant_override("separation", 6)
 	phase_buttons.clear()
 	for phase: Dictionary in TimeOfDay.PHASES:
 		var phase_id := str(phase.id)
 		var button := Paper.button("%s  ·  %s" % [str(phase.label), str(phase.clock)], func(): _choose_phase(phase_id), choices)
 		button.name = "TimePhase_%s" % phase_id
 		button.toggle_mode = true
+		button.custom_minimum_size.y = 52
 		phase_buttons[phase_id] = button
 	postcard_scroll = ScrollContainer.new()
 	postcard_scroll.name = "TimePostcardScroll"
@@ -81,7 +92,9 @@ func _build() -> void:
 	postcard_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	postcard_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	postcard_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(postcard_scroll)
+	postcard_scroll.size_flags_stretch_ratio = 1.25
+	spread.add_child(postcard_scroll)
+	spread.add_child(choices)
 	postcard_content = VBoxContainer.new()
 	postcard_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	postcard_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -93,6 +106,8 @@ func _build() -> void:
 	postcard_grid = GridContainer.new()
 	postcard_grid.name = "SelectedTimePostcard"
 	postcard_grid.columns = 1
+	postcard_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	postcard_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	postcard_grid.add_theme_constant_override("h_separation", 8)
 	postcard_grid.add_theme_constant_override("v_separation", 8)
 	postcard_content.add_child(postcard_grid)
@@ -116,27 +131,52 @@ func _refresh_postcard_cards() -> void:
 	var card := PanelContainer.new()
 	card.name = "TimePostcardDetail"
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", Paper.plaque(Paper.FRAME if earned else Paper.DEEP))
-	var card_body := HBoxContainer.new()
-	card_body.add_theme_constant_override("separation", 12)
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# The tape sticks out above the print, so the print starts a little lower.
+	var room := StyleBoxEmpty.new()
+	room.content_margin_left = 14
+	room.content_margin_right = 14
+	room.content_margin_top = TAPE_ROOM + 14
+	room.content_margin_bottom = 8
+	card.add_theme_stylebox_override("panel", room)
+	card.draw.connect(_draw_print.bind(card, earned))
+	var card_body := VBoxContainer.new()
+	card_body.add_theme_constant_override("separation", 6)
 	card.add_child(card_body)
 	var image := _load_frame(str(frame_paths.get(current_phase, "")))
 	if image != null:
 		var thumbnail := TextureRect.new()
 		thumbnail.texture = image
-		thumbnail.custom_minimum_size = Vector2(178, 72)
+		thumbnail.custom_minimum_size = Vector2(0, 40)
+		thumbnail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_body.add_child(thumbnail)
 	else:
-		card_body.add_child(Paper.icon("album" if earned else "ticket", 48, Paper.TEAL if earned else Paper.DEAD_INK))
-	var copy := VBoxContainer.new()
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var mark := Paper.icon("album" if earned else "ticket", 40, Paper.TEAL if earned else Paper.WOOD)
+		mark.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		mark.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+		card_body.add_child(mark)
+	var copy := HBoxContainer.new()
+	copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	copy.add_theme_constant_override("separation", 14)
 	card_body.add_child(copy)
-	copy.add_child(Paper.label("%s · %s" % [str(phase.label), str(phase.clock)], 20, Paper.TEAL))
-	copy.add_child(Paper.label("拍到了" if earned else "還沒拍", 16))
+	for line: Label in [Paper.label("%s · %s" % [str(phase.label), str(phase.clock)], 20, Paper.INK), Paper.label("拍到了" if earned else "還沒拍", 16, Paper.TEAL if earned else Paper.DEAD_INK)]:
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		copy.add_child(line)
 	postcard_grid.add_child(card)
+
+## A white print held by one strip of tape, or the pencilled place it will go.
+func _draw_print(card: Control, earned: bool) -> void:
+	var sheet := Rect2(6, TAPE_ROOM, card.size.x - 12, card.size.y - TAPE_ROOM - 6)
+	if not earned:
+		Collage.dashes(card, sheet, Paper.WOOD)
+		return
+	Paper.Board.lift(card.get_canvas_item(), sheet, 6.0)
+	card.draw_rect(sheet, Paper.TICKET)
+	Collage.tape(card, Vector2(sheet.get_center().x, sheet.position.y), 110.0, 0.03, Paper.TAPES[0])
 
 
 func _choose_phase(phase_id: String) -> void:
@@ -183,6 +223,7 @@ func _refresh() -> void:
 		var button: Button = phase_buttons[phase_id]
 		button.button_pressed = phase_id == current_phase
 		button.disabled = phase_id == current_phase
+		Paper.set_button_role(button, "tab_selected" if phase_id == current_phase else "tab_idle")
 	_refresh_postcard_cards()
 	if collect_button == null:
 		return

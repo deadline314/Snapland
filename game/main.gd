@@ -4261,7 +4261,7 @@ func _menu_preferred_size(kind: String) -> Vector2:
 	if kind=="album": return Vector2(1200,660)
 	if kind=="rift": return Vector2(908, 554)
 	if kind=="job": return Vector2(860, 590)
-	if kind=="time": return Vector2(1000,500)
+	if kind=="time": return Vector2(1000,590)
 	if kind=="wardrobe": return Vector2(1080,650)
 	if kind=="tasks": return Vector2(1040,650)
 	if kind=="map": return Vector2(1200,650)

@@ -237,6 +237,21 @@ static func tape_bar(canvas: CanvasItem, area: Rect2, tone: Color, share := 1.0)
 	canvas.draw_colored_polygon(PackedVector2Array([a + Vector2(0, 3), a + Vector2(4, 0), a + Vector2(wide, 2), a + Vector2(wide - 4, b * 0.52), a + Vector2(wide - 1, b - 2), a + Vector2(3, b), a + Vector2(1, b * 0.5)]), tone)
 
 
+## One loose album page. A second sheet peeps out underneath; two strips of tape
+## hold it to whatever it lies on.
+static func page(canvas: CanvasItem, body: Rect2) -> void:
+	var item := canvas.get_canvas_item()
+	Paper.Board.lift(item, body, 16.0)
+	canvas.draw_set_transform(Vector2(3, 5), 0.006, Vector2.ONE)
+	canvas.draw_rect(body, Paper.FRAME.darkened(0.12))
+	canvas.draw_set_transform(Vector2.ZERO)
+	canvas.draw_rect(body, Paper.FRAME)
+	Paper.Board.grain(item, body)
+	canvas.draw_rect(body, Color(Paper.WOOD, 0.5), false, 1.0)
+	tape(canvas, Vector2(body.position.x + 70.0, body.position.y - 7.0), 116.0, -0.05, Paper.TAPES[0])
+	tape(canvas, Vector2(body.end.x - 80.0, body.position.y - 6.0), 104.0, 0.05, Paper.TAPES[1])
+
+
 ## Pencilled place for something that is not there yet.
 static func dashes(canvas: CanvasItem, area: Rect2, tone: Color) -> void:
 	for side: Array in [[area.position, Vector2(area.end.x, area.position.y)], [Vector2(area.end.x, area.position.y), area.end], [area.end, Vector2(area.position.x, area.end.y)], [Vector2(area.position.x, area.end.y), area.position]]:
@@ -597,18 +612,7 @@ class Item extends Control:
 			draw_string(font, Vector2(size.x - wide, size.y * 0.5 + small * 0.36).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Paper.WOOD)
 
 	func _draw_sheet() -> void:
-		var item := get_canvas_item()
-		var body := Rect2(Vector2.ZERO, size)
-		# A second sheet peeps out underneath; two strips of tape hold the page.
-		Paper.Board.lift(item, body, 16.0)
-		draw_set_transform(Vector2(3, 5), 0.006, Vector2.ONE)
-		draw_rect(body, Paper.FRAME.darkened(0.12))
-		draw_set_transform(Vector2.ZERO)
-		draw_rect(body, Paper.FRAME)
-		Paper.Board.grain(item, body)
-		draw_rect(body, Color(Paper.WOOD, 0.5), false, 1.0)
-		Kit.tape(self, Vector2(70.0, -7.0), 116.0, -0.05, Paper.TAPES[0])
-		Kit.tape(self, Vector2(size.x - 80.0, -6.0), 104.0, 0.05, Paper.TAPES[1])
+		Kit.page(self, Rect2(Vector2.ZERO, size))
 
 	func _draw_scan() -> void:
 		var y := roundf(size.y * lift)

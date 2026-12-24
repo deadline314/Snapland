@@ -9,12 +9,13 @@ signal again
 signal eased(on: bool)
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Collage = preload("res://game/ui/collage_kit.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
 const Contracts = preload("res://game/combat/data/contracts.gd")
-const INK := Color("#ece4cf")
-const DIM := Color("#8d9a9a")
-const PARTS := Color("#ffb45a")
-const FILM := Color("#6fdcff")
+const INK := Paper.INK
+const DIM := Paper.TEAL
+const PARTS := Color("#a4530f")
+const FILM := Color("#1d6a80")
 const RANK_TONES := {"S": Color("#ffd35a"), "A": Color("#ff8a4a"), "B": Color("#7fd0d8"), "C": Color("#9aa6a6")}
 const COUNT_SECONDS := 0.7
 
@@ -23,6 +24,8 @@ var report: Dictionary = {}
 var ledger: Dictionary = {}
 var calm := false
 var _age := 0.0
+## The dimmed fight and the album page, under the words this control draws.
+var _page: Control
 var _bar: HBoxContainer
 var _ease: CheckButton
 
@@ -39,6 +42,12 @@ func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: Str
 	report = gained
 	ledger = saved
 	set_meta("title", title)
+	_page = Control.new()
+	_page.name = "ResultsPage"
+	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page.show_behind_parent = true
+	_page.draw.connect(_draw_page)
+	add_child(_page)
 	_bar = HBoxContainer.new()
 	_bar.add_theme_constant_override("separation", 14)
 	add_child(_bar)
@@ -63,6 +72,8 @@ func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: Str
 
 func _place() -> void:
 	var unit := size.y / 720.0
+	_page.scale = Vector2.ONE * unit
+	_page.queue_redraw()
 	_bar.scale = Vector2.ONE * unit
 	_bar.position = Vector2(size.x * 0.5 + 6.0 * unit, 560.0 * unit)
 	if _ease != null:
@@ -73,6 +84,22 @@ func _place() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if _age < 3.0: queue_redraw()
+	if _age < 0.3 and _page != null: _page.queue_redraw()
+
+
+func _slide() -> float:
+	return 1.0 if calm else ease(clampf(_age / 0.22, 0.0, 1.0), 0.3)
+
+
+func _card(area: Vector2) -> Rect2:
+	return Rect2(area.x * 0.5 - 60.0 + (1.0 - _slide()) * 300.0, 96, 560, 528)
+
+
+func _draw_page() -> void:
+	if size.y < 2.0: return
+	var area := size * 720.0 / size.y
+	_page.draw_rect(Rect2(Vector2.ZERO, area), Color(0.01, 0.02, 0.03, 0.55 * _slide()))
+	Collage.page(_page, _card(area))
 
 
 func _draw() -> void:
@@ -80,11 +107,7 @@ func _draw() -> void:
 	var unit := size.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * unit)
 	var area := size / unit
-	var slide := 1.0 if calm else ease(clampf(_age / 0.22, 0.0, 1.0), 0.3)
-	draw_rect(Rect2(Vector2.ZERO, area), Color(0.01, 0.02, 0.03, 0.55 * slide))
-	var card := Rect2(area.x * 0.5 - 60.0 + (1.0 - slide) * 300.0, 96, 560, 528)
-	draw_rect(card, Color("#0a1013", 0.94))
-	draw_rect(Rect2(card.position, Vector2(6, card.size.y)), Color("#ff4a36") if not outcome.cleared else Color("#ffb262"))
+	var card := _card(area)
 	var x := card.position.x + 34.0
 	_words(Vector2(x, 146), str(get_meta("title")), 26, INK, true)
 	if outcome.cleared: _draw_rank(Vector2(area.x * 0.5 - 250.0, 340), str(outcome.rank))
@@ -116,16 +139,16 @@ func _numbers() -> Array:
 	return [
 		["時間", "%d.%d 秒" % [int(outcome.seconds), int(fmod(outcome.seconds, 1.0) * 10.0)], INK],
 		["最長連段", str(int(outcome.max_combo)), INK],
-		["被打到", "%d 次" % hits if hits > 0 else "0", INK if hits > 0 else Color("#ffd35a")],
+		["被打到", "%d 次" % hits if hits > 0 else "0", INK if hits > 0 else Paper.GOLD],
 	]
 
 
 func _notes() -> Array:
 	var notes: Array = []
 	if int(outcome.get("dropped_parts", 0)) > 0: notes.append(["有 %d 個零件掉在原地，回去就撿得到。" % int(outcome.dropped_parts), PARTS])
-	if not str(report.get("contract", "")).is_empty(): notes.append(["懸賞完成：%s" % Contracts.TABLE[report.contract].name, Color("#ffd35a")])
-	elif report.get("new_best", false): notes.append(["你破紀錄了", Color("#ffd35a")])
-	elif report.get("first", false): notes.append(["你第一次打贏這裡", Color("#ffd35a")])
+	if not str(report.get("contract", "")).is_empty(): notes.append(["懸賞完成：%s" % Contracts.TABLE[report.contract].name, Paper.GOLD])
+	elif report.get("new_best", false): notes.append(["你破紀錄了", Paper.GOLD])
+	elif report.get("first", false): notes.append(["你第一次打贏這裡", Paper.GOLD])
 	var names: Array = outcome.get("names", [])
 	if not names.is_empty():
 		var list := PackedStringArray()
@@ -142,14 +165,14 @@ func _draw_goal(at: Vector2) -> void:
 	var short := int(goal.parts) + int(goal.film)
 	var full := maxi(1, int(row.parts) + int(row.film))
 	if short == 0:
-		_words(at, "可以買「%s」了，去廣場西邊的員工宿舍" % row.name, 20, Color("#ffd35a"))
+		_words(at, "可以買「%s」了，去廣場西邊的員工宿舍" % row.name, 20, Paper.GOLD)
 	else:
 		var lack := PackedStringArray()
 		if int(goal.parts) > 0: lack.append("零件 %d" % int(goal.parts))
 		if int(goal.film) > 0: lack.append("底片 %d" % int(goal.film))
 		_words(at, "還差%s，就能買「%s」" % ["、".join(lack), row.name], 20, INK)
-	draw_rect(Rect2(at + Vector2(0, 14), Vector2(492, 8)), Color("#1a2226"))
-	draw_rect(Rect2(at + Vector2(0, 14), Vector2(492.0 * (1.0 - float(short) / full), 8)), Color("#ffd35a") if short == 0 else PARTS)
+	draw_rect(Rect2(at + Vector2(0, 14), Vector2(492, 8)), Paper.OUTLINE)
+	draw_rect(Rect2(at + Vector2(0, 14), Vector2(492.0 * (1.0 - float(short) / full), 8)), Paper.GOLD if short == 0 else PARTS)
 
 
 func _draw_rank(at: Vector2, rank: String) -> void:
@@ -161,7 +184,7 @@ func _draw_rank(at: Vector2, rank: String) -> void:
 	var wide := font.get_string_size(rank, HORIZONTAL_ALIGNMENT_LEFT, -1, extent).x
 	draw_string_outline(font, at + Vector2(-wide * 0.5, extent * 0.36), rank, HORIZONTAL_ALIGNMENT_LEFT, -1, extent, 22, Color(0.01, 0.02, 0.03, t))
 	draw_string(font, at + Vector2(-wide * 0.5, extent * 0.36), rank, HORIZONTAL_ALIGNMENT_LEFT, -1, extent, Color(tone, t))
-	_words(at + Vector2(-46, 150), "評價", 22, Color(DIM, t))
+	_words(at + Vector2(-46, 150), "評價", 22, Color(Paper.ON_ACCENT, t))
 
 
 func _words(at: Vector2, text: String, extent: int, tone: Color, title := false) -> void:

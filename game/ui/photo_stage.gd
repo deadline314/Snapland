@@ -3,6 +3,8 @@ extends Control
 ## standing in it. Only the lens in the flower, the shadow on the board and the
 ## borrowed standee move.
 
+const Paper = preload("res://game/ui/paper_ui.gd")
+const EDGE := 10.0
 const Poses = preload("res://game/photo/pose_book.gd")
 const CharacterAnimationLibrary = preload("res://game/world/character_animation_library.gd")
 const ART := {
@@ -90,6 +92,8 @@ func _draw() -> void:
 		"bench":
 			if borrowed and _standee != null: _stand(_standee, area, SEAT, 0.42)
 	_stand(hero, area, FEET.get(kind, Vector2(0.27, 0.9)), 0.6)
+	# The white edge of a print, like every other photo in the album.
+	draw_rect(Rect2(Vector2.ZERO, size).grow(-EDGE * 0.5), Paper.TICKET, false, EDGE)
 
 
 ## A figure on its feet at `at`, `tall` of the picture high.

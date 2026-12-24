@@ -6,10 +6,9 @@ const Take = preload("res://game/story/postcard_take.gd")
 const Stage = preload("res://game/ui/postcard_stage.gd")
 const Stops = preload("res://game/story/postcard_stops.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
-const MIDNIGHT := Color("#0b0e11")
-const CREAM := Color("#e8dcc0")
-const MINT := Color("#a9bda6")
-const HONEY := Color("#f3b453")
+const PrintPage = preload("res://game/ui/print_page.gd")
+const HintLine = preload("res://game/ui/hint_line.gd")
+var _page: PrintPage
 var take: Take
 var stage: Stage
 var replay := false
@@ -39,21 +38,24 @@ func setup(stop: Dictionary, world: Node3D, audio: Node, roles: Dictionary, view
 	name = "PostcardPanel"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_page = PrintPage.new()
+	add_child(_page)
 	stage = Stage.new()
 	stage.name = "PostcardStage"
 	stage.setup(take, world, roles, quiet)
 	add_child(stage)
-	_title = _label(stop.title, CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-	_place = _label(Stops.TYPES[stop.kind] + "  /  " + str(stop.spot), MINT, HORIZONTAL_ALIGNMENT_LEFT)
-	_counter = _label("", HONEY, HORIZONTAL_ALIGNMENT_RIGHT)
-	_prompt = _label("", CREAM, HORIZONTAL_ALIGNMENT_CENTER)
-	_hint = _label("", MINT, HORIZONTAL_ALIGNMENT_CENTER)
+	_title = _label(stop.title, Paper.PAPER, HORIZONTAL_ALIGNMENT_CENTER)
+	_place = _label(Stops.TYPES[stop.kind] + "  /  " + str(stop.spot), Paper.TEAL, HORIZONTAL_ALIGNMENT_LEFT)
+	_counter = _label("", Paper.GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+	_prompt = _label("", Paper.PAPER, HORIZONTAL_ALIGNMENT_CENTER)
+	_hint = _label("", Paper.TEAL, HORIZONTAL_ALIGNMENT_CENTER)
 	_cancel = _button("返回", "Esc · 我不拍了", _leave)
 	_again = _button("重來", "從頭再來一次", _reset)
 	_left = _button("◀", "往左邊", _move.bind(Vector2i.LEFT))
 	_right = _button("▶", "往右邊", _move.bind(Vector2i.RIGHT))
 	_confirm = _button("", "空白鍵或手把 A", confirm)
 	_confirm.name = "PostcardConfirm"
+	Paper.set_button_role(_confirm, "primary")
 	_nick = LineEdit.new()
 	_nick.name = "GuestCredit"
 	_nick.max_length = 10
@@ -88,27 +90,33 @@ func _layout() -> void:
 		return
 	var s := clampf(float(Progress.settings.ui_scale), 0.8, 1.25)
 	var font := clampi(roundi(21 * s), 17, 25 if size.x >= 960 else 20)
-	var header := 64.0 if size.y >= 650 else 53.0
-	var footer := 166.0 if size.y >= 650 else 153.0
+	# The menu's hint line has the bottom of the screen.
+	var foot := size.y - HintLine.reserve() / (Paper.physical_scale(self) if is_inside_tree() else 1.0)
+	var header := 72.0 if foot >= 620 else 58.0
+	var footer := 172.0 if foot >= 620 else 159.0
 	if _nick.visible:
 		footer += 49
-	var extent := minf(1040, minf(size.x - 64, maxf(150, size.y - header - footer) * 16 / 9))
+	var extent := minf(1040, minf(size.x - 64, maxf(150, foot - header - footer) * 16 / 9))
 	var width := maxf(160, floorf(extent / 16) * 16)
 	var mid := size.x * 0.5
-	var top := header + floorf((size.y - header - footer - width * 9 / 16) * 0.5)
+	var top := header + floorf((foot - header - footer - width * 9 / 16) * 0.5)
 	stage.position = Vector2(mid - width * 0.5, top).round()
 	stage.size = Vector2(width, width * 9 / 16)
 	var text_width := minf(size.x - 48, 1100)
 	var side := text_width * 0.28
 	var left := mid - text_width * 0.5
-	_set_box(_place, Rect2(left, 0, side, top), font - 3)
-	_set_box(_title, Rect2(left + side, 0, text_width - 2 * side, top), font + 3)
-	_set_box(_counter, Rect2(size.x - left - side, 0, side, top), font - 1)
-	var y := top + stage.size.y + 6
+	# The heading stops where the tape on the print begins.
+	var heading := top - PrintPage.EDGE - PrintPage.TAB - 8.0
+	# The corner tapes come down to the heading; its ends step inside them.
+	var tuck := 112.0
+	_set_box(_place, Rect2(left + tuck, 8, side - tuck, heading), font - 3)
+	_set_box(_title, Rect2(left + side, 8, text_width - 2 * side, heading), font + 3)
+	_set_box(_counter, Rect2(size.x - left - side, 8, side - tuck, heading), font - 1)
+	var y := top + stage.size.y + 12
 	_set_box(_prompt, Rect2(left, y, text_width, 47), font)
 	_set_box(_hint, Rect2(left, y + 45, text_width, 30), font - 3)
 	_set_box(_nick, Rect2(mid - 151, y + 78, 302, 44), font - 2)
-	var row_y := size.y - (70 if size.y >= 650 else 63)
+	var row_y := foot - (62 if foot >= 620 else 58)
 	var half := minf(size.x * 0.5 - 20, 482)
 	var confirm_w := minf(310, 0.62 * half)
 	var tab := minf(131, half * 0.30)
@@ -117,26 +125,14 @@ func _layout() -> void:
 	_set_box(_confirm, Rect2(mid - confirm_w / 2, row_y, confirm_w, 48), font)
 	_set_box(_left, Rect2(mid - confirm_w / 2 - 84, row_y, 74, 48), font)
 	_set_box(_right, Rect2(mid + confirm_w / 2 + 10, row_y, 74, 48), font)
-	queue_redraw()
+	var reach := minf(mid - 8, text_width * 0.5 + 28)
+	_page.arrange(Rect2(mid - reach, 8, reach * 2, foot - 10), stage.get_rect())
 
 
 func _set_box(control: Control, rect: Rect2, font_size: int) -> void:
 	control.add_theme_font_size_override("font_size", font_size)
 	control.position = rect.position.round()
 	control.size = rect.size.floor()
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), MIDNIGHT)
-	if stage == null:
-		return
-	var card := stage.get_rect()
-	for x in [card.position.x, card.end.x]:
-		var side := -1 if x < size.x * 0.5 else 1
-		for i in range(0, int(card.size.y) - 20, 28):
-			draw_rect(Rect2(x + side * 28 - 6, card.position.y + i + 5, 12, 17), Color("#1a2228"))
-	draw_rect(card.grow(12), Color("#050709"))
-	draw_rect(card.grow(8), Paper.TICKET)
 
 
 func _refresh() -> void:
@@ -174,7 +170,7 @@ func _refresh() -> void:
 	if not take.tip.is_empty():
 		help = take.tip
 	_hint.text = help
-	_hint.add_theme_color_override("font_color", MINT if take.tip.is_empty() else HONEY)
+	_hint.add_theme_color_override("font_color", Paper.TEAL if take.tip.is_empty() else Paper.GOLD)
 	stage.refresh()
 	_layout()
 

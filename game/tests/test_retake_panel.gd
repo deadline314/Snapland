@@ -15,6 +15,14 @@ func _initialize() -> void:
 func check(ok: bool, message: String) -> void:
 	if not ok: failures.append(message)
 
+## The print on the page is where the preview shows its picture.
+func print_fits(panel: Control) -> bool:
+	var view: TextureRect = panel._preview
+	var picture := view.texture.get_size()
+	var shown := picture * minf(view.size.x / picture.x, view.size.y / picture.y)
+	var area := Rect2(view.global_position - panel.global_position + (view.size - shown) * 0.5, shown)
+	return area.size.x > 8.0 and panel._page.photo.is_equal_approx(area)
+
 func _run() -> void:
 	var script = load("res://game/ui/retake_panel.gd")
 	check(script != null, "retake panel script exists")
@@ -70,6 +78,8 @@ func _run() -> void:
 	await process_frame
 	check(panel._definition.id == "game-013" and panel._devil, "target is immutable including caller mutation/repeated setup")
 	check(root.gui_get_focus_owner() == panel._next, "opening focuses sequential next button")
+	for turn in range(4): await process_frame
+	check(print_fits(panel), "the white edge lies around the demonstration picture")
 	var captures: Array = []
 	var closes: Array = []
 	panel.capture_requested.connect(func(image: Image): captures.append(image))

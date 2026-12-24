@@ -11,7 +11,7 @@ var options := {"screens": "", "text": "1.0", "still": "0", "region": "", "night
 var main: Node
 var out := ""
 
-const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "wardrobe", "time", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow"]
+const ALL := ["title", "hud", "hud_busy", "coach", "dialogue", "dialogue_cast", "dialogue_player", "pause", "map", "map_region", "album", "album_page", "viewer", "settings", "settings_play", "settings_display", "settings_controls", "settings_combat", "defeat", "combat_pause", "wardrobe", "time", "time_booth", "time_taken", "ticket", "achievements", "tasks", "quest", "controls", "game_info", "game_rules", "result", "result_arcade", "marathon", "rift", "region_games", "explore", "tutorial", "session", "session_plain", "arrival", "confirm", "explore_flower", "explore_shadow", "party", "party_invitation", "finale", "postcard", "postcard_visit", "visit_photo", "retake", "retake_set", "retake_practice", "job", "job_result", "marathon_result", "region_tutorials", "strip", "invite", "fail_replay", "camera"]
 
 
 func _ready() -> void:
@@ -73,6 +73,7 @@ func _reset() -> void:
 	for attempt in 3:
 		if main.modal_kind != "": main._close()
 	main.toast.visible = false
+	for extra in get_tree().get_nodes_in_group("ui_tour_extra"): extra.queue_free()
 
 
 ## Real island views stand in for the walker's own photos.
@@ -190,10 +191,18 @@ func _open_settings_combat() -> void:
 ## The card after a lost fight, on its own.
 func _open_defeat() -> void:
 	var card := preload("res://game/combat/combat_results.gd").new()
+	card.add_to_group("ui_tour_extra")
 	card.calm = true
 	card.theme = preload("res://game/ui/paper_ui.gd").theme()
 	main.ui.add_child(card)
 	card.build({"cleared": false, "seconds": 41.6, "max_combo": 17, "hits_taken": 9, "dropped_parts": 4, "names": []}, {"parts": 0, "film": 1}, Progress.refit, "倒影大道．第三班", true, true)
+
+func _open_combat_pause() -> void:
+	var card := preload("res://game/combat/combat_pause.gd").new()
+	card.add_to_group("ui_tour_extra")
+	card.theme = preload("res://game/ui/paper_ui.gd").theme()
+	main.ui.add_child(card)
+	card.build({"name": "倒影大道．第三班"}, {"modules": []})
 
 func _open_settings_play() -> void:
 	await _settings_tab("play")
@@ -210,6 +219,19 @@ func _open_wardrobe() -> void:
 
 func _open_time() -> void:
 	main._show_time_panel()
+
+## At the guide's booth the page also offers to take the picture.
+func _open_time_booth() -> void:
+	for point: Dictionary in main.world.points:
+		if point.id == "guide": main.world.player.position = point.position + Vector3(0, 0.3, 0.3)
+	await get_tree().create_timer(0.5).timeout
+	main._show_time_panel()
+	await get_tree().create_timer(0.5).timeout
+
+func _open_time_taken() -> void:
+	await _open_time_booth()
+	main.time_panel.collect_button.pressed.emit()
+	await get_tree().create_timer(3.0).timeout
 
 func _open_ticket() -> void:
 	main._show_ticket()
@@ -281,3 +303,73 @@ func _open_confirm() -> void:
 	main.show_title()
 	await _frames(4)
 	(main.title_screen.find_child("TitleNew", true, false) as Button).pressed.emit()
+
+func _open_party() -> void:
+	main._start_ensemble(main.ClosingPartyPanel.new(), "party")
+
+func _open_party_invitation() -> void:
+	main._start_party()
+
+func _open_finale() -> void:
+	main._start_ensemble(main.FinalePanel.new(), "finale")
+
+func _open_postcard() -> void:
+	main._open_postcard(main.PostcardStops.for_region("harbor")[1])
+
+## The other kind of stop: a talk that ends in a group picture.
+func _open_postcard_visit() -> void:
+	for stop: Dictionary in main.PostcardStops.for_region("harbor"):
+		if stop.kind == "story":
+			main._open_postcard(stop)
+			return
+
+## Only the bar and the finder marks; the greeting itself needs its district.
+func _open_visit_photo() -> void:
+	main.hud.hide()
+	main.modal_kind = "visit_photo"
+	main.visit_photo_panel = main.RegionalVisitPhotoPanel.new()
+	main.visit_photo_panel.photo_title = "跟阿浪合照"
+	main.ui.add_child(main.visit_photo_panel)
+
+func _open_retake() -> void:
+	Progress.mark_game_attempted("game-001")
+	main._request_retake("game-001", true)
+
+func _open_retake_set() -> void:
+	Progress.mark_game_attempted("game-001")
+	main._request_retake("game-001", true)
+	await _frames(2)
+	main.retake_panel._next_step()
+
+func _open_retake_practice() -> void:
+	main._request_retake("game-011", false)
+
+func _open_job() -> void:
+	main._open_job(str(main.SideJobs.all()[0].id))
+
+func _open_job_result() -> void:
+	main._job_finished({"game_id": str(main.SideJobs.all()[0].id), "score": 860, "success": true, "score_summary": {"arcade": true, "medal": 2, "total": 860, "verdict": "老闆說你明天可以再來。", "rows": []}})
+
+func _open_marathon_result() -> void:
+	main.marathon = {"games": [], "index": 5, "total": 3100, "scores": [], "medals": [], "lines": [900, 1800, 2700]}
+	main._finish_marathon()
+
+func _open_region_tutorials() -> void:
+	main._show_region_tutorial()
+
+func _open_strip() -> void:
+	main._strip_finished({"game_id": "game-009", "strip": {"kept": 14, "medal": 1}, "score_summary": {"arcade": true, "medal": 1, "total": 14, "verdict": "你一共拍成了 14 格。", "rows": []}})
+
+func _open_invite() -> void:
+	main._show_game_info("game-002")
+
+func _open_fail_replay() -> void:
+	var viewer := preload("res://game/ui/fail_replay_viewer.gd").new()
+	viewer.setup("接飛盤", ImageTexture.create_from_image(get_viewport().get_texture().get_image()), {}, null, null)
+	main.overlay.show()
+	main._show_album()
+	main.overlay.add_child(viewer)
+
+func _open_camera() -> void:
+	main._raise_camera()
+	await _frames(20)

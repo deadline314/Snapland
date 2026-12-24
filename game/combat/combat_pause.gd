@@ -6,6 +6,7 @@ signal restart
 signal leave
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Collage = preload("res://game/ui/collage_kit.gd")
 const Pad = preload("res://game/combat/combat_input.gd")
 const Moves = preload("res://game/combat/data/hero_moves.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
@@ -24,8 +25,16 @@ func build(encounter: Dictionary, loadout: Dictionary) -> void:
 	var middle := CenterContainer.new()
 	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(middle)
-	var page := Paper.card(middle, Color("#10181b"), 14)
-	page.get_parent().custom_minimum_size = Vector2(880, 0)
+	var sheet := PanelContainer.new()
+	sheet.custom_minimum_size = Vector2(880, 0)
+	middle.add_child(sheet)
+	Collage.sheet(sheet)
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + side, 26)
+	sheet.add_child(margin)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 14)
+	margin.add_child(page)
 	page.add_child(Paper.label(str(encounter.get("name", "暫停")), 30))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 40)
@@ -37,7 +46,7 @@ func build(encounter: Dictionary, loadout: Dictionary) -> void:
 		var names := PackedStringArray()
 		for id: String in worn:
 			if Modules.has(id): names.append("%s：%s" % [Modules.TABLE[id].name, Modules.TABLE[id].verb])
-		page.add_child(Paper.label("　".join(names), 17, Color("#8fb4b4")))
+		page.add_child(Paper.label("　".join(names), 17, Paper.TEAL))
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 12)
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -64,15 +73,15 @@ func _rows(title: String, rows: Array) -> Control:
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 7)
-	box.add_child(Paper.label(title, 20, Color("#ffb262")))
+	box.add_child(Paper.label(title, 20, Paper.GOLD))
 	for row: Array in rows:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 14)
-		var key := Paper.label(str(row[0]), 19, Color("#ece4cf"))
+		var key := Paper.label(str(row[0]), 19, Paper.INK)
 		key.custom_minimum_size.x = 130
 		key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		line.add_child(key)
-		line.add_child(Paper.label(str(row[1]), 18, Color("#a9b8b8")))
+		line.add_child(Paper.label(str(row[1]), 18, Paper.TEAL))
 		box.add_child(line)
 	return box
 

@@ -7,7 +7,8 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Lessons = preload("res://game/ui/tutorial_catalog.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
-const Collage = preload("res://game/ui/collage_kit.gd")
+const PrintPage = preload("res://game/ui/print_page.gd")
+const HintLine = preload("res://game/ui/hint_line.gd")
 const PHOTO_SIZE := Vector2i(1280,720)
 const MAX_PIXELS := 4 * 1024 * 1024
 const PROPS := [
@@ -36,8 +37,8 @@ class SetPicture extends Control:
 	var framing := 1
 	var distance := 1
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO,Vector2(1280,720)),Color("#0b0e11"))
-		draw_rect(Rect2(32,100,1216,576),Color("#141c21"))
+		draw_rect(Rect2(Vector2.ZERO,Vector2(1280,720)),Paper.FRAME)
+		draw_rect(Rect2(32,100,1216,588),Paper.TICKET)
 		draw_rect(Rect2(44,112,1192,480),Color("#26323a"))
 		if backdrop != null:
 			var extent := backdrop.get_size()*minf(1156.0/backdrop.get_width(),420.0/backdrop.get_height())
@@ -54,9 +55,8 @@ class SetPicture extends Control:
 			var height := 270.0*zoom
 			var width := height*prop.get_width()/prop.get_height()
 			draw_texture_rect(prop,Rect2(center+170*zoom-width/2,620-height,width,height),false)
-		draw_string(Paper.font(),Vector2(50,64),title+"｜這是補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Color("#e8dcc0"))
+		draw_string(Paper.font(),Vector2(50,64),title+"｜這是補拍，不算過關",HORIZONTAL_ALIGNMENT_LEFT,1180,30,Paper.INK)
 		draw_string(Paper.font(),Vector2(80,168),"示範背景",HORIZONTAL_ALIGNMENT_LEFT,400,22,Color("#e8dcc0"))
-		draw_rect(Rect2(24,24,1232,672),Color("#bf352f"),false,4)
 
 var current_step := 0
 var _configured := false
@@ -77,6 +77,7 @@ var _props: Array[Texture2D] = []
 var _viewport: SubViewport
 var _picture: SetPicture
 var _preview: TextureRect
+var _frame: MarginContainer
 var _title: Label
 var _step: Label
 var _hint: Label
@@ -88,6 +89,8 @@ var _next: Button
 var _shutter: Button
 var _close: Button
 var _column: VBoxContainer
+var _margin: MarginContainer
+var _page: PrintPage
 var _scroll: ScrollContainer
 var _previous_focus: WeakRef
 
@@ -170,17 +173,14 @@ func _source_error() -> bool:
 	return false
 
 func _build_ui() -> void:
-	var background := Panel.new()
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	Collage.sheet(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left","right","top","bottom"]: margin.add_theme_constant_override("margin_"+edge,16)
-	add_child(margin)
+	_page = PrintPage.new()
+	add_child(_page)
+	_margin = MarginContainer.new()
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_margin)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation",8)
-	margin.add_child(_column)
+	_margin.add_child(_column)
 	_title = Paper.label("免費補拍",24)
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -207,7 +207,15 @@ func _build_ui() -> void:
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_column.add_child(_preview)
+	# The white edge and the tape of the print need air above and below it.
+	_frame = MarginContainer.new()
+	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_frame.add_theme_constant_override("margin_top",ceili(PrintPage.EDGE+PrintPage.TAB))
+	_frame.add_theme_constant_override("margin_bottom",ceili(PrintPage.EDGE))
+	_frame.add_child(_preview)
+	_column.add_child(_frame)
+	# Any of the three can move without the others changing size.
+	for part: Control in [_column,_frame,_preview]: part.item_rect_changed.connect(_arrange_page)
 	_scroll = CopyScroll.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -241,9 +249,26 @@ func _build_ui() -> void:
 func _layout() -> void:
 	if _preview == null: return
 	var factor := 1.0 if DisplayServer.get_name() == "headless" else Paper.physical_scale(self)
+	# Room around the sheet, then the sheet's own margin; the menu's hint line
+	# keeps the bottom of the screen.
+	for edge in ["left","right"]: _margin.add_theme_constant_override("margin_"+edge,ceili(38.0/factor))
+	_margin.add_theme_constant_override("margin_top",ceili(24.0/factor))
+	_margin.add_theme_constant_override("margin_bottom",ceili((HintLine.reserve()+18.0)/factor))
 	Paper.adapt_menu(_column,factor)
 	_preview.custom_minimum_size.y = 100.0/factor
 	_scroll.custom_minimum_size.y = 64.0/factor
+
+## Fit the page and the white edge to the print the preview really shows.
+func _arrange_page() -> void:
+	if _page == null or _preview == null or _preview.texture == null or not is_inside_tree(): return
+	var factor := 1.0 if DisplayServer.get_name() == "headless" else Paper.physical_scale(self)
+	var picture := _preview.texture.get_size()
+	var fit := minf(_preview.size.x/picture.x,_preview.size.y/picture.y)
+	# Global positions still hold the old place while the containers are sorting.
+	var at := _margin.position+_column.position+_frame.position+_preview.position
+	var area := Rect2(at+(_preview.size-picture*fit)*0.5,picture*fit)
+	var inset := 12.0/factor
+	_page.arrange(Rect2(inset,inset,size.x-inset*2.0,size.y-inset*2.0-HintLine.reserve()/factor),area)
 
 func _refresh() -> void:
 	_title.text = "免費補拍｜%s · %s卡" % [_definition.get("name","未命名"),"小惡魔" if _devil else "普通"]
@@ -251,6 +276,7 @@ func _refresh() -> void:
 	_hint.text = ["這張是示範。下一步換你自己擺，不會計時。", "這是補拍，不算過關。按 Tab 換選項、Enter 換下一個，隨時都可以返回。", "預覽是什麼樣子，拍出來就是什麼樣子。補拍只會拿到你選的這張卡，不算完成挑戰。"][current_step]
 	_choices.visible = current_step == 1 and _valid
 	_preview.texture = _source if current_step == 0 else _viewport.get_texture()
+	_arrange_page()
 	if _valid:
 		if current_step == 0: _status.text = "看這裡："+str(_lesson.steps[0].goal)
 		_choice_buttons[0].text = "取景："+["左側","置中","右側"][_framing]

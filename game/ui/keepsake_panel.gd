@@ -1,15 +1,14 @@
 extends Control
-## A photograph, two lines and a row of actions. The frame is never
-## covered by the captions, even at the smallest supported text profile.
+## An album page with one big photograph, two lines and a row of actions. The
+## frame is never covered by the captions, even at the smallest supported text
+## profile.
 signal cancelled
 signal shutter
 const Paper := preload("res://game/ui/paper_ui.gd")
-const INK := Color("#0b0e11")
-const EDGE := Color("#3a474f")
-const WHITE := Color("#e8dcc0")
-const GOLD := Color("#bf352f")
-const JADE := Color("#a9bda6")
+const PrintPage := preload("res://game/ui/print_page.gd")
+const HintLine := preload("res://game/ui/hint_line.gd")
 var stage: Control
+var _page: PrintPage
 var busy := false
 var retrying := false
 var audio: Node
@@ -30,12 +29,14 @@ func mount(scene: Control, sound: Node) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	audio = sound
+	_page = PrintPage.new()
+	add_child(_page)
 	stage = scene
 	stage.name = "KeepsakeFrame"
 	add_child(stage)
 	speaker = _text("Speaker", Paper.ON_ACCENT)
-	line = _text("Line", WHITE)
-	hint = _text("Tip", JADE)
+	line = _text("Line", Paper.PAPER)
+	hint = _text("Tip", Paper.TEAL)
 	accept = _button("Confirm", "", "空白鍵或手把 A", confirm)
 	Paper.set_button_role(accept, "primary")
 	leave = _button("Leave", "離開", "Esc 或手把 B", close)
@@ -70,7 +71,7 @@ func say(words: Array, guidance: String, select := false, skippable := false) ->
 	line.text = words[1]
 	accept.text = words[2]
 	hint.text = "剛剛沒有存到，再按一次快門。" if retrying else guidance
-	hint.add_theme_color_override("font_color", Color("#ff6a4d") if retrying else JADE)
+	hint.add_theme_color_override("font_color", Paper.CORAL if retrying else Paper.TEAL)
 	previous.visible = select
 	next.visible = select
 	skip.visible = skippable
@@ -91,7 +92,9 @@ func _layout() -> void:
 		button.add_theme_font_size_override("font_size", font if button == accept else small)
 		button_h = maxf(button_h, button.get_combined_minimum_size().y)
 	var center := size.x * 0.5
-	var y := size.y - margin * 0.75 - button_h
+	# The menu's hint line has the bottom of the screen.
+	var foot := size.y - HintLine.reserve() / factor
+	var y := foot - margin * 0.75 - button_h
 	var row := Rect2(0, y, 0, button_h)
 	var half := minf(center - margin, 506.0 / factor)
 	var wide := minf(228.0 / factor, half * 0.58)
@@ -104,10 +107,13 @@ func _layout() -> void:
 	var leading := ceilf(Paper.font().get_height(font))
 	var minor := ceilf(Paper.font().get_height(small))
 	_floor = floorf(y - leading - minor - margin * 1.8)
-	var max_height := maxf(60.0, _floor - 6.0)
-	var unit := maxf(1.0, floorf(minf(max_height / 9.0, size.x / 16.0)))
+	# The print keeps its white edge, and its tape the room above that.
+	var rim := PrintPage.EDGE
+	var top := margin * 0.5 + PrintPage.TAB + rim
+	var max_height := maxf(60.0, _floor - top - rim)
+	var unit := maxf(1.0, floorf(minf(max_height / 9.0, (size.x - margin * 2.0 - rim * 2.0) / 16.0)))
 	stage.size = Vector2(16, 9) * unit
-	stage.position = Vector2(center, max_height * 0.5).round() - stage.size * 0.5
+	stage.position = Vector2(center - stage.size.x * 0.5, top + (max_height - stage.size.y) * 0.5).round()
 	var name_w := maxf(float(font) * 4.5, 88.0 / factor)
 	var avail := minf(size.x - 2.0 * margin, 1040.0 / factor)
 	var span := avail - name_w - margin * 1.5
@@ -118,7 +124,8 @@ func _layout() -> void:
 	_label(speaker, _speaker_rect, mini(small, font))
 	_label(line, Rect2(start + name_w + margin, _speaker_rect.position.y, width, _speaker_rect.size.y), copy_size)
 	_label(hint, Rect2(center - avail * 0.5, _speaker_rect.end.y, avail, minor + 2.0), _fit(hint.text, small, avail))
-	queue_redraw()
+	var reach := minf(center - margin * 0.5, maxf(half, stage.size.x * 0.5 + rim) + margin * 2.0)
+	_page.arrange(Rect2(center - reach, margin * 0.5, reach * 2.0, foot - margin * 0.5), stage.get_rect(), _speaker_rect)
 
 
 func _fit(value: String, font: int, width: float) -> int:
@@ -138,24 +145,6 @@ func _label(view: Label, bounds: Rect2, font_size: int) -> void:
 func _place(button: Button, row: Rect2, x: float, width: float) -> void:
 	button.position = Vector2(x - 0.5 * width, row.position.y).round()
 	button.size = Vector2(width, row.size.y).round()
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), INK)
-	if stage == null: return
-	var frame := stage.get_rect()
-	draw_rect(frame.grow(8), EDGE)
-	draw_rect(frame.grow(5), Paper.TICKET)
-	# The two strips of film belong to the viewer, never the stored print.
-	if frame.position.x > 34:
-		for side in [frame.position.x * 0.5, size.x - frame.position.x * 0.5]:
-			for index in 14:
-				var pos := Vector2(side, (index + 0.5) * _floor / 14)
-				draw_rect(Rect2(pos - Vector2(10,6),Vector2(20,12)), Color("#1a2228"))
-	draw_line(Vector2(0, _floor), Vector2(size.x, _floor), Color("#3a474f"), 3)
-	draw_rect(_speaker_rect, GOLD)
-	draw_circle(_speaker_rect.position + Vector2(0, _speaker_rect.size.y * 0.5), 3.5, INK)
-	draw_circle(_speaker_rect.end - Vector2(0, _speaker_rect.size.y * 0.5), 3.5, INK)
 
 
 func close() -> void:

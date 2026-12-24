@@ -10,15 +10,28 @@ const ProgressScript = preload("res://game/core/progress.gd")
 class StampMark extends Control:
 	var number := "01"
 	var unlocked := false
-	## A stamped serial: solid amber once earned, an empty ruled cell until then.
+	## An inked rubber stamp, pressed a little crooked and worn thin in places.
+	## Until it is earned the page only shows the pencilled ring it will fill.
 	func _draw() -> void:
-		var bounds := Rect2(Vector2(4, 4), size - Vector2(8, 8)).abs()
-		if unlocked: draw_rect(bounds, Paper.GOLD)
-		Paper.Board.outline(get_canvas_item(), bounds, Paper.GOLD if unlocked else Paper.WOOD, 2.0)
+		var center := size*0.5
+		var reach := minf(size.x,size.y)*0.5-3.0
+		var tone := Paper.GOLD if unlocked else Paper.WOOD
+		var turn := (float(posmod(hash(number),7))-3.0)*0.05 if unlocked else 0.0
+		draw_set_transform(center,turn,Vector2.ONE)
+		if unlocked:
+			draw_arc(Vector2.ZERO,reach-1.5,0,TAU,48,tone,3.0,true)
+			draw_circle(Vector2.ZERO,reach-6.0,tone)
+			draw_arc(Vector2.ZERO,reach-9.5,0,TAU,48,Color(Paper.ON_ACCENT,0.7),1.0,true)
+			for speck in 14:
+				var at := Vector2.from_angle(speck*2.4+hash(number)%9)*reach*sqrt((speck+1.0)/15.0)
+				draw_circle(at,1.2+0.5*(speck%3),Color(Paper.FRAME,0.55))
+		else:
+			for part in 12: draw_arc(Vector2.ZERO,reach-2.0,part*TAU/12.0,(part+0.55)*TAU/12.0,6,tone,2.0,true)
 		var face := Paper.numeral_font()
-		var type := 24
-		var baseline := roundf(size.y * 0.5 + (face.get_ascent(type) - face.get_descent(type)) * 0.5)
-		draw_string(face, Vector2(0, baseline), number, HORIZONTAL_ALIGNMENT_CENTER, size.x, type, Paper.ON_ACCENT if unlocked else Paper.TEAL)
+		var type := 24 if number.length()<3 else 20
+		var baseline := roundf((face.get_ascent(type)-face.get_descent(type))*0.5)
+		draw_string(face,Vector2(-reach,baseline),number,HORIZONTAL_ALIGNMENT_CENTER,reach*2.0,type,Paper.ON_ACCENT if unlocked else Paper.TEAL)
+		draw_set_transform(Vector2.ZERO)
 
 var _progress: Node
 var _games: Array = []
