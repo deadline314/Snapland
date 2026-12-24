@@ -514,6 +514,11 @@ func _begin_region_travel(destination: String) -> void:
 ## First arrival in a district: press its passport stamp once (ART-66).
 func _stamp_arrival(region: String, delay := 0.0) -> void:
 	if is_instance_valid(arrival_stamp) and Progress.stamp_arrival(region):
+		# The two would lie on top of each other, so a message waits for the name.
+		if toast.visible and not toast.text.is_empty():
+			_tell(toast.text,true)
+			toast.visible=false
+			toast.text=""
 		arrival_stamp.show_region(region,delay)
 
 func _replace_region(destination: String, returning: bool = false) -> void:
@@ -4001,6 +4006,7 @@ func _show_island_map() -> void:
 	var park_data: Dictionary=world.park_data()
 	map_panel.setup(park_data.get("zones",[]),definitions,Progress.normal_count(),world.points,world.player.global_position)
 	map_panel.daily_picks=_daily_picks()
+	map_panel.footer=modal_footer
 	if is_instance_valid(thief): map_panel.thief_area=thief.map_area()
 	for region: String in Errands.regions():
 		if _errand_target(region).is_finite(): map_panel.errand_marks.append(_errand_target(region))
@@ -4096,7 +4102,7 @@ func _tell(message: String, first := false) -> void:
 	else: _news.append(message)
 
 func _tell_next() -> void:
-	if _news.is_empty() or toast.visible or not hud.visible or not world.visible: return
+	if _news.is_empty() or toast.visible or not hud.visible or not world.visible or arrival_stamp.showing(): return
 	_notice(_news.pop_front())
 
 func _notice(message: String) -> void:

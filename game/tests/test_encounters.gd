@@ -172,6 +172,16 @@ func _check_news() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(main.toast.visible and main.toast.text.contains("第二件事") and main._news.is_empty(), "and comes once the walk is back")
+	main.arrival_stamp.show_region("circus")
+	main._tell("第三件事")
+	main.toast.visible = false
+	main.toast.text = ""
+	main._tell_next()
+	check(not main.toast.visible and main._news == ["第三件事"], "a message waits while a place's name is up")
+	main.arrival_stamp.dismiss()
+	main._tell_next()
+	check(main.toast.visible, "and comes when the name has gone")
+	main._news.clear()
 	for index in 20: main._tell("第 %d 則" % index)
 	check(main._news.size() == main.MOST_NEWS, "the queue has an end")
 	main._news.clear()

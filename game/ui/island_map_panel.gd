@@ -213,8 +213,11 @@ class MapSurface extends Control:
 		var font := Paper.font()
 		var type := ceili((13.0 if _scale > 1.4 * _unit else 11.0) * _unit)
 		var written: Array[Rect2] = []
+		# On the chart of a small window the names would lie on top of each other.
+		var tiny := _scale < 1.05 * _unit
+		var half := Vector2(9, 11) * _unit * (0.66 if tiny else 1.0)
 		for id: String in Rides.ROWS:
-			var slip := Rect2(_project_xz(Rides.ROWS[id].at) - Vector2(9, 11) * _unit, Vector2(18, 22) * _unit)
+			var slip := Rect2(_project_xz(Rides.ROWS[id].at) - half, half * 2.0)
 			var picture := _newest_from("ride:" + id)
 			if Progress.ride_whole(id):
 				draw_rect(slip.grow(2.0 * _unit), Paper.TICKET)
@@ -223,7 +226,8 @@ class MapSurface extends Control:
 			else:
 				draw_rect(slip, Color(Paper.TICKET, 0.75))
 				Collage.dashes(self, slip, Paper.GOLD)
-				Collage.glyph(self, "camera", slip.get_center(), Color(Paper.GOLD, 0.8), 1.3 * _unit)
+				Collage.glyph(self, "camera", slip.get_center(), Color(Paper.GOLD, 0.8), (0.9 if tiny else 1.3) * _unit)
+			if tiny: continue
 			var words := str(Rides.ROWS[id].name)
 			var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
 			var at := Vector2(clampf(slip.get_center().x - wide * 0.5, walk_chart.position.x + 2.0, walk_chart.end.x - wide - 2.0), slip.end.y + 12.0 * _unit)
@@ -330,6 +334,9 @@ var _canvas: MapSurface
 var _workspace: GridContainer
 var _detail_body: BoxContainer
 var _detail_title: Label
+var _legend: Label
+## The page's own row of buttons, for the legend in a small window.
+var footer: Control
 var _detail_text: Label
 var _photo: PlacePhoto
 var _selected: Button
@@ -435,6 +442,9 @@ func _ready() -> void:
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Drawn above the focused back stub's rim, which reaches up past the footer.
 	legend.z_index = 2
+	legend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	legend.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_legend = legend
 	add_child(legend)
 	_select_hub()
 	_layout_map_buttons()
@@ -535,8 +545,16 @@ func _style_button(button: Button, selected: bool) -> void:
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, ink)
 
+## A small window has no row to spare: the legend goes beside the page's buttons.
+func _place_legend(beside: bool) -> void:
+	var home: Node = footer if beside and is_instance_valid(footer) else self
+	if not is_instance_valid(_legend) or _legend.get_parent() == home: return
+	_legend.reparent(home)
+	if home == footer: home.move_child(_legend, 0)
+
+
 func _layout_map_buttons() -> void:
-	if not is_instance_valid(_canvas) or not is_instance_valid(_detail_body) or not is_instance_valid(_hub):
+	if not is_instance_valid(_canvas) or not is_instance_valid(_detail_body) or not is_instance_valid(_hub) or not is_instance_valid(_legend):
 		return
 	var menu_scale := Paper.physical_scale(_canvas)
 	var compact := get_viewport().get_visible_rect().size.x * menu_scale < 1100.0
@@ -545,9 +563,9 @@ func _layout_map_buttons() -> void:
 	_photo.visible = not compact
 	_detail_text.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	# Large text in a small window needs the row; the chart marks speak for themselves.
-	var legend := get_node("IslandMapLegend") as Label
-	legend.visible = not compact or Paper.text_scale() < 1.1
-	legend.text = _legend_words(compact)
+	_legend.visible = not compact or Paper.text_scale() < 1.1
+	_legend.text = _legend_words(compact)
+	if compact != (_legend.get_parent() != self): _place_legend.call_deferred(compact)
 	var unit := 1.0 / menu_scale
 	var hub_size := Vector2(99.0, 44.0) * unit
 	var minimum_hit := ceili(44.0 * unit) * Vector2.ONE
