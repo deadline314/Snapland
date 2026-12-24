@@ -8,7 +8,7 @@ const Hands = preload("res://game/minigames/party/party_hands.gd")
 const Tally = preload("res://game/minigames/party/party_tally.gd")
 const Round = preload("res://game/minigames/party/party_round.gd")
 const Booth = preload("res://game/minigames/party/party_booth.gd")
-const ROUNDS := ["balloon", "director", "squeeze"]
+const Games = preload("res://game/minigames/party/party_games.gd")
 const TICK := 1.0 / 30.0
 
 var _checks := 0
@@ -126,7 +126,7 @@ func _check_points() -> void:
 
 
 func _run_round(kind: String, seats: Array[int], bots: Array[int], seed_value: int, stir := Callable()) -> Round:
-	var rules: Round = load("res://game/minigames/party/%s_round.gd" % kind).new()
+	var rules: Round = load(kind).new()
 	rules.begin(seats, seed_value)
 	for seat in bots: rules.set_bot(seat, true)
 	var guard := 0
@@ -138,7 +138,8 @@ func _run_round(kind: String, seats: Array[int], bots: Array[int], seed_value: i
 
 
 func _check_rounds() -> void:
-	for kind: String in ROUNDS:
+	for row: Dictionary in Games.LIST:
+		var kind: String = row.rules
 		var all: Array[int] = [0, 1, 2, 3]
 		var won := {}
 		for seed_value in 12:

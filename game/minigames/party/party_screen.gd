@@ -14,16 +14,11 @@ const Tally = preload("res://game/minigames/party/party_tally.gd")
 const Round = preload("res://game/minigames/party/party_round.gd")
 const RoundView = preload("res://game/minigames/party/party_round_view.gd")
 const Booth = preload("res://game/minigames/party/party_booth.gd")
+const Games = preload("res://game/minigames/party/party_games.gd")
 const MachineView = preload("res://game/minigames/party/party_machine_view.gd")
 const Store = preload("res://game/photo/print_store.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
-## [rules, picture, music]. The order of an evening; another game is another line.
-const GAMES := [
-	["res://game/minigames/party/balloon_round.gd", "res://game/minigames/party/balloon_view.gd", "toy"],
-	["res://game/minigames/party/director_round.gd", "res://game/minigames/party/director_view.gd", "cinema"],
-	["res://game/minigames/party/squeeze_round.gd", "res://game/minigames/party/squeeze_view.gd", "circus"],
-]
 const BOOTH_MUSIC := "candy"
 ## Holding the key this long leaves a running game; a single press must not.
 const LEAVE_SECONDS := 0.8
@@ -297,12 +292,12 @@ func _start() -> void:
 
 
 func _play() -> void:
-	var row: Array = GAMES[game]
-	round_state = load(row[0]).new()
+	var row: Dictionary = Games.LIST[game]
+	round_state = load(row.rules).new()
 	round_state.begin(crew.players(), _dice.randi())
 	for seat in crew.players(): round_state.set_bot(seat, crew.is_cpu(seat))
 	_drop_view()
-	_view = load(row[1]).new()
+	_view = load(row.view).new()
 	_view.number = game + 1
 	_view.bind(round_state, crew, cast, _still)
 	add_child(_view)
@@ -313,14 +308,14 @@ func _play() -> void:
 	_machine.set_process(false)
 	_veil.strength = 1.0
 	_fit()
-	_music(row[2])
+	_music(row.music)
 
 
 func _show_score() -> void:
 	_machine.gained = tally.add(round_state.scores)
 	_machine.tally = tally
 	_machine.number = game + 1
-	_machine.final = game == GAMES.size() - 1
+	_machine.final = game == Games.LIST.size() - 1
 	_drop_view()
 	_show("score")
 	_machine.hint = "拍合照的時候，贏的人可以在別人臉上蓋一個印章。" if _machine.final else "大家都按一下自己的按鍵，就會開始下一局。"
@@ -328,7 +323,7 @@ func _show_score() -> void:
 
 func _next() -> void:
 	game += 1
-	if game < GAMES.size():
+	if game < Games.LIST.size():
 		_play()
 		return
 	booth = Booth.new()
