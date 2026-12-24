@@ -132,6 +132,13 @@ func _shower() -> void:
 		if _flat(puddle.global_position - START) > 8.0 or not world.is_walkable(puddle.global_position): near = false
 	_check(near, "every puddle is on walkable ground close by")
 	_check(shower.umbrellas.size() >= 1 and _any_visible(shower.umbrellas), "residents nearby open umbrellas")
+	# Somebody who came back may be gone again before the rain is.
+	var gone := Node3D.new()
+	shower.umbrellas.append({"node": MeshInstance3D.new(), "root": gone, "open": 1.0, "height": 2.0})
+	shower.add_child(shower.umbrellas.back().node)
+	gone.free()
+	_run_for(STEP * 2.0, START)
+	_check(not shower.umbrellas.back().node.visible, "an umbrella closes when its holder is gone")
 	var before_notes := notes
 	var walker := START
 	for puddle: MeshInstance3D in shower.puddles.slice(0, 3):

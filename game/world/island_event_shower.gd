@@ -341,11 +341,13 @@ func _update_umbrellas() -> void:
 	right.y = 0.0
 	right = right.normalized()
 	for record: Dictionary in umbrellas:
+		if not is_instance_valid(record.node): continue
 		var umbrella := record.node as MeshInstance3D
-		var root := record.root as Node3D
-		if not is_instance_valid(root):
+		# Whoever held it may have walked off for good while it rained.
+		if not is_instance_valid(record.root):
 			umbrella.visible = false
 			continue
+		var root := record.root as Node3D
 		var target := 1.0 if raining() and _cover > 0.2 else 0.0
 		record.open = target if _reduced else move_toward(float(record.open), target, 1.0 / 30.0)
 		var open := float(record.open)
