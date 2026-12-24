@@ -11,6 +11,7 @@ const Guard = preload("res://game/core/test_save_guard.gd")
 const PlaybackRelease = preload("res://game/tests/audio_playback_release.gd")
 const Visit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
+const Films = preload("res://game/story/cutscene_book.gd")
 const REGIONS := [Visit.CIRCUS, Visit.TOY, Visit.GARDEN]
 var main: Node
 var progress: Node
@@ -24,6 +25,8 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	# The districts' own films have their tests; here every visit starts on foot.
+	Films.use({"none": {}})
 	_check(Errands.problems().is_empty(), "errand table is valid: %s" % str(Errands.problems()))
 	progress = root.get_node("Progress")
 	progress.reset_progress()

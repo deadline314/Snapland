@@ -3,6 +3,7 @@ extends Node
 ## Run through tools/run_native_capture.py. Record peak draw calls after
 ## settling, and the difference with this district hidden as an estimate.
 const Main = preload("res://game/main.tscn")
+const Films = preload("res://game/story/cutscene_book.gd")
 const Guard = preload("res://game/core/test_save_guard.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
 const VIEWS := {
@@ -23,6 +24,8 @@ var rows: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	out = OS.get_environment("SNAPLAND_CAPTURE_DIR")
 	if DisplayServer.get_name() == "headless" or not out.is_absolute_path() or not Guard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
 		push_error("Need a native renderer, output directory and isolated save")

@@ -71,7 +71,8 @@ func _lay(art: Texture2D, frame: Rect2, strength: float) -> void:
 ## Out of the whole screen into the hand, a moment to look at it, and away into
 ## the album. The player may already walk; it frees itself.
 func keep(screen: Vector2, seconds: float, still: bool) -> void:
-	fit(screen, 0.46, Vector2(0.27, 0.56))
+	# Under the numbers, over the keys, and beside the walker.
+	fit(screen, 0.42, Vector2(0.25, 0.46))
 	_play = create_tween()
 	if still:
 		modulate.a = 0.0

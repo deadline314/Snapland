@@ -488,6 +488,11 @@ func _on_world_area_changed(area: String, source: Node3D) -> void:
 	_sync_audio_environment()
 	if session==null: audio.play_context(_island_audio_context())
 
+## The slip with the place's name, when something bigger is already saying it.
+func hush_place_note() -> void:
+	_place_left=0.0
+	place_row.visible=false
+
 func _island_audio_context() -> String:
 	return "harbor" if is_instance_valid(world) and world.current_area=="海風碼頭" else world_region
 
@@ -4197,6 +4202,9 @@ func _show_map() -> void:
 		if not Catalog.definitions(world_region).is_empty():
 			var games_button := Paper.button("遊戲入口",_show_region_games,modal_footer)
 			games_button.name="RegionGamesButton"
+		if not FilmHost.Book.film(FilmHost.Book.arrival(world_region)).is_empty():
+			var film_button := Paper.button("重看進場動畫",_replay_arrival,modal_footer)
+			film_button.name="ReplayArrivalButton"
 		if world_region in ["candy", "nightmarket", "circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]:
 			var return_button := Paper.button("回迎賓大道",_travel_to_region.bind("welcome"),modal_footer)
 			if world_region=="nightmarket":
@@ -4219,6 +4227,10 @@ func _show_map() -> void:
 		_back(harbor_body)
 		return
 	_show_island_map()
+
+func _replay_arrival() -> void:
+	_close()
+	films.replay(world_region)
 
 ## The whole island with every district, its gates and where the walker stands.
 func _show_island_map() -> void:

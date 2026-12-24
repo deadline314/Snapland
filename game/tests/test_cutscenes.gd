@@ -36,6 +36,8 @@ func _run() -> void:
 	await _test_opening()
 	await _test_reduced()
 	await _test_skipping()
+	await _test_arrivals()
+	await _test_one_at_a_time()
 	await _test_interruptions()
 	for failure in failures: push_error("FAIL: " + failure)
 	if failures.is_empty(): print("PASS: films play once, can be skipped, and give the park back")
@@ -47,6 +49,7 @@ func _run() -> void:
 
 func _test_data() -> void:
 	var wanted: Array[String] = [Book.OPENING]
+	for region: String in Routes.ORDER.slice(1): wanted.append(Book.arrival(region))
 	for id in wanted:
 		var film := Book.film(id)
 		_check(not film.is_empty(), "%s can be shown: %s" % [id, "; ".join(Book.check(Book.films().get(id, {})))])
@@ -58,6 +61,11 @@ func _test_data() -> void:
 		if id != Book.OPENING: _check(str(film.region) == id.trim_prefix(Book.ARRIVAL), id + " is shot in its own district")
 		_test_names(id, film)
 	_check(Book.films().size() == wanted.size(), "no film without a place in the game")
+	var routes: Dictionary = {}
+	for region: String in Routes.ORDER.slice(1):
+		var pace: Array = Book.films().get(Book.arrival(region), {}).get("shots", []).map(func(shot: Dictionary) -> Array: return [shot.seconds, shot.yaw, shot.pitch])
+		_check(not routes.has(str(pace)), region + " has a route and a pace of its own")
+		routes[str(pace)] = region
 	_check(not Book.check({"shots": [{"seconds": 2.0}]}).is_empty(), "a broken film is found out")
 	Book.use({"opening": {"shots": []}})
 	_check(Book.film(Book.OPENING).is_empty(), "a broken film is not shown")
@@ -224,6 +232,150 @@ func _test_skipping() -> void:
 	await _dispose()
 
 
+# --- Arrivals -----------------------------------------------------------------------
+
+func _test_arrivals() -> void:
+	_open_save()
+	await _spawn()
+	for region: String in ["harbor", "nightmarket"]:
+		_check(main._travel_to_region(region), "travel to " + region)
+		await _frames(4)
+		_check(main.films.running() and Progress.arrival_stamps.has(region), region + " is shown the first time")
+		if not main.films.running(): continue
+		_check(not main.arrival_stamp.showing(), "the name waits for the end")
+		var film: Node3D = main.films.player
+		film.manual = true
+		var here: Vector3 = main.world.player.global_position
+		_check(main.world_region == region and Progress.current_region == region, "the save is in the district already")
+		var last := _roll(film)
+		_check(_close_to_walk(last), region + " hands over without a cut: %s" % [last])
+		_check(_walks() and main.world.player.global_position.is_equal_approx(here), region + " leaves the walker where they arrived")
+		_check(main.arrival_stamp.showing(), "without a picture the card still says where this is")
+		main._tell("消息")
+		main._tell_next()
+		_check(main._news.has("消息") and not main.toast.visible, "a message waits until the name is gone")
+		main._news.clear()
+		main.arrival_stamp.dismiss()
+		await _frames(SETTLE)
+		var state := _state()
+		main._show_map()
+		var again := main.overlay.find_child("ReplayArrivalButton", true, false) as Button
+		_check(again != null, "the map of %s shows it again" % region)
+		if again != null:
+			again.pressed.emit()
+			_check(main.films.running(), region + " again from the map")
+			main.films.player.manual = true
+			_advance(main.films.player, 5.0)
+			main.films.player.finish(true)
+			await _frames(SETTLE)
+			var after := _state()
+			for key: String in state: _check(str(after[key]) == str(state[key]), "a second look at %s leaves %s alone: %s / %s" % [region, key, str(after[key]).left(160), str(state[key]).left(160)])
+		main.arrival_stamp.dismiss()
+		_check(main._travel_to_region("welcome"), "home from " + region)
+		await _frames(4)
+		_check(not main.films.running(), "no film of the plaza")
+		_check(main._travel_to_region(region), "and to %s again" % region)
+		await _frames(4)
+		_check(not main.films.running() and not main.arrival_stamp.showing(), region + " is shown once")
+		main._travel_to_region("welcome")
+		await _frames(4)
+
+	# On foot, with a menu in the way.
+	main.world.place_player(main.world.arrival_point("candy"))
+	main.world.settle_avatar()
+	await _until(func() -> bool: return main.world_region == "candy", 240)
+	_check(main.world_region == "candy", "walked into the factory")
+	await _until(func() -> bool: return main.films.running(), 240)
+	_check(main.films.running(), "walking in shows the district too")
+	if main.films.running(): main.films.player.finish(true)
+	await _dispose()
+
+	# A film that waits is shown when the menu closes, or dropped when the player left.
+	_open_save()
+	await _spawn()
+	Progress.settings["unlock_all"] = true
+	main._show_pause()
+	main.films.arrive("harbor")
+	await _frames(3)
+	_check(not main.films.running() and not Progress.arrival_stamps.has("harbor"), "a film waits for an open menu")
+	main._close()
+	await _frames(3)
+	_check(not main.films.running() and main.films.waiting.is_empty() and not Progress.arrival_stamps.has("harbor"), "and is dropped in another district")
+	await _dispose()
+
+	# A save from before there were stamps.
+	_open_save()
+	Progress.visited = {"welcome": true, "harbor": true}
+	Progress.save_progress()
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Progress._save_path()))
+	old.erase("arrival_stamps")
+	var file := FileAccess.open(Progress._save_path(), FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	Progress.load_progress()
+	_check(Progress.arrival_stamps.has("harbor") and not Progress.arrival_stamps.has("candy"), "districts of an old save count as seen, the others do not")
+	await _spawn()
+	main._travel_to_region("harbor")
+	await _frames(4)
+	_check(not main.films.running(), "an old save gets no film of a place it knows")
+	await _dispose()
+
+
+# --- One thing at a time ------------------------------------------------------------
+
+## The second district opens half a menu of things at once. Walk in and write down
+## what lies over the park, frame by frame.
+func _test_one_at_a_time() -> void:
+	_open_save()
+	Progress.open_features()
+	await _spawn()
+	main.world.place_player(main.world.arrival_point("harbor"))
+	main.world.settle_avatar()
+	var order: Array[String] = []
+	var together: Array = []
+	for frame in 1500:
+		await get_tree().process_frame
+		var up := _on_top()
+		if main.films.naming() and main.place_row.visible: up.append("name again")
+		if up.size() > 1 and up not in together: together.append(up)
+		if not up.is_empty() and (order.is_empty() or order.back() != up[0]): order.append(up[0])
+		if main.films.running():
+			main.films.player.manual = true
+			main.films.player.advance(STEP * 4.0)
+		if order.has("message"): break
+	_check(together.is_empty(), "nothing lies over anything else: %s" % [together])
+	_check(order == (["film", "name", "message"] as Array[String]), "a new district is shown, named, and only then explained: %s" % [order])
+	_check(main._news.size() > 1, "the rest of the news stands in line")
+	await _dispose()
+
+	# The scene after the first print, with a district still to be shown.
+	_open_save()
+	Progress.arrival_stamps["harbor"] = true
+	await _spawn()
+	main._travel_to_region("harbor")
+	await _frames(4)
+	Progress.arrival_stamps.erase("harbor")
+	main.arrival_stamp.show_region("harbor")
+	main.show_first_light()
+	_check(main.modal_kind == "first_light" and not main.arrival_stamp.showing(), "the lights coming on have the screen to themselves")
+	main.films.arrive("harbor")
+	await _frames(4)
+	_check(not main.films.running(), "the district waits for them")
+	if is_instance_valid(main.first_light): main.first_light.skip()
+	await _until(func() -> bool: return main.films.running(), 60)
+	_check(main.films.running(), "and is shown afterwards")
+	await _dispose()
+
+
+func _on_top() -> Array[String]:
+	var up: Array[String] = []
+	if main.modal_kind == "first_light": up.append("light")
+	if main.films.running(): up.append("film")
+	if main.arrival_stamp.showing() or main.films.naming(): up.append("name")
+	if main.toast.is_visible_in_tree() and not main.toast.text.is_empty(): up.append("message")
+	return up
+
+
 # --- Leaving in the middle ----------------------------------------------------------
 
 func _test_interruptions() -> void:
@@ -235,6 +387,20 @@ func _test_interruptions() -> void:
 	await _dispose()
 	Progress.load_progress()
 	_check(not Progress.prologue_seen and not Progress.intro_seen, "an opening cut off by closing the game starts over")
+	_open_save()
+	await _spawn()
+	main._travel_to_region("harbor")
+	await _frames(4)
+	var world: Node3D = main.world
+	main.films.player.manual = true
+	_advance(main.films.player, 4.0)
+	main._select_time_phase("dusk")
+	main.films.drop()
+	_check(not main.films.running() and _walks() and str(world.active_time_phase) == "noon", "dropping it gives the park back")
+	Progress.save_progress()
+	await _dispose()
+	Progress.load_progress()
+	_check(Progress.current_region == "harbor" and Progress.arrival_stamps.has("harbor"), "a district cut off by closing the game counts as seen")
 	Progress.reset_progress()
 
 
@@ -242,6 +408,7 @@ func _test_interruptions() -> void:
 
 func _open_save() -> void:
 	Progress.reset_progress()
+	Progress.settings["unlock_all"] = false
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	for index in range(1, 7): Progress.photos["photo-welcome-game-%d" % index] = {}

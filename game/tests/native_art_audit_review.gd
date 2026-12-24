@@ -9,6 +9,7 @@ extends Node
 ## (districts, travel, welcome, menus, events, games, arcade --zone=<region>). --phases=noon,dusk,night.
 ## --regions=candy,toy limits the district views; --games=game-001,... picks the minigames.
 const MainScene = preload("res://game/main.tscn")
+const Films = preload("res://game/story/cutscene_book.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
@@ -33,6 +34,8 @@ var shots := 0
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	call_deferred("_run")
 
 

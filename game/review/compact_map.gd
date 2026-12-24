@@ -1,10 +1,13 @@
 extends Node
 ## Use the isolated native runner. Test real menu rectangles after text reflows.
 const MainScene := preload("res://game/main.tscn")
+const Films := preload("res://game/story/cutscene_book.gd")
 const Guard := preload("res://game/core/test_save_guard.gd")
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	var target := OS.get_environment("SNAPLAND_CAPTURE_DIR")
 	var error := Guard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir())
 	if not error.is_empty() or target.is_empty():

@@ -2,6 +2,7 @@ extends "res://game/review/ending_check.gd"
 ## Run through tools/run_sound_review.py. All saves are fixtures, Master
 ## stays muted after the in-engine recording tap, no microphone is used.
 const Take = preload("res://game/review/mix_take.gd")
+const Films = preload("res://game/story/cutscene_book.gd")
 const Thief = preload("res://game/world/roaming_thief.gd")
 const Finale = preload("res://game/story/theatre_finale.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
@@ -9,6 +10,8 @@ var take := Take.new()
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	if not preload("res://game/review/silent_output.gd").prepare():
 		get_tree().quit(2)
 		return

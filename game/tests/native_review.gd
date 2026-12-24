@@ -1,6 +1,7 @@
 extends Node
 const MAIN_SCENE_PATH = 'res://game/main.tscn'
 const GAME_SESSION = preload('res://game/minigames/session.gd')
+const Films = preload("res://game/story/cutscene_book.gd")
 ## Godot consumes --fixed-fps before exposing OS.get_cmdline_args(). Drivers
 ## using that engine option must also pass -- --review-fixed-clock. This only
 ## selects bounded wall-clock hang guards; it never changes gameplay timing.
@@ -10,6 +11,8 @@ func _uses_fixed_review_clock() -> bool:
 var main: Node
 var progress: Node
 func _ready() -> void:
+ # Arrival films (MAIN-127) stay out: a review walks on by itself.
+ Films.use({"none": {}})
  call_deferred('_run')
 func _run() -> void:
  if OS.get_environment('SNAPLAND_SAVE_PATH').is_empty() or DisplayServer.get_name()=='headless':

@@ -2,6 +2,7 @@ extends Node
 ## Exercises the viewer itself, including a return from a different
 ## district and an interrupted opening. Does not borrow personal saves.
 const Main := preload("res://game/main.tscn")
+const Films := preload("res://game/story/cutscene_book.gd")
 const Guard := preload("res://game/core/test_save_guard.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
 const PHOTO := "photo-welcome-story-1"
@@ -15,6 +16,8 @@ var small := false
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	save = OS.get_environment("SNAPLAND_SAVE_PATH")
 	if not Guard.validate_save_path(save, OS.get_user_data_dir()).is_empty():
 		push_error("Need an isolated save")

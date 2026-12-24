@@ -2,6 +2,7 @@ extends Node
 ## Automated GUI/fixed-step evidence, not human play. Exported packs exclude
 ## tests: copy this file AND retake_native_route.gd into one external directory.
 const Catalog = preload("res://game/core/game_catalog.gd")
+const Films = preload("res://game/story/cutscene_book.gd")
 var Route: Script = adjacent_route(get_script().resource_path)
 var main: Node
 var failures: Array[String] = []
@@ -16,6 +17,8 @@ static func adjacent_route(owner_path: String) -> Script:
 	return load(path) if FileAccess.file_exists(path) else null
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	get_tree().create_timer(85).timeout.connect(func(): push_error("Native retake85second watchdog"); get_tree().quit(1))
 	_run.call_deferred()
 

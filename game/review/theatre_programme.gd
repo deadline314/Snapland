@@ -2,6 +2,7 @@ extends Node
 ## This fixture restores a save on the islet to exercise the two levels,
 ## counters and exit independently of the gate test in test_districts.gd.
 const MainScene := preload("res://game/main.tscn")
+const Films := preload("res://game/story/cutscene_book.gd")
 const Guard := preload("res://game/core/test_save_guard.gd")
 const Programme := preload("res://game/core/theatre_programme.gd")
 const Routes := preload("res://game/core/region_routes.gd")
@@ -12,6 +13,8 @@ var errors: Array[String] = []
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	target = OS.get_environment("SNAPLAND_CAPTURE_DIR")
 	if not Guard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
 		push_error("An isolated save is required for the programme review")

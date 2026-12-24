@@ -143,6 +143,7 @@ func _give_back() -> void:
 ## arrival card when there is no such picture.
 func _sign(picture: Texture2D, region: String) -> void:
 	main.hold_message()
+	main.hush_place_note()
 	if picture == null:
 		main.arrival_stamp.show_region(region)
 		return

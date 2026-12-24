@@ -2,6 +2,7 @@ extends Node
 
 const RULE_SIZES := [Vector2i(1280, 720), Vector2i(1152, 648), Vector2i(800, 600)]
 const MainScene = preload("res://game/main.tscn")
+const Films = preload("res://game/story/cutscene_book.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const RulesReview = preload("res://game/tests/native_game_rules_layout_review.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
@@ -27,6 +28,8 @@ func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	# The districts' own films have their tests; here every visit starts on foot.
+	Films.use({"none": {}})
 	_check_paper_contrast()
 	Progress.reset_progress()
 	Progress.intro_seen=true

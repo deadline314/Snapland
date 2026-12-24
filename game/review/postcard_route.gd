@@ -2,6 +2,7 @@ extends Node
 ## Integration over the live island. Prior material is supplied by a fixture.
 ## Native runs develop real images. A headless run must expose a retry instead.
 const Main = preload("res://game/main.tscn")
+const Films = preload("res://game/story/cutscene_book.gd")
 const Stops = preload("res://game/story/postcard_stops.gd")
 const Guard = preload("res://game/core/test_save_guard.gd")
 const Routes = preload("res://game/core/region_routes.gd")
@@ -15,6 +16,8 @@ var small := false
 
 
 func _ready() -> void:
+	# Arrival films (MAIN-127) stay out: this walks on by itself.
+	Films.use({"none": {}})
 	if not Guard.validate_save_path(OS.get_environment("SNAPLAND_SAVE_PATH"), OS.get_user_data_dir()).is_empty():
 		push_error("Isolated save required")
 		get_tree().quit(2)

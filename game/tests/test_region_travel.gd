@@ -2,6 +2,7 @@ extends Node
 const MainScene = preload("res://game/main.tscn")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Routes = preload("res://game/core/region_routes.gd")
+const Films = preload("res://game/story/cutscene_book.gd")
 const GATE_STATUSES := {
 	"6 張 · 不消耗": ["harbor", "candy", "nightmarket"],
 	"30 張 · 不消耗": ["circus", "toy", "garden"],
@@ -21,6 +22,8 @@ func _run() -> void:
 		get_tree().quit(1)
 		return
 	get_window().size=Vector2i(1280,720)
+	# The journeys alone; what the districts show on arrival is test_cutscenes.gd's.
+	Films.use({"none": {}})
 	if OS.get_cmdline_user_args().has("--region-travel-failure-child"):
 		await _failure_child()
 		return
