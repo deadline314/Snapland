@@ -187,7 +187,6 @@ var quit_unsaved := false
 ## Last contextual conversation id chosen for an island character (review/tests).
 var last_conversation_id := ""
 ## A quest result finished during a game is announced after returning to the park.
-var pending_story_notice := ""
 ## The conversation on screen is one that is only ever said once.
 var _said_once := false
 const STORY_CHARACTER_BY_POINT := {"guide": "ticket", "quest-001": "imp", "quest-002": "announcer"}
@@ -199,6 +198,10 @@ static func _menu_pad_bindings() -> void:
 	PadWatch.open_to_any_pad()
 	var bindings := {
 		&"ui_accept": JOY_BUTTON_A, &"ui_left": JOY_BUTTON_DPAD_LEFT,
+## News that waits until the walk is back and the last line has been read.
+const MOST_NEWS := 6
+var _news: Array[String] = []
+var _gates_opened: Array[String] = []
 		&"ui_right": JOY_BUTTON_DPAD_RIGHT, &"ui_up": JOY_BUTTON_DPAD_UP,
 		&"ui_down": JOY_BUTTON_DPAD_DOWN,
 	}
@@ -423,7 +426,8 @@ func _on_district_changed(region: String) -> void:
 
 func _on_gate_opened(region: String) -> void:
 	audio.play_sfx("success")
-	_notice("%s的門認你了。" % RegionRoutes.title(region))
+	_tell("%s的門都開了，隨時可以過去。" % "、".join(_gates_opened) if _gates_opened.size()>1 else "%s的門開了，隨時可以過去。" % _gates_opened[0],true)
+	_gates_opened.clear()
 
 func _on_world_interaction_requested(id: String, title: String, source: Node3D) -> void:
 	if source!=world: return
@@ -432,7 +436,13 @@ func _on_world_interaction_requested(id: String, title: String, source: Node3D) 
 ## Every region is a district of the one island world; the world builds a
 ## district itself when the walker (or a restored save) first needs it.
 func _new_region_world(_region: String) -> Node3D:
+## Several gates share one threshold; they are one piece of news.
 	var welcome := WorldScene.new()
+	if _gates_opened.is_empty(): _tell_gates.call_deferred()
+	_gates_opened.append(RegionRoutes.title(region))
+
+func _tell_gates() -> void:
+	if _gates_opened.is_empty(): return
 	welcome.allow_follow_interpolation = true
 	return welcome
 
@@ -1087,9 +1097,6 @@ func _close() -> void:
 		hud.show()
 		PaperMotion.fade_in(hud,0.14)
 		_announce_gains()
-	if session==null and modal_kind=="" and not pending_story_notice.is_empty():
-		_notice(pending_story_notice)
-		pending_story_notice=""
 	if celebrate and session==null and world.has_method("play_action"):
 		world.play_action("celebrate")
 	if not practice_return.is_empty():
@@ -1181,9 +1188,7 @@ func _gain_notes(gains: Dictionary) -> void:
 		row+=1
 	var homecoming := _homecoming_line()
 	if homecoming.is_empty(): return
-	# Let what is already up there be read first.
-	if toast.visible: get_tree().create_timer(3.6).timeout.connect(_notice.bind(homecoming))
-	else: _notice(homecoming)
+	_tell(homecoming)
 
 ## Where a sticker without a photo on screen starts: the middle of the view.
 func _sticker_origin() -> Rect2:
@@ -1350,6 +1355,7 @@ func _guide_newcomer(delta: float) -> void:
 	if not postcard_guide.active.is_empty(): coach.teach("photo")
 	if _coach_clock>25.0: coach.teach("camera")
 	if _coach_clock>40.0 or Progress.normal_count()>0: coach.teach("map")
+		_tell_next()
 	if _coach_clock>150.0: coach.teach("menu")
 
 func _context_prompt() -> String:
@@ -3791,10 +3797,7 @@ func _record_story_mission_event(evidence: Dictionary) -> void:
 func _announce_story_outcome(quest_id: String) -> void:
 	var outcome := str(story.quest_mission_data(quest_id).get("outcome","")).strip_edges()
 	if outcome.is_empty(): return
-	if session==null and modal_kind=="":
-		_notice(outcome)
-	else:
-		pending_story_notice=outcome
+	_tell(outcome)
 
 func _stored_mission_evidence(quest_id: String, cursor: int) -> Dictionary:
 	var mission: Dictionary = story.quest_mission_data(quest_id)
@@ -4084,6 +4087,18 @@ func _on_thief_arc_finished() -> void:
 		{"speaker":"怪盜","text":"","pantomime":true,"cue":{"emote":"sweat","hold":0.9}},
 		{"speaker":"旁白","text":"「我的臉早就有人在用了。」他說完就不見了。面具放進成就頁了，背面有寫字。","cue":{"frame":"wide"}},
 	],Callable())
+## News for later: one line at a time, on the walk, after what is already up.
+## `first` goes ahead of whatever else is waiting.
+func _tell(message: String, first := false) -> void:
+	if message.is_empty() or _news.has(message): return
+	if _news.size()>=MOST_NEWS: _news.pop_back()
+	if first: _news.push_front(message)
+	else: _news.append(message)
+
+func _tell_next() -> void:
+	if _news.is_empty() or toast.visible or not hud.visible or not world.visible: return
+	_notice(_news.pop_front())
+
 
 func _achievement_toast(id: String) -> void:
 	var label := ""
@@ -4091,7 +4106,7 @@ func _achievement_toast(id: String) -> void:
 		label=str(_definition("game-%03d"%int(id.trim_prefix("ACH_GAME_"))).get("name","小遊戲"))+"，第一張"
 	else:
 		label={"ACH_WELCOME_CLEAR":"迎賓普通拍貼收齊","ACH_WELCOME_DEVILS":"迎賓小惡魔收齊","ACH_ALL_DEVILS":"十區小惡魔收齊",TimeOfDay.ACHIEVEMENT_ALL_POSTCARDS:"四時留影",Progress.THIEF_ACHIEVEMENT:"團長的面具"}.get(id,"新成就")
-	_notice("成就解鎖  ✦  "+label)
+	_tell("成就解鎖  ✦  "+label)
 
 func _capture_sequence() -> void:
 	if OS.get_environment("SNAPLAND_SAVE_PATH").is_empty():

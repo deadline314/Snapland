@@ -58,7 +58,11 @@ func bind(encounter_director: Node3D) -> void:
 ## Medals and devil shots pay in film and parts. Shown once the player is back
 ## on his feet, so it never covers a game's own result.
 func _look_for_income() -> void:
-	_income += Progress.claim_refit_income()
+	var earned: Vector2i = Progress.claim_refit_income()
+	if earned == Vector2i.ZERO: return
+	_income += earned
+	# The numbers were written before this was counted.
+	main._refresh_collection_labels()
 
 
 func _process(delta: float) -> void:
@@ -66,7 +70,7 @@ func _process(delta: float) -> void:
 		var gains := PackedStringArray()
 		if _income.y > 0: gains.append("底片 +%d" % _income.y)
 		if _income.x > 0: gains.append("零件 +%d" % _income.x)
-		main._notice("　".join(gains))
+		main._tell(_film_words("　".join(gains)))
 		_income = Vector2i.ZERO
 	if not active or not is_instance_valid(fight) or not is_instance_valid(cut): return
 	# Once the card is up the room is quiet again; the score only leaves with the player.
@@ -76,6 +80,14 @@ func _process(delta: float) -> void:
 		if _waited > LOAD_LIMIT:
 			push_warning("The arena for '%s' did not load; returning to the island." % _id)
 			_wake()
+
+
+## What film is for, until the player has spent some on a stamp.
+func _film_words(gains: String) -> String:
+	var film := int(Progress.refit.film)
+	if _income.y <= 0 or not Progress.refit.stamps.is_empty(): return gains
+	if film >= Ledger.STAMP_FILM: return gains + "。底片有 %d 格了，可以在拍貼機換一個印章。" % film if film - _income.y < Ledger.STAMP_FILM else gains
+	return gains + "。存到 %d 格，就可以在拍貼機換一個印章。" % Ledger.STAMP_FILM if film == _income.y else gains
 
 
 ## `contract` or `board` marks a fight chosen from the wall: it can be retried
