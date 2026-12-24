@@ -18,7 +18,7 @@ const PAGE_BY_ANSWER := {
 	"signed": "03:12　確認者：\n\n是我。",
 	"blank": "03:12　確認者：\n\n（空著。旁邊是票票的字：）\n他人就在這裡，不要再問了。",
 }
-const LOANS := ["拍貼機", "救生圈", "糖果", "燈籠", "魔術帽", "齒輪", "嫩芽", "床頭燈", "風箏", "膠卷"]
+const LOANS := ["拍貼機", "救生圈", "糖果", "燈籠", "魔術帽", "齒輪", "嫩芽", "床頭燈", "風箏", "膠捲"]
 ## ORDERED to SWAPPED are the log, read one entry at a time over the stage.
 enum Beat { INVITE, SCENERY, LENS, CALL, JOIN, ORDERED, PRESSED, SLIP, SWAPPED, CHOICE, SHUTTER, SIGNED, END }
 const LOG := [Beat.ORDERED, Beat.PRESSED, Beat.SLIP, Beat.SWAPPED]

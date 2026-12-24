@@ -94,7 +94,7 @@ func _ready() -> void:
 	var question := Paper.label("", 20, Paper.ON_ACCENT)
 	question.name = "TitleQuestion"
 	_ask.add_child(question)
-	_entry(_ask, "清掉，從頭開始", "相片和進度會全部清掉", new_requested.emit, "TitleWipe").danger = true
+	_entry(_ask, "清掉，從頭開始", "照片和進度會全部清掉", new_requested.emit, "TitleWipe").danger = true
 	_entry(_ask, "不要清", "什麼都不會動到", _show_menu, "TitleKeep")
 	resized.connect(_layout)
 	get_window().size_changed.connect(_layout)
@@ -126,7 +126,7 @@ func _new_shift() -> void:
 	if not _has_shift:
 		new_requested.emit()
 		return
-	(_ask.get_node("TitleQuestion") as Label).text = "這樣會清掉 %d 張相片和全部的進度。" % _photos
+	(_ask.get_node("TitleQuestion") as Label).text = "這樣會清掉 %d 張照片和全部的進度。" % _photos
 	_menu.hide()
 	_ask.show()
 	(_ask.get_node("TitleKeep") as Button).grab_focus()

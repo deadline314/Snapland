@@ -79,7 +79,7 @@ func _release(button: StringName) -> void:
 	if _clearing:
 		_dark()
 	elif section != "focus":
-		_miss("等她停好！")
+		_miss("等它停好！")
 	elif target != cursor:
 		_miss("要找抱著星星枕頭的！")
 	else:

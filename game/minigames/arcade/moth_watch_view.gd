@@ -122,7 +122,7 @@ func _cue(aligned: bool, holding: bool, t: float) -> void:
 		words = "按住快門！"
 		ink = DEW
 		meter = 1.0 - t
-	elif state.section == "skim": words = "牠還在飛！"
+	elif state.section == "skim": words = "它還在飛！"
 	cue(Vector2(640, 153), words, ink, meter, 312)
 
 

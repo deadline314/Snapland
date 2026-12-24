@@ -77,7 +77,7 @@ func _play(button: StringName) -> void:
 		_change("hold", HOLD)
 		sound(72)
 	else:
-		_sneeze("牠還沒有停好！")
+		_sneeze("它還沒有停好！")
 
 
 func clear_input() -> void:

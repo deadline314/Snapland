@@ -8,7 +8,7 @@ const ROUTES := {
 	"nightmarket": {"title": "霓虹夜市", "map": "霓虹夜市 · 攤街與雨棚", "threshold": 6, "travel_button": "TravelNightmarketButton"},
 	"circus": {"title": "鏡之馬戲團", "map": "鏡之馬戲團 · 帳篷步道", "threshold": 30, "travel_button": "TravelCircusButton"},
 	"toy": {"title": "發條玩具城", "map": "發條玩具城 · 工坊街區", "threshold": 30, "travel_button": "TravelToyButton"},
-	"garden": {"title": "苔光溫室", "map": "苔光溫室 · 木棧道與葉臺", "threshold": 30, "travel_button": "TravelGardenButton"},
+	"garden": {"title": "苔光溫室", "map": "苔光溫室 · 木棧道與葉台", "threshold": 30, "travel_button": "TravelGardenButton"},
 	"hotel": {"title": "幽幽旅館", "map": "幽幽旅館 · 櫃檯、走廊與夢境客房", "threshold": 60, "travel_button": "TravelHotelButton"},
 	"sky": {"title": "雲端遊樂場", "map": "雲端遊樂場 · 摩天輪、浮島步道、風箏台與攝影點", "threshold": 60, "travel_button": "TravelSkyButton"},
 	"cinema": {"title": "星光影城", "map": "星光影城 · 紅毯、放映館、布景街與攝影台", "threshold": 60, "travel_button": "TravelCinemaButton"},

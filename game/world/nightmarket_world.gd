@@ -66,8 +66,8 @@ const STANDS := [
 ]
 ## Signboard text for each stand (the labels players already know).
 const STAND_SIGNS := {
-	"game-037": "雨棚快遞", "game-038": "炭火串燒", "game-039": "燈籠繩渡", "game-044": "紙傘轉燈", "game-047": "糖畫牽線", "game-040": "銅板借彈",
-	"game-041": "北街聞香", "game-042": "招幌推車", "game-043": "西北煎台", "game-045": "西南湯攤", "game-046": "東南卸貨巷", "game-048": "收攤套疊",
+	"game-037": "雨夜外送", "game-038": "顧三支串", "game-039": "高空掛燈", "game-044": "傘下躲燈", "game-047": "畫一隻糖獸", "game-040": "三枚買路錢",
+	"game-041": "聞出暗攤", "game-042": "布幌換招牌", "game-043": "餅皮包貨", "game-045": "端三碗湯", "game-046": "窄巷會車", "game-048": "七分鐘收攤",
 }
 ## Boards that hang higher than usual because something stands right in front of them.
 const SIGN_CLEARANCE := {"game-037": 2.5, "game-039": 2.45, "game-040": 2.2, "game-045": 2.5}

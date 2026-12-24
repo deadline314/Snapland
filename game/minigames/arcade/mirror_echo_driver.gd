@@ -62,7 +62,7 @@ func _init() -> void:
 	hint = [["方向鍵", "擺姿勢（左、右、上、蹲）"]]
 	round_seconds = 120.0
 	thresholds = [900, 1200, 1400]
-	verdicts = ["你被關在鏡子裡面了。", "鏡子破了，雙雙認輸！", "拍子很準，雙雙都看傻了。", "雙雙說，你才是牠的倒影。"]
+	verdicts = ["你被關在鏡子裡面了。", "鏡子破了，雙雙認輸！", "拍子很準，雙雙都看傻了。", "雙雙說，你才是它的倒影。"]
 	variants = [{"id": "spotlight", "label": "聚光燈"}, {"id": "footlights", "label": "腳燈"}]
 	score_label = "鏡片"
 	view_script = VIEW

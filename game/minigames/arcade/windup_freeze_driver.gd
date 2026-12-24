@@ -31,7 +31,7 @@ var _needs_release := false
 
 
 func _init() -> void:
-	verb = "牠抬腳時拍照，趁噠噠定住往右走！"
+	verb = "等它抬腳就拍照，趁噠噠定住往右走！"
 	hint = [["空白 / A", "抬腳的時候拍"], ["→ / ↑", "定住才走，咔嗒就停"]]
 	participation_buttons = [&"action", &"up", &"right"]
 	thresholds = [960, 1240, 1460]
@@ -94,7 +94,7 @@ func _play(button: StringName) -> void:
 	if button != &"action" or section in ["frozen", "tumble", "brake"]: return
 	flash = clock
 	if section != "lift":
-		_tumble("等牠把大腳抬高！")
+		_tumble("等它把大腳抬高！")
 		return
 	var precision := 1.0 - absf(2.0 * since / length - 1.0)
 	_quality = roundi(50.0 * precision)
@@ -136,7 +136,7 @@ func _perform(delta: float) -> void:
 		elif section != "brake" and forward and not _needs_release:
 			_rush += part
 			if _rush > 0.15:
-				_tumble("牠定住才能跑！")
+				_tumble("它定住才能跑！")
 				continue
 		if since >= length - 0.00001 and ending.is_empty(): _next()
 

@@ -71,7 +71,7 @@ func _init() -> void:
 		"買家付了全額，沒有再驗第二次。",
 	]
 	variants = [
-		{"id": "lullaby", "label": "八音盒的曲子"},
+		{"id": "lullaby", "label": "音樂盒的曲子"},
 		{"id": "wobble", "label": "發條快要鬆了", "wobble": true},
 		{"id": "holes", "label": "掉了很多針", "gaps": 1.35},
 	]

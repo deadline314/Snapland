@@ -63,7 +63,7 @@ static func pay_line(pay: Dictionary) -> String:
 	if bool(pay.waiting):
 		if bool(pay.first): parts.append("一份底片")
 		if bool(pay.gold): parts.append("一份零件")
-		return "先幫你記在帳上：%s。等改造臺開了就可以領。" % "、".join(parts)
+		return "先幫你記在帳上：%s。等改造台開了就可以領。" % "、".join(parts)
 	if int(pay.film) > 0: parts.append("底片 +%d" % int(pay.film))
 	if int(pay.parts) > 0: parts.append("零件 +%d" % int(pay.parts))
 	if int(pay.coins) > 0: parts.append("代幣 +%d" % int(pay.coins))

@@ -66,7 +66,7 @@ func _init() -> void:
 		"驗貨的人問你這木偶住在哪裡。",
 	]
 	variants = [
-		{"id": "standard", "label": "八音盒小步舞"},
+		{"id": "standard", "label": "音樂盒小步舞"},
 		{"id": "jig", "label": "快步吉格舞", "tempo": 1.15},
 		{"id": "duet", "label": "雙線雙人舞", "doubles": true},
 	]

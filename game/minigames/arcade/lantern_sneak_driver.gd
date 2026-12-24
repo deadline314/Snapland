@@ -67,7 +67,7 @@ var _dirs := {}
 
 
 func _init() -> void:
-	verb = "躲開燈光，繞到燈燈背後拍牠的肩膀！"
+	verb = "躲開燈光，繞到燈燈背後拍它的肩膀！"
 	hint = [["方向鍵", "移動"], ["空白鍵", "拍肩膀"]]
 	round_seconds = 110.0
 	thresholds = [600, 800, 950]

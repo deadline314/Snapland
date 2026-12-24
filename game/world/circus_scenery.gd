@@ -471,8 +471,8 @@ func _build_rift_gate() -> void:
 # --- Consoles -------------------------------------------------------------------
 
 func _build_consoles() -> void:
-	photo_clutter.append(_console(world.PHOTO_BOOTH, "哈哈鏡大頭貼", "game-049", Color("#8a5a46"), true))
-	_console(world.REFLECTION_STAND, "誰是假倒影", "game-050", Color("#6a5f7c"))
+	photo_clutter.append(_console(world.PHOTO_BOOTH, "拼假臉", "game-049", Color("#8a5a46"), true))
+	_console(world.REFLECTION_STAND, "抓假倒影", "game-050", Color("#6a5f7c"))
 	for stand: Dictionary in world.PITCH_GAMES:
 		var at: Vector3 = world.PITCHES[stand.pitch]
 		var cabinet := _console(at, stand.title, stand.id, stand.body, at.z > 5.0)

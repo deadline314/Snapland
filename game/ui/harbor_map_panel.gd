@@ -623,7 +623,7 @@ func _legend_text(region: String) -> String:
 		"nightmarket": return "金色的點是你。綠色是雨棚巷，淡紫色是屋頂。\n北邊的斜坡可以上屋頂。回迎賓大道免費。"
 		"circus": return "金色的圈是你。中間通往安全墊，兩邊可以回入口。"
 		"toy": return "金色的圈是你，方形的點是車，實線是現在的岔道。\n積木街可以到維修台。回迎賓大道免費。"
-		"garden": return "金色的圈是你，光圈是照得到光的地方。\n西邊是木棧道，東邊可以上葉臺。"
+		"garden": return "金色的圈是你，光圈是照得到光的地方。\n西邊是木棧道，東邊可以上葉台。"
 		"cinema": return "金色的圈是你。顏色淺的比較高，走紅毯到首映台。"
 		"theatre":
 			if snapshot.get("below", false): return "金色的圈是你。坡道上舞台，兩邊下觀眾席，從南邊回地面。"

@@ -13,12 +13,12 @@ const TABLE := {
 	"camera": {"caps": ["photo"], "text": "舉起相機，哪裡都能拍", "hold": 10.0},
 	"map": {"caps": ["map"], "text": "打開地圖，看下一站在哪", "hold": 10.0},
 	"menu": {"caps": ["menu"], "text": "相簿、衣櫃、設定", "hold": 8.0},
-	"fight": {"caps": ["attack"], "text": "打機台，拿到相片會補血", "hold": 10.0},
+	"fight": {"caps": ["attack"], "text": "打機台，拿到照片會補血", "hold": 10.0},
 	"dodge": {"caps": ["dodge"], "text": "亮紅光的時候要閃開", "hold": 10.0},
 	"shutter": {"caps": ["shutter"], "text": "按快門可以把牠們定住", "hold": 10.0},
 	"upgrade": {"caps": ["interact"], "text": "可以用零件換改裝", "hold": 10.0},
 	"film": {"caps": [], "text": "底片很少，要留給大隻的", "hold": 8.0},
-	"gate": {"caps": [], "text": "相片拍夠了，門才會開", "hold": 8.0},
+	"gate": {"caps": [], "text": "照片拍夠了，門才會開", "hold": 8.0},
 }
 
 

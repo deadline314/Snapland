@@ -146,7 +146,7 @@
     },
     "settings.roaming_thief.hint": {
       "text": "Off keeps him away. Past catches still count.",
-      "source": "關掉他就不會來，抓過的還是算。"
+      "source": "關掉他就不會來，之前抓到的還是算。"
     },
     "settings.island_events": {
       "text": "Random events: showers, gusts, evening fireworks",

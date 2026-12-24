@@ -46,7 +46,7 @@ const EMBEDDED_BASE_SOURCES := {
 	"settings.assist": "輔助：時間和判定放寬，拍貼一樣會給",
 	"settings.reduced_motion": "降低動態：水波和裝飾不會動",
 	"settings.roaming_thief": "怪盜：園區裡偶爾會遇到",
-	"settings.roaming_thief.hint": "關掉他就不會來，抓過的還是算。",
+	"settings.roaming_thief.hint": "關掉他就不會來，之前抓到的還是算。",
 	"settings.island_events": "隨機事件：陣雨、強風、傍晚煙火",
 	"settings.island_events.hint": "關掉就不會發生，拿到的拍貼還在。",
 	"settings.fullscreen": "使用全螢幕",

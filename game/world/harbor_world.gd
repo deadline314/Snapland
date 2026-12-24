@@ -27,18 +27,18 @@ const TIDE_SECONDS := 1.6
 ## and the machine over its sign. "N" booths stand behind the point facing the camera,
 ## "D" booths stand diagonally behind it on the east pier, and "" has no booth.
 const GAMES := [
-	["game-013", "浪間小艇", 12.0, 0.0, "D", "#30473f", "boat"],
-	["game-014", "潮汐沙路", 12.0, 5.6, "D", "#6a3826", "flags"],
-	["game-015", "燈塔折光", 1.2, -0.6, "", "", ""],
-	["game-016", "繩結拖船", 12.0, -4.6, "D", "#3c4b56", "rope"],
-	["game-017", "蟹洞彈珠", -4.0, 10.2, "N", "#6a3826", "crab"],
-	["game-018", "船艙配重", 0.0, 10.2, "N", "#565d5f", "crates"],
-	["game-019", "浮標接力", 4.0, 10.2, "N", "#6b5733", "buoy"],
-	["game-020", "帆影追逐", -4.0, -10.2, "N", "#30473f", "sail"],
-	["game-021", "貝殼聽潮", 0.0, -10.2, "N", "#6a3826", "shell"],
-	["game-022", "錨鏈穿礁", 4.0, -10.2, "N", "#3c4b56", "anchor"],
-	["game-023", "海鳥借風", 12.0, -10.2, "N", "#6a3826", "gull"],
-	["game-024", "潮鐘合閘", 12.0, 10.2, "D", "#30473f", "bell"],
+	["game-013", "浪縫運貨", 12.0, 0.0, "D", "#30473f", "boat"],
+	["game-014", "退潮插標", 12.0, 5.6, "D", "#6a3826", "flags"],
+	["game-015", "借燈塔的光", 1.2, -0.6, "", "", ""],
+	["game-016", "拖走浮台", 12.0, -4.6, "D", "#3c4b56", "rope"],
+	["game-017", "蟹洞賭珠", -4.0, 10.2, "N", "#6a3826", "crab"],
+	["game-018", "壓艙", 0.0, 10.2, "N", "#565d5f", "crates"],
+	["game-019", "撈郵筒", 4.0, 10.2, "N", "#6b5733", "buoy"],
+	["game-020", "截燈船", -4.0, -10.2, "N", "#30473f", "sail"],
+	["game-021", "敲殼對暗號", 0.0, -10.2, "N", "#6a3826", "shell"],
+	["game-022", "拔船", 4.0, -10.2, "N", "#3c4b56", "anchor"],
+	["game-023", "偷三根羽毛", 12.0, -10.2, "N", "#6a3826", "gull"],
+	["game-024", "值夜開閘", 12.0, 10.2, "D", "#30473f", "bell"],
 ]
 ## A stall keeps this far from its interaction point, which leaves 1.25 m clear.
 const STALL_REACH := 1.85

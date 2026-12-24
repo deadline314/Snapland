@@ -418,7 +418,7 @@
           "title": "換到全部變綠",
           "image": "res://assets/ui/tutorials/game-011-step-02.png",
           "alt": "示範畫面：換到全部變綠",
-          "goal": "條件全部亮起來就過，排法不只有一種。",
+          "goal": "條件全部亮起來就過關，排法不只一種。",
           "input": "換錯了可以再換，不過次數有限。",
           "success": "次數用完的話，這一桌要重新排。"
         },
@@ -679,7 +679,7 @@
           "title": "彎要轉得好才追得到",
           "image": "res://assets/ui/tutorials/game-020-step-02.png",
           "alt": "掛滿燈籠的燈船就在前面",
-          "goal": "放手的時機準，就會離燈船近一點。",
+          "goal": "放手的時機抓得準，就會離燈船近一點。",
           "input": "太早放或太晚放都會撞到岸。",
           "success": "追上一艘之後，下一艘會開得更快。"
         }
@@ -1059,7 +1059,7 @@
           "alt": "領班抓到紙飛機，工人都嚇壞了",
           "goal": "被領班的燈照到，紙飛機就會被沒收。",
           "input": "按住 Space、E 或手把 A 再傳，會跳過一桌。",
-          "success": "拿太久會被那個人吃掉。戴紅色徽章的會去告狀。"
+          "success": "拿太久會被那個人吃掉。戴紅色徽章的人會去告狀。"
         }
       ]
     },
@@ -1157,7 +1157,7 @@
           "image": "res://assets/ui/tutorials/game-038-step-01.png",
           "alt": "三支串在烤台上，每支各有一個方向鍵",
           "goal": "一支串要按兩下，第一下翻面，第二下上桌。",
-          "input": "←、↑、→ 各管一支。",
+          "input": "←、↑、→ 三個鍵，各管一支串。",
           "success": "越接近焦越貴，整支黑掉就沒有錢了。"
         },
         {
@@ -1166,7 +1166,7 @@
           "image": "res://assets/ui/tutorials/game-038-step-02.png",
           "alt": "主角的臉被煙燻黑，頭髮整個炸開",
           "goal": "看到貓伸爪子過來，就把牠拍走。",
-          "input": "按貓要抓的那一支的鍵。",
+          "input": "貓要抓哪一支，就按那一支的鍵。",
           "success": "稽查來是要白吃的，拿焦掉的給他就好。"
         }
       ]
@@ -1263,7 +1263,7 @@
           "id": "flip",
           "title": "翻招牌",
           "image": "res://assets/ui/tutorials/game-042-step-01.png",
-          "alt": "店面掛著霓虹招牌，客人站在櫃台前面",
+          "alt": "店面掛著霓虹招牌，客人站在櫃檯前面",
           "goal": "真的招牌亮著，客人才會停下來。",
           "input": "按空白鍵就會翻招牌。",
           "success": "亮得越久，就賣得越多。"
@@ -1390,7 +1390,7 @@
     {
       "id": "game-047",
       "title": "畫一隻糖獸",
-      "goal": "糖漿會一直流，你要照著樣張，一筆畫完客人點的動物。",
+      "goal": "糖漿會一直流，你要照著範本，一筆畫完客人點的動物。",
       "ordinary": "拿到 220 分就有銅牌，會送你一張普通拍貼。",
       "bonus": "不開輔助拿到金牌（860 分），會再送你一張小惡魔拍貼。",
       "steps": [
@@ -1405,10 +1405,10 @@
         },
         {
           "id": "memory",
-          "title": "樣張會被收走",
+          "title": "範本會被收走",
           "image": "res://assets/ui/tutorials/game-047-step-02.png",
           "alt": "主角黏在一大坨糖上面",
-          "goal": "從第二隻開始，畫到一半樣張就會被收走。",
+          "goal": "從第二隻開始，畫到一半範本就會被收走。",
           "input": "先把下一個彎記起來。",
           "success": "離線太遠的話，糖就會斷掉。"
         }
@@ -1515,7 +1515,7 @@
           "id": "crash",
           "title": "他講錯的時候先不要按",
           "image": "res://assets/ui/tutorials/game-051-step-02.png",
-          "alt": "布景放錯了，觀眾在噓，國王被蕃茄丟到",
+          "alt": "布景放錯了，觀眾在噓，國王被番茄丟到",
           "goal": "他喊的名字後面拖著「……」，就是要改口了。",
           "input": "等他改口之後再按。",
           "success": "第一次砸到演員不會算。"
@@ -1535,7 +1535,7 @@
           "image": "res://assets/ui/tutorials/game-052-step-01.png",
           "alt": "小丑站在有條紋的鼓上",
           "goal": "金色的要接，打紅叉的派不要接。",
-          "input": "按 Space、E 或手把 A。",
+          "input": "按 Space、E 或手把 A 就會接。",
           "success": "疊得越高，就越值錢。"
         },
         {
@@ -1562,7 +1562,7 @@
           "image": "res://assets/ui/tutorials/game-053-step-01.png",
           "alt": "主角把手伸進魔術帽，拉出一整串彩旗",
           "goal": "拉得越多越值錢，拉到六樣就變兩倍。",
-          "input": "按住 Space、E 或手把 A。",
+          "input": "按住 Space、E 或手把 A 就會一直拉。",
           "success": "整頂都拉光，會再多 30 分。"
         },
         {
@@ -1615,7 +1615,7 @@
           "title": "按住蓄力",
           "image": "res://assets/ui/tutorials/game-055-step-01.png",
           "alt": "大砲對著水槽上面的網子",
-          "goal": "金色箭頭是小丑會掉的地方，要算好網子會移到哪。",
+          "goal": "小丑會掉在金色箭頭那裡，要算好網子會移到哪。",
           "input": "按住 Space、E 或手把 A，放開就會發射。",
           "success": "射到網子正中間，會多 20 分。"
         },
@@ -1697,8 +1697,8 @@
           "image": "res://assets/ui/tutorials/game-058-step-01.png",
           "alt": "看台上的觀眾一個接一個站起來",
           "goal": "等人浪傳到你這一格再按。",
-          "input": "按 Space、E、↑ 或手把 A。",
-          "success": "有接上 10 分，剛剛好 20 分。"
+          "input": "按 Space、E、↑ 或手把 A 就會站起來。",
+          "success": "有接上就有 10 分，剛剛好接到有 20 分。"
         },
         {
           "id": "alone",
@@ -1859,7 +1859,7 @@
           "image": "res://assets/ui/tutorials/game-064-step-01.png",
           "alt": "吊鉤吊著一塊積木，晃到橋墩上面",
           "goal": "歪出去的部分會被鋸掉。",
-          "input": "按 Space、↓ 或手把 A。",
+          "input": "按 Space、↓ 或手把 A 就會放下來。",
           "success": "對得很準會多 10 分，疊滿八塊就通車。"
         },
         {
@@ -1886,7 +1886,7 @@
           "image": "res://assets/ui/tutorials/game-065-step-01.png",
           "alt": "發條青蛙蹲在積木上",
           "goal": "按越久跳越遠，不過積木會一直往左邊移動。",
-          "input": "按住 Space、E 或手把 A。",
+          "input": "按住 Space、E 或手把 A，放開就會跳。",
           "success": "落在正中間，分數最高。"
         },
         {
@@ -1967,7 +1967,7 @@
           "image": "res://assets/ui/tutorials/game-068-step-01.png",
           "alt": "錫盤的旁邊圍著一圈草繩",
           "goal": "要把對手撞出去才會有分數。",
-          "input": "按方向鍵、WASD 或左搖桿。",
+          "input": "按方向鍵、WASD 或左搖桿推自己的陀螺。",
           "success": "撞到對手，可以補回一點轉速。"
         },
         {
@@ -2021,7 +2021,7 @@
           "image": "res://assets/ui/tutorials/game-070-step-01.png",
           "alt": "主角扛著木槌，站在四座哨亭中間",
           "goal": "敲得越快，分數越高。",
-          "input": "按方向鍵或 WASD。",
+          "input": "人在哪一邊，就按那一邊的方向鍵或 WASD。",
           "success": "沒敲到人會扣 5 分。"
         },
         {
@@ -2075,8 +2075,8 @@
           "image": "res://assets/ui/tutorials/game-072-step-01.png",
           "alt": "黃銅圓筒上的音針一排一排轉下來",
           "goal": "等亮圈轉到音梳的那條線。",
-          "input": "按 Space、↓ 或手把 A。",
-          "success": "剛好在線上 15 分，差一點點 10 分。"
+          "input": "按 Space、↓ 或手把 A 就會補上音針。",
+          "success": "剛好在線上有 15 分，差一點點有 10 分。"
         },
         {
           "id": "punch",
@@ -2335,7 +2335,7 @@
     {
       "id": "game-082",
       "title": "載螞蟻渡溪",
-      "goal": "左右划槳，去接花瓣上的螞蟻上船。",
+      "goal": "左右划槳，把花瓣上的螞蟻接上船。",
       "ordinary": "拿到 250 分就有銅牌，會送你一張普通拍貼。",
       "bonus": "不開輔助拿到金牌（800 分），會再送你一張小惡魔拍貼。",
       "steps": [
@@ -2372,7 +2372,7 @@
           "image": "res://assets/ui/tutorials/game-083-step-01.png",
           "alt": "大印章吊在工作桌上面晃來晃去",
           "goal": "離十字越近，分數越高。",
-          "input": "按 Space、Enter、手把 A，或點畫面。",
+          "input": "按 Space、Enter、手把 A，或點畫面蓋章。",
           "success": "連續印在正中間，分數會比較多。"
         },
         {
@@ -2431,7 +2431,7 @@
         },
         {
           "id": "bookmark",
-          "title": "假動作不要跳",
+          "title": "遇到假動作不要跳",
           "image": "res://assets/ui/tutorials/game-085-step-02.png",
           "alt": "主角被夾成一張書籤",
           "goal": "會發抖的摺痕，要等它沉下去再跳。",
@@ -2480,7 +2480,7 @@
           "image": "res://assets/ui/tutorials/game-087-step-01.png",
           "alt": "房門上有一個黃銅做的圓鎖",
           "goal": "開始有回聲，就是快要轉到了。",
-          "input": "按 Space、↑ 或手把 A。",
+          "input": "按 Space、↑ 或手把 A 就會轉鑰匙。",
           "success": "把整扇門打開，會多給很多分。"
         },
         {
@@ -2615,7 +2615,7 @@
           "image": "res://assets/ui/tutorials/game-092-step-01.png",
           "alt": "窗外月光下的草地",
           "goal": "八顆星星連成一個星座，會多給很多分。",
-          "input": "按 Space、↑ 或手把 A。",
+          "input": "按 Space、↑ 或手把 A 就會數一隻。",
           "success": "按得越準，分數越多。"
         },
         {
@@ -2723,7 +2723,7 @@
           "image": "res://assets/ui/tutorials/game-096-step-01.png",
           "alt": "有星星圖案的床排成一排，一共五張",
           "goal": "箭頭和床的邊邊都亮起來才丟。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面丟枕頭。",
           "success": "打中就有分數。"
         },
         {
@@ -2750,7 +2750,7 @@
           "image": "res://assets/ui/tutorials/game-097-step-01.png",
           "alt": "主角站在一朵雲上面",
           "goal": "畫面寫「跳！」的時候就按。",
-          "input": "按 Space、E、→ 或手把 A。",
+          "input": "按 Space、E、→ 或手把 A 就會跳過去。",
           "success": "兩邊越平分數越高，到出口再多 30 分。"
         },
         {
@@ -3101,7 +3101,7 @@
           "image": "res://assets/ui/tutorials/game-110-step-01.png",
           "alt": "銀幕上有兩個動作",
           "goal": "← 是開門，↑ 是踩水，→ 是打雷。",
-          "input": "按方向鍵，或手把的方向鍵。",
+          "input": "聽到哪個聲音，就按那一邊的方向鍵。",
           "success": "時間對上就有分數。"
         },
         {
@@ -3128,7 +3128,7 @@
           "image": "res://assets/ui/tutorials/game-111-step-01.png",
           "alt": "窗戶那邊露出工作人員或道具",
           "goal": "哪一邊有人跑出來，就推哪一邊。",
-          "input": "←、↑、→。",
+          "input": "按 ←、↑、→ 把布景推回去。",
           "success": "有擋住就有分數。"
         },
         {
@@ -3155,7 +3155,7 @@
           "image": "res://assets/ui/tutorials/game-112-step-01.png",
           "alt": "演員在紅毯上伸出手",
           "goal": "框的角落變成綠色再丟。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面丟道具。",
           "success": "有送對就有分數。"
         },
         {
@@ -3182,7 +3182,7 @@
           "image": "res://assets/ui/tutorials/game-113-step-01.png",
           "alt": "左邊的底片上有姿勢的影子",
           "goal": "按住的時候，手會來回轉。",
-          "input": "按住 Space 或手把 A。",
+          "input": "按住 Space 或手把 A 轉動手臂。",
           "success": "姿勢對了就有分數。"
         },
         {
@@ -3209,7 +3209,7 @@
           "image": "res://assets/ui/tutorials/game-114-step-01.png",
           "alt": "膠捲從右邊轉到左邊",
           "goal": "上下都有紅色鋸齒的，才是斷口。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面接起來。",
           "success": "有接上就有分數。"
         },
         {
@@ -3236,7 +3236,7 @@
           "image": "res://assets/ui/tutorials/game-115-step-01.png",
           "alt": "女主角撐開一把紅傘",
           "goal": "傘打開就按住，傘收起來就放開。",
-          "input": "按住 Space、手把 A 或畫面。",
+          "input": "按住 Space、手把 A 或畫面就會下雨。",
           "success": "有跟上就有分數。"
         },
         {
@@ -3371,7 +3371,7 @@
           "image": "res://assets/ui/tutorials/game-120-step-01.png",
           "alt": "記者在紅毯的兩邊喊動作",
           "goal": "照牌子上寫的方向按。",
-          "input": "←、↑、→。",
+          "input": "按 ←、↑、→ 擺姿勢。",
           "success": "有對上就有分數。"
         },
         {
@@ -3398,7 +3398,7 @@
           "image": "res://assets/ui/tutorials/game-121-step-01.png",
           "alt": "主角自己走過走廊",
           "goal": "影子可以穿過欄杆，實體才踩得到踏板。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面切換。",
           "success": "有過就有分數。"
         },
         {
@@ -3425,7 +3425,7 @@
           "image": "res://assets/ui/tutorials/game-122-step-01.png",
           "alt": "音符從右邊滑到左邊，進到金色圓圈",
           "goal": "一顆音符敲一下。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面敲拍子。",
           "success": "連續敲對，樂手會越來越多。"
         },
         {
@@ -3452,7 +3452,7 @@
           "image": "res://assets/ui/tutorials/game-123-step-01.png",
           "alt": "道具從箱子裡升上來",
           "goal": "箱子上面會寫現在要哪一區。",
-          "input": "←→。",
+          "input": "按 ←→ 丟到左邊或右邊。",
           "success": "有丟對就有分數。"
         },
         {
@@ -3533,7 +3533,7 @@
           "image": "res://assets/ui/tutorials/game-126-step-01.png",
           "alt": "一個光點正要停在上面的亮圈裡",
           "goal": "先按最早升上去的那顆。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面讓它開花。",
           "success": "按得越準，花開得越大。"
         },
         {
@@ -3587,7 +3587,7 @@
           "image": "res://assets/ui/tutorials/game-128-step-01.png",
           "alt": "十區的樂手排成兩排",
           "goal": "驚嘆號都不見了再按。",
-          "input": "按 Space、手把 A，或點畫面。",
+          "input": "按 Space、手把 A，或點畫面拍照。",
           "success": "有拍到就有分數。"
         },
         {

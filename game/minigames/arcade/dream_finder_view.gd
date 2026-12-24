@@ -126,7 +126,7 @@ func _caption(t: float) -> void:
 		"dark":
 			if state.pressed: prompt = "放開，再把相機舉起來"
 		"peek":
-			prompt = "她要換窗戶了！" if state.trick else "按住，左右選窗戶"
+			prompt = "它要換窗戶了！" if state.trick else "按住，左右選窗戶"
 			tone = BLUE
 		"drift": prompt = "按住，跟著星星枕頭"
 		"focus":

@@ -51,16 +51,16 @@ const PITCH_REACH := 1.65
 ## Delivered games that took a pitch: a training console stands on the pitch and the
 ## interaction point sits PITCH_REACH south of it. `body` is its strip of colour.
 const PITCH_GAMES: Array[Dictionary] = [
-	{"pitch": 9, "id": "game-052", "title": "接飛碟", "prompt": "接飛碟 · 飛碟到圈裡就按", "body": Color("#b8553f")},
-	{"pitch": 1, "id": "game-055", "title": "人肉砲彈", "prompt": "人肉砲彈 · 按住蓄力放開發射", "body": Color("#3f6f8a")},
-	{"pitch": 5, "id": "game-057", "title": "走鋼索", "prompt": "走鋼索 · 左右撐住平衡", "body": Color("#6f8a3f")},
-	{"pitch": 7, "id": "game-060", "title": "謝幕回旋", "prompt": "謝幕回旋 · 跟著鼓聲轉圈", "body": Color("#8a3a5a")},
-	{"pitch": 0, "id": "game-059", "title": "影偶搭梯", "prompt": "影偶搭梯 · 擺出一樣的手影", "body": Color("#5a4a3a")},
-	{"pitch": 3, "id": "game-058", "title": "觀眾席波浪", "prompt": "觀眾席波浪 · 人浪到了就起立", "body": Color("#7a5a3a")},
-	{"pitch": 4, "id": "game-056", "title": "折鏡迷箱", "prompt": "折鏡迷箱 · 轉鏡子打氣球", "body": Color("#3f6a7a")},
-	{"pitch": 6, "id": "game-054", "title": "追光躲步", "prompt": "追光躲步 · 跟著光跳舞", "body": Color("#5a3a6a")},
-	{"pitch": 2, "id": "game-053", "title": "帽中套物", "prompt": "帽中套物 · 按住拉、放手收", "body": Color("#3f4f7a")},
-	{"pitch": 8, "id": "game-051", "title": "舞台換景", "prompt": "舞台換景 · 喊哪景放哪片", "body": Color("#7a3f6a")},
+	{"pitch": 9, "id": "game-052", "title": "疊高盤", "prompt": "疊高盤 · 飛碟到圈裡就按", "body": Color("#b8553f")},
+	{"pitch": 1, "id": "game-055", "title": "人肉砲", "prompt": "人肉砲 · 按住蓄力放開發射", "body": Color("#3f6f8a")},
+	{"pitch": 5, "id": "game-057", "title": "鋼索工時", "prompt": "鋼索工時 · 左右撐住平衡", "body": Color("#6f8a3f")},
+	{"pitch": 7, "id": "game-060", "title": "絲帶轉圈", "prompt": "絲帶轉圈 · 跟著鼓聲轉圈", "body": Color("#8a3a5a")},
+	{"pitch": 0, "id": "game-059", "title": "手影暗號", "prompt": "手影暗號 · 擺出一樣的手影", "body": Color("#5a4a3a")},
+	{"pitch": 3, "id": "game-058", "title": "人浪點名", "prompt": "人浪點名 · 人浪到了就起立", "body": Color("#7a5a3a")},
+	{"pitch": 4, "id": "game-056", "title": "反光打氣球", "prompt": "反光打氣球 · 轉鏡子打氣球", "body": Color("#3f6a7a")},
+	{"pitch": 6, "id": "game-054", "title": "守住燈圈", "prompt": "守住燈圈 · 跟著光跳舞", "body": Color("#5a3a6a")},
+	{"pitch": 2, "id": "game-053", "title": "帽裡掏貨", "prompt": "帽裡掏貨 · 按住拉、放手收", "body": Color("#3f4f7a")},
+	{"pitch": 8, "id": "game-051", "title": "搶換布景", "prompt": "搶換布景 · 喊哪景放哪片", "body": Color("#7a3f6a")},
 ]
 const VELVET := Color("#723e51")
 const POOL_SPECS := [
@@ -117,8 +117,8 @@ func _build_region_geometry() -> void:
 	_point("circus:rift", "查看鏡背舞台", RIFT_POINT)
 	_npc(STORY_HOST, VELVET, "小角")
 	_point(RegionalVisit.CIRCUS_POINT, "馬戲團迎賓 · 和小角合照", STORY_POINT)
-	_point("game-049", "哈哈鏡大頭貼 · 按一下停一格", PHOTO_BOOTH_POINT)
-	_point("game-050", "誰是假倒影 · 擺姿勢抓假的", REFLECTION_POINT)
+	_point("game-049", "拼假臉 · 按一下停一格", PHOTO_BOOTH_POINT)
+	_point("game-050", "抓假倒影 · 擺姿勢抓假的", REFLECTION_POINT)
 	for stand: Dictionary in PITCH_GAMES:
 		_point(stand.id, stand.prompt, PITCHES[stand.pitch] + Vector3(0, 0, PITCH_REACH))
 	current_area = _area_at_position(ENTRY)

@@ -658,7 +658,7 @@ func _build_ui() -> void:
 	stock.name="ParkStock"
 	stock.add_theme_constant_override("separation",8)
 	banner_box.add_child(stock)
-	for entry: Array in [["photos","相片"],["parts","零件"],["film","底片"]]:
+	for entry: Array in [["photos","照片"],["parts","零件"],["film","底片"]]:
 		var caption := Paper.label(str(entry[1]),16,Paper.TEAL)
 		caption.autowrap_mode=TextServer.AUTOWRAP_OFF
 		caption.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
@@ -1510,7 +1510,7 @@ func _restore_time_capture_ui(token: int, overlay_visible: bool, hud_visible: bo
 func _show_time_panel() -> void:
 	if modal_kind != "" or not is_instance_valid(world):
 		return
-	var body := _open("切換時段", "四個時段都可以各拍一套相片", "time")
+	var body := _open("切換時段", "四個時段都可以各拍一套照片", "time")
 	time_panel = TimePanel.new()
 	time_capture_token += 1
 	var at_photo_station := session == null and str(world.nearest.get("id", "")) == "guide"
@@ -3298,7 +3298,7 @@ func _sync_finished_photo_thumbnails(result: Dictionary, saved_frames: Array[Str
 
 func _show_album(album_region := "", devil_page := -1) -> void:
 	_rift_album_page = -1
-	var body := _open("拍貼本","已經拍到的都在這裡","album")
+	var body := _open("相簿","已經拍到的都在這裡","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
@@ -4347,7 +4347,7 @@ func _show_ticket() -> void:
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(note)
 	elif world_region=="garden":
-		var note := Paper.label("去日照窗旁邊找票票合照。從東邊的坡道可以上葉臺。總共有 %d / 12 款。" % Catalog.definitions("garden").size(),18,Paper.TEAL)
+		var note := Paper.label("去日照窗旁邊找票票合照。從東邊的坡道可以上葉台。總共有 %d / 12 款。" % Catalog.definitions("garden").size(),18,Paper.TEAL)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(note)
 	var variety := HBoxContainer.new()
@@ -4373,7 +4373,7 @@ func _show_ticket() -> void:
 	var lesson_label: String = {"candy":"工廠教學","nightmarket":"夜市教學","circus":"馬戲團教學","toy":"玩具城教學","garden":"溫室教學","hotel":"旅館教學","sky":"雲端教學","cinema":"影城教學","theatre":"劇場教學"}.get(world_region,"本區教學")
 	var entries := [
 		["島嶼地圖",_show_map,"看你在哪裡、各區要幾張","map"], ["工作",_show_tasks,"看目前的工作和進度","task"],
-		["相簿",_show_album,"看已經拍到的相片","album"], ["成就",_show_achievements,"看你拿到的成就","star"],
+		["相簿",_show_album,"看已經拍到的照片","album"], ["成就",_show_achievements,"看你拿到的成就","star"],
 		["衣櫃與服飾店",_show_wardrobe,"換外觀、用代幣買衣服","hat"], ["切換時段",_open_time_panel_from_ticket,"從清晨到晚上都可以換","clock"],
 		["設定與輔助",_show_settings,"聲音、畫面和輔助","gear"], [lesson_label,_show_region_tutorial,"看每一款遊戲怎麼玩","book"],
 	]
