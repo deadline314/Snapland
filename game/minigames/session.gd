@@ -1726,7 +1726,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ended:
 		return
 	var viewport := get_viewport()
-	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
 		if viewport: viewport.set_input_as_handled()
 		set_paused(not paused)
 		return

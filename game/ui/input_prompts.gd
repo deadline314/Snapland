@@ -17,19 +17,28 @@ const CAPS := {
 }
 
 static var pad := false
+## Number of the pad used last; -1 before any.
+static var device := -1
 
 
 ## Feed every input event through here; true when the device just changed.
 static func note(event: InputEvent) -> bool:
 	var using_pad := pad
-	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
+	if (event is InputEventJoypadButton and event.pressed) or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5):
 		using_pad = true
+		device = event.device
 	elif event is InputEventKey or event is InputEventMouseButton or (event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length_squared() > 4.0):
 		using_pad = false
 	if using_pad == pad:
 		return false
 	pad = using_pad
 	return true
+
+
+## The pad in use was unplugged: show keys again unless another pad is there.
+static func forget_pad() -> void:
+	device = -1
+	pad = not Input.get_connected_joypads().is_empty()
 
 
 static func cap(action: String) -> String:

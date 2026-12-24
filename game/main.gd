@@ -15,6 +15,7 @@ const Homecomers = preload("res://game/world/homecomers.gd")
 const AlbumCover = preload("res://game/ui/album_cover.gd")
 const TitleScreen = preload("res://game/ui/title_screen.gd")
 const InputPrompts = preload("res://game/ui/input_prompts.gd")
+const PadWatch = preload("res://game/core/pad_watch.gd")
 const RoamingThief = preload("res://game/world/roaming_thief.gd")
 const IslandEvents = preload("res://game/world/island_events.gd")
 const EncounterDirector = preload("res://game/combat/encounter_director.gd")
@@ -191,6 +192,7 @@ const STORY_CELEBRATION := {"quest-001": ["imp", "dance"], "quest-002": ["announ
 # Some input profiles only supply keyboard events for the built-in UI actions.
 # Extend those actions once, leaving the game's existing walk and play bindings alone.
 static func _menu_pad_bindings() -> void:
+	PadWatch.open_to_any_pad()
 	var bindings := {
 		&"ui_accept": JOY_BUTTON_A, &"ui_left": JOY_BUTTON_DPAD_LEFT,
 		&"ui_right": JOY_BUTTON_DPAD_RIGHT, &"ui_up": JOY_BUTTON_DPAD_UP,
@@ -205,8 +207,19 @@ static func _menu_pad_bindings() -> void:
 			InputMap.action_add_event(action, button)
 
 
+## The pad in use was unplugged: stop the round or the fight the way a lost window
+## does. Any other pad, the same one plugged in again or the keyboard carries on.
+func _on_pad_lost() -> void:
+	var playing: Node = session
+	if playing == null and is_instance_valid(encounters): playing = encounters.fight
+	if is_instance_valid(playing): playing.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+
+
 func _ready() -> void:
 	_menu_pad_bindings()
+	var pads := PadWatch.new()
+	pads.lost.connect(_on_pad_lost)
+	add_child(pads)
 	get_tree().auto_accept_quit=false
 	capture_mode=OS.get_cmdline_user_args().has("--capture")
 	var welcome_review := capture_mode or OS.get_cmdline_user_args().has("--smoke-art")
