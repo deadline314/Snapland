@@ -21,6 +21,9 @@ const FINALE_NOTES: Array[int] = [72, 76, 79, 84]
 const PEAK := 0.5
 
 static var _cached_stream: AudioStreamWAV
+static var _cached_dance: Array[Dictionary] = []
+## Everything but the steps: the beats and strong beats are the same in every dance.
+static var _cached_bed := PackedFloat32Array()
 
 var player: AudioStreamPlayer
 var _last_audio_time := -1.0
@@ -48,7 +51,7 @@ static func count_in_times() -> Array[float]:
 ## Groove-time of each scheduled gesture (model cue time + preroll).
 static func gesture_times() -> Array[float]:
 	var times: Array[float] = []
-	for index in RibbonModel.GESTURES.size():
+	for index in RibbonModel.gestures.size():
 		times.append(PREROLL_SECONDS + RibbonModel.cue_time(index))
 	return times
 
@@ -56,8 +59,9 @@ static func total_seconds() -> float:
 	return gesture_times()[-1] + TAIL_SECONDS
 
 static func groove_stream() -> AudioStreamWAV:
-	if _cached_stream == null:
+	if _cached_stream == null or _cached_dance != RibbonModel.gestures:
 		_cached_stream = _render()
+		_cached_dance = RibbonModel.gestures
 	return _cached_stream
 
 ## `pace` below 1 plays the whole dance slower; every time here stays in music seconds.
@@ -100,6 +104,17 @@ func _process(delta: float) -> void:
 		_game_clock += minf(delta, 0.25) * player.pitch_scale
 
 static func _render() -> AudioStreamWAV:
+	if _cached_bed.is_empty(): _cached_bed = _render_bed()
+	var mix := _cached_bed.duplicate()
+	var times := gesture_times()
+	for index in RibbonModel.gestures.size():
+		var gesture: Dictionary = RibbonModel.gestures[index]
+		_add_marimba(mix, times[index], int(ACTION_NOTES.get(str(gesture.action), 67)), 0.30)
+		if float(gesture.hold) > 0.0:
+			_add_swoosh(mix, times[index], float(gesture.hold), str(gesture.action) == "right")
+	return _to_stream(mix)
+
+static func _render_bed() -> PackedFloat32Array:
 	var length := int(ceil(total_seconds() * RATE))
 	var mix := PackedFloat32Array()
 	mix.resize(length)
@@ -110,17 +125,14 @@ static func _render() -> AudioStreamWAV:
 	for index in clicks.size():
 		_add_woodblock(mix, clicks[index], 1.25 if index == clicks.size() - 1 else 1.0)
 	var times := gesture_times()
-	for index in RibbonModel.GESTURES.size():
-		var gesture: Dictionary = RibbonModel.GESTURES[index]
+	for index in RibbonModel.gestures.size():
+		var gesture: Dictionary = RibbonModel.gestures[index]
 		var at := times[index]
 		var strong := bool(gesture.strong)
 		_add_kick(mix, at, 0.62 if strong else 0.42)
 		if strong:
 			_add_clap(mix, at, noise)
-		_add_marimba(mix, at, int(ACTION_NOTES.get(str(gesture.action), 67)), 0.30)
 		_add_shaker(mix, at + (RibbonModel.STEP_GAPS[index] if index < RibbonModel.STEP_GAPS.size() else RibbonModel.BEAT_INTERVAL) * 0.5, noise)
-		if float(gesture.hold) > 0.0:
-			_add_swoosh(mix, at, float(gesture.hold), str(gesture.action) == "right")
 		if index % 2 == 0:
 			_add_bass(mix, at, BASS_ROOTS[(index >> 1) % BASS_ROOTS.size()], RibbonModel.BEAT_INTERVAL * 1.9)
 	# Soft pad under the count-in so the tempo is felt before the first input.
@@ -133,7 +145,7 @@ static func _render() -> AudioStreamWAV:
 	for note in [60, 64, 67]:
 		_add_marimba(mix, finale_start + RibbonModel.BEAT_INTERVAL * 0.5, note, 0.16)
 	_add_kick(mix, finale_start + RibbonModel.BEAT_INTERVAL * 0.5, 0.5)
-	return _to_stream(mix)
+	return mix
 
 static func _hz(midi: int) -> float:
 	return 440.0 * pow(2.0, float(midi - 69) / 12.0)

@@ -21,6 +21,8 @@ const PHRASES: Array[Dictionary] = [
 	{"id": "quick", "name": "快拍", "interval": 0.45, "pattern": [true, true, true]},
 	{"id": "rest", "name": "休止拍", "interval": 0.45, "pattern": [true, true, false]},
 ]
+## This round's phrases, dealt by welcome_deals.gd.
+static var phrases: Array[Dictionary] = PHRASES
 ## Jumping off the beat slips on the wet floor, and every further off-beat press
 ## slips again, so hammering the key never reaches a beat. Tapping along with the
 ## counts is how people keep time, so that is always free.
@@ -30,10 +32,10 @@ const ON_COUNT := 0.12
 const COUNT_JETS: Array[int] = [0, 4, 1, 3]
 
 static func phrase_count() -> int:
-	return PHRASES.size()
+	return phrases.size()
 
 static func phrase(index: int) -> Dictionary:
-	return PHRASES[clampi(index, 0, PHRASES.size() - 1)]
+	return phrases[clampi(index, 0, phrases.size() - 1)]
 
 static func phrase_name(index: int) -> String:
 	return str(phrase(index).get("name", ""))
@@ -44,8 +46,8 @@ static func interval(index: int) -> float:
 ## Round time of the first count of a phrase.
 static func phrase_start(index: int) -> float:
 	var start := LEAD_IN
-	for previous in clampi(index, 0, PHRASES.size()):
-		var row: Dictionary = PHRASES[previous]
+	for previous in clampi(index, 0, phrases.size()):
+		var row: Dictionary = phrases[previous]
 		start += float(row.interval) * float((row.pattern as Array).size()) + PHRASE_GAP
 	return start
 
@@ -77,7 +79,9 @@ static func counts_reached(index: int, phase: float) -> int:
 
 ## Final round time after which no opportunity can still be judged.
 static func last_deadline(hit_window: float) -> float:
-	return beat_time(PHRASES.size() - 1) + hit_window
+	return beat_time(phrases.size() - 1) + hit_window
 
 static func rule_text() -> String:
-	return "先聽三段預告再跳：慢拍、快拍、休止拍（最後一拍沒有聲音，要自己在心裡數）。"
+	var names: Array[String] = []
+	for row in phrases: names.append("休止拍（最後一拍沒有聲音，要自己在心裡數）" if row.id == "rest" else str(row.name))
+	return "先聽三段預告再跳：%s。" % "、".join(names)

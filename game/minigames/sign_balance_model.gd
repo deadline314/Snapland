@@ -21,6 +21,11 @@ const COUNTERWEIGHT_TORQUE := 1.10
 const RESTORE_TORQUE := 1.05
 const ANGULAR_DAMPING := 1.75
 
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var wind_directions: Array[int] = WIND_DIRECTIONS
+var wind_strengths: Array[float] = WIND_STRENGTHS
+var target_angles: Array[float] = TARGET_ANGLES
+
 var assisted := false
 var balance := 0.0
 var angle := 0.0
@@ -68,7 +73,7 @@ func reset(p_assisted: bool = false) -> void:
 	_stage_input_seen = false
 	_stage_results.clear()
 	for index in STAGE_COUNT:
-		_stage_results.append({"passed": false, "precise": false, "stable_seconds": 0.0, "target_angle": TARGET_ANGLES[index]})
+		_stage_results.append({"passed": false, "precise": false, "stable_seconds": 0.0, "target_angle": target_angles[index]})
 	_refresh_snapshot()
 
 func set_balance(value: float) -> void:
@@ -97,8 +102,8 @@ func _step_slice(dt: float) -> void:
 		_stage_input_seen = true
 	elapsed = minf(ROUND_SECONDS, elapsed + dt)
 	stage_elapsed += dt
-	var direction: int = WIND_DIRECTIONS[mini(stage, STAGE_COUNT - 1)]
-	var strength: float = WIND_STRENGTHS[mini(stage, STAGE_COUNT - 1)] * (0.72 if assisted else 1.0)
+	var direction: int = wind_directions[mini(stage, STAGE_COUNT - 1)]
+	var strength: float = wind_strengths[mini(stage, STAGE_COUNT - 1)] * (0.72 if assisted else 1.0)
 	var preview_phase := stage_elapsed - FORECAST_SECONDS
 	var envelope := 0.0
 	if preview_phase >= 0.0 and preview_phase < 1.95:
@@ -107,7 +112,7 @@ func _step_slice(dt: float) -> void:
 		var pulse := 0.74 + 0.26 * sin((preview_phase / 1.95) * PI)
 		envelope = maxf(0.0, fade_in * fade_out * pulse)
 	var gust_torque := float(direction) * strength * envelope
-	var target: float = TARGET_ANGLES[mini(stage, STAGE_COUNT - 1)]
+	var target: float = target_angles[mini(stage, STAGE_COUNT - 1)]
 	var restoring_torque := -RESTORE_TORQUE * (angle - target)
 	var player_torque := COUNTERWEIGHT_TORQUE * balance
 	var acceleration := gust_torque + pull + restoring_torque + player_torque - ANGULAR_DAMPING * angular_velocity
@@ -170,8 +175,8 @@ func _step_slice(dt: float) -> void:
 
 func _refresh_snapshot() -> void:
 	var index := mini(stage, STAGE_COUNT - 1)
-	var direction: int = WIND_DIRECTIONS[index]
-	var strength: float = WIND_STRENGTHS[index] * (0.72 if assisted else 1.0)
+	var direction: int = wind_directions[index]
+	var strength: float = wind_strengths[index] * (0.72 if assisted else 1.0)
 	var forecast := direction * strength if stage_elapsed <= FORECAST_SECONDS else 0.0
 	var active_envelope := 0.0
 	var preview_phase := stage_elapsed - FORECAST_SECONDS
@@ -193,7 +198,7 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["wind_strength"] = strength
 	_snapshot_cache["wind_torque"] = direction * strength * active_envelope
 	_snapshot_cache["forecast_torque"] = forecast
-	_snapshot_cache["target_angle"] = TARGET_ANGLES[index]
+	_snapshot_cache["target_angle"] = target_angles[index]
 	_snapshot_cache["stable_seconds"] = stable_seconds
 	_snapshot_cache["safe_stages"] = safe_stages
 	_snapshot_cache["precise_stages"] = precise_stages

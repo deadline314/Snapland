@@ -21,6 +21,13 @@ const BUBBLE_LIFETIME := 3.6
 const BUBBLE_ASSIST_LIFETIME := 0.5
 const BUBBLE_WIND_SIGN: Array[float] = [1.0, -1.0, 1.0]
 
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var best_pose_times: Array[float] = BEST_POSE_TIMES
+var wind_signs: Array[float] = BUBBLE_WIND_SIGN
+## Which walk the guest takes in each round, and whether from the other side.
+var walks: Array[int] = [0, 1, 2]
+var mirrored := false
+
 var assisted := false
 var time_of_day := "noon"
 var round := 0
@@ -63,7 +70,7 @@ func _init() -> void:
 		"round": 0, "round_elapsed": 0.0, "phase": "aim", "frame_center": PLAY_RECT.get_center(),
 		"frame_rect": Rect2(), "target_center": Vector2.ZERO, "target_box": Rect2(),
 		"coverage": 0.0, "centering": 0.0, "timing_quality": 0.0, "score_preview": 0,
-		"focus_available": false, "frame_enclosed": false, "best_shutter_time": BEST_POSE_TIMES[0], "time_of_day": "noon",
+		"focus_available": false, "frame_enclosed": false, "best_shutter_time": best_pose_times[0], "time_of_day": "noon",
 		"light_cue": "warm window light", "assisted": false, "score": 0, "misses": 0,
 		"qualified_count": 0, "perfect_count": 0, "photos": _photos, "bubble": _bubble_cache,
 		"finished": false, "success": false, "devil": false, "revision": 0
@@ -191,7 +198,7 @@ func shutter() -> Dictionary:
 	var qualified := frame_enclosed and center_error <= qualify_center_limit and timing_grade >= (0.0 if assisted else 0.08) and photo_score >= MIN_QUALIFYING_SCORE and bubble_enveloped
 	var perfect_center_limit := 28.0 if assisted else 16.0
 	var perfect_time_limit := 0.62 if assisted else 0.28
-	var perfect := frame_enclosed and coverage_grade >= 0.999 and center_error <= perfect_center_limit and absf(round_elapsed - float(BEST_POSE_TIMES[round])) <= perfect_time_limit and bubble_enveloped
+	var perfect := frame_enclosed and coverage_grade >= 0.999 and center_error <= perfect_center_limit and absf(round_elapsed - float(best_pose_times[round])) <= perfect_time_limit and bubble_enveloped
 	var shot := {
 		"round": round, "captured": true, "qualified": qualified, "perfect": perfect,
 		"score": photo_score, "coverage": coverage_grade, "centering": centering_grade,
@@ -225,8 +232,8 @@ func _compose_current() -> Dictionary:
 	var center_scale := FRAME_SIZE.length() * CENTER_SCALE
 	var centering := clampf(1.0 - center_error / center_scale, 0.0, 1.0)
 	var time_width := TIMING_WINDOW + (ASSIST_TIME_EXTRA if assisted else 0.0)
-	var timing_quality := clampf(1.0 - absf(round_elapsed - float(BEST_POSE_TIMES[round])) / time_width, 0.0, 1.0)
-	var focus_available := absf(round_elapsed - float(BEST_POSE_TIMES[round])) <= (0.6 + (0.2 if assisted else 0.0))
+	var timing_quality := clampf(1.0 - absf(round_elapsed - float(best_pose_times[round])) / time_width, 0.0, 1.0)
+	var focus_available := absf(round_elapsed - float(best_pose_times[round])) <= (0.6 + (0.2 if assisted else 0.0))
 	_composition_cache["target_box"] = target_box
 	_composition_cache["target_center"] = target_box.get_center()
 	_composition_cache["frame_rect"] = frame_rect
@@ -249,7 +256,7 @@ func _bubble_contains_box(box: Rect2) -> bool:
 		and _bubble_center.distance_squared_to(Vector2(box.position.x, box.end.y)) <= radius_squared
 
 func _bubble_position(age: float) -> Vector2:
-	var round_sign: float = BUBBLE_WIND_SIGN[clampi(round, 0, BUBBLE_WIND_SIGN.size() - 1)]
+	var round_sign: float = wind_signs[clampi(round, 0, wind_signs.size() - 1)]
 	var charge := clampf(_bubble_charge_elapsed / BUBBLE_CHARGE_MAX, 0.0, 1.0)
 	var lateral_speed := lerpf(8.0, 26.0, charge) * round_sign
 	var rise_speed := lerpf(5.0, 12.0, charge)
@@ -272,12 +279,14 @@ func _reset_bubble() -> void:
 
 func _target_box() -> Rect2:
 	# Three repeatable portrait paths with different drift; poses stay inside the safe work area.
+	var walk := walks[clampi(round, 0, 2)]
 	var x := 0.0
-	var y := 390.0 + sin(round_elapsed * 1.15 + float(round) * 0.8) * 22.0
-	match round:
+	var y := 390.0 + sin(round_elapsed * 1.15 + float(walk) * 0.8) * 22.0
+	match walk:
 		0: x = 465.0 + sin(round_elapsed * 0.74) * 115.0
 		1: x = 760.0 - sin(round_elapsed * 0.68 + 0.3) * 112.0
 		_: x = 640.0 + sin(round_elapsed * 0.45 + 1.1) * 128.0
+	if mirrored: x = PLAY_RECT.get_center().x * 2.0 - x
 	return Rect2(Vector2(x, y) - subject_size * 0.5, subject_size)
 
 func _record_miss(reason: String) -> void:
@@ -333,7 +342,7 @@ func _refresh_snapshot() -> void:
 	_snapshot_cache["score_preview"] = state.score_preview
 	_snapshot_cache["focus_available"] = state.focus_available
 	_snapshot_cache["frame_enclosed"] = state.frame_enclosed
-	_snapshot_cache["best_shutter_time"] = BEST_POSE_TIMES[round] if round < BEST_POSE_TIMES.size() else 0.0
+	_snapshot_cache["best_shutter_time"] = best_pose_times[round] if round < best_pose_times.size() else 0.0
 	_snapshot_cache["time_of_day"] = time_of_day
 	_snapshot_cache["light_cue"] = _light_cue()
 	_snapshot_cache["assisted"] = assisted

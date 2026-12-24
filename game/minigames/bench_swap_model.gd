@@ -12,6 +12,9 @@ const SEATS := 6
 const MAX_FRAME_DELTA := 0.25
 const SWAP_SECONDS := 0.28
 
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var levels: Array = LEVELS
+
 var assisted := false
 var time_phase := "noon"
 var level := 0
@@ -108,7 +111,7 @@ func snapshot() -> Dictionary:
 	return _snapshot
 
 func _start_level() -> void:
-	var data: Dictionary = LEVELS[level]
+	var data: Dictionary = levels[level]
 	if not _mind_changed: active_rules = data.rules
 	move_budget = int(data.budget) + (1 if _mind_changed else 0)
 	seats.clear()
@@ -155,7 +158,7 @@ func _resolve_animated_swap() -> void:
 		score += points
 		_ledger.back()["points"] = points
 		_pending_swap_solved = false
-		if level < LEVELS.size() - 1:
+		if level < levels.size() - 1:
 			level += 1
 			_start_level()
 			last_event = "這桌完成了，換下一桌"
@@ -166,7 +169,7 @@ func _resolve_animated_swap() -> void:
 		_had_retry = true
 		_start_level()
 		last_event = "次數用完了，這桌要重新排"
-	elif fickle and not _mind_changed and level == LEVELS.size() - 1:
+	elif fickle and not _mind_changed and level == levels.size() - 1:
 		_change_mind()
 	else:
 		last_event = "座位換好了"
@@ -175,13 +178,16 @@ func _resolve_animated_swap() -> void:
 ## worked out again from here, so a perfect table stays possible.
 func _change_mind() -> void:
 	_mind_changed = true
-	active_rules = LEVELS[level].rules.duplicate(true)
+	active_rules = levels[level].rules.duplicate(true)
+	var guest := 0
 	for rule: Dictionary in active_rules:
-		if str(rule.kind) == "seat" and int(rule.guest) == 3: rule.seat = 1
+		if str(rule.kind) == "seat" and int(rule.seat) == 2:
+			rule.seat = 1
+			guest = int(rule.guest)
 	move_budget += 1
 	optimal_moves = moves + _shortest_solution(seats)
 	if assisted: _hint_pair = _next_optimal_swap()
-	last_event = "%s反悔了，改成要坐 2 號" % GUESTS[3]
+	last_event = "%s反悔了，改成要坐 2 號" % GUESTS[guest]
 
 func _finish() -> void:
 	finished = true
@@ -196,10 +202,10 @@ func _all_optimal() -> bool:
 			solved_levels += 1
 			if int(entry.moves) != int(entry.optimal_moves):
 				return false
-	return solved_levels == LEVELS.size() and not _had_retry
+	return solved_levels == levels.size() and not _had_retry
 
 func rules_satisfied(order: Array, level_index: int = -1) -> bool:
-	return _rules_satisfied(order, active_rules if level_index < 0 else LEVELS[clampi(level_index, 0, LEVELS.size() - 1)].rules)
+	return _rules_satisfied(order, active_rules if level_index < 0 else levels[clampi(level_index, 0, levels.size() - 1)].rules)
 
 func _rules_satisfied(order: Array, rules: Array) -> bool:
 	if order.size() != SEATS:
@@ -254,11 +260,11 @@ func _key(order: Array) -> String:
 
 func _refresh_snapshot() -> void:
 	if _snapshot.is_empty():
-		_snapshot = {"revision":0,"level":0,"level_name":"","levels":LEVELS.size(),"seats":[],"guests":GUESTS,"rules":[],"rule_text":"","move_budget":0,"optimal_moves":0,"moves":0,"score":0,"total_score":0,"elapsed":0.0,"assisted":false,"time_phase":"noon","selected_seat":-1,"swap_from":-1,"swap_to":-1,"moving_guest_from":-1,"moving_guest_to":-1,"swap_progress":1.0,"hint_pair":[],"finished":false,"success":false,"devil":false,"timed_out":false,"last_event":"","ledger":[]}
+		_snapshot = {"revision":0,"level":0,"level_name":"","levels":levels.size(),"seats":[],"guests":GUESTS,"rules":[],"rule_text":"","move_budget":0,"optimal_moves":0,"moves":0,"score":0,"total_score":0,"elapsed":0.0,"assisted":false,"time_phase":"noon","selected_seat":-1,"swap_from":-1,"swap_to":-1,"moving_guest_from":-1,"moving_guest_to":-1,"swap_progress":1.0,"hint_pair":[],"finished":false,"success":false,"devil":false,"timed_out":false,"last_event":"","ledger":[]}
 	_snapshot["revision"] = _snapshot_revision
 	_snapshot["level"] = level
-	_snapshot["level_name"] = LEVELS[mini(level, LEVELS.size() - 1)].name
-	_snapshot["levels"] = LEVELS.size()
+	_snapshot["level_name"] = levels[mini(level, levels.size() - 1)].name
+	_snapshot["levels"] = levels.size()
 	_snapshot["seats"] = seats
 	_snapshot["rules"] = active_rules if not finished else []
 	_snapshot["rule_text"] = _rule_text(active_rules) if not finished else "三桌都完成了"
@@ -288,7 +294,7 @@ func _rule_text(rules: Array) -> String:
 	var labels: Array[String] = []
 	for rule in rules:
 		match str(rule.kind):
-			"together": labels.append("● 海星和貝殼要坐隔壁")
-			"apart": labels.append("◇ 海星和螃蟹中間至少隔一個位子")
+			"together": labels.append("● %s和%s要坐隔壁" % [GUESTS[int(rule.a)], GUESTS[int(rule.b)]])
+			"apart": labels.append("◇ %s和%s中間至少隔一個位子" % [GUESTS[int(rule.a)], GUESTS[int(rule.b)]])
 			"seat": labels.append("▣ %s要靠窗" % GUESTS[int(rule.guest)] if int(rule.seat) == 5 else "№ %s要坐%d號" % [GUESTS[int(rule.guest)], int(rule.seat) + 1])
 	return "　".join(labels)

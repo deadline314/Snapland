@@ -68,6 +68,7 @@ const BenchSwapModelScript = preload("res://game/minigames/bench_swap_model.gd")
 const BenchSwapViewScript = preload("res://game/minigames/bench_swap_view.gd")
 const RibbonRhythmModelScript = preload("res://game/minigames/ribbon_rhythm_model.gd")
 const RibbonRhythmViewScript = preload("res://game/minigames/ribbon_rhythm_view.gd")
+const WelcomeDeals = preload("res://game/minigames/welcome_deals.gd")
 const RibbonGrooveScript = preload("res://game/minigames/ribbon_groove.gd")
 const BALLOON_MAILBOXES: Array[Vector2] = [Vector2(520, 305), Vector2(820, 480), Vector2(1080, 320)]
 const BALLOON_WIND_FORECAST_SECONDS := 0.8
@@ -131,6 +132,9 @@ var practice_mode := false
 var round_scale := 1.0
 ## Set before start(): a run that goes on until the film is used up.
 var endless := false
+## 0 is the authored layout; with `vary` every round of a welcome game deals a new one.
+var round_seed := 0
+var vary := false
 ## Set before start(): whose strip this is ("harbor:2"), and whether they are back.
 var strip_person := ""
 var strip_home := false
@@ -148,11 +152,13 @@ const WELCOME_LAPS := {
 	"fountain_timing": Vector2(700, 8),
 	"crowd_traffic": Vector2(470, 14),
 	"hat_catching": Vector2(420, 14),
-	"ribbon_rhythm": Vector2(850, 12),
+	"ribbon_rhythm": Vector2(1000, 12),
 	"sign_balance": Vector2(560, 20),
 	"bubble_photo": Vector2(180, 13),
 }
 const DETOUR_COST := 150
+## Holding a direction follows the guest, who walks at most a third as fast.
+const BUBBLE_FRAME_SPEED := 260.0
 ## Open-ended run of a welcome game; the arcade games count their own film.
 var _film := {}
 var _lap := 0
@@ -193,6 +199,7 @@ var _driver_state: Dictionary = {}
 var _fountain_output: TextureRect
 var pipe_connected := false
 var pipe_finish_at := -1.0
+var pipe_orders: Array = []
 var pipe_model: RefCounted = PipeRoundScript.new()
 var crowd_model: RefCounted = CrowdTrafficScript.new()
 var kite_model: RefCounted = KiteFlightModelScript.new()
@@ -267,6 +274,10 @@ var balloon_intro_step := 0
 var balloon_intro_step_clock := 0.0
 var balloon_braking := false
 var balloon_delivery_index := 0
+## Which letterbox each stop is, and how far on the wind and the urchin start.
+var balloon_route: Array[int] = [0, 1, 2]
+var balloon_weather := 0.0
+var balloon_drift := 0.0
 var balloon_dock_hold := 0.0
 var balloon_dock_miss_latched := false
 var balloon_hazard_cooldown := 0.0
@@ -524,6 +535,7 @@ func _sync_presentation() -> void:
 	if not is_instance_valid(presentation): return
 	match mode:
 		"balloon_delivery":
+			presentation.route = balloon_route
 			presentation.present(p, velocity, balloon_wind_current, balloon_wind_forecast, balloon_delivery_index, balloon_dock_hold, balloon_braking, phase, reduced_motion, time_phase, balloon_delivery_index, _balloon_hazard_at(phase), 65.0)
 		"fountain_timing":
 			presentation.call("update_frame", {"phase": phase, "fountain_attempts": fountain_attempts, "fountain_jump_started": fountain_jump_started, "beat_window": beat_window, "fountain_grades": fountain_grades}, time_phase, reduced_motion)
@@ -1014,7 +1026,7 @@ func score_summary() -> Dictionary:
 	if mode == "bench_swap":
 		var restarts := 0
 		for entry in bench_model.snapshot().ledger:
-			if not bool(entry.solved) and int(entry.moves) >= int(BenchSwapModelScript.LEVELS[int(entry.level)].budget) + int(int(entry.level) == 2 and bench_model.fickle): restarts += 1
+			if not bool(entry.solved) and int(entry.moves) >= int(bench_model.levels[int(entry.level)].budget) + int(int(entry.level) == 2 and bench_model.fickle): restarts += 1
 		if restarts > 0:
 			rows.append({"key":"bench_restarts", "label":"次數用完重排", "amount":0, "count":restarts, "progress_only":true})
 	if mode == "flower_pipes":
@@ -1200,6 +1212,8 @@ func reset_round(next_lap := false) -> void:
 	_shadow_right_held = false
 	_shadow_near_held = false
 	_shadow_far_held = false
+	if vary: round_seed = randi_range(1, 0x7fffffff)
+	WelcomeDeals.lay(self, mode, round_seed)
 	if mode == "kite_rings":
 		kite_model.reset(assisted)
 		_kite_marker_cursor = kite_model.snapshot().eventmarkers.size()
@@ -1262,7 +1276,7 @@ func reset_round(next_lap := false) -> void:
 	match mode:
 		"balloon_delivery":
 			p = Vector2(250, 380)
-			target = BALLOON_MAILBOXES[0]
+			target = _mailbox(0)
 			steering_target = p
 			prompt = "先練習吹風：按方向鍵或 WASD 推氣球。準備好了隨時按 Enter 開始送"
 		"kite_rings":
@@ -1286,7 +1300,7 @@ func reset_round(next_lap := false) -> void:
 			_ribbon_last_event = str(_ribbon_snapshot.get("last_event", ""))
 			prompt = _ribbon_last_event
 		"flower_pipes":
-			pipe_model.reset([], _easing())
+			pipe_model.reset(pipe_orders, _easing())
 			flower_cells = pipe_model.cells
 		"sign_balance": sign_model.reset(assisted)
 		"shadow_alignment":
@@ -1600,17 +1614,21 @@ func _tick_balloon_motion(delta: float) -> void:
 	p.x = clampf(p.x, 130.0, 1150.0)
 	p.y = clampf(p.y, 210.0, 585.0)
 
+func _mailbox(stop: int) -> Vector2:
+	return BALLOON_MAILBOXES[balloon_route[stop]]
+
 func _balloon_wind_at(at_time: float, altitude: float = -1.0) -> Vector2:
 	# The upper and lower harbor lanes pull in opposite directions; the middle is calm.
 	var height := p.y if altitude < 0.0 else altitude
 	var interval := 12.0
-	var gust_index := int(floor(maxf(0.0, at_time) / interval))
+	var gust_index := int(floor((maxf(0.0, at_time) + balloon_weather) / interval))
 	var gust_direction := 1.0 if gust_index % 2 == 0 else -1.0
 	var gust_strength := 42.0 + float(gust_index % 3) * 8.0
 	var lane_bias := 1.0 - 2.0 * clampf(inverse_lerp(280.0, 520.0, height), 0.0, 1.0)
 	return Vector2(gust_direction * gust_strength * lane_bias * balloon_wind_scale, 0.0)
 
 func _balloon_hazard_at(at_time: float) -> Vector2:
+	at_time += balloon_drift
 	return Vector2(720.0 + sin(at_time * 0.48) * 54.0, 390.0 + sin(at_time * 0.71 + 0.4) * 24.0)
 
 func _tick_balloon(delta: float) -> void:
@@ -1643,7 +1661,7 @@ func _tick_balloon(delta: float) -> void:
 					_feedback("三封郵袋都送到了！", MINT)
 					_finish(true, not assisted and mistakes == 0 and devil_progress == 3)
 				else:
-					target = BALLOON_MAILBOXES[balloon_delivery_index]
+					target = _mailbox(balloon_delivery_index)
 					_feedback("郵袋送到了！下一站亮起來了", MINT)
 		else:
 			balloon_dock_hold = 0.0
@@ -1666,7 +1684,7 @@ func _launch_balloon() -> void:
 	game_time = 0.0
 	phase = 0.0
 	p = Vector2(250, 380)
-	target = BALLOON_MAILBOXES[0]
+	target = _mailbox(0)
 	velocity = Vector2.ZERO
 	balloon_braking = false
 	balloon_delivery_index = 0
@@ -2216,7 +2234,7 @@ func _sync_ribbon_model(_source: String) -> void:
 		_feedback(str(state.get("last_event", "這一拍沒踩到")), PINK)
 	var notes := int(state.get("note_played_serial", 0))
 	while _ribbon_note_cursor < notes:
-		var cue: Dictionary = RibbonRhythmModelScript.GESTURES[_ribbon_note_cursor]
+		var cue: Dictionary = RibbonRhythmModelScript.gestures[_ribbon_note_cursor]
 		if not is_instance_valid(_ribbon_groove):
 			note_played.emit(0 if str(cue.action) == "left" else (1 if str(cue.action) == "right" else 2))
 		_ribbon_note_cursor += 1
@@ -2310,13 +2328,15 @@ func _notification(what: int) -> void:
 	if mode in ["balloon_delivery", "sign_balance"]:
 		for action: StringName in [&"ui_left", &"ui_right", &"move_left", &"move_right"]:
 			_focus_axis_guards[action] = true
-	if mode == "balloon_delivery":
+	if mode in ["balloon_delivery", "bubble_photo"]:
 		for action: StringName in [&"ui_up", &"ui_down", &"move_up", &"move_down"]:
 			_focus_axis_guards[action] = true
 	if not paused or active_driver == null:
 		set_paused(true, true)
 
 func _tick_bubble_photo(delta: float) -> void:
+	var way := Vector2(_axis_x(), _axis_y()).limit_length()
+	if way != Vector2.ZERO: bubble_model.set_frame_center(bubble_model.frame_center + way * BUBBLE_FRAME_SPEED * delta)
 	bubble_model.step(delta)
 	_sync_bubble_photo_events()
 	if bool(bubble_model.finished):
@@ -2409,7 +2429,7 @@ func _sync_melody_state(input_note: int = -1) -> void:
 	var model_score := int(melody_snapshot.get("score", 0))
 	if model_score > score:
 		var scored_phrase := int(melody_snapshot.get("last_scored_phrase", 0))
-		_record_score_event("melody_phrase_%d" % scored_phrase, "第 %d 句（%d 音）" % [scored_phrase + 1, (MelodyMemoryModelScript.PHRASES[scored_phrase] as Array).size()], model_score - score)
+		_record_score_event("melody_phrase_%d" % scored_phrase, "第 %d 句（%d 音）" % [scored_phrase + 1, (melody_model.phrases[scored_phrase] as Array).size()], model_score - score)
 	score = model_score
 	count = int(melody_snapshot.get("completed_phrases", 0))
 	devil_progress = int(melody_snapshot.get("precise_notes", 0))
@@ -2466,15 +2486,15 @@ func _settle_melody() -> void:
 	_melody_finale_snapshot = melody_snapshot.duplicate(true)
 	_melody_finale_snapshot["phase"] = "finale"
 	_melody_finale_snapshot["heard_notes"] = []
-	_melody_finale_snapshot["rhythm"] = MelodyMemoryModelScript.RHYTHMS[MelodyMemoryModelScript.PHRASE_COUNT - 1]
+	_melody_finale_snapshot["rhythm"] = melody_model.rhythms[MelodyMemoryModelScript.PHRASE_COUNT - 1]
 	_melody_finale_snapshot["current_cue"] = -1
 	prompt = "三句都完成了，大家一起合奏"
 	_refresh_hud(true)
 
 func _tick_melody_finale(delta: float) -> void:
 	_melody_finale_clock += delta
-	var notes: Array = MelodyMemoryModelScript.PHRASES[MelodyMemoryModelScript.PHRASE_COUNT - 1]
-	var rhythm: Array = MelodyMemoryModelScript.RHYTHMS[MelodyMemoryModelScript.PHRASE_COUNT - 1]
+	var notes: Array = melody_model.phrases[MelodyMemoryModelScript.PHRASE_COUNT - 1]
+	var rhythm: Array = melody_model.rhythms[MelodyMemoryModelScript.PHRASE_COUNT - 1]
 	while _melody_finale_index < notes.size() and _melody_finale_clock >= _melody_finale_next:
 		var note := int(notes[_melody_finale_index])
 		(_melody_finale_snapshot["heard_notes"] as Array).append(note)
@@ -3111,12 +3131,12 @@ func _draw_balloon() -> void:
 	draw_rect(Rect2(62,492,1156,78),Color("#bd9a6d"),true)
 	for i in 14: draw_line(Vector2(72+i*82,495),Vector2(72+i*82,567),Color("#e6c793",0.8),2)
 	for i in range(1, BALLOON_MAILBOXES.size()):
-		draw_line(BALLOON_MAILBOXES[i-1], BALLOON_MAILBOXES[i], Color("#fff1cb",0.42), 3)
+		draw_line(_mailbox(i-1), _mailbox(i), Color("#fff1cb",0.42), 3)
 		for dot in 8:
-			var point := BALLOON_MAILBOXES[i-1].lerp(BALLOON_MAILBOXES[i], float(dot+1)/9.0)
+			var point := _mailbox(i-1).lerp(_mailbox(i), float(dot+1)/9.0)
 			draw_circle(point, 3, Color("#fff1cb",0.65))
 	for i in BALLOON_MAILBOXES.size():
-		var mailbox_point: Vector2 = BALLOON_MAILBOXES[i]
+		var mailbox_point := _mailbox(i)
 		var active := i == balloon_delivery_index and balloon_started
 		var delivered := i < balloon_delivery_index
 		var alpha := 1.0 if active or delivered else 0.68

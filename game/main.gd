@@ -3104,6 +3104,7 @@ func _launch_game(id: String, assist: bool, practice: bool = false, endless: boo
 	if session.has_signal("funny_failed"): session.funny_failed.connect(_on_funny_failed)
 	if not marathon.is_empty(): session.round_scale=ParkVariety.MARATHON_ROUND_SCALE
 	session.endless=endless
+	session.vary=Progress.has_attempted_game(id)
 	session.strip_person=_strip_person(id)
 	session.strip_home=not session.strip_person.is_empty() and Progress.photos.has(Homecomers.photo_of(session.strip_person))
 	session.pace_changed.connect(audio.set_round_pace)

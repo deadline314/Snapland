@@ -298,8 +298,9 @@ func _draw_ferry(ink: Color, brass: Color) -> void:
 	var hats_value: Variant = _snapshot.get("hats", [])
 	var hats: Array = hats_value if hats_value is Array else []
 	var next_index := int(_snapshot.get("next_hat_index", -1))
+	var deck: Array = _snapshot.get("spawn_x", HatRescueModelScript.SPAWN_X)
 	for index in HatRescueModelScript.HAT_COUNT:
-		var x := HatRescueModelScript.SPAWN_X[index]
+		var x := float(deck[index])
 		var head := Vector2(x, HatRescueModelScript.SPAWN_Y[index] + 24.0)
 		var hat_gone := false
 		if index < hats.size() and hats[index] is Dictionary:

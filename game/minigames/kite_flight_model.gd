@@ -27,6 +27,9 @@ var assisted := false
 var x := 120.0
 var height := 380.0
 var vy := 0.0
+## This round's layout, dealt by welcome_deals.gd before `reset`.
+var ring_height: Array = RING_HEIGHT
+var gust_shift := 0.0
 var aim := 0.0
 var boost := false
 var reel := false
@@ -80,7 +83,7 @@ func reset(p_assisted: bool = false) -> void:
 	_reset_timer = 0.0
 	_event_markers.clear()
 	for gust_index in 8:
-		_event_markers.append({"kind": "gust", "at": float(gust_index) * GUST_PERIOD})
+		_event_markers.append({"kind": "gust", "at": float(gust_index + int(gust_shift > 0.0)) * GUST_PERIOD - gust_shift})
 	_snapshot_dirty = true
 
 func set_aim(value: float) -> void:
@@ -172,8 +175,9 @@ func _update_snapshot_cache() -> void:
 	_snapshot_cache["forecast_seconds"] = GUST_PREVIEW_SECONDS
 	_snapshot_cache["gust_seconds"] = _seconds_to_gust(elapsed)
 	_snapshot_cache["nextRing"] = ring_index
+	_snapshot_cache["ring_heights"] = ring_height
 	_snapshot_cache["ring_x"] = RING_X[ring_index] if ring_index < 5 else -1.0
-	_snapshot_cache["ring_height"] = RING_HEIGHT[ring_index] if ring_index < 5 else -1.0
+	_snapshot_cache["ring_height"] = ring_height[ring_index] if ring_index < 5 else -1.0
 	_snapshot_cache["center_hits"] = center_hits
 	_snapshot_cache["edge_hits"] = edge_hits
 	_snapshot_cache["rescues_used"] = rescues_used
@@ -220,13 +224,13 @@ func _elapsed_step(dt: float) -> void:
 		_finish(false)
 
 func _wind_at(at_time: float) -> float:
-	var phase := fposmod(at_time, GUST_PERIOD)
+	var phase := fposmod(at_time + gust_shift, GUST_PERIOD)
 	if phase <= GUST_DURATION:
 		return sin(PI * phase / GUST_DURATION) * GUST_STRENGTH
 	return 0.0
 
 func _seconds_to_gust(at_time: float) -> float:
-	var phase := fposmod(at_time, GUST_PERIOD)
+	var phase := fposmod(at_time + gust_shift, GUST_PERIOD)
 	return fposmod(-phase, GUST_PERIOD)
 
 func _check_ring_crossing(old_x: float, new_x: float, old_height: float, new_height: float) -> void:
@@ -234,7 +238,7 @@ func _check_ring_crossing(old_x: float, new_x: float, old_height: float, new_hei
 		return
 	var fraction: float = (RING_X[ring_index] - old_x) / maxf(0.0001, new_x - old_x)
 	var crossing_height := lerpf(old_height, new_height, fraction)
-	var offset := absf(crossing_height - RING_HEIGHT[ring_index])
+	var offset := absf(crossing_height - ring_height[ring_index])
 	var allowable := EDGE_TOLERANCE + (12.0 if assisted else 0.0)
 	if offset <= CENTER_TOLERANCE:
 		center_hits += 1
@@ -262,7 +266,7 @@ func _advance_ring() -> void:
 func _event(kind: String, index: int, marker: String) -> void:
 	last_event = kind
 	event_timer = 1.1
-	_event_markers.append({"ring": index, "kind": marker, "x": RING_X[index], "height": RING_HEIGHT[index]})
+	_event_markers.append({"ring": index, "kind": marker, "x": RING_X[index], "height": ring_height[index]})
 
 func _finish(all_rings: bool) -> void:
 	ended = true
