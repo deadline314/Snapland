@@ -430,7 +430,7 @@ func _ready() -> void:
 	_photo.clip_contents = true
 	_detail_body.add_child(_photo)
 
-	var legend := Paper.label("大頭照：你　紅框：目的地　相機：還沒拍過的設施　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這附近" if not thief_area.is_empty() else "") + ("　小旗：工作" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
+	var legend := Paper.label("大頭照：你　紅框：目的地　相機：還沒拍過的設施　淺線：迎賓大道　灰線：海岸環線" + ("　紅圈：怪盜在這附近" if not thief_area.is_empty() else "") + ("　小旗：下一步要去的地方" if not errand_marks.is_empty() else "") + ("　金十字：島上活動" if not event_area.is_empty() else ""), 15, Paper.INK)
 	legend.name = "IslandMapLegend"
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Drawn above the focused back stub's rim, which reaches up past the footer.

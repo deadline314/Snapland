@@ -8,6 +8,10 @@ extends Node
 ## Environment: SNAPLAND_SAVE_PATH (required), SNAPLAND_WALK_LOG (JSON to write),
 ## SNAPLAND_WALK_ROUTE=fixed walks the fixed order even where the game names a
 ## next stop. By default the walk goes wherever the game says.
+## With a display, SNAPLAND_CAPTURE_DIR keeps a picture every SNAPLAND_WALK_EVERY
+## frames (named by the second), for comparing two versions side by side.
+## SNAPLAND_WALK_FILM=<seconds> keeps moving pictures instead: every other frame
+## for that long after each stop, first time and gate in the log.
 const MainScene := "res://game/main.tscn"
 const Layout := preload("res://game/world/island_layout.gd")
 const Catalog := preload("res://game/core/game_catalog.gd")
@@ -24,6 +28,8 @@ const ROUND := 42.0
 const ARRIVE := 1.1
 const CELL := 1.0
 const LEG_LIMIT := 240.0
+## How long the note may say nothing while the walker has the park.
+const BLANK := 1.0
 const BUDGET := 30.0 * 60.0
 const MODES := {"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT, "move_up": Vector2.UP, "move_down": Vector2.DOWN}
 ## The order used when nothing on screen names a next stop.
@@ -46,11 +52,19 @@ var _heading := ""
 var _news := ""
 var _news_from := 0.0
 var _quiet := 0.0
+var _blank := 0.0
 var _seen: Dictionary = {}
 var _bots: Dictionary = {}
 var _grid: AStarGrid2D
 var _follow := true
 var _busy := false
+var _frame := 0
+var _pictures := "" if DisplayServer.get_name() == "headless" else OS.get_environment("SNAPLAND_CAPTURE_DIR")
+var _film := float(OS.get_environment("SNAPLAND_WALK_FILM"))
+var _film_until := 0.0
+var _every := maxi(1, int(OS.get_environment("SNAPLAND_WALK_EVERY")))
+## The arrow and the metres change all the time; the words do not.
+var _way := RegEx.create_from_string("^\\S+ \\d+ 公尺　")
 
 
 func _ready() -> void:
@@ -98,6 +112,9 @@ func _run() -> void:
 			failures.append("張數不夠，沒有門可以開(%d 張)" % Progress.normal_count())
 			break
 		await _visit(stop, named)
+	if _follow and firsts.has("district"):
+		await _wait(0.5)
+		if main.has_method("next_stop") and str(main.next_stop().get("id", "")) != "host": failures.append("到了第二區，便條沒有說要找誰")
 	await _finish("" if firsts.has("district") or not failures.is_empty() else "三十分鐘內沒有走到第二區")
 
 
@@ -128,7 +145,10 @@ func _process(delta: float) -> void:
 		else:
 			guided += delta
 			_quiet = 0.0
-	_changed("goal", _goal_words() if walking else str(_seen.get("goal", "")))
+		_blank = _blank + delta if main.quest_label.text.is_empty() or not main.quest_label.is_visible_in_tree() else 0.0
+		if _follow and _blank > BLANK and _blank - delta <= BLANK: failures.append("便條空了超過 %.0f 秒(第 %.1f 分鐘)" % [BLANK, clock / 60.0])
+	_keep_frame()
+	_changed("goal", _way.sub(_goal_words(), "") if walking else str(_seen.get("goal", "")))
 	_read_news(main.toast.text if main.toast.visible and main.hud.is_visible_in_tree() else "")
 	_changed("coach", main.coach.words() if walking else "")
 	_changed("photos", str(Progress.normal_count()))
@@ -141,7 +161,22 @@ func _process(delta: float) -> void:
 	if Progress.prints.size() >= 1: _first("print", "第一張自己印的拍貼")
 	if Progress.rides.values().any(func(row: Dictionary) -> bool: return row.pasted): _first("ride_whole", "第一座設施亮起來")
 	if world.standing_region() != "welcome": _first("district", "走進第二區：" + Routes.title(world.standing_region()))
-	if main.encounters.active: _first("fight", "第一場架")
+	if main.encounters.active:
+		_first("fight", "第一場架")
+		if _follow and not firsts.has("print"): failures.append("還沒印第一張拍貼就打架了")
+
+
+func _keep_frame() -> void:
+	if _pictures.is_empty(): return
+	_frame += 1
+	# Between films only the interface is drawn: a software renderer would need
+	# hours for the park, and stopping it altogether piles up texture uploads.
+	var filming := _film <= 0.0 or clock <= _film_until
+	if get_viewport().disable_3d == filming:
+		get_viewport().disable_3d = not filming
+		return
+	if not filming or _frame % (2 if _film > 0.0 else _every) != 0: return
+	get_viewport().get_texture().get_image().save_jpg(_pictures.path_join("walk-%07.2f.jpg" % clock), 0.9)
 
 
 ## Anything replaced or covered before a reader could finish it was not read.
@@ -169,6 +204,7 @@ func _first(id: String, words: String) -> void:
 
 
 func _note(kind: String, text: String) -> void:
+	if kind in ["go", "first", "gate", "toast"]: _film_until = clock + _film
 	log_rows.append({"at": snappedf(clock, 0.1), "kind": kind, "text": text})
 	print("%5.1f  %-6s %s" % [clock / 60.0, kind, text])
 
@@ -176,12 +212,12 @@ func _note(kind: String, text: String) -> void:
 # --- One stop ----------------------------------------------------------------------
 
 func _visit(stop: String, named: bool) -> void:
+	if stop == "patrol":
+		await _hunt()
+		return
 	var point := _point(stop)
 	if point.is_empty():
 		failures.append("找不到要去的地方：" + stop)
-		return
-	if stop == "patrol":
-		await _hunt()
 		return
 	var label := _name_of(stop)
 	_heading = label
@@ -444,7 +480,7 @@ func _block(at: Vector2) -> void:
 func _route(goal: Vector2) -> PackedVector2Array:
 	if _grid == null:
 		_grid = AStarGrid2D.new()
-		_grid.region = Rect2i(-125, -170, 250, 235)
+		_grid.region = Rect2i(-190, -190, 380, 380)
 		_grid.cell_size = Vector2.ONE * CELL
 		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		_grid.update()

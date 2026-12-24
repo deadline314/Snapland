@@ -294,7 +294,7 @@ func _candy_trips(before: Dictionary) -> void:
 		_check(main.world==old and main.world_region=="candy" and _world_count()==1 and _at(main.world.arrival_point("candy")), "candy is a walk away in the same island world")
 		_check(main.region_world().embedded_in==main.world and main.region_world().reduced_motion and main.region_world().night, "candy district shares the island and reapplies settings/time")
 		_check(main.region_world().avatar_appearance==Progress.appearance and main.region_world().avatar_equipped==Progress.equipped and main.audio._active_context=="candy", "candy reapplies appearance and uses a valid existing music context")
-		_check(main.normal_count_label.text.contains("0 / 18") and main.devil_count_label.text.contains("0 / 12") and not main.quest_label.visible, "candy HUD uses planned collection targets and no local tasks")
+		_check(main.normal_count_label.text.contains("0 / 18") and main.devil_count_label.text.contains("0 / 12") and main.next_stop().get("id") == "host" and main.quest_label.text.contains("小角"), "candy HUD uses planned collection targets and sends the player to its host first")
 		var stale := Node3D.new()
 		var temperature: int=main.region_world().map_snapshot().temperature
 		main._on_world_interaction_requested("candy:temperature","stale temperature",stale)

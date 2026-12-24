@@ -61,10 +61,12 @@ func _run() -> void:
 		_check_where_they_walk()
 		_check_sight()
 		_check_bosses()
+		_check_lead()
 		await _check_win()
 		await _check_loss_and_bag()
 		await _check_bench()
 		_check_income()
+		await _check_news()
 		_check_saves()
 	main.audio.shutdown()
 	await get_tree().create_timer(0.15).timeout
@@ -125,6 +127,70 @@ func _check_ledger() -> void:
 	report = Ledger.bank(fresh, won, "late")
 	check(report.contract == "late" and report.parts == 8, "a met contract pays")
 	check(Ledger.bank(fresh, won, "late").parts == 6, "a rerun pays half")
+
+
+## Whoever has to find a machine is led to one, and never made to wait for it.
+func _check_lead() -> void:
+	while not director.patrols.is_empty(): director._dismiss(0)
+	var lit := Vector3(0, 0.2, 0)
+	check(director.is_worn(director.lead(lit)), "from under the lamps the way leads onto the worn road")
+	director._wait = 30.0
+	check(not director.lead(ROAD).is_finite() and director._wait <= 0.2, "with no machine about, the next one comes out at once")
+	var made := _road_patrol()
+	check(made != null and director.lead(ROAD) == made.position, "then the way leads to the machine itself")
+	while not director.patrols.is_empty(): director._dismiss(0)
+	# Before the first sticker of their own a newcomer has the park to themselves.
+	main._refresh_quest_line()
+	check(director.quiet, "no machine comes out before the first sticker is printed")
+	director._wait = 0.0
+	for index in 20: director.advance(STEP, ROAD)
+	check(director.patrols.is_empty(), "and none does")
+	progress.prints = [{}]
+	main._refresh_quest_line()
+	check(not director.quiet, "the first sticker lets them out")
+	progress.prints = []
+
+
+## News arrives one line at a time, the gates first and as one line, and film
+## says what it is for while the player has none to spare.
+func _check_news() -> void:
+	main._news.clear()
+	main.toast.hide()
+	main.hud.show()
+	for region: String in ["harbor", "candy", "nightmarket"]: main._on_gate_opened(region)
+	main._tell("第二件事")
+	main._tell("第二件事")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(main.toast.visible and main.toast.text.contains("潮汐碼頭、糖果工廠、霓虹夜市的門都開了"), "three gates are one line, ahead of the rest: " + main.toast.text)
+	check(main._news == ["第二件事"], "the next line waits, and is not kept twice: " + str(main._news))
+	main.toast.hide()
+	main.modal_kind = "album"
+	await get_tree().process_frame
+	check(not main.toast.visible, "news waits while a menu is open")
+	main.modal_kind = ""
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(main.toast.visible and main.toast.text.contains("第二件事") and main._news.is_empty(), "and comes once the walk is back")
+	for index in 20: main._tell("第 %d 則" % index)
+	check(main._news.size() == main.MOST_NEWS, "the queue has an end")
+	main._news.clear()
+	var ledger: Dictionary = progress.refit
+	progress.photos["photo-welcome-explore-1"] = {}
+	flow._look_for_income()
+	check(main.stock_labels.film.text == str(int(ledger.film)) and int(ledger.film) > 0, "new film shows on the portrait at once")
+	var kept := [ledger.film, ledger.stamps]
+	flow._income = Vector2i(0, 1)
+	ledger.stamps = []
+	ledger.film = 1
+	check(flow._film_words("底片 +1").contains("3 格"), "the first film says how many a stamp takes")
+	ledger.film = 3
+	check(flow._film_words("底片 +1").contains("有 3 格了"), "the third says a stamp can be had now")
+	ledger.film = 5
+	check(flow._film_words("底片 +1") == "底片 +1", "after that it is only a number")
+	ledger.film = kept[0]
+	ledger.stamps = kept[1]
+	flow._income = Vector2i.ZERO
 
 
 func _check_bosses() -> void:

@@ -51,6 +51,8 @@ const FinalePanel = preload("res://game/ui/finale_panel.gd")
 const ClosingPartyPanel = preload("res://game/ui/closing_party_panel.gd")
 const RegionalVisit = preload("res://game/story/regional_visit.gd")
 const Errands = preload("res://game/story/resident_errands.gd")
+const NextStop = preload("res://game/story/next_stop.gd")
+const IslandLayout = preload("res://game/world/island_layout.gd")
 const AlbumMemory = preload("res://game/ui/album_memory.gd")
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
 const RegionalVisitPhotoPanel = preload("res://game/ui/regional_visit_photo_panel.gd")
@@ -187,8 +189,19 @@ var quit_unsaved := false
 ## Last contextual conversation id chosen for an island character (review/tests).
 var last_conversation_id := ""
 ## A quest result finished during a game is announced after returning to the park.
+## What the note says and where it leads; see next_stop().
+const NOTE_SECONDS := 0.2
+const NOTE_NEAR := 4.0
+const MET_PATROL := "met-patrol"
+var _going := {}
+var _last_point := ""
+var _note_wait := 0.0
 ## The conversation on screen is one that is only ever said once.
 var _said_once := false
+## News that waits until the walk is back and the last line has been read.
+const MOST_NEWS := 6
+var _news: Array[String] = []
+var _gates_opened: Array[String] = []
 const STORY_CHARACTER_BY_POINT := {"guide": "ticket", "quest-001": "imp", "quest-002": "announcer"}
 const STORY_CELEBRATION := {"quest-001": ["imp", "dance"], "quest-002": ["announcer", "special"]}
 
@@ -198,10 +211,6 @@ static func _menu_pad_bindings() -> void:
 	PadWatch.open_to_any_pad()
 	var bindings := {
 		&"ui_accept": JOY_BUTTON_A, &"ui_left": JOY_BUTTON_DPAD_LEFT,
-## News that waits until the walk is back and the last line has been read.
-const MOST_NEWS := 6
-var _news: Array[String] = []
-var _gates_opened: Array[String] = []
 		&"ui_right": JOY_BUTTON_DPAD_RIGHT, &"ui_up": JOY_BUTTON_DPAD_UP,
 		&"ui_down": JOY_BUTTON_DPAD_DOWN,
 	}
@@ -391,7 +400,9 @@ func _bind_world() -> void:
 		patrols=EncounterDirector.attach(world,thief)
 		patrols.notice_requested.connect(_notice)
 		if is_instance_valid(encounters): encounters.bind(patrols)
-		else: encounters=EncounterFlow.attach(self,patrols)
+		else:
+			encounters=EncounterFlow.attach(self,patrols)
+			encounters.finished.connect(_fight_over)
 	world.interaction_requested.connect(_on_world_interaction_requested.bind(world))
 	world.area_changed.connect(_on_world_area_changed.bind(world))
 	world.district_changed.connect(_on_district_changed)
@@ -424,7 +435,13 @@ func _on_district_changed(region: String) -> void:
 	_sync_audio_environment()
 	if session==null and not is_instance_valid(title_screen): audio.play_context(_island_audio_context())
 
+## Several gates share one threshold; they are one piece of news.
 func _on_gate_opened(region: String) -> void:
+	if _gates_opened.is_empty(): _tell_gates.call_deferred()
+	_gates_opened.append(RegionRoutes.title(region))
+
+func _tell_gates() -> void:
+	if _gates_opened.is_empty(): return
 	audio.play_sfx("success")
 	_tell("%s的門都開了，隨時可以過去。" % "、".join(_gates_opened) if _gates_opened.size()>1 else "%s的門開了，隨時可以過去。" % _gates_opened[0],true)
 	_gates_opened.clear()
@@ -436,13 +453,7 @@ func _on_world_interaction_requested(id: String, title: String, source: Node3D) 
 ## Every region is a district of the one island world; the world builds a
 ## district itself when the walker (or a restored save) first needs it.
 func _new_region_world(_region: String) -> Node3D:
-## Several gates share one threshold; they are one piece of news.
 	var welcome := WorldScene.new()
-	if _gates_opened.is_empty(): _tell_gates.call_deferred()
-	_gates_opened.append(RegionRoutes.title(region))
-
-func _tell_gates() -> void:
-	if _gates_opened.is_empty(): return
 	welcome.allow_follow_interpolation = true
 	return welcome
 
@@ -1247,27 +1258,74 @@ func _refresh() -> void:
 	if DisplayServer.get_name()!="headless" and not capture_mode:
 		DisplayServer.window_set_mode(mode)
 
-## One goal line: this district's errand, else the welcome quests on the
-## island, else an errand under way elsewhere (its game may be on the meadow).
+## The note under the portrait: this district's errand, else one under way
+## elsewhere (its game may be on the meadow), else the group photographs once
+## they are ready, else whatever NextStop suggests.
 func _refresh_quest_line() -> void:
-	quest_label.text=""
-	if world_region=="welcome":
-		for id in ["quest-001","quest-002"]:
-			var step := int(Progress.quests.get(id,0))
-			if step>0 and step<3:
-				var quest: Dictionary=story.quest_data(id)
-				quest_label.text=quest.get("title",id)+"  %d / 3"%step
+	if is_instance_valid(patrols): patrols.quiet=Progress.prints.is_empty() and Progress.normal_count()<NextStop.FIRST_GATE and not _met_patrol()
+	_going={}
 	for region: String in [world_region]+Errands.regions():
 		var errand_line := Errands.hud_line(region,Progress.errand_step(region))
-		if not errand_line.is_empty() and (region==world_region or quest_label.text.is_empty()):
-			quest_label.text=errand_line
-			break
-	if quest_label.text.is_empty() and not Progress.photos.has(ClosingParty.ID) and ClosingParty.ready(Progress):
-		quest_label.text = "員工大合照 · 月影劇台" if world_region == "welcome" else "員工大合照 · 回迎賓大道"
+		if errand_line.is_empty() or Progress.photos.has(Errands.photo_id(region)): continue
+		_going={"id":"errand","point":str(Errands.step(region,Progress.errand_step(region)).point),"text":errand_line}
+		break
+	if _going.is_empty() and not Progress.photos.has(ClosingParty.ID) and ClosingParty.ready(Progress):
+		_going={"id":"party","point":ClosingParty.POINT if world_region=="welcome" else "","text":"員工大合照 · 月影劇台" if world_region=="welcome" else "員工大合照 · 回迎賓大道"}
 	if world_region == Programme.REGION and not Progress.photos.has(Finale.ID) and Finale.ready(Progress):
-		quest_label.text = "名冊主機 · 舞台後的金星"
-	quest_label.visible=not quest_label.text.is_empty()
+		_going={"id":"finale","point":Finale.POINT,"text":"名冊主機 · 舞台後的金星"}
+	if _going.is_empty() and is_instance_valid(world) and Progress.intro_seen: _going=NextStop.pick(_stop_state())
+	_write_note()
+
+func _stop_state() -> Dictionary:
+	var state := _story_snapshot()
+	var goals := {}
+	for quest: String in state.steps:
+		var steps: Array=story.quest_mission_data(quest).get("steps",[])
+		if int(state.steps[quest])<steps.size(): goals[quest]=NextStop.goal_of(steps[int(state.steps[quest])])
+	state.merge({
+		"region":world_region, "goals":goals, "prints":Progress.prints.size(),
+		"rides":Progress.rides.keys().filter(Progress.ride_whole).size(),
+		"fought":_met_patrol(),
+		"registered":(state.heard as Array).has("ticket-six"), "errand":Progress.errand_step(world_region),
+		"here":world.player.global_position, "place":_stop_position, "going":_last_point,
+	})
+	return state
+
+## Where the note leads: NextStop's stop with its "position", INF while the place
+## is not standing; {} when the note is empty. The map marks the same spot.
+func next_stop() -> Dictionary:
+	if _going.is_empty(): return {}
+	var stop := _going.duplicate()
+	stop["position"]=_stop_position(str(stop.point))
+	return stop
+
+func _stop_position(point: String) -> Vector3:
+	if point==NextStop.PATROL: return patrols.lead(world.player.global_position) if is_instance_valid(patrols) else Vector3.INF
+	if point.begins_with("gate:"): return IslandLayout.gate_point(point.trim_prefix("gate:"))
+	var record: Dictionary=world._point_by_id(point)
+	return record.position if not record.is_empty() else Vector3.INF
+
+## Which way and how far in front of the words, rounded so they do not flicker.
+func _write_note() -> void:
+	_note_wait=NOTE_SECONDS
+	var words := str(_going.get("text",""))
+	_last_point=str(_going.get("point",""))
+	if not words.is_empty() and is_instance_valid(world) and world.is_inside_tree():
+		var at := _stop_position(_last_point)
+		var here: Vector3=world.player.global_position
+		var gap := Vector2(at.x-here.x,at.z-here.z).length()
+		if at.is_finite() and gap>NOTE_NEAR: words="%s %d 公尺　%s" % [PostcardGuide.arrow(world,at),maxi(5,roundi(gap/5.0)*5),words]
+	if quest_label.text==words and quest_label.visible!=words.is_empty(): return
+	quest_label.text=words
+	quest_label.visible=not words.is_empty()
 	quest_label.size=quest_label.get_combined_minimum_size()
+
+func _met_patrol() -> bool:
+	return int(Progress.refit.fights)>0 or Progress.has_seen_lesson(MET_PATROL)
+
+func _fight_over(_outcome: Dictionary) -> void:
+	Progress.mark_lesson_seen(MET_PATROL)
+	_refresh_quest_line()
 
 ## A running fight shows its own keys; its pause card and its result page are menus.
 func _fighting() -> bool:
@@ -1297,6 +1355,9 @@ func _process(delta: float) -> void:
 		_errand_event("reach",str(world.nearest.get("id","")))
 	_guide_newcomer(delta)
 	if is_instance_valid(world) and modal_kind=="" and session==null:
+		_tell_next()
+		_note_wait-=delta
+		if _note_wait<=0.0: _write_note()
 		postcard_guide.update_nearby(world, world_region, delta)
 		var has_context: bool = not world.nearest.is_empty() or world.is_riding()
 		var context_appeared := has_context and not context_bar.visible
@@ -1355,7 +1416,6 @@ func _guide_newcomer(delta: float) -> void:
 	if not postcard_guide.active.is_empty(): coach.teach("photo")
 	if _coach_clock>25.0: coach.teach("camera")
 	if _coach_clock>40.0 or Progress.normal_count()>0: coach.teach("map")
-		_tell_next()
 	if _coach_clock>150.0: coach.teach("menu")
 
 func _context_prompt() -> String:
@@ -1449,6 +1509,7 @@ func hide_machine(machine: Control) -> void:
 	world.blocked=session!=null
 	hud.show()
 	PaperMotion.fade_in(hud,0.14)
+	_refresh_quest_line()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if quitting or changing_region or _transition_busy(): return
@@ -2006,6 +2067,7 @@ func _finish_dialogue(cancelled: bool = false) -> void:
 		if cancel_callback.is_valid(): cancel_callback.call()
 	elif callback.is_valid():
 		callback.call()
+	if modal_kind=="": _refresh_quest_line()
 
 func _dismiss_dialogue_button() -> void:
 	_finish_dialogue(dialogue_skip_label.is_empty())
@@ -2709,7 +2771,16 @@ func _complete_first_guide_conversation() -> void:
 func _character_conversation(character_id: String) -> Array:
 	var conversation: Dictionary=story.conversation_for(character_id,_story_snapshot())
 	last_conversation_id=str(conversation.get("id",""))
+	_said_once=bool(conversation.get("once",false))
 	return conversation.get("lines",[])
+
+## Something said only once stays said, in the save.
+func _keep_conversation(id: String) -> void:
+	if not _said_once: return
+	_said_once=false
+	Progress.mark_lesson_seen(id)
+	if not Progress.save_progress(): push_warning("The conversation '%s' could not be marked as heard; it will be said again." % id)
+	_refresh_quest_line()
 
 ## Saved-progress view shared by conversations, signposts and quest results.
 func _story_snapshot() -> Dictionary:
@@ -2722,6 +2793,7 @@ func _story_snapshot() -> Dictionary:
 		"photos":Progress.photos,
 		"cards":Progress.normal_count(),
 		"answer":Finale.kept_answer(Progress.photos),
+		"heard":Progress.lessons_seen(),
 		"time_phase":TimeOfDay.normalize(Progress.settings.get("time_phase",TimeOfDay.DEFAULT_PHASE)),
 	}
 
@@ -2778,17 +2850,8 @@ func _show_game_rules(id: String) -> void:
 		{"kind":"instructions","text":str(definition.get("instructions","照畫面上寫的按就可以了。"))},
 		{"text":"小惡魔："+str(definition.get("devil_hint","條件要到現場才看得到。")),"color":Paper.TEAL},
 		{"text":"玩到結束就有普通拍貼，輸贏都算。小惡魔照上面的條件，或直接補拍。","color":Paper.INK},
-	_said_once=bool(conversation.get("once",false))
 		{"text":"輔助：時間或判定會放寬，一樣拿得到普通拍貼。練習的時候不會記分。","color":Paper.TEAL},
 	]
-## Something said only once stays said, in the save.
-func _keep_conversation(id: String) -> void:
-	if not _said_once: return
-	_said_once=false
-	Progress.mark_lesson_seen(id)
-	if not Progress.save_progress(): push_warning("The conversation '%s' could not be marked as heard; it will be said again." % id)
-	_refresh_quest_line()
-
 	if bool(definition.get("arcade",false)):
 		notes[3].text = "拿到銅牌就會有普通拍貼。沒拿到牌就沒有，但是可以馬上再玩一次。"
 		notes[4].text = "輔助：速度會變慢，判定會變寬。沒有開輔助拿到金牌，才會有小惡魔。"
@@ -2800,7 +2863,6 @@ func _keep_conversation(id: String) -> void:
 	row.add_theme_constant_override("h_separation",8)
 	row.add_theme_constant_override("v_separation",8)
 	var retakes := HBoxContainer.new()
-		"heard":Progress.lessons_seen(),
 	retakes.name="GameRulesRetakes"
 	row.add_child(retakes)
 	var canonical: String=definition.id
@@ -3942,6 +4004,8 @@ func _show_island_map() -> void:
 	if is_instance_valid(thief): map_panel.thief_area=thief.map_area()
 	for region: String in Errands.regions():
 		if _errand_target(region).is_finite(): map_panel.errand_marks.append(_errand_target(region))
+	var next: Vector3=next_stop().get("position",Vector3.INF)
+	if next.is_finite() and not map_panel.errand_marks.has(next): map_panel.errand_marks.append(next)
 	if is_instance_valid(island_events): map_panel.event_area=island_events.map_area()
 	map_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	map_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -4023,6 +4087,18 @@ func _save_line(message: String, stays_on_title: bool = false) -> void:
 	await get_tree().create_timer(6.0).timeout
 	if is_instance_valid(line) and line.text==message: line.queue_free()
 
+## News for later: one line at a time, on the walk, after what is already up.
+## `first` goes ahead of whatever else is waiting.
+func _tell(message: String, first := false) -> void:
+	if message.is_empty() or _news.has(message): return
+	if _news.size()>=MOST_NEWS: _news.pop_back()
+	if first: _news.push_front(message)
+	else: _news.append(message)
+
+func _tell_next() -> void:
+	if _news.is_empty() or toast.visible or not hud.visible or not world.visible: return
+	_notice(_news.pop_front())
+
 func _notice(message: String) -> void:
 	message=_two_lines(message)
 	toast.text=message
@@ -4087,18 +4163,6 @@ func _on_thief_arc_finished() -> void:
 		{"speaker":"怪盜","text":"","pantomime":true,"cue":{"emote":"sweat","hold":0.9}},
 		{"speaker":"旁白","text":"「我的臉早就有人在用了。」他說完就不見了。面具放進成就頁了，背面有寫字。","cue":{"frame":"wide"}},
 	],Callable())
-## News for later: one line at a time, on the walk, after what is already up.
-## `first` goes ahead of whatever else is waiting.
-func _tell(message: String, first := false) -> void:
-	if message.is_empty() or _news.has(message): return
-	if _news.size()>=MOST_NEWS: _news.pop_back()
-	if first: _news.push_front(message)
-	else: _news.append(message)
-
-func _tell_next() -> void:
-	if _news.is_empty() or toast.visible or not hud.visible or not world.visible: return
-	_notice(_news.pop_front())
-
 
 func _achievement_toast(id: String) -> void:
 	var label := ""

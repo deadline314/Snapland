@@ -118,7 +118,7 @@ func _run_errand(region: String) -> void:
 		and FileAccess.get_file_as_string(OS.get_environment("SNAPLAND_SAVE_PATH")) == saved and progress.photos[photo_id] == record,
 		"%s: the sticker is registered once; repeats change nothing" % region)
 	main._refresh_quest_line()
-	_check(not main.quest_label.visible and main._errand_prompt(host_point).is_empty(), "%s: finished errand leaves the HUD" % region)
+	_check(main.next_stop().get("id") != "errand" and main._errand_prompt(host_point).is_empty(), "%s: finished errand leaves the HUD" % region)
 	main._interact(host_point, "")
 	_check(main.modal_kind == "dialogue" and str(main.dialogue[0].text) == str(Visit.lines(region)[0].text), "%s: afterwards the host plays the greeting again" % region)
 	main._cancel_dialogue()

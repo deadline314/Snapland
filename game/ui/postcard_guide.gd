@@ -31,6 +31,14 @@ func _ready() -> void:
 	resized.connect(_layout)
 
 
+## Which way something lies on this screen, as an arrow.
+static func arrow(world: Node3D, spot: Vector3) -> String:
+	var camera: Camera3D = world.get_viewport().get_camera_3d()
+	if camera == null: return ""
+	var gap := camera.unproject_position(spot) - camera.unproject_position(world.player.global_position)
+	return ARROWS[posmod(roundi(gap.angle() * 4.0 / PI), 8)]
+
+
 func _open() -> void:
 	requested.emit()
 
@@ -94,11 +102,8 @@ func update_nearby(world: Node3D, region: String, delta: float) -> void:
 		if _spot.is_empty() or not is_instance_valid(_spot.get("marker")):
 			_spot = world._point_by_id(pinned.anchor)
 		if not _spot.is_empty():
-			var camera: Camera3D = world.get_viewport().get_camera_3d()
-			if camera != null:
-				var gap := camera.unproject_position(_spot.position) - camera.unproject_position(world.player.global_position)
-				var direction := "R" if active == pinned else str(ARROWS[posmod(roundi(gap.angle() * 4.0 / PI), 8)])
-				label = direction + "   " + str(pinned.spot)
+			var direction := "R" if active == pinned else arrow(world, _spot.position)
+			if not direction.is_empty(): label = direction + "   " + str(pinned.spot)
 	else:
 		_spot = {}
 	if tracker.text != label:
