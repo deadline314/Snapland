@@ -39,12 +39,15 @@ const SEATED := "res://assets/characters/riders/%s.webp"
 static var _renderer: RefCounted
 
 
-static func texture(pose: String, appearance: Dictionary, equipped: Dictionary) -> Texture2D:
+## `renderer` is whoever has already dressed this doll; the fitting room brings its own.
+static func texture(pose: String, appearance: Dictionary, equipped: Dictionary, renderer: RefCounted = null) -> Texture2D:
 	var row: Array = POSES.get(pose, POSES.plain)
-	if _renderer == null: _renderer = AvatarRenderer.new()
+	if renderer == null:
+		if _renderer == null: _renderer = AvatarRenderer.new()
+		renderer = _renderer
 	var worn := equipped.duplicate()
 	worn["photo"] = pose if POSES.has(pose) else "plain"
-	return _renderer.texture(appearance, worn, row[2], row[3], row[1])
+	return renderer.texture(appearance, worn, row[2], row[3], row[1])
 
 
 static func dress(figure: Sprite3D, pose: String, appearance: Dictionary, equipped: Dictionary) -> void:

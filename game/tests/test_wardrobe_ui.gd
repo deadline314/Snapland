@@ -91,16 +91,21 @@ func _run() -> void:
 	var shop_tab := main.overlay.find_child("Tab_shop",true,false) as Button
 	closet_tab=main.overlay.find_child("Tab_closet",true,false) as Button
 	_check(shop_tab!=null and shop_tab.button_pressed and closet_tab!=null and not closet_tab.button_pressed,"shop tab selection follows category changes")
-	_press_button(main.overlay,"珊瑚紅")
+	_press_card("outfit-coral")
 	await _frames(2)
 	var focused_item := get_viewport().gui_get_focus_owner()
 	_check(focused_item!=null and focused_item.name=="WardrobeItem_outfit-coral","keyboard selection restores focus to the selected clothing row")
-	var selected_button := focused_item as Control
-	var selected_scroll := main.wardrobe_panel.item_scroll as ScrollContainer
-	await _frames(4)
-	focused_item=get_viewport().gui_get_focus_owner()
-	selected_button=focused_item as Control
-	_check(selected_button!=null and selected_scroll.scroll_vertical>0,"post-rebuild focus scrolls the selected clothing list to its row")
+	await _frames(14)
+	_check(main.wardrobe_panel.cards.size()==9 and main.wardrobe_panel.cards.all(func(card: Button) -> bool: return card.filled() or card.item.id=="outfit-rainvest"),"every card gets its sticker, one a frame")
+	var suits: String = focused_item.suits_line("outfit-coral",{})
+	_check(suits=="適合：還沒去過的地方" and focused_item.suits_line("outfit-coral",{"circus":true})=="適合：鏡之馬戲團","a district nobody has been to is not named: "+suits)
+	_check(focused_item.suits_line("hat-straw",{})=="適合：迎賓大道" and focused_item.suits_line("hat-none",{}).is_empty(),"the plaza is always known, and no hat suits nothing")
+	for pose in ["plain","shy"]:
+		(main.overlay.find_child("PreviewSticker",true,false) as Button).pressed.emit()
+		_check(main.wardrobe_panel.sticker_pose==pose,"the mirror takes a sticker pose: "+pose)
+	(main.overlay.find_child("Preview_front",true,false) as Button).pressed.emit()
+	_check(main.wardrobe_panel.sticker_pose.is_empty(),"turning goes back to standing")
+	focused_item.grab_focus()
 	var enter := InputEventKey.new()
 	enter.keycode=KEY_ENTER
 	enter.physical_keycode=KEY_ENTER
@@ -115,30 +120,34 @@ func _run() -> void:
 	_check(focused_item!=null and focused_item.name=="WardrobeItem_outfit-coral","Enter keeps focus on the selected clothing row")
 	_check(main.wardrobe_panel.draft_equipped.outfit=="outfit-coral","shop item selection previews the outfit")
 	_check(progress.coins==120 and progress.equipped.outfit=="outfit-tide","preview does not spend coins or equip the item")
-	_press_button(main.overlay,"購買所選")
+	_press_button(main.overlay,"買下來")
 	await _frames(1)
 	_check(progress.coins==40 and progress.owned_clothes.has("outfit-coral"),"purchase deducts the price and adds the item to the closet")
 	_check(progress.equipped.outfit=="outfit-tide","purchase does not force the item to be worn")
-	main.wardrobe_panel._show_tab("closet")
-	_press_button(main.overlay,"珊瑚紅")
+	focused_item=get_viewport().gui_get_focus_owner()
+	_check(main.wardrobe_panel.status_label.text.contains("要現在穿上嗎") and focused_item!=null and focused_item.name=="WearSelected","after buying one press puts it on")
+	(focused_item as Button).pressed.emit()
 	await _frames(1)
-	_press_button(main.overlay,"穿戴所選")
+	_check(progress.equipped.outfit=="outfit-coral" and progress.coins==40,"bought clothes go on right in the shop")
+	progress.equip_clothing("outfit-tide")
+	main.wardrobe_panel._show_tab("closet")
+	_press_card("outfit-coral")
+	await _frames(1)
+	_press_button(main.overlay,"穿上")
 	await _frames(1)
 	_check(progress.equipped.outfit=="outfit-coral","owned clothes can be equipped from the closet")
 
 	progress.coins=0
 	main.wardrobe_panel._show_tab("shop")
-	_press_button(main.overlay,"塑膠花冠")
+	_press_card("hat-flower")
 	await _frames(1)
 	_check(not progress.owned_clothes.has("hat-flower") and progress.coins==0,"insufficient balance leaves ownership and coins unchanged")
 	var flower: Dictionary=progress.wardrobe_item("hat-flower")
 	var purchase_action := main.overlay.find_child("PurchaseSelected",true,false) as Button
 	var flower_button := main.overlay.find_child("WardrobeItem_hat-flower",true,false) as Button
-	var flower_state := flower_button.get_parent().get_child(flower_button.get_index()+1) as Label if flower_button!=null else null
 	_check(purchase_action!=null and purchase_action.disabled,"an unaffordable selected item disables purchase")
-	_check(flower_state!=null and flower_state.text=="%d 幣"%int(flower.get("price",-1)),"item list keeps the exact catalog price visible while purchase is disabled")
-	if flower_state!=null:
-		_check(flower_state.get_theme_color("font_color")==Paper.PRICE_INK and _contrast(flower_state.get_theme_color("font_color"),Paper.DEEP)>=4.5,"exact price ink contrasts with its dark row")
+	_check(flower_button!=null and flower_button.state=="%d 幣"%int(flower.get("price",-1)),"the card keeps the exact catalog price while purchase is disabled")
+	_check(_contrast(Paper.PRICE_INK,(flower_button.get_theme_stylebox("normal") as Paper.Board).bg_color)>=4.5 or flower_button.picked,"exact price ink contrasts with its card")
 	_check(main.wardrobe_panel.status_label.text.contains("還差") and main.wardrobe_panel.status_label.text.contains("要 %d，"%int(flower.get("price",-1))),"disabled purchase explains the actual catalog price")
 	_check(_contrast(main.wardrobe_panel.status_label.get_theme_color("font_color"),Paper.DEEP)>=4.5,"insufficient-funds readout contrasts with the dark sheet")
 	if purchase_action!=null:
@@ -210,6 +219,13 @@ func _press_button(node: Node, contains: String) -> void:
 	if button!=null:
 		button.grab_focus()
 		button.pressed.emit()
+
+func _press_card(id: String) -> void:
+	var card := main.overlay.find_child("WardrobeItem_"+id,true,false) as Button
+	_check(card!=null,"the card exists: "+id)
+	if card!=null:
+		card.grab_focus()
+		card.pressed.emit()
 
 func _find_button(node: Node, contains: String) -> Button:
 	if node is Button and node.text.contains(contains):

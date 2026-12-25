@@ -5048,7 +5048,10 @@ func _fit_modal_viewport() -> void:
 	if center!=null:
 		# Control grows when a category briefly has a larger minimum. Refresh its
 		# parent-sized extent after text/content adaptation so it can shrink again.
-		_layout_open_panel(center.get_node("AdaptiveMenuPanel"))
+		var sheet := center.get_node("AdaptiveMenuPanel") as PanelContainer
+		_layout_open_panel(sheet)
+		# A line that wrapped for a moment can leave the page inside taller than its sheet.
+		sheet.queue_sort()
 		# The page settles into that extent first; only then does its drawing measure true.
 		await get_tree().process_frame
 		if not is_instance_valid(center) or not center.is_inside_tree(): return

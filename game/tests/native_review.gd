@@ -230,11 +230,11 @@ func _review_wardrobe() -> bool:
   if progress.equipped.get(progress.wardrobe_item(item_id).slot,'')==item_id: await _fail('Preview auto equipped');return false
   await RenderingServer.frame_post_draw
   if not main._capture('pm/Snapland-art/images/ART-8-preview-'+item_id+'.png'): await _fail('Fitting screenshot');return false
-  _button('購買所選')
+  _button('買下來')
   await get_tree().create_timer(0.2).timeout
   if not progress.owned_clothes.has(item_id): await _fail('Native clothing purchase '+item_id);return false
   if not await _named_button('WardrobeItem_'+item_id): return false
-  _button('穿戴所選')
+  _button('穿上')
   await get_tree().create_timer(0.2).timeout
   if progress.equipped.get(progress.wardrobe_item(item_id).slot,'')!=item_id: await _fail('Native equip '+item_id);return false
  if progress.coins!=before_coins-140: await _fail('Purchase currency mismatch');return false

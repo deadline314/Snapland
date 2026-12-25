@@ -171,15 +171,7 @@ func _capture(label: String) -> void:
 
 func _check_page(panel: RefCounted, label: String) -> void:
 	var viewport: Rect2 = panel.item_scroll.get_global_rect()
-	var first: int = panel.item_page * panel.items_per_page
-	for i in panel.visible_items.size():
-		var id: String = panel.visible_items[i].id
-		var item := main.overlay.find_child("WardrobeItem_" + id, true, false) as Button
-		var row: Rect2 = item.get_parent().get_global_rect()
-		if i >= first and i < first + panel.items_per_page:
-			_check(viewport.grow(1).encloses(row), label + " visible row " + id)
-		else:
-			_check(not viewport.grow(-1).intersects(row), label + " clipped extra row " + id)
+	for card in panel.cards: _check(viewport.grow(1).encloses(card.get_global_rect()), label + " visible card " + str(card.item.id))
 
 
 func _frames(count: int) -> void:

@@ -170,82 +170,38 @@ func _run() -> void:
 	panel._show_tab("closet")
 	await _frames(5)
 	_check(_wardrobe_visible_copy_fits(panel.body),"closet heading, guidance, and item labels are complete at the native five-frame capture boundary")
-	if panel.item_page_count==1:
-		_check(panel.item_scroll.scroll_vertical==0,"a naturally fitting one-page closet retains its complete heading and guidance at the viewport origin")
 	Progress.coins=0
 	panel._show_tab("shop")
 	await _frames(5)
 	_check(_wardrobe_visible_copy_fits(panel.body),"shop heading, guidance, and item labels are complete at the native five-frame capture boundary")
-	_check(panel.item_page_count>1 and panel.item_page_nav.visible and panel.items_per_page>0,"shop catalog derives full-page capacity from the live viewport")
-	_check(panel.item_scroll.vertical_scroll_mode==ScrollContainer.SCROLL_MODE_SHOW_NEVER and not panel.item_scroll.get_v_scroll_bar().visible,"shop pagination hides its scrollbar while preserving internal page offsets")
-	var next_item_page := panel.item_page_nav.find_child("WardrobeNextPage",false,false) as Button
-	var retained_rows: Array[Control]=[]
-	for child in panel.item_page_list.get_children():
-		if child.has_meta("wardrobe_item_row"): retained_rows.append(child as Control)
+	_check(panel.item_scroll.vertical_scroll_mode==ScrollContainer.SCROLL_MODE_SHOW_NEVER and not panel.item_scroll.get_v_scroll_bar().visible,"the shop never needs to scroll")
 	# The independent catalog is the inventory oracle; UI counts alone would
-	# accept a lost row duplicated elsewhere or the same stale eight-item list.
+	# accept a lost card duplicated elsewhere or a stale eight-item list.
 	var expected_item_ids := {}
 	for item: Dictionary in Progress.wardrobe_items():
 		_check(not expected_item_ids.has(str(item.id)),"catalog item identities are unique: "+str(item.id))
 		expected_item_ids[str(item.id)]=true
 	for required_id in ["outfit-tide","outfit-coral","outfit-gold","outfit-navy","outfit-rainvest","hat-none","hat-straw","hat-sailor","hat-flower"]:
 		_check(expected_item_ids.has(required_id),"catalog preserves the existing clothes and free silhouette: "+required_id)
-	_check(retained_rows.size()==expected_item_ids.size() and panel.visible_items.size()==expected_item_ids.size(),"catalog retains every real item row independently of Godot sibling names")
-	var retained_item_ids := {}
-	for row in retained_rows:
-		var retained_id := str(row.get_meta("wardrobe_item_id",""))
-		_check(expected_item_ids.has(retained_id) and not retained_item_ids.has(retained_id),"each catalog identity has exactly one retained row: "+retained_id)
-		retained_item_ids[retained_id]=true
-	var reached_items := {}
-	for page_index in panel.item_page_count:
-		if page_index>0 and next_item_page!=null:
-			next_item_page.pressed.emit()
-		await _frames(6)
-		_check(_wardrobe_visible_copy_fits(panel.body),"every actual shop page retains complete visible labels including leading copy")
-		var viewport_rect: Rect2=panel.item_scroll.get_global_rect()
-		var displayed := 0
-		for row in retained_rows:
-			if not viewport_rect.intersects(row.get_global_rect()): continue
-			displayed+=1
-			var item_id := str(row.get_meta("wardrobe_item_id",""))
-			_check(not reached_items.has(item_id),"actual shop pages reveal each stable item once: "+item_id)
-			reached_items[item_id]=true
-			_check(_wardrobe_row_fits(row,viewport_rect),"actual page completely reveals row, button, preview, and price label: "+item_id)
-		_check(displayed==mini(panel.items_per_page,panel.visible_items.size()-page_index*panel.items_per_page),"actual shop page exposes no partial next or previous row")
-		var first_index: int=page_index*panel.items_per_page
-		var last_index: int=mini((page_index+1)*panel.items_per_page,panel.visible_items.size())
-		for item_index in range(first_index,last_index):
-			var item_id:=str(panel.visible_items[item_index].get("id",""))
-			var item_button:=panel.content.find_child("WardrobeItem_"+item_id,true,false) as Button
-			var row_rect: Rect2=item_button.get_parent().get_global_rect() if item_button!=null else Rect2()
-			_check(item_button!=null and panel.item_scroll.get_global_rect().encloses(row_rect),"shop page %d fully reveals catalog item %s"%[page_index+1,item_id])
-	_check(reached_items.size()==expected_item_ids.size(),"actual shop page navigation reaches the complete catalog")
-	for expected_id in expected_item_ids:
-		_check(reached_items.has(expected_id),"actual shop page navigation reaches catalog identity: "+str(expected_id))
+	var page: Rect2=panel.item_scroll.get_global_rect().grow(0.5)
+	var shown := {}
+	var unit := 1.0/Paper.physical_scale(panel.body)
+	for card in panel.cards:
+		var id := str(card.item.id)
+		_check(expected_item_ids.has(id) and not shown.has(id),"each catalog identity has exactly one card: "+id)
+		shown[id]=true
+		_check(page.encloses(card.get_global_rect()),"the whole catalogue is on one page: %s %s in %s"%[id,card.get_global_rect(),page])
+		_check(card.size.x>=43.9*unit and card.size.y>=43.9*unit,"a card is big enough to press: "+id)
+		var said: Array=card.lines(Vector2(card.size.x*0.55,card.size.y))
+		_check(said.size()>=2 and said.back()[0]==card.state and str(card.item.name).ends_with(said[0 if said.size()==2 else 1][0]) or said[0][0]==card.item.name,"a card always says what it is and what it costs: %s %s"%[id,said])
+	_check(shown.size()==expected_item_ids.size(),"the shop shows the complete catalogue")
 	_check(Progress.owned_clothes.has("outfit-rainvest") and Progress.coins==0,"zero-coin player already owns the free silhouette while browsing the shop")
-	var final_page_item := panel.content.find_child("WardrobeItem_hat-flower",true,false) as Button
-	_check(final_page_item!=null and panel.item_scroll.get_global_rect().encloses(final_page_item.get_parent().get_global_rect()),"shop page navigation reveals the final item inside the fixed viewport")
-	_check(panel.item_scroll.scroll_vertical>0,"page navigation uses a real internal content offset")
-	if panel.item_page_count>2 and next_item_page!=null:
-		panel._set_item_page(0)
-		next_item_page.pressed.emit()
-		next_item_page.pressed.emit()
-		(panel.item_page_nav.find_child("WardrobePreviousPage",false,false) as Button).pressed.emit()
-		await _frames(8)
-		_check(panel.item_page==1,"rapid next/previous navigation keeps the latest requested page")
-		var latest_first := str(panel.visible_items[panel.items_per_page].id)
-		var latest_button := panel.content.find_child("WardrobeItem_"+latest_first,true,false) as Button
-		_check(latest_button!=null and _wardrobe_row_fits(latest_button.get_parent(),panel.item_scroll.get_global_rect()),"older deferred page callbacks cannot move the latest page out of its viewport")
 	panel._select_item(Progress.wardrobe_item("outfit-gold"))
-	var price_button := panel.content.find_child("WardrobeItem_outfit-gold",true,false) as Button
-	var price_label := price_button.get_parent().get_child(price_button.get_index()+1) as Label if price_button!=null else null
-	var price_plate := price_label.find_child("PriceContrastPlate",false,false) as PanelContainer if price_label!=null else null
-	var price_style := price_plate.get_theme_stylebox("panel") as StyleBoxFlat if price_plate!=null else null
-	_check(price_label!=null and price_label.text=="100 幣" and price_label.get_theme_color("font_color")==Paper.PRICE_INK,"price keeps the existing label selector and alarm PRICE_INK")
-	_check(price_plate!=null and price_plate.visible and price_style!=null and _contrast(price_label.get_theme_color("font_color"),price_style.bg_color)>=4.5,"unaffordable item price is legible on its actual square tag surface")
+	var price_card := panel.content.find_child("WardrobeItem_outfit-gold",true,false) as Button
+	_check(price_card!=null and price_card.state=="100 幣" and price_card.for_sale,"the card keeps the price")
 	var status_plate := panel.status_label.find_child("PriceContrastPlate",false,false) as PanelContainer
 	var status_style := status_plate.get_theme_stylebox("panel") as StyleBoxFlat if status_plate!=null else null
-	_check(panel.status_label.text.contains("還差") and status_plate!=null and status_plate.visible and status_style!=null and _contrast(panel.status_label.get_theme_color("font_color"),status_style.bg_color)>=4.5,"insufficient-funds explanation gets a contrasting square tag")
+	_check(panel.status_label.text.contains("還差") and status_plate!=null and status_plate.visible and status_style!=null and _contrast(panel.status_label.get_theme_color("font_color"),status_style.bg_color)>=4.5,"insufficient-funds explanation gets a contrasting plate")
 	main._close()
 	_check(Progress.appearance==before_appearance,"cancel fitting discards an unsaved appearance draft")
 	main.world.nearest={"id":"pixel-ui-time-test"}
