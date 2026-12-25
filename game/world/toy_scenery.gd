@@ -9,6 +9,9 @@ const Kit := preload("res://game/world/scenery_kit.gd")
 const ColdKit := preload("res://game/world/cold_kit.gd")
 const Props := preload("res://game/world/toy_props.gd")
 const EYE_GLASS := preload("res://game/world/great_eye.gdshader")
+const OIL := preload("res://game/world/toy_oil.gdshader")
+## Above every floor texture and painted line it can lie on.
+const OIL_LIFT := 0.012
 const DIRT_Y := 0.12
 ## Slag heaps: flat top x, z, width, depth, then top height, skirt and wobble seed.
 ## The first is the ridge behind the assembly hall.
@@ -234,11 +237,21 @@ func _build_ground() -> void:
 	cold.stencil("手離滾輪", Vector3(-8.35, _ground_y, -2.35), 0.36, Props.HAZARD, PI * 0.5)
 	cold.stencil("成品 ↑", Vector3(-3.4, _ground_y, -6.7), 0.4, Props.CONCRETE)
 	cold.stencil("廢品 →", Vector3(3.3, _ground_y, 5.55), 0.4, Props.CONCRETE)
-	# Oil where the forklifts stood, and the swept lines beside it.
+	# Oil where the forklifts stood: flat patches, one batch (ART-152).
+	var patches: Array[Transform3D] = []
+	var shapes: Array[Color] = []
 	for stain: Array in [[-7.0, 4.3, 0.8], [1.4, 1.2, 0.55], [-2.9, -2.6, 0.6], [7.2, 4.4, 0.9], [10.6, 5.0, 0.5], [-9.0, -5.6, 0.7], [2.6, 7.2, 0.5], [-1.0, 12.8, 0.8], [0.8, 16.0, 0.6]]:
-		for lobe in 4:
-			var out := Vector2.from_angle(lobe * 1.9 + float(stain[0])) * float(stain[2]) * 0.45 * (lobe % 3)
-			paint.tube(Vector3(float(stain[0]) + out.x, _ground_y + 0.003 + 0.0006 * lobe, float(stain[1]) + out.y), float(stain[2]) * (0.62 - 0.1 * lobe), float(stain[2]) * (0.62 - 0.1 * lobe), 0.003, Color("#2f2a25"), 11)
+		var turn := Basis(Vector3.UP, float(stain[0]) * 1.7)
+		patches.append(Transform3D(turn * Basis.from_scale(Vector3(float(stain[2]) * 2.5, 1.0, float(stain[2]) * 1.9)), Vector3(stain[0], _ground_y + OIL_LIFT, stain[1])))
+		shapes.append(Color(_scatter(float(stain[0]) * 2.3), 0.55 + 0.45 * _scatter(float(stain[1]) * 1.3), 0.0))
+	var film := ShaderMaterial.new()
+	film.shader = OIL
+	world.material_cache["toy:oil"] = film
+	var flat := PlaneMesh.new()
+	flat.size = Vector2.ONE
+	var oil: MultiMeshInstance3D = world._multi_mesh(flat, Vector3.ZERO, patches, shapes, film)
+	oil.name = "OilPatches"
+	oil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Swarf, washers and the odd eye that missed the bin.
 	for crumb in 130:
 		var spot := Vector2((_scatter(crumb * 1.7) - 0.5) * 26.0, -11.0 + 22.0 * _scatter(crumb * 2.9))
