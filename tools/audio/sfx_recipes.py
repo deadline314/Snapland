@@ -439,6 +439,16 @@ def game_score(v: int, rng: np.random.Generator) -> np.ndarray:
     return d.reverb(d.layer(0.5, (thump(190, 92, 0.14, 0.03), 0, 0), (crack(rng, 0.05, 700, 3400, 0.009), 0, -7), (ring, 0.012, -5), (relay(rng, 1.1), 0.05, -10)), room(rng, 0.06), 0.14)
 
 
+@sound("small_win", 1, -20)
+def small_win(v: int, rng: np.random.Generator) -> np.ndarray:
+    """One step of something longer: the first two notes of the motif, and no more."""
+    out = np.zeros(d.frames(0.8))
+    for i, step in enumerate(MAJOR[:2]):
+        hz = d.midi(72 + step)
+        d.place(out, d.modal(0.55, [(hz, 0.16, 1), (hz * 2.0, 0.09, 0.35), (hz * 2.76, 0.05, 0.3), (hz * 5.4, 0.02, 0.15)], rng), 0.13 * i, 0.8 + 0.2 * i)
+    return d.reverb(out, room(rng, 0.08), 0.16)
+
+
 @sound("game_miss", 2, -20)
 def game_miss(v: int, rng: np.random.Generator) -> np.ndarray:
     slack = d.osc(d.curve(0.3, [(0, 233 - 14 * v), (0.3, 139 - 9 * v)], True), 0.3, "triangle", partials=9) * d.decay(0.3, 0.08, 0.004)

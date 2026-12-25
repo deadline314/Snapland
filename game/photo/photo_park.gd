@@ -273,7 +273,7 @@ func _closed(free := true) -> void:
 	if news.is_empty(): return
 	remove_meta("news")
 	main._notice(str(people().get(str(Rides.ROWS[news].person), {}).get("after", "")))
-	_sound("quest_complete")
+	_sound("big_win")
 
 
 ## The person the third photo caught steps off and stays by the ride.

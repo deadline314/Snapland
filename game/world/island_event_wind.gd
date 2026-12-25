@@ -165,7 +165,7 @@ func _drift(delta: float, gust: float) -> void:
 func _catch(player: Vector3) -> void:
 	participation += 1
 	_next(Stage.CAUGHT)
-	_director.sfx("success")
+	_director.sfx("small_win")
 	_world.play_action("celebrate")
 	if leaves != null: leaves.emitting = false
 	if is_instance_valid(_world.ambience): _world.ambience.gust = 0.0

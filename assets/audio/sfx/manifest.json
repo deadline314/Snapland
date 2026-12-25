@@ -522,6 +522,13 @@
    "loudest_100ms_lufs": -9.0,
    "true_peak_db": -2.2
   },
+  "small_win_1.wav": {
+   "sha256": "05e7032cbf9c289b0bc9ad4c1047d89608e1ddf8c499c08610acf58493a8a573",
+   "bytes": 73486,
+   "seconds": 0.833,
+   "loudest_100ms_lufs": -20.0,
+   "true_peak_db": -8.9
+  },
   "step_dirt_1.wav": {
    "sha256": "5cd99c187ca3f6d2633cdcccfaa38166e5c086818f1a1b4d898db37a49aa58be",
    "bytes": 13694,

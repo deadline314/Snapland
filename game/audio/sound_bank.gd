@@ -44,6 +44,7 @@ const LOOPS := {
 const GAMES := {
 	&"game_touch": {"takes": 3, "rank": 2, "gate": 40, "twin": 2, "bend": 0.5},
 	&"game_score": {"takes": 3, "rank": 4, "gate": 40, "twin": 3, "bend": 0.0},
+	&"small_win": {"takes": 1, "rank": 5, "gate": 120, "twin": 1, "bend": 0.0},
 	&"game_miss": {"takes": 2, "rank": 4, "gate": 60, "twin": 1, "bend": 0.3},
 }
 ## The hero's boots: one id per ground, always the first to give up a voice.

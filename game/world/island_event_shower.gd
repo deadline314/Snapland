@@ -221,7 +221,7 @@ func _splash(index: int) -> void:
 	if participation < SPLASH_GOAL:
 		_director.say("踩到了 %d / %d" % [participation, SPLASH_GOAL])
 	elif participation == SPLASH_GOAL:
-		_director.sfx("success")
+		_director.sfx("small_win")
 		_director.say("踩滿三個了。等雨停就可以拍彩虹。")
 
 

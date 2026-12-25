@@ -437,11 +437,16 @@ func _ambience_presence() -> float:
 	if not _fight.is_empty(): level *= FIGHT_AMBIENCE_GAIN
 	return level * (DIALOGUE_AMBIENCE_GAIN if _dialogue_active else 1.0)
 
-## `name` is an alias above or any id in sound_bank.gd.
+## `name` is an alias above or any id in sound_bank.gd. Good news comes in three
+## sizes: small_win for a step, quest_complete for a thing done, and big_win, the
+## same melody with people cheering, for a new district or somebody coming back.
 func play_sfx(name: String) -> void:
 	var id: String = SFX_ALIASES.get(name, name)
 	if id == "quest_complete":
 		_play_sfx_path(id, REWARD_PATH)
+	elif id == "big_win":
+		_play_sfx_path("quest_complete", REWARD_PATH)
+		if rides and _settings.sfx > 0.0: rides.whoop()
 	elif Bank.rule(StringName(id)).is_empty():
 		push_warning("Unknown sound effect: %s" % name)
 	else:

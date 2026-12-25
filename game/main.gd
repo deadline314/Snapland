@@ -460,7 +460,7 @@ func _on_gate_opened(region: String) -> void:
 
 func _tell_gates() -> void:
 	if _gates_opened.is_empty(): return
-	audio.play_sfx("success")
+	audio.play_sfx("big_win")
 	_tell("%s的門都開了，隨時可以過去。" % "、".join(_gates_opened) if _gates_opened.size()>1 else "%s的門開了，隨時可以過去。" % _gates_opened[0],true)
 	_gates_opened.clear()
 
@@ -2524,7 +2524,7 @@ func _errand_event(kind: String, point: String) -> void:
 	for region: String in Errands.regions():
 		var step := Progress.errand_step(region)
 		if Errands.matches(region,step,kind,point) and Progress.advance_errand(region,step):
-			audio.play_sfx("success")
+			audio.play_sfx("small_win")
 			_notice(Errands.progress_notice(region,step))
 			_refresh_quest_line()
 			return
