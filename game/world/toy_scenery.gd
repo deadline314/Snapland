@@ -73,6 +73,16 @@ const BALES := [
 	[14.8, 10.1, 1.0, 0.5, 1.1], [-14.6, 10.9, 1.1, 0.1, 0.0], [-13.2, 11.2, 1.0, 0.4, 0.0], [13.0, -5.9, 1.1, 0.15, 0.0], [14.1, -5.4, 1.0, -0.3, 0.0], [5.4, 11.8, 0.9, 0.3, 0.0],
 	[-5.9, 11.7, 0.9, -0.2, 0.0], [20.6, 4.4, 1.1, 0.3, 0.0], [21.8, 4.9, 1.1, 0.0, 0.0],
 ]
+## The bare slope east of the hall: silos and a slid container at its foot, where the
+## fixed view looks, and more waste along the top.
+## Silos: x, z, width, height, paint.
+const RIDGE_SILOS := [[7.1, -16.9, 2.3, 3.7, Color("#a89a7c")], [9.7, -17.5, 2.0, 2.8, Color("#7f8a88")]]
+## Containers: x, z, yaw, length, paint, pitch, roll, how far the floor sits above the top.
+const RIDGE_CONTAINERS := [[14.2, -18.3, 0.16, 4.2, Color("#8a5138"), 0.16, -0.05, 0.1], [24.6, -20.6, -0.35, 5.0, Color("#5f6a6c"), 0.0, 0.07, -0.2]]
+## Rejects: x, z, spread, pieces.
+const RIDGE_REJECTS := [[7.4, -22.6, 1.3, 20], [11.4, -22.7, 1.6, 26], [11.9, -16.2, 1.2, 18], [21.8, -18.2, 1.5, 22]]
+## Pressed cubes: x, z, size, yaw, height off the heap.
+const RIDGE_BALES := [[9.2, -22.9, 1.1, 0.2, 0.0], [14.2, -22.5, 1.1, -0.15, 0.0], [13.1, -22.6, 1.0, 0.3, 0.0], [13.7, -22.55, 1.0, 0.1, 1.1], [23.8, -17.6, 1.1, 0.2, 0.0]]
 ## Gantry crane east of the railway: two legs, a beam and two hooks.
 const CRANE_Z := -4.8
 const CRANE_WEST := 13.4
@@ -738,6 +748,7 @@ func _build_scrapyard() -> void:
 		if index % 4 == 1: Props.heads(kit, index).add(at + Vector3(0, 0.15, 0), Vector3.ONE * (0.4 + 0.3 * _scatter(index * 4.1)), Basis.from_euler(Vector3(-0.4, sin(index * 1.0), 0.3)), Props.VINYL[index % 4].darkened(0.15))
 		elif index % 4 == 3: cold.slab("plates", at + Vector3(0, 0.1, 0), Vector3(1.3, 0.12, 0.9), Props.RUST.lightened(0.3), index)
 		else: Props.limbs(kit, index).add(at + Vector3(0, 0.08, 0), Vector3.ONE * 1.3, roll, Props.VINYL[index % 4].darkened(0.15))
+	_build_ridge()
 	_build_crane()
 	_build_paint_shop()
 	for index in WELDERS.size():
@@ -754,6 +765,34 @@ func _build_scrapyard() -> void:
 	kit.detail.tube(jig + Vector3(0, 1.08, 0.1), 0.16, 0.14, 0.08, Props.IRON, 10)
 	for side: float in [-1.0, 1.0]: Props.limbs(kit, 0).add(jig + Vector3(side * 0.44, 0.7, 0.1), Vector3.ONE * 0.9, Basis(Vector3.BACK, side * 0.2), Props.VINYL[2])
 	cold.pipe([Vector3(24.0, 0.5, -8.0), Vector3(13.0, 0.5, -8.0)] as Array[Vector3], 0.2, Props.RUST)
+
+
+## What the works tips beside the hall and on the ridge behind it: a pair of vinyl silos fed by a
+## pipe from the wall, a container that slid, rejects and pressed cubes (ART-153).
+## Only materials the district already draws, so none of it adds a batch.
+func _build_ridge() -> void:
+	for row: Array in RIDGE_SILOS:
+		var foot := Vector3(row[0], dirt_height(Vector2(row[0], row[1])), row[1])
+		var wide := float(row[2])
+		var tall := float(row[3])
+		kit.detail.tube(foot + Vector3(0, 0.12, 0), wide * 0.5 + 0.25, wide * 0.5 + 0.25, 0.5, Props.CONCRETE.darkened(0.3), 20)
+		cold.drum("plates", foot + Vector3(0, 0.3 + tall * 0.5, 0), wide, tall, row[4])
+		cold.taper("panel", foot + Vector3(0, 0.3 + tall, 0), wide + 0.16, 0.75, Props.IRON.lightened(0.22), false, 0.3)
+		for band: float in [0.18, 0.62, 0.97]:
+			kit.detail.tube(foot + Vector3(0, 0.3 + tall * band, 0), wide * 0.5 + 0.05, wide * 0.5 + 0.05, 0.12, Props.RUST, 20)
+		cold.ladder(foot + Vector3(wide * 0.18, 0.3, wide * 0.5 + 0.08), tall, 0.0, Props.STEEL)
+		kit.contact(foot, wide * 1.5, wide * 1.5)
+	var first: Array = RIDGE_SILOS[0]
+	var inlet := dirt_height(Vector2(first[0], first[1])) + 0.3 + float(first[3]) * 0.86
+	cold.pipe([Vector3(HALL_EAST, inlet, first[1]), Vector3(float(first[0]) - float(first[2]) * 0.5, inlet, first[1])] as Array[Vector3], 0.17, Props.RUST)
+	for row: Array in RIDGE_CONTAINERS:
+		cold.tumbled_container(Transform3D(Basis.from_euler(Vector3(row[5], row[2], row[6])), Vector3(row[0], dirt_height(Vector2(row[0], row[1])) + float(row[7]), row[1])), row[3], row[4], true)
+	for index in RIDGE_REJECTS.size():
+		var row: Array = RIDGE_REJECTS[index]
+		Props.reject_heap(kit, Vector3(row[0], dirt_height(Vector2(row[0], row[1])), row[1]), row[2], row[3], 5.0 + index * 1.7)
+	for index in RIDGE_BALES.size():
+		var row: Array = RIDGE_BALES[index]
+		Props.bale(cold, Vector3(row[0], dirt_height(Vector2(row[0], row[1])) + float(row[4]), row[1]), row[2], row[3], index + 3)
 
 
 func _build_crane() -> void:
