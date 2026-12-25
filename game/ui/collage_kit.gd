@@ -70,6 +70,8 @@ static func dress(button: Button, kind: String, index: int, icon_name := "", _to
 	button.focus_exited.connect(item._set_focused.bind(false))
 	button.button_down.connect(item._stamp)
 	button.resized.connect(item.queue_redraw)
+	# The button draws itself again when it is switched on or off; so must its face.
+	button.draw.connect(item._follow_button)
 	button.theme_changed.connect(item._fit_face)
 	item.fly_in(PaperMotion.stagger(index))
 	return item
@@ -345,6 +347,8 @@ class Item extends Control:
 	var face: StyleBoxEmpty
 	var focused := false
 	var hovered := false
+	## Whether the button was off when the face was last drawn.
+	var muted := false
 	## The selected tab, or an album slot that holds a print.
 	var chosen := false
 	## 0 = not on screen yet, 1 = settled.
@@ -416,6 +420,12 @@ class Item extends Control:
 		band = value
 		_fit_face()
 
+	func _follow_button() -> void:
+		if muted == button.disabled: return
+		muted = button.disabled
+		_sync_lift()
+		queue_redraw()
+
 	func _set_hovered(value: bool) -> void:
 		hovered = value
 		# In a list the pointer and the keyboard share one cursor.
@@ -470,7 +480,7 @@ class Item extends Control:
 
 	## One line of a big list: no plate at rest, a solid bar when it is reached.
 	func _draw_entry() -> void:
-		var muted := button.disabled
+		var off := button.disabled
 		var area := Rect2(_shift(), 0.0, size.x, size.y)
 		var bar := Paper.CORAL if danger else Paper.GOLD
 		if strip:
@@ -483,7 +493,7 @@ class Item extends Control:
 		if ink > 0.0:
 			draw_rect(area, Color(Paper.PAPER, ink))
 		var lit := lift > 0.5
-		var tone := Paper.ON_ACCENT if lit else (Paper.DEAD_INK if muted else Paper.PAPER)
+		var tone := Paper.ON_ACCENT if lit else (Paper.DEAD_INK if off else Paper.PAPER)
 		var numerals := Paper.numeral_font()
 		var small := maxi(12, roundi(button.get_theme_font_size("font_size") * 0.5))
 		var number := "%02d" % (index + 1)
@@ -512,12 +522,12 @@ class Item extends Control:
 
 	func _draw_key() -> void:
 		var item := get_canvas_item()
-		var muted := button != null and button.disabled
+		var off := button != null and button.disabled
 		var area := Rect2(_shift(), 0.0, size.x, size.y)
-		var amber := primary and not muted
+		var amber := primary and not off
 		var fill := Paper.KEY
 		var edge := Paper.OUTLINE
-		if muted:
+		if off:
 			fill = Paper.KEY_DEAD
 			edge = Paper.OUTLINE
 		elif chosen:
@@ -526,7 +536,7 @@ class Item extends Control:
 		elif amber:
 			fill = Paper.PAPER if lift > 0.5 else Paper.GOLD
 			edge = fill
-		if not muted: draw_rect(Rect2(area.position + Vector2(1, 3), area.size), Paper.SHADOW)
+		if not off: draw_rect(Rect2(area.position + Vector2(1, 3), area.size), Paper.SHADOW)
 		draw_rect(area, fill)
 		if lift > 0.0 and not chosen and not amber:
 			draw_rect(Rect2(area.position, Vector2(roundf(area.size.x * lift), area.size.y)), Paper.KEY_LIT)
@@ -536,10 +546,10 @@ class Item extends Control:
 			draw_rect(Rect2(area.position, Vector2(4.0, area.size.y)), Paper.CORAL if danger else Paper.GOLD)
 		if ink > 0.0:
 			draw_rect(area, Color(Paper.GOLD, ink))
-		var tone := Paper.ON_ACCENT if chosen or amber or ink > 0.5 else (Paper.DEAD_INK if muted else Paper.PAPER)
+		var tone := Paper.ON_ACCENT if chosen or amber or ink > 0.5 else (Paper.DEAD_INK if off else Paper.PAPER)
 		var column := _band() * unit()
 		if column > 0.0:
-			var side := Paper.DEAD_INK if muted else (tone if chosen or amber else (Paper.GOLD if lift > 0.5 else Paper.TEAL))
+			var side := Paper.DEAD_INK if off else (tone if chosen or amber else (Paper.GOLD if lift > 0.5 else Paper.TEAL))
 			var at := Vector2(area.position.x + column * 0.52, size.y * 0.5)
 			if Props.has_icon(icon_name):
 				Kit.glyph(self, icon_name, at, side, maxf(2.0, roundf(1.8 * unit())))
@@ -553,7 +563,7 @@ class Item extends Control:
 		var left := column + (4.0 * unit() if column > 0.0 else margin)
 		# A column too slim for a number is only a margin: keep the words centred.
 		_draw_text(Rect2(area.position.x + left, 0.0, size.x - left - margin, size.y), tone, column <= 0.0)
-		if focused and not muted:
+		if focused and not off:
 			Paper.Board.ring(item, area.grow(3.0), Paper.GOLD)
 
 	## The button's own words, shrunk only if they would not fit.

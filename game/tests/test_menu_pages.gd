@@ -5,6 +5,8 @@ extends Node
 
 const MainScene = preload("res://game/main.tscn")
 const Release = preload("res://game/tests/audio_playback_release.gd")
+const Paper = preload("res://game/ui/paper_ui.gd")
+const Machine = preload("res://game/photo/sticker_machine.gd")
 
 var _checks := 0
 var _failures: Array[String] = []
@@ -33,6 +35,8 @@ func _run() -> void:
 	await _check_map()
 	await _check_album()
 	await _check_tasks()
+	await _check_page_buttons()
+	await _check_pen_words()
 	var voices := Release.capture(_main.audio)
 	_main.audio.shutdown()
 	_main.queue_free()
@@ -129,6 +133,53 @@ func _check_tasks() -> void:
 	await _key(KEY_Q)
 	_check(int(pager.get_meta("page_index")) == 0, "Q turns it back")
 	_main._close()
+
+
+## A page button looks the way it answers, and the shelf of the player's own prints,
+## which holds every district at once, has no district to choose (MAIN-134).
+func _check_page_buttons() -> void:
+	_main._show_album()
+	await _frames(4)
+	var book: Control = _main.album_book
+	var turns: Array[Button] = [book.get_node("AlbumPageControls/AlbumPreviousPage"), book.get_node("AlbumPageControls/AlbumNextPage")]
+	for page in book.pages:
+		if page > 0: turns[1].pressed.emit()
+		await _frames(3)
+		_check(turns[0].disabled == (page == 0) and turns[1].disabled == (page == book.pages - 1), "the ends of the book on page %d" % (page + 1))
+		for turn in turns: _check(turn.get_node("CollageArt").muted == turn.disabled, "%s looks the way it answers on page %d" % [turn.name, page + 1])
+	var areas := book.get_node("AlbumPageControls/AlbumRegionSelector") as Control
+	_check(areas.visible, "the stickers of a district come with a choice of districts")
+	var place: float = turns[0].global_position.x
+	book._set_category("own")
+	await _frames(3)
+	_check(absf(turns[0].global_position.x - place) < 1.0, "the page buttons stay where they were")
+	_check(not areas.visible, "the player's own prints do not")
+	book._set_category("devil")
+	_check(areas.visible, "and it comes back")
+	_main._close()
+
+
+## The line under the stamp or the pen names one device and fits its strip.
+func _check_pen_words() -> void:
+	_main.photo_park._open({"zone": "welcome", "title": "測試", "source": "studio:welcome"})
+	await _frames(3)
+	var machine: Control = _main.photo_park.machine
+	for tool: String in ["stamp", "pen"]:
+		machine.tool = tool
+		var said: Array[String] = []
+		await _key(KEY_F24)
+		said.append((machine._stamp_words() if tool == "stamp" else machine._pen_words()))
+		await _button(JOY_BUTTON_GUIDE)
+		said.append((machine._stamp_words() if tool == "stamp" else machine._pen_words()))
+		await _key(KEY_F24)
+		machine._gui_input(InputEventMouseMotion.new())
+		said.append((machine._stamp_words() if tool == "stamp" else machine._pen_words()))
+		_check(said[0].contains("方向鍵") and not said[0].contains("滑鼠") and not said[0].contains("搖桿"), "keys only: " + said[0])
+		_check(said[1].contains("搖桿") and not said[1].contains("鍵") and not said[1].contains("滑鼠"), "pad only: " + said[1])
+		_check(not said[2].contains("方向鍵") and not said[2].contains("空白鍵") and not said[2].contains("搖桿"), "mouse only: " + said[2])
+		for line in said: _check(Paper.font().get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x <= Machine.HINT.size.x, "it fits: " + line)
+	machine.press("close")
+	await _frames(3)
 
 
 func _on_page(book: Control) -> bool:

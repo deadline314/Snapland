@@ -103,6 +103,8 @@ var light := 0
 var _dressed := false
 ## The stamp or pen follows the arrows instead of the tray being browsed.
 var in_hand := false
+## Whether the mouse moved last, or the keys.
+var _by_mouse := false
 var cursor := Sheet.SHEET * 0.5
 ## How the stamp in the hand was turned and sized before it goes down. As long as
 ## nobody touches it (`shaped`), the machine tilts it a little by itself.
@@ -138,7 +140,6 @@ var _under := -1
 ## Where the row of buttons lies. It stays put while they are used.
 var _row := Rect2()
 var _twisting := false
-var _by_mouse := false
 var _slip: Texture2D
 var _busy := false
 var _still := false
@@ -650,8 +651,8 @@ func _pages() -> int:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
-		var at: Vector2 = (event.position - _origin) / _scale
 		_by_mouse = true
+		var at: Vector2 = (event.position - _origin) / _scale
 		if phase == "deco" and tool == "stamp" and _adjust(event, at):
 			accept_event()
 			return
@@ -1127,6 +1128,13 @@ func _draw_knobs() -> void:
 	if _open.frames: _words("燈光：%s" % Sheet.LIGHTS[light][0], Vector2(432, 703), 21, INK, 200, HORIZONTAL_ALIGNMENT_CENTER)
 
 
+## What to do with the pen, in the keys of the hand that holds it.
+func _pen_words() -> String:
+	if Prompts.pad: return "左搖桿移動，按 A 畫線，按 B 放下。"
+	if _by_mouse: return "按住滑鼠就可以畫。"
+	return "方向鍵移動，按空白鍵畫線，按 Esc 放下。"
+
+
 ## Dark ink on the cabinet's cream panel: what the thing under the hand does.
 func _draw_hint() -> void:
 	var text := ""
@@ -1134,7 +1142,7 @@ func _draw_hint() -> void:
 	if _busy: text = "正在印……"
 	elif KNOBS.has(pointed) and (pointed == _hover or not in_hand): text = _knob_hint(pointed)
 	elif phase == "deco" and in_hand and tool == "stamp": text = _stamp_words()
-	elif phase == "deco" and in_hand: text = Prompts.pick("方向鍵移動，確認鍵下筆或停筆，返回鍵放下。滑鼠可以直接點照片。", "左搖桿移動，按 A 下筆或停筆，按 B 放下。")
+	elif phase == "deco" and in_hand: text = _pen_words()
 	elif not _fresh_words().is_empty() and (_hover.is_empty() or TOOLS.values().has(_hover)): text = _fresh_words()
 	elif pointed.begins_with("stamp:"):
 		for row: Dictionary in _stamps:

@@ -233,6 +233,11 @@ func _ready() -> void:
 		_refresh_book()
 	)
 	_nav.add_child(regions)
+	var gap := Control.new()
+	gap.name="AlbumRegionGap"
+	gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	gap.hide()
+	_nav.add_child(gap)
 	var previous := Paper.button("← 上一頁",func(): _change_page(-1),_nav)
 	previous.name="AlbumPreviousPage"
 	previous.custom_minimum_size=Vector2(130,44)
@@ -246,7 +251,7 @@ func _ready() -> void:
 	_page_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_page_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_nav.add_child(_page_label)
-	_nav.move_child(_page_label,2)
+	_nav.move_child(_page_label,3)
 	_collection_state=Paper.label("",16,Paper.GOLD)
 	_collection_state.name="AlbumCollectionState"
 	add_child(_collection_state)
@@ -336,6 +341,13 @@ func _refresh_book() -> void:
 	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
 	_time_button.visible=_region=="welcome"
 	_back_button.visible=_region!=Programme.REGION
+	# Every print the player made is on one shelf, whatever district it came from.
+	var areas := _nav.get_node("AlbumRegionSelector") as Control
+	areas.visible=_category!="own"
+	# The page buttons and the page number stay where they were.
+	var gap := _nav.get_node("AlbumRegionGap") as Control
+	gap.custom_minimum_size.x=areas.get_combined_minimum_size().x
+	gap.visible=not areas.visible
 	for tab in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
 		if art!=null: art.set_chosen(str(tab.name)=="AlbumTab_"+_category)
