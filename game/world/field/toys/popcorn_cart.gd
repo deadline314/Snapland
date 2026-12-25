@@ -6,6 +6,7 @@ extends "res://game/world/field/field_toy.gd"
 const KERNELS := 18
 const CASE_Y := 0.92
 const CASE_SIZE := Vector3(0.7, 0.62, 0.5)
+const HEADER := Vector2(1.16, 0.4)
 const POP_SECONDS := 1.6
 const SETTLE_SECONDS := 6.0
 
@@ -29,8 +30,13 @@ func build() -> void:
 	roof.size = Vector3(0.9, 0.24, 0.62)
 	Kit.mesh(self, roof, ground + Vector3(0, CASE_Y + CASE_SIZE.y + 0.12, 0), world._coastal_surface(Kit.TILE_RED_BOARD, 0.4, Color("#fff0ea")))
 	Kit.ball(self, ground + Vector3(0, CASE_Y + CASE_SIZE.y + 0.3, 0), 0.06, world._coastal_surface(Kit.TILE_BRASS, 0.3))
-	var sign := Kit.label(self, "爆米花", ground + Vector3(0, 0.46, 0.31), 26, Color("#fff3c4"))
+	# A header board over the eave, wide enough for the name; the cart's own front is not.
+	var header := ground + Vector3(0, CASE_Y + CASE_SIZE.y + 0.2, 0.36)
+	Kit.box(self, header, Vector3(HEADER.x + 0.1, HEADER.y + 0.1, 0.05), world._coastal_surface(Kit.TILE_BRASS, 0.3))
+	Kit.box(self, header + Vector3(0, 0, 0.02), Vector3(HEADER.x, HEADER.y, 0.05), world._coastal_surface(Kit.TILE_RED_BOARD, 0.4, Color("#c8464f")))
+	var sign := Kit.label(self, "爆米花", header + Vector3(0, 0, 0.055), 26, Color("#fff3c4"))
 	sign.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sign.pixel_size = HEADER.x * 0.88 / (3.0 * 26.0)
 	sign.outline_modulate = Color("#7a1f2a")
 	_kettle = Node3D.new()
 	_kettle.position = ground + Vector3(0, CASE_Y + CASE_SIZE.y - 0.12, 0)

@@ -86,6 +86,9 @@ const RegionRoutes = preload("res://game/core/region_routes.gd")
 const IslandAttractionsScript = preload("res://game/world/island_attractions.gd")
 const RideHostScript = preload("res://game/rides/ride_host.gd")
 const Pier = preload("res://game/world/pier.gd")
+const DockNotice = preload("res://game/world/dock_notice.gd")
+## On the sand west of the dock, clear of its posts in the fixed view.
+const DOCK_NOTICE_AT := Vector3(-4.9, 0, 18.9)
 const FieldGamesScript = preload("res://game/world/field/field_games.gd")
 const CoastalMaterialShader = preload("res://game/world/coastal_material.gdshader")
 const COASTAL_MATERIAL_ATLAS := "res://assets/world/coastal-materials-v1.png"
@@ -1302,10 +1305,10 @@ func _local_label(text: String, pos: Vector3, size: int, color: Color = CREAM, r
 	var label := _label(text,pos,size,color)
 	label.visibility_range_end=0.0
 	label.visible=false
+	label.set_meta(SIGN_REACH_KEY, reach)
 	local_sign_labels.append(label)
 	return label
 
-	label.set_meta(SIGN_REACH_KEY, reach)
 ## Local signs should disappear as a whole at the edge of an orthographic
 ## view. Keep the top corners clear for the location and album controls.
 func _sign_fits_view(label: Label3D) -> bool:
@@ -1929,7 +1932,7 @@ func _build_dock() -> void:
 	long_pier = Pier.build(self)
 	print_wall = PrintWall.raise(self)
 	_point("arrival","重聽報到那段",Vector3(0,0,24))
-	_local_label("碼頭  /  請出示編號",Vector3(-4,1,19),24)
+	DockNotice.build(self, Vector3(DOCK_NOTICE_AT.x, ground_surface_y(DOCK_NOTICE_AT), DOCK_NOTICE_AT.z))
 
 func _build_plaza() -> void:
 	# Tiered shell fountain: cut stone, a mosaic lip, water that really arcs.
