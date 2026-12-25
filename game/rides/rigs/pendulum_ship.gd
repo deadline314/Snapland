@@ -110,9 +110,10 @@ func pose(t: float) -> void:
 	_swing.rotation.z = _reach_at(t) * sin(t * TAU / 3.6)
 
 
-## The top of a swing, where the ship hangs still for a moment.
+## The top of a swing, where the ship hangs still for a moment. The second one is the
+## swing to the other side, when the rider's end is the high one.
 func flashes() -> Array[float]:
-	return [4.5, 8.1, 11.7, 15.3]
+	return [4.5, 9.9, 11.7, 15.3]
 
 
 func photo_view(at: int, _shot: int) -> Array[Vector3]:

@@ -21,11 +21,17 @@ const SLEEP_RADIUS := 58.0
 const LANDMARK_RADIUS := 95.0
 const SHOT_SIZE := Vector2i(480, 600)
 const UNSEEN_LAYER := 19
+## Gates and sticker machines stand on this one, so the wide photo can look past them.
+const FRONT_LAYER := 18
+## The photo taken from afar, so it shows which ride this is; the others stay close.
+const WIDE_SHOT := 1
+const LENS_ANGLE := 40.0
 ## Seconds before a flash in which a pose counts.
 const POSE_WINDOW := 2.2
 ## Metres in front of the rider that a photo keeps; anything nearer the lens is cut.
 const CLEAR := 1.9
 const HOLD_AFTER := 1.1
+const HOLD_SHARE := 0.4
 ## Metres the doll is taller on its feet than in a seat.
 const STANDS_UP := 0.11
 ## Metres at which a ride is loudest, and at which it is gone.
@@ -363,20 +369,28 @@ func _fire(shot: int) -> void:
 	var rig: Node3D = sites[active].rig
 	var pose := _pose if not _pose.is_empty() else "caught"
 	if _pose.is_empty(): _wear("caught")
-	_held = HOLD_AFTER
+	var times: Array[float] = rig.flashes()
+	# Two pictures close together still leave time to strike the next pose.
+	_held = minf(HOLD_AFTER, (times[shot + 1] - times[shot]) * HOLD_SHARE) if shot + 1 < times.size() else HOLD_AFTER
 	var haunted := shot == 2 and not _friend
 	_guest.visible = haunted or _friend
+	var wide := shot == WIDE_SHOT
+	var stand := wide_stand() if wide else {}
 	var view: Array[Vector3] = rig.photo_view(0, shot)
-	if haunted or _friend and shot in [1, 3]:
+	if wide: view = [stand.from, stand.aim]
+	if haunted or _friend and shot == 3:
 		# Step back until both seats fit.
 		var other: Vector3 = rig.seats[int(Catalog.ROWS[active].get("guest", 1))].global_position + Vector3(0, 1.0, 0)
 		var middle := view[1].lerp(other, 0.5)
 		var away := (view[0] - view[1]).normalized()
 		view = [middle + away * (view[0].distance_to(view[1]) + view[1].distance_to(other) * 1.1), middle]
 	_lens.global_position = view[0]
-	_lens.look_at(view[1], rig.photo_up(0))
+	_lens.look_at(view[1], Vector3.UP if wide else rig.photo_up(0))
+	_lens.fov = float(stand.fov) if wide else LENS_ANGLE
 	# Poles and strings of bulbs that whip past the lens stay out of the picture.
-	_lens.near = maxf(0.1, view[0].distance_to(view[1]) - CLEAR)
+	_lens.near = 0.3 if wide else maxf(0.1, view[0].distance_to(view[1]) - CLEAR)
+	# From afar the gate and the sticker machine stand before the ride.
+	_lens.set_cull_mask_value(FRONT_LAYER, not wide)
 	_flash.show()
 	_developing = true
 	for figure: Rider in [_rider, _guest]:
@@ -391,15 +405,28 @@ func _fire(shot: int) -> void:
 		_developing = false
 		_flash.hide()
 		return
-	if is_instance_valid(world.lens_finish): world.lens_finish.pull_focus(view[0].distance_to(view[1]))
+	if is_instance_valid(world.lens_finish):
+		if wide: world.lens_finish.pull_focus(view[0].distance_to(rig.seats[0].global_position), 10.0, 45.0)
+		else: world.lens_finish.pull_focus(view[0].distance_to(view[1]))
+	# A roundabout has a roof. With reduced motion nothing may blink, so there it stays glass.
+	if wide and not reduced_motion: rig.see_through(false)
 	_booth.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	_developing = false
 	if not is_instance_valid(_booth): return
 	_flash.hide()
+	if is_instance_valid(rig): rig.see_through(true)
 	row.image = _booth.get_texture().get_image()
 	if is_instance_valid(_guest) and not _friend: _guest.hide()
 	if is_instance_valid(hud): hud.develop(shot, ImageTexture.create_from_image(row.image), haunted)
+
+
+## Where the wide photo is taken from, in the world: {"from", "aim", "fov"}. The
+## machine does not move with reduced motion, so its seat is by the platform.
+func wide_stand() -> Dictionary:
+	var stand: Dictionary = Catalog.ROWS[active]["still" if reduced_motion else "wide"]
+	var site: Node3D = sites[active]
+	return {"from": site.to_global(stand.from), "aim": site.to_global(stand.aim), "fov": stand.fov}
 
 
 ## Leave at any second; nothing is lost and nothing is printed.
@@ -509,13 +536,15 @@ func _open_shutter() -> void:
 	_booth.msaa_3d = Viewport.MSAA_2X
 	add_child(_booth)
 	_lens = Camera3D.new()
-	_lens.fov = 40.0
+	_lens.fov = LENS_ANGLE
 	_lens.near = 0.1
 	_lens.far = 160.0
 	_booth.add_child(_lens)
 	_lens.set_cull_mask_value(UNSEEN_LAYER, false)
 	for piece: Node3D in sites[active].rig.unseen:
 		for shape: VisualInstance3D in piece.find_children("*", "VisualInstance3D", true, false): shape.layers = 1 << (UNSEEN_LAYER - 1)
+	for shape: Node in sites[active].front.find_children("*", "VisualInstance3D", true, false):
+		if shape.name != "Apron": (shape as VisualInstance3D).layers = 1 << (FRONT_LAYER - 1)
 	_lens.current = true
 	# A real flash: the car, the seat and whatever is near jump out of the dark.
 	_flash = OmniLight3D.new()

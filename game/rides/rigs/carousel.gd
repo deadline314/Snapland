@@ -162,6 +162,11 @@ func pose(t: float) -> void:
 		_horses[index].position.y = 1.02 + 0.36 * sin(gone * 2.1 + index * 2.2) * drive(t)
 
 
+## The second one when the rider's horse comes round to the front.
+func flashes() -> Array[float]:
+	return [5.76, 12.6, 14.4, 18.24]
+
+
 ## Three-quarter from outside the ring, past the horse's head and its pole.
 func photo_view(at: int, shot: int) -> Array[Vector3]:
 	var frame := seats[at].global_transform

@@ -287,9 +287,9 @@ func pose(t: float) -> void:
 
 func flashes() -> Array[float]:
 	match skin:
-		"spring": return [4.7, 5.85, 8.4, 10.9]
+		"spring": return [4.7, 6.1, 8.4, 10.9]
 		"seed": return [5.0, 9.8, 13.6, 17.2]
-		_: return [5.0, 7.0, 10.4, 13.8]
+		_: return [5.0, 8.0, 10.4, 13.8]
 
 
 func photo_view(at: int, _shot: int) -> Array[Vector3]:

@@ -50,6 +50,7 @@ func _run() -> void:
 	await _frames(4)
 	await _check_ground()
 	await _check_run()
+	await _check_wide()
 	_main.quitting = true
 	var voices: Array[WeakRef] = Release.capture(_main.audio)
 	_main.audio.shutdown()
@@ -113,6 +114,85 @@ func _check_rides() -> void:
 		rig.free()
 	_check(zones.size() == 10 and not zones.has("theatre"), "all ten districts have a ride")
 	_check(people.size() == Catalog.ROWS.size(), "each ride kept a different person")
+
+
+## One picture of each four is taken from afar: the ride and the rider are both in it,
+## with nothing before the lens, and the other three stay where they were.
+func _check_wide() -> void:
+	var world: Node3D = _main.world
+	var host: Node3D = world.ride_host
+	_main._close()
+	host.manual = true
+	# Nobody back yet: the friend of somebody's second ride moves the last picture.
+	host.guests_home.clear()
+	for still: bool in [false, true]:
+		host.set_reduced_motion(still)
+		for id: String in Catalog.ROWS:
+			var name := id + (" with reduced motion" if still else "")
+			world.place_player(Catalog.gate_point(id) + Vector3(0, 0.3, 0.4))
+			host.ensure(world.player.global_position)
+			await _frames(2)
+			if not world.board_ride(id):
+				_check(false, "%s can be boarded" % name)
+				continue
+			var rig: Node3D = host.sites[id].rig
+			var times: Array[float] = rig.flashes()
+			var close: Array[float] = []
+			var last: Vector3 = world.camera.global_position
+			var stride := 0.0
+			var jump := 0.0
+			for shot in 4:
+				while host._next <= shot:
+					host.advance(0.05)
+					var now: Vector3 = world.camera.global_position
+					# The live view is judged on the way, not at the four flashes alone.
+					if host.clock > 1.0:
+						if shot == 1 and host._next == 2: jump = now.distance_to(last)
+						else: stride = maxf(stride, now.distance_to(last))
+					last = now
+				var lens: Camera3D = host._lens
+				var face: Vector3 = rig.seats[0].global_position + Vector3(0, 1.0, 0)
+				if shot == 1:
+					_check(lens.global_position.distance_to(face) > 6.0, "%s steps back for its second picture: %.1f m" % [name, lens.global_position.distance_to(face)])
+					var spot := lens.unproject_position(face)
+					_check(not lens.is_position_behind(face) and Rect2(35, 50, 410, 510).has_point(spot), "%s has the rider in that picture: %s" % [name, spot])
+					# A track is longer than any picture; there the train stands for it.
+					if not bool(Catalog.ROWS[id].get("follow", false)): _check(lens.is_position_in_frustum(rig.to_global(Catalog.ROWS[id].aim)), "%s is in its own picture" % name)
+					_check(not lens.get_cull_mask_value(host.FRONT_LAYER), "%s looks past its gate" % name)
+					var wall := _in_the_way(world, host, lens, face)
+					_check(wall.is_empty(), "%s has nothing before the lens: %s" % [name, wall])
+				else:
+					close.append(lens.global_position.distance_to(face))
+					_check(lens.get_cull_mask_value(host.FRONT_LAYER) and is_equal_approx(lens.fov, host.LENS_ANGLE), "%s takes picture %d the way it did" % [name, shot + 1])
+					if shot != 2: _check(lens.global_position.is_equal_approx(rig.photo_view(0, shot)[0]), "%s keeps the place of picture %d" % [name, shot + 1])
+				if shot < 3:
+					# Half way to the next flash the hands are free again.
+					while host.clock < (times[shot] + times[shot + 1]) * 0.5: host.advance(0.05)
+					_check(host._held <= 0.0, "%s leaves time to pose for picture %d" % [name, shot + 2])
+			_check(close[0] < 6.0 and close[2] < 6.0, "%s stays close in the others: %s" % [name, close])
+			_check(jump <= stride + 0.05, "%s keeps the view of the ride steady: %.2f against %.2f" % [name, jump, stride])
+			_check(host.shots.map(func(row: Dictionary) -> bool: return row.guest) == [false, false, not host._friend, false], "%s has its extra passenger in the third" % name)
+			world.end_ride()
+	host.set_reduced_motion(false)
+
+
+## Whatever solid stands within arm's reach of the lens or hides the rider's face.
+func _in_the_way(world: Node3D, host: Node3D, lens: Camera3D, face: Vector3) -> String:
+	var from := lens.global_position
+	var rays: Array[Vector3] = [from.lerp(face, 1.0 - 0.7 / from.distance_to(face))]
+	for across in 5:
+		for down in 5: rays.append(lens.project_position(Vector2(across * 120, down * 150), 2.0))
+	for piece: MeshInstance3D in world.find_children("*", "MeshInstance3D", true, false):
+		if not piece.is_visible_in_tree() or piece.mesh == null or piece == world.lens_finish or piece.layers & lens.cull_mask == 0: continue
+		var way := piece.global_transform.affine_inverse()
+		var box: AABB = piece.mesh.get_aabb()
+		var solid: TriangleMesh
+		for index in rays.size():
+			# The machine's own bars may cross the rider, never the lens.
+			if not box.intersects_segment(way * from, way * rays[index]): continue
+			if solid == null: solid = piece.mesh.generate_triangle_mesh()
+			if solid != null and not solid.intersect_segment(way * from, way * rays[index]).is_empty(): return "%s by ray %d" % [piece.get_path(), index]
+	return ""
 
 
 ## The gates and booths stand where a walker can really go.

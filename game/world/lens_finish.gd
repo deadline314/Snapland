@@ -52,9 +52,10 @@ func _process(_delta: float) -> void:
 
 
 ## A photograph shares this pass: its lens stands close, so for one exposure the
-## focus belongs to whoever is in the picture.
-func pull_focus(depth: float) -> void:
-	_focus(depth, 2.4, 16.0)
+## focus belongs to whoever is in the picture. A picture of a whole place keeps more
+## of it `sharp`.
+func pull_focus(depth: float, sharp := 2.4, ramp := 16.0) -> void:
+	_focus(depth, sharp, ramp)
 	_depth = -1.0
 	_pulled = Engine.get_process_frames()
 

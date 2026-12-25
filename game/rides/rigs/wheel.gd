@@ -116,8 +116,9 @@ func pose(t: float) -> void:
 		_cabins[index].rotation.z = sin(t * 1.5 + index * 1.3) * 0.045 * drive(t, 2.0, 2.0)
 
 
+## The second one at the very top.
 func flashes() -> Array[float]:
-	return [seconds * 0.26, seconds * 0.42, seconds * 0.56, seconds * 0.74]
+	return [seconds * 0.26, seconds * 0.48, seconds * 0.56, seconds * 0.74]
 
 
 ## From the open air in front of the cabin, level with whoever sits in it.

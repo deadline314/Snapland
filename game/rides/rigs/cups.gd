@@ -95,6 +95,11 @@ func pose(t: float) -> void:
 		_cups[index].rotation.y = way * gone * (2.3 + 0.35 * index) + sin(t * 0.7 + index) * 0.5 * drive(t)
 
 
+## The second one when the rider's cup comes round to the front.
+func flashes() -> Array[float]:
+	return [5.04, 9.75, 12.6, 15.96]
+
+
 func photo_view(at: int, _shot: int) -> Array[Vector3]:
 	var frame := seats[at].global_transform
 	var chest := frame.origin + Vector3(0, 1.1, 0)

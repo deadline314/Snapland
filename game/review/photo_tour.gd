@@ -3,12 +3,13 @@ extends Node
 ## sticker machine that follows it. The clock is driven by hand: this is a
 ## picture survey, not a claim that anyone played it.
 ## Arguments after `--`: `rides=pier_swing,... night=1 look=gate,run,machine extra=pier
-## quality=low`. costs.txt beside the pictures holds draws and nodes for each one.
+## quality=low`. `look=strip` keeps the four on-ride pictures themselves, `back=1` fills
+## the seats, `still=1` is reduced motion. costs.txt beside the pictures holds draws and nodes for each one.
 const MainScene := preload("res://game/main.tscn")
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 
-var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0", "booth": ""}
+var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0", "booth": "", "back": "0", "still": "0"}
 var main: Node
 var out := ""
 var count := 0
@@ -34,6 +35,7 @@ func _run() -> void:
 	Progress.prologue_seen = true
 	for setting: String in ["roaming_thief", "island_events", "fullscreen"]: Progress.settings[setting] = false
 	Progress.settings["time_phase"] = "night" if options.night == "1" else "noon"
+	Progress.settings["reduced_motion"] = options.still == "1"
 	if not options.quality.is_empty(): Progress.settings["graphics_quality"] = options.quality
 	for number in int(options.photos): Progress.photos["photo-welcome-filler-%d" % number] = {}
 	main = MainScene.instantiate()
@@ -42,6 +44,10 @@ func _run() -> void:
 	main._leave_title()
 	main.coach.hide()
 	var world: Node3D = main.world
+	if options.back == "1":
+		var counts := {}
+		for row: Dictionary in Catalog.ROWS.values(): counts[row.zone] = range(18)
+		world.ride_host.set_back(counts)
 	for spot: String in options.extra.split(",", false): await _look_at_spot(spot)
 	for spot: String in options.walk.split(",", false): await _hold_camera(spot)
 	if not options.booth.is_empty(): await _booth(options.booth)
@@ -50,9 +56,9 @@ func _run() -> void:
 	for id: String in wanted:
 		world.place_player(Catalog.gate_point(id) + Vector3(0.8, 0.3, 1.2))
 		world.ride_host.ensure(world.player.global_position)
-		await _frames(40)
+		await _frames(40 if not options.look.contains("strip") else 240)
 		if options.look.contains("gate"): await _shoot(id + "-gate")
-		if options.look.contains("run") or options.look.contains("machine"): await _ride(id)
+		if options.look.contains("run") or options.look.contains("machine") or options.look.contains("strip"): await _ride(id)
 	var sheet := FileAccess.open(out.path_join("costs.txt"), FileAccess.WRITE)
 	sheet.store_string("\n".join(costs))
 	sheet.close()
@@ -188,6 +194,7 @@ func _ride(id: String) -> void:
 	var poses := ["cheer", "wave", "", "duck"]
 	var flash := 0
 	var picture := 0
+	var strip: Array = host.shots
 	while host.is_riding():
 		var times: Array[float] = host.sites[id].rig.flashes()
 		if flash < 4 and host.clock > times[flash] - 1.0:
@@ -199,6 +206,12 @@ func _ride(id: String) -> void:
 		# A picture needs its frame to be drawn before the next one is taken.
 		await _frames(2 if host.is_riding() and host.clock < seconds - 0.2 else 4)
 	await _frames(6)
+	if options.look.contains("strip"):
+		for number in strip.size():
+			if strip[number].image != null: strip[number].image.save_png(out.path_join("%s-photo%d.png" % [id, number + 1]))
+			count += 1
+		main._close()
+		await _frames(6)
 	if not options.look.contains("machine") or not is_instance_valid(main.photo_park.machine): return
 	var machine: Control = main.photo_park.machine
 	await _shoot(id + "-pick")
