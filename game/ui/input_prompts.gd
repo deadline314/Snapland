@@ -18,6 +18,8 @@ const CAPS := {
 	"attack": ["左鍵", "X"],
 	"dodge": ["Space", "A"],
 	"shutter": ["Q", "RB"],
+	"page": ["Q E", "LB RB"],
+	"shelf": ["", "LT RT"],
 }
 const FOLLOWERS := &"follows_the_keys"
 ## Remarks about the mouse or the other device, of no use to somebody with a pad.

@@ -9,6 +9,7 @@ signal errand_replay_requested(region: String)
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
+const PageKeys := preload("res://game/ui/page_keys.gd")
 const TimeOfDay = preload("res://game/core/time_of_day.gd")
 const DistrictArt := preload("res://game/ui/district_art.gd")
 const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
@@ -69,6 +70,8 @@ var _category := "normal"
 var _region := "welcome"
 var _door: Button
 var _page := 0
+## How many pages the chosen kind has.
+var pages := 1
 var _spread: GridContainer
 var _spread_surface: Control
 var _scroll: ScrollContainer
@@ -293,6 +296,36 @@ func _change_page(amount: int) -> void:
 	_page=clampi(_page+amount,0,pages-1)
 	_refresh_book()
 
+## The first sticker of the page, or its tab while the page is empty.
+func select_first() -> void:
+	for tile: Control in _spread.get_children():
+		if tile.visible and tile.focus_mode==Control.FOCUS_ALL:
+			tile.grab_focus()
+			return
+	var tab := _tabs.get_node_or_null("AlbumTab_"+_category) as Button
+	if tab!=null: tab.grab_focus()
+
+## Shoulder buttons, triggers, Q and E, wherever the choice stands. A photo opened
+## over the book keeps the choice to itself.
+func _unhandled_input(event: InputEvent) -> void:
+	var page := PageKeys.page(event)
+	var shelf := PageKeys.shelf(event)
+	if page==0 and shelf==0 or not is_visible_in_tree(): return
+	var chosen := get_viewport().gui_get_focus_owner()
+	var overlay := _find_modal_overlay()
+	if overlay!=null and chosen!=null:
+		var sheet := overlay.find_child("AdaptiveMenuPanel",true,false)
+		if sheet!=null and not sheet.is_ancestor_of(chosen): return
+	get_viewport().set_input_as_handled()
+	if page!=0:
+		if _page+page<0 or _page+page>=pages: return
+		_change_page(page)
+	else:
+		var kinds := _tabs.get_children().filter(func(tab: Node) -> bool: return tab.visible)
+		var at := kinds.find_custom(func(tab: Node) -> bool: return str(tab.name)=="AlbumTab_"+_category)
+		_set_category(str(kinds[posmod(at+shelf,kinds.size())].name).trim_prefix("AlbumTab_"))
+	select_first()
+
 func _refresh_book() -> void:
 	_built_profile="%s:%s:%s" % [Paper.physical_scale(self),_compact_cards(),_page_capacity()]
 	if _progress==null or not is_instance_valid(_spread):
@@ -327,6 +360,7 @@ func _refresh_book() -> void:
 		_empty_message.text="劇場那八場在另外一本裡面。"
 	var capacity := _page_capacity()
 	var page_count := maxi(1,ceili(float(entries.size())/float(capacity)))
+	pages=page_count
 	_page=clampi(_page,0,page_count-1)
 	_page_label.text="第 %d / %d 頁" % [_page+1,page_count]
 	var previous := get_node_or_null("AlbumPageControls/AlbumPreviousPage") as Button

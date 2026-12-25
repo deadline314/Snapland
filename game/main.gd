@@ -12,6 +12,7 @@ const Coach = preload("res://game/ui/coach.gd")
 const ResultPage = preload("res://game/ui/result_page.gd")
 const PrintViewer = preload("res://game/ui/print_viewer.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
+const PageKeys = preload("res://game/ui/page_keys.gd")
 const PassingWords = preload("res://game/ui/passing_words.gd")
 const Homecomers = preload("res://game/world/homecomers.gd")
 const AlbumCover = preload("res://game/ui/album_cover.gd")
@@ -98,6 +99,9 @@ var context_bar: PanelContainer
 var ticket_button: Button
 var premiere_stub: Button
 var toast: Label
+## The album while it is open, and the menu that was cut into pages last.
+var album_book: Control
+var _pager: VBoxContainer
 ## The message on the toast as it was given, before it is told for a pad.
 var _toast_line := ""
 ## HUD values by id: photos, parts, film.
@@ -1003,6 +1007,11 @@ func _open(title: String, subtitle: String, kind: String) -> VBoxContainer:
 		if not was_open: PaperMotion.fade_in(dim)
 	return content
 
+## The pages of the open menu, when it has more than one.
+func _open_pager() -> VBoxContainer:
+	if modal_kind=="" or not is_instance_valid(_pager) or not _pager.is_visible_in_tree() or int(_pager.get_meta("page_count",1))<2: return null
+	return _pager
+
 func _content_pager(parent: VBoxContainer, node_name: String, entries: Array, render: Callable, capacity: int, navigation_parent: Node = null) -> VBoxContainer:
 	var pager := VBoxContainer.new()
 	pager.name=node_name
@@ -1010,6 +1019,7 @@ func _content_pager(parent: VBoxContainer, node_name: String, entries: Array, re
 	pager.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	pager.add_theme_constant_override("separation",8)
 	parent.add_child(pager)
+	_pager=pager
 	pager.set_meta("page_entries",entries)
 	pager.set_meta("page_renderer",render)
 	pager.set_meta("page_capacity",capacity)
@@ -1449,6 +1459,9 @@ func _process(delta: float) -> void:
 	# park gets the line along the bottom.
 	hint_line.menu=is_instance_valid(title_screen) or (modal_kind not in ["","dialogue"] and not _fighting()) or is_instance_valid(tutorial_panel)
 	hint_line.can_go_back=modal_kind!="" or is_instance_valid(tutorial_panel)
+	var book_open := modal_kind=="album" and is_instance_valid(album_book)
+	hint_line.pages=album_book.pages>1 if book_open else _open_pager()!=null
+	hint_line.shelves=book_open
 	if cue_hold_left>0.0:
 		cue_hold_left-=delta
 		if cue_hold_left<=0.0: _end_cue_hold()
@@ -1718,6 +1731,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if pad_back or event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 			title_screen.back()
 			get_viewport().set_input_as_handled()
+		return
+	var turn := PageKeys.page(event)
+	if turn!=0 and _open_pager()!=null:
+		_step_content_page(_pager,turn)
+		get_viewport().set_input_as_handled()
 		return
 	var back_from_show: bool = modal_kind!="" and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
 	if event.is_action_pressed("pause") or back_from_show:
@@ -3684,6 +3702,7 @@ func _show_album(album_region := "", devil_page := -1) -> void:
 	var body := _open("拍貼本","已經拍到的都在這裡","album")
 	var book_script = load("res://game/ui/collection_book_panel.gd")
 	var book = book_script.new()
+	album_book=book
 	book.setup(Progress,definitions,TimeOfDay.PHASES,Callable(self,"_photo_texture"),world_region if album_region.is_empty() else album_region, devil_page)
 	book.rift_requested.connect(_preview_album_rift)
 	var door: Button = book.add_rift_door(modal_footer)
@@ -3697,6 +3716,7 @@ func _show_album(album_region := "", devil_page := -1) -> void:
 	body.add_child(book)
 	_back(body)
 	if devil_page >= 0 and door.visible: door.grab_focus()
+	else: book.select_first()
 
 func _can_access_game(id: String) -> bool:
 	var identity := Catalog.identity(id)
@@ -4233,9 +4253,11 @@ func _show_map() -> void:
 			region_snapshot["errand"]={"position":region_world().to_local(errand_at),"goal":str(Errands.step(world_region,Progress.errand_step(world_region)).goal)}
 		harbor_map.setup(region_snapshot)
 		harbor_body.add_child(harbor_map)
+		var first: Button=null
 		if not Catalog.definitions(world_region).is_empty():
 			var games_button := Paper.button("遊戲入口",_show_region_games,modal_footer)
 			games_button.name="RegionGamesButton"
+			first=games_button
 		if not FilmHost.Book.film(FilmHost.Book.arrival(world_region)).is_empty():
 			var film_button := Paper.button("重看進場動畫",_replay_arrival,modal_footer)
 			film_button.name="ReplayArrivalButton"
@@ -4262,6 +4284,7 @@ func _show_map() -> void:
 				return_button.name="TheatreReturnButton"
 			return_button.tooltip_text="回去不用錢。"
 		_back(harbor_body)
+		if first!=null: first.grab_focus()
 		return
 	_show_island_map()
 
@@ -4296,6 +4319,7 @@ func _show_island_map() -> void:
 	party_button.tooltip_text = "在地圖上標出月影劇台的相機"
 	party_button.visible = Progress.has_feature("party")
 	_back(body)
+	map_panel.start()
 
 func _show_region_games() -> void:
 	var body := _open(_region_name()+"遊戲入口","本區可玩的遊戲","region_games")
@@ -4859,6 +4883,7 @@ func _show_ticket() -> void:
 	InputPrompts.tell(help,"WASD 移動　E 互動　"+("R 拍照　" if camera else "")+"Esc 暫停","左搖桿 移動　A 互動　"+("X 拍照　" if camera else "")+"Menu 暫停")
 	body.add_child(help)
 	_back(body)
+	(groups.get_node("TicketAction0") as Button).grab_focus()
 
 func _show_region_tutorial() -> void:
 	var lessons: Dictionary = {"candy":["工廠教學","CandyTutorial"],"nightmarket":["夜市教學","NightmarketTutorial"],"circus":["馬戲團教學","CircusTutorial"],"toy":["玩具城教學","ToyTutorial"],"garden":["溫室教學","GardenTutorial"],"hotel":["旅館教學","HotelTutorial"],"sky":["雲端教學","SkyTutorial"],"cinema":["影城教學","CinemaTutorial"],"theatre":["劇場教學","TheatreTutorial"]}

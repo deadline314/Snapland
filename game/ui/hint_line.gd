@@ -26,6 +26,17 @@ var can_go_back := true:
 		if can_go_back == value: return
 		can_go_back = value
 		queue_redraw()
+## True while the menu has more than one page, and while it has kinds of pages.
+var pages := false:
+	set(value):
+		if pages == value: return
+		pages = value
+		queue_redraw()
+var shelves := false:
+	set(value):
+		if shelves == value: return
+		shelves = value
+		queue_redraw()
 ## A box of words the plate must not cover; it goes above the whole box.
 var keep_clear: Control
 var text := ""
@@ -88,7 +99,11 @@ func _draw_bar(font: Font, type: int, factor: float) -> void:
 		draw_rect(Rect2(margin, top + tall * 0.3, 4.0, tall * 0.4), Paper.GOLD)
 		draw_string(font, Vector2(margin + 14.0, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
 	var x := size.x - margin
-	for pair: Array in ([["back", "返回"], ["confirm", "確定"]] if can_go_back else [["confirm", "確定"]]):
+	var legend: Array = [["back", "返回"]] if can_go_back else []
+	legend.append(["confirm", "確定"])
+	if pages: legend.append(["page", "翻頁"])
+	if shelves and Prompts.pad: legend.append(["shelf", "換分類"])
+	for pair: Array in legend:
 		var word := str(pair[1])
 		var key := Prompts.cap(str(pair[0]))
 		x -= font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x

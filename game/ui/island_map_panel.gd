@@ -365,6 +365,8 @@ var _walk_point := ""
 var _walk_words := ""
 ## A pressed place stays chosen while the mouse crosses others on its way down.
 var _held := false
+## While the page itself puts the keys on a button.
+var _quiet := false
 var _zones: Array = []
 var _games: Array = []
 var _normal_count := 0
@@ -544,6 +546,27 @@ func _add_destination_buttons() -> void:
 		_gates.append(gate)
 		_connect_selection(gate, _select_zone.bind(gate, zone))
 
+## Keys and pad start at the place to go to next, or at the button nearest to it. What
+## the page says about the next stop stays until the choice moves.
+func start() -> void:
+	var point: Vector3 = next.get("position", Vector3.INF)
+	var led := point.is_finite()
+	if not led and not errand_marks.is_empty(): point = errand_marks[0]
+	var best := _hub
+	var least := INF
+	for button: Button in [_hub]+_stations+_gates:
+		var id := str(button.name).trim_prefix("MapStop_")
+		if id.begins_with("MapGate_"): id="gate:"+id.trim_prefix("MapGate_")
+		var place := _position("arrival" if button==_hub else id)
+		if not point.is_finite() or not place.is_finite(): continue
+		var gap := Vector2(place.x-point.x,place.z-point.z).length_squared()
+		if gap<least:
+			least=gap
+			best=button
+	_quiet = led
+	best.grab_focus()
+	_quiet = false
+
 func _mark_pick(button: Button) -> void:
 	button.tooltip_text += "｜今日推薦"
 	var star := Paper.label("★", 13, Paper.GOLD)
@@ -568,7 +591,7 @@ func _connect_selection(button: Button, select: Callable) -> void:
 	button.mouse_entered.connect(func(): if not _held: select.call())
 	button.focus_entered.connect(func():
 		_held = false
-		select.call())
+		if not _quiet: select.call())
 
 func _gate_short_name(zone_id: String, ordinal: int) -> String:
 	return str(SHORT_NAMES.get(zone_id, "島%02d" % ordinal))
