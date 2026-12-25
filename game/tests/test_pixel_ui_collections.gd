@@ -293,6 +293,16 @@ func _check_map() -> void:
 	var canvas := _overlay.find_child("IslandChartCanvas", true, false) as Control
 	_check(canvas != null and _named_buttons(canvas, "MapStop_game-").size() == 12 and _named_buttons(canvas, "MapGate_").size() == 9, "map retains all twelve game stations and nine future gates")
 	_check(_overlay.find_child("IslandMapWorkspace", true, false) != null, "map uses a full-width chart and separate details workspace")
+	for button in _named_buttons(canvas, "MapGate_"):
+		var threshold := int(str(button.name).get_slice("-", 1)) * 6
+		_check(button.has_node("LockMark") == (_progress.normal_count() < threshold), "only a district that cannot be entered yet wears a lock: " + str(button.name))
+	_check(canvas.waiting.size() == 10 and not canvas.waiting.any(func(region: String) -> bool: return canvas.pictures.has(region) and Progress.prints.any(func(row: Dictionary) -> bool: return str(row.get("zone", "")) == region)), "a district without a sticker of the player's shows somebody missing")
+	# Faint specks around a drawing must not make the face small again.
+	var speckled := Image.create(280, 360, false, Image.FORMAT_RGBA8)
+	speckled.fill_rect(Rect2i(60, 72, 160, 272), Color.WHITE)
+	speckled.set_pixel(276, 356, Color(1, 1, 1, 0.1))
+	var figure: Rect2 = MapScript.FacePhoto.figure_of(ImageTexture.create_from_image(speckled))
+	_check(figure.is_equal_approx(Rect2(60, 72, 160, 272)), "the portrait is cut around the figure itself: " + str(figure))
 	var gate := _overlay.find_child("MapGate_zone-01", true, false) as Button
 	if gate != null:
 		gate.emit_signal("pressed")

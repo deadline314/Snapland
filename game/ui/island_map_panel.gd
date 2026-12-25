@@ -83,6 +83,14 @@ class StationIcon extends Control:
 ## Two characters out of a district's own name, for where the whole name has no room.
 const SHORT_NAMES := {"harbor":"潮汐","candy":"糖果","nightmarket":"夜市","circus":"馬戲","toy":"玩具","garden":"溫室","hotel":"旅館","sky":"雲端","cinema":"影城","theatre":"劇場"}
 
+class LockMark extends Control:
+	func _init() -> void:
+		name = "LockMark"
+		mouse_filter = MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		Collage.glyph(self, "lock", size * 0.5, Paper.WOOD, size.y / 12.0)
+
 class MapSurface extends Control:
 	const WATER := Color("#a9c7c4")
 	const SHORE := Color("#ecd9ae")
@@ -105,6 +113,8 @@ class MapSurface extends Control:
 	var event_area: Dictionary = {}
 	## Districts whose gate is still shut.
 	var closed: Array = []
+	## Districts without a sticker of the player's yet: somebody is still missing there.
+	var waiting: Array = []
 	## {region or "ride:<id>": the picture on its card}, as they come from the disk.
 	var pictures: Dictionary = {}
 	## Where the districts' cards and the rides' stickers lie: {id: Rect2}.
@@ -217,8 +227,6 @@ class MapSurface extends Control:
 			draw_rect(Rect2(pier_top, Vector2(5, 13) * _scale), PLAZA)
 		for deck: Rect2 in IslandLayout.PIER:
 			draw_rect(Rect2(_project_xz(deck.position), deck.size * _scale), PLAZA)
-		var font := Paper.font()
-		draw_string(font, plaza + Vector2(8, 4) * _unit, "廣場", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(12.0 * _unit), Paper.PAPER)
 
 	## A district's own ground in chart pixels.
 	func district_plot(region: String) -> Rect2:
@@ -307,7 +315,13 @@ class MapSurface extends Control:
 		_written.clear()
 		for region: String in cards: _written.append(cards[region])
 		for id: String in slips: _written.append(slips[id])
+		if player.is_finite(): _written.append(_portrait(project(player)))
+		if next.is_finite(): _written.append_array([_flag_plate(project(next)), Rect2(project(next) - Vector2.ONE * 8.0 * _unit, Vector2.ONE * 16.0 * _unit)])
+		# Close to the square, else a step further out: the portrait often stands right there.
+		for apart: float in [5.0, 16.0, 28.0]:
+			if _write_beside(Rect2(_project_xz(Vector2.ZERO), Vector2.ZERO).grow(maxf(5.0 * _scale, apart * _unit)), "廣場", type): break
 		var turn := 0
+		var doll := Poses.texture("plain", Progress.appearance, Progress.equipped)
 		for region: String in cards:
 			var card: Rect2 = cards[region]
 			var shut: bool = region in closed
@@ -319,6 +333,11 @@ class MapSurface extends Control:
 			if pictures.has(region): draw_texture_rect(pictures[region], print_area, false, Color(0.58, 0.56, 0.66) if shut else Color.WHITE)
 			else: draw_rect(print_area, DistrictSites.SITES[region].ground)
 			if shut: Collage.glyph(self, "lock", Vector2.ZERO, Color.WHITE, card.size.y / 24.0)
+			elif region in waiting and doll != null:
+				var body := FacePhoto.figure_of(doll)
+				var tall := card.size.y * 0.74
+				var broad := tall * body.size.x / maxf(body.size.y, 1.0)
+				draw_texture_rect_region(doll, Rect2(-broad * 0.5, print_area.end.y - tall - card.size.y * 0.04, broad, tall), body, Color(0.03, 0.02, 0.06, 0.62))
 			draw_set_transform(Vector2.ZERO)
 		for region: String in cards: _write_beside((cards[region] as Rect2).grow(3.0 * _unit), str(SHORT_NAMES.get(region, "")), type)
 
@@ -371,7 +390,7 @@ class MapSurface extends Control:
 
 	## The player's own face in a white frame, pinned by a point at its foot.
 	func _draw_player(point: Vector2) -> void:
-		var frame := Rect2(point + Vector2(-13 + _lean(point), -34) * _unit, Vector2(26, 28) * _unit)
+		var frame := _portrait(point)
 		draw_rect(Rect2(frame.position + Vector2(1, 3) * _unit, frame.size), Paper.SHADOW)
 		draw_colored_polygon(PackedVector2Array([point, point + Vector2(-6, -8) * _unit, point + Vector2(6, -8) * _unit]), Color.WHITE)
 		draw_rect(frame, Color.WHITE)
@@ -384,6 +403,9 @@ class MapSurface extends Control:
 		var extent := head.size * fit
 		draw_texture_rect_region(doll, Rect2(inside.get_center().x - extent.x * 0.5, inside.end.y - extent.y, extent.x, extent.y), head)
 
+	func _portrait(point: Vector2) -> Rect2:
+		return Rect2(point + Vector2(-15 + _lean(point), -36) * _unit, Vector2(30, 30) * _unit)
+
 	## How far the portrait steps aside for the flag of the next stop beside it.
 	func _lean(point: Vector2) -> float:
 		if not next.is_finite(): return 0.0
@@ -394,17 +416,21 @@ class MapSurface extends Control:
 	## The flag of the next stop, over everything else and with its name on it.
 	func _draw_next(point: Vector2) -> void:
 		_draw_errand(point)
-		var font := Paper.font()
 		var type := ceili(14.0 * Paper.text_scale() * _unit)
-		var wide := font.get_string_size("下一步", HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
+		var plate := _flag_plate(point)
+		draw_rect(Rect2(plate.position + Vector2(1, 2) * _unit, plate.size), Paper.SHADOW)
+		draw_rect(plate, Paper.GOLD)
+		draw_string(Paper.font(), plate.position + Vector2(4.0 * _unit, type * 1.0), "下一步", HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
+
+	func _flag_plate(point: Vector2) -> Rect2:
+		var type := ceili(14.0 * Paper.text_scale() * _unit)
+		var wide := Paper.font().get_string_size("下一步", HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
 		var plate := Rect2(point + Vector2(10.0 * _unit, -type * 0.65), Vector2(wide + 8.0 * _unit, type * 1.3))
 		# On the side the portrait has left free, unless the chart ends there.
 		var left := player.is_finite() and _lean(project(player)) > 0.0
 		if left or plate.end.x > walk_chart.end.x - 2.0 * _unit: plate.position.x = point.x - 10.0 * _unit - plate.size.x
 		if plate.position.x < walk_chart.position.x: plate.position.x = point.x + 10.0 * _unit
-		draw_rect(Rect2(plate.position + Vector2(1, 2) * _unit, plate.size), Paper.SHADOW)
-		draw_rect(plate, Paper.GOLD)
-		draw_string(font, plate.position + Vector2(4.0 * _unit, type * 1.0), "下一步", HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
+		return plate
 
 	## A resident errand's next stop: a faint square (it is only roughly there) and a flag.
 	func _draw_errand(point: Vector2) -> void:
@@ -655,6 +681,7 @@ func _add_destination_buttons() -> void:
 			if str(GameCatalog.identity(str(pick)).get("zone", "")) == zone_id:
 				_mark_pick(gate)
 				break
+		if _normal_count < threshold: gate.add_child(LockMark.new())
 		_gates.append(gate)
 		_connect_selection(gate, _select_zone.bind(gate, zone))
 
@@ -696,6 +723,7 @@ func _picture_places() -> void:
 		var threshold := RegionRoutes.threshold(region) if RegionRoutes.supports(region) else 0
 		if _normal_count < threshold: _canvas.closed.append(region)
 		var own := _newest_print("zone", region)
+		if not FileAccess.file_exists(own): _canvas.waiting.append(region)
 		_fetch(own if FileAccess.file_exists(own) else Stamps.ART % ("bg_" + region), _canvas.show_picture.bind(region))
 	for id: String in Rides.ROWS: _fetch(_newest_print("source", "ride:" + id), _canvas.show_picture.bind("ride:" + id))
 
@@ -843,6 +871,13 @@ func _layout_map_buttons() -> void:
 		for style in [_station_style, _selected_station_style]: style.content_margin_top = maxf(16.0, station_hit.y - words - 6.0 * unit)
 	_place_buttons(_stations, stations, station_columns, station_hit, station_header, 8.0 * unit)
 	_place_buttons(_gates, _canvas.region_overview, gate_columns, overview_hit, overview_header, 8.0 * unit)
+	for gate in _gates:
+		# In the free corner: the star of the day has the other one.
+		var lock := gate.get_node_or_null("LockMark") as Control
+		if lock == null: continue
+		lock.size = Vector2.ONE * (9.0 if compact else 13.0) * unit
+		lock.position = Vector2.ONE * (2.0 if compact else 4.0) * unit
+		lock.queue_redraw()
 	for button in _stations:
 		var icon := button.get_node("StationIcon") as StationIcon
 		# In a low window the sticker is stuck over the button's upper edge.
