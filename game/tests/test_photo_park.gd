@@ -293,12 +293,63 @@ func _check_run() -> void:
 	await _stand_ins(world)
 	await _grant(world)
 	_check(is_instance_valid(world.print_wall) and not world._point_by_id("booth:plaza").is_empty(), "the plaza has the sticker wall and its machine")
+	await _own_page()
+
+
+## The player's own stickers lie on the paper itself, each always in the same way.
+func _own_page() -> void:
+	var kept: Array = Progress.prints
+	var folder := OS.get_environment("SNAPLAND_SAVE_PATH").get_base_dir()
+	var paper := Image.create(480, 600, false, Image.FORMAT_RGB8)
+	paper.fill(Color.WHITE)
+	Progress.prints = []
+	for index in 6:
+		var frame := folder.path_join("own-%d.png" % index)
+		if index != 3: paper.save_png(frame)
+		Progress.add_print({"frame": frame, "title": "第 %d 張" % index, "zone": "harbor", "source": "story:harbor" if index == 5 else "ride:x", "foil": index == 4})
+	var places := []
+	for time in 2:
+		_main._show_album()
+		await _frames(4)
+		(_main.overlay.find_child("AlbumTab_own", true, false) as Button).pressed.emit()
+		await _frames(30)
+		var place := {}
+		for tile: Button in _main.overlay.find_children("AlbumPhoto_print-*", "Button", true, false):
+			var stuck := tile.find_child("StuckPrint", true, false)
+			_check(stuck != null and tile.find_child("CollageArt", true, false) == null and tile.find_child("AlbumPhotoTitle", true, false) == null, "no card and no second name round " + tile.accessibility_name)
+			if stuck == null: continue
+			var seen := tile.is_visible_in_tree()
+			_check((stuck._picture.texture != null) == (seen and tile.name != "AlbumPhoto_print-3"), "only the open page is read: " + tile.accessibility_name)
+			_check((tile.find_child("FoilSheen", true, false) != null) == (tile.name == "AlbumPhoto_print-4"), "only glossy paper shines: " + tile.accessibility_name)
+			if seen: place[tile.name] = [stuck._picture.position.round(), snappedf(stuck._picture.rotation, 0.001), stuck._picture.size.round()]
+		places.append(place)
+		_check(place.size() == 4, "four on a page: %d" % place.size())
+		if time == 0 and place.size() == 4:
+			var wide := func(id: int) -> float: return place["AlbumPhoto_print-%d" % id][2].x
+			_check(wide.call(5) > maxf(wide.call(4), wide.call(2)), "a story is the largest on the page")
+			_check(place.values().any(func(row: Array) -> bool: return row[1] > 0.0) and place.values().any(func(row: Array) -> bool: return row[1] < 0.0), "they lean both ways")
+			var last := _main.overlay.find_child("AlbumPhoto_print-5", true, false) as Button
+			last.grab_focus()
+			await _frames(30)
+			_check(last.get_child(0).lift > 0.9, "the chosen one comes up from the page")
+			last.pressed.emit()
+			await _frames(3)
+			var viewer := get_tree().root.find_child("PhotoViewer", true, false)
+			_check(viewer != null and viewer.find_child("PhotoViewerCopy", true, false) != null, "and is held up, with its copy")
+			if viewer != null: viewer._close()
+			await _frames(3)
+		_main._close()
+		await _frames(3)
+	_check(places[0] == places[1], "every sticker lies where it lay the last time")
+	Progress.prints = []
 	_main._show_album()
 	await _frames(4)
 	(_main.overlay.find_child("AlbumTab_own", true, false) as Button).pressed.emit()
 	await _frames(3)
-	_check(_main.overlay.find_child("AlbumPhoto_print-0", true, false) != null, "the album has a page for the player's own stickers")
+	_check(not _main.overlay.find_children("*", "Label", true, false).filter(func(line: Label) -> bool: return line.is_visible_in_tree() and line.text.contains("拍貼機")).is_empty(), "an empty page says where to go")
 	_main._close()
+	Progress.prints = kept
+	Progress.save_progress()
 
 
 func _frames(count: int) -> void:

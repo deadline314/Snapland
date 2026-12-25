@@ -62,7 +62,7 @@ func _album(still: bool) -> void:
 	var shiny: Button
 	for tile: Button in _main.overlay.find_children("AlbumPhoto_print-*", "Button", true, false):
 		var sheen := tile.find_child("FoilSheen", true, false)
-		var foil := (tile.find_child("AlbumPhotoTitle", true, false) as Label).text == "閃亮的一張"
+		var foil := tile.accessibility_name == "閃亮的一張"
 		_check((sheen != null) == foil, "only glossy paper has the light")
 		if foil: shiny = tile
 	if shiny == null:

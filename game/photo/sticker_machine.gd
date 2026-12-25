@@ -1299,6 +1299,7 @@ static func thumbnail(path: String) -> Texture2D:
 	if not _old.has(path):
 		if _old.size() > 24: _old.clear()
 		var image := Image.load_from_file(path) if FileAccess.file_exists(path) else null
+		if image != null: image.generate_mipmaps()
 		_old[path] = ImageTexture.create_from_image(image) if image != null else null
 	return _old[path]
 
