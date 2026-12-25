@@ -13,6 +13,7 @@ const Collage = preload("res://game/ui/collage_kit.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
 const Contracts = preload("res://game/combat/data/contracts.gd")
 const ResultShot = preload("res://game/combat/result_shot.gd")
+const BossStanding = preload("res://game/combat/boss_standing.gd")
 const INK := Paper.INK
 const DIM := Paper.TEAL
 const PARTS := Color("#a4530f")
@@ -27,12 +28,16 @@ var calm := false
 ## A won boss fight leaves a picture: {picture, caption, page, kept}. Without one
 ## the letter stands alone. Set before build().
 var shot: Dictionary = {}
+## A lost boss fight shows how close it was: {boss, left, phase, before, farther}.
+## Set before build().
+var standing: Dictionary = {}
 var _age := 0.0
 ## The dimmed fight and the album page, under the words this control draws.
 var _page: Control
 var _bar: HBoxContainer
 var _ease: CheckButton
 var _photo: ResultShot
+var _standing: BossStanding
 
 
 func _init() -> void:
@@ -57,6 +62,10 @@ func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: Str
 		_photo = ResultShot.new()
 		add_child(_photo)
 		_photo.show_picture(shot.picture, shot.focus, str(shot.caption), str(result.rank))
+	if not standing.is_empty():
+		_standing = BossStanding.new()
+		add_child(_standing)
+		_standing.show_standing(standing)
 	_bar = HBoxContainer.new()
 	_bar.add_theme_constant_override("separation", 14)
 	add_child(_bar)
@@ -84,11 +93,14 @@ func _place() -> void:
 	_page.scale = Vector2.ONE * unit
 	_page.queue_redraw()
 	_place_photo()
+	_place_standing()
 	_bar.scale = Vector2.ONE * unit
 	_bar.position = Vector2(size.x * 0.5 + 6.0 * unit, 560.0 * unit)
 	if _ease != null:
 		_ease.scale = _bar.scale
 		_ease.position = Vector2(size.x * 0.5 - 336.0 * unit, 412.0 * unit)
+		# Clear of the bar, and of the card of somebody found a moment ago.
+		if _standing != null: _ease.position = Vector2(size.x * 0.5 - 266.0 * unit, 572.0 * unit)
 
 
 ## In the middle of what the page leaves free on the left, smaller where that is narrow.
@@ -102,9 +114,21 @@ func _place_photo() -> void:
 	_photo.pressed = 1.0 if calm else clampf((_age - 0.34) / 0.14, 0.0, 1.0)
 
 
+func _place_standing() -> void:
+	if _standing == null or size.y < 2.0: return
+	var unit := size.y / 720.0
+	var free := size.x / unit * 0.5 - 60.0
+	_standing.scale = Vector2.ONE * unit * minf(1.0, (free - 30.0) / BossStanding.WIDE)
+	_standing.position = Vector2(free * 0.5 - (1.0 - _slide()) * 160.0, 372.0) * unit
+	_standing.modulate.a = _slide()
+	_standing.drain(1.0 if calm else ease(clampf((_age - 0.25) / COUNT_SECONDS, 0.0, 1.0), 0.4))
+
+
 func _process(delta: float) -> void:
 	_age += delta
-	if _age < 1.0: _place_photo()
+	if _age < 1.0:
+		_place_photo()
+		_place_standing()
 	if _age < 3.0: queue_redraw()
 	if _age < 0.3 and _page != null: _page.queue_redraw()
 
@@ -132,7 +156,7 @@ func _draw() -> void:
 	var card := _card(area)
 	var x := card.position.x + 34.0
 	_words(Vector2(x, 146), str(get_meta("title")), 26, INK, true)
-	if _photo != null: pass
+	if _photo != null or _standing != null: pass
 	elif outcome.cleared: _draw_rank(Vector2(area.x * 0.5 - 250.0, 340), str(outcome.rank))
 	else: _words(Vector2(area.x * 0.5 - 330.0, 370), "斷線", 92, Color("#ff4a36"), true)
 	var y := 200.0

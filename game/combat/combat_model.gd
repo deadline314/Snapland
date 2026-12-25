@@ -1651,4 +1651,13 @@ func result() -> Dictionary:
 		"hits_taken": hits_taken, "parts": int(roundf(parts * rule.reward_scale())) if won else 0, "bonus_parts": bonus,
 		"dropped_parts": 0 if won else parts, "film": film, "evidence": evidence,
 		"dismantled": dismantled, "perfects": perfects, "score": points, "rank": rank, "verbs": verbs.keys(),
+		"boss": _boss_standing(),
 	}
+
+
+## How the boss of this fight stands now, or {} when there is none. On his knees
+## he has nothing left, whatever the last blow left on the bar.
+func _boss_standing() -> Dictionary:
+	for foe in foes:
+		if foe.boss() and not foe.fake: return {"boss": foe.kind, "left": 0.0 if foe.state == State.CRITICAL else clampf(foe.hp / foe.hp_max, 0.0, 1.0), "phase": foe.phase}
+	return {}

@@ -18,7 +18,10 @@ const RANKS := ["", "C", "B", "A", "S"]
 const EMPTY := {
 	"version": VERSION, "parts": 0, "film": 0, "stamps": [], "owned": [], "worn": [], "names": 0, "fights": 0,
 	"best": {}, "contracts": {}, "claimed": [-1, -1, -1, -1], "dropped": 0, "dropped_at": [], "met": [], "refunds": 0,
+	"closest": {},
 }
+## A smaller share of a boss's health than this is not worth calling progress.
+const FARTHER := 0.03
 
 
 static func fresh() -> Dictionary:
@@ -52,6 +55,9 @@ static func validated(value: Variant) -> Dictionary:
 		var row: Dictionary = best[id]
 		var rank := str(row.get("rank", ""))
 		ledger.best[id] = {"rank": rank if RANKS.has(rank) else "C", "seconds": clampf(_number(row.get("seconds", 0.0)), 0.0, 3600.0), "combo": clampi(_whole(row.get("combo", 0)), 0, MOST), "clears": clampi(_whole(row.get("clears", 1)), 1, MOST)}
+	var closest: Dictionary = raw.closest if raw.get("closest") is Dictionary else {}
+	for id: Variant in closest:
+		if Encounters.TABLE.has(id) and Encounters.TABLE[id].has("boss") and (closest[id] is float or closest[id] is int) and is_finite(float(closest[id])): ledger.closest[id] = clampf(float(closest[id]), 0.0, 1.0)
 	var contracts: Dictionary = raw.contracts if raw.get("contracts") is Dictionary else {}
 	for id: Variant in contracts:
 		if Contracts.TABLE.has(id): ledger.contracts[id] = clampi(_whole(contracts[id]), 0, MOST)
@@ -196,6 +202,16 @@ static func bank(ledger: Dictionary, outcome: Dictionary, contract := "") -> Dic
 		ledger.parts = mini(MOST, int(ledger.parts) + int(report.parts))
 	report.next = next_goal(ledger)
 	return report
+
+
+## Remembers how little health a boss had left after the best of the lost fights.
+## Returns {before, farther} for the result page: farther only when there was a try
+## before this one, it was clearly worse, and he has never been beaten.
+static func come_closer(ledger: Dictionary, encounter: String, left: float) -> Dictionary:
+	var known: bool = ledger.closest.has(encounter)
+	var before := float(ledger.closest.get(encounter, 1.0))
+	ledger.closest[encounter] = snappedf(minf(before, left), 0.001)
+	return {"before": before, "farther": known and not ledger.best.has(encounter) and before - left >= FARTHER}
 
 
 ## A boss once faced can be fought again from the book, won or not.

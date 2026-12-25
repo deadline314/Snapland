@@ -239,19 +239,24 @@ func _ended(outcome: Dictionary) -> void:
 		_leave(outcome)
 		return
 	var contract := _contract
+	var standing: Dictionary = {} if outcome.cleared or _boss().is_empty() else outcome.get("boss", {}).duplicate()
 	var report: Variant = Progress.update_refit(func(ledger: Dictionary) -> Dictionary:
 		if Encounters.TABLE[_id].has("boss"): Ledger.meet(ledger, _id)
+		if not standing.is_empty(): standing.merge(Ledger.come_closer(ledger, _id, float(standing.left)))
 		if not outcome.cleared and _at.is_finite() and not _board: Ledger.drop(ledger, int(outcome.dropped_parts), _at)
 		return Ledger.bank(ledger, outcome, contract))
 	if report == null:
 		main._notice("剛剛沒有存到，這一場不算。")
 		report = {}
+		standing.erase("farther")
 	if _board or not _at.is_finite(): outcome["dropped_parts"] = 0
 	results = Results.new()
 	results.calm = _quick()
 	main.ui.add_child(results)
 	var lost := not bool(outcome.cleared)
 	if not lost and _picture != null: results.shot = _keep_picture(outcome)
+	results.standing = standing
+	fight.hud.boss_told = not standing.is_empty()
 	results.build(outcome, report, Progress.refit, _title(), _board or lost, lost and not Progress.settings.get("combat_half_damage", false))
 	results.eased.connect(func(on: bool) -> void: Progress.set_setting("combat_half_damage", on))
 	results.leave.connect(_leave.bind(outcome))

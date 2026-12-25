@@ -54,6 +54,11 @@ var _cue_life := 0.0
 var _boss: Actor
 var _boss_hp := 1.0
 var _boss_face: Texture2D
+## The result page shows how he stands, so his bar down here is not needed.
+var boss_told := false:
+	set(value):
+		boss_told = value
+		queue_redraw()
 var _hint := ""
 var _hint_life := 0.0
 var _exposure_pop := 0.0
@@ -82,6 +87,7 @@ func begin(simulation: Object, picture: Object) -> void:
 	_cue_life = 0.0
 	_hint_life = 0.0
 	_boss = null
+	boss_told = false
 	_seen_exposures = model.exposures
 	if not model.rule.lesson().is_empty(): hint(model.rule.lesson(), 5.0)
 
@@ -193,7 +199,7 @@ func _draw() -> void:
 	_base = plain
 	_turn()
 	_draw_combo(area)
-	if _boss != null: _draw_boss(area)
+	if _boss != null and not boss_told: _draw_boss(area)
 	_draw_prompt(area, unit)
 	_draw_cue(area)
 	_draw_cards(area)
