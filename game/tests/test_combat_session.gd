@@ -52,6 +52,7 @@ func _run() -> void:
 	await _check_fight_to_the_end()
 	await _check_keys_and_pause()
 	await _check_film()
+	await _check_last_lesson()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -140,3 +141,30 @@ func _check_film() -> void:
 	check(rows.size() == Prints._places.size() and Prints.SHOTS.get_height() == Prints._places.size() * 68, "one row of photographs a place")
 	for id: String in ["strip", "cassette", "ember", "burnt0", "burnt3", "face", "face_hurt", "face_flash", "card", "slot", "tube", "charge", "gauge", "red", "pin", "part", "film", "dial", "board", "paper", "key", "corner", "stripes"]:
 		check(Prints.has(id), "the readouts have a %s" % id)
+
+
+## Somebody on his knees: the first fight names both ways to end it, once.
+func _check_last_lesson() -> void:
+	var fight: Session = await _open("road_1", {"teach": true})
+	fight.start()
+	for index in range(30): await process_frame
+	fight.set_process(false)
+	fight.set_physics_process(false)
+	for verb: String in ["light1", "dodge", "perfect"]: fight.model.verbs[verb] = 1
+	for foe: Object in fight.model.foes: foe.pos = fight.model.hero.pos + Vector3(1.0, 0, 0)
+	fight.hud.hint("", 0.0)
+	fight._teach()
+	check(fight.hud._hint.is_empty(), "nobody kneels, so nothing is said")
+	fight.model._break_poise(fight.model.foes[0])
+	check(fight.model.finisher_prompt() != null, "a foe goes down on his knees")
+	fight._teach()
+	check(fight.hud._hint.contains("救一個人") and fight.hud._hint.contains("拆成零件") and not fight.hud._hint.contains("%"), "both ways are taught: " + fight.hud._hint)
+	for way: String in ["evidence", "dismantle"]:
+		fight.model.verbs.erase("evidence")
+		fight.model.verbs.erase("dismantle")
+		fight.model.verbs[way] = 1
+		fight.hud.hint("", 0.0)
+		fight._teach()
+		check(fight.hud._hint.is_empty(), "%s once is enough" % way)
+	fight.queue_free()
+	await process_frame

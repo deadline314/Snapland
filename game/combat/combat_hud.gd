@@ -355,9 +355,16 @@ func _draw_prompt(area: Vector2, unit: float) -> void:
 	var foe: Actor = model.finisher_prompt()
 	if foe == null or stage == null: return
 	var spot: Vector2 = _screen(foe.pos + Vector3(0, foe.height + 0.45, 0), area)
-	spot = Vector2(clampf(spot.x, 164.0, area.x - 164.0), clampf(spot.y, 130.0, area.y - 120.0))
-	_tag(spot + Vector2(-82, 0), Pad.label("heavy"), "拆解", Color("#ffb45a"))
-	_tag(spot + Vector2(82, 0), Pad.label("shutter"), "存證", COLD)
+	var left := _tag_wide(Pad.label("heavy"), "拆成零件")
+	var right := _tag_wide(Pad.label("shutter"), "拍照救人")
+	var reach := maxf(left, right) + 16.0
+	spot = Vector2(clampf(spot.x, reach, area.x - reach), clampf(spot.y, 130.0, area.y - 120.0))
+	_tag(spot - Vector2(left * 0.5 + 6.0, 0), Pad.label("heavy"), "拆成零件", Color("#ffb45a"))
+	_tag(spot + Vector2(right * 0.5 + 6.0, 0), Pad.label("shutter"), "拍照救人", COLD)
+
+
+func _tag_wide(key: String, words: String) -> float:
+	return maxf(25.0, _wide(key, 17) + 14.0) + 32.0 + _wide(words, 20)
 
 
 func _tag(centre: Vector2, key: String, words: String, tone: Color) -> void:

@@ -18,7 +18,7 @@ const TABLE := {
 	"closing": {"name": "拉下鐵門", "encounter": "cinema_2", "twists": ["armoured", "fast_foes"], "ask": "rank", "value": "B", "parts": 11, "film": 1, "text": "影城那群換了新的外殼，還加了油。"},
 	"inventory": {"name": "全數盤點", "encounter": "theatre_2", "twists": ["glass", "fast_foes"], "ask": "evidence", "value": 5, "parts": 6, "film": 6, "text": "劇場底下有七個人，要帶五個名字上來。"},
 }
-const ASKS := {"no_hit": "不能受傷", "rank": "評價 %s 以上", "combo": "%d 連段", "evidence": "存證 %d 次", "dismantle": "拆解 %d 次", "seconds": "%d 秒內"}
+const ASKS := {"no_hit": "不能受傷", "rank": "評價 %s 以上", "combo": "%d 連段", "evidence": "拍照救 %d 個人", "dismantle": "拆成零件 %d 次", "seconds": "%d 秒內"}
 const RANKS := ["C", "B", "A", "S"]
 
 

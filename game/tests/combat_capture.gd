@@ -21,6 +21,7 @@ const SCRIPTS := {
 	"charge": [[0, "hold"], [46, "free"]],
 	"dismantle": [[0, "stagger"], [14, "heavy"]],
 	"evidence": [[0, "stagger"], [14, "shutter"]],
+	"kneel": [[0, "stagger"]],
 }
 
 var options: Dictionary = {}

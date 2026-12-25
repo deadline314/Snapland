@@ -29,7 +29,7 @@ const STEP := 1.0 / 60.0
 const MAX_CATCH_UP := 4
 ## The first fight ever: one line at a time, gone as soon as it has been done.
 ## verb counter in the model -> what to say, with the button's name put in.
-const LESSONS := [["light1", "light", "按 %s 揮刀，可以連按三下"], ["dodge", "dodge", "紅線亮滿之前，按 %s 閃開"], ["perfect", "shutter", "看到白框的時候按 %s"], ["dismantle", "heavy", "他跪下來的時候，按 %s 把他拆掉"]]
+const LESSONS := [["light1", "light", "按 %s 揮刀，可以連按三下"], ["dodge", "dodge", "紅線亮滿之前，按 %s 閃開"], ["perfect", "shutter", "看到白框的時候按 %s"], ["dismantle", "heavy", "他跪下來了。按 %s 拍照可以救一個人回來，按 %s 可以把他拆成零件。"]]
 const OUTRO_WON := 1.15
 const OUTRO_LOST := 1.5
 
@@ -253,8 +253,12 @@ func _advance(delta: float) -> void:
 func _teach() -> void:
 	for lesson: Array in LESSONS:
 		if int(model.verbs.get(lesson[0], 0)) > 0: continue
-		# Taking someone apart is only worth saying when someone is on his knees.
-		if lesson[0] == "dismantle" and model.finisher_prompt() == null: continue
+		# The two ways to end it are only worth saying when someone is on his knees,
+		# and whoever took the picture has learned it as well.
+		if lesson[0] == "dismantle":
+			if int(model.verbs.get("evidence", 0)) > 0 or model.finisher_prompt() == null: continue
+			hud.hint(str(lesson[2]) % [Pad.label("shutter"), Pad.label("heavy")], 0.6)
+			return
 		hud.hint(str(lesson[2]) % Pad.label(lesson[1]), 0.6)
 		return
 

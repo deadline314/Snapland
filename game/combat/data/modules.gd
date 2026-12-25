@@ -19,7 +19,7 @@ const TABLE := {
 	"sweep": {"name": "橫掃", "line": "blade", "parts": 3, "film": 0, "verb": "輕三", "text": "第三下會掃一整圈，連背後的也打得到。", "with": ["tempo", "scrapburst"]},
 	"rechase": {"name": "再追", "line": "blade", "parts": 5, "film": 0, "verb": "空中 重", "text": "砸地之後對方會彈起來，這時候按輕可以再追上去打。", "with": ["tempo", "slipstream"]},
 	"batter": {"name": "回擊棒", "line": "blade", "parts": 8, "film": 0, "verb": "蓄力", "text": "蓄力重擊可以把飛過來的東西打回去。", "with": ["counter", "return"]},
-	"scrapburst": {"name": "拆解炸開", "line": "blade", "parts": 11, "film": 0, "verb": "拆解", "text": "拆完之後會炸開，旁邊的也會被炸到。", "with": ["counter", "sweep"]},
+	"scrapburst": {"name": "拆解炸開", "line": "blade", "parts": 11, "film": 0, "verb": "拆成零件", "text": "拆完之後會炸開，旁邊的也會被炸到。", "with": ["counter", "sweep"]},
 	"tempo": {"name": "超轉", "line": "blade", "parts": 14, "film": 0, "verb": "輕", "text": "連段到 15 之後輕攻擊會變快，斷掉才會停。", "with": ["sweep", "rechase"]},
 	"powercut": {"name": "斷電", "line": "blade", "parts": 18, "film": 2, "verb": "輕＋重", "text": "電量滿的時候按輕＋重，全場都會失衡，頭目會失去大半的平衡。", "with": ["scrapburst", "tempo"], "ultimate": true},
 	"twostep": {"name": "兩步", "line": "shadow", "parts": 2, "film": 1, "verb": "閃避", "text": "閃避可以連按兩次。", "with": ["afterimage", "slipstream"]},
@@ -31,7 +31,7 @@ const TABLE := {
 	"spread": {"name": "廣角", "line": "lens", "parts": 0, "film": 2, "verb": "完美曝光", "text": "旁邊的敵人也會跟著定格。", "with": ["latent", "sweep"]},
 	"latent": {"name": "潛影", "line": "lens", "parts": 0, "film": 3, "verb": "完美曝光", "text": "定格的時候受的傷會先記著，解除時一次算。", "with": ["spread", "batter"]},
 	"return": {"name": "翻拍", "line": "lens", "parts": 0, "film": 5, "verb": "快門", "text": "拍到飛過來的東西會收進相機，再直接丟回去。", "with": ["longroll", "batter"]},
-	"fixative": {"name": "定影", "line": "lens", "parts": 1, "film": 6, "verb": "存證", "text": "每次存證都會補一點體力。", "with": ["counter", "longroll"]},
+	"fixative": {"name": "定影", "line": "lens", "parts": 1, "film": 6, "verb": "拍照救人", "text": "每次拍照救人都會補一點體力。", "with": ["counter", "longroll"]},
 	"longroll": {"name": "長捲", "line": "lens", "parts": 2, "film": 8, "verb": "快門", "text": "底片會多兩格，一進場就是滿的。", "with": ["return", "spread"]},
 	"allflash": {"name": "全島快門", "line": "lens", "parts": 3, "film": 11, "verb": "輕＋重", "text": "電量滿的時候按輕＋重，全場都會定格。", "with": ["latent", "longroll"], "ultimate": true},
 }
