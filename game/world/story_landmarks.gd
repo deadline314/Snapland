@@ -8,9 +8,6 @@ extends Node3D
 const Wayfinding = preload("res://game/story/wayfinding.gd")
 const SIGN_WOOD := Color("#8a6a48")
 const SIGN_PLANK := Color("#d9c49b")
-const RIBBON_COLORS: Array[Color] = [Color("#e2795e"), Color("#e2ae4f"), Color("#4f9fa3"), Color("#f2e3c4")]
-const ARCH_CENTER := Vector3(0, 0, -11)
-const ARCH_HALF_WIDTH := 4.0
 const BROADCAST_STAND := Vector3(1.9, 0, -5.7)
 const SIGN_READ_DISTANCE := 10.0
 const SIGN_SWITCH_MARGIN := 0.5
@@ -57,7 +54,7 @@ func configure(world: Node3D) -> void:
 	_world = world
 	for signpost: Dictionary in wayfinding.signposts():
 		_build_signpost(world, signpost)
-	_ribbon = _build_ribbon_garland(world)
+	_ribbon = world.arch_ribbon
 	_build_broadcast_stand(world)
 	_build_request_icons(world)
 	_board = world._box(Vector3.ZERO, Vector3.ONE, BOARD_COLOR)
@@ -299,37 +296,6 @@ static func _arrow_vector(arrow: String) -> Vector2:
 		"↗": return Vector2(0.7, -0.7)
 		"↓": return Vector2(0, 1)
 	return Vector2(0, -1)
-
-func _build_ribbon_garland(world: Node3D) -> Node3D:
-	# Xiao Jiao's finished idea: swags across the left half of the avenue arch,
-	# where he stands, plus a bow on the pillar and two streamers.
-	var root := _group("ImpRibbonGarland")
-	var z := ARCH_CENTER.z + 0.62
-	var left := ARCH_CENTER.x - ARCH_HALF_WIDTH + 0.3
-	var right := ARCH_CENTER.x + 0.4
-	var segments := 16
-	for index in range(segments + 1):
-		var t := float(index) / float(segments)
-		var x := lerpf(left, right, t)
-		var swag := fposmod(t * 2.0, 1.0)
-		var sag := 0.6 * sin(PI * swag)
-		var piece: MeshInstance3D = _adopt(world._box(Vector3(x, 2.74 - sag, z), Vector3(0.4, 0.17, 0.06), RIBBON_COLORS[index % 3]), root)
-		piece.rotation.z = 0.4 * cos(PI * swag)
-		world.component_motion.register_component(piece, "flag", 0.4 * float(index))
-		# Short streamers fall from the lowest point of each swag.
-		if is_equal_approx(swag, 0.5):
-			var streamer: MeshInstance3D = _adopt(world._box(Vector3(x, 1.86, z), Vector3(0.12, 0.7, 0.04), RIBBON_COLORS[(index + 1) % 3]), root)
-			world.component_motion.register_component(streamer, "flag", 0.9 + float(index))
-	var bow_center := Vector3(left - 0.2, 2.25, z + 0.05)
-	for side in [-1.0, 1.0]:
-		var loop: MeshInstance3D = _adopt(world._box(bow_center + Vector3(side * 0.22, 0.04, 0), Vector3(0.36, 0.24, 0.06), RIBBON_COLORS[0]), root)
-		loop.rotation.z = side * 0.45
-		var tail: MeshInstance3D = _adopt(world._box(bow_center + Vector3(side * 0.12, -0.42, 0), Vector3(0.1, 0.62, 0.04), RIBBON_COLORS[1 if side < 0 else 2]), root)
-		tail.rotation.z = side * 0.18
-		world.component_motion.register_component(tail, "flag", 1.3 + side)
-	_adopt(world._box(bow_center, Vector3(0.14, 0.16, 0.08), RIBBON_COLORS[3]), root)
-	root.visible = false
-	return root
 
 func _build_broadcast_stand(world: Node3D) -> void:
 	# A small physical broadcast corner for 阿浪: a horn pole and an entry sign

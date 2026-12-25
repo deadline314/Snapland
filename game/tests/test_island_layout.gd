@@ -826,6 +826,7 @@ func _check_wayfinding(world: Node) -> void:
 	world.set_story_progress({"story_photo": true, "steps": {"quest-001": 3, "quest-002": 3}, "next_steps": {}, "photos": {}})
 	outcomes = landmarks.outcome_state()
 	_check(outcomes.ribbon_visible and outcomes.entry_sign_corrected, "finished requests show the ribbon garland and corrected entry sign")
+	_check_ribbon_over_lens(world)
 	_check(landmarks.request_icons().values().all(func(shown: bool) -> bool: return not shown), "finished requests take the request icons away")
 	for quest_id in ["quest-001", "quest-002"]:
 		var quest_position: Vector3 = world._point_by_id(quest_id).get("position", Vector3.INF)
@@ -869,6 +870,26 @@ func _check_main_gate(world: Node) -> void:
 		_check(world.player.test_move(Transform3D(world.player.global_basis, Vector3(side, 0.5, 15.4)), Vector3(0, 0, -3.2)), "the gate's posts are still solid")
 	for piece: String in ["GateNameBoard", "GateNameFrame", "GateNameStickers"]:
 		_check(world.get_node(piece).find_children("*", "CollisionObject3D", true, false).is_empty(), "the sign itself stops nobody: %s" % piece)
+
+
+## The lens on the avenue arch is there from the start; the finished request covers it.
+func _check_ribbon_over_lens(world: Node) -> void:
+	var ribbon: Node3D = world.arch_ribbon
+	var glass: Transform3D = ribbon.eye()
+	var cloth: PackedVector3Array = (ribbon.get_node("Ribbon") as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var open := 0
+	for step in 24:
+		for reach: float in [0.0, 0.5, 1.0]:
+			var angle := TAU * step / 24.0
+			var from: Vector3 = glass * (Vector3(cos(angle), sin(angle), 0) * ribbon.GLASS * reach)
+			var hidden := false
+			for index in range(0, cloth.size(), 3):
+				if Geometry3D.ray_intersects_triangle(from, world.CAMERA_OFFSET.normalized(), cloth[index], cloth[index + 1], cloth[index + 2]) != null:
+					hidden = true
+					break
+			if not hidden: open += 1
+	_check(open == 0, "the ribbon covers the whole lens as the walker sees it (%d of 72 spots open)" % open)
+	_check(cloth.size() > 900, "the ribbon is folded cloth, not a row of blocks")
 
 
 func _check_wayfinding_focus(world: Node, landmarks: Node) -> void:

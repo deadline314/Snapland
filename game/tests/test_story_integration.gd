@@ -131,6 +131,19 @@ func _check_completed_announcer() -> void:
 	var reloaded: Dictionary = main.world.story_landmarks.outcome_state()
 	_check(main.modal_kind == "" and reloaded.entry_sign_corrected and not reloaded.ribbon_visible, "reloaded island keeps the corrected entry sign without replaying arrival")
 	_check(progress.photos.size() == photo_count + 1, "reload adds no photos beyond the one story photo")
+	# A save in which 小角 was done before the ribbon was there shows it from the first moment.
+	var quests: Dictionary = progress.quests.duplicate(true)
+	progress.quests["quest-001"] = 3
+	progress.save_progress()
+	main.queue_free()
+	await _frames(3)
+	progress.load_progress()
+	main = MAIN_SCENE.instantiate()
+	get_tree().root.add_child(main)
+	await _frames(4)
+	_check(main.world.story_landmarks.outcome_state().ribbon_visible and main.world.arch_ribbon.is_visible_in_tree(), "an earlier save with his request done finds the ribbon on the arch")
+	progress.quests = quests
+	progress.save_progress()
 
 func _sign_line(signpost_id: String, index: int) -> String:
 	for record in main.world.story_landmarks.signpost_report():

@@ -303,6 +303,8 @@ var ride_host: Node3D
 var long_pier: Node3D
 ## The park's name over the main gate, as on the title. See gate_name.gd.
 var gate_name: Node3D
+## What 小角 ties over the lens on the avenue arch. See arch_ribbon.gd.
+var arch_ribbon: Node3D
 var print_wall: Node3D
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
@@ -1991,7 +1993,7 @@ func _build_plaza() -> void:
 		if not _foliage_has(prop[0]): continue
 		_foliage_sprite(prop[0],prop[1],prop[2])
 		AvenueVerge.keep_out(self,Vector2(prop[1].x,prop[1].z),Vector3(prop[3],1.6,0.5))
-	_arch(Vector3(0,0,-11),"迎賓大道",8)
+	arch_ribbon = _arch(Vector3(0,0,-11),"迎賓大道",8)
 	showroom = Showroom.new()
 	showroom.name = "Showroom"
 	add_child(showroom)

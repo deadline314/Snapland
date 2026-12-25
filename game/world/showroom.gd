@@ -13,6 +13,7 @@ const ColdKit := preload("res://game/world/cold_kit.gd")
 const LongLens := preload("res://game/world/long_lens.gd")
 const PropTouch := preload("res://game/world/prop_touch.gd")
 const GateName := preload("res://game/world/gate_name.gd")
+const ArchRibbon := preload("res://game/world/arch_ribbon.gd")
 const HOLOGRAM := preload("res://game/world/hologram.gdshader")
 const ENAMEL := preload("res://game/world/painted_finish.gdshader")
 const SCREEN := preload("res://game/world/broadcast_screen.gdshader")
@@ -280,8 +281,8 @@ static func bench_parts(place: Callable, pos: Vector3) -> void:
 
 ## Timber gate on stone feet with a lettered beam under a shingled ridge, `wide`
 ## metres between its legs.
-## The main gate has the park's name on it (GateName); the others a plank with
-## words. Returns what is special about it.
+## The main gate has the park's name on it (GateName); the others a plank with words,
+## and the avenue's a lens to tie a ribbon over (ArchRibbon). Returns what is special.
 static func portal(owner_world: Node3D, pos: Vector3, title: String, wide: float) -> Node3D:
 	var special: Node3D = null
 	var cover: Node = owner_world.occlusion_controller
@@ -320,12 +321,14 @@ static func portal(owner_world: Node3D, pos: Vector3, title: String, wide: float
 		lettering.set_meta(owner_world.SIGN_TITLE, true)
 		lettering.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		cover.register_visibility_label(lettering)
+	if title == ArchRibbon.ARCH: special = ArchRibbon.hang(owner_world, pos)
 	cover.finish_building(blocker)
 	# The main gate's bulbs run round its name, where they can be seen.
 	if title != GateName.NAME:
 		var lit := ColdKit.new(Kit.new(owner_world))
 		var bulbs := int((wide - 0.4) / 0.55)
 		for index in bulbs: lit.led(pos + Vector3((index - (bulbs - 1) * 0.5) * 0.55, 2.88, 0.4), Vector3(0.09, 0.11, 0.09), LED)
+		if title == ArchRibbon.ARCH: lit.led(pos + ArchRibbon.eye().origin + ArchRibbon.eye().basis.z * 0.01, Vector3(0.09, 0.09, 0.05), ArchRibbon.EYE)
 		lit.kit.commit()
 	for side: float in [-1.0, 1.0]: PropTouch.add(owner_world, "sign", pos + Vector3(side * wide * 0.5, 0, 0), 1.1, 2.6)
 	return special
