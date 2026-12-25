@@ -305,7 +305,17 @@ static func stacked(text: String) -> String:
 func fit_stacked_labels() -> void:
 	for label in _stacked:
 		var font := label.font if label.font != null else ThemeDB.fallback_font
-		label.line_spacing = TALL_LINE / label.pixel_size - font.get_height(label.font_size)
+		label.line_spacing = TALL_LINE / label.pixel_size - _line_height(font, label.text, label.font_size)
+
+
+## Height of one line as Label3D sets it: from its own characters. A font's figure for
+## itself is taller than characters borrowed from a fallback font, by an amount that
+## depends on the machine. Line breaks would count as characters of the font itself.
+static func _line_height(font: Font, text: String, font_size: int) -> float:
+	var page := TextParagraph.new()
+	page.add_string(text.replace("\n", ""), font, font_size)
+	return page.get_line_size(0).y
+
 
 ## Strokes that read as a lit character from afar, inside a square of `size`.
 func glyph(center: Vector3, size: float, color: Color, seed_value: float, basis := Basis.IDENTITY) -> void:

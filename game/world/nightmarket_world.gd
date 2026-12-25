@@ -70,7 +70,7 @@ const STAND_SIGNS := {
 	"game-041": "聞出暗攤", "game-042": "布幌換招牌", "game-043": "餅皮包貨", "game-045": "端三碗湯", "game-046": "窄巷會車", "game-048": "七分鐘收攤",
 }
 ## Boards that hang higher than usual because something stands right in front of them.
-const SIGN_CLEARANCE := {"game-037": 2.5, "game-039": 2.45, "game-040": 2.2, "game-045": 2.5}
+const SIGN_CLEARANCE := {"game-037": 2.85, "game-039": 2.45, "game-040": 2.2, "game-045": 2.5}
 ## The lamps here stay lit all day; the district never sees daylight.
 const LAMP_LEVELS := {"dawn": 3.0, "noon": 2.9, "dusk": 3.5, "night": 3.8}
 ## Whatever still grows here is a dark shape at every hour.
