@@ -9,6 +9,7 @@ const Routes := preload("res://game/core/region_routes.gd")
 const RideCatalog := preload("res://game/rides/ride_catalog.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
+const Ambience := preload("res://game/world/world_ambience.gd")
 const MusicBook := preload("res://game/audio/music_book.gd")
 const SoundBank := preload("res://game/audio/sound_bank.gd")
 const AudioDirector := preload("res://game/audio/audio_director.gd")
@@ -34,6 +35,7 @@ func _run() -> void:
 		return
 	_test_data()
 	await _test_opening()
+	await _test_clear_view()
 	await _test_reduced()
 	await _test_skipping()
 	await _test_arrivals()
@@ -164,6 +166,48 @@ func _test_photograph(film: Node3D) -> void:
 			for id: String in cue.snap.reveal: _check(film.stage._cast[id].figure.visible, id + " is there after it")
 			return
 	_check(false, "the opening takes a photograph")
+
+
+## Somebody the film is about: no double of theirs on a ride behind them, and
+## nothing in the air between them and the lens.
+func _test_clear_view() -> void:
+	Progress.reset_progress()
+	await _spawn()
+	var film: Node3D = main.films.player
+	film.manual = true
+	var air: Ambience = main.world.ambience
+	# Without a display the air has no motes of its own.
+	var mote := Ambience.make_emitter("ash", 1)
+	var paint := (mote.mesh as QuadMesh).material as StandardMaterial3D
+	_check(paint.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA and paint.distance_fade_min_distance >= Ambience.CLEAR, "a mote right before a lens is not drawn")
+	air._emitter_specs.append({"material": paint, "tone": paint.albedo_color, "additive": false, "phases": [], "follows": false, "lift": 0.0})
+	air.emitters.append(mote)
+	add_child(mote)
+	var doubles := {}
+	var fullest := 0
+	var closest := 0
+	while film.running():
+		film.advance(STEP)
+		if not film.running(): break
+		var named: Array = []
+		for member: Dictionary in film.stage._cast.values():
+			if str(member.who).begins_with("back:"): named.append(Homecomers.drawing(str(member.who).trim_prefix("back:")))
+		if film.stage._cast.has("girl2"):
+			closest += 1
+			var gap: float = film.lens.global_position.distance_to(film.stage._cast["girl2"].figure.global_position + Vector3(0, 1, 0))
+			if gap < film.stage.CLOSE_UP * 0.9: _check(paint.distance_fade_min_distance >= gap - 0.75, "nothing drifts over her face: clear for %.1f of %.1f m" % [paint.distance_fade_min_distance, gap])
+		for id: String in main.world.ride_host.sites:
+			var aboard: Array = main.world.ride_host.sites[id].aboard
+			fullest = maxi(fullest, aboard.size())
+			for who: String in aboard:
+				if Homecomers.drawing(who) in named: doubles["%s on %s" % [who, id]] = true
+	_check(closest > 0 and fullest >= 8, "she is in the picture and the rides are full: %d" % fullest)
+	_check(doubles.is_empty(), "nobody aboard looks like somebody in the film: %s" % [doubles.keys()])
+	_check(is_equal_approx(paint.distance_fade_min_distance, Ambience.CLEAR), "the air is the walker's again afterwards")
+	air._emitter_specs.pop_back()
+	air.emitters.pop_back()
+	mote.queue_free()
+	await _dispose()
 
 
 func _test_reduced() -> void:

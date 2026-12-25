@@ -60,6 +60,8 @@ func _check_table() -> void:
 			for cell: String in CELLS:
 				var area: Array = table.looks[look].cells.get(cell, [])
 				_check(area.size() == 5 and Rect2(Vector2.ZERO, sheet).encloses(Rect2(area[0], area[1], area[2], area[3])) and float(area[4]) > 0.0 and float(area[4]) < float(area[2]), "%s: cell %s lies on its sheet" % [look, cell])
+		var like := str(table.looks[look].get("like", look))
+		_check(table.looks.has(like) and not table.looks[like].has("like"), "%s says whose drawing it shares" % look)
 	for zone: String in table.people:
 		var here := {}
 		_check(table.people[zone].size() == 18, "%s has 18 people for its 18 stickers" % zone)

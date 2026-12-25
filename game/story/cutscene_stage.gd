@@ -6,6 +6,7 @@ const Poses := preload("res://game/photo/pose_book.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Sheets := preload("res://game/combat/stage/sprite_sheets.gd")
 const Fireworks := preload("res://game/story/cutscene_fireworks.gd")
+const Ambience := preload("res://game/world/world_ambience.gd")
 const ISLANDERS := ["ticket", "imp", "announcer"]
 const HOMECOMER_POSES := ["walk", "pass", "look", "pose", "own", "sit"]
 const WALK_SPEED := 1.5
@@ -20,6 +21,8 @@ const READABLE_DARK := 0.045
 const LOOK_EVERY := 0.2
 const BUBBLES := ["RequestIcon_*", "WishCorner_*"]
 const OUT_OF_SIGHT := 0.01
+## A lens closer than this to what it shows is there for the people in the picture.
+const CLOSE_UP := 12.0
 
 var _world: Node3D
 var _appearance: Dictionary
@@ -46,6 +49,21 @@ func open(world: Node3D, appearance: Dictionary, equipped: Dictionary, reduced: 
 	refresh_labels()
 
 
+## The people of the whole film: nobody who looks like one of them sits on a ride.
+func bill(film: Dictionary) -> void:
+	var names: Array[String] = []
+	for shot: Dictionary in film.shots:
+		for cue: Dictionary in shot.get("cues", []):
+			for row: Dictionary in cue.get("cast", []):
+				if str(row.who).begins_with("back:"): names.append(str(row.who).trim_prefix("back:"))
+	_world.ride_host.keep_off(names)
+
+
+## Nothing in the air drifts between a close lens and what it looks at, `metres` away.
+func clear_air(metres := 0.0) -> void:
+	get_tree().call_group(Ambience.AIR, "keep_clear", metres if metres <= CLOSE_UP else 0.0)
+
+
 func close() -> void:
 	if not is_instance_valid(_world): return
 	for id: String in _cast.keys(): leave(id)
@@ -56,6 +74,8 @@ func close() -> void:
 	_sky = null
 	for id: String in _rides: _world.ride_host.unstage(id)
 	_rides.clear()
+	_world.ride_host.keep_off([] as Array[String])
+	if is_inside_tree(): clear_air()
 	for piece: Variant in _muted:
 		if is_instance_valid(piece): piece.visibility_range_end = _muted[piece]
 	_muted.clear()

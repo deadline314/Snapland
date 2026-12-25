@@ -159,7 +159,7 @@ func fill(ids: Array[String], share: float) -> void:
 		if number != 0 and number != int(row.get("guest", 1)): free.append(number)
 	# At least as many stay on the ground, or nobody would be left to meet.
 	var many := mini(ceili(free.size() * clampf(share, 0.0, 1.0) * FULL), ids.size() / 2)
-	if many == riders.size(): return
+	if many == riders.size() and aboard.all(func(who: String) -> bool: return who in ids): return
 	for piece in riders: piece.queue_free()
 	riders.clear()
 	aboard.clear()
@@ -180,7 +180,7 @@ static func _mixed(ids: Array[String]) -> Array[String]:
 	var twins: Array[String] = []
 	var order: Array[String] = []
 	for who in ids:
-		var look := str(Homecomers.person(who).get("look", "")).get_slice("_", 0)
+		var look := Homecomers.drawing(who)
 		(twins if seen.has(look) else order).append(who)
 		seen[look] = true
 	order.append_array(twins)

@@ -18,6 +18,11 @@ const WIND_TIME := &"snapland_wind_time"
 const WIND_WALKER := &"snapland_walker"
 ## Parked far below the world so nothing is brushed when no walker is reported.
 const NO_WALKER := Vector3(0.0, -1000.0, 0.0)
+## A mote this close to a lens would fill the picture as a flat square: it is not
+## drawn, and comes up over the next metres.
+const CLEAR := 3.0
+const CLEAR_EDGE := 1.5
+const AIR := &"region_air"
 
 var critters: Critters
 var cloud: MeshInstance3D
@@ -45,6 +50,7 @@ func configure(world: Node3D, region_profile: Dictionary) -> void:
 	_world = world
 	_profile = region_profile
 	_drives_wind = world.get("embedded_in") == null
+	add_to_group(AIR)
 	_build_cloud()
 	_build_critters()
 	# Particle systems only exist on a real renderer, like the market rain.
@@ -84,6 +90,17 @@ func set_presence(amount: float) -> void:
 		var tone: Color = spec.tone
 		# Additive motes fade by brightness, the rest by opacity.
 		(spec.material as StandardMaterial3D).albedo_color = Color(tone.r * share, tone.g * share, tone.b * share, tone.a) if spec.additive else Color(tone.r, tone.g, tone.b, tone.a * share)
+
+
+## Leave the air empty for `metres` before the lens: a film's close-ups want nothing
+## between it and the people. Never less than CLEAR.
+func keep_clear(metres := 0.0) -> void:
+	for spec: Dictionary in _emitter_specs: _clear(spec.material, maxf(CLEAR, metres))
+
+
+static func _clear(material: StandardMaterial3D, metres: float) -> void:
+	material.distance_fade_min_distance = metres
+	material.distance_fade_max_distance = metres + CLEAR_EDGE
 
 
 func particle_total() -> int:
@@ -259,6 +276,8 @@ static func make_emitter(kind: String, amount: int, box: Variant = null) -> CPUP
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.billboard_keep_scale = true
 	material.vertex_color_use_as_albedo = true
+	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	_clear(material, CLEAR)
 	var tone: Color = look.color
 	var energy := float(look.get("energy", 1.0))
 	material.albedo_color = Color(tone.r * energy, tone.g * energy, tone.b * energy, tone.a)

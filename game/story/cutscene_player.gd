@@ -88,6 +88,7 @@ func play(world: Node3D, home: Control, row: Dictionary, options: Dictionary) ->
 	stage = Stage.new()
 	add_child(stage)
 	stage.open(world, _appearance, _equipped, _reduced)
+	stage.bill(film)
 	view = View.new()
 	view.reduced = _reduced
 	view.skip_requested.connect(finish.bind(true))
@@ -196,6 +197,7 @@ func _picture(share: float) -> void:
 	else:
 		picture = Lens.view(shot, _origin(shot), float(shot.get("still", 0.5)) if still else share)
 	Lens.aim(lens, picture)
+	stage.clear_air(lens.global_position.distance_to(picture.look))
 	# The ground under the picture, or the depth of a place under the sea.
 	_world.film_spot = Vector3(picture.look.x, picture.look.y if picture.look.y < UNDER_SEA else 0.0, picture.look.z)
 

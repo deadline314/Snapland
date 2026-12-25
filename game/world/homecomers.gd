@@ -79,6 +79,12 @@ static func person(id: String) -> Dictionary:
 	return list[number] if number >= 0 and number < list.size() else {}
 
 
+## Which drawing somebody has: people with the same one could be taken for each other.
+static func drawing(id: String) -> String:
+	var look := str(person(id).get("look", "")).get_slice("_", 0)
+	return str((table().looks.get(look, {}) as Dictionary).get("like", look))
+
+
 ## Who the sticker "photo-harbor-game-3" brings back ("harbor:2"), or "".
 static func of_photo(photo: String) -> String:
 	var parts := photo.split("-", true, 2)

@@ -14,6 +14,7 @@ const Site := preload("res://game/rides/ride_site.gd")
 const Hud := preload("res://game/rides/ride_hud.gd")
 const Rider := preload("res://game/rides/rider.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
+const Homecomers := preload("res://game/world/homecomers.gd")
 const BUILD_RADIUS := 62.0
 const SLEEP_RADIUS := 58.0
 const LANDMARK_RADIUS := 95.0
@@ -43,6 +44,8 @@ var hud: Control
 var reduced_motion := false
 ## False until the player's first print: every ride stands dark and still.
 var live := true
+## Drawings of the people a film is about; nobody aboard may be taken for them.
+var _billed: Array[String] = []
 ## A ride somebody is being shown from afar; it stays built and awake.
 var shown := ""
 ## Tests and photographs drive the clock by hand.
@@ -172,7 +175,18 @@ func _fill(id: String) -> void:
 		for number in range(17, -1, -1):
 			for other: String in back:
 				if other != zone and number in back[other] and (number + int(id.hash() % 2)) % 2 == 0: ids.append("%s:%d" % [other, number])
-	sites[id].fill(ids, share)
+	sites[id].fill(_unbilled(ids), share)
+
+
+## While a film shows `people`, whoever looks like one of them stays off the rides.
+func keep_off(people: Array[String]) -> void:
+	_billed.clear()
+	for who in people: _billed.append(Homecomers.drawing(who))
+	for id: String in sites: _fill(id)
+
+
+func _unbilled(ids: Array[String]) -> Array[String]:
+	return ids.filter(func(who: String) -> bool: return Homecomers.drawing(who) not in _billed)
 
 
 ## A cutscene dresses a ride: how much of it is lit, how full its seats are (0..1)
@@ -191,6 +205,14 @@ func stage(id: String, look: Dictionary) -> bool:
 		for number in 18:
 			for zone: String in ["welcome", str(Catalog.ROWS[id].zone)]:
 				if "%s:%d" % [zone, number] not in people: people.append("%s:%d" % [zone, number])
+		var asked := people.size()
+		people = _unbilled(people)
+		# Others come along for whoever had to stay off, so the ride is as full as before.
+		for zone: String in Homecomers.table().people:
+			if people.size() >= asked: break
+			for number in 18:
+				var other := "%s:%d" % [zone, number]
+				if people.size() < asked and other not in people and Homecomers.drawing(other) not in _billed: people.append(other)
 		site.fill(people, float(look.crowd))
 	if look.has("clock"): site.hold_at(float(look.clock))
 	return true
