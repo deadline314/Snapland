@@ -25,6 +25,7 @@ const Prompts := preload("res://game/ui/input_prompts.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const Sheet := preload("res://game/photo/print_sheet.gd")
+const FoilSheen := preload("res://game/photo/foil_sheen.gd")
 const Store := preload("res://game/photo/print_store.gd")
 const Ledger := preload("res://game/combat/refit_ledger.gd")
 const Residents := preload("res://game/world/residents.gd")
@@ -60,6 +61,9 @@ const SHOT_SECONDS := 2.8
 const SWAPS := 8
 ## When the paper is all the way out of the slot.
 const PAPER_OUT := 0.45
+## It is held up to the glass from here on, in this place.
+const HELD_UP := 1.1
+const HELD_AT := Rect2(MAIN.position + Vector2(250, 6), Vector2(330, 412))
 ## A stamp straight from the tray, in print pixels.
 const STAMP := 112.0
 ## What can be done with a stamp that has been picked up again.
@@ -143,6 +147,7 @@ var _twisting := false
 var _slip: Texture2D
 var _busy := false
 var _still := false
+var _sheen: ColorRect
 ## Feature id -> open; asked once, when the player sits down.
 var _open: Dictionary = {}
 ## Tools that have just been opened -> what to say about them.
@@ -195,6 +200,7 @@ func _fit() -> void:
 	_scale = minf(size.x / STAGE.x, size.y / STAGE.y)
 	_origin = (size - STAGE * _scale) * 0.5
 	_lay_sheets()
+	_lay_sheen()
 	queue_redraw()
 
 
@@ -287,8 +293,28 @@ func _process(delta: float) -> void:
 	elif phase == "done" and not _dropped and _clock >= PAPER_OUT:
 		_dropped = true
 		cue.emit("paper")
+	_catch_light()
 	_scratch(delta)
 	queue_redraw()
+
+
+## Glossy paper catches the light once it is held up to the glass.
+func _catch_light() -> void:
+	var held := phase == "done" and _slip != null and bool(record.get("foil", false)) and (_still or _clock >= HELD_UP)
+	if held == is_instance_valid(_sheen): return
+	if not held:
+		_sheen.queue_free()
+		_sheen = null
+		return
+	_sheen = FoilSheen.new()
+	_sheen.still = _still
+	add_child(_sheen)
+	_lay_sheen()
+	_sheen.play(true)
+
+
+func _lay_sheen() -> void:
+	if is_instance_valid(_sheen): _sheen.lay(Rect2(_origin + HELD_AT.position * _scale, HELD_AT.size * _scale))
 
 
 func _exit_tree() -> void:
@@ -1057,10 +1083,10 @@ func _draw_swap() -> void:
 
 
 func _draw_done() -> void:
-	var rise := 1.0 if _still else clampf(_clock / 1.1, 0.0, 1.0)
+	var rise := 1.0 if _still else clampf(_clock / HELD_UP, 0.0, 1.0)
 	if _slip != null:
 		# Out of the slot, then up to the glass to be looked at.
-		var big := Rect2(MAIN.position + Vector2(250, 6), Vector2(330, 412))
+		var big := HELD_AT
 		if rise < 0.55:
 			var share := smoothstep(0.0, 0.5, rise)
 			var out := Rect2(SLOT.position + Vector2(8, 30), Vector2(64, 80 * share))

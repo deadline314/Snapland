@@ -129,6 +129,10 @@ func _make_back() -> Control:
 	column.add_child(text)
 	return card
 
+## A print on glossy paper catches the light for as long as it is held up.
+func shine(still: bool) -> void:
+	preload("res://game/photo/foil_sheen.gd").over(_image_rect,still).play(true)
+
 func _toggle_back() -> void:
 	_show_back(_image_rect.visible)
 

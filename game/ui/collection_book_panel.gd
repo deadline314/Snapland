@@ -27,6 +27,7 @@ const RegionRoutes = preload("res://game/core/region_routes.gd")
 const FailReplayViewer = preload("res://game/ui/fail_replay_viewer.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const StickerMachine = preload("res://game/photo/sticker_machine.gd")
+const FoilSheen = preload("res://game/photo/foil_sheen.gd")
 const Stamps = preload("res://game/photo/stamp_book.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
@@ -789,6 +790,10 @@ func _photo_tile(entry: Dictionary) -> Control:
 		thumbnail.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		if entry.has("homecomer"): thumbnail.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 		photo_frame.add_child(thumbnail)
+		if bool(entry.get("foil",false)):
+			var sheen := FoilSheen.over(thumbnail,_still())
+			tile.focus_entered.connect(sheen.play)
+			tile.mouse_entered.connect(sheen.play)
 	else:
 		var fallback_text := "照片糊了" if collected else ("空的" if entry.has("homecomer") else "還沒拍")
 		var blank := Paper.label(fallback_text,16,Paper.TEAL if collected else Paper.INK)
@@ -936,6 +941,11 @@ func _open_print(entry: Dictionary, tile: Button) -> void:
 	viewer.focus_resolver=_resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,Callable(),{})
 	modal_overlay.add_child(viewer)
+	if bool(entry.get("foil",false)): viewer.shine(_still())
+
+
+func _still() -> bool:
+	return _progress!=null and bool(_progress.settings.get("reduced_motion",false))
 
 
 ## Resizing can change a spread from four slots to two while a photo is
