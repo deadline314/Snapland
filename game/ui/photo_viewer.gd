@@ -3,6 +3,7 @@ extends Control
 const Paper = preload("res://game/ui/paper_ui.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
+const PrintCopy = preload("res://game/photo/print_copy.gd")
 
 var source_label := "原始照片"
 var focus_resolver := Callable()
@@ -15,6 +16,11 @@ var _back: Dictionary = {}
 var _image_rect: TextureRect
 var _back_card: Control
 var _flip: Button
+## The file of a sticker the player printed; it can be copied out of the game.
+var print_frame := ""
+var _copy: Button
+var _copied := ""
+var _told: Label
 
 func setup(texture: Texture2D, photo_title: String, focus_origin: Control, replay_action := Callable(), back := {}) -> void:
 	_texture=texture
@@ -79,6 +85,15 @@ func _ready() -> void:
 	var controls := HBoxContainer.new()
 	controls.alignment=BoxContainer.ALIGNMENT_END
 	body.add_child(controls)
+	if not print_frame.is_empty():
+		_told=Paper.label("",17,Paper.TEAL)
+		_told.name="PhotoViewerTold"
+		_told.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		_told.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		controls.add_child(_told)
+		_copy=Paper.button("存成圖片",_save_copy,controls)
+		_copy.name="PhotoViewerCopy"
+		_copy.tooltip_text="存到電腦的圖片資料夾，可以傳給朋友"
 	if not _back.is_empty():
 		_back_card=_make_back()
 		picture_frame.add_child(_back_card)
@@ -132,6 +147,20 @@ func _make_back() -> Control:
 ## A print on glossy paper catches the light for as long as it is held up.
 func shine(still: bool) -> void:
 	preload("res://game/photo/foil_sheen.gd").over(_image_rect,still).play(true)
+
+func _save_copy() -> void:
+	if not _copied.is_empty():
+		PrintCopy.show_folder(_copied)
+		return
+	_copy.disabled=true
+	_copied=await PrintCopy.save(self,print_frame,_photo_title)
+	if not is_inside_tree(): return
+	_copy.disabled=false
+	_copy.grab_focus()
+	_told.text="沒有存成功，請再試一次。" if _copied.is_empty() else "存好了，在圖片資料夾的 Snapland 裡。"
+	if _copied.is_empty(): return
+	_copy.text="打開資料夾"
+	_copy.tooltip_text="看看存好的圖片"
 
 func _toggle_back() -> void:
 	_show_back(_image_rect.visible)

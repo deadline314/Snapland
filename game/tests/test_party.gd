@@ -4,6 +4,7 @@ extends Node
 ## games run, the group sticker goes into the album, and nothing else in the save
 ## has changed. Sends fake events per device.
 
+const PrintCopy = preload("res://game/photo/print_copy.gd")
 const MainScene = preload("res://game/main.tscn")
 const TitleClock := preload("res://game/ui/title_clock.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
@@ -157,6 +158,7 @@ func _check_photograph(before: Dictionary) -> void:
 	_check(_party.mode == "done" and Progress.prints.size() == 1, "the group sticker is in the album")
 	_check(not Progress.prints.is_empty() and Progress.prints[0].source == "party" and "贏了" in Progress.prints[0].title, "and says who won")
 	_check(_party.booth.shots.size() == 4 and not _party.booth.pranks.is_empty() and _party.booth.pranks.all(func(row: Dictionary) -> bool: return row.by in _party.booth.winners and row.on != row.by), "a winner stamped somebody else")
+	await _check_copy()
 	var after := _facts()
 	for key: String in before: _check(after[key] == before[key], "playing together must not touch %s" % key)
 	_party._process(2.0)
@@ -164,6 +166,28 @@ func _check_photograph(before: Dictionary) -> void:
 	_check(_party.mode == "lobby" and _party.crew.humans().size() == 3, "one press plays again with the same people")
 	await _key(KEY_ESCAPE)
 	_check(_main.title_screen.visible and _main.audio._active_context == "menu", "and back at the title")
+
+
+## Pressing up makes a picture file of the group sticker (a renderer would have written
+## the sticker itself; here a plain one stands in).
+func _check_copy() -> void:
+	PrintCopy.folder = OS.get_environment("SNAPLAND_SAVE_PATH").get_base_dir().path_join("copies")
+	var frame := OS.get_environment("SNAPLAND_SAVE_PATH").get_base_dir().path_join("print-1798185000-1.png")
+	var picture := Image.create(48, 60, false, Image.FORMAT_RGBA8)
+	picture.fill(Color.PINK)
+	picture.save_png(frame)
+	var kept: Dictionary = _party.record.duplicate()
+	_party.record = {"frame": "", "title": "合照"}
+	_party._process(2.0)
+	await _key(KEY_W)
+	_check(_party._copied.is_empty(), "without a sticker there is nothing to take along")
+	_party.record = {"frame": frame, "title": "合照"}
+	await _key(KEY_W)
+	await _frames(2)
+	_check(FileAccess.file_exists(_party._copied) and "存好了" in _party._machine.closing_line, "one press up saves the sticker as a picture")
+	_check(_party.mode == "done", "and stays on the page")
+	_party.record = kept
+	PrintCopy.folder = ""
 
 
 func _check_full_album() -> void:

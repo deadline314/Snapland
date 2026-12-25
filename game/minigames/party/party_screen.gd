@@ -17,6 +17,7 @@ const Booth = preload("res://game/minigames/party/party_booth.gd")
 const Games = preload("res://game/minigames/party/party_games.gd")
 const MachineView = preload("res://game/minigames/party/party_machine_view.gd")
 const Store = preload("res://game/photo/print_store.gd")
+const PrintCopy = preload("res://game/photo/print_copy.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Prompts = preload("res://game/ui/input_prompts.gd")
 const Rumble = preload("res://game/ui/pad_rumble.gd")
@@ -65,6 +66,9 @@ var record: Dictionary = {}
 var _audio: Node
 var _save: Object
 var _directory := ""
+## The picture file made of the last group photograph.
+var _copied := ""
+var _copying := false
 var _still := false
 var _dice := RandomNumberGenerator.new()
 var _clock := 0.0
@@ -196,6 +200,7 @@ func _after(button: StringName) -> void:
 		if _clock < DEAF_SECONDS: return
 		if button == &"act": _gather()
 		elif button == &"leave": _close()
+		elif button == &"up": _take_along()
 		return
 	var by := int(button == &"right") - int(button == &"left") + 4 * (int(button == &"down") - int(button == &"up"))
 	if by != 0:
@@ -405,9 +410,26 @@ func _keep(swap: int) -> void:
 		record = {}
 		if _save != null and not full: push_warning("The group sticker could not be added to the album")
 	_machine.closing_line = "這張合照已經\n收進拍貼本了。" if kept else "拍貼本滿了，\n這張沒有留下來。" if full else "存檔沒有成功，\n這張沒有留下來。"
+	_copied = ""
+	if kept and not str(record.frame).is_empty(): _machine.closing_line += "\n往上按，還可以\n存成圖片帶走。"
 	_show("done")
 	_cue("success")
 	_machine.hint = "按 %s 可以再玩一次，按 %s 就回到標題。" % [_caps(&"act"), _caps(&"leave")]
+
+
+## Everybody gets something home: the first press makes a picture file, the next one
+## shows where it is.
+func _take_along() -> void:
+	if str(record.get("frame", "")).is_empty() or _copying: return
+	if not _copied.is_empty():
+		PrintCopy.show_folder(_copied)
+		return
+	_copying = true
+	_copied = await PrintCopy.save(self, record.frame, record.title)
+	_copying = false
+	if not is_inside_tree() or mode != "done": return
+	_cue("ui_deny" if _copied.is_empty() else "ui_confirm")
+	_machine.closing_line = "圖片沒有存成功，\n請再按一次。" if _copied.is_empty() else "存好了，在圖片\n資料夾的 Snapland 裡。\n再按一次就會打開。"
 
 
 func _close() -> void:

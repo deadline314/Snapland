@@ -938,6 +938,7 @@ func _open_print(entry: Dictionary, tile: Button) -> void:
 		return
 	var viewer := PhotoViewer.new()
 	viewer.source_label=Prompts.words(str(entry.instructions))
+	viewer.print_frame=str(entry.print_frame)
 	viewer.focus_resolver=_resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,Callable(),{})
 	modal_overlay.add_child(viewer)
