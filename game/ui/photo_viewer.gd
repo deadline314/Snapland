@@ -19,6 +19,8 @@ var _flip: Button
 ## The file of a sticker the player printed; it can be copied out of the game.
 var print_frame := ""
 var _copy: Button
+## Takes this photo to the sticker machine; without it there is no such button.
+var decorate := Callable()
 var _copied := ""
 var _told: Label
 
@@ -106,6 +108,8 @@ func _ready() -> void:
 		var replay := Paper.button("重看這段", _replay, controls)
 		replay.name = "PhotoViewerReplayStory"
 		replay.tooltip_text = "在原地再演一次"
+	if decorate.is_valid() and _texture!=null:
+		Paper.button("拿去拍貼機裝飾",decorate,controls).name="PhotoViewerDecorate"
 	var close_button := Paper.button("返回",_close,controls)
 	close_button.name="PhotoViewerClose"
 	close_button.tooltip_text="回到拍貼本"

@@ -60,6 +60,7 @@ const DEFAULT_APPEARANCE := {
 }
 const PrintStore = preload("res://game/photo/print_store.gd")
 const RefitLedger = preload("res://game/combat/refit_ledger.gd")
+const BossPhotos = preload("res://game/combat/data/boss_photos.gd")
 const FeatureUnlocks = preload("res://game/core/feature_unlocks.gd")
 const CombatInput = preload("res://game/combat/combat_input.gd")
 const DEFAULT_EQUIPPED := {"outfit": "outfit-tide", "hat": "hat-none"}
@@ -215,15 +216,25 @@ func record_finale_photo(details: Dictionary, thumbnail: String, original: Strin
 	return _store_keepsake(Finale.ID, {"scenery": details.scenery, "answer": details.answer}, thumbnail, original)
 
 
+## The best moment of a won boss fight. Every boss has one place: the next win
+## puts its picture there instead of the old one.
+## `middle` is where in its width the two of them stand, 0 to 1.
+func record_boss_photo(boss: String, thumbnail: String, original: String, middle := 0.5) -> bool:
+	var id := BossPhotos.id_of(boss)
+	return not id.is_empty() and _store_keepsake(id, {"boss": boss, "middle": snappedf(middle, 0.001)}, thumbnail, original)
+
+
 func _store_keepsake(id: String, record: Dictionary, thumbnail: String, original: String) -> bool:
 	if thumbnail.is_empty() or original.is_empty(): return false
 	if _read_game_photo_image(id, thumbnail, {}) == null or _read_game_photo_original_image(id, original) == null:
 		return false
 	record["frames"] = [thumbnail]
 	record["original_frames"] = [original]
+	var before: Variant = photos.get(id)
 	photos[id] = record
 	if not save_progress():
-		photos.erase(id)
+		if before == null: photos.erase(id)
+		else: photos[id] = before
 		return false
 	var previous_suppression := _suppress_changed_save
 	_suppress_changed_save = true

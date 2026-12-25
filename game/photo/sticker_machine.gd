@@ -193,6 +193,8 @@ func begin(config: Dictionary) -> void:
 	resized.connect(_fit)
 	_fit()
 	_enter("pick" if not shots.is_empty() else "set")
+	# One photo: there is nothing to choose from.
+	if shots.size() == 1: _enter("deco")
 	grab_focus.call_deferred()
 
 
@@ -587,7 +589,7 @@ func _knob_hint(id: String) -> String:
 			return "挑好照片以後，就可以拿這枝筆來畫。" if phase != "done" else "照片已經印好了，不能再畫。"
 		"knob:slot": return {"deco": "按下去就會印，拍貼會從這裡出來。", "done": "把印好的拍貼拿走。"}.get(phase, "印好的拍貼會從這裡出來。")
 		"knob:go": return {"set": "按下去就開始拍四張。", "shoot": "不想等倒數，按下去就會拍。", "pick": "用亮著的那一張來裝飾。", "deco": "裝飾好了，就按這裡印出來。", "swap": "換掉亮著的那一張。", "done": "收進拍貼本，然後離開。"}[phase]
-	if phase == "deco": return "把手上的東西放下。" if in_hand else "回去換一張照片。"
+	if phase == "deco": return "把手上的東西放下。" if in_hand else "回去換一張照片。" if shots.size() > 1 else "先不印，離開拍貼機。"
 	if phase == "pick" and source.begins_with("studio"): return "這四張不要，回去重拍。"
 	return {"set": "不拍了，離開拍貼機。", "shoot": "先停下來，回去換背景。", "pick": "先不印，離開拍貼機。", "swap": "都不換的話，這張新的就不會留下來。", "done": "收進拍貼本，然後離開。"}[phase]
 
@@ -801,7 +803,7 @@ func _step_back() -> void:
 		in_hand = false
 		_drawing = false
 		_let_go()
-	elif phase == "deco": _enter("pick")
+	elif phase == "deco" and shots.size() > 1: _enter("pick")
 	elif phase == "shoot": _enter("set")
 	elif phase == "pick" and source.begins_with("studio"): _enter("set")
 	else: closed.emit()

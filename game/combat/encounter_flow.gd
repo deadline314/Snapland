@@ -10,10 +10,12 @@ const Encounters = preload("res://game/combat/data/encounters.gd")
 const Contracts = preload("res://game/combat/data/contracts.gd")
 const Ledger = preload("res://game/combat/refit_ledger.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
+const BossPhotos = preload("res://game/combat/data/boss_photos.gd")
 const Arenas = preload("res://game/combat/data/arenas.gd")
 const Bench = preload("res://game/combat/bench/refit_bench.gd")
 const StaffDorm = preload("res://game/combat/bench/staff_dorm.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const RegionRoutes = preload("res://game/core/region_routes.gd")
 const MODAL := "combat"
 ## An arena that is not ready by now is given up instead of holding the screen.
 const LOAD_LIMIT := 12.0
@@ -37,6 +39,11 @@ var _at := Vector3.INF
 var _waited := 0.0
 var _slept := false
 var _income := Vector2i.ZERO
+## The best moment of the boss fight that was just won, and the task that writes it
+## beside the kept one while the last blow is still ringing out.
+var _picture: Image
+var _writing := -1
+var _staged := false
 
 
 static func attach(owner_main: Node, encounter_director: Node3D) -> Node:
@@ -177,6 +184,7 @@ func _open(encounter: Dictionary) -> void:
 	fight.autopilot = autopilot
 	fight.warmed.connect(func() -> void: cut.arena_ready = true)
 	fight.ended.connect(_ended)
+	fight.developed.connect(_developed)
 	fight.prepare(encounter, options())
 
 
@@ -243,10 +251,62 @@ func _ended(outcome: Dictionary) -> void:
 	results.calm = _quick()
 	main.ui.add_child(results)
 	var lost := not bool(outcome.cleared)
+	if not lost and _picture != null: results.shot = _keep_picture(outcome)
 	results.build(outcome, report, Progress.refit, _title(), _board or lost, lost and not Progress.settings.get("combat_half_damage", false))
 	results.eased.connect(func(on: bool) -> void: Progress.set_setting("combat_half_damage", on))
 	results.leave.connect(_leave.bind(outcome))
 	results.again.connect(_again)
+
+
+# --- the picture of a won boss fight ---------------------------------------------------
+
+func _boss() -> String:
+	return str(Encounters.TABLE.get(_id, {}).get("boss", ""))
+
+
+func _picture_path(ending: String) -> String:
+	return main._photo_directory().path_join(BossPhotos.id_of(_boss()) + ending)
+
+
+## Packing a picture takes longer than a frame, so another thread does it.
+func _developed(picture: Image) -> void:
+	_drop_picture()
+	_picture = picture
+	DirAccess.make_dir_recursive_absolute(main._photo_directory())
+	_writing = WorkerThreadPool.add_task(_stage_picture.bind(picture, _picture_path("-new.png"), _picture_path("-new-original.png")))
+
+
+func _stage_picture(picture: Image, thumbnail: String, original: String) -> void:
+	_staged = main._save_bounded_photo_image(picture, original) and main._save_bounded_photo_image(main._prepare_photo_thumbnail(picture), thumbnail)
+
+
+## Both files are whole before either takes the place of the old picture, and they
+## keep their names, so an older save still finds a picture there.
+func _keep_picture(outcome: Dictionary) -> Dictionary:
+	var boss := _boss()
+	var line := "打贏%s了" % Enemies.body(boss).name
+	if fight.camera.moment == fight.camera.Moment.CAUGHT and not outcome.names.is_empty(): line = "%s回來了" % outcome.names[-1].name
+	var focus: Rect2 = fight.camera.focus
+	var shot := {"picture": _picture, "focus": focus, "caption": "%s　%s" % [Arenas.row(str(Encounters.TABLE[_id].arena)).name, line], "page": RegionRoutes.title(BossPhotos.region_of(boss)), "kept": false}
+	WorkerThreadPool.wait_for_task_completion(_writing)
+	_writing = -1
+	var known: bool = Progress.photos.has(BossPhotos.id_of(boss))
+	var kept := [_picture_path(".png"), _picture_path("-original.png")]
+	if _staged and DirAccess.rename_absolute(_picture_path("-new-original.png"), kept[1]) == OK and DirAccess.rename_absolute(_picture_path("-new.png"), kept[0]) == OK:
+		shot.kept = Progress.record_boss_photo(boss, kept[0], kept[1], focus.get_center().x / _picture.get_width())
+	if not shot.kept:
+		push_warning("The picture of '%s' could not be kept." % _id)
+		if not known: main._remove_photo_paths(kept)
+	_drop_picture()
+	return shot
+
+
+func _drop_picture() -> void:
+	if _writing >= 0: WorkerThreadPool.wait_for_task_completion(_writing)
+	_writing = -1
+	if _picture != null: main._remove_photo_paths([_picture_path("-new.png"), _picture_path("-new-original.png")])
+	_picture = null
+	_staged = false
 
 
 ## Names already given back stay given back, even when the player walks away.
@@ -343,5 +403,7 @@ func _walk_home(outcome: Dictionary) -> void:
 
 
 func _exit_tree() -> void:
+	if _writing >= 0: WorkerThreadPool.wait_for_task_completion(_writing)
+	_writing = -1
 	if is_instance_valid(main) and is_instance_valid(main.audio): main.audio.end_fight()
 	if is_instance_valid(cut) and cut.get_parent() == null: cut.free()

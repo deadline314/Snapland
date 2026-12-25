@@ -5,6 +5,8 @@ signal postcard_pinned(id: String)
 signal rift_requested(region: String, page: int)
 signal story_replay_requested(region: String)
 signal errand_replay_requested(region: String)
+## A photo the player wants to take to the sticker machine.
+signal decorate_requested(photo_id: String)
 ## A paged paper book over the existing photo and achievement records.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
@@ -31,6 +33,7 @@ const FoilSheen = preload("res://game/photo/foil_sheen.gd")
 const Stamps = preload("res://game/photo/stamp_book.gd")
 const IslandEventCatalog = preload("res://game/core/island_event_catalog.gd")
 const RiftCatalog = preload("res://game/core/rift_catalog.gd")
+const BossPhotos = preload("res://game/combat/data/boss_photos.gd")
 ## Each album category is a postage stamp of its own colour.
 const Homecomers = preload("res://game/world/homecomers.gd")
 const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "own": Paper.KEY_LIT, "time": Paper.PAPER, "fail": Paper.TEAL, "back": Paper.CORAL}
@@ -338,7 +341,7 @@ func _refresh_book() -> void:
 		return
 	_describe(_category_prompt())
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
-	_collection_state.visible = not any_photos and _category not in ["fail","own","back"]
+	_collection_state.visible = not any_photos and _category not in ["fail","own","back"] and (_region==Programme.REGION or BossPhotos.entries(_region,_progress.photos).is_empty())
 	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
 	_time_button.visible=_region=="welcome"
 	_back_button.visible=_region!=Programme.REGION
@@ -544,6 +547,8 @@ func _entries() -> Array[Dictionary]:
 	var entries: Array[Dictionary]=[]
 	match _category:
 		"normal":
+			# Photos of a fight, not cards: a boss nobody has beaten yet is not missing here.
+			if _progress != null: entries.append_array(BossPhotos.entries(_region, _progress.photos))
 			for game in _definitions:
 				var identity := GameCatalog.identity(str(game.get("id","")))
 				if identity.get("zone", "") != _region: continue
@@ -825,6 +830,9 @@ func _photo_tile(entry: Dictionary) -> Control:
 		tile.tooltip_text="翻看照片"
 	if collected and entry.has("story_errand"):
 		status.text="已收藏 · 工作"
+	if entry.has("boss"):
+		status.text="已收藏 · 頭目"
+		tile.tooltip_text="看大張的"
 	if entry.has("print_frame"):
 		status.text="閃亮版" if bool(entry.foil) else "自己印的"
 		tile.tooltip_text="放大看"
@@ -927,6 +935,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	if illustration: viewer.source_label = "存檔照片"
 	elif not original and texture != null: viewer.source_label = "拍貼本裡的那一格"
 	viewer.focus_resolver = _resolve_origin.bind(tile.name)
+	if entry.has("boss"): viewer.decorate = func(): decorate_requested.emit(photo_id)
 	viewer.setup(texture,str(entry.title),tile,replay,back)
 	modal_overlay.add_child(viewer)
 

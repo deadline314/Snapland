@@ -12,6 +12,8 @@ extends Control
 signal ended(result: Dictionary)
 ## The arena has drawn its first frames and may be revealed.
 signal warmed
+## A boss is beaten and the best picture of the fight is ready.
+signal developed(picture: Image)
 
 const Model = preload("res://game/combat/combat_model.gd")
 const Stage = preload("res://game/combat/stage/combat_stage.gd")
@@ -21,6 +23,7 @@ const Sound = preload("res://game/combat/combat_sound.gd")
 const Pad = preload("res://game/combat/combat_input.gd")
 const Rumble := preload("res://game/ui/pad_rumble.gd")
 const Quality = preload("res://game/combat/combat_quality.gd")
+const FightCamera = preload("res://game/combat/fight_camera.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
 const Names = preload("res://game/combat/data/missing_names.gd")
 const PauseCard = preload("res://game/combat/combat_pause.gd")
@@ -42,6 +45,8 @@ var model: Model
 var stage: Stage
 var hud: Hud
 var sound: Sound
+## Only a boss is photographed.
+var camera: FightCamera
 var encounter: Dictionary = {}
 var loadout: Dictionary = {}
 var phase := Phase.IDLE
@@ -118,6 +123,10 @@ func _build() -> void:
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture.material = _skin
 	add_child(_picture)
+	if has_boss() and not embedded:
+		camera = FightCamera.new()
+		add_child(camera)
+		camera.build(_view, _skin, level)
 	hud = Hud.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.accent = Color(str(stage.arena.row.accent))
@@ -227,6 +236,7 @@ func _rehearse() -> void:
 	stage.wrecks.burst(stage.hero_view, 1.0, false, Color.BLACK)
 	stage.wrecks._pool[0].node.position = Vector3(0, -40, 0)
 	stage.trails.clear()
+	if camera != null: camera.rehearse()
 
 
 func _advance(delta: float) -> void:
@@ -242,13 +252,22 @@ func _advance(delta: float) -> void:
 		if model.over and phase == Phase.FIGHT:
 			phase = Phase.OUTRO
 			_outro = OUTRO_WON if model.won else OUTRO_LOST
+			if model.won: _develop()
 	stage.present(clampf(_bank / STEP, 0.0, 1.0), minf(delta, 0.1) * stage.time_scale, delta)
+	if camera != null: camera.snap(model.hero, model.half.x)
 	hud.advance(delta)
 	if bool(loadout.get("teach", false)) and phase == Phase.FIGHT: _teach()
 	sound.charge(clampf(float(model.hero.charge) / 42.0, 0.0, 1.0) if model.hero.state == Model.State.CHARGE else 0.0)
 	if phase == Phase.OUTRO:
 		_outro -= delta
 		if _outro <= 0.0: _close(model.result())
+
+
+func _develop() -> void:
+	if camera == null: return
+	var picture: Image = await camera.develop()
+	# A picture that comes too late for the result page is not waited for.
+	if picture != null and is_inside_tree() and phase == Phase.OUTRO: developed.emit(picture)
 
 
 func _teach() -> void:
@@ -268,6 +287,7 @@ func _take(events: Array[Dictionary]) -> void:
 	if events.is_empty(): return
 	stage.take(events)
 	hud.take(events)
+	if camera != null: camera.watch(events, model.foes)
 	if not autopilot.is_valid(): _shake_pad(events)
 	for event in events:
 		match str(event.kind):
@@ -360,6 +380,7 @@ func unpause() -> void:
 func again() -> void:
 	_names.clear()
 	names_known = int(loadout.get("names_known", 0))
+	if camera != null: camera.forget()
 	_new_model()
 	stage.begin(model)
 	hud.begin(model, stage)

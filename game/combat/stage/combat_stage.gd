@@ -11,6 +11,7 @@ const Trails = preload("res://game/combat/stage/swing_trails.gd")
 const Bits = preload("res://game/combat/stage/bits.gd")
 const Wrecks = preload("res://game/combat/stage/wrecks.gd")
 const RuleProps = preload("res://game/combat/stage/rule_props.gd")
+const FightCamera = preload("res://game/combat/fight_camera.gd")
 const MARK = preload("res://game/combat/stage/mark.gdshader")
 const SHOT = preload("res://game/combat/stage/shot.gdshader")
 const FINDER = preload("res://game/combat/stage/viewfinder.gdshader")
@@ -100,6 +101,7 @@ func prepare(arena_id: String, quality: Dictionary, reduced: bool) -> void:
 	wrecks = Wrecks.new()
 	add_child(wrecks)
 	bits = Bits.new(int(quality.get("bits", 420)))
+	bits.layers = FightCamera.BITS_LAYER
 	bits.budget = float(quality.get("bit_budget", 1.0)) * (0.5 if calm else 1.0)
 	add_child(bits)
 	_light_tint = Color(str(arena.row.high)).lightened(0.55)
@@ -117,6 +119,7 @@ func prepare(arena_id: String, quality: Dictionary, reduced: bool) -> void:
 	_pool(_marks, MAX_MARKS, _flat_quad(), MARK, 3)
 	_pool(_shots, MAX_SHOTS, QuadMesh.new(), SHOT, 0)
 	_pool(_finders, 6, QuadMesh.new(), FINDER, 8)
+	for help: MeshInstance3D in _marks + _finders: help.layers = FightCamera.HELP_LAYER
 	_pool(_ghosts, GHOSTS + 1, hero_quad(), FIGHTER, 0)
 	for ghost in _ghosts:
 		var skin := ghost.material_override as ShaderMaterial

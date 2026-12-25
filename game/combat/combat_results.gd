@@ -12,6 +12,7 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
 const Contracts = preload("res://game/combat/data/contracts.gd")
+const ResultShot = preload("res://game/combat/result_shot.gd")
 const INK := Paper.INK
 const DIM := Paper.TEAL
 const PARTS := Color("#a4530f")
@@ -23,11 +24,15 @@ var outcome: Dictionary = {}
 var report: Dictionary = {}
 var ledger: Dictionary = {}
 var calm := false
+## A won boss fight leaves a picture: {picture, caption, page, kept}. Without one
+## the letter stands alone. Set before build().
+var shot: Dictionary = {}
 var _age := 0.0
 ## The dimmed fight and the album page, under the words this control draws.
 var _page: Control
 var _bar: HBoxContainer
 var _ease: CheckButton
+var _photo: ResultShot
 
 
 func _init() -> void:
@@ -48,6 +53,10 @@ func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: Str
 	_page.show_behind_parent = true
 	_page.draw.connect(_draw_page)
 	add_child(_page)
+	if not shot.is_empty():
+		_photo = ResultShot.new()
+		add_child(_photo)
+		_photo.show_picture(shot.picture, shot.focus, str(shot.caption), str(result.rank))
 	_bar = HBoxContainer.new()
 	_bar.add_theme_constant_override("separation", 14)
 	add_child(_bar)
@@ -74,6 +83,7 @@ func _place() -> void:
 	var unit := size.y / 720.0
 	_page.scale = Vector2.ONE * unit
 	_page.queue_redraw()
+	_place_photo()
 	_bar.scale = Vector2.ONE * unit
 	_bar.position = Vector2(size.x * 0.5 + 6.0 * unit, 560.0 * unit)
 	if _ease != null:
@@ -81,8 +91,20 @@ func _place() -> void:
 		_ease.position = Vector2(size.x * 0.5 - 336.0 * unit, 412.0 * unit)
 
 
+## In the middle of what the page leaves free on the left, smaller where that is narrow.
+func _place_photo() -> void:
+	if _photo == null or size.y < 2.0: return
+	var unit := size.y / 720.0
+	var free := size.x / unit * 0.5 - 60.0
+	_photo.scale = Vector2.ONE * unit * minf(1.0, (free - 40.0) / (ResultShot.PRINT.x + 24.0))
+	_photo.position = Vector2(free * 0.5 - (1.0 - _slide()) * 160.0, 356.0) * unit
+	_photo.modulate.a = _slide()
+	_photo.pressed = 1.0 if calm else clampf((_age - 0.34) / 0.14, 0.0, 1.0)
+
+
 func _process(delta: float) -> void:
 	_age += delta
+	if _age < 1.0: _place_photo()
 	if _age < 3.0: queue_redraw()
 	if _age < 0.3 and _page != null: _page.queue_redraw()
 
@@ -110,7 +132,8 @@ func _draw() -> void:
 	var card := _card(area)
 	var x := card.position.x + 34.0
 	_words(Vector2(x, 146), str(get_meta("title")), 26, INK, true)
-	if outcome.cleared: _draw_rank(Vector2(area.x * 0.5 - 250.0, 340), str(outcome.rank))
+	if _photo != null: pass
+	elif outcome.cleared: _draw_rank(Vector2(area.x * 0.5 - 250.0, 340), str(outcome.rank))
 	else: _words(Vector2(area.x * 0.5 - 330.0, 370), "斷線", 92, Color("#ff4a36"), true)
 	var y := 200.0
 	for row: Array in _numbers():
@@ -154,6 +177,8 @@ func _notes() -> Array:
 		var list := PackedStringArray()
 		for person: Dictionary in names.slice(0, 4): list.append(str(person.name))
 		notes.append(["回到名冊：%s%s" % ["、".join(list), " 等 %d 人" % names.size() if names.size() > 4 else ""], INK])
+	if shot.get("kept", false): notes.append(["照片收進拍貼本了，在%s那一頁。" % shot.page, FILM])
+	elif not shot.is_empty(): notes.append(["照片沒有存到。你再打贏一次，就會重新拍一張。", Paper.CORAL])
 	return notes.slice(0, 3)
 
 
