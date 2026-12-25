@@ -30,6 +30,7 @@ func _run() -> void:
 	check(baseline.points.any(func(point: Dictionary) -> bool: return point.id == "game-038"), "real skewer stand appears on east street chart")
 	_check_paving()
 	_check_scenery()
+	_check_tall_signs()
 	await _check_life()
 	var grill_stop := Vector2(9.15, 3.27)
 	var coin_stop := Vector2(World.COIN_ENTRY.x, World.COIN_ENTRY.z)
@@ -139,6 +140,18 @@ func _check_paving() -> void:
 		"continuous glints resume with motion restored")
 
 ## Landmarks, light budget and ground cover of the quarter.
+## Lettering read top to bottom keeps clear of the next letter, outline included,
+## and stays inside its board (ART-150).
+func _check_tall_signs() -> void:
+	var props: RefCounted = _world._scenery.props
+	check(not props._stacked.is_empty(), "the market hangs signs read from top to bottom")
+	for label: Label3D in props._stacked:
+		var letters := label.text.split("\n").size()
+		var pitch := label.get_aabb().size.y / label.pixel_size / letters
+		check(pitch >= label.font_size + label.outline_size - 1.0, "the letters of %s stand apart (%.1f px each)" % [label.text.replace("\n", ""), pitch])
+		check(label.get_aabb().size.y <= letters * props.TALL_LINE + 0.22, "%s stays inside its board" % label.text.replace("\n", ""))
+
+
 func _check_scenery() -> void:
 	for landmark in ["MarketNeon", "Scenery_lanterns", "Scenery_bystanders", "Scenery_cold:streak:neon", "Scenery_banners", "CoveredAlleyAwning", "MarketToutArm", "MarketRain0", "MarketRotisserie", "MarketParasol", "MarketFan0", "ValleyFloor", "SceneryDetail"]:
 		check(_world.has_node(landmark), "the market keeps its %s" % landmark)

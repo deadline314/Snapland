@@ -10,6 +10,9 @@ const Cold := preload("res://game/world/cold_kit.gd")
 const Props := preload("res://game/world/nightmarket_props.gd")
 const RAIN := preload("res://game/world/rain_sheet.gdshader")
 const STREET_Y := 0.2
+## Where the south street's cables meet the east rooms: high enough to pass over the
+## 窄巷會車 board instead of across it.
+const EAST_WIRE_Y := 5.9
 const QUARTER_Y := 0.18
 const VALLEY_Y := 0.08
 const TERRACE_Y := 0.36
@@ -353,7 +356,7 @@ func _build_poles_and_strings() -> void:
 		props.bulb_string(Vector3(side * 12.6, 3.7, 2.9), Vector3(side * 7.25, 2.55, 2.05), 0.5)
 		# Bundles of cable hang over the south street, clear of the game boards.
 		for strand in 4:
-			cold.cable(Vector3(side * 1.98, 3.7 + strand * 0.06, 4.69), Vector3(side * 11.75, 3.75 + strand * 0.35, 6.6 if side < 0.0 else 8.5), 0.5 + 0.2 * strand, 0.022 + 0.008 * (strand % 2))
+			cold.cable(Vector3(side * 1.98, 3.7 + strand * 0.06, 4.69), Vector3(side * 11.75, (3.75 if side < 0.0 else EAST_WIRE_Y) + strand * 0.35, 6.6 if side < 0.0 else 8.5), 0.5 + 0.2 * strand, 0.022 + 0.008 * (strand % 2))
 		for strand in 3: cold.cable(Vector3(side * 12.7, 5.2 + strand * 0.7, -1.6 + strand * 1.5), Vector3(side * 5.0, 3.6, -0.8 + strand * 1.2), 0.7 + 0.2 * strand, 0.03)
 	props.bulb_string(Vector3(-11.75, 3.75, 6.6), Vector3(-3.2, 3.2, 9.5), 0.5)
 

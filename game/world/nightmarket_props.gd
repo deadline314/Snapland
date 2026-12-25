@@ -38,7 +38,7 @@ const TRADES := ["典當", "押注", "借錢", "濾芯", "熱湯", "修手", "�
 const SIGN_GLYPH := 0.52
 const EMBLEM_CELL := 0.08
 ## Glyph pitch on a tall sign, top to bottom.
-const TALL_LINE := 0.47
+const TALL_LINE := 0.54
 ## Eight-by-eight pixel emblems, one per game. Letters pick the light colour.
 const EMBLEM_COLORS := {"c": MAGENTA, "m": CYAN, "p": PALE, "y": BULB, "r": ROSE, "v": VIOLET}
 const EMBLEMS := {
