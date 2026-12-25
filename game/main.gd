@@ -1967,7 +1967,7 @@ func _show_pause() -> void:
 		var key := _pause_action(stack,str(entry[0]),entry[1],str(entry[2]),str(entry[3]))
 		(key.get_node("CollageArt") as Collage.Item).fresh=entry.size()>4 and Progress.feature_is_new(str(entry[4]))
 	if session==null and world_region=="welcome" and Progress.has_feature("replay"):
-		_pause_action(stack,"重看船上那段",_show_boat_prologue,"PauseBoatPrologueButton","play")
+		_pause_action(stack,"重看開場",_show_boat_prologue,"PauseBoatPrologueButton","play")
 	if session==null and FirstLoop.leading(first_loop_state()):
 		_pause_action(stack,"跳過引導",_show_skip_guide,"PauseSkipGuideButton","play")
 	if session!=null:
