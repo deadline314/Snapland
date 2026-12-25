@@ -388,7 +388,7 @@ func _fill_closet(list: VBoxContainer) -> void:
 		"試穿不用錢，按「穿上」才會真的換掉。")
 
 func _fill_shop(list: VBoxContainer) -> void:
-	_fill_cards(list, Progress.wardrobe_items(), "挑一件看看，每一件都是印成拍貼的樣子。")
+	_fill_cards(list, Progress.wardrobe_items(), "挑一件看看，上面印的就是穿起來的樣子。")
 
 ## Every piece as the sticker it makes, the whole catalogue on one page.
 func _fill_cards(list: VBoxContainer, items: Array, guidance: String) -> void:
