@@ -48,7 +48,7 @@ const REGIONS := {
 		"night": {"sky": Color("#070914"), "fog": Color("#17162a"), "ambient": Color("#505a84"), "ambient_energy": 1.16, "sun_energy": 0.59, "glow": 0.46},
 	},
 	"circus": {
-		"day": {"sky": Color("#3f3a3c"), "fog": Color("#4c4341"), "fog_density": 0.0036, "ambient": Color("#80777a"), "ambient_energy": 0.74, "sun": Color("#e9e4dc"), "sun_energy": 1.46, "shadow_tint": Color("#2b1c22"), "saturation": 0.93, "contrast": 1.22, "vignette": 0.55},
+		"day": {"sky": Color("#5a5557"), "fog": Color("#645b59"), "fog_density": 0.0036, "ambient": Color("#a49b9e"), "ambient_energy": 1.3, "sun": Color("#f2ebdf"), "sun_energy": 2.9, "shadow_tint": Color("#2b1c22"), "saturation": 0.93, "contrast": 1.22, "vignette": 0.46},
 		"night": {"sky": Color("#0a080a"), "fog": Color("#17100f"), "ambient": Color("#746d78"), "ambient_energy": 0.98, "sun": Color("#b7c4d6"), "sun_energy": 0.5, "vignette": 0.44},
 	},
 	"toy": {
