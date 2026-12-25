@@ -459,6 +459,34 @@
    "loudest_100ms_lufs": -12.0,
    "true_peak_db": -3.1
   },
+  "record_out_1.wav": {
+   "sha256": "aac3cb2792519e9dd5f12e8473a1ddcdd459ca6116475232344956ddb034e311",
+   "bytes": 19448,
+   "seconds": 0.22,
+   "loudest_100ms_lufs": -30.0,
+   "true_peak_db": -13.1
+  },
+  "record_out_2.wav": {
+   "sha256": "2a7a2cd6de553087efd0a51cf5d8878dda2433b6877be4b835d87f61687f3b33",
+   "bytes": 19448,
+   "seconds": 0.22,
+   "loudest_100ms_lufs": -30.0,
+   "true_peak_db": -14.1
+  },
+  "record_out_3.wav": {
+   "sha256": "e6f628859926635bd433f0c6fa0e450664c3a5829d1362dfe5d7509bee582253",
+   "bytes": 19448,
+   "seconds": 0.22,
+   "loudest_100ms_lufs": -30.1,
+   "true_peak_db": -12.2
+  },
+  "record_out_4.wav": {
+   "sha256": "6d9bb513fa4fae8037452ee2caffd8919e485bbd9a39b0678a9680eab6875ba0",
+   "bytes": 19448,
+   "seconds": 0.22,
+   "loudest_100ms_lufs": -30.1,
+   "true_peak_db": -13.4
+  },
   "shutter_empty_1.wav": {
    "sha256": "22b691387f9ea9f7a795c298621c11120964db5d899b5d978e3bcb069f3388d5",
    "bytes": 15216,

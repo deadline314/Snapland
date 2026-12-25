@@ -18,7 +18,7 @@ func _initialize() -> void:
 	_check(sounds._streams.is_empty(), "nothing is loaded before it is needed")
 	sounds.warm()
 	_check(sounds._streams.is_empty() and not sounds._pending.is_empty(), "warming never blocks")
-	var all: Array = Bank.COMBAT.keys() + Bank.GAMES.keys() + Bank.STICKERS.keys() + Bank.TERMINAL.keys()
+	var all: Array = Bank.COMBAT.keys() + Bank.GAMES.keys() + Bank.STICKERS.keys() + Bank.STORY.keys() + Bank.TERMINAL.keys()
 	for id: StringName in all:
 		sounds.stop_all()
 		sounds._last_msec.clear()

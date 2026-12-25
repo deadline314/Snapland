@@ -100,7 +100,9 @@ func play_scene(id: String) -> void:
 			_check(not main.audio._dialogue_beep_player.playing, "choices do not repeat dialogue")
 		if who in ["糖姨","露露","團長"] and id == "party": take.mark("cast-" + str(step),true)
 		await pause_for(0.84)
-		_key(KEY_SPACE)
+		# The player presses this one 311 times (curtain_call.gd); here it is only heard.
+		if id == "finale" and step == panel.story.Beat.PRESSED: panel.skip_lines()
+		else: _key(KEY_SPACE)
 		for i in 30:
 			if not panel.busy: break
 			await get_tree().process_frame

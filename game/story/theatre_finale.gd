@@ -19,7 +19,9 @@ const PAGE_BY_ANSWER := {
 	"blank": "03:12　確認者：\n\n（空著。旁邊是票票的字：）\n他人就在這裡，不要再問了。",
 }
 const LOANS := ["拍貼機", "救生圈", "糖果", "燈籠", "魔術帽", "齒輪", "嫩芽", "床頭燈", "風箏", "膠捲"]
-## ORDERED to SWAPPED are the log, read one entry at a time over the stage.
+## ORDERED to SWAPPED are the log, read one entry at a time over the stage. At
+## PRESSED the player confirms the 311 names once more (confirm_run.gd); nothing
+## of that is kept, and whoever does not want to goes on to SLIP.
 enum Beat { INVITE, SCENERY, LENS, CALL, JOIN, ORDERED, PRESSED, SLIP, SWAPPED, CHOICE, SHUTTER, SIGNED, END }
 const LOG := [Beat.ORDERED, Beat.PRESSED, Beat.SLIP, Beat.SWAPPED]
 var beat := Beat.INVITE
@@ -95,7 +97,7 @@ func line() -> Array:
 		Beat.CALL: return ["小角", "我數了兩遍，都是 311 個。公司說少了 312 個，那還有一個在哪裡？", "叫主機出來"]
 		Beat.JOIN: return ["幕幕", "歡迎回來。您上次離開座位，是七年前的 03:12。", "你認錯人了"]
 		Beat.ORDERED: return ["幕幕", "03:08，總部要求刪除 312 筆資料。您當時的回覆是：『等一下』。", "然後呢"]
-		Beat.PRESSED: return ["幕幕", "之後四分鐘，沒有人回電給您。03:12 您按下確認，總共按了 311 次。", "……"]
+		Beat.PRESSED: return ["幕幕", "之後四分鐘，沒有人回電給您。03:12 您按下確認，總共按了 311 次。", "確認"]
 		Beat.SLIP: return ["票票", "312 號就是我。號碼牌我還留著，那天晚上沒有叫到我。", "最後一筆"]
 		Beat.SWAPPED: return ["幕幕", "是的。您把那一格改成了您自己，所以她留下來，您離職。", "看那一格"]
 		Beat.CHOICE: return ["幕幕", "這一格到今天還是空的。請問要補上嗎？補或不補都不會另外收費。", CHOICES[answer]]

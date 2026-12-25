@@ -556,6 +556,15 @@ def pen_loop(v: int, rng: np.random.Generator) -> np.ndarray:
     return np.fft.irfft(spectrum, len(t)) * (1 + 0.3 * rough / np.std(rough)).clip(0.25)
 
 
+@sound("record_out", 4, -30)
+def record_out(v: int, rng: np.random.Generator) -> np.ndarray:
+    """One small lamp behind one name goes off: a felt-covered key, the wire cooling down, nothing else."""
+    k = (1.0, 0.94, 1.05, 0.9)[v]
+    key = d.modal(0.07, [(300 * k, 0.012, 1), (790 * k, 0.007, 0.5), (1720 * k, 0.004, 0.2)], rng, 0.05)
+    wire = d.osc(d.curve(0.2, [(0, 880 * k), (0.06, 700 * k), (0.2, 415 * k)], True), 0.2) * d.decay(0.2, 0.045, 0.004)
+    return d.layer(0.22, (key, 0, 0), (click(rng, 1500, 0.001), 0, -9), (wire, 0.006, -9))
+
+
 # --- terminal ------------------------------------------------------------------
 
 @sound("ui_move", 4, -33)

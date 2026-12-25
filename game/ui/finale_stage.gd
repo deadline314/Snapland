@@ -2,7 +2,8 @@ extends "res://game/ui/ensemble_stage.gd"
 ## The shot looks out from the apron. When the director changes his
 ## mark the curtains close first, so nobody skates across the floor.
 ## While the register reads the log, the stage goes dark behind its 312
-## records: one square each, and the last one never went out by itself.
+## records: one small lamp behind one face each. The player puts 311 of them out;
+## the last one never goes out by itself.
 const Finale = preload("res://game/story/theatre_finale.gd")
 const SET := "res://assets/world/starlit-auditorium.webp"
 const ROW := "res://assets/characters/late-audience.webp"
@@ -29,12 +30,31 @@ const LOG_ROWS := [
 const LOG_DEPTH := {Finale.Beat.ORDERED: 2, Finale.Beat.PRESSED: 3, Finale.Beat.SLIP: 4, Finale.Beat.SWAPPED: 5}
 const RECORDS := 312
 const RECORD_COLUMNS := 24
+const FACES := "res://assets/ui/register-faces.webp"
+const FACE := Vector2(42, 60)
+const GRID := Vector2(678, 112)
+const PITCH := Vector2(24, 35)
+const SLOT := Vector2(21, 30)
+## The last card once everybody else is out, and nobody is in its way.
+const LAST_CARD := 3.0
+## Seconds a lamp takes to go cold.
+const COOLING := 0.55
 const AMBER := Color("#ffb347")
 const COLD := Color("#8fd0dc")
 const DEAD := Color("#26313c")
 const FRAME_SLOT := Rect2(548, 150, 184, 236)
 var _seen := -1
 var _time := 1.0
+## The cards lie on a layer of their own: photographs this small need a soft filter.
+var _grid: Control
+var _faces: Texture2D
+var _ticket: Texture2D
+## Where the ticket seller's head is in her own picture.
+var _last_face := Rect2()
+## How many records are out, and when each of them went.
+var _out := 0
+var _went := PackedFloat32Array()
+var _clock := 0.0
 
 
 func prepare(story: Finale, world: Node3D) -> void:
@@ -44,22 +64,51 @@ func prepare(story: Finale, world: Node3D) -> void:
 	audience = Art.open(ROW)
 	flats = Art.open(Art.FLATS)
 	loans = Art.open(LOANS)
+	_faces = _soft(Art.open(FACES))
+	_ticket = _soft(visitors.ticket)
+	_last_face = _head(_ticket)
+	_went.resize(RECORDS)
+	_grid = Control.new()
+	_grid.name = "Records"
+	_grid.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_grid.draw.connect(_draw_records)
+	_grid.hide()
+	add_child(_grid)
 
 
 func refresh() -> void:
 	if _seen != finale.beat:
 		_seen = finale.beat
-		var timed := _seen in [Finale.Beat.SCENERY, Finale.Beat.CALL, Finale.Beat.JOIN, Finale.Beat.PRESSED, Finale.Beat.SIGNED]
+		var timed := _seen in [Finale.Beat.SCENERY, Finale.Beat.CALL, Finale.Beat.JOIN, Finale.Beat.SIGNED]
 		_time = 0.0 if timed and not Paper.reduced_motion() else 1.0
-		set_process(_time < 1.0)
+		if _seen <= Finale.Beat.PRESSED: _out = 0
+		set_process(_time < 1.0 or _cooling())
+	_grid.visible = LOG_DEPTH.has(_seen)
+	_grid.queue_redraw()
 	queue_redraw()
+
+
+## This many names have been confirmed by now.
+func put_out(count: int) -> void:
+	for index in range(_out, mini(count, RECORDS - 1)): _went[index] = _clock if not Paper.reduced_motion() else -COOLING
+	_out = clampi(count, 0, RECORDS - 1)
+	if _cooling(): set_process(true)
+	_grid.queue_redraw()
+
+
+func _cooling() -> bool:
+	return _out > 0 and _clock - _went[_out - 1] < COOLING
 
 
 func _process(delta: float) -> void:
 	if delta <= 0.0 or not is_finite(delta): return
-	var duration := 0.45 if _seen == Finale.Beat.SCENERY else (2.4 if _seen == Finale.Beat.PRESSED else 1.05)
+	_clock += minf(delta, 0.1)
+	var duration := 0.45 if _seen == Finale.Beat.SCENERY else 1.05
 	_time = 1.0 if Paper.reduced_motion() else minf(1.0, _time + minf(delta, 0.1) / duration)
-	if _time >= 1.0: set_process(false)
+	if _time >= 1.0 and not _cooling(): set_process(false)
+	if _grid.visible: _grid.queue_redraw()
 	queue_redraw()
 
 
@@ -126,16 +175,65 @@ func _register(depth: int) -> void:
 		draw_string(font, Vector2(84, y), str(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(tone, 0.6))
 		draw_string(font, Vector2(176, y), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(tone, 0.6))
 		draw_string(font, Vector2(248, y), str(row[2]), HORIZONTAL_ALIGNMENT_LEFT, 390, 28, tone)
-	var gone := 0
-	if _seen == Finale.Beat.PRESSED: gone = int(roundf((RECORDS - 1) * _time))
-	elif _seen > Finale.Beat.PRESSED: gone = RECORDS - 1
-	for i in RECORDS:
-		var at := Vector2(694 + (i % RECORD_COLUMNS) * 21, 128 + (i / RECORD_COLUMNS) * 31)
-		var last := i == RECORDS - 1
-		var tone := DEAD if i < gone else COLD
-		if last and _seen >= Finale.Beat.SLIP: tone = AMBER
-		draw_rect(Rect2(at, Vector2(15, 22)), tone)
-		if last and _seen >= Finale.Beat.SLIP: draw_rect(Rect2(at - Vector2(5, 5), Vector2(25, 32)), AMBER, false, 2)
+
+
+func _draw_records() -> void:
+	_grid.draw_set_transform(Vector2.ZERO, 0, size / FRAME)
+	for i in RECORDS - 1: _record(i)
+	_last_record(_seen >= Finale.Beat.SLIP)
+
+
+func _place(index: int) -> Rect2:
+	return Rect2(GRID + Vector2(index % RECORD_COLUMNS, index / RECORD_COLUMNS) * PITCH, SLOT)
+
+
+## A face with the lamp behind it, or the empty place it leaves.
+func _record(index: int) -> void:
+	var area := _place(index)
+	var light := 1.0
+	if index < _out:
+		light = 1.0 - clampf((_clock - _went[index]) / COOLING, 0.0, 1.0)
+		_grid.draw_rect(area, Color(DEAD, 0.42))
+		_grid.draw_rect(area.grow(-0.5), Color(DEAD, 0.9), false, 1.0)
+		if light <= 0.0: return
+		# The wire glows once more before it is cold.
+		light *= light
+	var tone := COLD.lerp(AMBER, 1.0 - light) if index < _out else COLD
+	if index == _out and _seen == Finale.Beat.PRESSED: tone = COLD.lightened(0.62)
+	if _faces == null:
+		_grid.draw_rect(area, Color(tone, light))
+		return
+	_grid.draw_texture_rect_region(_faces, area, Rect2(Vector2(index % RECORD_COLUMNS, index / RECORD_COLUMNS) * FACE, FACE), Color(tone, light))
+
+
+## Number 312 is the ticket seller. Hers is the only face the register shows in
+## colour, and up close, once she has said so.
+func _last_record(told: bool) -> void:
+	var area := _place(RECORDS - 1)
+	if told: area = Rect2(area.end - area.size * LAST_CARD, area.size * LAST_CARD)
+	if told: _grid.draw_rect(area.grow(7), Color(0.02, 0.03, 0.05, 0.9))
+	_grid.draw_rect(area, Color("#dcd3b8") if told else COLD.darkened(0.2))
+	if _last_face.has_area(): _grid.draw_texture_rect_region(_ticket, area, _last_face, Color.WHITE if told else COLD)
+	if told: _grid.draw_rect(area.grow(3), AMBER, false, 3)
+
+
+## The same picture with smaller sizes of itself, for drawing it small.
+static func _soft(picture: Texture2D) -> Texture2D:
+	var image := picture.get_image() if picture != null else null
+	if image == null or image.is_empty(): return picture
+	if image.is_compressed(): image.decompress()
+	if image.has_mipmaps() or image.generate_mipmaps() != OK: return picture
+	return ImageTexture.create_from_image(image)
+
+
+## Head and chest of a standing picture, in the shape of a record.
+func _head(standing: Texture2D) -> Rect2:
+	var image := standing.get_image() if standing != null else null
+	if image == null or image.is_empty(): return Rect2()
+	var body := Rect2(image.get_used_rect())
+	var tall := body.size.y * 0.6
+	var wide := tall * SLOT.x / SLOT.y
+	return Rect2(body.get_center().x - wide * 0.5, maxf(0.0, body.position.y - tall * 0.05), wide, tall)
 
 
 ## Record 312 as a frame on the wall: the player's own face, or nothing.

@@ -1,6 +1,26 @@
 extends "res://game/ui/ensemble_panel.gd"
 const Finale = preload("res://game/story/theatre_finale.gd")
 const Stage = preload("res://game/ui/finale_stage.gd")
+const ConfirmRun = preload("res://game/story/confirm_run.gd")
+const Rumble := preload("res://game/ui/pad_rumble.gd")
+## The register's line is read before there is anything to press.
+const READING := 1.6
+## Once all 311 are out nothing answers any more: this long after somebody tried
+## again, or this long by itself, the ticket seller speaks.
+const SILENCE := 1.2
+const UNASKED := 3.4
+const MAY_HOLD := "按著「確認」不放也可以，放開就會停。"
+const CALM := "你按三下就好。"
+## Pad weights for one press, and for the ones that go by while a key is held.
+const NUDGE := [0.12, 0.22, 0.05]
+const TREMBLE := [0.06, 0.0, 0.04]
+const TREMBLE_EVERY := 5
+## The confirmations while they are being pressed; null at any other time.
+var run: ConfirmRun
+var _reading := 0.0
+var _quiet := 0.0
+var _hushed := false
+var _trembled := 0
 
 
 func _init() -> void:
@@ -12,12 +32,136 @@ func make_stage() -> Control:
 	return Stage.new()
 
 
+func setup(world: Node3D, sound: Node) -> void:
+	super(world, sound)
+	accept.button_down.connect(_press)
+	accept.button_up.connect(_let_go)
+	set_process(false)
+
+
 func caption(words: Array, tip: String) -> void:
 	var selecting: bool = story.beat in [Finale.Beat.SCENERY, Finale.Beat.CHOICE]
 	var skippable: bool = story.beat in [Finale.Beat.INVITE, Finale.Beat.JOIN, Finale.Beat.SIGNED] or Finale.LOG.has(story.beat)
+	if story.beat == Finale.Beat.PRESSED and run == null: _begin_run()
+	var pressing := run != null
+	if pressing and not run.done():
+		if run.calm: tip = CALM
+		elif run.runs(): tip = MAY_HOLD
+	leave.visible = not pressing
+	accept.visible = not pressing or _reading <= 0.0
 	say(words, tip, selecting, skippable)
+	_hush(Finale.LOG.has(story.beat) and story.beat >= Finale.Beat.PRESSED)
 	previous.tooltip_text = "上一區" if story.beat == Finale.Beat.SCENERY else Finale.CHOICES[0]
 	next.tooltip_text = "下一區" if story.beat == Finale.Beat.SCENERY else Finale.CHOICES[1]
+
+
+# --- The 311 confirmations ------------------------------------------------------------
+
+func _begin_run() -> void:
+	run = ConfirmRun.new()
+	run.calm = Paper.reduced_motion()
+	_reading = READING
+	_quiet = UNASKED
+	_trembled = 0
+	# A lamp going out is all there is to hear.
+	accept.set_meta(&"sound", "")
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	if run == null:
+		set_process(false)
+		return
+	if _reading > 0.0:
+		_reading -= delta
+		if _reading <= 0.0: _refresh()
+		return
+	_put_out(run.advance(delta), TREMBLE)
+	if not run.done(): return
+	_quiet -= delta
+	if _quiet <= 0.0: _end_run()
+
+
+func _press() -> void:
+	if run == null or _reading > 0.0: return
+	if run.done():
+		_quiet = minf(_quiet, SILENCE)
+		return
+	var could_hold := run.runs()
+	_put_out(run.press(), NUDGE)
+	if run.runs() != could_hold or run.done(): _refresh()
+
+
+func _let_go() -> void:
+	if run != null: run.let_go()
+
+
+func _put_out(count: int, weights: Array) -> void:
+	if count <= 0: return
+	stage.put_out(run.out)
+	audio.play_sfx("record_out")
+	_trembled += count
+	if weights == NUDGE or _trembled >= TREMBLE_EVERY:
+		_trembled = 0
+		Rumble.play(weights)
+	if run.done(): _refresh()
+
+
+## Nobody pressed this line up, so a key still held must not press the next one either.
+func _end_run() -> void:
+	run = null
+	set_process(false)
+	accept.remove_meta(&"sound")
+	accept.disabled = true
+	story.beat = Finale.Beat.SLIP
+	_refresh()
+
+
+## No music from the first name to the last line of that log.
+func _hush(on: bool) -> void:
+	if _hushed == on: return
+	_hushed = on
+	audio.set_music_suppressed(on)
+
+
+func _exit_tree() -> void:
+	if _hushed and is_instance_valid(audio) and audio.is_inside_tree(): audio.set_music_suppressed(false)
+
+
+## The confirming key counts when it goes down and when it is let go.
+func _input(event: InputEvent) -> void:
+	if run == null or not visible or not _confirms(event):
+		super(event)
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_echo(): return
+	if event.is_pressed(): _press()
+	else: _let_go()
+
+
+func _confirms(event: InputEvent) -> bool:
+	if not (event is InputEventKey or event is InputEventJoypadButton): return false
+	return event.is_action("interact") or event.is_action("ui_accept") or (event is InputEventKey and event.keycode == KEY_P)
+
+
+func _notification(what: int) -> void:
+	# The release of a held key goes to the other window.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT: _let_go()
+
+
+## These presses have a beginning and an end of their own (_press, _let_go).
+func confirm() -> void:
+	if run == null: super()
+
+
+## Out they go all at once, but what the ticket seller says after it stays.
+func skip_lines() -> void:
+	if run == null:
+		super()
+		return
+	stage.put_out(ConfirmRun.TOTAL)
+	audio.play_sfx("record_out")
+	_end_run()
 
 
 func cue() -> void:

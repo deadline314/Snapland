@@ -2,6 +2,7 @@ extends "res://game/review/ending_check.gd"
 const Finale = preload("res://game/story/theatre_finale.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
 const Pages = preload("res://game/story/script_pages.gd")
+const ConfirmRun = preload("res://game/story/confirm_run.gd")
 const Beat = Finale.Beat
 var reel: FileAccess
 
@@ -88,7 +89,8 @@ func run_finale() -> void:
 	_check(owner.story.beat == Beat.JOIN and scene.is_processing() != small, "call the director at the left edge")
 	await linger("join", 81)
 	for entry in Finale.LOG:
-		_key(KEY_SPACE)
+		if entry == Beat.SLIP: await press_all(owner)
+		else: _key(KEY_SPACE)
 		_check(owner.story.beat == entry, "read the log one entry at a time")
 		await linger("log-%d" % entry, 60)
 	_key(KEY_SPACE)
@@ -132,11 +134,117 @@ func run_finale() -> void:
 	_check(repeat.story.old_print and repeat.story.index == 6 and not repeat.story.signed(), "restore original scenery and answer")
 	for i in Beat.SHUTTER + 1:
 		if repeat.story.beat == Beat.SCENERY: _key(KEY_LEFT)
-		_key(KEY_SPACE)
+		if repeat.story.beat == Beat.PRESSED:
+			_pad(JOY_BUTTON_X)
+			_check(repeat.story.beat == Beat.SLIP and repeat.stage._out == ConfirmRun.TOTAL, "skipping puts all of them out and the ticket seller still speaks")
+		else: _key(KEY_SPACE)
 	_check(repeat.story.beat == Beat.SIGNED and Progress.photos[Finale.ID] == photo and FileAccess.get_sha256(photo.original_frames[0]) == original, "first negative survives replay")
 	_key(KEY_ESCAPE)
 	await _settle()
 	_check(main.modal_kind == "" and not main.world.blocked and main.ensemble_panel == null, "leave freely")
+	if not await enter_bow(): return
+	for i in Beat.PRESSED: _key(KEY_SPACE)
+	_check(main.ensemble_panel.story.beat == Beat.PRESSED and main.audio.is_music_suppressed(), "back at the log")
+	_key(KEY_ESCAPE)
+	await _settle()
+	_check(main.modal_kind == "" and not main.world.blocked and not main.audio.is_music_suppressed(), "leaving in the middle gives the music back")
+
+
+## The player presses the 311 names out: one by one, then with the key held.
+func press_all(owner: Control) -> void:
+	_test_pace()
+	var saved := FileAccess.get_sha256(save_path)
+	_check(not owner.accept.visible and not owner.leave.visible and main.audio.is_music_suppressed(), "the line first, and no music")
+	_key(KEY_SPACE)
+	_check(owner.run.out == 0, "nothing to press while it is read")
+	await _until(func() -> bool: return owner.accept.visible, 4000)
+	_check(owner.accept.visible and owner.accept.text == "確認" and owner.skip.visible, "one key, and the way past it")
+	for other: Button in [owner.leave, owner.previous, owner.next]: _check(not other.visible, "nothing else to press · " + other.name)
+	check_layout(owner)
+	await linger("press-ready", 20)
+	if small:
+		for press in ConfirmRun.CALM_PRESSES:
+			_check(owner.run.out == ceili(ConfirmRun.TOTAL * press / 3.0), "a third of them for one press · %d" % owner.run.out)
+			_key(KEY_SPACE)
+			check_layout(owner)
+		_check(owner.run.done() and not owner.stage.is_processing(), "three presses, and nothing fades")
+	else:
+		_key(KEY_SPACE)
+		_check(owner.run.out == 1, "the keyboard puts one out")
+		_pad(JOY_BUTTON_A)
+		_check(owner.run.out == 2, "the pad puts one out")
+		_click(owner.accept.get_global_rect().get_center())
+		_check(owner.run.out == 3 and owner.story.beat == Beat.PRESSED, "the mouse puts one out")
+		_key(KEY_ENTER)
+		await linger("press-first", 10)
+		_hold(KEY_SPACE, true)
+		await _until(func() -> bool: return owner.run.out > 5, 90)
+		_check(owner.run.out == 5, "holding does nothing yet: %d" % owner.run.out)
+		_hold(KEY_SPACE, false)
+		_hold(KEY_SPACE, true)
+		_check(owner.run.out == 6 and owner.hint.text.contains("放開"), "after a few presses holding is offered")
+		await _until(func() -> bool: return owner.run.out >= 90, 9000)
+		_hold(KEY_SPACE, false)
+		var stopped: int = owner.run.out
+		_check(stopped >= 90 and stopped < ConfirmRun.TOTAL, "a held key goes on by itself: %d" % stopped)
+		await linger("press-run", 90)
+		await _until(func() -> bool: return owner.run.out != stopped, 200)
+		_check(owner.run.out == stopped and owner.story.beat == Beat.PRESSED, "let go, and it stands still for as long as the player wants")
+		var button := owner.accept.get_global_rect().get_center() as Vector2
+		_mouse(button, true)
+		await _until(func() -> bool: return owner.run.done(), 20000)
+		_check(owner.run.done() and owner.run.out == ConfirmRun.TOTAL and owner.story.beat == Beat.PRESSED, "all but the last one: %d" % owner.run.out)
+		_mouse(button, false)
+	check_layout(owner)
+	await linger("press-done", 30)
+	if owner.run == null: return
+	_key(KEY_SPACE)
+	_check(owner.run.out == ConfirmRun.TOTAL and owner.story.beat == Beat.PRESSED and owner.stage._out == ConfirmRun.TOTAL, "the last one does not answer")
+	await _until(func() -> bool: return owner.story.beat != Beat.PRESSED, 4000)
+	_check(owner.story.beat == Beat.SLIP and owner.speaker.text == "票票" and owner.leave.visible and main.audio.is_music_suppressed(), "then the ticket seller speaks, still without music")
+	_check(FileAccess.get_sha256(save_path) == saved, "nothing of this is written down")
+
+
+## Six presses and a held key: about ten seconds, whatever the frame rate.
+func _test_pace() -> void:
+	for rate: float in [30.0, 60.0, 144.0]:
+		var run := ConfirmRun.new()
+		for press in ConfirmRun.SINGLES: run.press()
+		var seconds := 0.0
+		var early := 0
+		while not run.done() and seconds < 60.0:
+			run.advance(1.0 / rate)
+			seconds += 1.0 / rate
+			if seconds < 5.0: early = run.out
+		_check(seconds > 8.0 and seconds < 12.5 and early < ConfirmRun.TOTAL / 2, "held at %d a second it takes %.1f s and gets faster (%d in five)" % [rate, seconds, early])
+	var tapped := ConfirmRun.new()
+	for press in ConfirmRun.TOTAL + 5:
+		tapped.press()
+		tapped.let_go()
+	_check(tapped.out == ConfirmRun.TOTAL and tapped.presses == ConfirmRun.TOTAL, "one press for one name works all the way")
+
+
+func _until(done: Callable, frames: int) -> void:
+	for i in frames:
+		if done.call(): return
+		await get_tree().process_frame
+
+
+func _hold(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	get_viewport().push_input(event)
+
+
+func _mouse(at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = at
+	event.global_position = at
+	event.pressed = down
+	get_viewport().push_input(event, true)
 
 
 func enter_bow(button := "StartCurtainCall") -> bool:

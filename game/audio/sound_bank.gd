@@ -54,6 +54,10 @@ const STICKERS := {
 	&"sticker_print": {"takes": 2, "rank": 5, "gate": 200, "twin": 1, "bend": 0.1},
 	&"sticker_drop": {"takes": 2, "rank": 5, "gate": 200, "twin": 1, "bend": 0.3},
 }
+## A name of the shift register goes dark. Held down they come close together, and stay small.
+const STORY := {
+	&"record_out": {"takes": 4, "rank": 1, "gate": 24, "twin": 4, "bend": 0.35},
+}
 ## The hero's boots: one id per ground, always the first to give up a voice.
 const STEPS := {
 	&"step_stone": {"takes": 4, "rank": 0, "gate": 90, "twin": 2, "bend": 0.8},
@@ -79,6 +83,7 @@ static func rule(id: StringName) -> Dictionary:
 	if COMBAT.has(id): return COMBAT[id]
 	if GAMES.has(id): return GAMES[id]
 	if STICKERS.has(id): return STICKERS[id]
+	if STORY.has(id): return STORY[id]
 	if STEPS.has(id): return STEPS[id]
 	if TERMINAL.has(id): return TERMINAL[id]
 	return LOOPS.get(id, {})
