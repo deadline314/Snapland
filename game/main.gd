@@ -4265,7 +4265,8 @@ func _show_island_map() -> void:
 	for region: String in Errands.regions():
 		if _errand_target(region).is_finite(): map_panel.errand_marks.append(_errand_target(region))
 	var next: Vector3=next_stop().get("position",Vector3.INF)
-	if next.is_finite() and not map_panel.errand_marks.has(next): map_panel.errand_marks.append(next)
+	map_panel.errand_marks.erase(next)
+	map_panel.next=next_stop()
 	map_panel.here=world_region
 	map_panel.go_wanted.connect(_travel_to_region)
 	map_panel.walk_wanted.connect(_walk_from_map)

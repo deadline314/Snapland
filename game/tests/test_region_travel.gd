@@ -677,6 +677,15 @@ func _map_shows_the_way() -> void:
 	_check(main.next_stop().get("id","")!="walk", "the way there ends where it leads")
 	main.world.place_player(here)
 	main._refresh_quest_line()
+	main._show_island_map()
+	var chart: Control=main.overlay.find_child("IslandChartCanvas",true,false)
+	var stop: Dictionary=main.next_stop()
+	_check(stop.is_empty() or (chart.next==stop.position and _labels(main.overlay).contains(str(stop.text))), "the map opens on the next thing to do, in the note's own words")
+	chart.next=main.world.player.global_position+Vector3(1,0,0)
+	_check(absf(chart._lean(chart.project(chart.player)))>20.0, "the portrait steps aside for a flag beside it")
+	chart.next=Vector3.INF
+	_check(chart._lean(chart.project(chart.player))==0.0, "without a next stop the portrait stands over its point")
+	main._close()
 	await _frames(1)
 
 

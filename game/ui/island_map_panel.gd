@@ -86,6 +86,8 @@ class MapSurface extends Control:
 	## The roaming thief's rough whereabouts: {"center", "radius"}, empty when away.
 	var thief_area: Dictionary = {}
 	var errand_marks: Array = []
+	## The next thing to do, INF when there is none: a flag that says so.
+	var next := Vector3.INF
 	## Where an island event happens (the fireworks lookout): {"center", "radius"}.
 	var event_area: Dictionary = {}
 	var walk_chart := Rect2()
@@ -264,12 +266,12 @@ class MapSurface extends Control:
 			Paper.Board.ticks(get_canvas_item(), Rect2(point - Vector2.ONE * reach, Vector2.ONE * reach * 2.0), Paper.GOLD)
 			draw_rect(Rect2(point - Vector2.ONE * 3.0 * _unit, Vector2.ONE * 6.0 * _unit), Paper.GOLD)
 		if player.is_finite():
-			var point := project(player)
-			_draw_player(point)
+			_draw_player(project(player))
+		if next.is_finite(): _draw_next(project(next))
 
 	## The player's own face in a white frame, pinned by a point at its foot.
 	func _draw_player(point: Vector2) -> void:
-		var frame := Rect2(point + Vector2(-13, -34) * _unit, Vector2(26, 28) * _unit)
+		var frame := Rect2(point + Vector2(-13 + _lean(point), -34) * _unit, Vector2(26, 28) * _unit)
 		draw_rect(Rect2(frame.position + Vector2(1, 3) * _unit, frame.size), Paper.SHADOW)
 		draw_colored_polygon(PackedVector2Array([point, point + Vector2(-6, -8) * _unit, point + Vector2(6, -8) * _unit]), Color.WHITE)
 		draw_rect(frame, Color.WHITE)
@@ -281,6 +283,28 @@ class MapSurface extends Control:
 		var fit := minf(inside.size.x / head.size.x, inside.size.y / head.size.y)
 		var extent := head.size * fit
 		draw_texture_rect_region(doll, Rect2(inside.get_center().x - extent.x * 0.5, inside.end.y - extent.y, extent.x, extent.y), head)
+
+	## How far the portrait steps aside for the flag of the next stop beside it.
+	func _lean(point: Vector2) -> float:
+		if not next.is_finite(): return 0.0
+		var gap := (project(next) - point) / _unit
+		if absf(gap.x) > 26.0 or gap.y < -44.0 or gap.y > 10.0: return 0.0
+		return -24.0 if gap.x >= 0.0 else 24.0
+
+	## The flag of the next stop, over everything else and with its name on it.
+	func _draw_next(point: Vector2) -> void:
+		_draw_errand(point)
+		var font := Paper.font()
+		var type := ceili(14.0 * Paper.text_scale() * _unit)
+		var wide := font.get_string_size("下一步", HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
+		var plate := Rect2(point + Vector2(10.0 * _unit, -type * 0.65), Vector2(wide + 8.0 * _unit, type * 1.3))
+		# On the side the portrait has left free, unless the chart ends there.
+		var left := player.is_finite() and _lean(project(player)) > 0.0
+		if left or plate.end.x > walk_chart.end.x - 2.0 * _unit: plate.position.x = point.x - 10.0 * _unit - plate.size.x
+		if plate.position.x < walk_chart.position.x: plate.position.x = point.x + 10.0 * _unit
+		draw_rect(Rect2(plate.position + Vector2(1, 2) * _unit, plate.size), Paper.SHADOW)
+		draw_rect(plate, Paper.GOLD)
+		draw_string(font, plate.position + Vector2(4.0 * _unit, type * 1.0), "下一步", HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.ON_ACCENT)
 
 	## A resident errand's next stop: a faint square (it is only roughly there) and a flag.
 	func _draw_errand(point: Vector2) -> void:
@@ -329,6 +353,8 @@ var thief_area: Dictionary = {}
 var errand_marks: Array = []
 ## The running island event's spot (see IslandEvents.map_area); empty hides it.
 var event_area: Dictionary = {}
+## The next thing to do as the note on the walk says it: {"point", "position", "text"}.
+var next: Dictionary = {}
 ## The region the walker stands in; there is no going to where one already is.
 var here := "welcome"
 var _go: Button
@@ -413,6 +439,7 @@ func _ready() -> void:
 	_canvas.thief_area = thief_area
 	_canvas.errand_marks = errand_marks
 	_canvas.event_area = event_area
+	_canvas.next = next.get("position", Vector3.INF)
 	_canvas.resized.connect(_layout_map_buttons)
 	frame.add_child(_canvas)
 	_normal_style = _map_button_style(false, false)
@@ -467,7 +494,7 @@ func _ready() -> void:
 		_walk.name = "MapWalkButton"
 		_walk.tooltip_text = "左上角的箭頭會指到那裡"
 		for action: Button in [_go, _walk]: action.custom_minimum_size = Vector2(150, 44)
-	_select_hub()
+	_select_next()
 	_layout_map_buttons()
 
 ## What the marks mean. A small window has one line for it, so there it leaves out
@@ -478,7 +505,7 @@ func _legend_words(brief: bool) -> String:
 	words.append("相機：還沒拍過" if brief else "相機：還沒拍過的設施")
 	if not brief: words.append_array(["淺線：迎賓大道", "灰線：海岸環線"])
 	if not thief_area.is_empty(): words.append("紅圈：怪盜在這附近")
-	if not errand_marks.is_empty(): words.append("小旗：下一步" if brief else "小旗：下一步要去的地方")
+	if not errand_marks.is_empty() or not next.is_empty(): words.append("小旗：下一步" if brief else "小旗：下一步要去的地方")
 	if not event_area.is_empty(): words.append("金十字：島上活動")
 	return "　".join(words)
 
@@ -658,6 +685,23 @@ func _position(point_id: String) -> Vector3:
 func _bearing(point: Vector3) -> String:
 	const BEARINGS := ["東", "東南", "南", "西南", "西", "西北", "北", "東北"]
 	return BEARINGS[posmod(roundi((Vector2(point.x, point.z) - IslandShape.CENTER).angle() / (TAU / 8.0)), 8)]
+
+## The map opens on what the note says to do next; without one, on the pier.
+func _select_next() -> void:
+	if next.is_empty() or not (next.position as Vector3).is_finite():
+		_select_hub()
+		return
+	var point := str(next.point)
+	for button: Button in _stations + _gates:
+		if str(button.name) not in ["MapStop_" + point, "MapGate_" + point.trim_prefix("gate:")]: continue
+		(button.get_meta("select") as Callable).call()
+		_detail_text.text = "下一步：%s\n%s" % [str(next.text), _detail_text.text]
+		return
+	_canvas.select(next.position)
+	_offer("", "", "")
+	_show_photo("welcome", "")
+	_detail_title.text = "下一步"
+	_detail_text.text = str(next.text)
 
 ## The buttons for the chosen place: `region` to be there at once, `point` to be led.
 func _offer(region: String, point: String, words: String) -> void:
