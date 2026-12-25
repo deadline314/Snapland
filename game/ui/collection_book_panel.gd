@@ -645,7 +645,7 @@ func _game_entry(game: Dictionary, identity: Dictionary, devil: bool) -> Diction
 	var photo_id: String = identity.devil_photo_id if devil else identity.photo_id
 	var instructions := ("條件："+str(game.devil_hint)) if devil else "玩到結束就會有，輸了也算。"
 	if not devil and bool(game.get("arcade",false)): instructions="拿到銅牌就會有。"
-	instructions += "｜%s · %s · %s" % [RegionRoutes.title(identity.zone),game.name,photo_id]
+	instructions += "｜"+RegionRoutes.title(identity.zone)
 	if _progress.photos.has(photo_id):
 		var record: Dictionary = _progress.photos[photo_id]
 		instructions += "｜"+("這張是補拍的" if record.get("acquisition_method","")=="retake" else "這張是玩到的")

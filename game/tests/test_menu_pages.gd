@@ -153,10 +153,24 @@ func _check_page_buttons() -> void:
 	book._set_category("own")
 	await _frames(3)
 	_check(absf(turns[0].global_position.x - place) < 1.0, "the page buttons stay where they were")
+	_check_words(book)
+	book._set_category("own")
+	await _frames(1)
 	_check(not areas.visible, "the player's own prints do not")
 	book._set_category("devil")
 	_check(areas.visible, "and it comes back")
 	_main._close()
+
+
+## What the album says about a sticker is for the player: no names from the program,
+## and the game is named once.
+func _check_words(book: Control) -> void:
+	for kind: String in ["normal", "devil", "back", "time", "fail"]:
+		book._set_category(kind)
+		for entry: Dictionary in book._entries():
+			var words := str(entry.title) + "｜" + str(entry.instructions)
+			_check(not words.contains("photo-") and not words.contains("-game-"), "plain words: " + words)
+			if entry.has("game_id"): _check(words.count(str(entry.title).get_slice(" · ", 0)) == 1, "named once: " + words)
 
 
 ## The line under the stamp or the pen names one device and fits its strip.

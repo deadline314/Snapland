@@ -513,7 +513,7 @@ func _check_main_album_host() -> void:
 			await _frames(8)
 			var settled_capacity: int = album.call("_page_capacity")
 			await _frames(8)
-			_check(album.call("_page_capacity")==settled_capacity and album._photo_details.text.contains("photo-welcome-game-1") and album._photo_details.text.contains("補拍的"), "selected retake detail survives stable responsive capacity at "+str(physical_size))
+			_check(album.call("_page_capacity")==settled_capacity and album._photo_details.text.contains((selected.find_child("AlbumPhotoTitle",true,false) as Label).text) and album._photo_details.text.contains("補拍的"), "selected retake detail survives stable responsive capacity at "+str(physical_size))
 			_check_album_card_geometry(album,"filled",physical_size)
 	get_window().size=Vector2i(800,600)
 	await _frames(8)
