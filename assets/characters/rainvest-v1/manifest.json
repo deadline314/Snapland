@@ -1951,5 +1951,53 @@
       "png_sha256": "529f4da23a30fea75ff74d7710561266202aaa5e084df74d870934d6cb07045f"
     }
   ],
-  "encoding": "png_bytes_without_import_conversion"
+  "encoding": "png_bytes_without_import_conversion",
+  "portraits": {
+    "wave": {
+      "path": "res://assets/characters/rainvest-v1/portrait-wave.pngdata",
+      "png_sha256": "68b4cf57de90996e5f4fc47b5dff1e8b29309bfaf08cb3b6073475d408907c86"
+    },
+    "photograph": {
+      "path": "res://assets/characters/rainvest-v1/portrait-photograph.pngdata",
+      "png_sha256": "738d23048c17894d3c448d08fb656f62ba8daf8323b430480534bfc97a2ca278"
+    },
+    "interact": {
+      "path": "res://assets/characters/rainvest-v1/portrait-interact.pngdata",
+      "png_sha256": "bfed22445e55f771bbcb6cecb861fb5eac3e76a438b7cd28993163406969da58"
+    }
+  },
+  "photos": {
+    "cheer": {
+      "path": "res://assets/characters/rainvest-v1/photo-cheer.pngdata",
+      "png_sha256": "fb8b34560cf6dd2301c0cb1d023cc2b37b6010f2f16dd8ef1af7cf58c9b5f930"
+    },
+    "wave": {
+      "path": "res://assets/characters/rainvest-v1/photo-wave.pngdata",
+      "png_sha256": "9892107545b6bfbfa67bd8bcad4b257d6ab68276ae527131211ab04c01939c29"
+    },
+    "camera": {
+      "path": "res://assets/characters/rainvest-v1/photo-camera.pngdata",
+      "png_sha256": "52b90ac062f01b6c9453fc328ddfebe34266b4ac8e109a44a785f6ce129f68e8"
+    },
+    "duck": {
+      "path": "res://assets/characters/rainvest-v1/photo-duck.pngdata",
+      "png_sha256": "a27cb7c9dc8604e88ff4af3c5757a295e8d1cef1d95e0d20384b8daa5fce6dfc"
+    },
+    "shy": {
+      "path": "res://assets/characters/rainvest-v1/photo-shy.pngdata",
+      "png_sha256": "fe3986b31f0aac10677230b3fe749b985b008c6998f159ca761a92a2f8159d3e"
+    },
+    "plain": {
+      "path": "res://assets/characters/rainvest-v1/photo-plain.pngdata",
+      "png_sha256": "851cac848fd86e4d2d9e0fc0123311cac55ce002d9f190b9df3b37f279768332"
+    },
+    "caught": {
+      "path": "res://assets/characters/rainvest-v1/photo-caught.pngdata",
+      "png_sha256": "09f9a78d52333a71ddecafcfc36c98cb9c80b8ba9a56eed5a96b8d6ac61db99e"
+    },
+    "sit": {
+      "path": "res://assets/characters/rainvest-v1/photo-sit.pngdata",
+      "png_sha256": "8d173a0d8aa5d26cfd66fbe011d98bca317eff6ce955ecfee1808e87cce24e6b"
+    }
+  }
 }

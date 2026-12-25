@@ -27,6 +27,8 @@ func _initialize() -> void:
 	var rows: Array=manifest.frames
 	var unique_hashes := {}
 	for row in rows: unique_hashes[row.png_sha256] = true
+	for group in [manifest.portraits, manifest.photos]:
+		for title in group: unique_hashes[group[title].png_sha256] = true
 	check(family.cache_snapshot().verified_decodes == unique_hashes.size(), "Preflight decoded identical PNG bytes more than once")
 	var initial_source: Image=avatar.original_garment_pose(rows[0].action,rows[0].direction,int(rows[0].frame))
 	var original_hash := avatar.head_source_signature(initial_source)

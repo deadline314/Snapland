@@ -19,6 +19,11 @@ var _verified_files: Dictionary = {}
 var _decoded_hashes: Dictionary = {}
 var _legacy_signature := ""
 var _records: Dictionary = {}
+## "portrait/wave": the old portraits that serve every slanting direction.
+## "photo/wave": collar and front of the vest, for the poses of a sticker.
+var _extras: Dictionary = {}
+var _extra_names: Array = []
+var _pending_extras: Dictionary = {}
 var _layers: Dictionary = {}
 var _layer_order: Array[String] = []
 var _verified_decodes := 0
@@ -57,8 +62,14 @@ func prepare(avatar: RefCounted, budget_usec: int) -> void:
 	while _pending.size() < _rows.size():
 		if not _validate_row(avatar, _rows[_pending.size()]): return
 		if budget_usec > 0 and Time.get_ticks_usec() >= deadline: return
+	while not _extra_names.is_empty():
+		if not _validate_extra(str(_extra_names.back())): return
+		_extra_names.pop_back()
+		if budget_usec > 0 and Time.get_ticks_usec() >= deadline: return
 	_records = _pending
+	_extras = _pending_extras
 	_pending = {}
+	_pending_extras = {}
 	_reset_scan()
 	_checked = true
 	_ready = true
@@ -75,6 +86,8 @@ func _reset_scan() -> void:
 	_rows.clear()
 	_expected.clear()
 	_pending.clear()
+	_extra_names.clear()
+	_pending_extras = {}
 	_verified_files.clear()
 	_decoded_hashes.clear()
 	_legacy_signature = ""
@@ -101,7 +114,21 @@ func _begin(avatar: RefCounted) -> bool:
 	if expected.size()!=216 or rows.size()!=expected.size(): return _reject("Incomplete garment family")
 	_expected = expected
 	_rows = rows
+	for kind: String in ["portrait", "photo"]:
+		var group: Variant = parsed.get(kind + "s", {})
+		if not group is Dictionary: return _reject("Invalid garment extras")
+		for title: String in group:
+			if not group[title] is Dictionary: return _reject("Invalid garment extra: " + title)
+			_pending_extras[kind + "/" + title] = {"path": str(group[title].get("path", "")), "sha256": str(group[title].get("png_sha256", ""))}
+	_extra_names = _pending_extras.keys()
 	return true
+
+
+func _validate_extra(title: String) -> bool:
+	var record: Dictionary = _pending_extras[title]
+	if not record.path.begins_with("res://assets/characters/rainvest-v1/") or not record.path.ends_with(".pngdata") or ".." in record.path:
+		return _reject("Invalid garment image path: " + title)
+	return _verified_layer(record, title) != null
 
 
 func _validate_row(avatar: RefCounted, row: Variant) -> bool:
@@ -139,16 +166,30 @@ func _validate_row(avatar: RefCounted, row: Variant) -> bool:
 	return true
 
 
-func apply(avatar: RefCounted, target: Image, action: String, direction: String, frame: int, height: int = CANVAS.y) -> bool:
+## `photo` is the pose of a sticker, whose front is yellow as well.
+func apply(avatar: RefCounted, target: Image, action: String, direction: String, frame: int, height: int = CANVAS.y, photo := "") -> bool:
 	if not ready(avatar) or target == null or target.get_size() != CANVAS: return false
 	var key := _key(action,direction,frame)
-	if not _records.has(key): return false
+	if not _records.has(key): key = "portrait/" + action
+	var front := _extra_or_cel("photo/" + photo) if _extras.has("photo/" + photo) else null
+	var layer := _extra_or_cel(key)
+	if layer == null: return false
+	if front != null: target.blend_rect(front, Rect2i(Vector2i.ZERO, CANVAS), Vector2i.ZERO)
+	# On extended walk cels the hem is composited once, after the boots.
+	var clip := Vector2i(CANVAS.x, clampi(height, 0, CANVAS.y))
+	target.blend_rect(layer, Rect2i(Vector2i.ZERO, clip), Vector2i.ZERO)
+	return true
+
+
+func _extra_or_cel(key: String) -> Image:
+	var record: Dictionary = _records.get(key, _extras.get(key, {}))
+	if record.is_empty(): return null
 	var layer: Image = _layers.get(key)
 	if layer == null:
 		# Recheck on an eviction/reload too. A resource which changed after
 		# preflight invalidates the complete family before touching the target.
-		layer = _verified_layer(_records[key],key)
-		if layer == null: return false
+		layer = _verified_layer(record,key)
+		if layer == null: return null
 		_layers[key] = layer
 	else:
 		_cache_hits += 1
@@ -156,10 +197,7 @@ func apply(avatar: RefCounted, target: Image, action: String, direction: String,
 	_layer_order.append(key)
 	while _layer_order.size() > DECODED_CACHE_LIMIT:
 		_layers.erase(_layer_order.pop_front())
-	# On extended walk cels the hem is composited once, after the boots.
-	var clip := Vector2i(CANVAS.x, clampi(height, 0, CANVAS.y))
-	target.blend_rect(layer, Rect2i(Vector2i.ZERO, clip), Vector2i.ZERO)
-	return true
+	return layer
 
 ## Reuse exactly the same validated cloth over extended walk exposures.
 func layer_for(action: String, direction: String, frame: int) -> Image:
@@ -219,6 +257,7 @@ func _reject(message: String) -> bool:
 	_reset_scan()
 	diagnostics.append(message)
 	_records.clear()
+	_extras.clear()
 	clear_cache()
 	_ready = false
 	return false

@@ -66,5 +66,37 @@ func _initialize() -> void:
 		var file:=FileAccess.open(path,FileAccess.WRITE);file.store_string(JSON.stringify(bad));file.close()
 		var rejected=Overlays.new(path)
 		check(not rejected.ready(avatar),"Unsafe family accepted: "+kind)
+	_check_every_pose(avatar, parent)
 	if failures==0: print("PASS: garment overlay preserves 216 original compositions; missing last cel falls back across all eight directions")
 	quit(1 if failures else 0)
+
+
+## Whatever the player does, and in every pose of the sticker machine, what they wear is there.
+func _check_every_pose(avatar: RefCounted, parent: String) -> void:
+	const Poses := preload("res://game/photo/pose_book.gd")
+	const Clothes := preload("res://game/core/wardrobe_catalog.gd")
+	for action: String in Avatar.ACTIONS + ["idle", "walk"]:
+		for direction: String in Avatar.WALK_DIRECTIONS:
+			var bare: Image = avatar.texture({}, {}, direction, 0, action).get_image()
+			check(avatar.texture({}, {"outfit": Overlays.OUTFIT}, direction, 0, action).get_image().get_data() != bare.get_data(), "The vest is gone in %s/%s" % [action, direction])
+	for pose: String in Poses.POSES:
+		var plain: Image = Poses.texture(pose, {}, {}).get_image()
+		for item: Dictionary in Clothes.ITEMS:
+			var worn: Image = Poses.texture(pose, {}, {item.slot: item.id}).get_image()
+			if item.id in ["outfit-tide", "hat-none"]: continue
+			check(worn.get_data() != plain.get_data(), "%s is not to be seen in the pose %s" % [item.id, pose])
+		var vest: Image = Poses.texture(pose, {}, {"outfit": Overlays.OUTFIT}).get_image()
+		var yellow := 0
+		# What a sticker shows: everything above the belt.
+		for y in range(140, 250):
+			for x in vest.get_width():
+				var tone := vest.get_pixel(x, y)
+				if tone.a > 0.5 and tone.r > 0.75 and tone.g > 0.45 and tone.b < 0.4 and tone.r - tone.b > 0.45: yellow += 1
+		check(yellow > 220, "The vest is hardly seen on a sticker: %s, %d" % [pose, yellow])
+	var bad: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Overlays.MANIFEST_PATH))
+	bad.photos.wave.png_sha256 = "0".repeat(64)
+	var path := parent.path_join("photo.json")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(bad))
+	file.close()
+	check(not Overlays.new(path).ready(avatar), "Unsafe family accepted: photo")

@@ -324,8 +324,10 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 	# A rejected family must bypass previously composed dressed textures too.
 	# Validation stays lazy for all other outfits and authoring-only views.
 	var garment_cache_tag := ""
+	# A sticker shows the front of the vest; on the island only its hem changes.
+	var photo_pose := str(equipped.get("photo", "")) if garment_selected else ""
 	if garment_selected and not inspect_authored_idle_sources:
-		garment_cache_tag = ":fabric:%d:%s" % [garment_overlays.get_instance_id(),garment_overlays.ready(self)]
+		garment_cache_tag = ":fabric:%d:%s" % [garment_overlays.get_instance_id(),garment_overlays.ready(self)] + (":photo:" + photo_pose if not photo_pose.is_empty() else "")
 	# Fabric is applied after the original body palette, before hair and hats.
 	var body_outfit := "outfit-tide" if garment_selected else outfit
 	var hat := str(equipped.get("hat", "hat-none"))
@@ -455,7 +457,7 @@ func texture(appearance: Dictionary, equipped: Dictionary, direction: String = "
 		var garment_direction := safe_direction if legacy_source.is_empty() else requested_direction
 		var fabric_frame := idle_frame if registered_idle else walk_frame if safe_action == "walk" else safe_frame
 		var fabric_height := BoardwalkSteps.CLOTH.position.y if stride else image.get_height()
-		garment_overlays.apply(self, image, safe_action, garment_direction, fabric_frame, fabric_height)
+		garment_overlays.apply(self, image, safe_action, garment_direction, fabric_frame, fabric_height, photo_pose)
 	if has_hair_overlay:
 		face_backdrop = image.duplicate()
 		source_hair_mask = source_metrics.source_hair_mask
