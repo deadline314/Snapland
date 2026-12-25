@@ -30,7 +30,7 @@
 
 - Blocks：MAIN-130
 - Blocked by：無
-- Related：MAIN-121、MAIN-122、ST-30
+- Related：MAIN-121、MAIN-122、ST-30、MAIN-131
 
 ---
 
