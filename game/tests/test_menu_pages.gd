@@ -7,6 +7,8 @@ const MainScene = preload("res://game/main.tscn")
 const Release = preload("res://game/tests/audio_playback_release.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Machine = preload("res://game/photo/sticker_machine.gd")
+const Names = preload("res://game/combat/data/missing_names.gd")
+const Results = preload("res://game/combat/combat_results.gd")
 
 var _checks := 0
 var _failures: Array[String] = []
@@ -34,6 +36,8 @@ func _run() -> void:
 	await _check_ticket()
 	await _check_map()
 	await _check_album()
+	await _check_register()
+	_check_names_after_a_fight()
 	await _check_tasks()
 	await _check_page_buttons()
 	await _check_pen_words()
@@ -120,6 +124,64 @@ func _check_album() -> void:
 	book.select_first()
 	await _button(JOY_BUTTON_B)
 	_check(_main.modal_kind == "", "B leaves the album")
+
+
+## Everybody a camera brought back in a fight, in one place; the others stay unnamed.
+func _check_register() -> void:
+	var fights: int = Progress.refit.get("fights", 0)
+	for row: Array in [[0, 0], [0, 1], [7, 3], [Names.TOTAL, 90]]:
+		Progress.refit.names = row[0]
+		Progress.refit.fights = row[1]
+		_main._show_album()
+		await _frames(6)
+		var book: Node = _main.overlay.find_child("AlbumCategoryTabs", true, false).get_parent()
+		var tab := _main.overlay.find_child("AlbumTab_register", true, false) as Button
+		_check(tab.visible == (row[1] > 0), "the register is there from the first fight on: %s" % [row])
+		if tab.visible:
+			tab.pressed.emit()
+			await _frames(6)
+			_check(book.pages == ceili(Names.TOTAL / 10.0) and book._page == maxi(0, row[0] - 1) / 10, "it opens where the last one came back: page %d of %d" % [book._page + 1, book.pages])
+			_check(str(book._photo_details.text).contains(str(Names.TOTAL - row[0]) if row[0] in range(1, Names.TOTAL) else "都回來了" if row[0] > 0 else "打架"), "it says how many are left: " + str(book._photo_details.text))
+			var named := 0
+			var asked := 0
+			while book._page > 0: await _button(JOY_BUTTON_LEFT_SHOULDER)
+			for page in book.pages:
+				var shown: Array = book._spread.get_children().filter(func(sheet: Control) -> bool: return sheet.visible)
+				_check(shown.size() == mini(2, book._spread.get_child_count() - page * 2), "two sheets on page %d" % (page + 1))
+				for sheet: Control in shown:
+					for index in range(sheet.first, mini(sheet.first + 5, Names.TOTAL)):
+						asked += 1
+						var person: Dictionary = sheet.person(index)
+						if not person.is_empty(): named += 1
+						_check(person.is_empty() == (index >= row[0]) and str(sheet.accessibility_name).contains(Names.person(index).name) == (index < row[0]), "nobody is named before they are back: %d" % index)
+				if row[0] == 7: break
+				if page + 1 < book.pages: await _key(KEY_E)
+			_check(named == row[0] and (row[0] == 7 or asked == Names.TOTAL), "everybody has a place: %d of %d" % [named, asked])
+			_check(not (book.get_node("AlbumPageControls/AlbumRegionSelector") as Control).visible, "the register belongs to no district")
+		_main._close()
+		await _frames(3)
+	var posts := {}
+	for index in Names.TOTAL: posts[Names.person(index).post] = true
+	_check(posts.size() == Names.POST.size() and posts.keys().all(func(post: String) -> bool: return post in Names.POST), "every place of work has its picture")
+	Progress.refit.names = 0
+	Progress.refit.fights = fights
+
+
+## The page after a fight has room and time for the line on the small card.
+func _check_names_after_a_fight() -> void:
+	for count in [0, 1, 3, 6]:
+		for shot: Dictionary in [{}, {"kept": true, "page": "海港"}]:
+			var page := Results.new()
+			var people := []
+			for index in count: people.append(Names.person(index))
+			page.outcome = {"names": people}
+			page.report = {"new_best": true}
+			page.shot = shot
+			var lines: Array = page._notes().map(func(note: Array) -> String: return note[0])
+			_check(lines.size() <= Results.NOTES and lines.any(func(line: String) -> bool: return line.contains("照片")) == (not shot.is_empty()), "every note has its line: %s" % [lines])
+			if count > 0: _check(lines.any(func(line: String) -> bool: return line.contains(people[0].line)), "what the card said can be read again: %s" % [lines])
+			if count == 6: _check(lines.any(func(line: String) -> bool: return line.contains("名冊")), "and the others are in the register: %s" % [lines])
+			page.free()
 
 
 ## The lists that main cuts into pages itself.

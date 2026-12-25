@@ -1,0 +1,175 @@
+{
+	"packed_by": "tools/art/pack_workplaces.py",
+	"cell": 132,
+	"pictures": {
+		"洗衣房": {
+			"cut_from": "assets/minigames/backdrops/sets/hotel-laundry.webp",
+			"box": [
+				0,
+				90,
+				180,
+				270
+			],
+			"brighter": 1.15
+		},
+		"剪票口": {
+			"cut_from": "assets/combat/sets/bg_road.webp",
+			"box": [
+				165,
+				110,
+				415,
+				360
+			],
+			"brighter": 1.35
+		},
+		"鍋爐間": {
+			"cut_from": "assets/minigames/harbor/hatch_bg.webp",
+			"box": [
+				190,
+				0,
+				450,
+				260
+			],
+			"brighter": 1.6
+		},
+		"摩天輪維修": {
+			"cut_from": "assets/combat/sets/bg_sky.webp",
+			"box": [
+				420,
+				0,
+				780,
+				360
+			],
+			"brighter": 1.3
+		},
+		"糖漿線": {
+			"cut_from": "assets/minigames/candy/hall_bg.webp",
+			"box": [
+				0,
+				110,
+				250,
+				360
+			],
+			"brighter": 1.35
+		},
+		"布景組": {
+			"cut_from": "assets/minigames/backdrops/starlight-sets.webp",
+			"box": [
+				0,
+				0,
+				470,
+				470
+			],
+			"brighter": 1.0
+		},
+		"夜班清潔": {
+			"cut_from": "assets/minigames/backdrops/sets/hotel-corridor.webp",
+			"box": [
+				140,
+				0,
+				500,
+				360
+			],
+			"brighter": 1.1
+		},
+		"船工": {
+			"cut_from": "assets/minigames/harbor/ledge_bg.webp",
+			"box": [
+				30,
+				50,
+				340,
+				360
+			],
+			"brighter": 1.6
+		},
+		"氣球攤": {
+			"cut_from": "assets/minigames/backdrops/sets/sky-dock.webp",
+			"box": [
+				20,
+				20,
+				210,
+				210
+			],
+			"brighter": 1.0
+		},
+		"燈光組": {
+			"cut_from": "assets/minigames/backdrops/sets/circus-ring.webp",
+			"box": [
+				160,
+				0,
+				480,
+				320
+			],
+			"brighter": 1.15
+		},
+		"客房部": {
+			"cut_from": "assets/minigames/backdrops/sets/hotel-dorm.webp",
+			"box": [
+				390,
+				120,
+				630,
+				360
+			],
+			"brighter": 1.15
+		},
+		"配電室": {
+			"cut_from": "assets/combat/sets/bg_hotel.webp",
+			"box": [
+				300,
+				20,
+				560,
+				280
+			],
+			"brighter": 1.15
+		},
+		"吉祥物組": {
+			"cut_from": "assets/minigames/backdrops/postcard-errands.webp",
+			"box": [
+				2,
+				1,
+				[
+					96,
+					142,
+					150
+				]
+			],
+			"brighter": 1.0
+		},
+		"廣播室": {
+			"cut_from": "assets/minigames/backdrops/postcard-coast.webp",
+			"box": [
+				1,
+				0,
+				[
+					74,
+					98,
+					138
+				]
+			],
+			"brighter": 1.0
+		},
+		"溫室": {
+			"cut_from": "assets/minigames/backdrops/sets/garden-glass.webp",
+			"box": [
+				0,
+				120,
+				240,
+				360
+			],
+			"brighter": 1.15
+		},
+		"票務": {
+			"cut_from": "assets/minigames/backdrops/postcard-hills.webp",
+			"box": [
+				2,
+				2,
+				[
+					150,
+					96,
+					88
+				]
+			],
+			"brighter": 1.0
+		}
+	}
+}

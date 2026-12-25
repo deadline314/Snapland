@@ -13,6 +13,8 @@ const Collage = preload("res://game/ui/collage_kit.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
 const Contracts = preload("res://game/combat/data/contracts.gd")
 const ResultShot = preload("res://game/combat/result_shot.gd")
+## Lines under the numbers of the result.
+const NOTES := 4
 const BossStanding = preload("res://game/combat/boss_standing.gd")
 const INK := Paper.INK
 const DIM := Paper.TEAL
@@ -175,9 +177,10 @@ func _draw() -> void:
 	_words(Vector2(x + 180, y), "+%d" % int(round(int(report.get("film", 0)) * share)), 28, FILM)
 	_words(Vector2(x + 290, y), "共 %d" % int(ledger.get("film", 0)), 18, DIM)
 	y += 40.0
-	for note: Array in _notes():
+	var notes := _notes()
+	for note: Array in notes:
 		_words(Vector2(x, y), str(note[0]), 18, note[1])
-		y += 27.0
+		y += 27.0 if notes.size() < NOTES else 25.0
 	_draw_goal(Vector2(x, 512))
 
 
@@ -196,14 +199,18 @@ func _notes() -> Array:
 	if not str(report.get("contract", "")).is_empty(): notes.append(["懸賞完成：%s" % Contracts.TABLE[report.contract].name, Paper.GOLD])
 	elif report.get("new_best", false): notes.append(["你破紀錄了", Paper.GOLD])
 	elif report.get("first", false): notes.append(["你第一次打贏這裡", Paper.GOLD])
+	# Time to read about whoever came back, which there was not in the fight.
 	var names: Array = outcome.get("names", [])
-	if not names.is_empty():
-		var list := PackedStringArray()
-		for person: Dictionary in names.slice(0, 4): list.append(str(person.name))
-		notes.append(["回到名冊：%s%s" % ["、".join(list), " 等 %d 人" % names.size() if names.size() > 4 else ""], INK])
+	var room := NOTES - notes.size() - (0 if shot.is_empty() else 1)
+	if names.size() == 1 or names.size() <= room:
+		for person: Dictionary in names: notes.append(["%s　%s" % [person.name, person.line], INK])
+	elif not names.is_empty():
+		for person: Dictionary in names.slice(0, room - 1): notes.append(["%s　%s" % [person.name, person.line], INK])
+		var others := names.size() - maxi(0, room - 1)
+		notes.append([("還有 %d 個人也回來了，拍貼本的「名冊」都看得到。" if room > 1 else "你救回 %d 個人，拍貼本的「名冊」都看得到。") % others, INK])
 	if shot.get("kept", false): notes.append(["照片收進拍貼本了，在%s那一頁。" % shot.page, FILM])
 	elif not shot.is_empty(): notes.append(["照片沒有存到。你再打贏一次，就會重新拍一張。", Paper.CORAL])
-	return notes.slice(0, 3)
+	return notes.slice(0, NOTES)
 
 
 ## The hook: what the next few parts turn into.

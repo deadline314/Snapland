@@ -9,11 +9,12 @@ const POST := ["洗衣房", "剪票口", "鍋爐間", "摩天輪維修", "糖漿
 const NOTE := ["欠 %d 元，制服還沒還", "欠 %d 元，濾芯過期了", "欠 %d 元，床位租給別人了", "欠 %d 元，薪水要扣到明年", "欠 %d 元，船票錢還沒付", "欠 %d 元，家人聯絡不到"]
 
 
-## {"name", "line"} for the `index`-th person (0-based).
+## {"name", "post", "line"} for the `index`-th person (0-based).
 static func person(index: int) -> Dictionary:
 	var at := posmod(index, TOTAL)
 	# 26 x 26 pairs walked on a diagonal: 312 steps never repeat a pair.
 	var family := at % FAMILY.size()
 	var given := (at * 7 + int(at / float(FAMILY.size())) * 3) % GIVEN.size()
 	var debt := 8000 + (at * 7919) % 412000
-	return {"name": FAMILY[family] + GIVEN[given], "line": "%s，%s" % [POST[(at * 5 + 3) % POST.size()], NOTE[(at * 11) % NOTE.size()] % (debt - debt % 100)]}
+	var post: String = POST[(at * 5 + 3) % POST.size()]
+	return {"name": FAMILY[family] + GIVEN[given], "post": post, "line": "%s，%s" % [post, NOTE[(at * 11) % NOTE.size()] % (debt - debt % 100)]}

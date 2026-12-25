@@ -38,7 +38,9 @@ const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 const BossPhotos = preload("res://game/combat/data/boss_photos.gd")
 ## Each album category is a postage stamp of its own colour.
 const Homecomers = preload("res://game/world/homecomers.gd")
-const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "own": Paper.KEY_LIT, "time": Paper.PAPER, "fail": Paper.TEAL, "back": Paper.CORAL}
+const RegisterSheet = preload("res://game/ui/register_sheet.gd")
+const MissingNames = preload("res://game/combat/data/missing_names.gd")
+const TAB_TONES := {"normal": Paper.GOLD, "devil": Paper.CORAL, "own": Paper.KEY_LIT, "time": Paper.PAPER, "fail": Paper.TEAL, "back": Paper.CORAL, "register": Paper.PAPER}
 const PAGE_SIZE := 4
 const MAX_PHOTO_FRAME_CANDIDATES := 12
 const MAX_LEGACY_UI_PHOTO_BYTES := 16 * 1024 * 1024
@@ -58,15 +60,16 @@ class StickerPages extends GridContainer:
 			queue_sort()
 
 	func _notification(what: int) -> void:
-		if what != NOTIFICATION_SORT_CHILDREN or rings <= 0.0 or columns != 4: return
+		if what != NOTIFICATION_SORT_CHILDREN or rings <= 0.0 or columns not in [2, 4]: return
+		var side := columns >> 1
 		var gap := float(get_theme_constant("h_separation"))
-		var wide := (size.x - rings - gap * 2.0) * 0.25
+		var wide := (size.x - rings - gap * 2.0 * (side - 1)) / columns
 		var shown := 0
 		for tile: Control in get_children():
 			if not tile.visible: continue
-			var column := shown % 4
+			var column := shown % columns
 			shown += 1
-			fit_child_in_rect(tile, Rect2(column * (wide + gap) + ((rings - gap) if column > 1 else 0.0), tile.position.y, wide, tile.size.y))
+			fit_child_in_rect(tile, Rect2(column * (wide + gap) + ((rings - gap) if column >= side else 0.0), tile.position.y, wide, tile.size.y))
 
 var _progress: Node
 var _definitions: Array = []
@@ -97,6 +100,7 @@ var _time_button: Button
 var _fail_button: Button
 var _own_button: Button
 var _back_button: Button
+var _register_button: Button
 var _game_photo_texture_cache: Dictionary = {}
 var _thumbnail_decode_count := 0
 var _original_decode_count := 0
@@ -210,7 +214,10 @@ func _ready() -> void:
 	_back_button.name="AlbumTab_back"
 	_back_button.tooltip_text="你每收一張普通拍貼，就會有一個人回來"
 	_tabs.move_child(_back_button,1)
-	for button in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button]:
+	_register_button=Paper.button("名冊  0 / 312",func(): _set_category("register"),_tabs)
+	_register_button.name="AlbumTab_register"
+	_register_button.tooltip_text="打架的時候拍照救回來的人都在這裡"
+	for button in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button,_register_button]:
 		button.custom_minimum_size=Vector2(0,44)
 		var category := str(button.name).trim_prefix("AlbumTab_")
 		Collage.dress(button,"stamp",TAB_TONES.keys().find(category),"",TAB_TONES[category])
@@ -299,8 +306,16 @@ func _layout_book_controls() -> void:
 
 func _set_category(category: String) -> void:
 	_category=category
-	_page=0
+	# The register opens where the last one came back.
+	_page=floori(maxi(0,_rescued()-1)/float(RegisterSheet.ROWS*2)) if category=="register" else 0
 	_refresh_book()
+
+func _rescued() -> int:
+	return int((_progress.get("refit") as Dictionary).get("names",0)) if _progress!=null and _progress.get("refit") is Dictionary else 0
+
+## People are in it from the first fight on; before that nobody would know who they are.
+func _has_register() -> bool:
+	return _rescued()>0 or _progress!=null and _progress.get("refit") is Dictionary and int(_progress.refit.get("fights",0))>0
 
 func _change_page(amount: int) -> void:
 	var pages := maxi(1,ceili(float(_entries().size())/float(_page_capacity())))
@@ -343,18 +358,19 @@ func _refresh_book() -> void:
 		return
 	_describe(_category_prompt())
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
-	_collection_state.visible = not any_photos and _category not in ["fail","own","back"] and (_region==Programme.REGION or BossPhotos.entries(_region,_progress.photos).is_empty())
+	_collection_state.visible = not any_photos and _category not in ["fail","own","back","register"] and (_region==Programme.REGION or BossPhotos.entries(_region,_progress.photos).is_empty())
 	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
 	_time_button.visible=_region=="welcome"
 	_back_button.visible=_region!=Programme.REGION
 	# Every print the player made is on one shelf, whatever district it came from.
 	var areas := _nav.get_node("AlbumRegionSelector") as Control
-	areas.visible=_category!="own"
+	areas.visible=_category not in ["own","register"]
+	_register_button.visible=_has_register()
 	# The page buttons and the page number stay where they were.
 	var gap := _nav.get_node("AlbumRegionGap") as Control
 	gap.custom_minimum_size.x=areas.get_combined_minimum_size().x
 	gap.visible=not areas.visible
-	for tab in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button]:
+	for tab in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button,_register_button]:
 		var art := tab.get_node_or_null("CollageArt") as Collage.Item
 		if art!=null: art.set_chosen(str(tab.name)=="AlbumTab_"+_category)
 	_fail_button.visible=not _arcade_games().is_empty()
@@ -439,6 +455,7 @@ func _set_tab_labels(scale_factor: float) -> bool:
 	_time_button.text = ("四時 %d / %d" if compact else "時段與事件  %d / %d") % [time_count,_time_total()]
 	if is_instance_valid(_back_button) and not special: _back_button.text = ("回來 %d / 18" if compact else "回來的人  %d / 18") % mini(normal, 18)
 	if is_instance_valid(_own_button): _own_button.text = ("自己印 %d" if compact else "自己印  %d") % _prints().size()
+	if is_instance_valid(_register_button): _register_button.text = ("名冊 %d" % _rescued()) if compact else "名冊  %d / %d" % [_rescued(),MissingNames.TOTAL]
 	if is_instance_valid(_fail_button):
 		_fail_button.text = ("失敗 %d / %d" if compact else "失敗拍貼  %d / %d") % [_fail_count(),_arcade_games().size()]
 	return normal + devil + time_count > 0
@@ -448,7 +465,7 @@ func _apply_responsive_spread_columns() -> void:
 		return
 	var physical_width := get_viewport_rect().size.x * Paper.physical_scale(self)
 	var wide_layout := physical_width >= 1200.0
-	_spread.columns=4 if wide_layout or _category=="own" else 2
+	_spread.columns=2 if _category=="register" else 4 if wide_layout or _category=="own" else 2
 	(_spread as StickerPages).rings=roundf(get_viewport_rect().size.x*0.081) if wide_layout else 0.0
 	_scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	if is_instance_valid(_spread_surface):
@@ -512,6 +529,7 @@ func _fit_album_cards_to_available_height() -> void:
 	var gap := float(_spread.get_theme_constant("v_separation"))
 	for child in _spread.get_children():
 		var tile := child as Control
+		if tile is RegisterSheet: tile.custom_minimum_size.y=minf(_room_for_cards(),430.0)
 		if not tile.visible or tile.get_child_count()==0:
 			continue
 		var available := (_room_for_cards()-gap*(rows-1.0))/rows
@@ -531,6 +549,7 @@ func _gui_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _page_capacity() -> int:
+	if _category=="register": return 2
 	var physical_width := get_viewport_rect().size.x * Paper.physical_scale(self)
 	var wide := physical_width >= 1200.0
 	if wide and (not is_instance_valid(_spread) or not is_instance_valid(_nav) or _spread.get_child_count()==0): return PAGE_SIZE
@@ -605,6 +624,9 @@ func _entries() -> Array[Dictionary]:
 				if print_entry.foil: print_entry.instructions+="這張是閃亮版。"
 				entries.append(print_entry)
 			return entries
+		"register":
+			for sheet in RegisterSheet.count(): entries.append({"id":"register-%d" % sheet,"register":sheet})
+			return entries
 		"back":
 			var met := {}
 			for made: Dictionary in _prints():
@@ -642,6 +664,10 @@ func _category_prompt() -> String:
 	match _category:
 		"devil": return "小惡魔拍貼｜點空的格子可以補拍，但是補拍不算過關。"
 		"back": return "回來的人｜你每收一張普通拍貼，就會有一個人回來。"
+		"register":
+			var left: int = MissingNames.TOTAL-_rescued()
+			if left<=0: return "名冊｜%d 個人全部都回來了。" % MissingNames.TOTAL
+			return "名冊｜打架的時候拍照，就能把人救回來。" if _rescued()==0 else "名冊｜你救回 %d 個人了，還有 %d 個人在等。" % [_rescued(),left]
 		"own": return "自己印的拍貼｜都是你在拍貼機拍完、自己貼的。"
 		"time": return "明信片與事件｜換時段去拍，或是剛好遇到。"
 		"fail": return "失敗拍貼｜每一款第一次輸掉的樣子，點了就會重播。"
@@ -738,6 +764,11 @@ func _fail_texture(game_id: String) -> Texture2D:
 	return _legacy_ui_photo_texture(path) if not path.is_empty() else null
 
 func _photo_tile(entry: Dictionary) -> Control:
+	if entry.has("register"):
+		var sheet := RegisterSheet.new()
+		sheet.setup(int(entry.register),_rescued())
+		sheet.custom_minimum_size=Vector2(200,200)
+		return sheet
 	var collected: bool=_collected(entry)
 	var tile := Button.new()
 	tile.name="AlbumPhoto_"+str(entry.id)
