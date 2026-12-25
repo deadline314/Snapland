@@ -8,6 +8,8 @@ extends Control
 ## straight on top of the view's own drawing and under the view's other children.
 
 const LAYER := 1 << 10
+## The other way round: only photos see this.
+const PHOTO_ONLY := 1 << 11
 
 var paint := Callable()
 
@@ -15,6 +17,12 @@ var paint := Callable()
 ## Leave a whole branch of the interface out of photos.
 static func keep_out(item: CanvasItem) -> void:
 	item.visibility_layer = LAYER
+
+
+## `item` is on the photo layer: the screen it hangs on stops looking at that one.
+static func hide_from_screen(item: CanvasItem) -> void:
+	var screen := item.get_viewport()
+	if screen != null: screen.canvas_cull_mask &= ~PHOTO_ONLY
 
 
 static func over(view: Control, painter: Callable) -> Control:

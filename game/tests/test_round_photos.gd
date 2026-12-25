@@ -27,6 +27,7 @@ func _run() -> void:
 			await _round(definition)
 	_check(games >= 100, "all games were tried (%d)" % games)
 	_scenes_hold_no_counts()
+	_picked_lines()
 	await _words()
 	await _finish()
 	if failures.is_empty(): print("PASS: round photos leave the interface out and keep the funny words (%d games)" % games)
@@ -103,18 +104,41 @@ func _words() -> void:
 	var session := _open("game-001")
 	await process_frame
 	var slip: Control = session.minigame_hud.find_child("ContextFeedback", true, false)
-	var kept := func(message: String, color: Color) -> bool:
-		session._feedback(message, color)
-		return slip.visible and slip.visibility_layer & ~PhotoSheet.LAYER != 0
+	var words: Control = session.photo_words
 	session.balloon_started = true
-	_check(kept.call("海膽擦到氣球了！看風往哪邊吹，繞過去", session.PINK), "funny words stay in the photo")
-	_check(not kept.call("安全通過 +50", session.MINT), "points do not")
-	_check(not kept.call("先讓橫向的人過", session.BLUE), "nor does what to do next")
-	_check(not kept.call(session._control_line("launch"), session.YELLOW), "nor do keys")
+	session._feedback("海膽擦到氣球了！看風往哪邊吹，繞過去", session.PINK, "被海膽刺到了！")
+	_check(slip.visible and not _in_photo(slip), "the slip is on the screen and never in the photo")
+	_check(words.showing() and words.words == "被海膽刺到了！" and _in_photo(words), "the chosen words are in the photo")
+	_check(root.canvas_cull_mask & words.visibility_layer == 0, "and not on the screen")
+	for line: String in ["安全通過 +50", "先讓橫向的人過", "隨便一句新的提示！", session._control_line("launch")]:
+		session._feedback(line, session.PINK)
+		_check(slip.visible and not words.showing(), "a line nobody picked stays out of the photo: " + line)
+	session._feedback("撞到了", session.PINK, "撞到了！")
+	words._process(2.0)
+	_check(not words.showing(), "the words go when their moment is over")
 	session.show_launch_notice("紀錄沒有存到。")
-	_check(slip.visible and slip.visibility_layer == PhotoSheet.LAYER, "nor does a notice of the game")
+	_check(slip.visible and not words.showing(), "a notice of the game stays out")
 	session.queue_free()
 	await process_frame
+
+
+## As the camera sees it: an item and all it hangs on share a layer with it.
+func _in_photo(item: CanvasItem) -> bool:
+	var at: Node = item
+	while at is CanvasItem:
+		if at.visibility_layer & 0xffffffff & ~PhotoSheet.LAYER == 0: return false
+		at = at.get_parent()
+	return true
+
+
+## Every sentence picked for a photo is short, tells nobody what to do and fits beside the player.
+func _picked_lines() -> void:
+	var pattern := RegEx.create_from_string("_feedback\\(.*, (?:PINK|MINT|YELLOW|BLUE)[^,\n]*, \"([^\"]+)\"")
+	var lines: Array[String] = []
+	for hit in pattern.search_all(FileAccess.get_file_as_string("res://game/minigames/session.gd")): lines.append(hit.get_string(1))
+	_check(lines.size() >= 12, "the picked lines were found: %d" % lines.size())
+	for line in lines:
+		_check(line.length() <= 8 and not line.contains("按") and not RegEx.create_from_string("[0-9A-Za-z]").search(line), "a photo says something short and funny: " + line)
 
 
 ## Whoever keeps the photos gets one frame to take the finishing picture.

@@ -11,6 +11,9 @@ const Catalog = preload("res://game/core/game_catalog.gd")
 const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const GAMES := "game-001,game-002,game-003,game-009,game-026,game-040,game-052,game-070"
 
+## What each of the first twelve would say itself, to look at the words in their place.
+const SAID := {"game-001": "被海膽刺到了！", "game-002": "線拉太緊了！", "game-003": "滑了一下！", "game-004": "全部卡住了！", "game-005": "帽子飛走了！", "game-006": "踩錯了！", "game-007": "水來了！", "game-008": "撞到了！", "game-009": "這是什麼影子？", "game-010": "沒拍到啦！", "game-011": "反悔了！", "game-012": "敲錯了！"}
+
 var folder := ""
 var options := {"games": GAMES, "seconds": "5"}
 var failures: Array[String] = []
@@ -83,7 +86,7 @@ func _photograph(main: Node, id: String) -> void:
 	if main.session != session:
 		failures.append(id + " ended before its photo")
 		return
-	session._feedback("被纏住了！", session.PINK)
+	session._feedback("招牌撞到外面的安全線了", session.PINK, str(SAID.get(id, "撞到了！")))
 	await get_tree().process_frame
 	# Hold the whole game still.
 	Engine.time_scale = 0.0
@@ -101,8 +104,11 @@ func _photograph(main: Node, id: String) -> void:
 	var areas: Array[Rect2] = [hud._header.get_global_rect(), hud._status_rail.get_global_rect()]
 	var hidden: Array[CanvasItem] = []
 	_interface(session, hidden)
+	# The words beside the player are in the photo only; for once the screen sees them too.
 	for item in hidden: item.hide()
+	get_viewport().canvas_cull_mask |= PhotoSheet.PHOTO_ONLY
 	var bare: Image = await _screen()
+	get_viewport().canvas_cull_mask &= ~PhotoSheet.PHOTO_ONLY
 	for item in hidden: item.show()
 	var everywhere := Rect2(0, 0, 1280, 720)
 	if main.photo_original_frames.is_empty(): failures.append(id + " took no photo")

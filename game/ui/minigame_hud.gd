@@ -132,7 +132,6 @@ func set_state(state: Dictionary) -> void:
 	_sync_art(state, title_before, ticket_before)
 	var message := str(state.get("feedback_text", ""))
 	_feedback.visible = not message.is_empty()
-	_feedback.visibility_layer = 1 if bool(state.get("feedback_in_photo", false)) else PhotoSheet.LAYER
 	_feedback_label.text = message
 	var feedback_width := clampf(float(state.get("feedback_width", 540.0)), 230.0, 540.0)
 	_feedback_label.custom_minimum_size.x = feedback_width - 30.0

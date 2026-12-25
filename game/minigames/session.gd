@@ -40,6 +40,7 @@ const MinigameHUDScript = preload("res://game/ui/minigame_hud.gd")
 const MinigameAtmosphereScript = preload("res://game/ui/minigame_atmosphere.gd")
 const WelcomeTwists = preload("res://game/minigames/welcome_twists.gd")
 const PhotoStrip = preload("res://game/ui/photo_strip.gd")
+const PhotoWords = preload("res://game/ui/photo_words.gd")
 const MinigameFeelScript = preload("res://game/ui/minigame_feel.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const GameCatalog = preload("res://game/core/game_catalog.gd")
@@ -182,6 +183,13 @@ const PAD_KEYS_IN := {
 ## One push of the stick is one choice here, so a slanted push counts as its longer side.
 const PAD_ONE_WAY := ["crowd_traffic", "flower_pipes", "bench_swap", "melody_memory", "ribbon_rhythm"]
 ## Lines on screen that name a control: [keys and mouse, gamepad].
+## Where the picture has room for a few words, for the games whose player (or subject)
+## always stands in the same place. The others write beside whatever flies about.
+const PHOTO_SPOTS := {
+	"fountain_timing": Vector2(660, 270), "crowd_traffic": Vector2(640, 225), "ribbon_rhythm": Vector2(870, 250),
+	"flower_pipes": Vector2(1095, 450), "sign_balance": Vector2(640, 155), "shadow_alignment": Vector2(620, 600),
+	"bubble_photo": Vector2(720, 300), "bench_swap": Vector2(640, 215), "melody_memory": Vector2(640, 250),
+}
 const CONTROL_LINES := {
 	"wind": ["先練習吹風：按方向鍵或 WASD 推氣球。準備好了隨時按 Enter 開始送", "先練習吹風：用左搖桿推氣球。準備好了隨時按 X 開始送"],
 	"wind_1": ["練習 1/3　用方向鍵／WASD 或移動滑鼠推氣球。隨時可以按 Enter 出發", "練習 1/3　用左搖桿推氣球。隨時可以按 X 出發"],
@@ -213,6 +221,8 @@ var minigame_hud: Control
 var atmosphere: Control
 ## Shared weight: hit-stop, shake, numbers, streaks and the verdict (minigame_feel.gd).
 var feel: MinigameFeelScript
+## What a photo of this moment says beside the player (photo_words.gd).
+var photo_words: PhotoWords
 ## A finished round holds its last picture for a moment before the result leaves.
 var _pending_result: Dictionary = {}
 var _outro_left := 0.0
@@ -450,6 +460,9 @@ func _ready() -> void:
 	feel = MinigameFeelScript.new()
 	add_child(feel)
 	move_child(feel, 1)
+	photo_words = PhotoWords.new()
+	photo_words.place = _photo_spot
+	add_child(photo_words)
 	_configure_atmosphere()
 	resized.connect(_layout_presentation)
 	_sync_presentation()
@@ -969,7 +982,6 @@ func _refresh_hud(force: bool = false) -> void:
 	var launch_notice := Time.get_ticks_msec() < _launch_notice_until_msec
 	if launch_notice: feedback_text=_launch_notice
 	minigame_hud.set_state({
-		"feedback_in_photo": not launch_notice and feedback_age <= 1.2 and _is_banter(),
 		"title": str(info.get("name", "小遊戲")),
 		"objective": Prompts.words(str(info.get("goal", "完成這個遊戲"))),
 		"progress_text": _progress_text() + ("" if ended or active_driver != null or endless or WelcomeMedals.hope(self).is_empty() else "　" + WelcomeMedals.hope(self)),
@@ -1514,7 +1526,7 @@ func _tick_kite(delta: float) -> void:
 		var ring_label := "第 %d 環・" % (int(marker.get("ring", 0)) + 1)
 		if kind == "center":
 			_award_points("kite_center_" + str(marker.get("ring",0)), ring_label + "穿過正中間", 100)
-			_feedback("從風環正中間穿過去！", MINT)
+			_feedback("從風環正中間穿過去！", MINT, "穿過去了！")
 		elif kind == "edge":
 			_award_points("kite_edge_" + str(marker.get("ring",0)), ring_label + "擦到邊", 60)
 			_feedback("有穿過去，擦到風環的邊", YELLOW)
@@ -1523,7 +1535,7 @@ func _tick_kite(delta: float) -> void:
 			_feedback("風環沒有穿到，風箏先退回安全的地方", PINK)
 		elif kind == "line_snap":
 			_award_points("kite_line_snap_" + str(_kite_marker_cursor), ring_label + "斷線（不扣分）", 0)
-			_feedback("風箏線拉太緊了，風箏先回到安全的地方", PINK)
+			_feedback("風箏線拉太緊了，風箏先回到安全的地方", PINK, "線拉太緊了！")
 		_kite_marker_cursor += 1
 	if bool(state.get("ended", false)):
 		_finish(bool(state.get("won", false)), bool(state.get("devil", false)))
@@ -1556,14 +1568,14 @@ func _tick_game(delta: float) -> void:
 					var stage_number := _sign_stage_cursor + 1
 					var stage_label := "第 %d 段・正中間" % stage_number if bool(stage_result.precise) else "第 %d 段・有穩住" % stage_number
 					_award_points("sign_stage_%d" % stage_number, stage_label, 100 if bool(stage_result.precise) else 70)
-					_feedback("停在正中間！" if bool(stage_result.precise) else "有穩住！", MINT if bool(stage_result.precise) else YELLOW)
+					_feedback("停在正中間！" if bool(stage_result.precise) else "有穩住！", MINT if bool(stage_result.precise) else YELLOW, "有穩住！")
 				else:
 					_record_score_event("sign_stage_%d" % (_sign_stage_cursor + 1), "第 %d 段・沒有穩住" % (_sign_stage_cursor + 1), 0)
 					_feedback("這一段沒有穩在安全帶裡", PINK)
 				_sign_stage_cursor += 1
 			while _sign_impact_cursor < int(state.impacts):
 				_sign_impact_cursor += 1
-				_feedback("招牌撞到外面的安全線了", PINK)
+				_feedback("招牌撞到外面的安全線了", PINK, "撞到了！")
 			if bool(state.ended):
 				_finish(bool(state.success), bool(state.devil_success))
 		"shadow_alignment": pass # Advanced by the bounded projection-model clock in _process.
@@ -1614,10 +1626,10 @@ func _on_shadow_shutter_requested() -> void:
 	var round_number := int(result.round) + 1
 	if bool(result.qualified):
 		_award_points("shadow_round_%d" % round_number, "第 %d 輪 · %s" % [round_number, "精準定影" if bool(result.perfect) else "合格定影"], int(result.score))
-		_feedback("影子完全對上，定影成功" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW)
+		_feedback("影子完全對上，定影成功" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW, "一模一樣！" if bool(result.perfect) else "")
 	else:
 		_record_score_event("shadow_round_%d" % round_number, "第 %d 輪影子不合格" % round_number, 0)
-		_feedback("影子不合格，左右和遠近調好再定影一次", PINK)
+		_feedback("影子不合格，左右和遠近調好再定影一次", PINK, "這是什麼影子？")
 	_sync_shadow_progress()
 	_sync_presentation()
 	_refresh_hud(true)
@@ -1682,7 +1694,7 @@ func _tick_balloon(delta: float) -> void:
 		mistakes += 1
 		_award_points("balloon_hazard", "撞到海膽（不扣分）", 0)
 		balloon_dock_hold = 0.0
-		_feedback("海膽擦到氣球了！看風往哪邊吹，繞過去", PINK)
+		_feedback("海膽擦到氣球了！看風往哪邊吹，繞過去", PINK, "被海膽刺到了！")
 	var distance_to_mailbox := p.distance_to(target)
 	if distance_to_mailbox <= balloon_dock_radius:
 		if velocity.length() <= balloon_dock_speed:
@@ -1696,7 +1708,7 @@ func _tick_balloon(delta: float) -> void:
 				balloon_dock_hold = 0.0
 				balloon_dock_miss_latched = false
 				if balloon_delivery_index >= BALLOON_MAILBOXES.size():
-					_feedback("三封郵袋都送到了！", MINT)
+					_feedback("三封郵袋都送到了！", MINT, "全部送到了！")
 					_finish(true, not assisted and mistakes == 0 and devil_progress == 3)
 				else:
 					target = _mailbox(balloon_delivery_index)
@@ -1751,7 +1763,7 @@ func _tick_crowd(delta: float) -> void:
 			if int(data.rescue_bonus) > 0: parts += "＋救援 %d" % int(data.rescue_bonus)
 			_award_points("crowd_group_%d" % int(data.id), "%s・等 %.1f 秒（%s）" % [_crowd_group_name(data), float(data.entry_wait), parts], earned)
 			_feedback("%s安全通過 +%d" % ["救援隊" if bool(data.get("rescue", false)) else "隊伍", earned], MINT)
-		elif event.kind == "jammed": _feedback("號誌一直換來換去，卡住了", PINK)
+		elif event.kind == "jammed": _feedback("號誌一直換來換去，卡住了", PINK, "全部卡住了！")
 		elif event.kind == "expired":
 			var expired: Dictionary = event.data
 			_record_score_event("crowd_group_%d" % int(expired.id), "%s・等太久，改走別條路" % _crowd_group_name(expired), 0)
@@ -1760,7 +1772,7 @@ func _tick_crowd(delta: float) -> void:
 				# An ordinary round is lost here; lap after lap it has to cost something too.
 				score = maxi(0, score - DETOUR_COST)
 				detour += " −%d" % DETOUR_COST
-			_feedback(detour, PINK)
+			_feedback(detour, PINK, "不等了啦！")
 	if bool(state.finished): _finish(bool(state.success), bool(state.devil))
 
 func _crowd_group_name(data: Dictionary) -> String:
@@ -1827,7 +1839,7 @@ func _tick_hats(delta: float) -> void:
 			_feedback("第 %d 頂%s　+%d%s" % [index + 1, str(entry.get("grade", "")), points, bonus_text], MINT if status == "center" else YELLOW)
 		else:
 			_award_points("hat_miss_%d" % index, "第 %d 頂 %s・漏接" % [index + 1, str(entry.get("name", ""))], 0)
-			_feedback("第 %d 頂漏接" % (index + 1), PINK)
+			_feedback("第 %d 頂漏接" % (index + 1), PINK, "帽子飛走了！")
 	_sync_presentation()
 	if bool(state.get("finished", false)):
 		_finish(bool(state.get("success", false)), bool(state.get("devil", false)))
@@ -2180,7 +2192,7 @@ func _press_action() -> void:
 				return
 			if phase < fountain_slip_until:
 				fountain_slip_until = phase + FountainJumpModelScript.SLIP_SECONDS
-				_feedback("剛剛太早跳，你滑了一下，還沒站穩", BLUE)
+				_feedback("剛剛太早跳，你滑了一下，還沒站穩", BLUE, "滑了一下！")
 				return
 			_resolve_fountain_jump(error)
 
@@ -2225,7 +2237,7 @@ func _tick_fountain() -> void:
 		fountain_errors_ms.append(0)
 		mistakes += 1
 		_record_score_event("fountain_jump_%d" % missed_index, "第%d跳・%s・沒跳到" % [missed_index, FountainJumpModelScript.phrase_name(missed_index - 1)], 0)
-		_feedback("第 %d 跳錯過了，你沒有按" % missed_index, PINK)
+		_feedback("第 %d 跳錯過了，你沒有按" % missed_index, PINK, "忘記跳了！")
 		if fountain_attempts >= 3:
 			_finish(count == 3, _fountain_devil_earned())
 	beat_window = fountain_attempts < 3 and absf(phase - _fountain_beat_time(fountain_attempts)) <= _fountain_perfect_tolerance() + FOUNTAIN_TIMING_EPSILON
@@ -2337,7 +2349,7 @@ func _sync_ribbon_model(_source: String) -> void:
 	while _ribbon_error_cursor < int(state.get("error_count", 0)):
 		_ribbon_error_cursor += 1
 		twist.pressed(&"ribbon_miss")
-		_feedback(str(state.get("last_event", "這一拍沒踩到")), PINK)
+		_feedback(str(state.get("last_event", "這一拍沒踩到")), PINK, "踩錯了！")
 	var notes := int(state.get("note_played_serial", 0))
 	while _ribbon_note_cursor < notes:
 		var cue: Dictionary = RibbonRhythmModelScript.gestures[_ribbon_note_cursor]
@@ -2400,7 +2412,7 @@ func _rotate_pipe_index(idx: int) -> void:
 	move_count = int(state.total_turns)
 	pipe_connected = bool(state.connected)
 	if int(state.score) + twist.paid != score: _set_formula_score("pipe_orders", "供水工單的分數", int(state.score) + twist.paid)
-	if pipe_connected: _feedback("水接通了，你看花床！", MINT)
+	if pipe_connected: _feedback("水接通了，你看花床！", MINT, "水來了！")
 	_sync_presentation()
 
 func _pipe_solved() -> bool:
@@ -2468,7 +2480,7 @@ func _sync_bubble_photo_events() -> void:
 		else:
 			mistakes += 1
 			_record_score_event("photo_%d" % round_index, "第 %d 張 · 錯過快門" % (round_index + 1), 0)
-			_feedback("第 %d 張沒有拍到" % (round_index + 1), PINK)
+			_feedback("第 %d 張沒有拍到" % (round_index + 1), PINK, "沒拍到啦！")
 		_bubble_photo_cursor += 1
 	count = photos.size()
 	beat = int(state.qualified_count)
@@ -2512,6 +2524,7 @@ func _sync_bench_state() -> void:
 	var current_event := str(state.get("last_event", ""))
 	if current_event != _bench_last_event:
 		_bench_last_event = current_event
+		if photo_words != null: photo_words.write("反悔了！" if current_event.contains("反悔") else "", YELLOW)
 		prompt = current_event
 		feedback_age = 0.0
 		feedback_color = MINT if current_event.contains("完成") or current_event.contains("重逢") else BLUE if current_event.contains("選") or current_event.contains("換位") else PINK if current_event.contains("重排") else MINT
@@ -2544,7 +2557,7 @@ func _sync_melody_state(input_note: int = -1) -> void:
 	if mistakes > _melody_error_cursor:
 		_melody_error_cursor = mistakes
 		_melody_last_event = event
-		_feedback(event, PINK)
+		_feedback(event, PINK, "敲錯了！")
 	elif event != _melody_last_event:
 		_melody_last_event = event
 		prompt = event
@@ -2666,19 +2679,11 @@ func show_launch_notice(message: String) -> void:
 	_launch_notice_until_msec=Time.get_ticks_msec()+6000
 	_refresh_hud(true)
 
-## The slip under the title says funny things, but also points and what to press.
-## Only the first kind belongs in a photo.
-func _is_banter() -> bool:
-	if feedback_color == BLUE: return false
-	for which: String in CONTROL_LINES:
-		if prompt == _control_line(which): return false
-	for digit in 10:
-		if prompt.contains(str(digit)): return false
-	return not prompt.is_empty()
-
-
-func _feedback(message: String, color: Color) -> void:
+## `written` is what stays in a photo of this moment, in a few funny words. Leave it
+## out and the line is only on the screen: points, keys and advice never get in.
+func _feedback(message: String, color: Color, written := "") -> void:
 	prompt = message; feedback_color = color; feedback_age = 0.0
+	if photo_words != null: photo_words.write(written, color)
 	feedback_origin = _feedback_anchor()
 	if not reduced_motion:
 		var palette: Array[Color] = [color, PAPER, YELLOW]
@@ -2714,6 +2719,16 @@ func _feedback_anchor() -> Vector2:
 			return presentation.seat_geometry_bounds(selected_seat).get_center() if is_instance_valid(presentation) and selected_seat >= 0 else Vector2(640, 420)
 		"melody_memory": return Vector2(640, 405)
 	return Vector2(640, 400)
+
+## Where the words in a photo stand: beside whoever plays, clear of the face.
+func _photo_spot() -> Vector2:
+	if mode == "hat_catching":
+		var x := float(hat_model.snapshot().get("player_x", 640.0))
+		# On the wall beside the feet; the hats are all above it.
+		return Vector2(x + (230.0 if x < 760.0 else -230.0), 625.0)
+	# The balloon carries its offer on top, so the words go into the water below it.
+	if mode == "balloon_delivery": return _offer_spot() + Vector2(0, 150)
+	return PHOTO_SPOTS.get(mode, _offer_spot())
 
 ## Where the extra offer stands: beside the thing it is about. Each view knows its own.
 func _offer_spot() -> Vector2:
