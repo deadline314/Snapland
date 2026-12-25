@@ -30,7 +30,13 @@ uniform float lean = 0.0;
 // plane at 0: same size and place on screen, but in front of a sign (hand_camera.gd).
 uniform float lens_share = 1.0;
 
+// How strongly a lamp nearby draws the edge of a figure on its own side.
+uniform float lamp_edge : hint_range(0.0, 2.0) = 0.8;
+
 varying float neglect;
+// x: this pixel is on the figure's left edge as seen on screen, y: on its right
+// edge, z: how far right of the figure's middle it is, -1 to 1.
+varying vec3 flank;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 
@@ -68,6 +74,16 @@ void vertex() {
 	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	Z_CLIP_SCALE = lens_share;
+}
+
+// 1 where the figure ends a little further to this side (and up, where lamps are).
+float edge_towards(vec2 at, float side) {
+	vec2 frame = uv_rect.zw;
+	vec2 atlas = vec2(textureSize(texture_albedo, 0));
+	float reach = frame.y * atlas.y * 0.013;
+	vec2 next = at + vec2(side, -0.45) * reach / atlas;
+	if (any(lessThan(next, uv_rect.xy)) || any(greaterThan(next, uv_rect.xy + frame))) return 1.0;
+	return 1.0 - step(0.5, texture(texture_albedo, next).a);
 }
 
 void fragment() {
@@ -159,4 +175,45 @@ void fragment() {
 	ALPHA = texel.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 0.92;
+	flank = vec3(0.0);
+	if (motion_kind == 1) {
+		// A mirrored figure keeps its picture but swaps its sides on screen.
+		float facing = dFdx(local_uv.x) < 0.0 ? -1.0 : 1.0;
+		flank = vec3(edge_towards(sample_uv, -facing), edge_towards(sample_uv, facing), (local_uv.x * 2.0 - 1.0) * facing);
+	}
+}
+
+float bend(float cosine) {
+	float rest = 1.0 - cosine;
+	float square = rest * rest;
+	return square * square * rest;
+}
+
+// The engine's own shading, term for term, so sun and scenery look as they did.
+// Only what a lamp does to a figure is added: a flat card has one normal, so by
+// itself it can never show which side the lamp is on.
+void light() {
+	float facing_light = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	float facing_view = max(dot(NORMAL, VIEW), 0.0001);
+	vec3 halfway = normalize(VIEW + LIGHT);
+	float light_half = clamp(dot(LIGHT, halfway), 0.0, 1.0);
+	float normal_half = clamp(dot(NORMAL, halfway), 0.0, 1.0);
+	vec3 arriving = LIGHT_COLOR * ATTENUATION;
+	float spread = 2.0 * light_half * light_half * ROUGHNESS - 0.5;
+	float share = facing_light / PI * (1.0 + spread * bend(facing_view)) * (1.0 + spread * bend(facing_light));
+	bool lamp = motion_kind == 1 && !LIGHT_IS_DIRECTIONAL;
+	// The half away from the lamp gives up what the near half gains.
+	if (lamp) share *= 1.0 + 0.45 * lamp_edge * LIGHT.x * flank.z;
+	DIFFUSE_LIGHT += arriving * share;
+	float alpha = ROUGHNESS * ROUGHNESS;
+	float wide = normal_half * alpha;
+	float narrow = alpha / (1.0 - normal_half * normal_half + wide * wide);
+	float shine = narrow * narrow / PI * 0.5 / mix(2.0 * facing_light * facing_view, facing_light + facing_view, alpha);
+	float glance = 0.04 + (min(0.04 * 50.0, 1.0) - 0.04) * bend(light_half);
+	SPECULAR_LIGHT += arriving * SPECULAR_AMOUNT * facing_light * shine * glance;
+	if (lamp) {
+		float edge = flank.x * smoothstep(0.3, 0.75, -LIGHT.x) + flank.y * smoothstep(0.3, 0.75, LIGHT.x);
+		// Squared, the lamp's own colour stays warm instead of washing out to white.
+		SPECULAR_LIGHT += arriving * LIGHT_COLOR / PI * edge * lamp_edge * 0.6;
+	}
 }
