@@ -14,6 +14,8 @@ const Prompts = preload("res://game/ui/input_prompts.gd")
 const FONT_SIZE := 20
 ## A line stays up long enough to be read even if the player is quick.
 const LEAST_SECONDS := 1.2
+## Air between the line and a prompt it stands on, in design pixels.
+const CLEARANCE := 10.0
 
 ## Coaches in the tree, newest last: a fight may bring its own on its own layer.
 static var _live: Array[WeakRef] = []
@@ -24,6 +26,8 @@ var lift := 112.0:
 	set(value):
 		lift = value
 		queue_redraw()
+## Where the line was last drawn. Empty while there is none.
+var plate := Rect2()
 var current := ""
 var _left := 0.0
 var _shown_for := 0.0
@@ -31,6 +35,8 @@ var _learned := false
 var _waiting: Array[String] = []
 ## Seen this session even if the save could not be written.
 var _seen := {}
+## Prompts that share the bottom of the screen with the line.
+var _neighbours: Array[Control] = []
 var _wipe := 1.0:
 	set(value):
 		_wipe = value
@@ -93,6 +99,25 @@ func hush() -> void:
 	queue_redraw()
 
 
+## Stand above `prompt` whenever it is on screen instead of covering it.
+func keep_above(prompt: Control) -> void:
+	if _neighbours.has(prompt): return
+	_neighbours.append(prompt)
+	prompt.item_rect_changed.connect(queue_redraw)
+	prompt.visibility_changed.connect(queue_redraw)
+	prompt.tree_exiting.connect(_neighbours.erase.bind(prompt))
+
+
+## Where the bottom edge of the line goes: `lift` over the bottom of the screen,
+## or higher when a neighbour reaches into that place.
+func _floor(factor: float) -> float:
+	var edge := size.y - lift / factor
+	for prompt: Control in _neighbours:
+		if prompt.is_visible_in_tree():
+			edge = minf(edge, prompt.get_global_rect().position.y - global_position.y - CLEARANCE / factor)
+	return edge
+
+
 func words() -> String:
 	return str(Lessons.get_lesson(current).get("text", "")) if not current.is_empty() else ""
 
@@ -123,6 +148,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	plate = Rect2()
 	if current.is_empty(): return
 	var factor := Paper.physical_scale(self)
 	var unit := Paper.text_scale() / factor
@@ -137,7 +163,7 @@ func _draw() -> void:
 	for action: String in lesson.get("caps", []):
 		widths.append(roundf(font.get_string_size(Prompts.cap(action), HORIZONTAL_ALIGNMENT_LEFT, -1, type).x + pad * 1.4))
 		total += widths[-1] + pad * 0.8
-	var plate := Rect2(roundf((size.x - total) * 0.5), roundf(size.y - lift / factor - tall), roundf(total * _wipe), tall)
+	plate = Rect2(roundf((size.x - total) * 0.5), roundf(_floor(factor) - tall), roundf(total * _wipe), tall)
 	Paper.Board.lift(get_canvas_item(), plate, 6.0)
 	draw_rect(plate, Paper.FRAME)
 	Paper.Board.grain(get_canvas_item(), plate)

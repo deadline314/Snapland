@@ -879,6 +879,7 @@ func _build_ui() -> void:
 	overlay.hide()
 	coach=Coach.new()
 	ui.add_child(coach)
+	coach.keep_above(postcard_guide.action)
 	# Lessons belong to the walk: whatever hides the HUD hides them too, a
 	# photograph included.
 	hud.visibility_changed.connect(func(): coach.visible=hud.visible)

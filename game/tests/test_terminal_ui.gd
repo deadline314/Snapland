@@ -45,6 +45,7 @@ func _run() -> void:
 	await _frames(6)
 	_check_tables()
 	await _check_coach()
+	await _check_photo_prompts()
 	await _check_hints()
 	await _check_fit()
 	await _check_title()
@@ -89,6 +90,48 @@ func _check_coach() -> void:
 	Progress.load_progress()
 	_check(Progress.has_seen_lesson("fight") and Progress.has_seen_lesson("upgrade"), "seen lessons survive a reload")
 	coach.hush()
+
+
+## The first time a picture can be taken, the lesson and the name of the picture
+## are on screen together, over the key for whatever stands there. All readable.
+func _check_photo_prompts() -> void:
+	var coach: Control = _main.coach
+	var picture: Button = _main.postcard_guide.action
+	var hud_was: bool = _main.hud.visible
+	_main.set_process(false)
+	_main.hud.show()
+	_main.context_action.text = "E   免費渡船 · 前往燈塔"
+	_main.context_action.show()
+	_main.context_bar.show()
+	picture.text = "R   合照 · 第二聲汽笛"
+	coach.teach("photo", true)
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(800, 600)]:
+		for text_size: float in [1.0, 1.25]:
+			var place := "%s at %.2f" % [window, text_size]
+			get_window().size = window
+			Progress.set_setting("ui_scale", text_size)
+			picture.hide()
+			await _frames(4)
+			_main._adapt_hud()
+			await _frames(2)
+			var alone: Rect2 = coach.plate
+			_check(alone.has_area() and is_equal_approx(alone.end.y, roundf(coach.size.y - coach.lift / Paper.physical_scale(coach) - alone.size.y) + alone.size.y), "%s: with no picture near, the lesson keeps its place" % place)
+			picture.show()
+			await _frames(3)
+			var named := picture.get_global_rect()
+			_check(not coach.plate.intersects(named), "%s: the lesson does not cover the picture's name" % place)
+			_check(not named.intersects(_main.context_bar.get_global_rect()), "%s: the picture's name does not cover the key below" % place)
+			_check(get_viewport().get_visible_rect().encloses(coach.plate), "%s: the lesson stays on screen" % place)
+			picture.hide()
+			await _frames(3)
+			_check(coach.plate == alone, "%s: the lesson goes back when the picture is behind the player" % place)
+	get_window().size = Vector2i(1280, 720)
+	Progress.set_setting("ui_scale", 1.0)
+	coach.hush()
+	_main.context_bar.hide()
+	_main.hud.visible = hud_was
+	_main.set_process(true)
+	await _frames(4)
 
 
 func _check_hints() -> void:
