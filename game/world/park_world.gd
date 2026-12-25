@@ -298,6 +298,8 @@ var island_attractions: Node
 ## The big rides and the pier's; the shell carousel keeps its own small script.
 var ride_host: Node3D
 var long_pier: Node3D
+## The park's name over the main gate, as on the title. See gate_name.gd.
+var gate_name: Node3D
 var print_wall: Node3D
 ## Instant map games and toys; null in regions that have none.
 var field_games: Node3D
@@ -1885,8 +1887,8 @@ func _street_light(pos: Vector3, reach: float) -> void:
 	add_child(light)
 	lamps.append(light)
 
-func _arch(pos: Vector3, title: String, wide := 5.0) -> void:
-	Showroom.portal(self, pos, title, wide)
+func _arch(pos: Vector3, title: String, wide := 5.0) -> Node3D:
+	return Showroom.portal(self, pos, title, wide)
 
 func _build_dock() -> void:
 	# The plaza's own pier: fresh boards on stout piles, a rope along each side.
@@ -1914,7 +1916,7 @@ func _build_dock() -> void:
 	lit.led(Vector3(-1.75, 1.34, 19.72), Vector3(0.38, 0.2, 0.02), Color("#9fe8ff"), Basis(Vector3.RIGHT, -0.4))
 	solid.kit.commit()
 	lit.kit.commit()
-	_arch(Vector3(0,0,13.8),"SNAPLAND",5.5)
+	gate_name = _arch(Vector3(0,0,13.8),"SNAPLAND",5.5)
 	WelcomeFerry.build(self)
 	long_pier = Pier.build(self)
 	print_wall = PrintWall.raise(self)
@@ -3587,6 +3589,7 @@ func set_avatar_look(appearance: Dictionary, equipped: Dictionary) -> void:
 	avatar_equipped=equipped.duplicate(true)
 	if avatar_motion_available:
 		avatar_motion_rig.set_appearance(avatar_appearance,avatar_equipped)
+	if is_instance_valid(gate_name): gate_name.retake()
 	last_avatar_frame=-1
 	_refresh_avatar_texture(held_frame)
 
@@ -3694,6 +3697,7 @@ func set_time_of_day(phase_id: Variant) -> void:
 			lamp_energy_for_phase = 0.54
 		_wayfinding_trim.emission_energy_multiplier = float({"dawn": 0.18, "noon": 0.0, "dusk": 0.52, "night": 0.72}[active_time_phase])
 	_share_lamplight()
+	if is_instance_valid(gate_name): gate_name.show_phase(active_time_phase)
 	if is_instance_valid(ambience): ambience.set_phase(active_time_phase)
 	# The host chooses lamps, grades painted scenery and grounds shadows for every district.
 	if embedded_in != null: return
@@ -3710,7 +3714,7 @@ func _share_lamplight() -> void:
 	var level := lamp_energy_for_phase * lamp_share
 	if is_instance_valid(island_attractions): island_attractions.set_lamplight(level)
 	if is_instance_valid(ride_host): ride_host.set_lamplight(level)
-	for lit: Node3D in [long_pier,print_wall]:
+	for lit: Node3D in [long_pier,print_wall,gate_name]:
 		if is_instance_valid(lit): lit.set_night(clampf(0.25 + level * 0.75, 0.25, 1.0))
 	if is_instance_valid(outskirts): outskirts.set_lamplight(level)
 	if is_instance_valid(courts): courts.set_lamplight(level)
@@ -3725,7 +3729,7 @@ func _share_lamplight() -> void:
 ## asks for. The end of a film puts the full level back.
 func dim_lamps(share: float) -> void:
 	lamp_share = clampf(share, 0.0, 1.0)
-	for lit: Node3D in [long_pier,print_wall]:
+	for lit: Node3D in [long_pier,print_wall,gate_name]:
 		if not is_instance_valid(lit): continue
 		if not lit.has_meta("full_power"): lit.set_meta("full_power",lit.power)
 		lit.set_power(float(lit.get_meta("full_power"))*lamp_share)
@@ -3830,7 +3834,7 @@ func apply_settings(settings: Dictionary) -> void:
 	if is_instance_valid(occlusion_controller): occlusion_controller.set_reduced_motion(reduced_motion)
 	if is_instance_valid(island_attractions): island_attractions.set_reduced_motion(reduced_motion)
 	if is_instance_valid(ride_host): ride_host.set_reduced_motion(reduced_motion)
-	for lit: Node3D in [long_pier,print_wall]:
+	for lit: Node3D in [long_pier,print_wall,gate_name]:
 		if is_instance_valid(lit): lit.set_motion(not reduced_motion)
 	_apply_render_quality(RenderQuality.normalize(settings.get("graphics_quality", RenderQuality.DEFAULT_LEVEL)))
 

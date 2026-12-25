@@ -12,6 +12,7 @@ const Kit := preload("res://game/world/scenery_kit.gd")
 const ColdKit := preload("res://game/world/cold_kit.gd")
 const LongLens := preload("res://game/world/long_lens.gd")
 const PropTouch := preload("res://game/world/prop_touch.gd")
+const GateName := preload("res://game/world/gate_name.gd")
 const HOLOGRAM := preload("res://game/world/hologram.gdshader")
 const ENAMEL := preload("res://game/world/painted_finish.gdshader")
 const SCREEN := preload("res://game/world/broadcast_screen.gdshader")
@@ -279,7 +280,10 @@ static func bench_parts(place: Callable, pos: Vector3) -> void:
 
 ## Timber gate on stone feet with a lettered beam under a shingled ridge, `wide`
 ## metres between its legs.
-static func portal(owner_world: Node3D, pos: Vector3, title: String, wide: float) -> void:
+## The main gate has the park's name on it (GateName); the others a plank with
+## words. Returns what is special about it.
+static func portal(owner_world: Node3D, pos: Vector3, title: String, wide: float) -> Node3D:
+	var special: Node3D = null
 	var cover: Node = owner_world.occlusion_controller
 	cover.begin_building()
 	var kit := Kit.new(owner_world)
@@ -303,21 +307,28 @@ static func portal(owner_world: Node3D, pos: Vector3, title: String, wide: float
 	gable(shingles, pos + Vector3(0, 3.66, 0), wide + 1.7, 0.6, 0.6, 0.4, 0.1)
 	_mass(owner_world, shingles, owner_world._coastal_surface(2, 1.6))
 	trim.box(pos + Vector3(0, 2.96, 0), Vector3(wide + 1.04, 0.06, 0.76), BRASS)
-	trim.box(pos + Vector3(0, 3.26, 0.62), Vector3(minf(wide - 0.6, title.length() * 0.62 + 1.2), 0.66, 0.1), Color("#5e3c28"))
-	for x: float in [-0.5, 0.5]: trim.box(pos + Vector3(x * (minf(wide - 0.6, title.length() * 0.62 + 1.2) - 0.3), 3.26, 0.48), Vector3(0.12, 0.4, 0.3), BRASS)
+	var plank := GateName.BOARD.x if title == GateName.NAME else minf(wide - 0.6, title.length() * 0.62 + 1.2)
+	if title != GateName.NAME: trim.box(pos + Vector3(0, 3.26, 0.62), Vector3(plank, 0.66, 0.1), Color("#5e3c28"))
+	for x: float in [-0.5, 0.5]: trim.box(pos + Vector3(x * (plank - 0.3), 3.26, 0.48), Vector3(0.12, 0.4, 0.3), BRASS)
 	trim.tube(pos + Vector3(0, 4.16, 0), 0.08, 0.08, wide + 1.72, Color("#7a4a34"), 8, Basis(Vector3.BACK, PI * 0.5))
 	for x: float in [-0.5, 0.5]: trim.ball(pos + Vector3(x * (wide + 1.72), 4.16, 0), 0.14, BRASS, Color.TRANSPARENT, 10, 6)
 	kit.commit()
-	var lettering: Label3D = owner_world._label(title, pos + Vector3(0, 3.27, 0.69), 30)
-	lettering.set_meta(owner_world.SIGN_TITLE, true)
-	lettering.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	cover.register_visibility_label(lettering)
+	if title == GateName.NAME:
+		special = GateName.hang(owner_world, pos)
+	else:
+		var lettering: Label3D = owner_world._label(title, pos + Vector3(0, 3.27, 0.69), 30)
+		lettering.set_meta(owner_world.SIGN_TITLE, true)
+		lettering.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		cover.register_visibility_label(lettering)
 	cover.finish_building(blocker)
-	var lit := ColdKit.new(Kit.new(owner_world))
-	var bulbs := int((wide - 0.4) / 0.55)
-	for index in bulbs: lit.led(pos + Vector3((index - (bulbs - 1) * 0.5) * 0.55, 2.88, 0.4), Vector3(0.09, 0.11, 0.09), LED)
-	lit.kit.commit()
+	# The main gate's bulbs run round its name, where they can be seen.
+	if title != GateName.NAME:
+		var lit := ColdKit.new(Kit.new(owner_world))
+		var bulbs := int((wide - 0.4) / 0.55)
+		for index in bulbs: lit.led(pos + Vector3((index - (bulbs - 1) * 0.5) * 0.55, 2.88, 0.4), Vector3(0.09, 0.11, 0.09), LED)
+		lit.kit.commit()
 	for side: float in [-1.0, 1.0]: PropTouch.add(owner_world, "sign", pos + Vector3(side * wide * 0.5, 0, 0), 1.1, 2.6)
+	return special
 
 
 # --- The broadcast -------------------------------------------------------------------

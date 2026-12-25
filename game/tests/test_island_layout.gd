@@ -48,6 +48,7 @@ func _run() -> void:
 	_check_welcome_water(world)
 	_check_ground_layers(world)
 	_check_ferry(world)
+	_check_main_gate(world)
 	var game_points: Dictionary = {}
 	for point in world.points:
 		var point_id := String(point.get("id", ""))
@@ -826,6 +827,44 @@ func _check_wayfinding(world: Node) -> void:
 		var quest_transform := Transform3D(world.player.global_basis, quest_position + Vector3(0.0,0.3,0.0))
 		_check(not world.player.test_move(quest_transform, Vector3(0.0, 0.0, 0.7)), "%s talking space stays open beside the story props" % quest_id)
 	world.set_story_progress({"story_photo": false, "steps": {"quest-001": 0, "quest-002": 0}, "next_steps": {}, "photos": {}})
+
+## The name on the main gate is the title's eight pictures, in front of the gate where
+## the walking view sees them, with the bulbs round them, and brighter after dark.
+func _check_main_gate(world: Node) -> void:
+	var sign: Node3D = world.gate_name
+	_check(is_instance_valid(sign) and sign.name == "GateName", "the main gate carries the title's pictures")
+	if not is_instance_valid(sign): return
+	_check(sign._sheet.get_script().get_base_script().resource_path == "res://game/ui/title_name.gd", "the gate's pictures are drawn by the title, not drawn again")
+	var name_box: AABB = sign._cards.get_aabb()
+	_check(name_box.size.x > 6.0 and name_box.size.y > 0.8 and name_box.position.y > 2.6, "eight pictures fill the board, over the walker's head: %s" % name_box)
+	var corners: PackedVector3Array = sign._cards.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var tilts := {}
+	var each := corners.size() / 8
+	for index in 8: tilts[snappedf(corners[index * each + 1].y - corners[index * each].y, 0.0005)] = true
+	_check(tilts.size() >= 6, "the pictures are stuck on by hand, each a little differently: %d" % tilts.size())
+	var bulbs: Array[Vector3] = sign.rim()
+	_check(bulbs.size() == (sign.get_node("Bulbs") as MultiMeshInstance3D).multimesh.instance_count and bulbs.size() > 30, "bulbs run round the name")
+	var way: Vector3 = world.CAMERA_OFFSET.normalized()
+	for index in bulbs.size():
+		var at: Vector3 = sign.to_global(bulbs[index])
+		_check(at.z > name_box.position.z + 0.02, "bulb %d is in front of the board" % index)
+		# The eaves end at z 0.6 from the gate and hang over everything behind them.
+		var eaves := at + way * ((3.66 - at.y) / way.y)
+		_check(at.y > 3.66 or eaves.z > sign.global_position.z + 0.6, "the eaves do not hide bulb %d" % index)
+	var bright := {}
+	for phase: String in ["noon", "dusk", "night"]:
+		world.set_time_of_day(phase)
+		world._share_lamplight()
+		bright[phase] = float((sign._cards.material_override as ShaderMaterial).get_shader_parameter("light_fill"))
+	_check(bright.noon < 0.2 and bright.dusk > bright.noon + 0.1 and bright.night > bright.noon + 0.1, "the name shines after dark: %s" % bright)
+	world.set_time_of_day("noon")
+	for x: float in [-1.6, 0.0, 1.6]:
+		_check(not world.player.test_move(Transform3D(world.player.global_basis, Vector3(x, 0.5, 15.4)), Vector3(0, 0, -3.2)), "one still walks under the main gate at x %.1f" % x)
+	for side: float in [-2.75, 2.75]:
+		_check(world.player.test_move(Transform3D(world.player.global_basis, Vector3(side, 0.5, 15.4)), Vector3(0, 0, -3.2)), "the gate's posts are still solid")
+	for piece: String in ["GateNameBoard", "GateNameFrame", "GateNameStickers"]:
+		_check(world.get_node(piece).find_children("*", "CollisionObject3D", true, false).is_empty(), "the sign itself stops nobody: %s" % piece)
+
 
 func _check_wayfinding_focus(world: Node, landmarks: Node) -> void:
 	var paths := ["dock", "plaza", "avenue"]
