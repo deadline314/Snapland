@@ -27,6 +27,8 @@ const CROWN := Sheet.CROWN
 const LOOK := Rect2(MAIN.position + Vector2(251, 5), Vector2(326, 407.5))
 const FLOOR := 448.0
 const STEP := 20.0
+## How high the towers of several winners may be: their names stand above the crowns.
+const TIE_ROOM := 77.0
 ## How big people stand on their towers.
 const FIGURE := 1.05
 const HALL := "res://assets/minigames/backdrops/sets/circus-yard.webp"
@@ -358,6 +360,13 @@ func _count_points() -> void:
 func counting() -> bool: return clock < GAIN_AT + GAIN_EVERY * 3.0 + 0.3
 
 
+## Stickers of a tower lie closer together once several people have won.
+func _step(best: Array[int]) -> float:
+	if not final or counting() or best.size() < 2: return STEP
+	var close := minf(STEP, TIE_ROOM / maxf(1.0, float(tally.points[best[0]])))
+	return lerpf(STEP, close, 1.0 if still else smoothstep(0.0, 0.35, clock - GAIN_AT - GAIN_EVERY * 3.0 - 0.3))
+
+
 ## Everybody stands on a tower of their own stickers, one for each point.
 func _draw_score() -> void:
 	if _hall != null:
@@ -366,7 +375,8 @@ func _draw_score() -> void:
 	var seats := crew.players()
 	var best := tally.winners()
 	var over := not counting()
-	if final and over: _name_winners(best, seats, best.size() == 1)
+	var step := _step(best)
+	if final and over: _name_winners(best, seats)
 	else: _say(self, "第 %d 局的結果" % number, MAIN.position + Vector2(20, 38), 26, MILK)
 	for index in seats.size():
 		var seat := seats[index]
@@ -377,8 +387,8 @@ func _draw_score() -> void:
 		var squash := 0.0 if still or _landed(seat) == 0 else 0.14 * exp(-since * 9.0) * cos(since * 30.0)
 		Props.contact_shadow(self, Vector2(x, FLOOR + 4), 120.0, 0.5)
 		for number_at in count:
-			Cast.mark(self, seat, Vector2(x + (3.0 if number_at % 2 else -3.0), FLOOR - 22 - number_at * STEP), 58, 0.1 * (1 if number_at % 2 else -1))
-		var feet := Vector2(x, FLOOR - (count * STEP + 22 if count > 0 else 0))
+			Cast.mark(self, seat, Vector2(x + (3.0 if number_at % 2 else -3.0), FLOOR - 22 - number_at * step), 58, 0.1 * (1 if number_at % 2 else -1))
+		var feet := Vector2(x, FLOOR - (count * step + 22 if count > 0 else 0))
 		var won := final and over and seat in best
 		var lost: bool = final and over and not won
 		var mood := "plain"
@@ -389,7 +399,6 @@ func _draw_score() -> void:
 		if won: Stamps.draw_stamp(self, CROWN, feet + Vector2(0, -158 * FIGURE), 66, 0.12)
 		_say(self, "%d 分" % count, Vector2(x - 90, FLOOR + 38), 26, MILK, 180, HORIZONTAL_ALIGNMENT_CENTER)
 		if pressed.has(seat): _say(self, "好了", Vector2(x + 34, FLOOR + 38), 18, Cast.tint(seat), 80, HORIZONTAL_ALIGNMENT_CENTER)
-	if final and over: _name_winners(best, seats, best.size() > 1)
 	_say(self, "這一局", SIDE.position + Vector2(0, 38), 24, MILK, SIDE.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	for index in gained.size():
 		var row: Dictionary = gained[index]
@@ -399,12 +408,11 @@ func _draw_score() -> void:
 		_say(self, "+%d" % row.points, Vector2(SIDE.position.x + 140, y + 12), 32, Cast.tint(row.seat))
 
 
-## One winner is named beside their tower, which may reach the top; several across
-## all of the towers.
-func _name_winners(best: Array[int], seats: Array[int], now: bool) -> void:
-	if not now: return
+## One winner is named beside their tower, which may reach the top; several over the
+## heads of all.
+func _name_winners(best: Array[int], seats: Array[int]) -> void:
 	var aside := 0.5 if best.size() > 1 else 0.7 if seats.find(best[0]) * 2 < seats.size() else 0.3
-	var at := MAIN.position + Vector2(MAIN.size.x * aside, 48.0 if best.size() == 1 else 270.0)
+	var at := MAIN.position + Vector2(MAIN.size.x * aside, 48.0 if best.size() == 1 else 30.0)
 	Caption.draw(self, at, Cast.names(best) + "贏了！", 54 if best.size() < 3 else 46, true, clock - GAIN_AT - GAIN_EVERY * 3.0 - 0.3, still)
 
 
