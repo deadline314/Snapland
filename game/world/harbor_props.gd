@@ -198,7 +198,8 @@ static func _container_booth(kit: Kit, cold: Cold, frame: Transform3D, tint: Col
 	for x: float in [-0.7, 0.7]: detail.box(Vector3(x, 0.66, 0.55), Vector3(0.05, 0.4, 0.05), STEEL, Basis(Vector3.RIGHT, 0.6))
 	detail.frame = Transform3D.IDENTITY
 	cold.vent(frame * Vector3(1.18, 1.5, -0.2), yaw + PI * 0.5, 0.7, BONE.darkened(0.3))
-	cold.vent(frame * Vector3(0.62, 2.42, -0.5), yaw, 0.6, BONE.darkened(0.4))
+	# Behind the sign board, so the fan never covers the last letter.
+	cold.vent(frame * Vector3(0.62, 2.42, -0.66), yaw, 0.6, BONE.darkened(0.4))
 
 
 ## A concrete kiosk that has stood in water: tiles gone, bars over the window.

@@ -16,9 +16,10 @@ const BEAM_LENGTH := 11.0
 const SPOT_COUNT := 3
 const SPOT_HEIGHT := 7.3
 const SPOT_COLOR := Color("#e6f1ff")
-## Camera masts: ground, height. The first two flank the way in.
+## Camera masts: ground, height. The first two flank the way in; the west one stands
+## far enough from the name tower that its cameras hide none of the five plates.
 const CAMERAS := [
-	[Vector3(-4.2, 0.17, 12.2), 3.0], [Vector3(4.4, 0.17, 11.2), 2.8], [Vector3(12.8, 0.17, 4.6), 3.5], [Vector3(-13.6, 0.17, 3.45), 3.4],
+	[Vector3(-3.2, 0.17, 12.2), 3.0], [Vector3(4.4, 0.17, 11.2), 2.8], [Vector3(12.8, 0.17, 4.6), 3.5], [Vector3(-13.6, 0.17, 3.45), 3.4],
 	[Vector3(-9.6, 0.17, -6.4), 3.6], [Vector3(9.4, 0.17, -8.4), 3.8], [Vector3(-12.6, 0.17, 7.6), 3.2],
 ]
 const CAMERA_REACH := 9.0

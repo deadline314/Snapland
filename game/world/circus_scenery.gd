@@ -40,9 +40,10 @@ const WALL_MIRROR_X := -12.95
 ## Free-standing panes that face the hall: x, shape, bend.
 const HALL_MIRRORS := [[-8.24, "gem", Color(0.5, 0.5, 0.5)], [-5.76, "gem", Color(0.5, 0.5, 0.5, 0.0)]]
 const HALL_MIRROR_Z := -2.85
-## Pole lamps: ground, reach, strength.
+## Pole lamps: ground, reach, strength. The first stands clear of the picture on
+## the 守住燈圈 console behind it.
 const WORK_LAMPS := [
-	[Vector3(-4.75, 0.2, 5.4), 6.4, 1.0], [Vector3(4.75, 0.2, 5.4), 6.4, 1.0], [Vector3(-13.4, MEADOW_Y, 6.6), 6.6, 0.9],
+	[Vector3(-4.2, 0.2, 5.4), 6.4, 1.0], [Vector3(4.75, 0.2, 5.4), 6.4, 1.0], [Vector3(-13.4, MEADOW_Y, 6.6), 6.6, 0.9],
 	[Vector3(13.4, MEADOW_Y, 5.9), 6.6, 0.9], [Vector3(-3.4, MEADOW_Y, 14.6), 7.0, 0.95], [Vector3(-13.6, YARD_Y, -6.0), 6.4, 0.9],
 	[Vector3(13.4, YARD_Y, -5.6), 6.4, 0.9],
 ]

@@ -19,6 +19,11 @@ const POST_HEIGHT := 2.0
 const BOARD_Y := 1.45
 const BOARD_HEIGHT := 0.86
 const CHAR_WIDTH := 0.58
+## How far the little roof reaches past the board's middle, and its whole depth.
+const EAVE_FRONT := 0.15
+const EAVE_DEPTH := 0.42
+## Middle of the roof above the board's top edge.
+const EAVE_LIFT := 0.12
 const TITLE_SIZE := 38
 ## The floor's top sits this far above the ground; game markers sit higher.
 const PAD_LIFT := 0.03
@@ -296,12 +301,13 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 		var foot := sign.transform * Vector3(side * (width * 0.5 - 0.16), 0, -0.1)
 		posts.append(Vector3(foot.x, world.ground_surface_y(foot), foot.z))
 	Kit.box(sign, Vector3(0, BOARD_Y, 0), Vector3(width, BOARD_HEIGHT, 0.12), surface(world, look.board))
-	Kit.box(sign, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.07, 0.04), Vector3(width + 0.24, 0.07, 0.42), surface(world, look.roof))
-	var name_label := Kit.label(sign, title, Vector3(0.2, BOARD_Y + 0.08, 0.075), TITLE_SIZE, look.ink)
+	# The eave stays short in front: the camera looks down, so a deep one hides the title (ART-149).
+	Kit.box(sign, Vector3(0, BOARD_Y + BOARD_HEIGHT * 0.5 + EAVE_LIFT, EAVE_FRONT - EAVE_DEPTH * 0.5), Vector3(width + 0.24, 0.07, EAVE_DEPTH), surface(world, look.roof))
+	var name_label := Kit.label(sign, title, Vector3(0.2, BOARD_Y + 0.02, 0.075), TITLE_SIZE, look.ink)
 	_pin(name_label, look.ink)
 	world.occlusion_controller.register_sign(name_label)
-	# The game's glyph on a small enamel plate bolted over the board's corner.
-	var plate_at := Vector3(-width * 0.5 + 0.08, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.12, 0.12)
+	# The game's glyph on a small enamel plate bolted to the eave, in front of it.
+	var plate_at := Vector3(-width * 0.5 + 0.08, BOARD_Y + BOARD_HEIGHT * 0.5 + 0.12, EAVE_FRONT + 0.09)
 	Kit.box(sign, plate_at, Vector3(0.66, 0.66, 0.06), Showroom.enamel(world, (row.color as Color).lerp(Color("#39444a"), 0.45)))
 	Kit.box(sign, plate_at - Vector3(0, 0, 0.03), Vector3(0.74, 0.74, 0.04), Showroom.enamel(world, Color("#14191c")))
 	var glyph := Kit.label(sign, String(row.glyph), plate_at + Vector3(0, 0, 0.04), 36, look.ink)
@@ -313,7 +319,7 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 	pip.rings = 4
 	var spots: Array[Transform3D] = []
 	for index in range(3):
-		spots.append(Transform3D(Basis.IDENTITY, Vector3(-0.27 + index * 0.27, BOARD_Y - 0.3, 0.07)))
+		spots.append(Transform3D(Basis.IDENTITY, Vector3(-0.27 + index * 0.27, BOARD_Y - 0.33, 0.07)))
 	var pips := Kit.batch(sign, pip, spots, world._vertex_color_material("field-pips"), [PIP_OFF])
 	pips.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	record["pips"] = pips.multimesh
@@ -324,7 +330,7 @@ static func build_sign(world: Node3D, parent: Node3D, record: Dictionary, region
 	if look.get("lamps", false):
 		var count := maxi(4, roundi(width / 0.42))
 		for index in count:
-			bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(0.08, 0.1, 0.08)), Vector3((float(index) / (count - 1) - 0.5) * (width - 0.1), BOARD_Y + BOARD_HEIGHT * 0.5 - 0.02, 0.2)))
+			bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(0.08, 0.1, 0.08)), Vector3((float(index) / (count - 1) - 0.5) * (width - 0.1), BOARD_Y + BOARD_HEIGHT * 0.5 + EAVE_LIFT - 0.09, EAVE_FRONT - 0.03)))
 	else:
 		for y: float in [BOARD_HEIGHT * 0.5 + 0.0, -BOARD_HEIGHT * 0.5 - 0.02]:
 			bulbs.append(sign.transform * Transform3D(Basis.from_scale(Vector3(width - 0.1, 0.05, 0.05)), Vector3(0, BOARD_Y + y, 0.1)))

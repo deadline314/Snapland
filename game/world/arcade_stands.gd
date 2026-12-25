@@ -1165,11 +1165,15 @@ static func _slipper_seek_prop(sculpt: Kit.Sculpt) -> void:
 static func _teacup_waltz_prop(sculpt: Kit.Sculpt) -> void:
 	var glaze := Color("#5c9dad")
 	var side := Basis(Vector3.RIGHT, PI * 0.5)
-	sculpt.tube(Vector3(0, 2.44, -0.3), 0.48, 0.5, 0.1, CREAM, 16)
-	sculpt.tube(Vector3(0, 2.72, -0.3), 0.27, 0.41, 0.49, glaze, 16)
-	sculpt.tube(Vector3(0, 2.97, -0.3), 0.42, 0.42, 0.045, BRASS, 16)
-	sculpt.tube(Vector3(0.43, 2.72, -0.3), 0.19, 0.19, 0.09, BRASS, 12, side)
-	sculpt.tube(Vector3(0.43, 2.72, -0.24), 0.11, 0.11, 0.09, DARK, 12, side)
+	# The saucer stands on the board's back edge: any further forward and it covers the name.
+	const BACK := -0.68
+	sculpt.box(Vector3(0, 2.36, BACK), Vector3(0.5, 0.06, 0.5), TIMBER)
+	sculpt.box(Vector3(0, 2.3, -0.42), Vector3(0.3, 0.08, 0.24), TIMBER)
+	sculpt.tube(Vector3(0, 2.44, BACK), 0.4, 0.42, 0.1, CREAM, 16)
+	sculpt.tube(Vector3(0, 2.72, BACK), 0.25, 0.37, 0.49, glaze, 16)
+	sculpt.tube(Vector3(0, 2.97, BACK), 0.38, 0.38, 0.045, BRASS, 16)
+	sculpt.tube(Vector3(0.4, 2.72, BACK), 0.19, 0.19, 0.09, BRASS, 12, side)
+	sculpt.tube(Vector3(0.4, 2.72, BACK + 0.06), 0.11, 0.11, 0.09, DARK, 12, side)
 	for x in [-0.25, 0.25]:
 		sculpt.tube(Vector3(x, 1.08, 0), 0.1, 0.155, 0.22, CREAM, 12)
 		sculpt.tube(Vector3(x, 1.19, 0), 0.14, 0.14, 0.025, TIMBER, 12)
