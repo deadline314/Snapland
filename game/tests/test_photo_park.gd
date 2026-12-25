@@ -145,7 +145,11 @@ func _check_wide() -> void:
 			var stride := 0.0
 			var jump := 0.0
 			for shot in 4:
+				var looked := false
 				while host._next <= shot:
+					if not looked and times[shot] - host.clock < 0.65:
+						looked = true
+						_mirrored(host, name, shot)
 					host.advance(0.05)
 					var now: Vector3 = world.camera.global_position
 					# The live view is judged on the way, not at the four flashes alone.
@@ -175,8 +179,32 @@ func _check_wide() -> void:
 			_check(close[0] < 6.0 and close[2] < 6.0, "%s stays close in the others: %s" % [name, close])
 			_check(jump <= stride + 0.05, "%s keeps the view of the ride steady: %.2f against %.2f" % [name, jump, stride])
 			_check(host.shots.map(func(row: Dictionary) -> bool: return row.guest) == [false, false, not host._friend, false], "%s has its extra passenger in the third" % name)
+			var crew: Array = host.sites[id].riders
 			world.end_ride()
+			_check(host._twins.is_empty() and crew.all(func(figure: Sprite3D) -> bool: return figure.layers == 1), "%s has everybody back as they were" % name)
 	host.set_reduced_motion(false)
+
+
+## Shortly before a flash the next cell shows what is about to be taken, and a new
+## pose is in it at once.
+func _mirrored(host: Node3D, name: String, shot: int) -> void:
+	var shown: Texture2D
+	for pose: String in ["wave", "duck"]:
+		host.strike(pose)
+		host.advance(0.001)
+		_check(host.hud._live_row == shot and host.hud._live == host._booth.get_texture(), "%s shows picture %d before it is taken" % [name, shot + 1])
+		var pair: Array = host._twins.get(host._rider, [])
+		_check(not pair.is_empty(), "%s has the player before the photo camera" % name)
+		if pair.is_empty(): return
+		var twin: Sprite3D = pair[0]
+		_check(twin.texture == host._rider.texture and twin.texture != shown and twin.global_basis.z.dot(host._lens.global_basis.z) > 0.99, "%s: %s is in the cell at once" % [name, pose])
+		_check(twin.layers & host._lens.cull_mask != 0 and twin.layers & host.world.camera.cull_mask == 0, "%s: only the photo camera sees that one" % name)
+		_check(host._rider.layers & host._lens.cull_mask == 0 and host._rider.layers & host.world.camera.cull_mask != 0, "%s: and only the walk's lens sees the other" % name)
+		shown = twin.texture
+	_check(host._twins.size() == 2 + host.sites[host.active].riders.size() and not host._twins[host._guest][0].visible, "%s keeps its extra passenger secret" % name)
+	var place: Transform2D = host.hud.held_place(shot, 1.0)
+	var cell := place * Rect2(host.hud.LIVE * -0.5, host.hud.LIVE).grow(12.0)
+	_check(Rect2(720, 0, 560, 720).encloses(cell) and cell.end.x < host.hud._hangs(1.0).origin.x, "%s: cell %d is on the screen and beside the strip: %s" % [name, shot + 1, cell])
 
 
 ## Whatever solid stands within arm's reach of the lens or hides the rider's face.

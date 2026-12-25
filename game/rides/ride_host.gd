@@ -23,6 +23,12 @@ const SHOT_SIZE := Vector2i(480, 600)
 const UNSEEN_LAYER := 19
 ## Gates and sticker machines stand on this one, so the wide photo can look past them.
 const FRONT_LAYER := 18
+## Only the photo camera sees this one: the passengers once more, turned to it.
+const MIRROR_LAYER := 17
+## Seconds before a flash in which the next cell shows what the camera sees.
+const MIRROR := 3.2
+## Frames a second from which there is time to spare.
+const ROOMY := 50.0
 ## The photo taken from afar, so it shows which ride this is; the others stay close.
 const WIDE_SHOT := 1
 const LENS_ANGLE := 40.0
@@ -68,6 +74,8 @@ var _lens: Camera3D
 var _flash: OmniLight3D
 var _pose := ""
 var _next := 0
+## Passenger -> [the one turned to the photo camera, the passenger's own layers].
+var _twins: Dictionary = {}
 ## A flash is being exposed: the riders face its lens until the frame is drawn.
 var _developing := false
 var _held := 0.0
@@ -311,6 +319,7 @@ func start_ride(id: String) -> bool:
 	_layer.add_child(hud)
 	hud.begin(Catalog.ROWS[id], site.rig.flashes().size())
 	_open_shutter()
+	lens.set_cull_mask_value(MIRROR_LAYER, false)
 	_seat_player()
 	frame_rider()
 	ride_changed.emit(true)
@@ -333,9 +342,11 @@ func advance(delta: float) -> void:
 	var left := times[_next] - clock if _next < times.size() else INF
 	hud.tick(left, _pose)
 	if left <= 0.0:
+		_mirror(false)
 		_fire(_next)
 		_next += 1
 	frame_rider()
+	_look_back(times[_next] - clock if _next < times.size() else INF)
 	if clock >= site.rig.seconds:
 		var taken := shots
 		var id := active
@@ -363,17 +374,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
-## Before they are home the guest shows in one picture only, the third, when
-## nobody expects it.
-func _fire(shot: int) -> void:
+## What the photo camera sees right now, so that a pose can be judged before the flash.
+func _look_back(left: float) -> void:
+	var on := left <= MIRROR and not _developing and _held <= 0.0
+	_mirror(on)
+	hud.preview(_next if on else -1, _booth.get_texture())
+	if not on: return
+	_aim_lens(_next, false)
+	for figure: Rider in _twins: (_twins[figure][0] as Rider).face(_lens)
+	if DisplayServer.get_name() == "headless": return
+	# A computer that is short of time draws this one every other frame.
+	if Engine.get_frames_per_second() < ROOMY and Engine.get_process_frames() % 2 == 1: return
+	_booth.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## A flat figure can only be turned to one lens. While both are looking, the photo
+## camera sees a second one in the same seat instead.
+func _mirror(on: bool) -> void:
+	var aboard: Array[Rider] = [_rider, _guest]
+	aboard.append_array(sites[active].riders)
+	for figure: Variant in _twins.keys():
+		if on and is_instance_valid(figure) and figure in aboard: continue
+		_twins[figure][0].queue_free()
+		if is_instance_valid(figure): figure.layers = _twins[figure][1]
+		_twins.erase(figure)
+	if not on: return
+	for figure in aboard:
+		if not _twins.has(figure):
+			var twin := _figure(figure.get_parent())
+			twin.layers = 1 << (MIRROR_LAYER - 1)
+			_twins[figure] = [twin, figure.layers]
+			figure.layers = 1 << (UNSEEN_LAYER - 1)
+		_twins[figure][0].become(figure)
+
+
+## Puts the photo camera where picture number `shot` is taken from; [from, target].
+func _aim_lens(shot: int, haunted: bool) -> Array[Vector3]:
 	var rig: Node3D = sites[active].rig
-	var pose := _pose if not _pose.is_empty() else "caught"
-	if _pose.is_empty(): _wear("caught")
-	var times: Array[float] = rig.flashes()
-	# Two pictures close together still leave time to strike the next pose.
-	_held = minf(HOLD_AFTER, (times[shot + 1] - times[shot]) * HOLD_SHARE) if shot + 1 < times.size() else HOLD_AFTER
-	var haunted := shot == 2 and not _friend
-	_guest.visible = haunted or _friend
 	var wide := shot == WIDE_SHOT
 	var stand := wide_stand() if wide else {}
 	var view: Array[Vector3] = rig.photo_view(0, shot)
@@ -391,6 +428,22 @@ func _fire(shot: int) -> void:
 	_lens.near = 0.3 if wide else maxf(0.1, view[0].distance_to(view[1]) - CLEAR)
 	# From afar the gate and the sticker machine stand before the ride.
 	_lens.set_cull_mask_value(FRONT_LAYER, not wide)
+	return view
+
+
+## Before they are home the guest shows in one picture only, the third, when
+## nobody expects it.
+func _fire(shot: int) -> void:
+	var rig: Node3D = sites[active].rig
+	var pose := _pose if not _pose.is_empty() else "caught"
+	if _pose.is_empty(): _wear("caught")
+	var times: Array[float] = rig.flashes()
+	# Two pictures close together still leave time to strike the next pose.
+	_held = minf(HOLD_AFTER, (times[shot + 1] - times[shot]) * HOLD_SHARE) if shot + 1 < times.size() else HOLD_AFTER
+	var haunted := shot == 2 and not _friend
+	_guest.visible = haunted or _friend
+	var wide := shot == WIDE_SHOT
+	var view := _aim_lens(shot, haunted)
 	_flash.show()
 	_developing = true
 	for figure: Rider in [_rider, _guest]:
@@ -404,6 +457,7 @@ func _fire(shot: int) -> void:
 	if DisplayServer.get_name() == "headless":
 		_developing = false
 		_flash.hide()
+		if not _friend: _guest.hide()
 		return
 	if is_instance_valid(world.lens_finish):
 		if wide: world.lens_finish.pull_focus(view[0].distance_to(rig.seats[0].global_position), 10.0, 45.0)
@@ -437,6 +491,10 @@ func end_ride() -> void:
 func _leave() -> void:
 	var site: Node3D = sites.get(active)
 	active = ""
+	for figure: Variant in _twins:
+		_twins[figure][0].queue_free()
+		if is_instance_valid(figure): figure.layers = _twins[figure][1]
+	_twins.clear()
 	for piece: Node in [_rider, _guest, _layer, _booth]:
 		if is_instance_valid(piece): piece.queue_free()
 	_rider = null

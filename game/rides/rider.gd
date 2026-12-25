@@ -41,6 +41,24 @@ func whole() -> Rect2:
 	return _whole
 
 
+## Looks exactly like somebody else in the same seat, for a second lens.
+func become(other: Sprite3D) -> void:
+	texture = other.texture
+	pixel_size = other.pixel_size
+	flip_h = other.flip_h
+	modulate = other.modulate
+	material_override = other.material_override
+	visible = other.visible
+	if _whole == other._whole and _foot == other._foot and _sink == other._sink: return
+	region_enabled = true
+	region_rect = other._whole
+	offset = other._foot
+	_whole = other._whole
+	_foot = other._foot
+	_sink = other._sink
+	_under = -1.0
+
+
 ## Hides everything lower than `metres` above the feet.
 func _tuck(metres: float) -> void:
 	if is_equal_approx(metres, _under): return
