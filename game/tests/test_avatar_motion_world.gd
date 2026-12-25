@@ -30,13 +30,13 @@ func _run() -> void:
 		world.camera.position=world.player.position+Vector3(3.5,16.5,25.0)
 		world.camera.look_at(world.player.position+Vector3(0,1,0))
 		await physics_frame
-		_check(Vector2(world.player.position.x-label.global_position.x,world.player.position.z-label.global_position.z).length()<=10.0 and label.visible,"a local sign is visible within 10m of the player even with the offset camera")
+		_check(Vector2(world.player.position.x-label.global_position.x,world.player.position.z-label.global_position.z).length()<=ParkWorld.SIGN_REACH and label.visible,"a local sign is visible within 10m of the player even with the offset camera")
 		_check(world.camera.global_position.distance_to(label.global_position)>25.0,"the visibility check covers normal offset-camera separation")
-		world.player.position=label_position+Vector3(14,0,0)
+		world.player.position=label_position+Vector3(float(label.get_meta(ParkWorld.SIGN_REACH_KEY,ParkWorld.SIGN_REACH))+4.0,0,0)
 		world.camera.position=world.player.position+Vector3(3.5,16.5,25.0)
 		world.camera.look_at(world.player.position+Vector3(0,1,0))
 		await physics_frame
-		_check(not label.visible,"local signs are hidden when the player is farther than 10m")
+		_check(not label.visible,"local signs are hidden once the player is out of their reach")
 
 	for index in range(DIRECTIONS.size()):
 		_release_movement()

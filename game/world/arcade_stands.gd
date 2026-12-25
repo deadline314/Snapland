@@ -270,7 +270,7 @@ static func build(world: Node3D, region: String, kit: Kit = null) -> void:
 		# The lettering shares the sign plane. A camera-facing label cuts
 		# diagonally through the board and loses its last characters.
 		var game_name := GameCatalog.title_of(str(row.id), str(row.title))
-		var title: Label3D = world._local_label(game_name, at + Vector3(0, 2.16, -0.18), 30, CREAM)
+		var title: Label3D = world._local_label(game_name, at + Vector3(0, 2.16, -0.18), 30, CREAM, world.STAND_SIGN_REACH)
 		title.pixel_size = minf(0.0125, 1.76 / (30.0 * maxi(1, game_name.length())))
 		title.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		title.outline_modulate = DARK

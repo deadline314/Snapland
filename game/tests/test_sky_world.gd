@@ -43,6 +43,7 @@ func _run() -> void:
 	_check_landmarks()
 	_check_plan()
 	_check_sites()
+	await _check_stand_names()
 	_check_lamps()
 	await _check_life()
 	_check_reach()
@@ -440,6 +441,27 @@ func _walk(destination: Vector2, limit_ticks := -1) -> bool:
 	await _frames(9)
 	var position: Vector3 = _world.player.position
 	return Vector2(position.x, position.z).distance_to(destination) < 0.47 and _world.player.is_on_floor()
+
+
+## Every stand's board shows its game while the walker is in reach, and goes blank
+## out of reach: a board that never fills in looks broken (ART-148).
+func _check_stand_names() -> void:
+	var home: Vector3 = _world.player.position
+	for row: Dictionary in World.ArcadeStands.rows("sky"):
+		var found: Array = _world.local_sign_labels.filter(func(label: Label3D) -> bool:
+			return Vector2(label.global_position.x, label.global_position.z).distance_to(Vector2(row.stand.x, row.stand.z)) < 0.5)
+		_check(found.size() == 1, "%s has one name board" % row.id)
+		if found.size() != 1: continue
+		_world.player.position = row.point
+		_world.camera.position = _world.player.position + Vector3(3.5, 16.5, 25.0)
+		_world.camera.look_at(_world.player.position + Vector3.UP)
+		_world._update_district_label_visibility()
+		_check(found[0].visible and not found[0].text.is_empty(), "the board of %s shows its name to someone at the stand" % row.id)
+		_world.player.position = row.point + Vector3(World.STAND_SIGN_REACH + 4.0, 0, 0)
+		_world._update_district_label_visibility()
+		_check(not found[0].visible, "the board of %s rests while nobody is in reach" % row.id)
+	_world.player.position = home
+	await _frames(2)
 
 
 func _frames(count: int) -> void:

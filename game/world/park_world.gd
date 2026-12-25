@@ -1292,13 +1292,20 @@ func _label(text: String, pos: Vector3, size := 32, color := CREAM) -> Label3D:
 	if is_instance_valid(occlusion_controller): occlusion_controller.register_sign(label)
 	return label
 
-func _local_label(text: String, pos: Vector3, size: int, color: Color = CREAM) -> Label3D:
+## Metres from the walker at which a local sign shows its lettering. A game stand's
+## board is a landmark: left blank across a plaza it looks broken (ART-148).
+const SIGN_REACH := 10.0
+const STAND_SIGN_REACH := 20.0
+const SIGN_REACH_KEY := &"sign_reach"
+
+func _local_label(text: String, pos: Vector3, size: int, color: Color = CREAM, reach := SIGN_REACH) -> Label3D:
 	var label := _label(text,pos,size,color)
 	label.visibility_range_end=0.0
 	label.visible=false
 	local_sign_labels.append(label)
 	return label
 
+	label.set_meta(SIGN_REACH_KEY, reach)
 ## Local signs should disappear as a whole at the edge of an orthographic
 ## view. Keep the top corners clear for the location and album controls.
 func _sign_fits_view(label: Label3D) -> bool:
@@ -1328,7 +1335,8 @@ func _update_district_label_visibility() -> void:
 			continue
 		var dx := label.global_position.x-player_x
 		var dz := label.global_position.z-player_z
-		label.visible=not seated and dx*dx+dz*dz<=100.0 and absf(label.global_position.y - player.global_position.y) < 12.0 and _sign_fits_view(label)
+		var reach: float = label.get_meta(SIGN_REACH_KEY, SIGN_REACH)
+		label.visible=not seated and dx*dx+dz*dz<=reach*reach and absf(label.global_position.y - player.global_position.y) < 12.0 and _sign_fits_view(label)
 	if is_instance_valid(story_landmarks):
 		story_landmarks.update_signpost_visibility(player.position)
 	if is_instance_valid(district_host):

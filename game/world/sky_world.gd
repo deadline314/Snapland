@@ -351,8 +351,3 @@ func map_snapshot() -> Dictionary:
 ## Six lamps carry the whole park after dark, so each burns harder than on the island.
 func lamp_level(_lamp: Light3D) -> float:
 	return lamp_energy_for_phase * 1.4
-
-
-## The signs here are painted on things; they stay readable from any deck.
-func _update_district_label_visibility() -> void:
-	pass

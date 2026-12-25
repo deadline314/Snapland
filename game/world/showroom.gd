@@ -103,7 +103,7 @@ static func pavilion(owner_world: Node3D, pos: Vector3, title: String) -> void:
 	if title != "借用道具": _pictures(owner_world, pos + Vector3(0, 2.06, -1.07), int(look.pictures))
 	painted(owner_world, look.goods, pos + Vector3(0.3, 1.45, 1.12), 0.66)
 	painted(owner_world, look.sign, pos + Vector3(-1.55, 2.62, 1.8), 1.0)
-	var plate: Label3D = owner_world._local_label(title, pos + Vector3(0.4, 2.86, 1.735), 25)
+	var plate: Label3D = owner_world._local_label(title, pos + Vector3(0.4, 2.86, 1.735), 25, owner_world.CREAM, owner_world.STAND_SIGN_REACH)
 	plate.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	plate.set_meta(owner_world.SIGN_TITLE, true)
 	cover.finish_building(core.get_child(0) as StaticBody3D)
