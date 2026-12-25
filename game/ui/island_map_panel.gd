@@ -58,17 +58,30 @@ class PlacePhoto extends Control:
 		draw_string(Paper.font(), Vector2(card.position.x, card.end.y - foot * 0.3), words, HORIZONTAL_ALIGNMENT_CENTER, card.size.x, type, Paper.INK)
 		Collage.tape(self, Vector2(0, card.position.y).rotated(0.03) + size * 0.5, 84.0, -0.04, Paper.TAPES[1])
 
-## What each welcome station is, as one of the shared pixel glyphs.
+## Over a stall's name: the sticker the player has from there, or the camera that
+## stands for "no picture yet" everywhere on this page.
 class StationIcon extends Control:
-	const GLYPHS := ["target", "arrow", "wave", "people", "hat", "path", "star", "map", "moon", "circle", "seat", "music"]
-	var station := 0
-	func _draw() -> void:
-		var glyph: String = GLYPHS[station % GLYPHS.size()]
-		if not Props.has_icon(glyph): glyph = "star"
-		Collage.glyph(self, glyph, size * 0.5, Paper.GOLD, size.x / 16.0)
+	var taken := false
+	var picture: Texture2D
+	var tone := Paper.GOLD
 
-## District names short enough for a map square.
-const SHORT_NAMES := {"harbor":"潮汐","forest":"森林","desert":"沙丘","mountain":"山脈","snow":"雪原","volcano":"火山","sky":"天空","ruins":"遺跡","moon":"月灣","candy":"糖廠","nightmarket":"夜市","circus":"馬戲","toy":"玩具","garden":"花園","hotel":"旅店","cinema":"影城","theatre":"劇場"}
+	func show_picture(small: Texture2D) -> void:
+		picture = small
+		queue_redraw()
+
+	func _draw() -> void:
+		if not taken:
+			Collage.glyph(self, "camera", size * 0.5, Color(tone, 0.6), minf(size.x / 18.0, 1.6))
+			return
+		draw_set_transform(size * 0.5, 0.07)
+		var slip := Rect2(size * Vector2(-0.33, -0.42), size * Vector2(0.66, 0.84))
+		draw_rect(slip.grow(size.x * 0.12), Paper.WOOD)
+		draw_rect(slip.grow(size.x * 0.12 - 1.0), Paper.TICKET)
+		if picture != null: draw_texture_rect(picture, slip, false)
+		else: Collage.glyph(self, "star", Vector2.ZERO, Paper.GOLD, size.x / 18.0)
+
+## Two characters out of a district's own name, for where the whole name has no room.
+const SHORT_NAMES := {"harbor":"潮汐","candy":"糖果","nightmarket":"夜市","circus":"馬戲","toy":"玩具","garden":"溫室","hotel":"旅館","sky":"雲端","cinema":"影城","theatre":"劇場"}
 
 class MapSurface extends Control:
 	const WATER := Color("#a9c7c4")
@@ -97,32 +110,23 @@ class MapSurface extends Control:
 	var _scale := 0.0
 	var _unit := 1.0
 
-	## `station_height` > 0 stacks the two indexes beside the chart, stations on top.
-	func arrange(menu_scale: float, minimum_station_width: float, minimum_overview_width: float, station_height := 0.0) -> void:
+	## The chart, the stalls and the districts side by side.
+	func arrange(menu_scale: float, minimum_station_width: float, minimum_overview_width: float, compact := true) -> void:
 		_unit = 1.0 / menu_scale
 		var inset := 8.0 * _unit
 		var gap := 8.0 * _unit
 		var area := Rect2(Vector2.ONE * inset, size - Vector2.ONE * inset * 2.0)
-		var station_width := maxf(minimum_station_width, area.size.x * 0.24)
-		var overview_width := maxf(minimum_overview_width, area.size.x * 0.18)
-		var chart_width := maxf(0.0, area.size.x - station_width - overview_width - gap * 2.0)
-		if station_height > 0.0:
-			var side := maxf(minimum_station_width, minimum_overview_width)
-			walk_chart = Rect2(area.position, Vector2(maxf(0.0, area.size.x - side - gap), area.size.y))
-			var column := walk_chart.end.x + gap
-			station_index = Rect2(column, area.position.y, side, station_height)
-			region_overview = Rect2(column, station_index.end.y + gap, side, area.end.y - station_index.end.y - gap)
-		else:
-			walk_chart = Rect2(area.position, Vector2(chart_width, area.size.y))
-			station_index = Rect2(Vector2(walk_chart.end.x + gap, area.position.y), Vector2(station_width, area.size.y))
-			region_overview = Rect2(Vector2(station_index.end.x + gap, area.position.y), Vector2(overview_width, area.size.y))
+		var chart_width := maxf(0.0, area.size.x - minimum_station_width - minimum_overview_width - gap * 2.0)
+		walk_chart = Rect2(area.position, Vector2(chart_width, area.size.y))
+		station_index = Rect2(Vector2(walk_chart.end.x + gap, area.position.y), Vector2(minimum_station_width, area.size.y))
+		region_overview = Rect2(Vector2(station_index.end.x + gap, area.position.y), Vector2(minimum_overview_width, area.size.y))
 
 		var bounds := IslandShape.bounds()
 		if dock.is_finite():
 			bounds = bounds.expand(Vector2(dock.x, dock.z + 3.5))
 		var plot := walk_chart.grow(-10.0 * _unit)
-		# A narrow chart keeps its heading clear of the coast.
-		if station_height <= 0.0:
+		# A low chart keeps its heading clear of the coast.
+		if compact:
 			plot.position.y += 24.0 * _unit
 			plot.size.y -= 24.0 * _unit
 		_scale = maxf(0.0, minf(plot.size.x / bounds.size.x, plot.size.y / bounds.size.y))
@@ -374,6 +378,7 @@ var _positions: Dictionary = {}
 var _player_position := Vector3.INF
 var _canvas: MapSurface
 var _workspace: GridContainer
+var _detail_panel: PanelContainer
 var _detail_body: BoxContainer
 var _detail_title: Label
 var _legend: Label
@@ -385,6 +390,10 @@ var _selected: Button
 var _stations: Array[Button] = []
 var _gates: Array[Button] = []
 var _hub: Button
+## Pictures still to be read from the disk: [path, what to do with the small copy].
+var _reading: Array = []
+## Small copies stay for the next time the map is opened: {path: [written at, picture]}.
+static var _small: Dictionary = {}
 var _normal_style: StyleBox
 var _selected_style: StyleBox
 var _station_style: StyleBox
@@ -451,6 +460,7 @@ func _ready() -> void:
 	_add_destination_buttons()
 
 	var detail := PanelContainer.new()
+	_detail_panel = detail
 	detail.name = "DestinationDetails"
 	detail.add_theme_stylebox_override("panel", Paper.plaque(Paper.FRAME))
 	detail.custom_minimum_size.x = 280
@@ -504,8 +514,9 @@ func _ready() -> void:
 func _legend_words(brief: bool) -> String:
 	var words := PackedStringArray() if brief else PackedStringArray(["大頭照：你"])
 	words.append("紅框：目的地")
-	words.append("相機：還沒拍過" if brief else "相機：還沒拍過的設施")
+	words.append("相機：還沒拍過")
 	if not brief: words.append_array(["淺線：迎賓大道", "灰線：海岸環線"])
+	if not brief and not daily_picks.is_empty(): words.append("角落的星星：今日推薦")
 	if not thief_area.is_empty(): words.append("紅圈：怪盜在這附近")
 	if not errand_marks.is_empty() or not next.is_empty(): words.append("小旗：下一步" if brief else "小旗：下一步要去的地方")
 	if not event_area.is_empty(): words.append("金十字：島上活動")
@@ -518,14 +529,15 @@ func _add_destination_buttons() -> void:
 	for index in range(mini(12, _games.size())):
 		var game: Dictionary = _games[index]
 		var game_id := str(game.get("id", "game-%03d" % (index + 1)))
-		var button := _make_button("%02d" % (index + 1), "MapStop_" + game_id, true)
-		button.tooltip_text = str(game.get("name", "迎賓站點"))
+		var button := _make_button(str(game.get("name", game_id)), "MapStop_" + game_id, true)
 		if daily_picks.has(game_id):
 			_mark_pick(button)
 		var icon := StationIcon.new()
 		icon.name = "StationIcon"
-		icon.station = index
-		icon.size = Vector2(16, 16)
+		icon.size = Vector2(18, 18)
+		var sticker := "photo-welcome-game-%d" % (index + 1)
+		icon.taken = Progress.photos.has(sticker)
+		_fetch(Party.frame_path(Progress, sticker), icon.show_picture)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(icon)
 		_stations.append(button)
@@ -534,8 +546,10 @@ func _add_destination_buttons() -> void:
 		if not zone is Dictionary or str(zone.get("id", "")) == "welcome":
 			continue
 		var zone_id := str(zone.id)
-		var gate := _make_button(_gate_short_name(zone_id, _gates.size() + 1), "MapGate_" + zone_id)
 		var zone_name := str(zone.get("name", zone_id))
+		var gate := _make_button(zone_name, "MapGate_" + zone_id)
+		gate.set_meta("whole_name", zone_name)
+		gate.set_meta("short_name", _gate_short_name(zone_id, _gates.size() + 1))
 		var playable := RegionRoutes.supports(zone_id)
 		var threshold := RegionRoutes.threshold(zone_id) if playable else int(zone.get("threshold", 0))
 		gate.tooltip_text = "%s｜%d 張普通拍貼 · %s" % [zone_name, threshold, "不會扣掉" if playable else "還沒開"]
@@ -567,6 +581,35 @@ func start() -> void:
 	best.grab_focus()
 	_quiet = false
 
+## Hands `give` a small copy of the picture at `path`. A page full of stickers reads
+## one of them a frame, so that opening the map never waits for the disk.
+func _fetch(path: String, give: Callable) -> void:
+	if path.is_empty(): return
+	var known: Array = _small.get(path, [])
+	if not known.is_empty() and known[0] == FileAccess.get_modified_time(path): give.call(known[1])
+	else:
+		_reading.append([path, give])
+		set_process(true)
+
+func _process(_delta: float) -> void:
+	if _reading.is_empty():
+		set_process(false)
+		return
+	var job: Array = _reading.pop_front()
+	var path: String = job[0]
+	var image: Image
+	if path.begins_with("res://"):
+		var whole: Texture2D = ResourceLoader.load(path, "Texture2D", ResourceLoader.CACHE_MODE_IGNORE) if ResourceLoader.exists(path) else null
+		if whole != null: image = whole.get_image()
+		if image != null and image.is_compressed(): image.decompress()
+	elif FileAccess.file_exists(path): image = Image.load_from_file(path)
+	if image == null or image.is_empty(): return
+	image.resize(roundi(128.0 * image.get_width() / image.get_height()), 128, Image.INTERPOLATE_LANCZOS)
+	image.generate_mipmaps()
+	if _small.size() > 96: _small.clear()
+	_small[path] = [FileAccess.get_modified_time(path), ImageTexture.create_from_image(image)]
+	(job[1] as Callable).call(_small[path][1])
+
 func _mark_pick(button: Button) -> void:
 	button.tooltip_text += "｜今日推薦"
 	var star := Paper.label("★", 13, Paper.GOLD)
@@ -574,7 +617,7 @@ func _mark_pick(button: Button) -> void:
 	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	star.autowrap_mode = TextServer.AUTOWRAP_OFF
 	button.add_child(star)
-	# Pinned on the button's top-right corner, clear of a two-character name.
+	# Pinned on the button's top-right corner, clear of the name.
 	star.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	star.offset_left = -8
 	star.offset_top = -7
@@ -610,8 +653,8 @@ func _map_button_style(selected: bool, station: bool) -> StyleBox:
 	var style := Paper.button_box(Paper.GOLD if selected else Paper.KEY, Paper.GOLD if selected else Paper.WOOD, 0)
 	style.content_margin_left = 2
 	style.content_margin_right = 2
-	style.content_margin_top = 14 if station else 2
-	style.content_margin_bottom = 4
+	style.content_margin_top = 16 if station else 2
+	style.content_margin_bottom = 2 if station else 4
 	return style
 
 func _style_button(button: Button, selected: bool) -> void:
@@ -624,6 +667,9 @@ func _style_button(button: Button, selected: bool) -> void:
 	var ink := Paper.ON_ACCENT if selected else Paper.PAPER
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		button.add_theme_color_override(state, ink)
+	if not button.has_node("StationIcon"): return
+	button.get_node("StationIcon").tone = Paper.ON_ACCENT if selected else Paper.GOLD
+	button.get_node("StationIcon").queue_redraw()
 
 ## A small window has no row to spare: the legend goes beside the page's buttons.
 func _place_legend(beside: bool) -> void:
@@ -652,33 +698,46 @@ func _layout_map_buttons() -> void:
 	var font_size := ceili(16.0 * Paper.text_scale() * unit)
 	_hub.add_theme_font_size_override("font_size", font_size)
 	hub_size = hub_size.max(_hub.get_minimum_size())
+	# A low window has three rows to give: more across, and the districts' short names.
+	var station_columns := 4 if compact else 3
+	var gate_columns := 4 if compact else 2
+	for gate in _gates: gate.text = str(gate.get_meta("short_name" if compact else "whole_name"))
+	for style in [_station_style, _selected_station_style]: style.content_margin_top = 16
 	var station_hit := _measure_buttons(_stations, minimum_hit, font_size)
 	var overview_hit := _measure_buttons(_gates, minimum_hit, font_size)
 	var station_header := hub_size.y + 11.0 * unit
 	var overview_header := 34.0 * unit
-	var station_width := maxf(218.0 * unit, maxf(hub_size.x + 107.0 * unit, 4.0 * station_hit.x + 30.0 * unit))
-	# Four across fits a short window as well as the column beside the big chart.
-	var gate_columns := 4
-	var overview_width := maxf(164.0 * unit, gate_columns * overview_hit.x + (gate_columns * 6.0 + 8.0) * unit)
-	var station_height := station_header + 3.0 * station_hit.y + 20.0 * unit
+	var station_width := maxf(hub_size.x + 60.0 * unit, station_columns * station_hit.x + (station_columns * 6.0 + 10.0) * unit)
+	if not compact: overview_hit.x += 8.0 * unit
+	var overview_width := gate_columns * overview_hit.x + (gate_columns * 6.0 + 10.0) * unit
+	var station_height := station_header + ceilf(float(_stations.size()) / station_columns) * station_hit.y
 	var gate_height := overview_header + ceilf(float(_gates.size()) / gate_columns) * overview_hit.y
-	if compact:
-		_canvas.custom_minimum_size = Vector2(maxf(600.0 * unit, station_width + overview_width + 165.0 * unit),
-			maxf(220.0 * unit, maxf(station_header + 3.0 * station_hit.y, gate_height) + 24.0 * unit))
-		_canvas.arrange(menu_scale, station_width, overview_width)
-	else:
-		_canvas.custom_minimum_size = Vector2(600.0 * unit, station_height + gate_height + 40.0 * unit)
-		_canvas.arrange(menu_scale, station_width, overview_width, station_height)
+	# The details keep to their column, the island gets what is left.
+	_detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	_canvas.custom_minimum_size = Vector2(station_width + overview_width + (150.0 if compact else 300.0) * unit,
+		maxf(220.0 * unit, maxf(station_height, gate_height) + 24.0 * unit))
+	_canvas.arrange(menu_scale, station_width, overview_width, compact)
 	var stations := _canvas.station_index
 	_hub.position = Vector2(stations.end.x - hub_size.x - 8.0 * unit, stations.position.y + 5.0 * unit)
 	_hub.custom_minimum_size = hub_size
 	_hub.size = hub_size
-	_place_buttons(_stations, stations, 4, station_hit, station_header, 8.0 * unit)
+	if not compact:
+		# Rows as tall as the page allows, so that a stall's sticker can be made out.
+		var free := _canvas.size.y - 24.0 * unit
+		station_hit.y = clampf((free - station_header) / ceilf(float(_stations.size()) / station_columns) - 7.0 * unit, station_hit.y, 78.0 * unit)
+		overview_hit.y = clampf((free - overview_header) / ceilf(float(_gates.size()) / gate_columns) - 9.0 * unit, overview_hit.y, 58.0 * unit)
+		var words := Paper.font().get_height(font_size)
+		for style in [_station_style, _selected_station_style]: style.content_margin_top = maxf(16.0, station_hit.y - words - 6.0 * unit)
+	_place_buttons(_stations, stations, station_columns, station_hit, station_header, 8.0 * unit)
 	_place_buttons(_gates, _canvas.region_overview, gate_columns, overview_hit, overview_header, 8.0 * unit)
 	for button in _stations:
 		var icon := button.get_node("StationIcon") as StationIcon
+		# In a low window the sticker is stuck over the button's upper edge.
+		var side := 18.0 if compact else clampf(button.size.y / unit - 32.0, 18.0, 42.0)
+		icon.size = Vector2.ONE * side
 		icon.scale = Vector2.ONE * unit
-		icon.position = Vector2((button.size.x - 16.0 * unit) * 0.5, 2.0 * unit)
+		icon.position = Vector2((button.size.x - side * unit) * 0.5, (-3.0 if compact and icon.taken else 2.0) * unit)
+		icon.queue_redraw()
 
 func _measure_buttons(buttons: Array[Button], hit: Vector2, font_size: int) -> Vector2:
 	for button in buttons:
@@ -747,7 +806,7 @@ func _select_game(button: Button, game_id: String, number: int, game: Dictionary
 	var point := _position(game_id)
 	if not _set_map_selection(button, point):
 		return
-	_detail_title.text = "第 %02d 站｜%s" % [number, str(game.get("name", game_id))]
+	_detail_title.text = str(game.get("name", game_id))
 	var goal := str(game.get("goal", "先玩一局再說。"))
 	_offer("", game_id if point.is_finite() else "", "去玩「%s」" % str(game.get("name", game_id)))
 	_show_photo("welcome", "photo-welcome-game-%d" % number)

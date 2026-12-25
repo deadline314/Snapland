@@ -2,6 +2,7 @@ extends Node
 
 const MAIN_SCENE = preload("res://game/main.tscn")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const RegionRoutes = preload("res://game/core/region_routes.gd")
 var _failures: Array[String] = []
 var _main: Node
 var _progress: Node
@@ -170,6 +171,7 @@ func _test_map() -> void:
 				if not canvas.get_global_rect().grow(-8.0).encloses(target.get_global_rect()): selection_fits=false
 				for other in all_gates:
 					if other!=target and target.get_global_rect().intersects(other.get_global_rect()): selection_fits=false
+		_check_map_names(canvas, all_stops, all_gates, viewport_size)
 		_check(gate_copy_fits,"future gate labels fit their actual font and target at %dx%d" % [viewport_size.x,viewport_size.y])
 		_check(selection_fits,"selecting every future gate keeps map details and return visible at %dx%d" % [viewport_size.x,viewport_size.y])
 		var station_details_fit := true
@@ -197,6 +199,21 @@ func _test_map() -> void:
 	window.size=previous_size
 	_main._refresh()
 	await _frames(3)
+
+## The map says what the signs in the park say, and no card lies on another.
+func _check_map_names(canvas: Control, stops: Array[Button], gates: Array[Button], window: Vector2i) -> void:
+	var at := "%dx%d" % [window.x, window.y]
+	var wrong := PackedStringArray()
+	var names := {}
+	for game: Dictionary in preload("res://game/core/game_catalog.gd").definitions("welcome"): names[str(game.id)] = str(game.name)
+	for stop in stops:
+		if stop.text != names.get(str(stop.name).trim_prefix("MapStop_"), "?"): wrong.append(stop.text)
+		var ink := stop.get_theme_font("font").get_string_size(stop.text, HORIZONTAL_ALIGNMENT_LEFT, -1, stop.get_theme_font_size("font_size")).x
+		if ink > stop.size.x: wrong.append("too wide: " + stop.text)
+	for gate in gates:
+		var whole := RegionRoutes.title(str(gate.name).trim_prefix("MapGate_"))
+		if gate.text != whole and (window.x > 1100 or not whole.contains(gate.text)): wrong.append(gate.text)
+	_check(wrong.is_empty(), "the map calls every stall and district what its sign says at %s: %s" % [at, ", ".join(wrong)])
 
 func _open_map_from_ticket() -> void:
 	_main._show_ticket()
