@@ -5,6 +5,8 @@ const Ambience = preload("res://game/audio/ambience_bed.gd")
 const RideBed = preload("res://game/audio/ride_bed.gd")
 const CrowdBed = preload("res://game/audio/crowd_bed.gd")
 const WORN_GROUND_SETTING := "shader_globals/snapland_upkeep"
+## Which bell and how much faster, for each note above the four recorded ones.
+const HIGH_BELLS := [[1, 2.0], [2, 2.0], [3, 2.0], [1, 4.0]]
 const REWARD_PATH := "res://assets/audio/quest_complete.wav"
 ## Words the rest of the game already uses, and the sound each one means now.
 const SFX_ALIASES := {
@@ -515,12 +517,18 @@ func apply_settings(settings: Dictionary) -> void:
 		_dialogue_beep_player.volume_db = _sfx_volume_db() - 8.0
 		if _settings.master * _settings.sfx <= 0.000001: stop_dialogue_phrase()
 
+## 0..3 are the four bells; 4..7 are the same bells ringing on, an octave or two up.
 func play_note(note: int) -> void:
-	if note >= 4:
+	var pitch := 1.0
+	if note >= 4 and note < 4 + HIGH_BELLS.size():
+		pitch = HIGH_BELLS[note - 4][1]
+		note = HIGH_BELLS[note - 4][0]
+	elif note >= 4:
 		_chimes.play(note)
 		return
 	if note < 0 or note >= _note_streams.size() or _note_streams[note] == null: return
 	_notes.stream = _note_streams[note]
+	_notes.pitch_scale = pitch
 	_notes.volume_db = _sfx_volume_db()
 	_notes.play()
 	_notes.stream_paused = _paused

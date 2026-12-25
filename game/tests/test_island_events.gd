@@ -23,6 +23,8 @@ var world: Node3D
 var events: Node3D
 var notices: Array[String] = []
 var notes := 0
+## Notes an event asked for that made no sound.
+var mute: Array[int] = []
 
 
 func _ready() -> void:
@@ -49,7 +51,10 @@ func _run() -> void:
 		events.set_physics_process(false)
 		if is_instance_valid(main.thief): main.thief.set_physics_process(false)
 		events.notice_requested.connect(func(text: String) -> void: notices.append(text))
-		events.note_requested.connect(func(_note: int) -> void: notes += 1)
+		events.note_requested.connect(func(note: int) -> void:
+			notes += 1
+			if main.audio._notes.stream != main.audio._note_streams[[0, 1, 2, 3, 1, 2, 3, 1][note]]: mute.append(note)
+			main.audio._notes.stream = null)
 		var nodes_before := _node_count()
 		var sky_before: Color = world.environment.background_color
 		_schedule()
@@ -68,6 +73,7 @@ func _run() -> void:
 	await get_tree().create_timer(0.15).timeout
 	main.queue_free()
 	await get_tree().process_frame
+	_check(mute.is_empty(), "every note an event asks for is heard, silent: %s" % str(mute))
 	for failure in failures:
 		push_error("FAIL: " + failure)
 	if failures.is_empty():

@@ -33,12 +33,19 @@ func _run() -> void:
 	_check(session.owns_music(), "conductor replaces the generic track")
 	session.free()
 	bank.stop()
-	for pitch in [-1, 4, 12, Chimes.LOW - 1, Chimes.HIGH + 1, 255]:
+	for pitch in [-1, 8, 12, Chimes.LOW - 1, Chimes.HIGH + 1, 255]:
 		audio.play_note(pitch)
 	_check(not bank.voices.any(func(v): return v.playing), "unassigned numbers ignored")
 	for index in 4:
 		audio.play_note(index)
 		_check(audio._notes.stream == audio._note_streams[index] and audio._notes.pitch_scale == 1, "old note still plays")
+	var heard := 0.0
+	for note in 8:
+		audio._notes.stream = null
+		audio.play_note(note)
+		var bell := [523.25, 659.26, 783.99, 1046.5][audio._note_streams.find(audio._notes.stream)] as float if audio._notes.stream != null else 0.0
+		_check(audio._notes.playing and bell * audio._notes.pitch_scale > heard, "park bell %d sounds, and higher than the one before" % note)
+		heard = bell * audio._notes.pitch_scale
 	for note in [48, 60, 72, 84]:
 		audio.play_note(note)
 	for i in 4:
