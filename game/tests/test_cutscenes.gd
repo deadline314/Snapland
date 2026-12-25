@@ -35,6 +35,7 @@ func _run() -> void:
 		return
 	_test_data()
 	await _test_opening()
+	await _test_shutter_hands()
 	await _test_clear_view()
 	await _test_reduced()
 	await _test_skipping()
@@ -162,10 +163,53 @@ func _test_photograph(film: Node3D) -> void:
 			if not cue.has("snap"): continue
 			while film.index < number or film._clock < float(cue.at) - STEP * 2.0: film.advance(STEP)
 			for id: String in cue.snap.reveal: _check(film.stage._cast.has(id) and not film.stage._cast[id].figure.visible, id + " is not there before the photograph")
+			if cue.snap.has("ask"): _test_shutter(film, cue)
 			_advance(film, 2.0)
 			for id: String in cue.snap.reveal: _check(film.stage._cast[id].figure.visible, id + " is there after it")
 			return
 	_check(false, "the opening takes a photograph")
+
+
+## The film waits for the player's own press, and for nobody longer than it says.
+func _test_shutter(film: Node3D, cue: Dictionary) -> void:
+	while not film.view.aiming: film.advance(STEP)
+	var held: float = film._clock
+	_check(film.view.hint_text().is_empty() and film.view.finder.has_area() and Rect2(0, 0, 1, 1).encloses(film.view.finder), "the finder is on the screen and nothing speaks of skipping")
+	_check(not film.view.line.is_empty(), "the question stays while the film waits")
+	_advance(film, 1.0)
+	_press(film, "move_left")
+	_check(film._clock == held and film.view.aiming, "the film stands still, and walking keys take no picture")
+	_press(film, "interact")
+	_advance(film, STEP)
+	_check(not film.view.aiming and film._snap >= 0.0, "one press takes the photograph")
+	_press(film, "interact")
+	_press(film, "interact")
+	_check(film.running(), "and pressing on does not lose the film")
+	for id: String in cue.snap.get("without", []):
+		var parts: Array = film.stage._cast[id].figure.find_children("*", "VisualInstance3D", true, false)
+		if film.stage._cast[id].figure is VisualInstance3D: parts.append(film.stage._cast[id].figure)
+		_check(not parts.is_empty() and parts.all(func(part: VisualInstance3D) -> bool: return part.layers == 1 << (film.Stage.BEHIND_LENS - 1)), id + " holds the camera and is not in the print")
+
+
+## Every key that could be under a thumb takes it; nobody pressing takes it as well.
+func _test_shutter_hands() -> void:
+	for hand: InputEvent in [_mouse(true), _pad(true), _key(true), null]:
+		Progress.reset_progress()
+		await _spawn()
+		var film: Node3D = main.films.player
+		film.manual = true
+		while film.running() and not film.view.aiming: film.advance(STEP)
+		_check(film.running(), "the opening comes to the shutter")
+		if not film.running(): return
+		_advance(film, 1.0)
+		if hand != null: film.view._input(hand)
+		else: _advance(film, 4.0 + STEP)
+		_advance(film, 0.6)
+		_check(film.running() and not film.view.aiming and film._snap > 0.0, "the photograph is taken by " + (hand.as_text() if hand != null else "itself after five seconds"))
+		if hand == null:
+			_check(Book.waits(film.film) == 5.0, "five seconds, no longer")
+			film.finish(true)
+		await _dispose()
 
 
 ## Somebody the film is about: no double of theirs on a ride behind them, and

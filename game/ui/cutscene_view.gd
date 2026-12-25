@@ -16,12 +16,16 @@ const BAR := 0.085
 const TYPE := 27
 const SPEAKER := 20
 const TITLE := 36
+const ASK := 32
 const REVEAL := 26.0
 ## Presses this soon belong to the menu that started the film.
 const DEAF := 0.35
 const ARMED := 3.0
 const HOLD := 0.75
 const HINT := 4.0
+## After a photograph the same finger does not skip the film.
+const REST := 1.2
+const SHUTTERS := [&"photo", &"shutter", &"attack"]
 const SKIP_ACTIONS := [&"interact", &"ui_accept", &"ui_cancel", &"pause"]
 const SKIP_BUTTONS := [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_START]
 
@@ -33,6 +37,11 @@ var speaker := ""
 var line := ""
 var title := ""
 var print_card: Print
+## The player is to press the shutter: what the picture will hold (0..1 both ways),
+## and what it says beside it. Until then nothing can be skipped.
+var aiming := false
+var finder := Rect2()
+var asking := ""
 var pass_card: StaffPass
 
 var _clock := 0.0
@@ -46,6 +55,8 @@ var _held := 0.0
 var _hint := HINT
 var _pressing := false
 var _by_mouse := false
+var _finder_age := 0.0
+var _rested := 0.0
 
 
 func _init() -> void:
@@ -63,6 +74,7 @@ func advance(delta: float) -> void:
 	_clock += delta
 	_line_age += delta
 	_hint = maxf(0.0, _hint - delta)
+	_finder_age += delta
 	_armed = maxf(0.0, _armed - delta)
 	_bars = 1.0 if reduced else minf(1.0, _bars + delta * 2.5)
 	_title_share = move_toward(_title_share, 0.0 if title.is_empty() else 1.0, delta * 2.5)
@@ -125,6 +137,26 @@ func _move_pass(delta: float) -> void:
 	pass_card = null
 
 
+func aim(words: String, area: Rect2) -> void:
+	aiming = true
+	asking = words
+	finder = area
+	_finder_age = 0.0
+	_pressing = false
+	_held = 0.0
+	_armed = 0.0
+
+
+func lower() -> void:
+	aiming = false
+	_hint = 0.0
+	_rested = _clock + REST
+
+
+func _shoots(event: InputEvent) -> bool:
+	return _skips(event) or SHUTTERS.any(func(action: StringName) -> bool: return InputMap.has_action(action) and event.is_action(action))
+
+
 # --- Skipping -----------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
@@ -140,6 +172,10 @@ func _input(event: InputEvent) -> void:
 		_pressing = false
 		_held = 0.0
 		return
+	if aiming:
+		if _finder_age >= DEAF and _shoots(event): lower()
+		return
+	if _clock < _rested: return
 	_hint = HINT
 	if not _skips(event) or _clock < DEAF: return
 	_by_mouse = event is InputEventMouseButton
@@ -169,6 +205,7 @@ func _ask() -> void:
 
 
 func hint_text() -> String:
+	if aiming: return ""
 	if _armed > 0.0: return "再點一下就跳過" if _by_mouse else "再按一次 %s 就跳過" % Prompts.cap("interact")
 	return "按 %s 可以跳過" % Prompts.cap("interact") if _hint > 0.0 else ""
 
@@ -184,9 +221,34 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, size.x, bar), Color("#05070a"))
 	draw_rect(Rect2(0, size.y - bar, size.x, bar), Color("#05070a"))
 	if not title.is_empty() or _title_share > 0.0: _draw_title(scale_up)
+	if aiming: _draw_finder(scale_up)
 	if not line.is_empty(): _draw_line(scale_up, bar)
 	var hint := hint_text()
 	if not hint.is_empty(): _draw_hint(hint, scale_up, bar)
+
+
+## The corners of the player's own camera, so the one they get later is known already.
+func _draw_finder(scale_up: float) -> void:
+	var ink := 1.0 if reduced else smoothstep(0.0, 0.3, _finder_age)
+	var frame := Rect2(finder.position * size, finder.size * size).grow(12.0 * scale_up * (1.0 - ink))
+	var shade := Color(0.03, 0.03, 0.06, 0.5 * ink)
+	draw_rect(Rect2(0, 0, size.x, frame.position.y), shade)
+	draw_rect(Rect2(0, frame.end.y, size.x, size.y - frame.end.y), shade)
+	draw_rect(Rect2(0, frame.position.y, frame.position.x, frame.size.y), shade)
+	draw_rect(Rect2(frame.end.x, frame.position.y, size.x - frame.end.x, frame.size.y), shade)
+	var arm := 34.0 * scale_up
+	for corner: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2.ONE]:
+		var at := frame.position + frame.size * corner
+		var inward := Vector2.ONE - corner * 2.0
+		for stroke: Array in [[Color(0, 0, 0, 0.45 * ink), 7.0], [Color(1.0, 0.96, 0.88, ink), 3.5]]:
+			draw_polyline(PackedVector2Array([at + Vector2(arm * inward.x, 0), at, at + Vector2(0, arm * inward.y)]), stroke[0], stroke[1] * scale_up, true)
+	var words := Prompts.words(asking)
+	var type := int(ASK * scale_up)
+	var wide := Paper.display_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
+	var glow := 1.0 if reduced else 0.82 + 0.18 * cos(_finder_age * 5.0)
+	var base := Vector2(clampf(frame.get_center().x - wide * 0.5, 12.0, maxf(12.0, size.x - wide - 12.0)), frame.position.y + type * 1.45)
+	draw_string_outline(Paper.display_font(), base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, int(9 * scale_up), Color(0.02, 0.03, 0.05, 0.92 * ink))
+	draw_string(Paper.display_font(), base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Color(1.0, 0.9, 0.55, ink * glow))
 
 
 func _draw_title(scale_up: float) -> void:

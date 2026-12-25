@@ -33,7 +33,9 @@ extends RefCounted
 ##     say: {who, text, seconds}; title: {text, seconds}: words on a black picture
 ##     pass: true brings the player's old staff pass up, false puts it away
 ##     snap: {reveal: [cast ids]}: a photograph is taken; those people are in the
-##       print first and in the park afterwards
+##       print first and in the park afterwards. without: [cast ids] on the screen but
+##       not in the print. ask: {text, wait}: the film stands still until the player
+##       presses the shutter, or for `wait` seconds
 const PATH := "res://game/data/cutscenes.json"
 const RideCatalog := preload("res://game/rides/ride_catalog.gd")
 const RegionRoutes := preload("res://game/core/region_routes.gd")
@@ -63,6 +65,14 @@ static func films() -> Dictionary:
 ## Show other films than the ones in the park: a draft, or a test's own. {} goes back.
 static func use(rows: Dictionary) -> void:
 	_films = rows
+
+
+## The longest a film can stand still for the player to press the shutter.
+static func waits(row: Dictionary) -> float:
+	var total := 0.0
+	for shot: Dictionary in row.shots:
+		for cue: Dictionary in shot.get("cues", []): total += float((cue.get("snap", {}) as Dictionary).get("ask", {}).get("wait", 0.0))
+	return total
 
 
 ## The film `id`, or {} (with a warning) when it is missing or broken: the game
@@ -156,6 +166,9 @@ static func _check_cue(cue: Dictionary, length: float) -> PackedStringArray:
 		if not RideCatalog.ROWS.has(id): faults.append("unknown ride '%s'" % id)
 	for actor: Dictionary in cue.get("cast", []):
 		if not actor.has("id") or not actor.has("who") or places(actor.get("at")).is_empty(): faults.append("somebody without id, who or at")
+	if (cue.get("snap", {}) as Dictionary).has("ask"):
+		var ask: Dictionary = cue.snap.ask
+		if str(ask.get("text", "")).is_empty() or float(ask.get("wait", 0.0)) < 1.0 or float(ask.get("wait", 0.0)) > 10.0: faults.append("a press without words, or without an end to the wait")
 	if cue.has("firework") and places(cue.firework.get("at")).is_empty(): faults.append("a firework without a place")
 	for key: String in ["say", "title"]:
 		if not cue.has(key): continue

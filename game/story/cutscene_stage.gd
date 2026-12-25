@@ -13,6 +13,8 @@ const WALK_SPEED := 1.5
 const STRIDE := 0.45
 const FOE_FRAMES := 6.0
 const CHEST := 0.95
+## What only the screen's lens draws, never the one that takes the photographs.
+const BEHIND_LENS := 19
 ## Letters on a board lower than this share of the picture are left out. Names that
 ## float in the air for somebody who walks up are never in a film.
 const READABLE := 0.008
@@ -185,6 +187,14 @@ func enter(row: Dictionary, around: Vector3, hidden := false) -> void:
 
 func reveal(id: String) -> void:
 	if _cast.has(id): _cast[id].figure.show()
+
+
+## Whoever holds the camera is on the screen but not in the photograph.
+func keep_out(ids: Array) -> void:
+	for id: String in ids:
+		if not _cast.has(id): continue
+		for part: Node in [_cast[id].figure] + _cast[id].figure.find_children("*", "VisualInstance3D", true, false):
+			if part is VisualInstance3D: part.layers = 1 << (BEHIND_LENS - 1)
 
 
 func hide_member(id: String) -> void:

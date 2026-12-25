@@ -6,6 +6,7 @@ extends Node
 ##   shots=0,2,3   only these; a film cut in parts plays each part from its own shot
 ##   moments=0.1,0.5,0.95   photograph these shares of every shot; leave out to film
 ##   phase=noon   the player's own hour   reduced=1   plain=1 (no bars, no words)
+##   ask=1   the first moment after the film asks for the shutter shows it waiting
 ## Prints FILM_CUT {"first", "last"} for the frames worth keeping.
 const MainScene := preload("res://game/main.tscn")
 const Player := preload("res://game/story/cutscene_player.gd")
@@ -13,8 +14,10 @@ const Book := preload("res://game/story/cutscene_book.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 const SETTLE := 14
 const STEP := 0.05
+## Seconds left of the wait when the reel presses the shutter.
+const PRESS_AT := 3.6
 
-var options := {"film": "opening", "book": "", "shots": "", "moments": "", "phase": "noon", "reduced": "0", "plain": "0"}
+var options := {"film": "opening", "book": "", "shots": "", "moments": "", "phase": "noon", "reduced": "0", "plain": "0", "ask": "0"}
 var main: Node
 var world: Node3D
 var player: Player
@@ -114,8 +117,19 @@ func _pass(seconds: float) -> void:
 	while left > 0.0:
 		var step := minf(left, STEP)
 		left -= step
+		if player.view.aiming: _press()
 		player.advance(step)
+		if player.view.aiming and options.ask == "1":
+			for wait in 12: player.advance(STEP)
+			return
 		for id: String in world.ride_host.sites: world.ride_host.sites[id]._process(step)
+
+
+## Where a film waits for the player's shutter, the reel presses it a moment later.
+func _press() -> void:
+	while player.running() and player.view.aiming:
+		player.advance(STEP)
+		if player.view.aiming and player._ask < PRESS_AT: player.view.lower()
 
 
 func _photograph(film: Dictionary, shots: Array, moments: PackedFloat64Array) -> void:
@@ -134,5 +148,7 @@ func _roll(film: Dictionary, shots: Array) -> void:
 	for frame in SETTLE: await get_tree().process_frame
 	player.manual = false
 	var first := Engine.get_process_frames()
-	while player.running() and player.index <= int(shots[-1]): await get_tree().process_frame
+	while player.running() and player.index <= int(shots[-1]):
+		if player.view.aiming and player._ask < PRESS_AT: player.view.lower()
+		await get_tree().process_frame
 	print("FILM_CUT ", JSON.stringify({"first": first, "last": Engine.get_process_frames() - 2}))

@@ -66,6 +66,9 @@ var _music_hushed := false
 var _done := false
 var _lead := 0.0
 var _took_last := false
+## The film stands still until the player presses the shutter, or this runs out.
+var _ask := 0.0
+var _asked: Dictionary = {}
 
 
 ## `options`: appearance, equipped (how the player looks), reduced, audio, lead (true:
@@ -140,6 +143,16 @@ func advance(delta: float) -> void:
 		view.dark = 1.0 - maxf(0.0, _lead) / LEAD
 		view.advance(delta)
 		if _lead <= 0.0: _open()
+		return
+	if _ask > 0.0:
+		_ask -= delta
+		stage.advance(delta)
+		view.finder = _finder()
+		view.advance(delta)
+		if view.aiming and _ask > 0.0: return
+		_ask = 0.0
+		view.lower()
+		_take(_asked)
 		return
 	_clock += delta
 	var shot: Dictionary = film.shots[index]
@@ -222,7 +235,7 @@ func _cover(delta: float, shot: Dictionary) -> void:
 
 func _run_cues(shot: Dictionary) -> void:
 	var cues: Array = shot.get("cues", [])
-	while running() and _next_cue < cues.size() and float(cues[_next_cue].get("at", 0.0)) <= _clock:
+	while running() and _ask <= 0.0 and _next_cue < cues.size() and float(cues[_next_cue].get("at", 0.0)) <= _clock:
 		_next_cue += 1
 		_cue(cues[_next_cue - 1], _origin(shot))
 
@@ -232,7 +245,6 @@ func _cue(cue: Dictionary, around: Vector3) -> void:
 	if cue.has("lamps"): _world.dim_lamps(float(cue.lamps))
 	if cue.has("rides"): stage.dress_rides(cue.rides)
 	if cue.has("walker"): _world.show_walker(bool(cue.walker))
-	var snapped: Array = (cue.get("snap", {}) as Dictionary).get("reveal", [])
 	for row: Dictionary in cue.get("cast", []): stage.enter(row, around, _is_photographed(str(row.id)))
 	var poses: Dictionary = cue.get("pose", {})
 	for id: String in poses: stage.strike(id, str(poses[id]))
@@ -255,7 +267,13 @@ func _cue(cue: Dictionary, around: Vector3) -> void:
 		if cue.has("music"): _audio.play_context(str(cue.music))
 		if cue.has("sfx"): _audio.play_sfx(str(cue.sfx))
 		if cue.has("say"): _audio.set_dialogue_active(true)
-	if cue.has("snap"): _take(snapped)
+	if cue.has("snap"):
+		_asked = cue.snap
+		if not _asked.has("ask"):
+			_take(_asked)
+			return
+		_ask = float(_asked.ask.wait)
+		view.aim(str(_asked.ask.text), _finder())
 
 
 ## Whether a photograph still to come in this shot brings `id` back: until then
@@ -286,7 +304,9 @@ func _words(delta: float) -> void:
 ## Two exposures from where the lens stands: the park as everybody sees it, and
 ## with the people the camera sees. The print turns from one into the other, and
 ## then they are standing there.
-func _take(reveal: Array) -> void:
+func _take(photo: Dictionary) -> void:
+	var reveal: Array = photo.get("reveal", [])
+	stage.keep_out(photo.get("without", []))
 	_snap = 0.0
 	_snap_shows = reveal
 	_snap_after = null
@@ -303,6 +323,16 @@ func _take(reveal: Array) -> void:
 		for id: String in reveal: stage.hide_member(id)
 	view.show_print(before)
 	_snap_after = after
+
+
+## The part of the screen that will be in the photograph, 0..1 both ways.
+func _finder() -> Rect2:
+	var subject := stage.where(_asked.get("reveal", []))
+	if not subject.is_finite(): return Rect2(0.2, 0.2, 0.6, 0.6)
+	var screen := lens.get_viewport().get_visible_rect().size
+	var tall := PORTRAIT / lens.size
+	var wide := tall * screen.y / screen.x * PRINT_SIZE.x / PRINT_SIZE.y
+	return Rect2(lens.unproject_position(subject) / screen - Vector2(wide, tall) * 0.5, Vector2(wide, tall))
 
 
 func _keep_last() -> void:
@@ -342,6 +372,7 @@ func expose(subject := Vector3.INF) -> Texture2D:
 		_booth_lens = Camera3D.new()
 		_booth.add_child(_booth_lens)
 		_booth_lens.current = true
+		_booth_lens.set_cull_mask_value(Stage.BEHIND_LENS, false)
 	_booth_lens.global_transform = lens.global_transform
 	_booth_lens.fov = lens.fov
 	_booth_lens.v_offset = lens.v_offset
