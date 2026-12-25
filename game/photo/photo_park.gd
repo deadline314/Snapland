@@ -230,7 +230,7 @@ func _ride_done(id: String, shots: Array) -> void:
 	for shot: Dictionary in shots:
 		_haunted = _haunted or bool(shot.guest)
 		var picture: Texture2D = ImageTexture.create_from_image(shot.image) if shot.image != null else null
-		pictures.append({"picture": picture, "pose": shot.pose, "guest": shot.guest, "backdrop": Rides.ROWS[id].zone})
+		pictures.append({"picture": picture, "heads": shot.get("heads", []), "pose": shot.pose, "guest": shot.guest, "backdrop": Rides.ROWS[id].zone})
 	_open({"zone": Rides.ROWS[id].zone, "title": Rides.ROWS[id].name, "source": "ride:" + id, "shots": pictures})
 
 

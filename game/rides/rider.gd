@@ -36,6 +36,11 @@ func dressed(sink := 0.0) -> void:
 	_sink = sink
 
 
+## The picture as it was dressed, before a bar hid its legs.
+func whole() -> Rect2:
+	return _whole
+
+
 ## Hides everything lower than `metres` above the feet.
 func _tuck(metres: float) -> void:
 	if is_equal_approx(metres, _under): return

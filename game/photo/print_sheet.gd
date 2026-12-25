@@ -6,6 +6,7 @@ const Poses := preload("res://game/photo/pose_book.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
+const Heads := preload("res://game/photo/photo_heads.gd")
 const SHEET := Vector2(480, 600)
 const BORDER := 20.0
 const MAX_STAMPS := 40
@@ -13,6 +14,11 @@ const MAX_POINTS := 1600
 ## How small and how big a stamp can be made by hand.
 const SMALLEST := 44.0
 const BIGGEST := 280.0
+## How near a crown has to come before the head takes it, in widths of the head.
+const PULL := 0.3
+## How many stamps one press of "fill" lays, and how big a visitor is drawn.
+const FILL := 8
+const VISITOR := 2.7
 ## A story: four pictures on one sticker, each with what the player says in it.
 const CELL := Vector2(212, 265)
 const CELL_AT := [Vector2(20, 20), Vector2(248, 20), Vector2(20, 291), Vector2(248, 291)]
@@ -27,6 +33,8 @@ const LIGHTS := [
 
 ## A photograph from a ride, or null when the machine takes the picture itself.
 var picture: Texture2D
+## Whose heads are where in it, in shares of its size (photo_heads.gd).
+var faces: Array = []
 var backdrop := ""
 var pose := "plain"
 var companion := ""
@@ -56,9 +64,13 @@ var strokes: Array = []
 ## Order in which things were done, for undo: "stamp", "stroke", or what a stamp
 ## was before it was changed, {on, was, kind}.
 var _history: Array = []
+## What the last "fill" left, so that the next one takes its place.
+var _filled := {}
+var _fills := 0
 var _cells: Array[Control] = []
 ## Held for as long as the picture is: a texture nobody holds is gone after the draw.
 var _slip_art: Texture2D
+var _friend_art: Texture2D
 
 
 func _init() -> void:
@@ -70,6 +82,7 @@ func _init() -> void:
 
 func use(shot: Dictionary) -> void:
 	picture = shot.get("picture")
+	faces = shot.get("heads", [])
 	backdrop = str(shot.get("backdrop", ""))
 	pose = str(shot.get("pose", "plain"))
 	companion = str(shot.get("companion", ""))
@@ -170,22 +183,113 @@ func clear_marks() -> void:
 	stamps.clear()
 	strokes.clear()
 	_history.clear()
+	_filled = {}
 	queue_redraw()
 
 
-## The button for people who cannot decide: stamps round the edge, never on a face.
+## Everybody's head on this sticker, in its own points. Nobody knows what is
+## behind a curtain.
+func heads() -> Array:
+	var found := []
+	for index in _cells.size():
+		for head: Dictionary in _cells[index].heads(): found.append(Heads.moved(head, CELL_AT[index], CELL.x / SHEET.x))
+	if not strip.is_empty() or covered: return found
+	if picture != null:
+		var area := picture.get_size()
+		var fit := maxf(SHEET.x / area.x, SHEET.y / area.y)
+		for head: Dictionary in faces:
+			var whole := head.duplicate()
+			whole.at = head.at * area
+			for part: String in ["wide", "up", "lean"]: whole[part] = head[part] * area.y
+			found.append(Heads.moved(whole, (SHEET - area * fit) * 0.5, fit))
+		return found.filter(_in_view)
+	var doll := Poses.texture(pose, Progress.appearance, Progress.equipped)
+	if doll != null:
+		var spot := _doll_spot(doll)
+		found.append(Heads.moved(Heads.of_doll(doll, pose), spot.position, spot.size.y / doll.get_height()))
+	var friend := _friend_spot()
+	if friend.has_area(): found.append(Heads.moved(Heads.of_person(companion, friend.size.y), friend.position, 1.0))
+	if not slip.is_empty():
+		var person := Homecomers.portrait(slip, "pose")
+		if not person.is_empty():
+			var stand := _visitor_stand()
+			var head := Heads.of_person(str(Homecomers.person(slip).look).get_slice("_", 0), person[1].size.y)
+			head = Heads.moved(head, Vector2(-float(person[2]), -person[1].size.y), 1.0)
+			found.append(Heads.moved(head, stand[0], VISITOR, stand[1]))
+	return found.filter(_in_view)
+
+
+static func _in_view(head: Dictionary) -> bool:
+	return not head.is_empty() and Rect2(Vector2.ZERO, SHEET).has_point(head.at)
+
+
+## Where a stamp goes when this head wears it: {at, size, turn}.
+static func worn(id: int, head: Dictionary) -> Dictionary:
+	var row: Dictionary = Stamps.WORN[id]
+	var way: Vector2 = row.at * head.wide
+	if row.top: way += Vector2(head.lean, -head.up)
+	return {"at": head.at + way.rotated(head.turn), "size": row.size * head.wide, "turn": wrapf(head.turn + row.turn, -PI, PI)}
+
+
+## The nearest head this stamp could go on from `at`, or nothing when it is only
+## a stamp, or too far from everybody.
+func fits(id: int, at: Vector2) -> Dictionary:
+	if not Stamps.WORN.has(id): return {}
+	var best := {}
+	var nearest := INF
+	for head: Dictionary in heads():
+		if not head.wear or head.wide < SMALLEST: continue
+		var spot := worn(id, head)
+		var away := at.distance_to(spot.at)
+		if away < head.wide * PULL and away < nearest:
+			nearest = away
+			best = spot
+	return best
+
+
+## A round stamp that would lie on somebody's face or on what they wear.
+func _on_a_face(at: Vector2, extent: float, people: Array, dressed: Dictionary) -> bool:
+	for head: Dictionary in people:
+		if at.distance_to(head.at) < head.wide * 0.5 + extent * 0.45: return true
+	return not dressed.is_empty() and at.distance_to(dressed.at) < (dressed.size + extent) * 0.42
+
+
+## The button for people who cannot decide: one thing for somebody's head, the rest
+## round the edge, never on a face. Pressed again it thinks of something else.
 func fill_up(open: Array, seed_value: int) -> void:
+	if not _filled.is_empty() and _filled.history == _history.size() and stamps.slice(-_filled.rows.size()) == _filled.rows:
+		for count in _filled.rows.size():
+			stamps.pop_back()
+			_history.pop_back()
+	var before := stamps.size()
 	var dice := RandomNumberGenerator.new()
-	dice.seed = seed_value
-	const SPOTS := [Vector2(76, 80), Vector2(404, 92), Vector2(66, 300), Vector2(418, 330), Vector2(84, 512), Vector2(398, 516), Vector2(240, 60), Vector2(240, 548)]
+	dice.seed = seed_value + _fills * 101
+	var people := heads()
+	var dressed := {}
+	var bare := people.filter(func(head: Dictionary) -> bool: return head.wear and head.wide >= SMALLEST and not stamps.any(func(row: Dictionary) -> bool: return Stamps.WORN.has(int(row.id)) and row.at.distance_to(head.at) < head.wide))
+	var things := open.filter(func(row: Dictionary) -> bool: return Stamps.WORN.has(int(row.id)))
+	if not bare.is_empty() and not things.is_empty():
+		var turn := absi(seed_value) + _fills
+		var thing := int(things[turn % things.size()].id)
+		dressed = worn(thing, bare[turn % bare.size()])
+		if stamps.size() < MAX_STAMPS: add_stamp(thing, dressed.at, clampf(dressed.size, SMALLEST, BIGGEST), dressed.turn)
+	var loose := open.filter(func(row: Dictionary) -> bool: return not Stamps.WORN.has(int(row.id)))
+	if loose.is_empty(): loose = open
+	const SPOTS := [Vector2(76, 80), Vector2(404, 92), Vector2(66, 300), Vector2(418, 330), Vector2(84, 512), Vector2(398, 516), Vector2(240, 60), Vector2(240, 548), Vector2(60, 190), Vector2(424, 212), Vector2(62, 408), Vector2(420, 424), Vector2(150, 66), Vector2(330, 66), Vector2(150, 540), Vector2(320, 540)]
 	# On a story they are smaller and stay off the words.
 	const STORY_SPOTS := [Vector2(56, 58), Vector2(424, 58), Vector2(240, 76), Vector2(240, 176), Vector2(56, 330), Vector2(424, 330), Vector2(240, 346), Vector2(240, 446)]
 	var told := not strip.is_empty()
-	for index in SPOTS.size():
-		if stamps.size() >= MAX_STAMPS: break
-		var pick: Dictionary = open[dice.randi_range(0, open.size() - 1)]
-		var near := (STORY_SPOTS if told else SPOTS)[index] as Vector2 + Vector2(dice.randf_range(-14, 14), dice.randf_range(-14, 14))
-		add_stamp(int(pick.id), near, dice.randf_range(54, 74) if told else dice.randf_range(84, 126), dice.randf_range(-0.4, 0.4))
+	var laid: Array[Rect2] = []
+	for spot: Vector2 in STORY_SPOTS if told else SPOTS:
+		if stamps.size() >= mini(MAX_STAMPS, before + FILL): break
+		var near := spot + Vector2(dice.randf_range(-14, 14), dice.randf_range(-14, 14))
+		var extent := dice.randf_range(54, 74) if told else dice.randf_range(84, 126)
+		if _on_a_face(near, extent, people, dressed): extent *= 0.62
+		if _on_a_face(near, extent, people, dressed) or laid.any(func(other: Rect2) -> bool: return other.get_center().distance_to(near) < (other.size.x + extent) * 0.4): continue
+		laid.append(Rect2(near - Vector2.ONE * extent * 0.5, Vector2.ONE * extent))
+		add_stamp(int(loose[dice.randi_range(0, loose.size() - 1)].id), near, extent, dice.randf_range(-0.4, 0.4))
+	_fills += 1
+	_filled = {"history": _history.size(), "rows": stamps.slice(before).duplicate(true)} if stamps.size() > before else {}
 
 
 func _draw() -> void:
@@ -243,36 +347,51 @@ func _studio() -> void:
 	var cloth := Stamps.art("bg_" + backdrop)
 	if cloth != null: draw_texture_rect(cloth, Rect2(Vector2.ZERO, SHEET), false, LIGHTS[light][1])
 	var beside := not companion.is_empty()
-	if beside: _friend(Vector2(332, 612))
-	if not slip.is_empty(): _visitor(Vector2(44, 640) if beside else Vector2(414, 640), 0.12 if beside else -0.12)
+	if beside: _friend()
+	if not slip.is_empty(): _visitor()
 	var doll := Poses.texture(pose, Progress.appearance, Progress.equipped)
-	if doll == null: return
+	if doll != null: draw_texture_rect(doll, _doll_spot(doll), false, LIGHTS[light][1])
+
+
+func _doll_spot(doll: Texture2D) -> Rect2:
+	var beside := not companion.is_empty()
 	var tall := 640.0
 	var wide := tall * doll.get_width() / doll.get_height()
 	var middle := 176.0 if beside else 206.0 if not slip.is_empty() else 240.0
 	# Make room for whoever pushes in: the player's face stays in the picture.
 	if not beside and not extra.is_empty(): middle = 168.0 if float(Fun.extra(extra).at[0]) > 240.0 else 312.0
-	draw_texture_rect(doll, Rect2(middle - wide * 0.5, 96.0, wide, tall), false, LIGHTS[light][1])
+	return Rect2(middle - wide * 0.5, 96.0, wide, tall)
 
 
-func _friend(feet: Vector2) -> void:
+func _friend_spot() -> Rect2:
 	var entry: Dictionary = Residents.table().people.get(companion, {})
-	var sheet := Residents.art(companion)
-	if entry.is_empty() or sheet == null: return
+	if entry.is_empty(): return Rect2()
 	var cell: Array = entry.cells[Residents.LOOK]
 	var tall := 520.0
 	var wide := tall * float(cell[2]) / float(cell[3])
-	draw_texture_rect_region(sheet, Rect2(feet.x - wide * 0.5, feet.y - tall + 40.0, wide, tall), Rect2(cell[0], cell[1], cell[2], cell[3]), LIGHTS[light][1])
+	return Rect2(332.0 - wide * 0.5, 132.0, wide, tall)
+
+
+func _friend() -> void:
+	var spot := _friend_spot()
+	_friend_art = Residents.art(companion) if spot.has_area() else null
+	if _friend_art == null: return
+	var cell: Array = Residents.table().people[companion].cells[Residents.LOOK]
+	draw_texture_rect_region(_friend_art, spot, Rect2(cell[0], cell[1], cell[2], cell[3]), LIGHTS[light][1])
 
 
 ## They ran in from the side, so they stand a little crooked and half behind.
-func _visitor(feet: Vector2, turn: float) -> void:
+func _visitor_stand() -> Array:
+	return [Vector2(414, 640), -0.12] if companion.is_empty() else [Vector2(44, 640), 0.12]
+
+
+func _visitor() -> void:
 	var found := Homecomers.portrait(slip, "pose")
 	if found.is_empty(): return
 	_slip_art = found[0]
 	var cell: Rect2 = found[1]
-	var grown := 2.7
-	draw_set_transform(feet, turn, Vector2.ONE * grown)
+	var stand := _visitor_stand()
+	draw_set_transform(stand[0], stand[1], Vector2.ONE * VISITOR)
 	draw_texture_rect_region(_slip_art, Rect2(Vector2(-float(found[2]), -cell.size.y), cell.size), cell, LIGHTS[light][1])
 	draw_set_transform(Vector2.ZERO)
 

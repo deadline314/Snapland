@@ -8,6 +8,7 @@ signal cue(sound: String)
 
 const LongLens := preload("res://game/world/long_lens.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
+const Heads := preload("res://game/photo/photo_heads.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const SHOT_SIZE := Vector2i(720, 900)
 const SHOTS := 4
@@ -189,6 +190,15 @@ func company() -> Array[String]:
 			found.append("back:" + str(figure.id))
 			_names.append(figure.shown_name)
 	return found
+
+
+## Whose heads are in the picture, for stamps that are worn: the player's exactly,
+## everybody else's well enough to keep other stamps off their faces.
+func _heads() -> Array:
+	var found := [Heads.through(_lens, Vector2(SHOT_SIZE), _figure, Heads.of_doll(_figure.texture, pose), true)]
+	for sprite: Sprite3D in _people():
+		if sprite != _figure and sprite.is_visible_in_tree() and sprite.texture != null: found.append(Heads.through(_lens, Vector2(SHOT_SIZE), sprite, Heads.about(sprite, sprite.get_parent().get("id") != null), true))
+	return found.filter(func(head: Dictionary) -> bool: return not head.is_empty())
 
 
 func _in_frame(figure: Node3D) -> bool:
@@ -549,7 +559,7 @@ func snap() -> void:
 	_point()
 	_clear_signs()
 	var number := shots.size()
-	var row := {"image": null, "pose": pose, "guest": false, "who": company(), "phase": str(world.active_time_phase)}
+	var row := {"image": null, "pose": pose, "guest": false, "who": company(), "phase": str(world.active_time_phase), "heads": _heads()}
 	shots.append(row)
 	flash(number)
 	cue.emit("shutter")

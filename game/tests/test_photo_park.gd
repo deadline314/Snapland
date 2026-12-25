@@ -11,6 +11,7 @@ const Ledger := preload("res://game/combat/refit_ledger.gd")
 const PhotoPark := preload("res://game/photo/photo_park.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
+const Sheet := preload("res://game/photo/print_sheet.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const Verge := preload("res://game/world/avenue_verge.gd")
 const Layout := preload("res://game/world/island_layout.gd")
@@ -205,6 +206,7 @@ func _check_run() -> void:
 	await _frames(3)
 	await _machine_sounds()
 	await _adjusting()
+	await _worn()
 	await _booth_fun(world)
 	await _hold_up(world)
 	await _behind_sign(world)
@@ -559,6 +561,86 @@ func _machine_sounds() -> void:
 
 ## A stamp that lies wrong is picked up again by mouse, and one in the hand is
 ## turned and sized by pad or keys; whoever does neither gets what they always got.
+## Crowns, ears, glasses and bows go onto heads; nothing else does, and only close by.
+func _worn() -> void:
+	var sheet: Control = Sheet.new()
+	add_child(sheet)
+	var open := Stamps.stamps({"welcome": 40}, []).filter(func(row: Dictionary) -> bool: return row.open)
+	for pose: String in Poses.STUDIO:
+		sheet.use({"backdrop": "welcome", "pose": pose, "companion": ""})
+		var heads: Array = sheet.heads()
+		_check(heads.size() == 1 and heads[0].wear == (pose != "duck") and heads[0].up > 60.0, "one head is known in the pose " + pose)
+		if heads.is_empty(): continue
+		for id: int in Stamps.WORN:
+			var spot: Dictionary = Sheet.worn(id, heads[0])
+			var near: Dictionary = sheet.fits(id, spot.at + Vector2(heads[0].wide * 0.2, 0))
+			_check(near.is_empty() == (pose == "duck") and (near.is_empty() or near.at == spot.at), "stamp %d is taken by a head that can wear it (%s)" % [id, pose])
+			_check(sheet.fits(id, spot.at + Vector2(heads[0].wide * 0.5, 0)).is_empty(), "and left alone further away")
+		_check(sheet.fits(0, heads[0].at).is_empty(), "a heart is never worn")
+	for person: String in Residents.table().people:
+		sheet.use({"backdrop": "harbor", "pose": "plain", "companion": person})
+		_check(sheet.heads().size() == 2, "the head beside the player is known: " + person)
+	sheet.use({"backdrop": "harbor", "pose": "plain", "covered": true})
+	_check(sheet.heads().is_empty(), "nobody knows who is behind the curtain")
+	sheet.use({"picture": ImageTexture.create_from_image(Image.create(480, 600, false, Image.FORMAT_RGBA8)), "pose": "plain"})
+	_check(sheet.heads().is_empty() and sheet.fits(2, Vector2(240, 200)).is_empty(), "a picture without heads takes no crown")
+	sheet.use({"backdrop": "harbor", "pose": "plain", "companion": "laozhong"})
+	sheet.add_stamp(0, Vector2(240, 560))
+	var worn := {}
+	for press in 8:
+		sheet.fill_up(open, 5)
+		var things: Array = sheet.stamps.filter(func(row: Dictionary) -> bool: return Stamps.WORN.has(int(row.id)))
+		_check(sheet.stamps.size() in [8, 9] and things.size() == 1, "one press dresses one head and fills the edge, again and again: %d" % sheet.stamps.size())
+		if not things.is_empty(): worn["%d %s" % [things[0].id, things[0].at]] = true
+		for row: Dictionary in sheet.stamps.slice(1):
+			if row in things: continue
+			_check(sheet.heads().all(func(head: Dictionary) -> bool: return row.at.distance_to(head.at) > head.wide * 0.5 + row.size * 0.4), "a stamp stays off every face: %s" % [row])
+	_check(worn.size() >= 4 and sheet.stamps[0].at == Vector2(240, 560), "every press thinks of something else and keeps what the player did: %d" % worn.size())
+	sheet.undo()
+	sheet.add_stamp(1, Vector2(300, 560))
+	var kept: int = sheet.stamps.size()
+	sheet.fill_up(open, 5)
+	_check(sheet.stamps.size() > kept, "after a change by hand it only adds")
+	sheet.queue_free()
+	_main.photo_park.open_studio("harbor")
+	var machine: Control = _main.photo_park.machine
+	machine._still = true
+	machine.press("shoot")
+	for step in 4: machine._process(machine.SHOT_SECONDS + 0.01)
+	machine.press("shot0")
+	machine.press("tool:stamp")
+	machine.press("stamp:3")
+	var head: Dictionary = machine.work.heads()[0]
+	if head.wear:
+		var spot: Dictionary = Sheet.worn(3, head)
+		machine.cursor = spot.at + Vector2(20, 12)
+		machine._process(0.02)
+		_check(machine._stamp_words().contains("戴"), "the machine says when a stamp would be worn")
+		machine._put_down()
+		var made: Dictionary = machine.work.stamps[-1]
+		_check(made.at.is_equal_approx(spot.at) and is_equal_approx(made.size, spot.size), "it is put onto the head, as big as the head wants it")
+		machine._pick(machine.work.stamps.size() - 1)
+		machine._slide(spot.at + Vector2(10, 0), "drag")
+		_check(machine.work.stamps[-1].at.is_equal_approx(spot.at), "a small nudge leaves it on")
+		machine._slide(Vector2(60, 540), "drag")
+		_check(machine.work.stamps[-1].at.is_equal_approx(Vector2(60, 540)), "a long one takes it off")
+		machine._let_go()
+		machine.press("stamp:2")
+		machine.cursor = Vector2(60, 60)
+		machine._put_down()
+		var loose: Dictionary = machine.work.stamps[-1].duplicate()
+		machine._pick(machine.work.stamps.size() - 1)
+		spot = Sheet.worn(2, head)
+		machine._slide(spot.at, "drag")
+		_check(is_equal_approx(machine.work.stamps[-1].size, spot.size), "a crown carried there grows to the head")
+		machine._slide(Vector2(60, 60), "drag")
+		_check(machine.work.stamps[-1].size == loose.size and machine.work.stamps[-1].turn == loose.turn, "and is itself again when it leaves")
+	machine.press("print")
+	await _frames(3)
+	machine.press("close")
+	await _frames(3)
+
+
 func _adjusting() -> void:
 	_main.photo_park.open_studio("harbor")
 	var machine: Control = _main.photo_park.machine

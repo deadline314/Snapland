@@ -144,6 +144,13 @@ var _under := -1
 ## Where the row of buttons lies. It stays put while they are used.
 var _row := Rect2()
 var _twisting := false
+## Where the stamp in the hand would be if no head took it, and how it was turned
+## and sized before one did.
+var _loose := Vector2.ZERO
+var _was := {}
+## The head that takes the stamp in the hand right now: {at, size, turn}, and how far.
+var _worn := {}
+var _pull := 0.0
 var _slip: Texture2D
 var _busy := false
 var _still := false
@@ -295,6 +302,7 @@ func _process(delta: float) -> void:
 	elif phase == "done" and not _dropped and _clock >= PAPER_OUT:
 		_dropped = true
 		cue.emit("paper")
+	_reach(delta)
 	_catch_light()
 	_scratch(delta)
 	queue_redraw()
@@ -378,8 +386,7 @@ func _steer(delta: float) -> void:
 	if push == Vector2.ZERO: return
 	_under = -1
 	if picked >= 0:
-		work.change_stamp(picked, {"at": work.stamps[picked].at + push * delta * 340.0}, "steer")
-		_place_row()
+		_slide(_loose + push * delta * 340.0, "steer")
 	cursor = (cursor + push * delta * 340.0).clamp(Vector2(12, 12), Sheet.SHEET - Vector2(12, 12))
 	if tool == "pen" and _drawing: work.extend_stroke(cursor)
 
@@ -401,6 +408,7 @@ func _twist(delta: float) -> void:
 func _shape(turn: float, factor: float, kind := "") -> void:
 	if picked >= 0:
 		var row: Dictionary = work.stamps[picked]
+		_was = {} if _was.is_empty() else {"turn": wrapf(float(_was.turn) + turn, -PI, PI), "size": float(_was.size) * factor}
 		work.change_stamp(picked, {"turn": wrapf(float(row.turn) + turn, -PI, PI), "size": float(row.size) * factor}, kind)
 		return
 	shaped = true
@@ -408,9 +416,42 @@ func _shape(turn: float, factor: float, kind := "") -> void:
 	hand_size = clampf(hand_size * factor, Sheet.SMALLEST / STAMP, Sheet.BIGGEST / STAMP)
 
 
+## A crown that comes near a head is put on it, softly; further away it is free again.
+func _reach(delta: float) -> void:
+	var near := work.fits(stamp_id, cursor) if phase == "deco" and in_hand and tool == "stamp" and picked < 0 and _under < 0 else {}
+	if near.is_empty():
+		_pull = 0.0 if _still else move_toward(_pull, 0.0, delta * 7.0)
+		if _pull <= 0.0: _worn = {}
+		return
+	if shaped: near.merge({"size": STAMP * hand_size, "turn": hand_turn}, true)
+	if _pull <= 0.0: cue.emit("select")
+	_worn = near
+	_pull = 1.0 if _still else move_toward(_pull, 1.0, delta * 7.0)
+
+
+## Moves the picked stamp to `at`, or onto the head that is close to it. The size and
+## the turn it had come back when it leaves the head again.
+func _slide(at: Vector2, kind: String) -> void:
+	_loose = at.clamp(Vector2(12, 12), Sheet.SHEET - Vector2(12, 12))
+	var row: Dictionary = work.stamps[picked]
+	var near := work.fits(int(row.id), _loose)
+	if near.is_empty():
+		work.change_stamp(picked, {"at": _loose}.merged(_was), kind)
+		_was = {}
+	elif _was.is_empty():
+		_was = {"size": row.size, "turn": row.turn}
+		work.change_stamp(picked, near, kind)
+		cue.emit("select")
+	else: work.change_stamp(picked, {"at": near.at}, kind)
+	_place_row()
+
+
 func _pick(index: int) -> void:
 	_let_go()
 	picked = index
+	_loose = work.stamps[index].at
+	# Worn already: it keeps the size it has.
+	_was = {} if work.fits(int(work.stamps[index].id), _loose).is_empty() else {"size": work.stamps[index].size, "turn": work.stamps[index].turn}
 	in_hand = true
 	_place_row()
 	cue.emit("select")
@@ -607,7 +648,10 @@ func _put_down() -> void:
 	if picked >= 0: _let_go()
 	elif tool == "stamp":
 		var tilt := 0.32 * sin(work.stamps.size() * 2.7 + cursor.x * 0.02)
-		if work.add_stamp(stamp_id, cursor, STAMP * hand_size, hand_turn if shaped else tilt): cue.emit("stamp")
+		_reach(0.0)
+		var spot := {"at": cursor, "size": STAMP * hand_size, "turn": hand_turn if shaped else tilt}
+		if not _worn.is_empty() and not work.fits(stamp_id, cursor).is_empty(): spot = _worn
+		if work.add_stamp(stamp_id, spot.at, clampf(spot.size, Sheet.SMALLEST, Sheet.BIGGEST), spot.turn): cue.emit("stamp")
 	elif not _drawing:
 		_drawing = true
 		work.begin_stroke(ink, cursor)
@@ -718,8 +762,7 @@ func _adjust(event: InputEventMouse, at: Vector2) -> bool:
 			# A hand that shakes while it clicks moves nothing.
 			if _from != Vector2.INF and spot.distance_to(_from) < 6.0: return true
 			_from = Vector2.INF
-			work.change_stamp(picked, {"at": spot + _grip}, "drag")
-			_place_row()
+			_slide(spot + _grip, "drag")
 			return true
 		if event is InputEventMouseMotion or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			_carry = false
@@ -1026,6 +1069,11 @@ func paint_hand(canvas: CanvasItem) -> void:
 	var at := _origin + (WORK.position + cursor * WORK.size.x / Sheet.SHEET.x) * _scale
 	if tool == "stamp":
 		if picked >= 0 or _under >= 0: _paint_picked(canvas)
+		elif not _worn.is_empty():
+			var part := WORK.size.x / Sheet.SHEET.x * _scale
+			var ease := smoothstep(0.0, 1.0, _pull)
+			var free := STAMP * hand_size if shaped else 80.0 * Sheet.SHEET.x / WORK.size.x
+			Stamps.draw_stamp(canvas, stamp_id, at.lerp(_origin + WORK.position * _scale + _worn.at * part, ease), lerpf(free, _worn.size, ease) * part, lerpf(hand_turn, _worn.turn, ease), Color(1, 1, 1, lerpf(0.85, 1.0, ease)))
 		elif shaped: Stamps.draw_stamp(canvas, stamp_id, at, STAMP * hand_size * WORK.size.x / Sheet.SHEET.x * _scale, hand_turn, Color(1, 1, 1, 0.85))
 		else: Stamps.draw_stamp(canvas, stamp_id, at, 80.0 * _scale * (1.0 + 0.04 * sin(_age * 7.0)), 0.0, Color(1, 1, 1, 0.85))
 	else:
@@ -1069,6 +1117,7 @@ func _paint_picked(canvas: CanvasItem) -> void:
 func _stamp_words() -> String:
 	if picked >= 0: return "按住可以拖著走，滾輪可以放大縮小。點旁邊就放下。"
 	if _under >= 0: return "點一下，就可以把這個印章再拿起來。"
+	if not _worn.is_empty(): return "這樣剛好戴在頭上，現在蓋下去就好。"
 	if Prompts.pad: return "搖桿移動，LB、RB 轉，LT、RT 縮小放大，A 蓋章，B 放下。"
 	if _by_mouse: return "點照片就會蓋章，滾輪可以放大縮小，按右鍵退一步。"
 	return "方向鍵移動，Q、E 轉，Z、X 縮小放大，Enter 蓋章，Esc 放下。"

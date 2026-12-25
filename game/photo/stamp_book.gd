@@ -26,6 +26,15 @@ const ZONES := {
 const STARTERS := 8
 const INKS := [Color("#ff4fa3"), Color("#ffd23f"), Color("#46d3e6"), Color("#7be05a"), Color("#ffffff"), Color("#241a2c")]
 
+## Stamps somebody can wear: how big in widths of the head, where from between the
+## eyes ("top": from the top of the head), and how far over it is turned.
+const WORN := {
+	2: {"size": 0.78, "top": true, "at": Vector2(0, -0.03), "turn": 0.0},
+	3: {"size": 1.12, "top": true, "at": Vector2(0, 0.26), "turn": 0.0},
+	4: {"size": 0.74, "top": false, "at": Vector2(0, 0.02), "turn": 0.0},
+	8: {"size": 0.54, "top": true, "at": Vector2(0.34, 0.16), "turn": 0.32},
+}
+
 static var _art: Dictionary = {}
 
 

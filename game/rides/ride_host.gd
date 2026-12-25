@@ -14,6 +14,7 @@ const Site := preload("res://game/rides/ride_site.gd")
 const Hud := preload("res://game/rides/ride_hud.gd")
 const Rider := preload("res://game/rides/rider.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
+const Heads := preload("res://game/photo/photo_heads.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const BUILD_RADIUS := 62.0
 const SLEEP_RADIUS := 58.0
@@ -381,7 +382,7 @@ func _fire(shot: int) -> void:
 	for figure: Rider in [_rider, _guest]:
 		if figure != null: figure.face(_lens)
 	sites[active].face_riders(_lens, clock)
-	var row := {"image": null, "pose": pose, "guest": haunted}
+	var row := {"image": null, "pose": pose, "guest": haunted, "heads": _heads(pose)}
 	shots.append(row)
 	cue.emit("shutter")
 	if shot in [0, 2]: cue.emit("whoop")
@@ -469,6 +470,21 @@ func frame_rider() -> void:
 
 
 # --- Pieces ---------------------------------------------------------------------
+
+## Whose heads the lens sees now, for stamps that are worn. The other passengers
+## are not measured; they only keep other stamps off their faces.
+func _heads(pose: String) -> Array:
+	var barred: bool = _rider.get_parent().has_meta("bar")
+	var stands := barred or bool(Catalog.ROWS[active].get("standing", false))
+	var own := Heads.of_doll(_rider.texture, "plain" if pose == "sit" and not barred else pose) if stands else Heads.of_seated(_rider.texture, pose)
+	var found := [Heads.through(_lens, Vector2(SHOT_SIZE), _rider, own)]
+	if _guest.visible:
+		var person := str(Catalog.ROWS[active].get("person", ""))
+		var sits: bool = _guest.texture.resource_path.begins_with(Poses.SEATED.get_base_dir())
+		found.append(Heads.through(_lens, Vector2(SHOT_SIZE), _guest, Heads.of_person("sit:" + person if sits else person, _guest.whole().size.y)))
+	for figure: Rider in sites[active].riders: found.append(Heads.through(_lens, Vector2(SHOT_SIZE), figure, Heads.about(figure)))
+	return found.filter(func(head: Dictionary) -> bool: return not head.is_empty())
+
 
 func _wear(pose: String) -> void:
 	var barred: bool = _rider.get_parent().has_meta("bar")
