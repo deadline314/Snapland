@@ -204,6 +204,7 @@ func _check_run() -> void:
 	machine.press("close")
 	await _frames(3)
 	await _machine_sounds()
+	await _adjusting()
 	await _booth_fun(world)
 	await _hold_up(world)
 	await _behind_sign(world)
@@ -553,6 +554,112 @@ func _machine_sounds() -> void:
 	audio.apply_settings({"sfx_volume": 0.9})
 	# The album goes on as it was: somebody further on is still waiting for such a print.
 	Progress.prints = album
+
+
+## A stamp that lies wrong is picked up again by mouse, and one in the hand is
+## turned and sized by pad or keys; whoever does neither gets what they always got.
+func _adjusting() -> void:
+	_main.photo_park.open_studio("harbor")
+	var machine: Control = _main.photo_park.machine
+	var work: Control = machine.work
+	machine.press("shoot")
+	for step in 4: machine._process(machine.SHOT_SECONDS + 0.01)
+	machine.press("shot0")
+	machine.press("stamp:%d" % int(machine._stamps[1].id))
+	await _frames(2)
+	var plain := []
+	for spot: Vector2 in [Vector2(110, 130), Vector2(350, 160), Vector2(240, 420)]:
+		plain.append({"id": int(machine._stamps[1].id), "at": spot, "size": 112.0, "turn": 0.32 * sin(plain.size() * 2.7 + spot.x * 0.02)})
+		_mouse(machine, spot, MOUSE_BUTTON_LEFT, true)
+		_mouse(machine, spot, MOUSE_BUTTON_LEFT, false)
+	var same := func(index: int) -> bool:
+		var now: Dictionary = work.stamps[index]
+		return now.id == plain[index].id and now.at.distance_to(plain[index].at) < 0.01 and now.size == plain[index].size and absf(now.turn - plain[index].turn) < 0.0001 and not now.get("flip", false)
+	_check(work.stamps.size() == 3 and range(3).all(same), "three plain clicks are the three stamps they always were: %s" % [work.stamps])
+	# Picked up, carried, sized, turned, mirrored; the other two stay.
+	var at: Vector2 = plain[0].at
+	_mouse(machine, at + Vector2(10, 0), MOUSE_BUTTON_LEFT, true)
+	_check(machine.picked == 0 and work.stamps.size() == 3 and same.call(0), "a click on a stamp picks it up and moves nothing")
+	for step in 6: _mouse(machine, at + Vector2(10 + step * 12, step * 20), MOUSE_BUTTON_NONE, true)
+	_mouse(machine, at + Vector2(70, 100), MOUSE_BUTTON_LEFT, false)
+	_check(work.stamps[0].at.distance_to(at + Vector2(60, 100)) < 0.01 and machine.picked == 0, "it goes where the mouse carries it: %s" % work.stamps[0].at)
+	var spot: Vector2 = work.stamps[0].at
+	for step in 4: _mouse(machine, spot, MOUSE_BUTTON_WHEEL_UP, true)
+	_check(work.stamps[0].size > 140.0, "the wheel makes it bigger")
+	var big := float(work.stamps[0].size)
+	await _frames(2)
+	for id: String in ["grow", "shrink", "shrink", "turn", "flip"]: _tap_edit(machine, id)
+	_check(work.stamps[0].size < big and is_equal_approx(work.stamps[0].turn, plain[0].turn + PI / 12.0) and work.stamps[0].flip, "the buttons beside it size, turn and mirror it: %s" % work.stamps[0])
+	_check(same.call(1) and same.call(2) and work.stamps.size() == 3, "the other two have not moved")
+	for step in 5: machine.press("tool:undo")
+	_check(is_equal_approx(work.stamps[0].size, big) and not work.stamps[0].get("flip", false), "each button is one step back")
+	machine.press("tool:undo")
+	_check(work.stamps[0].size == 112.0 and work.stamps[0].at == spot, "one spin of the wheel is one step back")
+	machine.press("tool:undo")
+	_check(same.call(0) and work.stamps.size() == 3, "one drag is one step back, and then it is as it was put down")
+	# Taken off, and back; put down beside, and the next click stamps again.
+	_mouse(machine, plain[1].at, MOUSE_BUTTON_LEFT, true)
+	_mouse(machine, plain[1].at, MOUSE_BUTTON_LEFT, false)
+	_tap_edit(machine, "drop")
+	_check(work.stamps.size() == 2 and machine.picked == -1 and same.call(0), "a stamp can be taken off again")
+	machine.press("tool:undo")
+	_check(work.stamps.size() == 3 and range(3).all(same), "and one step back brings it back between the others")
+	_mouse(machine, plain[2].at, MOUSE_BUTTON_LEFT, true)
+	_mouse(machine, plain[2].at, MOUSE_BUTTON_LEFT, false)
+	_mouse(machine, Vector2(60, 60), MOUSE_BUTTON_LEFT, true)
+	_mouse(machine, Vector2(60, 60), MOUSE_BUTTON_LEFT, false)
+	_check(machine.picked == -1 and work.stamps.size() == 3, "a click beside it only puts it down")
+	_mouse(machine, Vector2(60, 60), MOUSE_BUTTON_RIGHT, true)
+	_check(work.stamps.size() == 2, "the right button is still one step back")
+	machine.press("knob:back")
+	_check(machine.phase == "deco" and not machine.in_hand, "the left button puts things down first")
+	# Pad and keys: the one still in the hand.
+	machine.press("stamp:%d" % int(machine._stamps[2].id))
+	_check(not machine.shaped, "a fresh stamp is straight from the tray")
+	_hold(machine, "stamp_turn_right", 0.5)
+	_hold(machine, "stamp_grow", 0.5)
+	_check(machine.hand_turn > 0.5 and machine.hand_size > 1.3 and work.stamps.size() == 2, "it turns and grows in the hand")
+	_key(machine, "ui_accept")
+	_check(work.stamps[2].turn == machine.hand_turn and is_equal_approx(work.stamps[2].size, 112.0 * machine.hand_size), "and goes down exactly like that")
+	_hold(machine, "stamp_turn_left", 1.0)
+	_hold(machine, "stamp_shrink", 4.0)
+	_check(machine.hand_turn < 0.0 and is_equal_approx(112.0 * machine.hand_size, work.SMALLEST), "both ways, down to a size that can still be seen")
+	machine.press("stamp:%d" % int(machine._stamps[2].id))
+	_check(not machine.shaped and machine.hand_turn == 0.0 and machine.hand_size == 1.0, "the next one is straight again")
+	var taken := []
+	for action: StringName in [&"stamp_turn_left", &"stamp_turn_right", &"stamp_shrink", &"stamp_grow"]:
+		_check(InputMap.action_get_events(action).size() == 2, "%s has a key and a place on the pad" % action)
+		for event: InputEvent in InputMap.action_get_events(action):
+			for other: StringName in [&"ui_accept", &"ui_cancel", &"ui_left", &"ui_right", &"ui_up", &"ui_down", &"pause"]:
+				if InputMap.action_has_event(other, event): taken.append([action, other])
+	_check(taken.is_empty(), "none of them does something else on this screen: %s" % [taken])
+	machine.press("close")
+	await _frames(3)
+
+
+func _hold(machine: Control, action: StringName, seconds: float) -> void:
+	Input.action_press(action)
+	for step in roundi(seconds * 20.0): machine._process(0.05)
+	Input.action_release(action)
+	machine._process(0.05)
+
+
+func _tap_edit(machine: Control, id: String) -> void:
+	for index in machine.EDITS.size():
+		if machine.EDITS[index][0] != id: continue
+		var at: Vector2 = machine._edit_rect(index).get_center()
+		for down: bool in [true, false]: _mouse(machine, (at - machine.WORK.position) * machine.Sheet.SHEET.x / machine.WORK.size.x, MOUSE_BUTTON_LEFT, down)
+
+
+## A mouse event at a place on the print; without a button it moves, held or not.
+func _mouse(machine: Control, spot: Vector2, button: MouseButton, down: bool) -> void:
+	var event: InputEventMouse = InputEventMouseMotion.new() if button == MOUSE_BUTTON_NONE else InputEventMouseButton.new()
+	if button == MOUSE_BUTTON_NONE: event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	else:
+		event.button_index = button
+		event.pressed = down
+	event.position = machine._origin + (machine.WORK.position + spot * machine.WORK.size.x / machine.Sheet.SHEET.x) * machine._scale
+	machine._gui_input(event)
 
 
 ## The take of `id` that is playing, or "".

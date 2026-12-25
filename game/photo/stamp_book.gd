@@ -102,9 +102,9 @@ static func draw_stamp_in(canvas: CanvasItem, id: int, spot: Rect2, tone := Colo
 	if not found.is_empty(): canvas.draw_texture_rect_region(found[0], spot, found[1], tone)
 
 
-static func draw_stamp(canvas: CanvasItem, id: int, at: Vector2, extent: float, turn := 0.0, tone := Color.WHITE) -> void:
+static func draw_stamp(canvas: CanvasItem, id: int, at: Vector2, extent: float, turn := 0.0, tone := Color.WHITE, flip := false) -> void:
 	var found := _cell(id)
 	if found.is_empty(): return
-	canvas.draw_set_transform(at, turn, Vector2.ONE)
+	canvas.draw_set_transform(at, turn, Vector2(-1, 1) if flip else Vector2.ONE)
 	canvas.draw_texture_rect_region(found[0], Rect2(Vector2(-extent, -extent) * 0.5, Vector2(extent, extent)), found[1], tone)
 	canvas.draw_set_transform(Vector2.ZERO)

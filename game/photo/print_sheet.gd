@@ -10,6 +10,9 @@ const SHEET := Vector2(480, 600)
 const BORDER := 20.0
 const MAX_STAMPS := 40
 const MAX_POINTS := 1600
+## How small and how big a stamp can be made by hand.
+const SMALLEST := 44.0
+const BIGGEST := 280.0
 ## A story: four pictures on one sticker, each with what the player says in it.
 const CELL := Vector2(212, 265)
 const CELL_AT := [Vector2(20, 20), Vector2(248, 20), Vector2(20, 291), Vector2(248, 291)]
@@ -46,11 +49,12 @@ var strip: Array = []:
 	set(value):
 		strip = value
 		_hang_strip()
-## {id, at, size, turn}, bottom first.
+## {id, at, size, turn}, bottom first; "flip" only on the ones that were turned over.
 var stamps: Array = []
 ## {ink, points}: pen lines.
 var strokes: Array = []
-## Order in which things were added, for undo.
+## Order in which things were done, for undo: "stamp", "stroke", or what a stamp
+## was before it was changed, {on, was, kind}.
 var _history: Array = []
 var _cells: Array[Control] = []
 ## Held for as long as the picture is: a texture nobody holds is gone after the draw.
@@ -100,6 +104,39 @@ func add_stamp(id: int, at: Vector2, extent := 104.0, turn := 0.0) -> bool:
 	return true
 
 
+## The topmost stamp under a point, or -1. Its rim does not count, so stamps can
+## still be put close together.
+func stamp_at(at: Vector2) -> int:
+	for index in range(stamps.size() - 1, -1, -1):
+		if at.distance_to(stamps[index].at) < float(stamps[index].size) * 0.4: return index
+	return -1
+
+
+## Changes one stamp where it lies. Steps of the same `kind` in a row, like one
+## drag or one spin of the wheel, are taken back together.
+func change_stamp(index: int, change: Dictionary, kind := "") -> void:
+	var was: Dictionary = stamps[index]
+	var now := was.merged(change, true)
+	if change.has("size"): now.size = clampf(now.size, minf(SMALLEST, was.size), maxf(BIGGEST, was.size))
+	if change.has("at"): now.at = (now.at as Vector2).clamp(Vector2(12, 12), SHEET - Vector2(12, 12))
+	if now == was: return
+	var last: Variant = _history.back() if not _history.is_empty() else null
+	if kind.is_empty() or not last is Dictionary or last.on != index or last.kind != kind: _history.append({"on": index, "was": was, "kind": kind})
+	stamps[index] = now
+	queue_redraw()
+
+
+func drop_stamp(index: int) -> void:
+	_history.append({"on": index, "was": stamps[index], "kind": "gone"})
+	stamps.remove_at(index)
+	queue_redraw()
+
+
+## What comes next is a step of its own.
+func end_change() -> void:
+	if not _history.is_empty() and _history.back() is Dictionary and _history.back().kind != "gone": _history.back().kind = ""
+
+
 func begin_stroke(ink: int, at: Vector2) -> void:
 	strokes.append({"ink": ink, "points": PackedVector2Array([at])})
 	_history.append("stroke")
@@ -119,7 +156,12 @@ func extend_stroke(at: Vector2) -> void:
 
 func undo() -> bool:
 	if _history.is_empty(): return false
-	(stamps if _history.pop_back() == "stamp" else strokes).pop_back()
+	var last: Variant = _history.pop_back()
+	if last is Dictionary:
+		if last.kind == "gone": stamps.insert(last.on, last.was)
+		else: stamps[last.on] = last.was
+	else: (stamps if last == "stamp" else strokes).pop_back()
+	end_change()
 	queue_redraw()
 	return true
 
@@ -150,7 +192,7 @@ func _draw() -> void:
 	if strip.is_empty(): _picture()
 	else: _lines()
 	for row: Dictionary in strokes: _stroke(row)
-	for row: Dictionary in stamps: Stamps.draw_stamp(self, int(row.id), row.at, float(row.size), float(row.turn))
+	for row: Dictionary in stamps: Stamps.draw_stamp(self, int(row.id), row.at, float(row.size), float(row.turn), Color.WHITE, bool(row.get("flip", false)))
 	if not border.is_empty(): _border()
 	if foil: _foil()
 

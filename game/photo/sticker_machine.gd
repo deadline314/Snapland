@@ -31,6 +31,7 @@ const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Unlocks := preload("res://game/core/feature_unlocks.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 
 ## Rows of the feature table this machine asks about, and the button each one is.
 const TOOLS := {"pen": "tool:pen", "frames": "tool:border", "story_strip": "story"}
@@ -59,6 +60,11 @@ const SHOT_SECONDS := 2.8
 const SWAPS := 8
 ## When the paper is all the way out of the slot.
 const PAPER_OUT := 0.45
+## A stamp straight from the tray, in print pixels.
+const STAMP := 112.0
+## What can be done with a stamp that has been picked up again.
+const EDITS := [["grow", "放大"], ["shrink", "縮小"], ["turn", "轉"], ["flip", "翻面"], ["drop", "拿掉"]]
+const EDIT := Vector2(56, 36)
 
 const NIGHT := Color("#170f24")
 const GLASS := Color("#2b1a40")
@@ -98,6 +104,13 @@ var _dressed := false
 ## The stamp or pen follows the arrows instead of the tray being browsed.
 var in_hand := false
 var cursor := Sheet.SHEET * 0.5
+## How the stamp in the hand was turned and sized before it goes down. As long as
+## nobody touches it (`shaped`), the machine tilts it a little by itself.
+var hand_turn := 0.0
+var hand_size := 1.0
+var shaped := false
+## The stamp on the print that was picked up again, or -1.
+var picked := -1
 var work: Sheet
 var record: Dictionary = {}
 
@@ -115,6 +128,17 @@ var _drawing := false
 var _nib := Vector2.ZERO
 var _rub := 0.0
 var _dropped := false
+## The mouse button is down on the picked stamp: where it went down, and the way
+## from there to the middle of the stamp.
+var _carry := false
+var _from := Vector2.ZERO
+var _grip := Vector2.ZERO
+## A stamp under the mouse that a click would pick up, or -1.
+var _under := -1
+## Where the row of buttons lies. It stays put while they are used.
+var _row := Rect2()
+var _twisting := false
+var _by_mouse := false
 var _slip: Texture2D
 var _busy := false
 var _still := false
@@ -196,6 +220,7 @@ func _enter(next: String) -> void:
 	_clock = 0.0
 	in_hand = false
 	_drawing = false
+	_let_go()
 	_aimed = {"pick": "shot0", "swap": "swap0"}.get(next, "")
 	_focus = {"set": "shoot", "pick": "shot0", "deco": "tool:stamp", "swap": "swap0", "done": "close"}.get(next, "")
 	if next in ["set", "shoot", "pick"]: strip = false
@@ -255,7 +280,9 @@ func _process(delta: float) -> void:
 		if id != _held: _push[id] = maxf(0.0, _push[id] - delta * 5.0)
 	if phase == "shoot":
 		if _clock >= SHOT_SECONDS: _snap()
-	elif phase == "deco" and in_hand and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): _steer(delta)
+	elif phase == "deco" and in_hand and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_steer(delta)
+		if tool == "stamp": _twist(delta)
 	elif phase == "done" and not _dropped and _clock >= PAPER_OUT:
 		_dropped = true
 		cue.emit("paper")
@@ -320,8 +347,88 @@ func _name() -> String:
 func _steer(delta: float) -> void:
 	var push := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if push == Vector2.ZERO: return
+	_under = -1
+	if picked >= 0:
+		work.change_stamp(picked, {"at": work.stamps[picked].at + push * delta * 340.0}, "steer")
+		_place_row()
 	cursor = (cursor + push * delta * 340.0).clamp(Vector2(12, 12), Sheet.SHEET - Vector2(12, 12))
 	if tool == "pen" and _drawing: work.extend_stroke(cursor)
+
+
+## Shoulder buttons or Q and E turn what is in the hand, the triggers or Z and X size it.
+func _twist(delta: float) -> void:
+	var turn := Input.get_axis("stamp_turn_left", "stamp_turn_right")
+	var grow := Input.get_axis("stamp_shrink", "stamp_grow")
+	if turn == 0.0 and grow == 0.0:
+		if _twisting: work.end_change()
+		_twisting = false
+		return
+	_twisting = true
+	_under = -1
+	_shape(turn * delta * 1.8, exp(grow * delta * 0.9), "twist")
+
+
+## Turns and sizes the picked stamp, or else the one in the hand.
+func _shape(turn: float, factor: float, kind := "") -> void:
+	if picked >= 0:
+		var row: Dictionary = work.stamps[picked]
+		work.change_stamp(picked, {"turn": wrapf(float(row.turn) + turn, -PI, PI), "size": float(row.size) * factor}, kind)
+		return
+	shaped = true
+	hand_turn = wrapf(hand_turn + turn, -PI, PI)
+	hand_size = clampf(hand_size * factor, Sheet.SMALLEST / STAMP, Sheet.BIGGEST / STAMP)
+
+
+func _pick(index: int) -> void:
+	_let_go()
+	picked = index
+	in_hand = true
+	_place_row()
+	cue.emit("select")
+
+
+func _let_go() -> void:
+	picked = -1
+	_under = -1
+	_carry = false
+	if work != null: work.end_change()
+
+
+func _undo() -> void:
+	var many := work.stamps.size()
+	_carry = false
+	work.undo()
+	if work.stamps.size() != many: _let_go()
+	elif picked >= 0: _place_row()
+
+
+## Over the stamp, or under it when there is no room, and always on the print.
+func _place_row() -> void:
+	var row: Dictionary = work.stamps[picked]
+	var part := WORK.size.x / Sheet.SHEET.x
+	var middle: Vector2 = WORK.position + row.at * part
+	var tall := float(row.size) * part * 0.5 * (absf(cos(row.turn)) + absf(sin(row.turn))) + 8.0
+	var area := Vector2(EDIT.x * EDITS.size() + 16.0, EDIT.y + 8.0)
+	var top := middle.y - tall - area.y
+	if top < WORK.position.y + 4.0: top = middle.y + tall
+	_row = Rect2(Vector2(clampf(middle.x - area.x * 0.5, WORK.position.x + 6.0, WORK.end.x - area.x - 6.0), clampf(top, WORK.position.y + 4.0, WORK.end.y - area.y - 4.0)), area)
+
+
+func _edit_rect(index: int) -> Rect2:
+	return Rect2(_row.position + Vector2(8.0 + index * EDIT.x, 4.0), EDIT)
+
+
+func _edit(id: String) -> void:
+	match id:
+		"edit:grow": _shape(0.0, 1.15)
+		"edit:shrink": _shape(0.0, 1.0 / 1.15)
+		"edit:turn": _shape(PI / 12.0, 1.0)
+		"edit:flip": work.change_stamp(picked, {"flip": not bool(work.stamps[picked].get("flip", false))})
+		"edit:drop":
+			work.drop_stamp(picked)
+			_let_go()
+			_hover = ""
+	cue.emit("back" if id == "edit:drop" else "select")
 
 
 # --- Doing things ---------------------------------------------------------------
@@ -366,7 +473,7 @@ func press(id: String) -> void:
 				work.fill_up(_stamps.filter(func(row: Dictionary) -> bool: return row.open), hash(source) + work.stamps.size() * 7 + chosen)
 				if _open.frames and work.border == "white" and Stamps.open_zones(_counts).has(zone): work.border = zone
 				work.queue_redraw()
-			elif parts[1] == "undo": work.undo()
+			elif parts[1] == "undo": _undo()
 			else:
 				tool = parts[1]
 				page = 0
@@ -461,12 +568,17 @@ func _knob_hint(id: String) -> String:
 func _take_up() -> void:
 	in_hand = true
 	cursor = Sheet.SHEET * 0.5
+	hand_turn = 0.0
+	hand_size = 1.0
+	shaped = false
+	_let_go()
 
 
 func _put_down() -> void:
-	if tool == "stamp":
+	if picked >= 0: _let_go()
+	elif tool == "stamp":
 		var tilt := 0.32 * sin(work.stamps.size() * 2.7 + cursor.x * 0.02)
-		if work.add_stamp(stamp_id, cursor, 112.0, tilt): cue.emit("stamp")
+		if work.add_stamp(stamp_id, cursor, STAMP * hand_size, hand_turn if shaped else tilt): cue.emit("stamp")
 	elif not _drawing:
 		_drawing = true
 		work.begin_stroke(ink, cursor)
@@ -539,6 +651,10 @@ func _pages() -> int:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		var at: Vector2 = (event.position - _origin) / _scale
+		_by_mouse = true
+		if phase == "deco" and tool == "stamp" and _adjust(event, at):
+			accept_event()
+			return
 		var on_print := phase == "deco" and WORK.has_point(at) and tool in ["stamp", "pen"]
 		if on_print:
 			cursor = (at - WORK.position) * Sheet.SHEET.x / WORK.size.x
@@ -560,13 +676,74 @@ func _gui_input(event: InputEvent) -> void:
 			elif not event.pressed:
 				_drawing = false
 				_held = ""
-		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and phase == "deco": work.undo()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and phase == "deco": _undo()
 		accept_event()
+
+
+## The mouse on stamps that are already on the print. True when that was all the
+## event was for; anything else goes on as if they were not there.
+func _adjust(event: InputEventMouse, at: Vector2) -> bool:
+	var spot := (at - WORK.position) * Sheet.SHEET.x / WORK.size.x
+	if _carry:
+		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			# A hand that shakes while it clicks moves nothing.
+			if _from != Vector2.INF and spot.distance_to(_from) < 6.0: return true
+			_from = Vector2.INF
+			work.change_stamp(picked, {"at": spot + _grip}, "drag")
+			_place_row()
+			return true
+		if event is InputEventMouseMotion or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_carry = false
+			work.end_change()
+			return true
+	var act := ""
+	if picked >= 0 and _row.has_point(at):
+		act = "edit:"
+		for index in EDITS.size():
+			if _edit_rect(index).has_point(at): act += EDITS[index][0]
+	var found := -1
+	if act.is_empty() and WORK.has_point(at):
+		found = work.stamp_at(spot)
+		if picked >= 0 and spot.distance_to(work.stamps[picked].at) < float(work.stamps[picked].size) * 0.4: found = picked
+	_under = found if found != picked else -1
+	if event is InputEventMouseMotion:
+		if act.is_empty() and found < 0: return false
+		_hover = act
+		cursor = spot.clamp(Vector2.ZERO, Sheet.SHEET)
+		in_hand = true
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if found < 0 or found != picked else CURSOR_MOVE
+		return true
+	if not event is InputEventMouseButton or not event.pressed: return false
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if picked < 0 and not WORK.has_point(at): return false
+		if picked < 0 and found >= 0: _pick(found)
+		in_hand = true
+		_shape(0.0, 1.07 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.07, "wheel")
+		if picked >= 0: _place_row()
+		return true
+	if event.button_index != MOUSE_BUTTON_LEFT: return false
+	if not act.is_empty():
+		if act != "edit:": _edit(act)
+		return true
+	if found >= 0:
+		if found != picked: _pick(found)
+		_carry = true
+		_from = spot
+		_grip = work.stamps[picked].at - spot
+		work.end_change()
+		return true
+	if picked < 0: return false
+	# Beside it on the print: only put it down. A button elsewhere still works.
+	_let_go()
+	return WORK.has_point(at)
 
 
 ## The host gives keys and pad buttons here first.
 func handle(event: InputEvent) -> bool:
 	if not event.is_pressed() and not event.is_action_released("ui_accept"): return false
+	if event is InputEventKey or event is InputEventJoypadButton:
+		_by_mouse = false
+		_under = -1
 	if event.is_action_pressed("ui_cancel"):
 		_step_back()
 		return true
@@ -596,6 +773,7 @@ func _step_back() -> void:
 	if in_hand:
 		in_hand = false
 		_drawing = false
+		_let_go()
 	elif phase == "deco": _enter("pick")
 	elif phase == "shoot": _enter("set")
 	elif phase == "pick" and source.begins_with("studio"): _enter("set")
@@ -817,10 +995,54 @@ func paint_hand(canvas: CanvasItem) -> void:
 		canvas.draw_rect(Rect2(_origin + MAIN.position * _scale, MAIN.size * _scale), Color(1, 1, 1, _flash * _flash))
 	if phase != "deco" or not in_hand or tool not in ["stamp", "pen"]: return
 	var at := _origin + (WORK.position + cursor * WORK.size.x / Sheet.SHEET.x) * _scale
-	if tool == "stamp": Stamps.draw_stamp(canvas, stamp_id, at, 80.0 * _scale * (1.0 + 0.04 * sin(_age * 7.0)), 0.0, Color(1, 1, 1, 0.85))
+	if tool == "stamp":
+		if picked >= 0 or _under >= 0: _paint_picked(canvas)
+		elif shaped: Stamps.draw_stamp(canvas, stamp_id, at, STAMP * hand_size * WORK.size.x / Sheet.SHEET.x * _scale, hand_turn, Color(1, 1, 1, 0.85))
+		else: Stamps.draw_stamp(canvas, stamp_id, at, 80.0 * _scale * (1.0 + 0.04 * sin(_age * 7.0)), 0.0, Color(1, 1, 1, 0.85))
 	else:
 		canvas.draw_circle(at, 9.0 * _scale, Color.WHITE)
 		canvas.draw_circle(at, 6.0 * _scale, Stamps.INKS[ink])
+
+
+## A frame round the stamp a click would pick up, or has picked up, and what can
+## be done with it. None of this is on the print itself.
+func _paint_picked(canvas: CanvasItem) -> void:
+	var row: Dictionary = work.stamps[picked if picked >= 0 else _under]
+	var part := WORK.size.x / Sheet.SHEET.x
+	var half := Vector2.ONE * float(row.size) * part * 0.5
+	canvas.draw_set_transform(_origin + (WORK.position + row.at * part) * _scale, float(row.turn), Vector2.ONE * _scale)
+	canvas.draw_rect(Rect2(-half, half * 2.0), Color(INK, 0.55), false, 6.0)
+	canvas.draw_rect(Rect2(-half, half * 2.0), Color("#ffd23f") if picked >= 0 else MILK, false, 3.0)
+	if picked < 0 or _carry:
+		canvas.draw_set_transform(Vector2.ZERO)
+		return
+	canvas.draw_set_transform(_origin, 0.0, Vector2.ONE * _scale)
+	var face := StyleBoxFlat.new()
+	face.bg_color = MILK
+	face.border_color = HOT
+	face.set_border_width_all(3)
+	face.set_corner_radius_all(int(_row.size.y * 0.5))
+	face.shadow_color = Color(0, 0, 0, 0.35)
+	face.shadow_size = 5
+	canvas.draw_style_box(face, _row)
+	for index in EDITS.size():
+		var spot := _edit_rect(index)
+		var lit: bool = _hover == "edit:" + EDITS[index][0]
+		if lit:
+			var on := StyleBoxFlat.new()
+			on.bg_color = HOT
+			on.set_corner_radius_all(int(spot.size.y * 0.5))
+			canvas.draw_style_box(on, spot)
+		canvas.draw_string(Paper.font(), spot.position + Vector2(0, 26), EDITS[index][1], HORIZONTAL_ALIGNMENT_CENTER, spot.size.x, 21, Color.WHITE if lit else INK)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+func _stamp_words() -> String:
+	if picked >= 0: return "按住可以拖著走，滾輪可以放大縮小。點旁邊就放下。"
+	if _under >= 0: return "點一下，就可以把這個印章再拿起來。"
+	if Prompts.pad: return "搖桿移動，LB、RB 轉，LT、RT 縮小放大，A 蓋章，B 放下。"
+	if _by_mouse: return "點照片就會蓋章，滾輪可以放大縮小，按右鍵退一步。"
+	return "方向鍵移動，Q、E 轉，Z、X 縮小放大，Enter 蓋章，Esc 放下。"
 
 
 func _draw_swap() -> void:
@@ -911,6 +1133,7 @@ func _draw_hint() -> void:
 	var pointed := _hover if not _hover.is_empty() else _focus
 	if _busy: text = "正在印……"
 	elif KNOBS.has(pointed) and (pointed == _hover or not in_hand): text = _knob_hint(pointed)
+	elif phase == "deco" and in_hand and tool == "stamp": text = _stamp_words()
 	elif phase == "deco" and in_hand: text = "方向鍵移動，確認鍵%s，返回鍵放下。滑鼠可以直接點照片。" % ("蓋章" if tool == "stamp" else "下筆或停筆")
 	elif not _fresh_words().is_empty() and (_hover.is_empty() or TOOLS.values().has(_hover)): text = _fresh_words()
 	elif pointed.begins_with("stamp:"):
