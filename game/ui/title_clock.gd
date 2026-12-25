@@ -1,7 +1,7 @@
 extends RefCounted
 ## What the title looks like at the player's own time of day. Everything between
-## two rows of SKY is blended, so the sky never jumps. It only dresses the title:
-## the hour picked inside the park stays what it was.
+## two rows of SKY is blended, so the sky never jumps. The park starts at the same
+## time of day; whoever picks another one inside keeps it until the title comes up again.
 
 ## Hours to show instead of the computer's clock; below 0 means the real one.
 static var pretend := -1.0

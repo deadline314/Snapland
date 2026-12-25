@@ -89,6 +89,7 @@ func _run() -> void:
 	reparent(get_tree().root)
 	get_tree().current_scene = null
 	get_tree().change_scene_to_file(MainScene)
+	preload("res://game/ui/title_clock.gd").pretend = 12.0
 	await _scene()
 	main.show_title()
 	await _wait(LOOK)

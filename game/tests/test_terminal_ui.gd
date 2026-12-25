@@ -3,6 +3,7 @@ extends Node
 ## the hint every pressable thing owes the player (ART-117).
 
 const MainScene = preload("res://game/main.tscn")
+const TitleClock := preload("res://game/ui/title_clock.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
 const Hints = preload("res://game/ui/ui_hints.gd")
 const Lessons = preload("res://game/ui/coach_lessons.gd")
@@ -29,6 +30,7 @@ func _ready() -> void:
 		push_error("Set isolated SNAPLAND_SAVE_PATH before the terminal UI test.")
 		get_tree().quit(1)
 		return
+	TitleClock.pretend = 12.0
 	call_deferred("_run")
 
 
@@ -175,8 +177,15 @@ func _check_title() -> void:
 	title.back()
 	await _frames(2)
 	_check(carry_on.is_visible_in_tree() and Progress.normal_count() > 0, "the back key leaves the question without wiping anything")
+	TitleClock.pretend = 18.5
 	carry_on.pressed.emit()
 	await _frames(4)
+	_check(Progress.settings.time_phase == "dusk" and _main.world.active_time_phase == "dusk", "the park starts at the hour the title showed")
+	_main._select_time_phase("night")
+	TitleClock.pretend = 9.0
+	await _frames(20)
+	_check(_main.world.active_time_phase == "night", "an hour picked in the park stays")
+	TitleClock.pretend = 12.0
 	_check(not is_instance_valid(_main.title_screen) and _main.hud.visible and not _main.world.blocked, "continuing returns to the walk")
 	_check(_main.audio._active_context == walking and walking != "menu", "the district music returns after the title")
 

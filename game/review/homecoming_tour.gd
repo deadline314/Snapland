@@ -52,6 +52,7 @@ func _run() -> void:
 	main = MainScene.instantiate()
 	get_tree().root.add_child(main)
 	await _frames(20)
+	preload("res://game/ui/title_clock.gd").pretend = 21.0 if options.night == "1" else 12.0
 	main._leave_title()
 	main.coach.hide()
 	print("STICKERS %d, back %d" % [Progress.normal_count(), main.world.homecomers.total()])

@@ -5,6 +5,7 @@ extends Node
 ## has changed. Sends fake events per device.
 
 const MainScene = preload("res://game/main.tscn")
+const TitleClock := preload("res://game/ui/title_clock.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
 const Store = preload("res://game/photo/print_store.gd")
 const TICK := 1.0 / 20.0
@@ -20,6 +21,8 @@ func _ready() -> void:
 		push_error("Set isolated SNAPLAND_SAVE_PATH before the party test.")
 		get_tree().quit(1)
 		return
+	# The park starts at the computer's hour; a check may not depend on it.
+	TitleClock.pretend = 12.0
 	_run.call_deferred()
 
 

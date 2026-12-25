@@ -16,6 +16,7 @@ const PassingWords = preload("res://game/ui/passing_words.gd")
 const Homecomers = preload("res://game/world/homecomers.gd")
 const AlbumCover = preload("res://game/ui/album_cover.gd")
 const TitleScreen = preload("res://game/ui/title_screen.gd")
+const TitleClock = preload("res://game/ui/title_clock.gd")
 const InputPrompts = preload("res://game/ui/input_prompts.gd")
 const PadWatch = preload("res://game/core/pad_watch.gd")
 const RoamingThief = preload("res://game/world/roaming_thief.gd")
@@ -377,6 +378,7 @@ func _leave_title() -> void:
 	world.set_process(true)
 	hud.show()
 	audio.play_context(_island_audio_context())
+	_select_time_phase(TitleClock.phase(TitleClock.hour()))
 	_pointer_left=0.0
 	_begin_shift()
 
@@ -387,6 +389,7 @@ func _start_over() -> void:
 	var kept: Dictionary=Progress.settings.duplicate(true)
 	Progress.reset_progress()
 	Progress.settings.merge(kept,true)
+	Progress.settings["time_phase"]=TitleClock.phase(TitleClock.hour())
 	Progress.save_progress()
 	get_viewport().disable_3d=false
 	_skip_title=true

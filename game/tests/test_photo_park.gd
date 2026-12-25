@@ -3,6 +3,7 @@ extends Node
 ## run takes four pictures, a print is kept, and pasting it brings the lights
 ## and one person back. Runs without a display, so no picture has pixels here.
 const MainScene := preload("res://game/main.tscn")
+const TitleClock := preload("res://game/ui/title_clock.gd")
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
 const Store := preload("res://game/photo/print_store.gd")
@@ -25,6 +26,8 @@ func _ready() -> void:
 		push_error("Set SNAPLAND_SAVE_PATH to an isolated test profile before running photo park checks.")
 		get_tree().quit(1)
 		return
+	# The park starts at the computer's hour; a check may not depend on it.
+	TitleClock.pretend = 12.0
 	_run.call_deferred()
 
 

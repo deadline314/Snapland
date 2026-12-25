@@ -4,6 +4,7 @@ extends Node
 ## after a restart, and never later than the first line that mentions them.
 ## Runs without a display.
 const MainScene := preload("res://game/main.tscn")
+const TitleClock := preload("res://game/ui/title_clock.gd")
 const Unlocks := preload("res://game/core/feature_unlocks.gd")
 const FirstLoop := preload("res://game/story/first_loop.gd")
 const NextStop := preload("res://game/story/next_stop.gd")
@@ -49,6 +50,8 @@ func _ready() -> void:
 		push_error("Set SNAPLAND_SAVE_PATH to an isolated test profile before running feature unlock checks.")
 		get_tree().quit(1)
 		return
+	# The park starts at the computer's hour; a check may not depend on it.
+	TitleClock.pretend = 12.0
 	_run.call_deferred()
 
 

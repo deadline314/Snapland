@@ -89,6 +89,7 @@ func _open_park(region: String) -> void:
 	main = MainScene.instantiate()
 	add_child(main)
 	for frame in 4: await get_tree().process_frame
+	preload("res://game/ui/title_clock.gd").pretend = {"dawn": 5.0, "dusk": 18.0, "night": 21.0}.get(options.phase, 12.0)
 	main._leave_title()
 	main.hud.hide()
 	main.coach.hide()

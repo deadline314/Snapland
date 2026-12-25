@@ -4,6 +4,7 @@ extends Node
 ## power back on screen; it can be skipped at any point without losing anything; and
 ## whoever has printed before never sees any of it. Runs without a display.
 const MainScene := preload("res://game/main.tscn")
+const TitleClock := preload("res://game/ui/title_clock.gd")
 const FirstLoop := preload("res://game/story/first_loop.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const NextStop := preload("res://game/story/next_stop.gd")
@@ -20,6 +21,8 @@ func _ready() -> void:
 		push_error("Set SNAPLAND_SAVE_PATH to an isolated test profile before running first loop checks.")
 		get_tree().quit(1)
 		return
+	# The park starts at the computer's hour; a check may not depend on it.
+	TitleClock.pretend = 12.0
 	_run.call_deferred()
 
 
