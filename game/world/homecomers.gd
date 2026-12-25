@@ -13,6 +13,7 @@ const ART := "res://assets/characters/homecomers/%s.webp"
 const KINDS := ["game-1", "game-2", "game-3", "game-4", "game-5", "game-6", "game-7", "game-8", "game-9", "game-10", "game-11", "game-12", "explore-1", "explore-2", "explore-3", "story-1", "quest-1", "quest-2"]
 const Silhouette := preload("res://game/world/actor_shadow_silhouette.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
+const RideQueue := preload("res://game/world/ride_queue.gd")
 
 const MOST := 20
 const MOST_SAVING := 8
@@ -47,6 +48,8 @@ var news: Array[String] = []
 var figures: Array[Visitor] = []
 var gathered := false
 var speaking: Visitor
+## Who stands in line at the ride nearby.
+var queue := RideQueue.new(self)
 
 var _rng := RandomNumberGenerator.new()
 var _still := false
@@ -54,6 +57,7 @@ var _saving := false
 var _known := false
 var _wait := 0.0
 var _last := Vector3.INF
+var _rode := false
 var _staged := false
 var _events: Node
 var _next: Array[String] = []
@@ -236,17 +240,24 @@ func _process(delta: float) -> void:
 
 func advance(delta: float, at: Vector3) -> void:
 	# Fast travel, a gate or a loaded save: whoever is here is here already.
-	var arrived := not _last.is_finite() or Vector2(at.x - _last.x, at.z - _last.z).length() > 9.0
+	# Getting on a ride or off it is not a journey, however far away the car is.
+	var riding := queue.riding()
+	var arrived := not _last.is_finite() or riding == _rode and not riding and Vector2(at.x - _last.x, at.z - _last.z).length() > 9.0
+	_rode = riding
 	_last = at
 	if arrived:
 		for figure in figures.duplicate(): _dismiss(figure)
+		queue.think(at)
 		for count in wanted() * 2:
 			if figures.size() < wanted(): _invite(at, true)
+		queue.think(at)
+	elif not gathered: queue.advance(delta, at)
 	# Not behind the result page: they are there when it closes.
 	if not _waiting.is_empty() and not world.blocked: _meet(at)
 	for figure in figures.duplicate():
 		var gap := Vector2(figure.position.x - at.x, figure.position.z - at.z).length()
-		if gap > GONE or (figures.size() > wanted() and not gathered and not _in_view(figure.position)): _dismiss(figure)
+		var waits: bool = figure.post.is_finite() and (riding or gap <= GONE)
+		if not waits and (gap > GONE or (figures.size() > wanted() and not gathered and not _in_view(figure.position))): _dismiss(figure)
 		else: figure.live(delta, at)
 	_wait -= delta
 	if _wait <= 0.0 and not gathered:
@@ -336,6 +347,8 @@ func _is_out(id: String) -> bool:
 
 
 func _doorway(at: Vector3, anywhere: bool) -> Vector3:
+	var place := queue.vacancy(anywhere)
+	if place.is_finite(): return place
 	for attempt in 14:
 		var way := _rng.randf() * TAU
 		var reach := _rng.randf_range(NEAR if anywhere else 13.0, 17.0 if anywhere else FAR)
@@ -444,7 +457,7 @@ func errand(who: Visitor) -> Vector3:
 		if not goal.is_finite():
 			var way := _rng.randf() * TAU
 			goal = who.position + Vector3(cos(way), 0, sin(way)) * _rng.randf_range(3.0, 8.0)
-		if free_spot(goal, who) and way_clear(who.position, goal): return goal
+		if free_spot(goal, who) and not queue.holds(goal) and way_clear(who.position, goal): return goal
 	return Vector3.INF
 
 
@@ -545,6 +558,8 @@ class Visitor extends Node3D:
 	var _posing := false
 	var _pose := "pose"
 	var _glad := 0.0
+	## Their place at a ride's gate, if they have one.
+	var post := Vector3.INF
 
 	func enter(park: Node3D, who: String, spot: Vector3) -> void:
 		_park = park
@@ -615,6 +630,9 @@ class Visitor extends Node3D:
 		if _park.fireworks():
 			_show("pose" if fposmod(_rest + _walked + position.x, 1.0) < 0.5 else "look")
 			return
+		if post.is_finite():
+			_attend(delta)
+			return
 		_rest -= delta
 		if _rest > 0.0 or _park._still: return
 		if is_instance_valid(leader):
@@ -627,6 +645,43 @@ class Visitor extends Node3D:
 				return
 		_goal = _park.errand(self)
 		if not _goal.is_finite(): _pause(0.3 if _park.in_front(position) else 2.0)
+
+	func busy() -> bool:
+		return _posing or talk > 0.0 or _glad > 0.0
+
+	func take_post(spot: Vector3) -> void:
+		post = spot
+		leader = null
+		for other: Visitor in _park.figures:
+			if other.leader == self: other.leader = null
+		_goal = Vector3.INF
+		_rest = minf(_rest, 0.4)
+
+	func leave_post() -> void:
+		post = Vector3.INF
+		_goal = Vector3.INF
+		_pause(_park._rng.randf_range(0.6, 3.0))
+
+	## In line: look at the gate, fidget. While the player rides: look up and wave.
+	func _attend(delta: float) -> void:
+		_rest -= delta
+		if Vector2(post.x - position.x, post.z - position.z).length() > 0.3 and not _park._still:
+			if _rest > 0.0: return
+			if _park.way_clear(position, post): _goal = post
+			else: _park.queue.give_up(self)
+			return
+		var car: Vector3 = _park.queue.car()
+		if car.is_finite():
+			_turn_to(car)
+			var close := Vector2(car.x - position.x, car.z - position.z).length() < RideQueue.WAVE
+			# Everybody in their own time, and with a rest in between.
+			var beat: float = _park.queue.clock() + absf(position.x) * 0.7 + absf(position.z) * 0.3
+			_show("pose" if _park._still or close and fposmod(beat, 5.0) < 3.4 and fposmod(beat, 0.8) < 0.5 else "look")
+			return
+		_turn_to(_park.queue.gate())
+		if _rest > 0.0 or _park._still: return
+		_rest = _park._rng.randf_range(2.0, 5.5)
+		_show("own" if cell != "own" and _park._rng.randf() < 0.6 else "look")
 
 	func _walk(delta: float, player: Vector3) -> void:
 		var flat := Vector3(_goal.x - position.x, 0, _goal.z - position.z)

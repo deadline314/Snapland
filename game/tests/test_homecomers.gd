@@ -33,6 +33,7 @@ func _run() -> void:
 		people.set_process(false)
 		_check_count(world, people)
 		await _check_stroll(world, people)
+		await _check_queue(world, people)
 		_check_talk(world, people)
 		_check_photo(world, people)
 		_check_still(world, people)
@@ -146,6 +147,69 @@ func _check_stroll(world: Park, people: Homecomers) -> void:
 		for step in 40: people.advance(0.1, at)
 		var still := _in_the_way(world, people)
 		for id: String in there: _check(there[id] != still.get(id, ""), "%s: %s does not stay in front of %s" % [region, id, there[id]])
+
+
+## A few of them line up at every ride, wave while the player is on it, and never
+## stand where the player gets on.
+func _check_queue(world: Park, people: Homecomers) -> void:
+	var Catalog: GDScript = people.queue.Catalog
+	var host: Node3D = world.ride_host
+	host.set_process(false)
+	for id: String in Catalog.ROWS:
+		var zone: String = Catalog.ROWS[id].zone
+		if zone != "welcome": world.district_host.ensure(zone)
+		world.district_host.standing = zone
+		var gate: Vector3 = Catalog.gate_point(id)
+		world.place_player(gate + Vector3(0, 0, 1.0))
+		host.ensure(gate)
+		await physics_frame
+		await physics_frame
+		var at: Vector3 = world.player.global_position
+		people._last = Vector3.INF
+		people.advance(0.1, at)
+		_check(people.queue.id == id and people.queue.line.size() >= 2 and not people.queue.watch.is_empty(), "%s has room for a line: %d and %d" % [id, people.queue.line.size(), people.queue.watch.size()])
+		_check(people.figures.size() <= people.wanted(), id + ": nobody is added for the line")
+		for step in 100: people.advance(0.1, at)
+		var waiting := _in_line(people)
+		_check(waiting.size() >= mini(2, people.figures.size()) and waiting.size() <= 3, "%s: %d stand in line" % [id, waiting.size()])
+		for figure: Homecomers.Visitor in waiting:
+			_check(world.is_walkable(figure.position) and not people.in_front(figure.position), "%s: %s stands on the ground, beside the gate" % [id, figure.shown_name])
+			_check(figure._left == (figure.position.x > gate.x), "%s: %s looks at the gate" % [id, figure.shown_name])
+			_check(people.figures.all(func(other: Homecomers.Visitor) -> bool: return other == figure or other.post == Vector3.INF or other.position.distance_to(figure.position) > 0.9), id + ": nobody stands in anybody")
+		_check(host.start_ride(id), id + ": the player gets on without waiting")
+		var waved := {}
+		var steps := 0
+		while host.is_riding() and steps < 900:
+			steps += 1
+			host.advance(0.1)
+			people.advance(0.1, world.attention_spot())
+			for figure in people.figures:
+				if figure.post.is_finite() and figure.cell == "pose": waved[figure.id] = true
+		_check(not waved.is_empty(), id + ": somebody waves at the car")
+		_check(not host.is_riding(), id + ": the run ends")
+		people.advance(0.5, at)
+		_check(not _in_line(people).is_empty() and people.figures.all(func(figure: Homecomers.Visitor) -> bool: return figure.post not in people.queue.watch), id + ": the line is still there, and who only watched goes on")
+	world.district_host.standing = "welcome"
+	world.place_player(Vector3(0, 0.3, -60))
+	people._last = Vector3.INF
+	people.advance(0.1, Vector3(0, 0.3, -60))
+	_check(people.queue.id.is_empty() and people.figures.all(func(figure: Homecomers.Visitor) -> bool: return not figure.post.is_finite()), "away from the rides nobody queues")
+	people.set_back(_counts(0))
+	var gate: Vector3 = Catalog.gate_point("pier_swing")
+	people._last = Vector3.INF
+	people.advance(0.1, gate)
+	_check(people.figures.is_empty(), "before the first sticker the rail stays empty")
+	people.set_back(_counts(18))
+	people.take_news()
+	people._next.clear()
+	people._waiting = ""
+	world.place_player(Vector3(0, 0.3, 4))
+	people._last = Vector3.INF
+	people.advance(0.1, Vector3(0, 0.3, 4))
+
+
+func _in_line(people: Homecomers) -> Array:
+	return people.figures.filter(func(figure: Homecomers.Visitor) -> bool: return figure.post.is_finite() and figure.position.distance_to(Vector3(figure.post.x, figure.position.y, figure.post.z)) < 0.35)
 
 
 func _check_talk(world: Park, people: Homecomers) -> void:
