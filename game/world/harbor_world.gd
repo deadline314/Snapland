@@ -100,7 +100,10 @@ func _build_entries() -> void:
 func set_time_of_day(phase_id: Variant) -> void:
 	super.set_time_of_day(phase_id)
 	if _scenery != null:
-		_scenery.apply_time_of_day(_port_light(), air_target.sky)
+		var sunset := 1.0 if active_time_phase == "dusk" else 0.0
+		_scenery.apply_time_of_day(_port_light(), air_target.sky, sunset)
+		# The open bay around the port catches the same sky and lets go of it further out.
+		if embedded_in != null and embedded_in.welcome_sea_material != null: embedded_in.welcome_sea_material.set_shader_parameter("evening", Vector4(position.x, position.z, 52.0, sunset))
 	if _life != null: _life.set_searchlight(_port_light())
 
 ## Under this cloud the lamps never go out; at noon they burn at about half.

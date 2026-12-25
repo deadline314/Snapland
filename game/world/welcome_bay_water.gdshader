@@ -18,6 +18,8 @@ uniform vec4 pier_head = vec4(0.0, 9000.0, 1.0, 1.0);
 uniform vec4 pier_neck = vec4(0.0, 9000.0, 1.0, 1.0);
 uniform float dock_glow = 0.0;
 uniform float motion = 1.0;
+// The evening sky on the water around the drowned port: centre, reach, strength.
+uniform vec4 evening = vec4(0.0, 9000.0, 1.0, 0.0);
 
 varying vec2 world_position;
 
@@ -86,6 +88,13 @@ void fragment() {
 	ALBEDO = water * (0.93 + swell * 0.15 - ruffle * 0.07)
 		+ foam_color.rgb * (flecks * mix(0.11, 0.045, shallow) + foam * 0.42 + ripples * 0.1 + glints * 0.3);
 	EMISSION = vec3(0.095, 0.046, 0.014) * lantern;
+	float glow = evening.w > 0.0 ? evening.w * (1.0 - smoothstep(evening.z * 0.62, evening.z, distance(p, evening.xy))) : 0.0;
+	if (glow > 0.0) {
+		// Long bands drawn out across the swell, broken up by the ripples.
+		float band = texture(snapland_grime, vec2(p.x * 0.018 + t * 0.002, p.y * 0.085 + swell * 0.03)).g;
+		float lit = smoothstep(0.60, 0.98, band + ripples * 0.16 + swell * 0.05);
+		EMISSION += glow * (mix(vec3(0.012, 0.004, 0.010), vec3(0.215, 0.056, 0.004), lit) + vec3(0.42, 0.17, 0.06) * glints * 0.4);
+	}
 	ROUGHNESS = mix(mix(0.68, 0.49, shallow), 0.22 + slick * 0.2, foul);
 	METALLIC = 0.02;
 }

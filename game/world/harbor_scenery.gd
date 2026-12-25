@@ -130,12 +130,13 @@ func apply_tide(eased: float, water_y: float) -> void:
 
 ## Lamps, the searchlight and the wet ground follow the region's lamp level; the
 ## water and the puddles borrow the sky.
-func apply_time_of_day(lamp_level: float, sky: Color) -> void:
+func apply_time_of_day(lamp_level: float, sky: Color, sunset := 0.0) -> void:
 	kit.set_glow(0.7 + lamp_level * 2.6)
 	cold.set_night(lamp_level, 0.3)
 	Kit.set_emission(searchlight.lens, 1.0 + lamp_level * 3.2)
 	searchlight.beam_material.set_shader_parameter("intensity", 0.10 + lamp_level * 0.26)
 	world.sea_material.set_shader_parameter("sky_color", sky)
+	world.sea_material.set_shader_parameter("sunset", sunset)
 	for paving in quay_materials: paving.set_shader_parameter("sky_color", sky)
 
 func deck() -> Material:

@@ -33,6 +33,8 @@ const REGIONS := {
 	},
 	"harbor": {
 		"day": {"sky": Color("#59686c"), "fog": Color("#61706f"), "fog_density": 0.0048, "ambient": Color("#869a98"), "sun_energy": 1.46, "shadow_tint": Color("#1c3a3a"), "saturation": 0.90},
+		# The sun goes down over open water here: violet shadows, still a cold place.
+		"dusk": {"sky": Color("#7a4a58"), "fog": Color("#5a4459"), "ambient": Color("#8a7a9e"), "ambient_energy": 0.80, "shadow_tint": Color("#38295a"), "tint_strength": 0.34, "sun": Color("#ff9a66"), "sun_energy": 1.2},
 		"night": {"sky": Color("#0c1417"), "fog": Color("#182628"), "ambient": Color("#58747c"), "ambient_energy": 0.70},
 	},
 	"candy": {

@@ -9,6 +9,8 @@ uniform vec4 deep : source_color = vec4(0.050, 0.085, 0.090, 1.0);
 uniform vec4 murk : source_color = vec4(0.150, 0.190, 0.155, 1.0);
 uniform vec4 scum : source_color = vec4(0.46, 0.44, 0.36, 1.0);
 uniform vec4 sky_color : source_color = vec4(0.1, 0.13, 0.14, 1.0);
+// The evening sky lying on the water: orange on the crests, rose in between.
+uniform float sunset = 0.0;
 uniform float land_rects[32];
 uniform int land_count = 0;
 uniform float shoal_rects[32];
@@ -77,8 +79,12 @@ void fragment() {
 	// The searchlight finds every ripple.
 	float pool = 1.0 - smoothstep(0.55, 1.0, distance(p, searchlight.xy) / searchlight.z);
 	float dapple = 0.55 + 0.45 * step(0.45, fract(sin(floor(p.y * 5.0 + swell * 2.0) * 12.9898 + floor(p.x * 1.6) * 4.1) * 43758.5453));
+	// Long bands drawn out across the swell, broken up by the ripples.
+	float band = texture(snapland_grime, vec2(p.x * 0.018 + t * 0.002, p.y * 0.085 + swell * 0.03)).g;
+	float lit = smoothstep(0.60, 0.98, band + ripples * 0.16 + swell * 0.05) * (1.0 - murky * 0.6);
+	vec3 evening = mix(vec3(0.012, 0.004, 0.010), vec3(0.215, 0.056, 0.004), lit) + vec3(0.42, 0.17, 0.06) * glints * 0.4;
 	ALBEDO = tone;
-	EMISSION = sky_color.rgb * (0.022 + film * 0.035) + vec3(0.95, 0.88, 0.70) * pool * dapple * searchlight.w * 0.34;
+	EMISSION = sunset * evening + sky_color.rgb * (0.022 + film * 0.035) + vec3(0.95, 0.88, 0.70) * pool * dapple * searchlight.w * 0.34;
 	ROUGHNESS = mix(0.52, 0.34, film);
 	SPECULAR = 0.38;
 }
