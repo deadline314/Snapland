@@ -1,5 +1,9 @@
 extends VBoxContainer
-## Selection reveals destinations and requirements without moving the player.
+## Looking at a place says what it is and what it asks for. Nothing moves until the
+## player presses one of the two buttons for it: straight there, or shown the way.
+
+signal go_wanted(region: String)
+signal walk_wanted(point: String, words: String)
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
@@ -325,6 +329,16 @@ var thief_area: Dictionary = {}
 var errand_marks: Array = []
 ## The running island event's spot (see IslandEvents.map_area); empty hides it.
 var event_area: Dictionary = {}
+## The region the walker stands in; there is no going to where one already is.
+var here := "welcome"
+var _go: Button
+var _walk: Button
+## What the two buttons are for: a region, and a point with its words.
+var _go_region := ""
+var _walk_point := ""
+var _walk_words := ""
+## A pressed place stays chosen while the mouse crosses others on its way down.
+var _held := false
 var _zones: Array = []
 var _games: Array = []
 var _normal_count := 0
@@ -446,6 +460,13 @@ func _ready() -> void:
 	legend.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_legend = legend
 	add_child(legend)
+	if is_instance_valid(footer):
+		_go = Paper.button("直接去這裡", func(): go_wanted.emit(_go_region), footer)
+		_go.name = "MapGoButton"
+		_walk = Paper.button("帶我走過去", func(): walk_wanted.emit(_walk_point, _walk_words), footer)
+		_walk.name = "MapWalkButton"
+		_walk.tooltip_text = "左上角的箭頭會指到那裡"
+		for action: Button in [_go, _walk]: action.custom_minimum_size = Vector2(150, 44)
 	_select_hub()
 	_layout_map_buttons()
 
@@ -509,9 +530,18 @@ func _mark_pick(button: Button) -> void:
 	star.offset_top = -7
 
 func _connect_selection(button: Button, select: Callable) -> void:
-	button.pressed.connect(select)
-	button.mouse_entered.connect(select)
-	button.focus_entered.connect(select)
+	button.set_meta("select", select)
+	button.pressed.connect(func():
+		select.call()
+		_held = true
+		for action: Button in [_go, _walk]:
+			if is_instance_valid(action) and action.visible:
+				action.grab_focus()
+				return)
+	button.mouse_entered.connect(func(): if not _held: select.call())
+	button.focus_entered.connect(func():
+		_held = false
+		select.call())
 
 func _gate_short_name(zone_id: String, ordinal: int) -> String:
 	return str(SHORT_NAMES.get(zone_id, "島%02d" % ordinal))
@@ -629,9 +659,19 @@ func _bearing(point: Vector3) -> String:
 	const BEARINGS := ["東", "東南", "南", "西南", "西", "西北", "北", "東北"]
 	return BEARINGS[posmod(roundi((Vector2(point.x, point.z) - IslandShape.CENTER).angle() / (TAU / 8.0)), 8)]
 
+## The buttons for the chosen place: `region` to be there at once, `point` to be led.
+func _offer(region: String, point: String, words: String) -> void:
+	if not is_instance_valid(_go): return
+	_go_region = region
+	_walk_point = point
+	_walk_words = words
+	_go.visible = not region.is_empty()
+	_walk.visible = not point.is_empty()
+
 func _select_hub() -> void:
 	if not _set_map_selection(_hub, _position("arrival")):
 		return
+	_offer("welcome" if here != "welcome" else "", "", "")
 	_detail_title.text = "海風碼頭｜你下船的地方"
 	_detail_text.text = "在地圖的最南邊。沿著木棧橋往北走就會到廣場。"
 	_show_photo("welcome", "")
@@ -642,6 +682,7 @@ func _select_game(button: Button, game_id: String, number: int, game: Dictionary
 		return
 	_detail_title.text = "第 %02d 站｜%s" % [number, str(game.get("name", game_id))]
 	var goal := str(game.get("goal", "先玩一局再說。"))
+	_offer("", game_id if point.is_finite() else "", "去玩「%s」" % str(game.get("name", game_id)))
 	_show_photo("welcome", "photo-welcome-game-%d" % number)
 	_detail_text.text = goal if not point.is_finite() else "%s｜%s\n%s" % [_bearing(point), IslandShape.area_at(Vector2(point.x, point.z)), goal]
 
@@ -656,10 +697,15 @@ func _select_zone(button: Button, zone: Dictionary) -> void:
 	var remaining := maxi(threshold - _normal_count, 0)
 	var arrival := ("可以去了" if remaining == 0 else "還進不去") if playable else "還沒開"
 	_detail_title.text = "%s｜%s" % [str(zone.get("name", "還沒掛牌子的區")), arrival]
+	var open := playable and remaining == 0
+	var known: bool = Progress.arrival_stamps.has(region)
+	_offer(region if open and known and here != region else "", "gate:" + region if open and not known and point.is_finite() else "", "去%s看看" % str(zone.get("name", "")))
 	var qualification := "張數夠了，可以進去" if remaining == 0 else "還差 %d 張" % remaining
 	var progress := "普通拍貼 %d / %d 張\n%s。拍貼不會被扣掉。" % [_normal_count, threshold, qualification]
 	if playable:
 		var location := "在島的%s邊，回來不用錢。" % _bearing(point) if point.is_finite() else "回來不用錢。"
+		if here == region: location = "你現在就在這裡。"
+		elif open and not known: location += "\n第一次要自己走過去。"
 		_detail_text.text = progress + "\n" + location
 	else:
 		_detail_text.text = "%s\n%s" % [str(zone.get("theme", "沒有人說過裡面有什麼。")), progress]

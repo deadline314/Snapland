@@ -201,6 +201,8 @@ var last_conversation_id := ""
 ## What the note says and where it leads; see next_stop().
 const NOTE_SECONDS := 0.2
 const NOTE_NEAR := 4.0
+## Where the map was asked to lead: a stop like NextStop's, empty when nowhere.
+var _walk_to: Dictionary = {}
 const MET_PATROL := Unlocks.MET_PATROL
 var _going := {}
 ## The scene after the first print, while it plays.
@@ -551,6 +553,7 @@ func hold_message() -> void:
 func _replace_region(destination: String, returning: bool = false) -> void:
 	if quitting: return
 	_close()
+	_walk_to={}
 	var departure := world_region
 	world_region=destination
 	# Districts on the island are a walk apart: only the walker moves.
@@ -1311,7 +1314,14 @@ func _refresh_quest_line() -> void:
 	if world_region == Programme.REGION and not Progress.photos.has(Finale.ID) and Finale.ready(Progress):
 		_going={"id":"finale","point":Finale.POINT,"text":"名冊主機 · 舞台後的金星"}
 	if _going.is_empty() and is_instance_valid(world) and Progress.intro_seen: _going=NextStop.pick(_stop_state())
+	if not _walk_to.is_empty(): _going=_walk_to.duplicate()
 	_write_note()
+
+## The player asked the map for the way to a place: until it is reached, that is the next stop.
+func _walk_from_map(point: String, words: String) -> void:
+	_walk_to={"id":"walk","point":point,"text":words}
+	_close()
+	_refresh_quest_line()
 
 ## Whatever the last thing done has opened: kept, told once, and marked in the menu
 ## until it has been looked at. Every entrance asks Progress.has_feature by itself.
@@ -1404,6 +1414,10 @@ func _write_note() -> void:
 		var at := _stop_position(_last_point)
 		var here: Vector3=world.player.global_position
 		var gap := Vector2(at.x-here.x,at.z-here.z).length()
+		if str(_going.id)=="walk" and (not at.is_finite() or gap<=NOTE_NEAR):
+			_walk_to={}
+			_refresh_quest_line()
+			return
 		if at.is_finite() and gap>NOTE_NEAR: words="%s %d 公尺　%s" % [PostcardGuide.arrow(world,at),maxi(5,roundi(gap/5.0)*5),words]
 	if quest_label.text==words and quest_label.visible!=words.is_empty(): return
 	quest_label.text=words
@@ -4208,6 +4222,9 @@ func _show_map() -> void:
 		if not FilmHost.Book.film(FilmHost.Book.arrival(world_region)).is_empty():
 			var film_button := Paper.button("重看進場動畫",_replay_arrival,modal_footer)
 			film_button.name="ReplayArrivalButton"
+		if _on_island(world_region):
+			var island_button := Paper.button("看整座島",_show_island_map,modal_footer)
+			island_button.name="WholeIslandButton"
 		if world_region in ["candy", "nightmarket", "circus", "toy", "garden", "hotel", "sky", "cinema", "theatre"]:
 			var return_button := Paper.button("回迎賓大道",_travel_to_region.bind("welcome"),modal_footer)
 			if world_region=="nightmarket":
@@ -4241,7 +4258,7 @@ func _show_island_map() -> void:
 	var map_script = load("res://game/ui/island_map_panel.gd")
 	var map_panel = map_script.new()
 	var park_data: Dictionary=world.park_data()
-	map_panel.setup(park_data.get("zones",[]),definitions,Progress.normal_count(),world.points,world.player.global_position)
+	map_panel.setup(park_data.get("zones",[]),Catalog.definitions("welcome"),Progress.normal_count(),world.points,world.player.global_position)
 	map_panel.daily_picks=_picks_on_show()
 	map_panel.footer=modal_footer
 	if is_instance_valid(thief): map_panel.thief_area=thief.map_area()
@@ -4249,6 +4266,9 @@ func _show_island_map() -> void:
 		if _errand_target(region).is_finite(): map_panel.errand_marks.append(_errand_target(region))
 	var next: Vector3=next_stop().get("position",Vector3.INF)
 	if next.is_finite() and not map_panel.errand_marks.has(next): map_panel.errand_marks.append(next)
+	map_panel.here=world_region
+	map_panel.go_wanted.connect(_travel_to_region)
+	map_panel.walk_wanted.connect(_walk_from_map)
 	if is_instance_valid(island_events): map_panel.event_area=island_events.map_area()
 	map_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	map_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL

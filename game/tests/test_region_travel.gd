@@ -66,7 +66,7 @@ func _run() -> void:
 	var candy_gate: Button=main.overlay.find_child("MapGate_candy",true,false)
 	candy_gate.pressed.emit()
 	_check(_labels(main.overlay).contains("糖果工廠｜可以去了") and candy_gate.tooltip_text.contains("不會扣掉"), "welcome map truthfully shows open candy with free-return qualification")
-	main._close()
+	await _map_shows_the_way()
 	main._start_dialogue([{ "speaker":"票票", "text":"測試對話" }],Callable())
 	_check(not main._travel_to_region("harbor"), "dialogue owns the world")
 	main._cancel_dialogue()
@@ -129,6 +129,7 @@ func _run() -> void:
 		_check(main._travel_to_region("harbor"), "repeat qualified trip starts")
 		await _frames(4)
 		_check(not main.arrival_stamp.showing() and Progress.arrival_stamps.has("harbor"), "a repeat trip to the harbor shows no second stamp")
+	await _map_takes_there()
 	await _candy_trips(before)
 	_check(_snapshot()==before, "repeated trips preserve all rewards and appearance")
 	_check(_world_count()==1, "steady state has exactly one world")
@@ -494,7 +495,7 @@ func _regional_map_location_flow(map: Node) -> void:
 		# Twelve games, the tide clock, two ferry piers, the lighthouse note, the way home and the 逆潮港 gate.
 		_check(map.snapshot.points.size()>=18, "harbor regression keeps its eighteen real locations beside the newer curios")
 		var entrance: Button=main.overlay.find_child("RegionGamesButton",true,false)
-		_check(entrance!=null and main.modal_footer.get_child_count()==2, "regional map has one game entrance and fixed back action")
+		_check(entrance!=null and main.overlay.find_child("WholeIslandButton",true,false)!=null and main.overlay.find_child("MenuBackButton",true,false)!=null and main.modal_footer.get_child_count()==3, "regional map has one game entrance, the whole island and fixed back action")
 		if entrance!=null:
 			entrance.pressed.emit()
 			await _frames(6)
@@ -651,3 +652,48 @@ func _with_picks(world_snapshot: Dictionary) -> Dictionary:
 	var expected := world_snapshot.duplicate(true)
 	expected["daily_picks"] = main._daily_picks()
 	return expected
+
+
+func _map_button(title: String) -> Button:
+	return main.overlay.find_child(title,true,false) as Button
+
+
+## A zone nobody has walked into yet is not one press away: the map only leads there.
+func _map_shows_the_way() -> void:
+	_check(not _map_button("MapGoButton").visible and _map_button("MapWalkButton").visible and _labels(main.overlay).contains("第一次要自己走過去"), "a zone never visited is walked to the first time")
+	_check(_map_button("MapWalkButton").has_focus(), "choosing a place moves on to what can be done about it")
+	_map_button("MapGate_harbor").mouse_entered.emit()
+	_check(_labels(main.overlay).contains("糖果工廠｜可以去了"), "a chosen place stays chosen while the mouse passes over others")
+	main._show_island_map()
+	var station: Button=main.overlay.find_children("MapStop_*","Button",true,false)[4]
+	station.pressed.emit()
+	_check(not _map_button("MapGoButton").visible and _map_button("MapWalkButton").visible, "a booth can be led to but not jumped to")
+	var id := str(station.name).trim_prefix("MapStop_")
+	_map_button("MapWalkButton").pressed.emit()
+	_check(main.modal_kind.is_empty() and main.next_stop().get("point","")==id, "the note on the walk points at the booth that was asked for")
+	var here: Vector3=main.world.player.global_position
+	main.world.place_player(main.next_stop().position+Vector3(0,0.3,1.5))
+	main._write_note()
+	_check(main.next_stop().get("id","")!="walk", "the way there ends where it leads")
+	main.world.place_player(here)
+	main._refresh_quest_line()
+	await _frames(1)
+
+
+## From one visited district home and back, all of it on the map.
+func _map_takes_there() -> void:
+	main._show_map()
+	_map_button("WholeIslandButton").pressed.emit()
+	_map_button("MapGate_harbor").pressed.emit()
+	_check(not _map_button("MapGoButton").visible and not _map_button("MapWalkButton").visible and _labels(main.overlay).contains("你現在就在這裡"), "there is no going to where one already is")
+	_map_button("MapHub").pressed.emit()
+	_map_button("MapGoButton").pressed.emit()
+	await _frames(4)
+	_check(main.world_region=="welcome" and _at(main.world.PLAZA_ARRIVAL) and main.modal_kind.is_empty(), "the map takes the walker home from a district")
+	main._show_map()
+	_map_button("MapGate_harbor").pressed.emit()
+	_check(_map_button("MapGoButton").visible and _map_button("MapGoButton").has_focus(), "a visited zone is one press away")
+	_map_button("MapGoButton").pressed.emit()
+	await _frames(4)
+	_check(main.world_region=="harbor" and _at(main.world.arrival_point("harbor")), "the map takes the walker straight to a visited district")
+	_check(not Progress.arrival_stamps.has("candy") and not main._travel_to_region("harbor"), "nothing else was opened on the way")
