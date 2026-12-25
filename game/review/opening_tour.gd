@@ -97,7 +97,9 @@ func _show_light() -> void:
 	while main.modal_kind == "first_light":
 		var scene: Control = main.first_light
 		var half := "%d-%s" % [scene.step, "on" if scene._switched else "off"]
-		if options.stills == "1" and not steps.has(half) and scene._clock > (2.4 if scene._switched else 0.5):
+		# The wall: close to the print, stepping back with half the lamps on, all of it.
+		if scene.step == 0 and not scene._switched: half = "0-back" if scene._camera.size > 4.0 else "0-close"
+		if options.stills == "1" and not steps.has(half) and scene._clock > (2.4 if scene._switched else 1.0 if scene.step == 0 else 0.5):
 			steps[half] = true
 			await _picture("03-light-" + half)
 		await get_tree().process_frame

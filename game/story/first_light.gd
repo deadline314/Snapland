@@ -1,7 +1,9 @@
 extends Control
 ## The moment the first print pays off: the view goes to the wall it hangs on, to a
 ## ride coming back to life, and to the person who is home again, one plain line
-## each. Any key ends it, and whatever was still to come on comes on at once.
+## each. The wall comes first from close by: the player's own print goes up, is
+## looked at, and then the camera steps back while the lamps come on one by one.
+## Any key ends it, and whatever was still to come on comes on at once.
 ## With reduced motion the view cuts instead of gliding; the lights still change.
 ##
 ## It only shows things: the caller blocks the walk, hides the HUD and saves.
@@ -23,6 +25,18 @@ const LEAST := 2.2
 ## The park without its power, laid over the picture until the switch goes.
 const UNLIT := Color(0.05, 0.08, 0.16, 0.5)
 const BRIGHTEN := 0.5
+## The print goes up: when it is let go, how long it flies, how long it is looked at.
+const HAND := 0.3
+const STICK := 0.2
+const LOOK := 1.6
+## Stepping back from it with the lamps coming on, and the look at the whole wall.
+const BACK := 2.0
+const WHOLE := 1.1
+## Metres of picture height close to one print, and how dark it is there.
+const NEAR := 1.4
+const DIM := 0.22
+const PUT_UP := "你印的拍貼貼上去了。"
+const LAMPS_ON := "牆上的燈也亮了。"
 const TYPE := 22.0
 const SMALL := 15.0
 const WIDEST := 760.0
@@ -40,6 +54,9 @@ var _from_size := 0.0
 var _still := false
 var _switched := false
 var _shade := 0.0
+## The middle of the player's print on the wall, INF without a picture of it.
+var _print := Vector3.INF
+var _stuck := false
 var _over := false
 var _sound := Callable()
 
@@ -61,7 +78,7 @@ func begin(park: Node3D, person: String, reduced: bool, sound := Callable()) -> 
 	var ride: Dictionary = Rides.ROWS[FirstLoop.RIDE]
 	var site: Node3D = world.ride_host.show_off(FirstLoop.RIDE)
 	_shots = [
-		{"at": world.print_wall.global_position + Vector3(0.9, 1.9, 0), "size": 8.5, "words": "你印的拍貼貼上去了，牆上的燈也亮了。", "act": func() -> void: world.print_wall.set_lit(1.0, _wake())},
+		{"at": world.print_wall.global_position + Vector3(0.9, 1.9, 0), "size": 8.5, "words": PUT_UP.trim_suffix("。") + "，" + LAMPS_ON, "act": func() -> void: world.print_wall.set_lit(1.0, _wake())},
 		{"at": site.global_position + (ride.aim as Vector3), "size": float(ride.height) * 1.1, "words": "海邊的%s也有電，開始轉了。" % ride.name, "act": func() -> void: world.ride_host.set_live(true, _wake())},
 	]
 	var who := str(Homecomers.person(person).get("name", ""))
@@ -75,10 +92,15 @@ func begin(park: Node3D, person: String, reduced: bool, sound := Callable()) -> 
 	_camera.near = world.camera.near
 	_camera.focus_depth = world.camera.focus_depth
 	world.add_child(_camera)
+	world.print_wall.set_lit(0.0)
+	_print = world.print_wall.hold_newest()
 	_next()
 	# The wall comes up at once: nobody has to watch the way there.
 	_place(1.0)
 	_shade = 1.0
+	if _print.is_finite():
+		if _still: world.print_wall.stick(1.0)
+		_step_back(0.0)
 	_camera.make_current()
 	return true
 
@@ -108,6 +130,9 @@ func advance(delta: float) -> void:
 		_end()
 		return
 	_clock += delta
+	if step == 0 and _print.is_finite():
+		_show_print()
+		return
 	var shot := _shots[step]
 	# Only the pictures of things that get their power are dark, not the one with people.
 	var shade := 1.0 if not _switched and step < _shots.size() - 1 else 0.0
@@ -124,6 +149,39 @@ func advance(delta: float) -> void:
 			if _sound.is_valid(): _sound.call("success" if step == 0 else "quest_complete" if step == 1 else "interact")
 		queue_redraw()
 	if _switched and _clock >= arrives + DARK + maxf(LEAST, words.length() / READING): _next()
+
+
+## The first picture: the print, and then the wall it hangs on.
+func _show_print() -> void:
+	world.print_wall.stick(1.0 if _still else clampf((_clock - HAND) / STICK, 0.0, 1.0))
+	if not _stuck and _clock >= HAND + STICK:
+		_stuck = true
+		words = PUT_UP
+		queue_redraw()
+		if _sound.is_valid(): _sound.call("ui_confirm")
+	var away := _clock - HAND - STICK - LOOK
+	if away < 0.0: return
+	words = LAMPS_ON
+	var share := 1.0 if _still else clampf(away / BACK, 0.0, 1.0)
+	_step_back(share)
+	world.print_wall.light_in_turn(share)
+	if share >= 1.0 and not _switched:
+		_switched = true
+		if _sound.is_valid(): _sound.call("success")
+	if away >= (LEAST if _still else BACK + WHOLE): _next()
+
+
+## 0 is close to the print, 1 the whole wall. The print stays where it is in the
+## picture's middle and gets smaller; the middle moves over with the size.
+func _step_back(share: float) -> void:
+	var shot := _shots[0]
+	var tall := NEAR * pow(float(shot.size) / NEAR, smoothstep(0.0, 1.0, share))
+	var over := (tall - NEAR) / (float(shot.size) - NEAR)
+	_camera.global_transform = Transform3D(Basis.looking_at(-world.CAMERA_OFFSET), _print.lerp(shot.at, over) + world.CAMERA_OFFSET)
+	_camera.size = tall
+	_camera.refresh()
+	_shade = DIM * (1.0 - share)
+	queue_redraw()
 
 
 func _next() -> void:
@@ -164,6 +222,7 @@ func _end() -> void:
 func _let_go() -> void:
 	if is_instance_valid(world):
 		if is_instance_valid(world.ride_host): world.ride_host.show_off("")
+		if is_instance_valid(world.print_wall): world.print_wall.put_away()
 		if is_instance_valid(world.camera) and world.camera.is_inside_tree(): world.camera.make_current()
 	if is_instance_valid(_camera): _camera.queue_free()
 	_camera = null
