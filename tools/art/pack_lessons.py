@@ -9,9 +9,23 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def flat(art: Image.Image, colours: int = 192) -> Image.Image:
+    """Few colours, but not only those of the large dark areas: each one counts by the
+    square root of its area, so a small red camera stays red."""
+    pixels = np.asarray(art).reshape(-1, 3)
+    cells = (pixels >> 2).astype(int) @ np.array([1 << 12, 1 << 6, 1])
+    _, where, area = np.unique(cells, return_inverse=True, return_counts=True)
+    mean = np.stack([np.bincount(where, pixels[:, band]) / area for band in range(3)], axis=1)
+    share = np.repeat(mean.round().astype(np.uint8), np.maximum(1, np.sqrt(area)).astype(int), axis=0)
+    share = np.resize(share, (-(-len(share) // 256), 256, 3))
+    palette = Image.fromarray(share).quantize(colours, Image.Quantize.MEDIANCUT, kmeans=3)
+    return art.quantize(palette=palette, dither=Image.Dither.NONE)
 
 
 def main() -> None:
@@ -29,7 +43,7 @@ def main() -> None:
             art = Image.open(folder / f"{game}-{tag}.png").convert("RGB")
             if art.size != (1280, 720):
                 art = art.resize((1280, 720), Image.Resampling.LANCZOS)
-            art.quantize(128, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(target, optimize=True)
+            flat(art).save(target, optimize=True)
             total += target.stat().st_size
     print(f"{sum(tag is not None for tags in choices.values() for tag in tags)} pictures, {total / 1e6:.1f} MB")
 
