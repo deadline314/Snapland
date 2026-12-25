@@ -39,6 +39,7 @@ const COMBAT := {
 ## Held sounds: one file, looped, driven with set_loop.
 const LOOPS := {
 	&"charge_loop": {"takes": 1},
+	&"pen_loop": {"takes": 1},
 }
 ## Feedback for every minigame without a sound set of its own.
 const GAMES := {
@@ -46,6 +47,12 @@ const GAMES := {
 	&"game_score": {"takes": 3, "rank": 4, "gate": 40, "twin": 3, "bend": 0.0},
 	&"small_win": {"takes": 1, "rank": 5, "gate": 120, "twin": 1, "bend": 0.0},
 	&"game_miss": {"takes": 2, "rank": 4, "gate": 60, "twin": 1, "bend": 0.3},
+}
+## The sticker machine at work.
+const STICKERS := {
+	&"sticker_stamp": {"takes": 4, "rank": 4, "gate": 40, "twin": 3, "bend": 0.4},
+	&"sticker_print": {"takes": 2, "rank": 5, "gate": 200, "twin": 1, "bend": 0.1},
+	&"sticker_drop": {"takes": 2, "rank": 5, "gate": 200, "twin": 1, "bend": 0.3},
 }
 ## The hero's boots: one id per ground, always the first to give up a voice.
 const STEPS := {
@@ -71,6 +78,7 @@ const TERMINAL := {
 static func rule(id: StringName) -> Dictionary:
 	if COMBAT.has(id): return COMBAT[id]
 	if GAMES.has(id): return GAMES[id]
+	if STICKERS.has(id): return STICKERS[id]
 	if STEPS.has(id): return STEPS[id]
 	if TERMINAL.has(id): return TERMINAL[id]
 	return LOOPS.get(id, {})

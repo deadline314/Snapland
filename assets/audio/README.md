@@ -5,7 +5,7 @@
 | 用途 | 來源與清單 |
 |---|---|
 | 十一區、選單、戰鬥、頭目、小遊戲配樂；環境聲 | 自製，[music/manifest.json](music/manifest.json) |
-| 近戰、快門、拆解、敵人、介面、共用小遊戲回饋 | 自製，[sfx/manifest.json](sfx/manifest.json) |
+| 近戰、快門、拆解、敵人、介面、拍貼機、共用小遊戲回饋 | 自製，[sfx/manifest.json](sfx/manifest.json) |
 | 達成短句、四個旋律音高、角色語音 | 自製，[cc0/catalog.json](cc0/catalog.json) |
 | 十款小遊戲的回饋短音 | Kenney（CC0），逐檔來源在 [cc0/catalog.json](cc0/catalog.json) |
 

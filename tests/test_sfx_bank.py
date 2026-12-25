@@ -19,6 +19,8 @@ BANK = (ROOT / "game/audio/sound_bank.gd").read_text(encoding="utf-8")
 MANIFEST = json.loads((SFX / "manifest.json").read_text(encoding="utf-8"))
 TAKES = {name: int(count) for name, count in re.findall(r'&"(\w+)": \{"takes": (\d+)', BANK)}
 
+LOOPS = ("charge_loop", "pen_loop")
+
 
 def loudness(name: str) -> float:
     return max(MANIFEST["files"][f"{name}_{i + 1}.wav"]["loudest_100ms_lufs"] for i in range(TAKES[name]))
@@ -51,14 +53,15 @@ class SfxBankTests(unittest.TestCase):
         for name, row in MANIFEST["files"].items():
             x = dsp.read_wav(SFX / name)
             self.assertLess(row["true_peak_db"], -1.0, name)
-            if name.startswith("charge_loop"):
+            if name.rsplit("_", 1)[0] in LOOPS:
                 continue
             self.assertLess(np.max(np.abs(x[:2])), 0.02, f"{name} starts on a click")
             self.assertLess(np.max(np.abs(x[-4:])), 0.004, f"{name} is cut off")
 
-    def test_charge_loop_wraps_without_a_step(self) -> None:
-        x = dsp.read_wav(SFX / "charge_loop_1.wav")
-        self.assertLessEqual(abs(x[0] - x[-1]), np.max(np.abs(np.diff(x))))
+    def test_loops_wrap_without_a_step(self) -> None:
+        for name in LOOPS:
+            x = dsp.read_wav(SFX / f"{name}_1.wav")
+            self.assertLessEqual(abs(x[0] - x[-1]), np.max(np.abs(np.diff(x))), name)
 
     def test_weight_ladder(self) -> None:
         """Loudness follows consequence, and hits hit on their first frame."""
@@ -71,6 +74,17 @@ class SfxBankTests(unittest.TestCase):
             for i in range(TAKES[name]):
                 x = dsp.read_wav(SFX / f"{name}_{i + 1}.wav")
                 self.assertGreater(np.max(np.abs(x[:dsp.frames(0.008)])), 0.3 * np.max(np.abs(x)), f"{name} arrives late")
+
+    def test_sticker_machine_sits_with_the_other_effects(self) -> None:
+        """A stamp is heavier than a menu tick and never louder than the camera; the pen stays under all of it."""
+        self.assertGreaterEqual(TAKES["sticker_stamp"], 3)
+        for name in ("sticker_stamp", "sticker_print", "sticker_drop"):
+            self.assertGreaterEqual(loudness(name) - loudness("ui_move"), 6, name)
+            self.assertLessEqual(loudness(name), loudness("photo_snap"), name)
+        self.assertLess(loudness("pen_loop"), min(loudness(name) for name in ("sticker_stamp", "sticker_print", "sticker_drop")) - 5)
+        for name in ("sticker_stamp", "sticker_print", "sticker_drop", "pen_loop"):
+            for i in range(TAKES[name]):
+                self.assertLess(MANIFEST["files"][f"{name}_{i + 1}.wav"]["bytes"], 100_000, name)
 
     def test_heavier_hits_sit_lower(self) -> None:
         def centre(name: str) -> float:

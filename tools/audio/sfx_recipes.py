@@ -505,6 +505,57 @@ def step_wet(v: int, rng: np.random.Generator) -> np.ndarray:
     return d.layer(0.3, (heel(rng, k, 120), 0, -3), (slap, 0, 0), *drops)
 
 
+# --- sticker machine -----------------------------------------------------------
+
+@sound("sticker_stamp", 4, -21)
+def sticker_stamp(v: int, rng: np.random.Generator) -> np.ndarray:
+    """Rubber on a wooden block: it slaps the paper, the desk answers, then it peels off the ink."""
+    k = (1.0, 1.09, 0.92, 1.04)[v]
+    slap = d.bandpass(d.noise(0.05, rng), 650, 3000 * k) * d.decay(0.05, 0.007, 0.0006) * 3
+    block = d.modal(0.12, [(265 * k, 0.022, 1), (610 * k, 0.013, 0.7), (1240 * k, 0.006, 0.35)], rng, 0.05)
+    peel = d.bandpass(d.noise(0.045, rng), 1800, 5200) * d.curve(0.045, [(0, 0), (0.03, 1), (0.045, 0)])
+    return d.layer(0.2, (thump(185 * k, 84 * k, 0.13, 0.026), 0, 0), (slap, 0, 3), (block, 0.001, -4), (peel, (0.085, 0.074, 0.096, 0.08)[v], -19))
+
+
+@sound("sticker_print", 2, -24)
+def sticker_print(v: int, rng: np.random.Generator) -> np.ndarray:
+    """The head crosses the paper line by line while the roller pulls it on."""
+    n = 0.6
+    out = np.zeros(d.frames(n))
+    line = 0.092 + 0.006 * v
+    for i in range(6):
+        k = 1 + 0.035 * ((i + v) % 3 - 1)
+        ticks = 0.6 + 0.4 * (np.sin(d.TAU * 118 * k * d.clock(0.066)) > 0)
+        buzz = d.bandpass(d.osc(236 * k, 0.066, "saw", partials=24) * 0.5 + d.noise(0.066, rng) * 1.2, 520, 4200) * ticks
+        d.place(out, d.fade(buzz, 0.004, 0.012), 0.012 + i * line, 0.8)
+    roller = servo([(0, 210), (0.06, 330), (0.5, 345), (n, 190)], n, rng) * 0.3
+    return d.layer(n, (relay(rng, 0.7), 0, -13), (out, 0, 0), (roller, 0, -4))
+
+
+@sound("sticker_drop", 2, -23)
+def sticker_drop(v: int, rng: np.random.Generator) -> np.ndarray:
+    """Card slides off the roller and knocks on the bottom of the tray, then once more, softer."""
+    k = (1.0, 0.93)[v]
+    slide = swish(rng, 0.13, [(0, 1500), (0.13, 2600)], 0.075, 0.6)
+    tray = d.modal(0.16, [(390 * k, 0.026, 1), (845 * k, 0.017, 0.6), (1730 * k, 0.008, 0.3)], rng, 0.04)
+    flap = d.bandpass(d.noise(0.04, rng), 900, 3800) * d.decay(0.04, 0.007) * 2.2
+    return d.layer(0.36, (slide, 0, -9), (thump(165 * k, 92 * k, 0.12, 0.022), 0.1, -2), (tray, 0.1, -3), (flap, 0.1, -4), (tray, 0.1 + 0.075 * k, -13), (flap, 0.1 + 0.075 * k, -14))
+
+
+@sound("pen_loop", 1, -31)
+def pen_loop(v: int, rng: np.random.Generator) -> np.ndarray:
+    """Felt tip on photo paper. One second of whole-hertz partials, so the wrap cannot be heard."""
+    t = d.clock(1.0)
+    band = np.arange(700, 6200)
+    spectrum = np.zeros(len(t) // 2 + 1, complex)
+    spectrum[band] = np.exp(1j * rng.uniform(0, d.TAU, len(band))) * np.exp(-0.5 * (np.log2(band / 2100) / 0.75) ** 2)
+    grain = np.zeros(len(t) // 2 + 1, complex)
+    slow = np.arange(9, 46)
+    grain[slow] = np.exp(1j * rng.uniform(0, d.TAU, len(slow)))
+    rough = np.fft.irfft(grain, len(t))
+    return np.fft.irfft(spectrum, len(t)) * (1 + 0.3 * rough / np.std(rough)).clip(0.25)
+
+
 # --- terminal ------------------------------------------------------------------
 
 @sound("ui_move", 4, -33)

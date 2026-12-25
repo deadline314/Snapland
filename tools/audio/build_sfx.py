@@ -19,7 +19,7 @@ from sfx_recipes import RECIPES
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/audio/sfx"
 MANIFEST = OUT / "manifest.json"
-LOOPS = {"charge_loop"}
+LOOPS = {"charge_loop", "pen_loop"}
 
 
 def trim_tail(x: np.ndarray, floor: float = -54.0) -> np.ndarray:

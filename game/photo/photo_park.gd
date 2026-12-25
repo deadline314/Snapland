@@ -11,8 +11,9 @@ const Fun := preload("res://game/photo/booth_fun.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Unlocks := preload("res://game/core/feature_unlocks.gd")
+const Bank := preload("res://game/audio/sound_bank.gd")
 const GUESTS := "res://game/data/ride_guests.json"
-const SOUNDS := {"stamp": "ui_move", "print": "photo_shutter", "back": "ui_back", "move": "ui_move", "select": "interact"}
+const SOUNDS := {"stamp": "sticker_stamp", "print": "sticker_print", "paper": "sticker_drop", "back": "ui_back", "move": "ui_move", "select": "interact"}
 
 static var _people: Dictionary = {}
 
@@ -238,6 +239,9 @@ func _open(config: Dictionary) -> void:
 	machine.printed.connect(_printed)
 	machine.closed.connect(_closed)
 	machine.cue.connect(_sound)
+	var sounds: CombatAudio = main.audio.combat
+	sounds.warm(Bank.STICKERS.keys() + [&"pen_loop"])
+	machine.scratching.connect(func(level: float) -> void: sounds.set_loop(&"pen_loop", level))
 	machine.dress_wanted.connect(func() -> void:
 		_closed(false)
 		main._show_wardrobe())

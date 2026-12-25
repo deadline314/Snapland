@@ -375,6 +375,13 @@
    "loudest_100ms_lufs": -16.0,
    "true_peak_db": -3.3
   },
+  "pen_loop_1.wav": {
+   "sha256": "31e2f1d9ba808e8b1dd87d05b08c8ef1ff5cf1f2feade2e568a507b8df3710cd",
+   "bytes": 88244,
+   "seconds": 1.0,
+   "loudest_100ms_lufs": -31.0,
+   "true_peak_db": -20.1
+  },
   "photo_snap_1.wav": {
    "sha256": "d5efa8765388f89448c565359d55898fc0e3cadd834a8526f35deb66a7245a59",
    "bytes": 43454,
@@ -696,6 +703,62 @@
    "seconds": 0.18,
    "loudest_100ms_lufs": -30.0,
    "true_peak_db": -13.8
+  },
+  "sticker_drop_1.wav": {
+   "sha256": "4cfd71c3b9dcdaa196a5aa4d49bedd1b70f7d10be3aa66784d7071a0ef7647c0",
+   "bytes": 26970,
+   "seconds": 0.305,
+   "loudest_100ms_lufs": -23.0,
+   "true_peak_db": -6.3
+  },
+  "sticker_drop_2.wav": {
+   "sha256": "08e804ef60598d8a86fb17b1ed6e016568d3d63c145015baf7defabc3a2bf271",
+   "bytes": 26360,
+   "seconds": 0.298,
+   "loudest_100ms_lufs": -23.0,
+   "true_peak_db": -5.9
+  },
+  "sticker_print_1.wav": {
+   "sha256": "2383b2c8425ba2350e7d642ab7cf749ac6fe29d29aa5d88195e4049b7f4c40fb",
+   "bytes": 52964,
+   "seconds": 0.6,
+   "loudest_100ms_lufs": -24.0,
+   "true_peak_db": -10.1
+  },
+  "sticker_print_2.wav": {
+   "sha256": "f7d5b670c0c3ec342ddabfda161a1466007313364caab5f1b25f9bbd92c3c2e5",
+   "bytes": 52964,
+   "seconds": 0.6,
+   "loudest_100ms_lufs": -24.0,
+   "true_peak_db": -9.5
+  },
+  "sticker_stamp_1.wav": {
+   "sha256": "741a96182ceb8535761b17bb026c84fe2469e3911ed2fc1e1c5fa17c7a68723b",
+   "bytes": 13026,
+   "seconds": 0.147,
+   "loudest_100ms_lufs": -21.0,
+   "true_peak_db": -3.5
+  },
+  "sticker_stamp_2.wav": {
+   "sha256": "d4614ec430303fad4c079c8fd89c225f2e40d2ce7f9d1f74050505c551d9fb71",
+   "bytes": 12210,
+   "seconds": 0.138,
+   "loudest_100ms_lufs": -21.0,
+   "true_peak_db": -3.2
+  },
+  "sticker_stamp_3.wav": {
+   "sha256": "0160eccba4c544b51ff0a157a0c2fd64d81e7a9ce4d32b4ccd1308f723cafe98",
+   "bytes": 14078,
+   "seconds": 0.159,
+   "loudest_100ms_lufs": -21.0,
+   "true_peak_db": -4.4
+  },
+  "sticker_stamp_4.wav": {
+   "sha256": "0d33c6b34536e42b554488cc7e091683e6798ee140268f5b4a706d1d62aed900",
+   "bytes": 12658,
+   "seconds": 0.143,
+   "loudest_100ms_lufs": -21.0,
+   "true_peak_db": -4.6
   },
   "swing_heavy_1.wav": {
    "sha256": "2195d74f7cf7254f882960647e36b3ac1e142b36b4a4bf176ba7f0f37bfb163e",

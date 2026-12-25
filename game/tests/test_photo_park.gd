@@ -203,6 +203,7 @@ func _check_run() -> void:
 	_check(Progress.prints.size() == 2 and Progress.normal_count() == 0, "a free print never counts as a collected sticker")
 	machine.press("close")
 	await _frames(3)
+	await _machine_sounds()
 	await _booth_fun(world)
 	await _hold_up(world)
 	await _behind_sign(world)
@@ -464,6 +465,106 @@ func _booth_fun(world: Node3D) -> void:
 	Progress.prints = kept
 	world.print_wall.refresh()
 	world.homecomers.set_back([])
+
+
+## Stamping, drawing and printing are heard, each as itself, and only while they
+## happen. The dummy driver has no ears: this looks at which sound is playing.
+func _machine_sounds() -> void:
+	var audio: Node = _main.audio
+	var sounds: CombatAudio = audio.combat
+	var album: Array = Progress.prints.duplicate()
+	audio.apply_settings({"master_volume": 1.0, "sfx_volume": 1.0})
+	_main.photo_park.open_studio("harbor")
+	var machine: Control = _main.photo_park.machine
+	machine.press("shoot")
+	for step in 4: machine._process(machine.SHOT_SECONDS + 0.01)
+	machine.press("shot0")
+	machine.press("tool:stamp")
+	var takes := {}
+	var last := ""
+	for number in 12:
+		sounds.stop_all()
+		sounds._last_msec.clear()
+		machine.cursor = Vector2(60 + number * 30, 200)
+		machine._put_down()
+		var take := _playing(sounds, "sticker_stamp")
+		_check(not take.is_empty() and take != last, "stamp %d lands with a sound of its own: %s" % [number, take])
+		takes[take] = true
+		last = take
+	_check(takes.size() == 4, "all four stamp sounds take their turn: %d" % takes.size())
+	machine.press("tool:pen")
+	machine.press("ink:0")
+	_check(_scratching(sounds) == 0.0, "a pen in the hand is silent")
+	machine.cursor = Vector2(80, 300)
+	machine._put_down()
+	for step in 5:
+		machine.cursor += Vector2(18, 0)
+		machine.work.extend_stroke(machine.cursor)
+		machine._process(0.02)
+	_check(_scratching(sounds) > 0.2, "a moving pen is heard on the paper")
+	audio.set_paused(true)
+	_check(sounds._loops[&"pen_loop"].stream_paused, "and stops with the game")
+	audio.set_paused(false)
+	for step in 12: machine._process(0.02)
+	_check(_scratching(sounds) == 0.0, "a pen that rests is silent, also while it is down")
+	machine.cursor += Vector2(40, 0)
+	machine._process(0.02)
+	_check(_scratching(sounds) > 0.0, "it is heard again when it goes on")
+	machine._put_down()
+	machine._process(0.02)
+	_check(_scratching(sounds) == 0.0, "and silent as soon as it is lifted")
+	sounds.stop_all()
+	sounds._last_msec.clear()
+	audio._reward.cancel()
+	machine.press("print")
+	_check(not _playing(sounds, "sticker_print").is_empty() and _playing(sounds, "photo_snap").is_empty(), "the machine can be heard printing, and it is not a camera")
+	await _frames(3)
+	_check(machine.phase == "done" and _playing(sounds, "sticker_drop").is_empty(), "the paper is still on its way")
+	_check(audio._reward.stream == null, "a finished print does not start the long melody")
+	machine._process(0.6)
+	_check(not _playing(sounds, "sticker_drop").is_empty(), "the paper is heard when it drops out")
+	sounds.stop_all()
+	sounds._last_msec.clear()
+	for step in 5: machine._process(0.2)
+	_check(_playing(sounds, "sticker_drop").is_empty(), "once")
+	machine.press("knob:back")
+	await _frames(3)
+	# Nothing at all with the effects turned down, and the print is made just the same.
+	audio.apply_settings({"sfx_volume": 0.0})
+	var before: int = Progress.prints.size()
+	_main.photo_park.open_studio("harbor")
+	machine = _main.photo_park.machine
+	machine.press("shoot")
+	for step in 4: machine._process(machine.SHOT_SECONDS + 0.01)
+	machine.press("shot0")
+	machine._put_down()
+	machine.press("ink:1")
+	machine.press("tool:pen")
+	machine._put_down()
+	machine.cursor += Vector2(60, 0)
+	machine._process(0.02)
+	machine.press("print")
+	await _frames(3)
+	machine._process(0.6)
+	_check(sounds.active_voices() == 0 and _scratching(sounds) == 0.0, "no effects volume, no machine sounds")
+	_check(Progress.prints.size() == before + 1 and Progress.prints[-1].stamps.size() == 1 and Progress.prints[-1].pen, "the print is the same without them")
+	machine.press("close")
+	await _frames(3)
+	audio.apply_settings({"sfx_volume": 0.9})
+	# The album goes on as it was: somebody further on is still waiting for such a print.
+	Progress.prints = album
+
+
+## The take of `id` that is playing, or "".
+func _playing(sounds: CombatAudio, id: String) -> String:
+	for voice in sounds._voices + sounds._terminal:
+		if voice.player.playing and str(voice.id) == id: return voice.player.stream.resource_path.get_file()
+	return ""
+
+
+func _scratching(sounds: CombatAudio) -> float:
+	var player: AudioStreamPlayer = sounds._loops.get(&"pen_loop")
+	return player.volume_linear if player != null and player.playing else 0.0
 
 
 func _key(machine: Control, action: String) -> void:

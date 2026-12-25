@@ -17,6 +17,8 @@ signal closed
 ## The player wants to change clothes before the pictures.
 signal dress_wanted
 signal cue(sound: String)
+## How fast the pen runs over the print, 0 to 1; 0 when it rests or is lifted.
+signal scratching(level: float)
 
 const Paper := preload("res://game/ui/paper_ui.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
@@ -55,6 +57,8 @@ const COLUMNS := 5
 const PER_PAGE := 20
 const SHOT_SECONDS := 2.8
 const SWAPS := 8
+## When the paper is all the way out of the slot.
+const PAPER_OUT := 0.45
 
 const NIGHT := Color("#170f24")
 const GLASS := Color("#2b1a40")
@@ -108,6 +112,9 @@ var _age := 0.0
 var _flash := 0.0
 var _pose := 0
 var _drawing := false
+var _nib := Vector2.ZERO
+var _rub := 0.0
+var _dropped := false
 var _slip: Texture2D
 var _busy := false
 var _still := false
@@ -172,7 +179,7 @@ func _develop(row: Dictionary) -> bool:
 		cue.emit("back")
 		return false
 	row.open = true
-	cue.emit("print")
+	cue.emit("shutter")
 	return true
 
 
@@ -249,7 +256,25 @@ func _process(delta: float) -> void:
 	if phase == "shoot":
 		if _clock >= SHOT_SECONDS: _snap()
 	elif phase == "deco" and in_hand and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): _steer(delta)
+	elif phase == "done" and not _dropped and _clock >= PAPER_OUT:
+		_dropped = true
+		cue.emit("paper")
+	_scratch(delta)
 	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if _rub > 0.0: scratching.emit(0.0)
+
+
+## The pen is heard as fast as it moves, and dies away when it stands still.
+func _scratch(delta: float) -> void:
+	var away := _nib.distance_to(cursor)
+	_nib = cursor
+	var level := maxf(_rub - delta * 7.0, minf(away / maxf(delta, 0.001) / 900.0, 1.0)) if _drawing else 0.0
+	if level == _rub: return
+	_rub = level
+	scratching.emit(level)
 
 
 func _snap() -> void:
@@ -501,7 +526,7 @@ func _keep(swap: int) -> void:
 	if not Progress.add_print(record, swap):
 		push_warning("The sticker could not be added to the album")
 	printed.emit(record)
-	cue.emit("success")
+	_dropped = false
 	_enter("done")
 
 
