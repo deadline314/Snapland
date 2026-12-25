@@ -47,15 +47,22 @@ func close() -> void:
 
 
 static func _read(file: String, box: Dictionary) -> void:
+	var image := decode(file)
+	if image == null: return
+	image.generate_mipmaps()
+	box.image = image
+
+
+## The picture in a file, no bigger than LONGEST; null when it is none.
+static func decode(file: String) -> Image:
 	var bytes := FileAccess.get_file_as_bytes(file)
-	if bytes.size() < 32: return
+	if bytes.size() < 32: return null
 	var image := Image.new()
 	var error := ERR_FILE_UNRECOGNIZED
 	if bytes.slice(0, 4).get_string_from_ascii() == "RIFF": error = image.load_webp_from_buffer(bytes)
 	elif bytes[0] == 0x89 and bytes[1] == 0x50: error = image.load_png_from_buffer(bytes)
 	elif bytes[0] == 0xff and bytes[1] == 0xd8: error = image.load_jpg_from_buffer(bytes)
-	if error != OK or image.is_empty(): return
+	if error != OK or image.is_empty(): return null
 	var longest := maxi(image.get_width(), image.get_height())
 	if longest > LONGEST: image.resize(maxi(1, image.get_width() * LONGEST / longest), maxi(1, image.get_height() * LONGEST / longest), Image.INTERPOLATE_LANCZOS)
-	image.generate_mipmaps()
-	box.image = image
+	return image

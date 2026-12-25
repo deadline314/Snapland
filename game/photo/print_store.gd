@@ -6,6 +6,14 @@ const MAX_PRINTS := 120
 const MAX_TEXT := 260
 
 
+## Places in `prints` whose picture is still on the disk, in the order they were printed.
+static func kept(prints: Array) -> Array[int]:
+	var there: Array[int] = []
+	for index in prints.size():
+		if FileAccess.file_exists(str(prints[index].get("frame", ""))): there.append(index)
+	return there
+
+
 static func valid_prints(value: Variant) -> Array:
 	var kept := []
 	if not value is Array: return kept

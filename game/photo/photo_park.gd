@@ -214,11 +214,11 @@ func companions(zone: String) -> Array:
 
 
 ## A minigame's own pictures, straight from its result card.
-func open_shots(zone: String, title: String, source: String, pictures: Array) -> void:
+func open_shots(zone: String, title: String, source: String, pictures: Array, names := PackedStringArray()) -> void:
 	_ride = ""
 	_haunted = false
 	var shots := []
-	for picture: Texture2D in pictures: shots.append({"picture": picture, "pose": "plain", "guest": false})
+	for picture: Texture2D in pictures: shots.append({"picture": picture, "pose": "plain", "guest": false, "name": names[shots.size()] if shots.size() < names.size() else ""})
 	_open({"zone": zone, "title": title, "source": source, "shots": shots})
 
 

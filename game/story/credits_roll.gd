@@ -3,6 +3,7 @@ extends RefCounted
 ## printed, the people they brought back, who made the game, and the photograph that
 ## was just taken. Read from the save once; nothing here is drawn or written down.
 const Homecomers := preload("res://game/world/homecomers.gd")
+const PrintStore := preload("res://game/photo/print_store.gd")
 const Routes := preload("res://game/core/region_routes.gd")
 const Party := preload("res://game/story/closing_party.gd")
 const Finale := preload("res://game/story/theatre_finale.gd")
@@ -68,9 +69,7 @@ static func of(ending: String, prints: Array, photos: Dictionary, reduced: bool)
 ## `all`: `each` of every district, spread over the time the player spent there, and
 ## always the first and the last one.
 static func choose(prints: Array, all: int, each: int) -> Array[int]:
-	var there: Array[int] = []
-	for index in prints.size():
-		if FileAccess.file_exists(str(prints[index].get("frame", ""))): there.append(index)
+	var there := PrintStore.kept(prints)
 	if there.size() <= all: return there
 	var zones := {}
 	for index in there:

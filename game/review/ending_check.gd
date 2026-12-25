@@ -129,6 +129,30 @@ func watch_credits(ending: String) -> void:
 	_check(Progress.has_seen_lesson(main.films.SEEN + ending), "it is written down as seen")
 
 
+## The photograph is open in the album: from there it goes to the sticker machine.
+func decorate(ending: String) -> void:
+	var button: Button = main.overlay.find_child("PhotoViewerDecorate", true, false)
+	_check(button != null and button.text == "拿去拍貼機裝飾", "it can be decorated")
+	if button == null: return
+	var kept: int = Progress.prints.size()
+	button.pressed.emit()
+	await _settle()
+	var machine: Control = main.photo_park.machine
+	_check(is_instance_valid(machine) and machine.phase == "pick" and machine.shots.size() == 4, "the whole picture and three pieces of it to choose from")
+	if not is_instance_valid(machine): return
+	for shot: Dictionary in machine.shots: _check(shot.picture.get_size() == Vector2(576, 720), "each of them has the shape of a sticker")
+	_check(machine.shots.map(func(shot: Dictionary) -> String: return shot.name) == ["整張", "中間", "左邊", "右邊"], "and it says which is which")
+	await _snap("decorate-pick")
+	machine._enter("deco")
+	_check(machine.work.picture != null, "on the glass")
+	await _snap("decorate")
+	machine._step_back()
+	machine._step_back()
+	await _settle()
+	_check(main.modal_kind.is_empty() and main.photo_park.machine == null and Progress.prints.size() == kept, "and away again without a print")
+	_check(Progress.photos.has(ending), "the photograph itself stays")
+
+
 ## The photograph is open in the album: from there it can be seen again, and left.
 func replay_credits(ending: String) -> void:
 	var again: Button = main.overlay.find_child("PhotoViewerReplayStory", true, false)

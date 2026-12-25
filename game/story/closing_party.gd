@@ -9,6 +9,10 @@ const REQUIRED := 60
 const TITLE := "員工大合照，十點交"
 const WELCOME := "photo-welcome-story-1"
 const SEATS := ["靠燈塔", "正中間", "靠摩天輪"]
+const PrintStore := preload("res://game/photo/print_store.gd")
+const Shelf := preload("res://game/ui/picture_shelf.gd")
+## A sticker the player printed: this and the name of its file. The others are ids of the album.
+const OWN := "print:"
 const CHOICES := [
 	"放在燈塔旁邊。上夜班的人下班就看得到。",
 	"放在正中間。誰都不能裝作沒看到。",
@@ -23,6 +27,9 @@ var beat := Beat.INVITE
 var prints: Array[String] = []
 var index := 0
 var seat := 1
+## The own sticker that hangs there now. Null for a photograph of the album.
+var picture: Image
+var _own: Dictionary[String, Dictionary] = {}
 var old_print := false
 
 
@@ -60,7 +67,7 @@ static func validate(progress: Node, details: Dictionary) -> bool:
 	var source: Variant = details.get("print")
 	var place: Variant = details.get("seat")
 	return progress.current_region == "welcome" and ready(progress) \
-			and source is String and progress.photos.has(source) and progress._is_canonical_normal_photo(source) \
+			and source is String and (not own_file(progress, source).is_empty() if source.begins_with(OWN) else progress.photos.has(source) and progress._is_canonical_normal_photo(source)) \
 			and place is int and place >= 0 and place < SEATS.size()
 
 
@@ -72,6 +79,14 @@ func begin(progress: Node) -> void:
 	# Start with the player's actual greeting photographs. Keep the rest
 	# in stable region order, including legacy stickers without files.
 	prints.clear()
+	_own.clear()
+	# What the player made comes first, the newest one on top.
+	var kept := PrintStore.kept(progress.prints)
+	kept.reverse()
+	for place in kept:
+		var file := str(progress.prints[place].frame)
+		_own[OWN + file.get_file()] = {"file": file, "number": place + 1}
+	prints.assign(_own.keys())
 	var first_choice := ""
 	var groups := {}
 	for zone: String in progress.ZONES:
@@ -90,7 +105,8 @@ func begin(progress: Node) -> void:
 			if zone != "welcome" and first_choice.is_empty() and not frame_path(progress, cover).is_empty():
 				first_choice = cover
 		for id: String in cards: prints.append(id)
-	if not first_choice.is_empty(): index = prints.find(first_choice)
+	_look(1)
+	if region() != OWN and not first_choice.is_empty(): index = prints.find(first_choice)
 	if old_print:
 		var previous: Dictionary = progress.photos[ID]
 		var selected := prints.find(str(previous.get("print", "")))
@@ -98,6 +114,24 @@ func begin(progress: Node) -> void:
 		var place: Variant = previous.get("seat")
 		if typeof(place) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(place)) and place >= 0 and place < SEATS.size():
 			seat = int(place)
+	_look(1)
+
+
+static func own_file(progress: Node, id: String) -> String:
+	for row: Dictionary in progress.prints:
+		if OWN + str(row.frame).get_file() == id: return str(row.frame)
+	return ""
+
+
+## Reads the own sticker that was chosen. One that cannot be read is taken out, and
+## the next one that way is chosen instead.
+func _look(way: int) -> void:
+	picture = null
+	while source_id().begins_with(OWN):
+		picture = Shelf.decode(_own[source_id()].file)
+		if picture != null: return
+		prints.remove_at(index)
+		index = posmod(index - 1 if way < 0 else index, maxi(1, prints.size()))
 
 
 static func frame_path(progress: Node, id: String) -> String:
@@ -113,7 +147,9 @@ func source_id() -> String:
 	return prints[index] if index >= 0 and index < prints.size() else ""
 
 
+## Own stickers are a district of their own for whoever goes through them.
 func region() -> String:
+	if source_id().begins_with(OWN): return OWN
 	return source_id().get_slice("-", 1)
 
 
@@ -130,8 +166,9 @@ func choose(direction: int, jump := false) -> void:
 			index = posmod(index + direction, prints.size())
 			if not jump or region() != current: break
 		if jump:
-			var cover := prints.find(registration(region()))
+			var cover := 0 if region() == OWN else prints.find(registration(region()))
 			if cover >= 0: index = cover
+		_look(direction)
 
 
 func skip_lines() -> void:
@@ -162,6 +199,7 @@ func line_at_end() -> String:
 func tip() -> String:
 	match beat:
 		Beat.INVITE: return TITLE
+		Beat.PRINT when region() == OWN: return "你印的第 %d 張   %d / %d　·　左右換照片，上下看別的照片" % [_own[source_id()].number, index + 1, prints.size()]
 		Beat.PRINT: return "%s   %d / %d　·　左右換照片，上下換區" % [Routes.title(region()), index + 1, prints.size()]
 		Beat.CAKE: return SEATS[seat] + "　·　" + CHOICES[seat]
 		Beat.COUNT: return "名單上沒有他這個人。他的員工編號是 001。"

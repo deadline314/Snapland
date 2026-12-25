@@ -62,6 +62,7 @@ const FirstLight = preload("res://game/story/first_light.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
 const AlbumMemory = preload("res://game/ui/album_memory.gd")
 const PhotoViewer = preload("res://game/ui/photo_viewer.gd")
+const GroupShots = preload("res://game/photo/group_shots.gd")
 const BossPhotos = preload("res://game/combat/data/boss_photos.gd")
 const RegionalVisitPhotoPanel = preload("res://game/ui/regional_visit_photo_panel.gd")
 const DialoguePanelScript = preload("res://game/ui/dialogue_panel.gd")
@@ -3762,7 +3763,7 @@ func _show_album(album_region := "", devil_page := -1) -> void:
 	book.errand_replay_requested.connect(_start_region_story_visit.bind(true,true))
 	book.credits_requested.connect(_replay_credits)
 	book.retake_requested.connect(_request_retake)
-	book.decorate_requested.connect(_decorate_boss_photo)
+	book.decorate_requested.connect(_decorate_photo)
 	book.practice_requested.connect(_practice_for_retake)
 	book.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	book.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -3771,15 +3772,20 @@ func _show_album(album_region := "", devil_page := -1) -> void:
 	if devil_page >= 0 and door.visible: door.grab_focus()
 	else: book.select_first()
 
-## The one picture of a won boss fight, from the album into the sticker machine.
-func _decorate_boss_photo(photo_id: String) -> void:
+## The picture of a won boss fight or a group photograph, from the album into the sticker machine.
+func _decorate_photo(photo_id: String) -> void:
 	var boss := BossPhotos.boss_of(photo_id)
 	var paths: Array=Progress.photos.get(photo_id,{}).get("original_frames",[])
 	var picture: Image=Image.load_from_file(str(paths[0])) if not paths.is_empty() and FileAccess.file_exists(str(paths[0])) else null
-	if boss.is_empty() or picture==null or photo_park==null:
+	var group: String = {ClosingParty.ID: "員工大合照", Finale.ID: "第 312 格"}.get(photo_id, "")
+	if (boss.is_empty() and group.is_empty()) or picture==null or photo_park==null:
 		_notice("這張照片打不開。")
 		return
 	_close()
+	if not group.is_empty():
+		var zone: String=Programme.REGION if photo_id==Finale.ID else "welcome"
+		photo_park.open_shots(zone,group,"group:"+zone,GroupShots.of(picture,zone),GroupShots.NAMES)
+		return
 	photo_park.open_shots(BossPhotos.region_of(boss),BossPhotos.title(boss),"boss:"+boss,[ImageTexture.create_from_image(BossPhotos.sticker(picture,Progress.photos[photo_id].get("middle")))])
 
 func _can_access_game(id: String) -> bool:

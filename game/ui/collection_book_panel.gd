@@ -978,7 +978,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	if illustration: viewer.source_label = "存檔照片"
 	elif not original and texture != null: viewer.source_label = "拍貼本裡的那一格"
 	viewer.focus_resolver = _resolve_origin.bind(tile.name)
-	if entry.has("boss"): viewer.decorate = func(): decorate_requested.emit(photo_id)
+	if entry.has("boss") or photo_id in [ClosingParty.ID, Finale.ID]: viewer.decorate = func(): decorate_requested.emit(photo_id)
 	viewer.setup(texture,str(entry.title),tile,replay,back)
 	modal_overlay.add_child(viewer)
 

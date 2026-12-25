@@ -312,6 +312,7 @@ func read_signature() -> void:
 			_check(flip.text == "翻回正面", "show the signed page")
 			await linger("signature", 78)
 		await replay_credits(Finale.ID)
+		await decorate(Finale.ID)
 	if reel != null:
 		_check(reel.get_error() == OK, "reel written")
 		reel.close()

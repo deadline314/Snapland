@@ -1005,7 +1005,7 @@ func _draw_pick() -> void:
 		draw_rect(spot.grow(9.0 if on else 4.0), HOT if on else MILK)
 		var row: Dictionary = shots[index]
 		var pose: Array = Poses.POSES.get(str(row.get("pose", "plain")), Poses.POSES.plain)
-		var under := "還不知道拍到什麼" if row.get("covered", false) else "有人跑進來了" if not str(row.get("slip", "")).is_empty() else str(pose[0])
+		var under := "還不知道拍到什麼" if row.get("covered", false) else "有人跑進來了" if not str(row.get("slip", "")).is_empty() else str(row.name) if not str(row.get("name", "")).is_empty() else str(pose[0])
 		_words(under, spot.position + Vector2(0, 268), 21, Color("#ffd23f") if on else DIM, spot.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	_words(title, SIDE.position + Vector2(16, 42), 25, MILK, 184)
 	var haunted := shots.any(func(row: Dictionary) -> bool: return bool(row.get("guest", false)))

@@ -6,6 +6,9 @@ const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
 const CAKE := Rect2(38,10,216,272)
 const STOOL := Rect2(42,350,208,202)
 const BELL := Rect2(336,299,176,259)
+## An own sticker hangs behind everybody, big enough to read. Its lower part is behind
+## the player; the face on it stays above the player's head.
+const CLOTH := Rect2(484, 26, 312, 376)
 const PLACES := [322.0, 640.0, 958.0]
 const HOLD := 0.86
 var party: Party
@@ -52,6 +55,14 @@ func _load_snapshot() -> void:
 	# full-resolution originals or retain a gallery in memory.
 	print_texture = null
 	actual_photo = false
+	if party.picture != null:
+		# This page draws without smoothing, so the sticker is made as big as it is seen.
+		var tall := clampf(CLOTH.size.y * size.y / FRAME.y * Paper.physical_scale(self), 64.0, 1200.0)
+		var copy := party.picture.duplicate() as Image
+		copy.resize(maxi(1, roundi(tall * copy.get_width() / copy.get_height())), roundi(tall), Image.INTERPOLATE_LANCZOS)
+		print_texture = ImageTexture.create_from_image(copy)
+		actual_photo = true
+		return
 	var path := Party.frame_path(Progress, _source)
 	if not path.is_empty() and FileAccess.file_exists(path):
 		var frame: Image = Progress._read_game_photo_image(_source, path, {})
@@ -113,19 +124,26 @@ func _draw() -> void:
 
 
 func _picture() -> void:
-	var y := 66.0 - 44.0 * pow(1.0 - _slide, 2)
-	var card := Rect2(500, y, 280, 157.5)
-	for x in [518,762]:
+	var own := party.picture != null
+	var bounds := print_texture.get_size() if print_texture != null else Vector2(16, 9)
+	var card := Rect2(500, 66, 280, 157.5)
+	if own:
+		# The paper is as wide as the sticker is.
+		var fitted := bounds * minf(CLOTH.size.x / bounds.x, CLOTH.size.y / bounds.y)
+		card = Rect2(CLOTH.get_center().x - fitted.x * 0.5, CLOTH.position.y, fitted.x, fitted.y)
+	card.position.y -= 44.0 * pow(1.0 - _slide, 2)
+	var y := card.position.y
+	var hooks := [card.position.x + 18.0, card.end.x - 18.0]
+	for x: float in hooks:
 		draw_line(Vector2(x,0), Vector2(x,y), Color("#592d33"), 5)
 		draw_line(Vector2(x,0), Vector2(x,y), TRIM, 2)
 	draw_rect(card.grow(13), INK)
 	draw_rect(card.grow(9), CREAM)
 	draw_rect(card.grow(3), INK)
 	if print_texture != null:
-		var bounds := print_texture.get_size()
 		var fit := minf(card.size.x / bounds.x, card.size.y / bounds.y)
 		draw_texture_rect(print_texture, Rect2(card.get_center() - bounds * fit * 0.5, bounds * fit), false)
-	for x in [518,762]:
+	for x: float in hooks:
 		draw_rect(Rect2(x-7, y-21, 14, 28), Color("#874434"))
 		draw_rect(Rect2(x-5, y-21, 9, 25), TRIM)
 
