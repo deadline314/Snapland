@@ -22,13 +22,13 @@ const REGIONS := {
 		"day": {"sky": Color("#9cc9dc"), "fog": Color("#b9cdd0"), "fog_density": 0.0012, "ambient": Color("#cfd6d2"), "ambient_energy": 0.56, "sun": Color("#fff0cc"), "sun_energy": 1.5,
 			"saturation": 1.06, "shadow_tint": Color("#2c4a5c"), "tint_strength": 0.26, "contrast": 1.08, "vignette": 0.26, "glow": 0.08},
 		"dawn": {"sky": Color("#8fa6bd"), "fog": Color("#a9b0b8"), "ambient_energy": 0.44, "sun": Color("#ffc796"), "sun_energy": 1.1},
-		"dusk": {"sky": Color("#a86f63"), "fog": Color("#a87d70"), "ambient": Color("#a996a0"), "ambient_energy": 0.42, "sun": Color("#ff9d62"), "sun_energy": 1.2, "glow": 0.18},
+		"dusk": {"sky": Color("#a86f63"), "fog": Color("#a87d70"), "ambient": Color("#8d7dba"), "ambient_energy": 0.47, "shadow_tint": Color("#3b2f68"), "sun": Color("#ff9d62"), "sun_energy": 1.2, "glow": 0.18},
 		"night": {"sky": Color("#121c2c"), "fog": Color("#1d2c3c"), "ambient": Color("#6483a3"), "ambient_energy": 0.38, "sun_energy": 0.36, "saturation": 1.0, "glow": 0.3},
 	},
 	# The island past the upkeep line, between the districts.
 	"wilds": {
 		"day": {"sky": Color("#65757d"), "fog": Color("#6d7b80"), "fog_density": 0.0034, "ambient": Color("#9fb0b6"), "ambient_energy": 0.86, "sun": Color("#efe6cf"), "sun_energy": 2.05, "saturation": 0.92, "shadow_tint": Color("#223c46")},
-		"dusk": {"ambient": Color("#8f8394"), "ambient_energy": 1.12, "sun_energy": 1.75, "fog": Color("#4a4148")},
+		"dusk": {"ambient": Color("#8678ac"), "ambient_energy": 1.16, "shadow_tint": Color("#33295a"), "sun_energy": 1.75, "fog": Color("#4a4148")},
 		"night": {"sky": Color("#0a1018"), "fog": Color("#18242e"), "ambient": Color("#6d8ca6"), "ambient_energy": 0.98, "sun_energy": 0.72, "glow": 0.4, "vignette": 0.44},
 	},
 	"harbor": {
