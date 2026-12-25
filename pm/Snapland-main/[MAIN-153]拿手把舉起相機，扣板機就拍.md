@@ -30,6 +30,6 @@
 
 - Blocks：無
 - Blocked by：無
-- Related：MIC-10、MAIN-138
+- Related：MAIN-132、MAIN-135
 
 ---
