@@ -155,6 +155,7 @@ func _edge(seat: int) -> void:
 	row.stun = 0.0
 	row.shove = 0.0
 	cues.append("player_hurt")
+	knocks.append([seat, &"hurt"])
 	say("掉下去了！", false)
 
 
@@ -162,6 +163,7 @@ func _take() -> void:
 	stage = "show"
 	stage_time = 0.0
 	cues.append("photo_snap")
+	for seat in seats: knocks.append([seat, &"shutter"])
 	var picture := {"x": view_x, "half": view_half, "people": [], "inside": [], "middle": -1}
 	var closest := INF
 	for seat in seats:

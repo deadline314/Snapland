@@ -140,6 +140,10 @@
       "text": "Reduce motion: water and decorations stay still",
       "source": "降低動態：水波和裝飾不會動"
     },
+    "settings.pad_rumble": {
+      "text": "Vibration: the gamepad shakes for photos, stamps and fights",
+      "source": "手把震動：拍照、蓋章和打架的時候會震"
+    },
     "settings.roaming_thief": {
       "text": "Thief: turns up in the park now and then",
       "source": "怪盜：園區裡偶爾會遇到"

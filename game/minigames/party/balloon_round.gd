@@ -84,6 +84,7 @@ func _burst(seat: int) -> void:
 	_become(seat, "burst")
 	known = true
 	cues.append("slam")
+	knocks.append([seat, &"hurt"])
 	say(["碰！", "破掉了！", "太貪心了！"][rng.randi_range(0, 2)], false)
 
 

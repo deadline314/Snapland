@@ -27,6 +27,8 @@ var scores: Dictionary = {}
 var touched: Dictionary = {}
 ## Sounds to play and words to show, taken by the host.
 var cues: Array[String] = []
+## What a seat should feel in its own pad: [seat, kind of shake].
+var knocks: Array[Array] = []
 var word := {"text": "", "good": true, "at": -9.0}
 var rng := RandomNumberGenerator.new()
 
@@ -113,6 +115,12 @@ func _move_bot(seat: int, delta: float) -> void:
 
 func say(text: String, good := true) -> void:
 	word = {"text": text, "good": good, "at": clock}
+
+
+func take_knocks() -> Array[Array]:
+	var out := knocks.duplicate()
+	knocks.clear()
+	return out
 
 
 func take_cues() -> Array[String]:

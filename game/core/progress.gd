@@ -69,6 +69,7 @@ const DEFAULT_SETTINGS := {
 	"sfx_volume": 0.8,
 	"ambience_volume": 0.7,
 	"reduced_motion": false,
+	"pad_rumble": true,
 	"text_speed": 1.0,
 	"assist": false,
 	"fullscreen": false,

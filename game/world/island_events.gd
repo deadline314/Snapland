@@ -22,6 +22,7 @@ signal note_requested(note: int)
 signal sticker_earned(sticker: String)
 
 const Catalog = preload("res://game/core/island_event_catalog.gd")
+const Rumble := preload("res://game/ui/pad_rumble.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const EVENT_SCRIPTS := {
 	"shower": preload("res://game/world/island_event_shower.gd"),
@@ -190,6 +191,7 @@ func activate(id: String) -> bool:
 func shutter(player: Vector3) -> bool:
 	if not is_active() or not is_free() or active.prompt(player).is_empty(): return false
 	sfx_requested.emit("shutter")
+	Rumble.shake(&"shutter")
 	active.shutter(player)
 	return true
 

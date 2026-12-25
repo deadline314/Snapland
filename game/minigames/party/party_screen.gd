@@ -19,6 +19,7 @@ const MachineView = preload("res://game/minigames/party/party_machine_view.gd")
 const Store = preload("res://game/photo/print_store.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Prompts = preload("res://game/ui/input_prompts.gd")
+const Rumble = preload("res://game/ui/pad_rumble.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const BOOTH_MUSIC := "candy"
 ## Holding the key this long leaves a running game; a single press must not.
@@ -265,6 +266,7 @@ func _process(delta: float) -> void:
 			if mode != "play" or paused: return
 			round_state.step(delta)
 			for cue in round_state.take_cues(): _cue(cue)
+			for knock in round_state.take_knocks(): _shake(knock[0], knock[1])
 			if round_state.phase == "over": _show_score()
 		"score":
 			_count_leaving(delta)
@@ -275,7 +277,10 @@ func _process(delta: float) -> void:
 			_count_leaving(delta)
 			if paused: return
 			booth.step(delta)
-			for cue in booth.take_cues(): _cue(cue)
+			for cue in booth.take_cues():
+				_cue(cue)
+				if cue == "photo_snap": _shake_all(&"shutter")
+				elif cue == "slam": _shake(booth.boss(), &"stamp")
 			if booth.phase != _told_phase: _booth_words()
 			if booth.phase == "done": _print()
 	for cue in _machine.take_cues(): _cue(cue)
@@ -364,6 +369,7 @@ func _print() -> void:
 	mode = "print"
 	_machine.hint = "正在印……"
 	_cue("photo_snap")
+	_shake_all(&"print")
 	var sheet := _machine.sheet
 	var stamped: Array = []
 	for row in booth.pranks:
@@ -499,6 +505,16 @@ func _tell(text: String) -> void:
 
 func _cue(sound: String) -> void:
 	if _audio != null: _audio.play_sfx(sound)
+
+
+## The pad of the person in this seat, and nobody else's.
+func _shake(seat: int, kind: StringName) -> void:
+	var device := crew.device(seat)
+	if crew.is_human(seat) and device.begins_with(Hands.PAD): Rumble.shake(kind, int(device.trim_prefix(Hands.PAD)))
+
+
+func _shake_all(kind: StringName) -> void:
+	for seat in crew.humans(): _shake(seat, kind)
 
 
 func _music(context: String) -> void:

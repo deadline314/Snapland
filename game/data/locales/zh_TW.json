@@ -37,6 +37,7 @@
     "settings.play.title": {"source": "遊玩方式", "text": "遊玩方式"},
     "settings.assist": {"source": "輔助：時間和判定放寬，拍貼一樣會給", "text": "輔助：時間和判定放寬，拍貼一樣會給"},
     "settings.reduced_motion": {"source": "降低動態：水波和裝飾不會動", "text": "降低動態：水波和裝飾不會動"},
+    "settings.pad_rumble": {"source": "手把震動：拍照、蓋章和打架的時候會震", "text": "手把震動：拍照、蓋章和打架的時候會震"},
     "settings.roaming_thief": {"source": "怪盜：園區裡偶爾會遇到", "text": "怪盜：園區裡偶爾會遇到"},
     "settings.roaming_thief.hint": {"source": "關掉他就不會來，之前抓到的還是算。", "text": "關掉他就不會來，之前抓到的還是算。"},
     "settings.island_events": {"source": "隨機事件：陣雨、強風、傍晚煙火", "text": "隨機事件：陣雨、強風、傍晚煙火"},

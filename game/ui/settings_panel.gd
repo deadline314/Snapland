@@ -138,6 +138,7 @@ func _fill_combat() -> void:
 func _fill_controls() -> void:
 	var on_pad: bool = Prompts.pad
 	_heading("settings.controls.pad_title" if on_pad else "settings.controls.title")
+	_add_toggle("pad_rumble",_t("settings.pad_rumble"))
 	var rows := [["move"],["walk"],["interact"],["greet"],["photo"],["wardrobe"],["time"],["ticket"],["pause"]]
 	var grid := GridContainer.new()
 	# Two action/key pairs share each row; every cell keeps one complete line.

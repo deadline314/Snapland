@@ -104,6 +104,7 @@ func _catch(seat: int) -> void:
 	row.caught += 1
 	bloopers.append({"seat": seat, "at": clock})
 	cues.append("photo_snap")
+	knocks.append([seat, &"hurt"])
 	say(["卡！你在動！", "卡！抓到了！", "卡！重來！"][rng.randi_range(0, 2)], false)
 
 

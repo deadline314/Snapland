@@ -12,6 +12,7 @@ const Coach = preload("res://game/ui/coach.gd")
 const ResultPage = preload("res://game/ui/result_page.gd")
 const PrintViewer = preload("res://game/ui/print_viewer.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
+const Rumble = preload("res://game/ui/pad_rumble.gd")
 const PageKeys = preload("res://game/ui/page_keys.gd")
 const PassingWords = preload("res://game/ui/passing_words.gd")
 const Homecomers = preload("res://game/world/homecomers.gd")
@@ -2658,7 +2659,7 @@ func _take_group_photo(owner: EnsemblePanel) -> void:
 	if not eligible:
 		owner.finish(false)
 		return
-	audio.play_sfx("shutter")
+	_shutter()
 	var id: String = owner.story.ID
 	if Progress.photos.has(id):
 		owner.finish(true)
@@ -2752,7 +2753,7 @@ func _take_postcard() -> void:
 	if stop.region != world_region or Progress.current_region != world_region or DisplayServer.get_name() == "headless":
 		owner.retry()
 		return
-	audio.play_sfx("shutter")
+	_shutter()
 	await get_tree().process_frame
 	if not _owns_postcard(owner):
 		return
@@ -2933,11 +2934,16 @@ func _dispose_region_story_photo() -> void:
 	if is_instance_valid(world) and region_world().has_method("end_story_photo"):
 		region_world().end_story_photo()
 
+## Every photo of the story sounds and feels the same.
+func _shutter() -> void:
+	audio.play_sfx("shutter")
+	Rumble.shake(&"shutter")
+
 func _take_region_story_photo() -> void:
 	if quitting or modal_kind != "visit_photo" or not is_instance_valid(visit_photo_panel) or not visit_photo_panel.visible:
 		return
 	if visit_photo_from_album:
-		audio.play_sfx("shutter")
+		_shutter()
 		_exit_region_story_photo()
 		return
 	var owner := visit_photo_panel
@@ -2949,7 +2955,7 @@ func _take_region_story_photo() -> void:
 	var source_id := Errands.photo_id(region) if errand else RegionalVisit.photo_id(region)
 	owner.set_busy(true)
 	owner.hide()
-	audio.play_sfx("shutter")
+	_shutter()
 	await get_tree().process_frame
 	if not _owns_story_photo(owner):
 		return

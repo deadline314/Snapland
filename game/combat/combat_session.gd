@@ -19,6 +19,7 @@ const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
 const Hud = preload("res://game/combat/combat_hud.gd")
 const Sound = preload("res://game/combat/combat_sound.gd")
 const Pad = preload("res://game/combat/combat_input.gd")
+const Rumble := preload("res://game/ui/pad_rumble.gd")
 const Quality = preload("res://game/combat/combat_quality.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
 const Names = preload("res://game/combat/data/missing_names.gd")
@@ -267,11 +268,24 @@ func _take(events: Array[Dictionary]) -> void:
 	if events.is_empty(): return
 	stage.take(events)
 	hud.take(events)
+	if not autopilot.is_valid(): _shake_pad(events)
 	for event in events:
 		match str(event.kind):
 			"spawn": _introduce(str(event.get("foe", "")))
 			"evidence":
 				if event.has("foe"): _recover_name()
+
+
+## One step can hit several people at once; the pad follows the worst of it.
+func _shake_pad(events: Array[Dictionary]) -> void:
+	var worst := -1
+	for event in events:
+		match str(event.kind):
+			"shutter", "shutter_perfect": worst = maxi(worst, 0)
+			"hit":
+				if event.weight != "flash": worst = maxi(worst, 1 if event.weight == "light" else 2)
+			"hurt": worst = maxi(worst, 4 if event.heavy else 3)
+	if worst >= 0: Rumble.shake([&"shutter", &"hit", &"heavy", &"hurt", &"hurt_heavy"][worst])
 
 
 func _introduce(kind: String) -> void:

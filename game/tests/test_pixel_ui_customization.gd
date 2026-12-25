@@ -70,7 +70,7 @@ func _run() -> void:
 		await _settings_pointer_click(actual_controls_tab)
 		await _frames(5)
 		var actual_content := main.overlay.find_child("SettingsContent",true,false) as VBoxContainer
-		var actual_grid := actual_content.get_child(1) as GridContainer if actual_content!=null and actual_content.get_child_count()>1 else null
+		var actual_grid := actual_content.find_child("SettingsControlRows",true,false) as GridContainer if actual_content!=null else null
 		_check(actual_grid!=null,"live Controls category creates its action/key grid")
 		if actual_grid==null:
 			main._close()
@@ -126,7 +126,7 @@ func _run() -> void:
 		motion_toggle.button_pressed=true
 		_check(bool(Progress.settings.reduced_motion),"reduced-motion control saves its value")
 	settings._show_category("controls")
-	var controls_grid := settings.content.get_child(1) as GridContainer
+	var controls_grid := settings.content.find_child("SettingsControlRows",true,false) as GridContainer
 	_check(controls_grid!=null and controls_grid.get_child_count()==18,"controls show all nine existing key and action pairs")
 	if controls_grid!=null and controls_grid.get_child_count()>=18:
 		_check((controls_grid.get_child(0) as Label).text=="移動" and (controls_grid.get_child(1) as Label).text=="W A S D／方向鍵" and (controls_grid.get_child(16) as Label).text=="暫停／返回" and (controls_grid.get_child(17) as Label).text=="Esc","control labels preserve their existing key-to-action mapping")

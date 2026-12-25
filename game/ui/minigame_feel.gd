@@ -12,6 +12,7 @@ extends Control
 ## With reduced motion nothing moves or stops: glow, numbers and sound remain.
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Rumble := preload("res://game/ui/pad_rumble.gd")
 const DATA := "res://game/data/minigame_feel.json"
 const DESIGN := Vector2(1280, 720)
 
@@ -225,6 +226,7 @@ func cue(kind: StringName, strength := 1.0, at := Vector2.INF) -> void:
 	_glow(tone, float(rule.get("flash", 0.0)) * minf(force, 1.2))
 	if kind == &"near": _pop("好險", NEAR, 0.9, at)
 	_play(rule, force)
+	if not _reduced: Rumble.play(rule.get("rumble", []), force)
 	if not moving(): return
 	split = maxf(split, float(rule.get("split", 0.0)) * minf(force, 1.0))
 	_trauma = minf(1.0, _trauma + float(rule.get("trauma", 0.0)) * force)
@@ -237,10 +239,6 @@ func cue(kind: StringName, strength := 1.0, at := Vector2.INF) -> void:
 		if slow.size() == 2:
 			_slow_scale = float(slow[0])
 			_slow = float(slow[1])
-	var rumble: Array = rule.get("rumble", [])
-	if rumble.size() == 3:
-		for pad in Input.get_connected_joypads():
-			Input.start_joy_vibration(pad, float(rumble[0]) * force, float(rumble[1]) * force, float(rumble[2]))
 
 
 ## The last word on a round of an older game: the picture stops, a stamp lands.

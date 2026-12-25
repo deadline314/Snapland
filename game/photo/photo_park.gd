@@ -9,6 +9,7 @@ const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Verge := preload("res://game/world/avenue_verge.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const HandCamera := preload("res://game/photo/hand_camera.gd")
+const Rumble := preload("res://game/ui/pad_rumble.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Unlocks := preload("res://game/core/feature_unlocks.gd")
 const Bank := preload("res://game/audio/sound_bank.gd")
@@ -349,6 +350,7 @@ func _process(_delta: float) -> void:
 
 
 func _sound(name: String) -> void:
+	Rumble.shake(name)
 	if name == "whoop":
 		main.audio.rides.whoop()
 		return
