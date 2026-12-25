@@ -75,6 +75,8 @@ func prepare_clothes() -> void:
 	# Browsing hair or colours never requests a full wardrobe validation.
 	var wanted := _preview_waits
 	for card in cards:
+		# What the mirror is waiting for goes before the pictures on the page.
+		if _preview_waits: break
 		if not is_instance_valid(card) or card.filled(): continue
 		var clothes: Dictionary = draft_equipped.duplicate()
 		clothes[str(card.item.slot)] = str(card.item.id)
