@@ -6,6 +6,7 @@ signal axis_requested(horizontal: float, depth: float)
 signal lamp_target_requested(target: Vector2)
 signal shutter_requested
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const ModelScript = preload("res://game/minigames/shadow_theatre_model.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
@@ -372,6 +373,7 @@ func _build_shutter_button() -> void:
 	if current_height < minimum_height:
 		_shutter_button.offset_top = _shutter_button.offset_bottom - minimum_height
 	_shutter_button.pressed.connect(func() -> void: shutter_requested.emit())
+	PhotoSheet.keep_out(_shutter_button)
 	add_child(_shutter_button)
 
 func _build_wall_and_frame() -> void:

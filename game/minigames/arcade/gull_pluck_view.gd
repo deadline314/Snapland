@@ -39,7 +39,7 @@ func _crate() -> void:
 	if sold > 0.0:
 		for index in mini(14, int(state.sold) * 2): _quill(at + Vector2((chance(index) - 0.5) * 240.0 * (1.0 - sold), -90.0 - 190.0 * chance(index + 3) * (1.0 - sold)), index * 1.3 + (1.0 - sold) * 4.0, Color("#eef3f2", sold))
 	var worth := int(state.worth)
-	if worth > 0: tag(at - Vector2(0, 128), str(worth), WARM, 32)
+	if worth > 0: aside(tag.bind(at - Vector2(0, 128), str(worth), WARM, 32))
 
 
 func _quill(at: Vector2, turn: float, tone: Color, size_of := 1.0) -> void:
@@ -104,16 +104,16 @@ func _thief() -> void:
 		var tug := 0.0 if reduced_motion else sin(now * 30.0) * 5.0
 		walker(feet + Vector2(tug, 0), 158.0, 0.0, int(state.facing), false)
 		var at := feet - Vector2(0, 196)
-		draw_arc(at, 24.0, 0, TAU, 28, INK, 14.0) # flat: meter
-		draw_arc(at, 24.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.pull), 28, WARM, 9.0) # flat: meter
+		aside(func() -> void: pen.draw_arc(at, 24.0, 0, TAU, 28, INK, 14.0)) # flat: meter
+		aside(func() -> void: pen.draw_arc(at, 24.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.pull), 28, WARM, 9.0)) # flat: meter
 	else: walker(feet, 158.0, float(state.walked), int(state.facing), bool(state.moving))
 	for index in int(state.bagged):
 		_quill(feet + Vector2(-int(state.facing) * 26.0, -78.0 - index * 9.0), -PI / 2.0 - int(state.facing) * (0.5 - index * 0.16), GOLD if index < int(state.golden) else Color("#eef3f2"), 0.85)
 	var count := int(state.bagged)
 	if count > 0 and mask < 0.35 and int(state.pulling) < 0:
 		for index in maxi(3, count):
-			draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 7.0, INK) # flat: meter
-			if index < count: draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 5.0, WARM) # flat: meter
+			aside(func() -> void: pen.draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 7.0, INK)) # flat: meter
+			if index < count: aside(func() -> void: pen.draw_circle(feet + Vector2((index - (maxi(3, count) - 1) * 0.5) * 18.0, -178), 5.0, WARM)) # flat: meter
 
 
 func _feather() -> void:

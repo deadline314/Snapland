@@ -141,6 +141,7 @@ const RiftCatalog = preload("res://game/core/rift_catalog.gd")
 const RiftPass = preload("res://game/ui/rift_pass.gd")
 const JobBoard = preload("res://game/ui/job_board.gd")
 const SideJobs = preload("res://game/core/side_jobs.gd")
+const RoundCamera = preload("res://game/photo/round_camera.gd")
 const PhotoPark = preload("res://game/photo/photo_park.gd")
 const StickerMachine = preload("res://game/photo/sticker_machine.gd")
 const FacePhoto = preload("res://game/ui/face_photo.gd")
@@ -189,6 +190,9 @@ var visit_photo_errand := false
 var capture_mode := false
 var photo_frames: Array[Image] = []
 var photo_original_frames: Array[Image] = []
+## Photos of a minigame round: the same picture as the screen, without the interface.
+var round_camera: RoundCamera
+var sampled_frame := -1
 var next_snapshot := 0.0
 var time_capture_token := 0
 var quitting := false
@@ -752,6 +756,8 @@ func _build_ui() -> void:
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui.theme=Paper.theme()
 	canvas.add_child(ui)
+	round_camera=RoundCamera.new()
+	add_child(round_camera)
 	hud=Control.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -3212,6 +3218,10 @@ func _launch_game(id: String, assist: bool, practice: bool = false, endless: boo
 	session.strip_home=not session.strip_person.is_empty() and Progress.photos.has(Homecomers.photo_of(session.strip_person))
 	session.pace_changed.connect(audio.set_round_pace)
 	session.frame_taken.connect(_on_frame_taken)
+	if DisplayServer.get_name()!="headless":
+		round_camera.aim(session)
+		session.keeps_photos=true
+		session.round_closed.connect(func() -> void: if not _strip_is_full(): _sample_photo())
 	session.help_requested.connect(func(game_id: String): _open_tutorial(game_id,"session",assist))
 	session.note_played.connect(audio.play_note)
 	session.feedback.connect(audio.play_gameplay_feedback)
@@ -3356,12 +3366,13 @@ func _job_finished(result: Dictionary) -> void:
 
 
 func _grab_rift_shot(owner_id: int) -> void:
-	await RenderingServer.frame_post_draw
+	if session == null or session.get_instance_id() != owner_id: return
+	var shot := await round_camera.shoot(session)
 	if session == null or session.get_instance_id() != owner_id: return
 	if session.paused or not bool(session._driver_state.get("photo_ready", false)):
 		rift_shot = null
 		return
-	rift_shot = get_viewport().get_texture().get_image()
+	rift_shot = shot
 
 
 func _rift_finished(result: Dictionary) -> void:
@@ -3417,6 +3428,7 @@ func _cancel_game(return_to_retake: bool = true) -> void:
 		ui.remove_child(session)
 		session.queue_free()
 		session=null
+	if round_camera!=null: round_camera.rest()
 	audio.set_paused(false)
 	_sync_audio_environment()
 	audio.set_music_suppressed(false)
@@ -3454,9 +3466,7 @@ func _game_finished(result: Dictionary, saved_frames: Array[String] = [], saved_
 	var reward_saved := false
 	var photos_saved := true
 	if ordinary_eligible and DisplayServer.get_name()!="headless" and (saved_frames.is_empty() or saved_frames.size()<photo_frames.size() or saved_original_frames.size()<photo_original_frames.size()):
-		# The completed session will draw its end overlay on the next frame. Keep
-		# the most recent rendered gameplay image instead of photographing that UI.
-		if not _strip_is_full(): _append_photo_snapshot()
+		# The finishing picture was already taken when the round closed.
 		saved_frames=_save_photo_frames(id)
 		saved_original_frames=_save_photo_original_frames(id)
 	if ordinary_eligible:
@@ -3647,7 +3657,6 @@ func _strip_finished(result: Dictionary) -> void:
 	var record := {}
 	var pictures := []
 	if DisplayServer.get_name()!="headless":
-		if not _strip_is_full(): _append_photo_snapshot()
 		for image in photo_original_frames: pictures.append(ImageTexture.create_from_image(image))
 	if counted: record=Progress.record_field_result(Progress.strip_record(id),kept,int(result.strip.medal))
 	_cancel_game(false)
@@ -3900,9 +3909,10 @@ func _on_funny_failed(game_id: String, state: Dictionary) -> void:
 	if DisplayServer.get_name()!="headless":
 		var source := session
 		await get_tree().create_timer(FAIL_CAPTURE_DELAY).timeout
-		await RenderingServer.frame_post_draw
 		if not is_instance_valid(source) or source!=session or session.paused: return
-		var thumbnail := _prepare_photo_thumbnail(_prepare_photo_original(get_viewport().get_texture().get_image()))
+		var gag: Image = await round_camera.shoot(source)
+		if gag==null or source!=session or session.paused: return
+		var thumbnail := _prepare_photo_thumbnail(_prepare_photo_original(gag))
 		var directory := _photo_directory()
 		DirAccess.make_dir_recursive_absolute(directory)
 		var path := directory+"/fail-%s.png"%game_id
@@ -4558,10 +4568,16 @@ func _on_frame_taken(_index: int) -> void:
 
 func _sample_photo() -> void:
 	if DisplayServer.get_name()=="headless": return
+	# The last picture of the strip and the end of the round may share a frame.
+	if session==null or sampled_frame==Engine.get_process_frames(): return
+	sampled_frame=Engine.get_process_frames()
 	var source_session := session
-	await RenderingServer.frame_post_draw
-	if not is_instance_valid(source_session) or session!=source_session or session.ended or session.paused or is_instance_valid(tutorial_panel): return
-	_append_photo_snapshot()
+	var snapshot: Image = await round_camera.shoot(session)
+	if not is_instance_valid(source_session) or session!=source_session or session.paused or is_instance_valid(tutorial_panel): return
+	if snapshot==null or snapshot.is_empty():
+		push_warning("Could not capture gameplay photo for "+str(session.game_id))
+		return
+	_append_photo_image(snapshot)
 
 func _photo_texture(path: String) -> Texture2D:
 	if not FileAccess.file_exists(path):
@@ -4939,14 +4955,6 @@ func _show_controls(pad := InputPrompts.pad) -> void:
 	_back(body)
 	var held := InputPrompts.pad
 	InputPrompts.follow(body,func(): if InputPrompts.pad!=held and modal_kind=="controls": _show_controls.call_deferred())
-
-func _append_photo_snapshot() -> void:
-	if DisplayServer.get_name()=="headless" or session==null: return
-	var snapshot := get_viewport().get_texture().get_image()
-	if snapshot==null or snapshot.is_empty():
-		push_warning("Could not capture gameplay photo for "+str(session.game_id))
-		return
-	_append_photo_image(snapshot)
 
 func _append_photo_image(snapshot: Image) -> void:
 	var original := _prepare_photo_original(snapshot)

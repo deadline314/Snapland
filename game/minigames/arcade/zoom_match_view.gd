@@ -30,14 +30,14 @@ func _draw_scene() -> void:
 	draw_line(line - Vector2(h * 0.51, 0), line + Vector2(h * 0.51, 0), tone, 3)
 	if not aligned:
 		direction_mark(Vector2(635, 393), Vector2.UP if h < HEIGHT else Vector2.DOWN, GOLD)
-		label(Vector2(636, 450), "拉近" if h < HEIGHT else "放開", 22)
+		readout(Vector2(636, 450), "拉近" if h < HEIGHT else "放開", 22)
 	else:
 		draw_arc(Vector2(636, 393), 32, 0, TAU, 27, INDIGO, 10)
 		draw_arc(Vector2(636, 393), 32, -PI / 2, -PI / 2 + TAU * state.focused, 27, MINT, 7)
 		if state.flash_age > 0:
 			sparkle(Vector2(636, 393), 22)
 	panel(Rect2(454, 577, 378, 54), "lacquer", INDIGO, GILT)
-	label(Vector2(643, 603), "讓%s跟她一樣高" % state.target_name, 23)
+	readout(Vector2(643, 603), "讓%s跟她一樣高" % state.target_name, 23)
 	actor(Vector2(113, 635), 2.98, &"right")
 	film_camera(Vector2(210, 553), 2.4)
 

@@ -226,7 +226,7 @@ func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak < 2:
 		return
-	label(Vector2(1120, 236), "連敲 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
+	readout(Vector2(1120, 236), "連敲 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters ---------------------------------------------------------

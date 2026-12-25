@@ -29,7 +29,7 @@ func _draw_scene() -> void:
 		var out := smoothstep(0.0, 0.55, left) * 1100.0
 		_draw_truck(Vector2(out, jitter(2.0, 50.0).y), state.truck_load)
 		_draw_truck(Vector2(1100.0 * (1.0 - smoothstep(0.5, 0.95, left)), 0), [])
-		if int(state.paid) > 0: label(Vector2(800, 330), "+%d" % int(state.paid), 62, GOLD, pop_in(left))
+		if int(state.paid) > 0: readout(Vector2(800, 330), "+%d" % int(state.paid), 62, GOLD, pop_in(left))
 	elif gone < 0.0:
 		_draw_truck(Vector2.ZERO, state.cargo)
 		_draw_carried()
@@ -111,19 +111,23 @@ func _draw_carried() -> void:
 	Stage.strip(self, "chain", Vector2(hook.x, 122), hook + Vector2(0, -26), 14.0)
 	Stage.lay(self, "grapple", hook + Vector2(0, -16), 40.0)
 	_draw_thing(int(state.shape), int(state.turn), cells, swing)
-	# The arm lets go by itself when the bar runs out.
+	aside(_draw_arm)
+
+
+## The arm lets go by itself when the bar runs out.
+func _draw_arm() -> void:
 	var bar := Rect2(1106, 196, 120, 10)
-	draw_rect(bar.grow(3), INK) # flat: meter
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 - float(state.held)), bar.size.y)), GOLD if float(state.held) < 0.7 else RED) # flat: meter
+	pen.draw_rect(bar.grow(3), INK) # flat: meter
+	pen.draw_rect(Rect2(bar.position, Vector2(bar.size.x * (1.0 - float(state.held)), bar.size.y)), GOLD if float(state.held) < 0.7 else RED) # flat: meter
 	label(Vector2(1166, 176), "手會很痠喔", 18, CREAM)
 
 
 ## Full rows and what the truck would fetch if it left now.
 func _draw_worth() -> void:
 	var at := Vector2(1168, 330)
-	label(at, "現在就開走", 20, CREAM)
-	label(at + Vector2(0, 42), "%d" % int(state.worth), 50, GOLD if int(state.full) > 0 else CREAM)
-	label(at + Vector2(0, 84), "滿了 %d 排" % int(state.full), 22, GOLD if int(state.full) > 0 else STEEL)
+	readout(at, "現在就開走", 20, CREAM)
+	readout(at + Vector2(0, 42), "%d" % int(state.worth), 50, GOLD if int(state.full) > 0 else CREAM)
+	readout(at + Vector2(0, 84), "滿了 %d 排" % int(state.full), 22, GOLD if int(state.full) > 0 else STEEL)
 
 
 ## He walks from the far left to the tailgate; the pavement in front of him is the clock.

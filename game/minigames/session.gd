@@ -12,6 +12,8 @@ signal help_requested(game_id: String)
 signal funny_failed(game_id: String, state: Dictionary)
 ## One of the strip's pictures is taken now.
 signal frame_taken(index: int)
+## The round is over; its finishing picture is taken in this very frame.
+signal round_closed
 ## The round plays faster or slower than it was written.
 signal pace_changed(pace: float)
 
@@ -144,6 +146,9 @@ var vary := false
 var strip_person := ""
 var strip_home := false
 var strip: PhotoStrip
+## Set by whoever keeps this round's photos: the result waits for the next frame,
+## so the finishing picture is taken while the round is still there.
+var keeps_photos := false
 ## Every round starts slower than it was written and ends faster; the four add up
 ## to the same length.
 const PACE := [0.9, 0.98, 1.05, 1.1]
@@ -964,6 +969,7 @@ func _refresh_hud(force: bool = false) -> void:
 	var launch_notice := Time.get_ticks_msec() < _launch_notice_until_msec
 	if launch_notice: feedback_text=_launch_notice
 	minigame_hud.set_state({
+		"feedback_in_photo": not launch_notice and feedback_age <= 1.2 and _is_banter(),
 		"title": str(info.get("name", "小遊戲")),
 		"objective": Prompts.words(str(info.get("goal", "完成這個遊戲"))),
 		"progress_text": _progress_text() + ("" if ended or active_driver != null or endless or WelcomeMedals.hope(self).is_empty() else "　" + WelcomeMedals.hope(self)),
@@ -2657,6 +2663,17 @@ func show_launch_notice(message: String) -> void:
 	_launch_notice_until_msec=Time.get_ticks_msec()+6000
 	_refresh_hud(true)
 
+## The slip under the title says funny things, but also points and what to press.
+## Only the first kind belongs in a photo.
+func _is_banter() -> bool:
+	if feedback_color == BLUE: return false
+	for which: String in CONTROL_LINES:
+		if prompt == _control_line(which): return false
+	for digit in 10:
+		if prompt.contains(str(digit)): return false
+	return not prompt.is_empty()
+
+
 func _feedback(message: String, color: Color) -> void:
 	prompt = message; feedback_color = color; feedback_age = 0.0
 	feedback_origin = _feedback_anchor()
@@ -2838,10 +2855,11 @@ func _finish(success: bool, devil: bool = false) -> void:
 	# An arcade round has already closed on its own card.
 	if active_driver == null or not _driver_state.has("thresholds"):
 		_outro_left = feel.outro_seconds() if is_instance_valid(feel) else 0.0
-		if _outro_left > 0.0:
-			feel.verdict(success, devil_won)
-			return
-	_deliver_result()
+		if _outro_left > 0.0: feel.verdict(success, devil_won)
+	if keeps_photos:
+		_outro_left = maxf(_outro_left, 0.001)
+		round_closed.emit()
+	if _outro_left <= 0.0: _deliver_result()
 
 func _deliver_result() -> void:
 	var result := _pending_result

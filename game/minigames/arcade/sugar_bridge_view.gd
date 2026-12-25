@@ -117,7 +117,7 @@ func _draw_swinger() -> void:
 		_draw_ball(at + back, 0.62)
 	glow(at + Vector2(0, 38).rotated(turn), Vector2(92, 104), COLD, 0.5)
 	prop(DANGLE, at + Vector2(0, 38).rotated(turn), Vector2(0.72, 0.72), Color(1.8, 1.75, 1.8), turn)
-	if int(state.armful) > 0: tag(at + Vector2(78, -34), "%d 顆" % int(state.armful), WARM)
+	if int(state.armful) > 0: aside(tag.bind(at + Vector2(78, -34), "%d 顆" % int(state.armful), WARM))
 
 
 ## He comes out of the vat as a sweet on a stick.

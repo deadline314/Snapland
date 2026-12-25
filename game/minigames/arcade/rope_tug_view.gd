@@ -105,7 +105,7 @@ func _tug() -> void:
 	glow(at + (state.aim as Vector2) * 70.0, Vector2(80, 60), WARM, 0.35)
 	lay("tug_top", at, 58.0, turn + 0.08 * int(state.turn))
 	var worth := int(state.worth)
-	if worth > 0: tag(at - Vector2(0, 58), str(worth), WARM, 24 + mini(22, worth / 14))
+	if worth > 0: aside(tag.bind(at - Vector2(0, 58), str(worth), WARM, 24 + mini(22, worth / 14)))
 
 
 func _owners() -> void:

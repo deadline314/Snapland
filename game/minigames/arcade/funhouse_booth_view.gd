@@ -105,7 +105,7 @@ func _draw_card() -> void:
 		panel(photo.grow(4.0), "velvet", DRAPE, BRASS, 4.0, DUSK)
 		draw_set_transform(Vector2.ZERO)
 		label(CARD_CENTER + Vector2(0, -26), "？", 110, GOLD)
-		label(CARD_CENTER + Vector2(0, 112), "要靠記憶！", 24, ROSE)
+		readout(CARD_CENTER + Vector2(0, 112), "要靠記憶！", 24, ROSE)
 	else:
 		panel(photo.grow(4.0), "photo", PHOTO, Pixels.CLEAR, 4.0, DUSK)
 		Faces.draw_face(self, photo.position, 6.0, state.get("target", []))
@@ -117,7 +117,7 @@ func _draw_card() -> void:
 			var y := photo.position.y + (rows.x + rows.y * 0.5) * 6.0
 			_arrow(Vector2(photo.position.x - 16.0 + nudge, y), 1.0, GOLD)
 		draw_set_transform(Vector2.ZERO)
-		label(CARD_CENTER + Vector2(-4, 112), "拼出這張臉", 24, INK, 1.0, 1.0, false)
+		readout(CARD_CENTER + Vector2(-4, 112), "拼出這張臉", 24, INK, 1.0, 1.0, false)
 	# A brass push pin with its own small shadow.
 	draw_set_transform(CARD_CENTER, -0.045)
 	draw_circle(Vector2(4, -146), 9.0, Color(0.06, 0.02, 0.08, 0.35))

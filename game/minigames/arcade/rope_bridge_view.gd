@@ -110,7 +110,7 @@ func _draw_scene() -> void:
 	_draw_hero()
 	if str(state.get("next_button", "")) == "up" and str(state.get("stage", "")) == "play" and _hanging() < 0.0:
 		# The broken plank is right behind the traveller, so the call goes over their head.
-		label(_at(0.0, 0.0, 1.0) + Vector2(0, -170), "按 ↑ 跨！", 34, SUN, 1.0 + 0.08 * pulse(4.0))
+		readout(_at(0.0, 0.0, 1.0) + Vector2(0, -170), "按 ↑ 跨！", 34, SUN, 1.0 + 0.08 * pulse(4.0))
 	_draw_grade(walk)
 	_draw_streak()
 	if wild > 0.6 and _hanging() < 0.0:
@@ -203,7 +203,7 @@ func _draw_cue(walk: float) -> void:
 		_footprint(spot, s, tone, side, _roll(d))
 		if on:
 			draw_arc(spot, (22.0 + 70.0 * closing) * s, 0.0, TAU, 24, Color(SUN, 0.5 + 0.5 * (1.0 - closing)), 4.0)
-			label(spot + Vector2(0, -46 * s), "←" if side < 0 else "→", int(34 * s), SUN)
+			readout(spot + Vector2(0, -46 * s), "←" if side < 0 else "→", int(34 * s), SUN)
 
 
 func _footprint(at: Vector2, s: float, tone: Color, side: int, angle: float) -> void:
@@ -266,7 +266,7 @@ func _draw_grade(walk: float) -> void:
 func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak >= 4:
-		label(Vector2(1110, 230), "連踩 × %d" % streak, 26, SUN, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1110, 230), "連踩 × %d" % streak, 26, SUN, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -------------------------------------------------------------

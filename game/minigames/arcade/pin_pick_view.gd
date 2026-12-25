@@ -135,7 +135,7 @@ func _draw_guard(until: float, torch: float) -> void:
 	elif torch > 0.0:
 		draw_colored_polygon(PackedVector2Array([Vector2(110, 330), Vector2(1280, 150), Vector2(1280, 690), Vector2(110, 390)]), Color(1.0, 0.94, 0.76, 0.2 * torch))
 		glow(Vector2(110, 360), Vector2(130, 130), Color("#fff6dc"), torch)
-		label(Vector2(250, 420), "不要動", 44, RED)
+		readout(Vector2(250, 420), "不要動", 44, RED)
 
 
 func _draw_tally() -> void:

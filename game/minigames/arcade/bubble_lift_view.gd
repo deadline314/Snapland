@@ -65,8 +65,8 @@ func _draw_lift(index: int) -> void:
 	var bad: bool = room_left < int(state.weight)
 	var plate_at := Vector2(x, y + 56)
 	steel_plate(Rect2(plate_at - Vector2(66, 30), Vector2(132, 60)), Color("#10161b"), MINT if good else (Color("#7a3a36") if bad else Color("#3b4a53")))
-	label(plate_at + Vector2(0, -2), "差 %d" % room_left, 36, MINT if good else (RED if bad else BONE), 1.0 + 0.06 * pulse(2.0) * float(good), 1.0, false)
-	label(Vector2(x - 86, 204), ["←", "↑", "→"][index], 30, WARM)
+	readout(plate_at + Vector2(0, -2), "差 %d" % room_left, 36, MINT if good else (RED if bad else BONE), 1.0 + 0.06 * pulse(2.0) * float(good), 1.0, false)
+	readout(Vector2(x - 86, 204), ["←", "↑", "→"][index], 30, WARM)
 
 
 func _draw_load(load: Array, floor_at: Vector2) -> void:
@@ -135,8 +135,8 @@ func _draw_tips() -> void:
 		var at := Vector2(74, 470 + index * 46)
 		draw_circle(at, 17, SOOT)
 		draw_circle(at, 13, SYRUP if index < int(state.tips) else LEAD)
-	label(Vector2(74, 430), "↓ 倒掉", 22, BONE)
-	if int(state.streak) >= 2: label(Vector2(1196, 420), "連 %d 台" % int(state.streak), 34, GOLD, 1.0 + 0.2 * fade(state.word_at, 0.2))
+	readout(Vector2(74, 430), "↓ 倒掉", 22, BONE)
+	if int(state.streak) >= 2: readout(Vector2(1196, 420), "連 %d 台" % int(state.streak), 34, GOLD, 1.0 + 0.2 * fade(state.word_at, 0.2))
 
 
 ## The liftman was in it. He stays in the air for as long as he can.

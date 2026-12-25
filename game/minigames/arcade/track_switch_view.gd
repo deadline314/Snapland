@@ -317,7 +317,7 @@ func _draw_hero() -> void:
 func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(140, 236), "連續到站 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(140, 236), "連續到站 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -------------------------------------------------------------

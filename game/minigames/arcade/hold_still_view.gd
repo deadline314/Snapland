@@ -137,14 +137,19 @@ func _draw_viewfinder(phase: String, exposed: float, since: float) -> void:
 	var note := Vector2(196, 176)
 	match phase:
 		"frame":
-			label(note, "拿穩…快門要打開了", 22, PAPER, pop_in(since, 0.2))
+			readout(note, "拿穩…快門要打開了", 22, PAPER, pop_in(since, 0.2))
 		"expose":
-			draw_rect(Rect2(note.x - 112.0, note.y - 9.0, 18, 18), ROSE if pulse(1.0) > 0.4 else ROSE.darkened(0.4))
-			label(note + Vector2(14, 0), "還要曝光 %.1f 秒" % exposed, 22, PAPER)
+			aside(_draw_red_lamp.bind(note))
+			readout(note + Vector2(14, 0), "還要曝光 %.1f 秒" % exposed, 22, PAPER)
 			if not bool(state.get("lit", false)):
-				label(Vector2(640, 176), "不要按！", 30, ROSE, 1.0, 0.85)
+				readout(Vector2(640, 176), "不要按！", 30, ROSE, 1.0, 0.85)
 		"print":
-			label(note, "可以動了", 22, MINT)
+			readout(note, "可以動了", 22, MINT)
+
+
+## Flat: mark
+func _draw_red_lamp(note: Vector2) -> void:
+	pen.draw_rect(Rect2(note.x - 112.0, note.y - 9.0, 18, 18), ROSE if pulse(1.0) > 0.4 else ROSE.darkened(0.4))
 
 
 func _draw_camera(phase: String) -> void:
@@ -153,8 +158,8 @@ func _draw_camera(phase: String) -> void:
 	stamp(_cameras[slots], Vector2(0, CAMERA_TOP))
 	# The rule, always on the camera: what the real lamp looks and sounds like.
 	stamp(_lamp, Vector2(40, LAMP_Y - 26.0), 3.0)
-	label(Vector2(232, LAMP_Y - 12.0), "真的快門燈：圓形", 17, BODY, 1.0, 1.0, false)
-	label(Vector2(232, LAMP_Y + 12.0), "有相機圖示，會叮咚", 17, BODY, 1.0, 1.0, false)
+	readout(Vector2(232, LAMP_Y - 12.0), "真的快門燈：圓形", 17, BODY, 1.0, 1.0, false)
+	readout(Vector2(232, LAMP_Y + 12.0), "有相機圖示，會叮咚", 17, BODY, 1.0, 1.0, false)
 	if bool(state.get("lit", false)) and phase == "expose":
 		var at := Vector2(LAMP_XS[int(state.get("lamp_slot", 1)) % LAMP_XS.size()], LAMP_Y)
 		var glow := age(float(state.get("lamp_at", -99.0)))
@@ -165,7 +170,7 @@ func _draw_camera(phase: String) -> void:
 		label(at + Vector2(0, -62), "拍！", 34, REAL.lightened(0.2), pop_in(glow, 0.14))
 	var needed := int(state.get("lamps_needed", 1))
 	if needed > 1:
-		label(Vector2(1010, LAMP_Y), "曝光 %d / %d" % [int(state.get("lamps_done", 0)), needed], 20, PAPER)
+		readout(Vector2(1010, LAMP_Y), "曝光 %d / %d" % [int(state.get("lamps_done", 0)), needed], 20, PAPER)
 
 
 # --- Temptations ------------------------------------------------------------

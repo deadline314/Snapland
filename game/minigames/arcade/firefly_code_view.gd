@@ -74,9 +74,9 @@ func _draw_scene() -> void:
 	if phase == "dark":
 		_draw_blackout(since)
 	elif phase == "show":
-		label(READOUT + Vector2(0, 76), "看暗號…", 24, PAPER, 1.0, 0.9)
+		readout(READOUT + Vector2(0, 76), "看暗號…", 24, PAPER, 1.0, 0.9)
 	elif phase == "answer":
-		label(READOUT + Vector2(0, 76), "換你了！", 28, GLOW, pop_in(since, 0.2))
+		readout(READOUT + Vector2(0, 76), "換你了！", 28, GLOW, pop_in(since, 0.2))
 	vignette(0.55)
 
 
@@ -137,7 +137,7 @@ func _draw_double_tag(dir: int, since: float) -> void:
 	var into := since - float(state.get("lead_in", 0.6))
 	var index := int(floorf(into / beat))
 	if into >= 0.0 and index < code.size() and int(code[index].dir) == dir and bool(code[index].double):
-		label(SPOTS[dir] + Vector2(56, -40), "×2", 26, GLOW, pop_in(into - index * beat, 0.15))
+		readout(SPOTS[dir] + Vector2(56, -40), "×2", 26, GLOW, pop_in(into - index * beat, 0.15))
 
 
 ## The moth: grey, shapeless, flutters onto a cradle without lighting it.
@@ -176,7 +176,7 @@ func _draw_progress(phase: String) -> void:
 		if phase != "show" and bool(code[index].double):
 			draw_rect(Rect2(rect.position + Vector2(4, 14), Vector2(4, 4)), INK)
 			draw_rect(Rect2(rect.position + Vector2(12, 14), Vector2(4, 4)), INK)
-	label(Vector2(READOUT.x, y - 30.0), "暗號 %d 碼" % count, 20, PAPER)
+	readout(Vector2(READOUT.x, y - 30.0), "暗號 %d 碼" % count, 20, PAPER)
 
 
 ## Every light goes out; one firefly is left blinking in the dark, embarrassed.

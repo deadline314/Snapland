@@ -29,7 +29,7 @@ func _draw_backdrop() -> void:
 	Stage.sea(self, "mud", 0, 1280, func(_x_at: float) -> float: return GROUND - 26.0, 720, -_eye)
 	for mark in range(5, int(Driver.FAR) + 1, 5):
 		var at := _x(mark)
-		tag(Vector2(at, GROUND + 56), "%d" % mark, Color(STEEL, 0.75), 20)
+		aside(tag.bind(Vector2(at, GROUND + 56), "%d" % mark, Color(STEEL, 0.75), 20))
 
 
 func _draw_scene() -> void:
@@ -42,7 +42,7 @@ func _draw_scene() -> void:
 		var at := _x(float(state.chest))
 		glow(Vector2(at, GROUND - 40), Vector2(110, 80), WARM, 0.35 + 0.15 * pulse(0.7))
 		stand("safe_side", Vector2(at, GROUND + 6), 92.0)
-		tag(Vector2(at, GROUND - 118), "+%d" % Driver.CHEST_PAY, WARM, 28)
+		aside(tag.bind(Vector2(at, GROUND - 118), "+%d" % Driver.CHEST_PAY, WARM, 28))
 	var fall := fallen()
 	if fall < 0.0: _runner()
 	_sea()
@@ -67,7 +67,7 @@ func _flag(spot: float, worth: String, fresh: float) -> void:
 	var sway := 0.0 if reduced_motion else sin(now * 5.0 + spot) * 0.03
 	Stage.stand(self, "flag", Vector2(at + 14, GROUND + 6 - drop), 104.0)
 	if fresh < 0.4: glow(Vector2(at + 20, GROUND - 80), Vector2(60, 50), WARM, 0.8 * (1.0 - fresh / 0.4) + sway)
-	tag(Vector2(at + 6, GROUND - 112 - drop), worth, WARM, 22)
+	aside(tag.bind(Vector2(at + 6, GROUND - 112 - drop), worth, WARM, 22))
 	dust_puffs(Vector2(at, GROUND + 4), fresh - 0.1, 34.0)
 
 

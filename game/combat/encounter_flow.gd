@@ -111,13 +111,28 @@ func begin(id: String, opening := "", at := Vector3.INF, contract := "", board :
 		cut = Cut.new()
 		cut.opened.connect(_start)
 	if cut.get_parent() == null: main.ui.add_child(cut)
-	var picture := _screen()
-	var quick := _quick()
-	cut.freeze(picture, _walker_on_screen(), quick)
 	main.audio.play_sfx("encounter_snap")
+	if board or DisplayServer.get_name() == "headless": _cross(encounter)
+	else: _snap(encounter)
+	return true
+
+
+## The photo that burns away shows the park, not the signs and hints over it.
+## They leave the screen one frame early and the photo covers their place, so
+## nothing comes back in between and the park is not drawn twice.
+func _snap(encounter: Dictionary) -> void:
+	main.world.blocked = true
+	main.ui.hide()
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(main) or not is_inside_tree(): return
+	main.ui.show()
+	_cross(encounter)
+
+
+func _cross(encounter: Dictionary) -> void:
+	cut.freeze(_screen(), _walker_on_screen(), _quick())
 	_sleep()
 	_open(encounter)
-	return true
 
 
 func _title() -> String:

@@ -93,8 +93,8 @@ func _draw_umbrella(row: Dictionary) -> void:
 	var wobble := jitter(4.0 * maxf(0.0, strain - 0.55), 50.0)
 	lay("umbrella_%d" % (int(row.look) % 5), at + wobble, Driver.COVER * 2.1 * grown, at.y * 0.002 + int(row.look), Color(0.8, 0.79, 0.86))
 	if strain > 0.05:
-		draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, INK, 9.0) # flat: meter
-		draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, RED if strain > 0.6 else CYAN, 5.0) # flat: meter
+		aside(func() -> void: pen.draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, INK, 9.0)) # flat: meter
+		aside(func() -> void: pen.draw_arc(at + wobble, Driver.COVER + 6, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - strain), 40, RED if strain > 0.6 else CYAN, 5.0)) # flat: meter
 
 
 func _draw_player(alpha: float) -> void:

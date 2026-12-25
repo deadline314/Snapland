@@ -266,7 +266,7 @@ func _draw_hero() -> void:
 func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak >= 3:
-		label(Vector2(1140, 300), "連穿 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1140, 300), "連穿 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
 	# How many bars to the next skylight, as a little gauge of buds on the right post.
 	var every := int(state.get("skylight_every", 8))
 	var into := posmod(floori(float(state.get("tip_y", 0.0))), every)

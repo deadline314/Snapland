@@ -48,7 +48,7 @@ func _draw_scene() -> void:
 		_draw_window(index, y, str(looks[index]))
 	_draw_ground()
 	_draw_rope_and_player()
-	_draw_gauge()
+	aside(_draw_gauge)
 	rain(Rect2(0, 120, 1280, 600), 0.42 if bool(state.wet) else 0.18, -0.12, 1700.0)
 	if fade(state.crash_at, state.crash) > 0.0: label(Vector2(COLUMN, 236), "救命", 40, CREAM, pop_in(age(state.crash_at)))
 
@@ -139,14 +139,14 @@ func _draw_rope_and_player() -> void:
 ## Speed rail with the two limits that matter, and how much wall is left.
 func _draw_gauge() -> void:
 	var rail := Rect2(960, 360, 18, 250)
-	draw_rect(rail.grow(6), Color(TERM_PLATE, 0.92))
+	pen.draw_rect(rail.grow(6), Color(TERM_PLATE, 0.92))
 	var full := float(state.run)
 	var level := clampf(float(state.speed) / full, 0.0, 1.0)
 	var grab := float(state.grab_speed) / full
 	var tone := COLD if level <= grab else (WARM if level < 0.75 else RED)
-	draw_rect(Rect2(rail.position + Vector2(0, rail.size.y * (1.0 - level)), Vector2(rail.size.x, rail.size.y * level)), tone)
+	pen.draw_rect(Rect2(rail.position + Vector2(0, rail.size.y * (1.0 - level)), Vector2(rail.size.x, rail.size.y * level)), tone)
 	var mark := rail.end.y - rail.size.y * grab
-	draw_line(Vector2(rail.position.x - 8, mark), Vector2(rail.end.x + 8, mark), CREAM, 3.0)
-	draw_string(_font, Vector2(rail.end.x + 16, mark + 7), "拿得到、也站得穩", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CREAM)
-	draw_string(_font, Vector2(rail.end.x + 16, rail.position.y + 18), "會摔下去", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, RED)
-	draw_string(_font, Vector2(960, 650), "離地 %d 公尺" % maxi(0, ceili(float(state.ground) - float(state.depth))), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CREAM)
+	pen.draw_line(Vector2(rail.position.x - 8, mark), Vector2(rail.end.x + 8, mark), CREAM, 3.0)
+	pen.draw_string(_font, Vector2(rail.end.x + 16, mark + 7), "拿得到、也站得穩", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CREAM)
+	pen.draw_string(_font, Vector2(rail.end.x + 16, rail.position.y + 18), "會摔下去", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, RED)
+	pen.draw_string(_font, Vector2(960, 650), "離地 %d 公尺" % maxi(0, ceili(float(state.ground) - float(state.depth))), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CREAM)

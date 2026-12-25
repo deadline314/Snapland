@@ -57,7 +57,7 @@ func _draw_scene() -> void:
 	_draw_hero()
 	var streak := int(state.get("streak", 0))
 	if streak >= 3:
-		label(Vector2(1140, 640), "連擦 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1140, 640), "連擦 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 ## Feedback words sit on a top pane on the far side from what just happened,

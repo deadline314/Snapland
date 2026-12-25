@@ -21,6 +21,7 @@ const GEOMETRY_REVISION := 4
 const STREAMER_START_X: Array[float] = [154.0, 555.0, 947.0]
 const STREAMER_LENGTH: Array[float] = [188.0, 214.0, 176.0]
 const STREAMER_BASE_Y: Array[float] = [244.0, 299.0, 255.0]
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
@@ -37,6 +38,9 @@ const CREAM := Color("#f7efd9")
 const DEEP := Color("#1e3b4a")
 const TIDAL := Color("#7db7ac")
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _snapshot: Dictionary = {}
 var _phase := "playing"
 var _time_phase := "noon"
@@ -276,8 +280,12 @@ func _draw() -> void:
 	_draw_ring_backs()
 	_draw_tether_and_kite()
 	_draw_ring_fronts()
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	pen = sheet
 	_draw_flight_caption()
 	_draw_bottom_instruments()
+	pen = self
 
 func _draw_sky() -> void:
 	Stage.bay(self, Rect2(Vector2.ZERO, DESIGN_SIZE), 402.0, _time_phase)
@@ -411,8 +419,8 @@ func _polygon_bounds(points: PackedVector2Array) -> Rect2:
 	return Rect2(minimum, maximum - minimum)
 
 func _draw_vertical_arrow_head(tip: Vector2, flow_sign: float, color: Color) -> void:
-	draw_line(tip, tip + Vector2(-5.0, flow_sign * 8.0), color, 2.2, true)
-	draw_line(tip, tip + Vector2(5.0, flow_sign * 8.0), color, 2.2, true)
+	pen.draw_line(tip, tip + Vector2(-5.0, flow_sign * 8.0), color, 2.2, true)
+	pen.draw_line(tip, tip + Vector2(5.0, flow_sign * 8.0), color, 2.2, true)
 
 func _draw_tether_and_kite() -> void:
 	for segment in range(1, _tether_points.size()):
@@ -444,9 +452,9 @@ func _draw_flight_caption() -> void:
 		day_tint = CORAL
 	var backplate := _flight_caption_backplate_color(_time_phase)
 	if backplate.a > 0.0:
-		draw_rect(Rect2(82.0, 153.0, 332.0, 30.0), backplate, true)
+		pen.draw_rect(Rect2(82.0, 153.0, 332.0, 30.0), backplate, true)
 	var tint := _flight_caption_color(_time_phase, _phase, _event, day_tint)
-	draw_string(FontProfiles.current_font(), Vector2(91.0, 174.0), label, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 15, tint)
+	pen.draw_string(FontProfiles.current_font(), Vector2(91.0, 174.0), label, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 15, tint)
 
 func _flight_caption_backplate_color(time_phase: String) -> Color:
 	if time_phase == "dusk" or time_phase == "night":
@@ -468,75 +476,75 @@ func _flight_caption_color(time_phase: String, flight_phase: String, event: Stri
 		_: return Color("#fff7e5")
 
 func _draw_bottom_instruments() -> void:
-	Props.wood_panel(self, SHELF_RECT, _instrument_bg().lightened(0.06), true)
-	draw_string(FontProfiles.current_font(), Vector2(98.0, 660.0), "現在的風", HORIZONTAL_ALIGNMENT_LEFT, 70.0, 14, _instrument_text())
+	Props.wood_panel(pen, SHELF_RECT, _instrument_bg().lightened(0.06), true)
+	pen.draw_string(FontProfiles.current_font(), Vector2(98.0, 660.0), "現在的風", HORIZONTAL_ALIGNMENT_LEFT, 70.0, 14, _instrument_text())
 	_draw_actual_wind(Vector2(177.0, 668.0), _actual_wind)
-	draw_string(FontProfiles.current_font(), Vector2(358.0, 660.0), "1.25 秒後", HORIZONTAL_ALIGNMENT_LEFT, 115.0, 14, _instrument_text())
+	pen.draw_string(FontProfiles.current_font(), Vector2(358.0, 660.0), "1.25 秒後", HORIZONTAL_ALIGNMENT_LEFT, 115.0, 14, _instrument_text())
 	_draw_forecast_wind(Vector2(468.0, 668.0), _forecast_wind)
-	draw_string(FontProfiles.current_font(), Vector2(642.0, 660.0), "線張力", HORIZONTAL_ALIGNMENT_LEFT, 80.0, 14, _instrument_text())
+	pen.draw_string(FontProfiles.current_font(), Vector2(642.0, 660.0), "線張力", HORIZONTAL_ALIGNMENT_LEFT, 80.0, 14, _instrument_text())
 	_draw_tension_gauge()
-	draw_string(FontProfiles.current_font(), Vector2(883.0, 660.0), "線太緊，收線" if _tension_warning else "衝刺要看線", HORIZONTAL_ALIGNMENT_LEFT, 118.0, 14, _warning_text())
-	draw_string(FontProfiles.current_font(), Vector2(1024.0, 660.0), "備用線", HORIZONTAL_ALIGNMENT_LEFT, 56.0, 14, _instrument_text())
+	pen.draw_string(FontProfiles.current_font(), Vector2(883.0, 660.0), "線太緊，收線" if _tension_warning else "衝刺要看線", HORIZONTAL_ALIGNMENT_LEFT, 118.0, 14, _warning_text())
+	pen.draw_string(FontProfiles.current_font(), Vector2(1024.0, 660.0), "備用線", HORIZONTAL_ALIGNMENT_LEFT, 56.0, 14, _instrument_text())
 	for rescue_index in 2:
 		var dot := Vector2(1092.0 + float(rescue_index) * 34.0, 657.0)
 		var used := rescue_index < _rescues_used
-		Props.token(self, dot, 8.0, CORAL if used else OCHRE)
+		Props.token(pen, dot, 8.0, CORAL if used else OCHRE)
 		if not used:
-			draw_line(dot + Vector2(-3, 0), dot + Vector2(3, 0), Color(CREAM, 0.9), 1.3)
+			pen.draw_line(dot + Vector2(-3, 0), dot + Vector2(3, 0), Color(CREAM, 0.9), 1.3)
 
 func _draw_actual_wind(origin: Vector2, value: float) -> void:
 	var normalized := clampf(value / 185.0, -1.0, 1.0)
 	if absf(normalized) < 0.015:
-		draw_circle(origin, 3.0, Color(TIDAL, 0.98))
+		pen.draw_circle(origin, 3.0, Color(TIDAL, 0.98))
 		return
 	var direction := signf(normalized)
 	var end := wind_arrow_tip(origin, value)
-	draw_line(origin, end, Color(TIDAL, 0.98), 3.2, true)
+	pen.draw_line(origin, end, Color(TIDAL, 0.98), 3.2, true)
 	_draw_vertical_arrow_head(end, direction, Color(TIDAL, 0.98))
-	draw_line(origin + Vector2(-4.0, 9.0), origin + Vector2(4.0, 9.0), Color(PAPER, 0.35), 1.0)
+	pen.draw_line(origin + Vector2(-4.0, 9.0), origin + Vector2(4.0, 9.0), Color(PAPER, 0.35), 1.0)
 
 func _draw_forecast_wind(origin: Vector2, value: float) -> void:
 	var normalized := clampf(value / 185.0, -1.0, 1.0)
 	if absf(normalized) < 0.015:
-		draw_arc(origin, 3.0, 0.0, TAU, 20, Color(CORAL, 0.96), 1.6)
+		pen.draw_arc(origin, 3.0, 0.0, TAU, 20, Color(CORAL, 0.96), 1.6)
 		return
 	var direction := signf(normalized)
 	var end := wind_arrow_tip(origin, value)
 	_draw_dashed_line(origin, end, Color(CORAL, 0.96), 2.3, 5.0, 4.0)
 	_draw_vertical_arrow_head(end, direction, Color(CORAL, 0.96))
-	draw_line(origin + Vector2(-4.0, 9.0), origin + Vector2(4.0, 9.0), Color(PAPER, 0.35), 1.0)
+	pen.draw_line(origin + Vector2(-4.0, 9.0), origin + Vector2(4.0, 9.0), Color(PAPER, 0.35), 1.0)
 
 func _draw_tension_gauge() -> void:
 	var gauge := Rect2(714.0, 648.0, 150.0, 17.0)
 	# A brass-framed glass tube, filled from the left.
-	draw_rect(gauge.grow(4.0), Props.deepen(Props.BRASS))
-	draw_rect(gauge.grow(2.0), Props.BRASS)
-	draw_rect(Rect2(gauge.position - Vector2(2.0, 2.0), Vector2(gauge.size.x + 4.0, 2.0)), Props.lighten(Props.BRASS, 0.4))
-	draw_rect(gauge, Color("#12303c"), true)
+	pen.draw_rect(gauge.grow(4.0), Props.deepen(Props.BRASS))
+	pen.draw_rect(gauge.grow(2.0), Props.BRASS)
+	pen.draw_rect(Rect2(gauge.position - Vector2(2.0, 2.0), Vector2(gauge.size.x + 4.0, 2.0)), Props.lighten(Props.BRASS, 0.4))
+	pen.draw_rect(gauge, Color("#12303c"), true)
 	var fill := Rect2(gauge.position, Vector2(gauge.size.x * _tension, gauge.size.y))
-	draw_rect(fill, _tension_color(), true)
-	draw_rect(Rect2(fill.position, Vector2(fill.size.x, 3.0)), Props.lighten(_tension_color(), 0.45), true)
-	draw_rect(Rect2(fill.position + Vector2(0.0, fill.size.y - 3.0), Vector2(fill.size.x, 3.0)), Props.deepen(_tension_color(), 0.2), true)
+	pen.draw_rect(fill, _tension_color(), true)
+	pen.draw_rect(Rect2(fill.position, Vector2(fill.size.x, 3.0)), Props.lighten(_tension_color(), 0.45), true)
+	pen.draw_rect(Rect2(fill.position + Vector2(0.0, fill.size.y - 3.0), Vector2(fill.size.x, 3.0)), Props.deepen(_tension_color(), 0.2), true)
 	var risk_x := gauge.position.x + gauge.size.x * 0.78
-	draw_line(Vector2(risk_x, 645.0), Vector2(risk_x, 669.0), Color(CORAL, 0.98), 2.0, true)
+	pen.draw_line(Vector2(risk_x, 645.0), Vector2(risk_x, 669.0), Color(CORAL, 0.98), 2.0, true)
 	if _tension_warning:
-		draw_set_transform(Vector2(866.0, 657.0))
-		draw_colored_polygon(_warning_triangle, CORAL)
-		draw_line(Vector2(0, -4), Vector2(0, 2), CREAM, 1.5, true)
-		draw_circle(Vector2(0, 4), 0.8, CREAM)
-		draw_set_transform(Vector2.ZERO)
+		pen.draw_set_transform(Vector2(866.0, 657.0))
+		pen.draw_colored_polygon(_warning_triangle, CORAL)
+		pen.draw_line(Vector2(0, -4), Vector2(0, 2), CREAM, 1.5, true)
+		pen.draw_circle(Vector2(0, 4), 0.8, CREAM)
+		pen.draw_set_transform(Vector2.ZERO)
 		var risk_width := 150.0 * _tension_risk
-		draw_rect(Rect2(714.0, 671.0, risk_width, 3.0), CORAL, true)
+		pen.draw_rect(Rect2(714.0, 671.0, risk_width, 3.0), CORAL, true)
 
 func _draw_filled_arrow_head(tip: Vector2, direction: float, color: Color) -> void:
 	var side := 1.0 if direction >= 0.0 else -1.0
-	draw_line(tip, tip + Vector2(-side * 8.0, -5.0), color, 2.2, true)
-	draw_line(tip, tip + Vector2(-side * 8.0, 5.0), color, 2.2, true)
+	pen.draw_line(tip, tip + Vector2(-side * 8.0, -5.0), color, 2.2, true)
+	pen.draw_line(tip, tip + Vector2(-side * 8.0, 5.0), color, 2.2, true)
 
 func _draw_open_arrow_head(tip: Vector2, direction: float, color: Color) -> void:
 	var side := 1.0 if direction >= 0.0 else -1.0
-	draw_line(tip, tip + Vector2(-side * 8.0, -5.0), color, 1.8, true)
-	draw_line(tip, tip + Vector2(-side * 8.0, 5.0), color, 1.8, true)
+	pen.draw_line(tip, tip + Vector2(-side * 8.0, -5.0), color, 1.8, true)
+	pen.draw_line(tip, tip + Vector2(-side * 8.0, 5.0), color, 1.8, true)
 
 func _draw_dashed_line(start: Vector2, finish: Vector2, color: Color, width: float, dash: float, gap: float) -> void:
 	var vector := finish - start
@@ -545,7 +553,7 @@ func _draw_dashed_line(start: Vector2, finish: Vector2, color: Color, width: flo
 	var offset := 0.0
 	while offset < total:
 		var last := minf(offset + dash, total)
-		draw_line(start + direction * offset, start + direction * last, color, width, true)
+		pen.draw_line(start + direction * offset, start + direction * last, color, width, true)
 		offset += dash + gap
 
 func _quadratic(a: Vector2, control: Vector2, b: Vector2, t: float) -> Vector2:

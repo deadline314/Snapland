@@ -44,7 +44,7 @@ func _draw_scene() -> void:
 	else:
 		var focus := Vector2(749, 607)
 		panel(Rect2(focus - Vector2(124, 25), Vector2(248, 53)), "lacquer", INDIGO, GILT)
-		label(focus, "開雨" if state.open else "停雨", 25, ROSE if state.warning > 0.3 else MINT)
+		readout(focus, "開雨" if state.open else "停雨", 25, ROSE if state.warning > 0.3 else MINT)
 		draw_arc(focus + Vector2(88, 0), 17, -PI * 0.5, -PI * 0.5 + TAU * state.cue_phase, 27, GOLD, 4)
 	_pump()
 

@@ -69,7 +69,7 @@ func _draw_scene() -> void:
 		_draw_ring_burst(Vector2(HORIZON.x + x, NEAR_Y - 30.0), age(float(last.at)))
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(170, 200), "連穿 ×%d" % streak, 24, GOLD)
+		readout(Vector2(170, 200), "連穿 ×%d" % streak, 24, GOLD)
 
 
 func _scale(depth: float) -> float:

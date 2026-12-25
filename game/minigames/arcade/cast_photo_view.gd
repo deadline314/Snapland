@@ -59,7 +59,7 @@ func _draw_scene() -> void:
 		label(STAND, "謝幕合照　%02d 人" % total, 26, LACQUER, 1, 1, false)
 	else:
 		var cue := "拍！" if ready else "準備"
-		marquee(Vector2(640, 183), "%s　%d / %d" % [cue, state.ready_total, total], 257, edge, 26)
+		aside(marquee.bind(Vector2(640, 183), "%s　%d / %d" % [cue, state.ready_total, total], 257, edge, 26))
 		actor(Vector2(1129, 607), 3.16, &"left", "plain", 0, false)
 		_camera(Vector2(1063, 531))
 

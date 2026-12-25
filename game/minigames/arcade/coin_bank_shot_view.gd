@@ -100,7 +100,7 @@ func _draw_coin(coin: Dictionary) -> void:
 		if Driver.EDGE - place.y < float(row[0]):
 			worth = int(row[1])
 			break
-	if bool(coin.mine) and worth > 0 and absf(float(coin.vz)) < 4.0: label(at + Vector2(0, -flat - 20), str(worth), 24 if worth < 100 else 32, GOLD if worth == 100 else CREAM)
+	if bool(coin.mine) and worth > 0 and absf(float(coin.vz)) < 4.0: readout(at + Vector2(0, -flat - 20), str(worth), 24 if worth < 100 else 32, GOLD if worth == 100 else CREAM)
 
 
 ## The coin under his thumb, and how hard he means to push it.
@@ -116,11 +116,11 @@ func _draw_push() -> void:
 	Stage.stand(self, "fist_flick", thumb + Vector2(0, 132), 156.0)
 	if str(state.phase) != "load": return
 	var bar := Rect2(at.x + 92, 456, 26, 190)
-	draw_rect(bar.grow(5), INK) # flat: meter
-	draw_rect(bar, Color("#1b222c")) # flat: meter
+	aside(func() -> void: pen.draw_rect(bar.grow(5), INK)) # flat: meter
+	aside(func() -> void: pen.draw_rect(bar, Color("#1b222c"))) # flat: meter
 	var part := clampf(push / 1.3, 0.0, 1.0)
-	draw_rect(Rect2(bar.position + Vector2(0, bar.size.y * (1.0 - part)), Vector2(bar.size.x, bar.size.y * part)), GOLD.lerp(RED, smoothstep(0.75, 1.1, push))) # flat: meter
-	draw_line(Vector2(bar.position.x - 6, bar.end.y - bar.size.y / 1.3), Vector2(bar.end.x + 6, bar.end.y - bar.size.y / 1.3), RED, 3.0) # flat: meter
+	aside(func() -> void: pen.draw_rect(Rect2(bar.position + Vector2(0, bar.size.y * (1.0 - part)), Vector2(bar.size.x, bar.size.y * part)), GOLD.lerp(RED, smoothstep(0.75, 1.1, push)))) # flat: meter
+	aside(func() -> void: pen.draw_line(Vector2(bar.position.x - 6, bar.end.y - bar.size.y / 1.3), Vector2(bar.end.x + 6, bar.end.y - bar.size.y / 1.3), RED, 3.0)) # flat: meter
 
 
 ## Six coins in a row: whose turn it is.
@@ -129,5 +129,5 @@ func _draw_turns() -> void:
 		var mine := index % 2 == 1
 		var at := Vector2(1090 + index % 6 * 28, 196)
 		Stage.lay(self, "coin", at, 25.0, 0.0, false, (Color("#ffc05a") if mine else Color("#aebac6")) if index >= int(state.turn) else Color(0.25, 0.27, 0.32))
-	if str(state.phase) in ["aim", "load"]: label(Vector2(1160, 226), "換你", 22, GOLD)
-	elif str(state.phase) == "his": label(Vector2(1160, 226), "換他推", 22, STEEL)
+	if str(state.phase) in ["aim", "load"]: readout(Vector2(1160, 226), "換你", 22, GOLD)
+	elif str(state.phase) == "his": readout(Vector2(1160, 226), "換他推", 22, STEEL)

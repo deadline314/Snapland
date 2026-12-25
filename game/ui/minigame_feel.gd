@@ -11,6 +11,7 @@ extends Control
 ## the time handed to the game, so the round clock and the rules hold together.
 ## With reduced motion nothing moves or stops: glow, numbers and sound remain.
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Rumble := preload("res://game/ui/pad_rumble.gd")
 const DATA := "res://game/data/minigame_feel.json"
@@ -92,6 +93,8 @@ var _offer := ""
 var _offer_tone := HIT
 var _offer_age := 9.0
 var _live_pop: Pop
+## Points, streaks and the verdict go on a sheet that photos leave out.
+var _pen: CanvasItem = self
 var _numerals: Font
 var _display: Font
 
@@ -102,6 +105,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index in POPS: _pops.append(Pop.new())
 	for index in PUFFS: _puffs.append(Speck.new())
+	PhotoSheet.over(self, _paint_sheet)
 
 
 static func table() -> Dictionary:
@@ -364,8 +368,34 @@ func _draw() -> void:
 	var factor := minf(size.x / DESIGN.x, size.y / DESIGN.y)
 	if factor <= 0.0: return
 	var origin := (size - DESIGN * factor) * 0.5
+	_draw_pops(origin, factor, true)
+	for speck in _puffs:
+		if speck.age >= PUFF_SECONDS: continue
+		draw_set_transform(origin + speck.at * factor, 0.0, Vector2.ONE * factor)
+		var side := 5.0 + 12.0 * speck.age / PUFF_SECONDS
+		draw_rect(Rect2(-side * 0.5, -side * 0.5, side, side), Color(COLD, 0.55 * (1.0 - speck.age / PUFF_SECONDS)))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	var factor := minf(size.x / DESIGN.x, size.y / DESIGN.y)
+	if _numerals == null or factor <= 0.0: return
+	var origin := (size - DESIGN * factor) * 0.5
+	_pen = sheet
+	_draw_pops(origin, factor, false)
+	if streak >= 3 and _streak_age < 2.0:
+		var heat := clampf(float(streak) / 20.0, 0.0, 1.0)
+		var bump := 1.0 + (0.45 * exp(-_streak_age * 12.0) if moving() else 0.0)
+		_stamp("連中 %d" % streak, origin, factor, Vector2(976, 146), 24, COLD.lerp(HIT, heat), bump, 1.0 - smoothstep(1.5, 2.0, _streak_age), _display)
+	if not _offer.is_empty() and _verdict.is_empty(): _draw_offer(origin, factor)
+	if not _verdict.is_empty(): _draw_verdict(origin, factor)
+	_pen = self
+
+
+## Words such as 好險 are part of the fun and stay in photos; numbers are not.
+func _draw_pops(origin: Vector2, factor: float, words: bool) -> void:
 	for pop in _pops:
-		if pop.age >= POP_SECONDS: continue
+		if pop.age >= POP_SECONDS or pop.text.begins_with("好") != words: continue
 		var t := pop.age / POP_SECONDS
 		var grow := 1.0
 		var rise := 0.0
@@ -373,66 +403,54 @@ func _draw() -> void:
 			grow = 1.0 + 0.7 * exp(-pop.age * 16.0) * cos(pop.age * 22.0)
 			rise = -46.0 * (1.0 - pow(1.0 - t, 3.0))
 		_stamp(pop.text, origin, factor, pop.at + Vector2(0, rise), roundi(26.0 + 12.0 * minf(pop.weight, 1.6)), pop.color, grow, 1.0 - smoothstep(0.62, 1.0, t))
-	if streak >= 3 and _streak_age < 2.0:
-		var heat := clampf(float(streak) / 20.0, 0.0, 1.0)
-		var bump := 1.0 + (0.45 * exp(-_streak_age * 12.0) if moving() else 0.0)
-		_stamp("連中 %d" % streak, origin, factor, Vector2(976, 146), 24, COLD.lerp(HIT, heat), bump, 1.0 - smoothstep(1.5, 2.0, _streak_age), _display)
-	for speck in _puffs:
-		if speck.age >= PUFF_SECONDS: continue
-		draw_set_transform(origin + speck.at * factor, 0.0, Vector2.ONE * factor)
-		var side := 5.0 + 12.0 * speck.age / PUFF_SECONDS
-		draw_rect(Rect2(-side * 0.5, -side * 0.5, side, side), Color(COLD, 0.55 * (1.0 - speck.age / PUFF_SECONDS)))
-	if not _offer.is_empty() and _verdict.is_empty(): _draw_offer(origin, factor)
-	if not _verdict.is_empty(): _draw_verdict(origin, factor)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_offer(origin: Vector2, factor: float) -> void:
 	var extent := _display.get_string_size(_offer, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	var grow := 1.0 + (0.35 * exp(-_offer_age * 14.0) if moving() else 0.0)
-	draw_set_transform(origin + Vector2(800, 100) * factor, 0.0, Vector2.ONE * factor * grow)
+	_pen.draw_set_transform(origin + Vector2(800, 100) * factor, 0.0, Vector2.ONE * factor * grow)
 	var plate := Rect2(-extent.x * 0.5 - 20.0, -21.0, extent.x + 40.0, 42.0)
-	draw_rect(plate, Color(INK, 0.9))
-	draw_rect(plate, _offer_tone, false, 2.0)
-	draw_rect(Rect2(plate.position, Vector2(6, plate.size.y)), _offer_tone)
-	draw_string(_display, Vector2(-extent.x * 0.5 + 2.0, 9.0), _offer, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, _offer_tone)
+	_pen.draw_rect(plate, Color(INK, 0.9))
+	_pen.draw_rect(plate, _offer_tone, false, 2.0)
+	_pen.draw_rect(Rect2(plate.position, Vector2(6, plate.size.y)), _offer_tone)
+	_pen.draw_string(_display, Vector2(-extent.x * 0.5 + 2.0, 9.0), _offer, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, _offer_tone)
 
 
 ## Lights down, then one rubber stamp, slightly crooked, with grit thrown out.
 func _draw_verdict(origin: Vector2, factor: float) -> void:
 	var landed := clampf(_verdict_age / 0.13, 0.0, 1.0)
 	var tone := MEDALS[_verdict_tier] if _verdict_tier > 0 else MISS
-	draw_set_transform(Vector2.ZERO)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.62 * smoothstep(0.0, 0.1, _verdict_age)))
+	_pen.draw_set_transform(Vector2.ZERO)
+	_pen.draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.62 * smoothstep(0.0, 0.1, _verdict_age)))
 	var grow := lerpf(2.6, 1.0, landed * landed)
 	var centre := origin + Vector2(640, 366) * factor
-	draw_set_transform(centre, deg_to_rad(-5.0), Vector2.ONE * factor * grow)
+	_pen.draw_set_transform(centre, deg_to_rad(-5.0), Vector2.ONE * factor * grow)
 	var extent := _display.get_string_size(_verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, 96)
 	var frame := Rect2(-extent.x * 0.5 - 34.0, -74.0, extent.x + 68.0, 148.0)
-	draw_rect(frame, Color(INK, 0.8 * landed))
-	draw_rect(frame, Color(tone, landed), false, 7.0)
-	draw_rect(frame.grow(-13.0), Color(tone, 0.6 * landed), false, 2.0)
-	draw_string(_display, Vector2(-extent.x * 0.5, 35.0), _verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, 96, Color(tone, landed))
+	_pen.draw_rect(frame, Color(INK, 0.8 * landed))
+	_pen.draw_rect(frame, Color(tone, landed), false, 7.0)
+	_pen.draw_rect(frame.grow(-13.0), Color(tone, 0.6 * landed), false, 2.0)
+	_pen.draw_string(_display, Vector2(-extent.x * 0.5, 35.0), _verdict, HORIZONTAL_ALIGNMENT_LEFT, -1, 96, Color(tone, landed))
 	# Worn patches in the stamp ink.
 	for index in 26:
 		var key := float(index) * 5.17
 		var spot := Vector2(fposmod(sin(key) * 913.7, 1.0), fposmod(sin(key * 2.3) * 517.1, 1.0)) * frame.size + frame.position
-		draw_rect(Rect2(spot.floor(), Vector2(3 + index % 5, 2 + index % 3)), Color(INK, 0.75 * landed))
+		_pen.draw_rect(Rect2(spot.floor(), Vector2(3 + index % 5, 2 + index % 3)), Color(INK, 0.75 * landed))
 	if landed < 1.0 or not moving(): return
 	var since := _verdict_age - 0.13
-	draw_set_transform(centre, 0.0, Vector2.ONE * factor)
+	_pen.draw_set_transform(centre, 0.0, Vector2.ONE * factor)
 	for index in 34:
 		var key := float(index) * 7.31
 		var aim := Vector2.from_angle(fposmod(sin(key) * 431.3, 1.0) * TAU) * Vector2(1.5, 0.9)
 		var flown := aim * (150.0 + fposmod(sin(key * 3.1) * 77.7, 1.0) * 330.0) * (1.0 - exp(-since * 4.5)) + Vector2(0, 260.0 * since * since)
-		draw_rect(Rect2((aim * 90.0 + flown).floor(), Vector2(3 + index % 4, 3)), Color(tone, 1.0 - smoothstep(0.35, 0.8, since)))
+		_pen.draw_rect(Rect2((aim * 90.0 + flown).floor(), Vector2(3 + index % 4, 3)), Color(tone, 1.0 - smoothstep(0.35, 0.8, since)))
 
 
 func _stamp(text: String, origin: Vector2, factor: float, at: Vector2, font_size: int, color: Color, grow: float, alpha: float, face: Font = null) -> void:
 	var font := face if face != null else (_numerals if not text.begins_with("好") else _display)
 	if font == null or alpha <= 0.0: return
 	var extent := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	draw_set_transform(origin + at * factor, 0.0, Vector2.ONE * factor * grow)
+	_pen.draw_set_transform(origin + at * factor, 0.0, Vector2.ONE * factor * grow)
 	var base := Vector2(-extent.x * 0.5, font_size * 0.36)
-	draw_string_outline(font, base + Vector2(2, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 9, Color(INK, alpha))
-	draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, alpha))
+	_pen.draw_string_outline(font, base + Vector2(2, 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 9, Color(INK, alpha))
+	_pen.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, alpha))

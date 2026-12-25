@@ -26,6 +26,7 @@ const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const PaperMotion := preload("res://game/ui/paper_motion.gd")
 const Collage := preload("res://game/ui/collage_kit.gd")
+const PhotoSheet := preload("res://game/ui/photo_sheet.gd")
 const HudArt := preload("res://game/ui/hud_collage.gd")
 ## Rail keys: icon and hint.
 const RAIL_STUBS := {"DetailsButton": ["task", "看這一局怎麼算分"], "HelpButton": ["help", "重看操作教學"], "PauseButton": ["pause", "暫停這一局"]}
@@ -85,6 +86,8 @@ var _layout_refresh_pending := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Photos of the round show none of this, except funny words on the slip.
+	child_entered_tree.connect(func(part: Node) -> void: PhotoSheet.keep_out(part))
 	_build_header()
 	_build_feedback()
 	_build_pause_layer()
@@ -127,6 +130,7 @@ func set_state(state: Dictionary) -> void:
 	_sync_art(state, title_before, ticket_before)
 	var message := str(state.get("feedback_text", ""))
 	_feedback.visible = not message.is_empty()
+	_feedback.visibility_layer = 1 if bool(state.get("feedback_in_photo", false)) else PhotoSheet.LAYER
 	_feedback_label.text = message
 	var feedback_width := clampf(float(state.get("feedback_width", 540.0)), 230.0, 540.0)
 	_feedback_label.custom_minimum_size.x = feedback_width - 30.0

@@ -4,6 +4,7 @@ class_name MelodyMemoryView
 signal note_requested(index: int)
 signal replay_requested
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
@@ -33,6 +34,9 @@ const SECONDARY_KEYS: Array[String] = ["A", "S", "D", "F"]
 const PHASES: Array[String] = ["dawn", "noon", "dusk", "night"]
 const REPLAY_RECT := Rect2(1080, 586, 150, 58)
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _snapshot: Dictionary = {}
 var _time_of_day := "noon"
 var _reduced_motion := false
@@ -248,9 +252,15 @@ func _draw() -> void:
 	_draw_pier_silhouette(ink.darkened(0.22))
 	_draw_harbor_table(paper, ink, wood, brass)
 	_draw_music_roll(paper, ink, brass, teal, wood)
-	_draw_phase_steps(ink, brass, teal)
 	_draw_instruments(ink, paper, brass, teal, coral, wood)
-	_draw_controls(ink, paper, coral)
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	var colors := _palette()
+	pen = sheet
+	_draw_phase_steps(colors.ink, colors.brass, colors.teal)
+	_draw_instrument_keys()
+	_draw_controls(colors.ink, colors.paper, colors.coral)
+	pen = self
 
 func _palette() -> Dictionary:
 	match _time_of_day:
@@ -364,12 +374,16 @@ func _draw_instruments(ink: Color, paper: Color, brass: Color, teal: Color, cora
 				2: _draw_wood_block(center, fill, ink, brass, wood)
 				3: _draw_harbor_drum(center, fill, ink, brass, coral)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		# Each name plate is a physical key that sinks while its cue sounds.
+
+## Each name plate is a physical key that sinks while its cue sounds.
+func _draw_instrument_keys() -> void:
+	for index in range(4):
+		var active := cue_is_visible(index)
 		var box: Rect2 = instrument_label_bounds(index)
 		var sink := 6.0 if active else 0.0
-		Props.key_cap(self, box, active, true, Color("#1f4c5a"))
-		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 18 + sink), Prompts.pick(KEY_LABELS[index], PAD_LABELS[index]) + "  " + INSTRUMENT_NAMES[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 16, Color("#f4eedc"))
-		draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 35 + sink), Prompts.pick("或按 " + SECONDARY_KEYS[index], "搖桿或十字鍵"), HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 12, Color("#c7dbd4"))
+		Props.key_cap(pen, box, active, true, Color("#1f4c5a"))
+		pen.draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 18 + sink), Prompts.pick(KEY_LABELS[index], PAD_LABELS[index]) + "  " + INSTRUMENT_NAMES[index], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 16, Color("#f4eedc"))
+		pen.draw_string(FontProfiles.current_font(), Vector2(box.position.x + 8, box.position.y + 35 + sink), Prompts.pick("或按 " + SECONDARY_KEYS[index], "搖桿或十字鍵"), HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 16, 12, Color("#c7dbd4"))
 
 ## Offset, tilt and scale for one instrument this frame (identity when motion is reduced).
 func _instrument_motion(index: int, active: bool) -> Dictionary:
@@ -448,34 +462,34 @@ func _draw_controls(ink: Color, paper: Color, coral: Color) -> void:
 	var phrase_no := int(_snapshot.get("phrase_number", 1))
 	var phrase_total := int(_snapshot.get("phrase_count", 3))
 	var completed := int(_snapshot.get("completed_phrases", 0))
-	Props.metal_plate(self, Rect2(190, 592, 230, 39), ui_ink, false)
-	draw_string(FontProfiles.current_font(), Vector2(199, 609), "樂句 %d / %d" % [phrase_no, phrase_total], HORIZONTAL_ALIGNMENT_LEFT, 112, 14, ivory)
+	Props.metal_plate(pen, Rect2(190, 592, 230, 39), ui_ink, false)
+	pen.draw_string(FontProfiles.current_font(), Vector2(199, 609), "樂句 %d / %d" % [phrase_no, phrase_total], HORIZONTAL_ALIGNMENT_LEFT, 112, 14, ivory)
 	for dot in range(phrase_total):
 		var color := Color("#71c7b5") if dot < completed else Color("#607986")
-		Props.token(self, Vector2(324 + dot * 28, 611), 7, color)
+		Props.token(pen, Vector2(324 + dot * 28, 611), 7, color)
 	# Session shows last_event as a brief HUD toast. Keep this persistent stage
 	# strip useful after that toast fades without repeating the same sentence.
 	var message := _stage_feedback_message()
-	Props.block_shadow(self, Rect2(168, 331, 924, 27), Vector2(3.0, 4.0), 0.35)
-	Props.metal_plate(self, Rect2(168, 331, 924, 27), ui_ink, false)
-	draw_string(FontProfiles.current_font(), Vector2(177, 350), message, HORIZONTAL_ALIGNMENT_CENTER, 900, 17, ivory)
-	Props.metal_plate(self, Rect2(198, 146, 228, 25), ui_ink, false)
-	draw_string(FontProfiles.current_font(), Vector2(202, 165), _phase_label(), HORIZONTAL_ALIGNMENT_LEFT, 216, 18, ivory)
+	Props.block_shadow(pen, Rect2(168, 331, 924, 27), Vector2(3.0, 4.0), 0.35)
+	Props.metal_plate(pen, Rect2(168, 331, 924, 27), ui_ink, false)
+	pen.draw_string(FontProfiles.current_font(), Vector2(177, 350), message, HORIZONTAL_ALIGNMENT_CENTER, 900, 17, ivory)
+	Props.metal_plate(pen, Rect2(198, 146, 228, 25), ui_ink, false)
+	pen.draw_string(FontProfiles.current_font(), Vector2(202, 165), _phase_label(), HORIZONTAL_ALIGNMENT_LEFT, 216, 18, ivory)
 	if phase == "active" and bool(_snapshot.get("replay_available", false)):
 		# Replay is a kit key cap at the same rect; it greys out between turns.
-		Props.key_cap(self, REPLAY_RECT, false)
-		Props.icon(self, "replay", REPLAY_RECT.position + Vector2(28, 25), Color("#ffc66d"), 3.0)
-		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 48, REPLAY_RECT.position.y + 32), Prompts.pick("重聽 %d/%d", "X 重聽 %d/%d") % [int(_snapshot.get("replay_count", 0)), int(_snapshot.get("replay_limit", 2))], HORIZONTAL_ALIGNMENT_LEFT, 95, 17, ivory)
+		Props.key_cap(pen, REPLAY_RECT, false)
+		Props.icon(pen, "replay", REPLAY_RECT.position + Vector2(28, 25), Color("#ffc66d"), 3.0)
+		pen.draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 48, REPLAY_RECT.position.y + 32), Prompts.pick("重聽 %d/%d", "X 重聽 %d/%d") % [int(_snapshot.get("replay_count", 0)), int(_snapshot.get("replay_limit", 2))], HORIZONTAL_ALIGNMENT_LEFT, 95, 17, ivory)
 	else:
-		Props.key_cap(self, REPLAY_RECT, false, false)
-		draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 10, REPLAY_RECT.position.y + 32), "重聽（換你敲時）", HORIZONTAL_ALIGNMENT_CENTER, 130, 14, Color("#a7b8b6"))
+		Props.key_cap(pen, REPLAY_RECT, false, false)
+		pen.draw_string(FontProfiles.current_font(), Vector2(REPLAY_RECT.position.x + 10, REPLAY_RECT.position.y + 32), "重聽（換你敲時）", HORIZONTAL_ALIGNMENT_CENTER, 130, 14, Color("#a7b8b6"))
 	# The "pitch + rhythm" legend plate is gone: the tutorial says it, and the
 	# stage strip above the instruments already names what to listen for.
-	Props.metal_plate(self, Rect2(682, 603, 362, 28), ui_ink, false)
-	draw_string(FontProfiles.current_font(), Vector2(690, 622), "敲錯 %d   精準 %d" % [int(_snapshot.get("error_count", 0)), int(_snapshot.get("precise_notes", 0))], HORIZONTAL_ALIGNMENT_RIGHT, 346, 14, ivory)
+	Props.metal_plate(pen, Rect2(682, 603, 362, 28), ui_ink, false)
+	pen.draw_string(FontProfiles.current_font(), Vector2(690, 622), "敲錯 %d   精準 %d" % [int(_snapshot.get("error_count", 0)), int(_snapshot.get("precise_notes", 0))], HORIZONTAL_ALIGNMENT_RIGHT, 346, 14, ivory)
 	if _reduced_motion:
-		Props.metal_plate(self, Rect2(974, 146, 220, 25), ui_ink, false)
-		draw_string(FontProfiles.current_font(), Vector2(973, 163), "音符圖示", HORIZONTAL_ALIGNMENT_RIGHT, 220, 14, ivory)
+		Props.metal_plate(pen, Rect2(974, 146, 220, 25), ui_ink, false)
+		pen.draw_string(FontProfiles.current_font(), Vector2(973, 163), "音符圖示", HORIZONTAL_ALIGNMENT_RIGHT, 220, 14, ivory)
 
 func _stage_feedback_message() -> String:
 	match str(_snapshot.get("phase", "listen")):
@@ -515,15 +529,15 @@ func _draw_phase_steps(ink: Color, brass: Color, teal: Color) -> void:
 	for index in labels.size():
 		var chip := Rect2(560.0 + float(index) * 96.0, 146.0, 88.0, 25.0)
 		var active := index == current
-		Props.metal_plate(self, chip, teal if active else Color("#1a3644"), false)
-		draw_string(FontProfiles.current_font(), chip.position + Vector2(0.0, 18.0), "%d %s" % [index + 1, labels[index]], HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 14, Color("#f4eedc") if active else Color("#a7b8b6"))
+		Props.metal_plate(pen, chip, teal if active else Color("#1a3644"), false)
+		pen.draw_string(FontProfiles.current_font(), chip.position + Vector2(0.0, 18.0), "%d %s" % [index + 1, labels[index]], HORIZONTAL_ALIGNMENT_CENTER, chip.size.x, 14, Color("#f4eedc") if active else Color("#a7b8b6"))
 	var slots := memory_slots()
 	for slot in slots.x:
 		var center := Vector2(250.0 + float(slot) * 62.0, 245.0)
-		Props.token(self, center, 15.0, brass)
-		Props.token(self, center, 12.0, Color("#102b3a") if slot >= slots.y else teal)
+		Props.token(pen, center, 15.0, brass)
+		Props.token(pen, center, 12.0, Color("#102b3a") if slot >= slots.y else teal)
 		if slot >= slots.y:
-			draw_string(FontProfiles.current_font(), center + Vector2(-8.0, 6.0), "?", HORIZONTAL_ALIGNMENT_CENTER, 16, 16, Color("#f4eedc"))
+			pen.draw_string(FontProfiles.current_font(), center + Vector2(-8.0, 6.0), "?", HORIZONTAL_ALIGNMENT_CENTER, 16, 16, Color("#f4eedc"))
 
 func _phase_label() -> String:
 	match str(_snapshot.get("phase", "listen")):

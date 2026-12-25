@@ -74,15 +74,8 @@ func _draw() -> void:
 	_draw_backdrop()
 	_draw_scene()
 	draw_set_transform(Vector2.ZERO)
-	if not bool(state.get("photo_ready", false)):
-		_draw_medal_strip()
-		_draw_hint()
-		_draw_word()
-	var stage := str(state.get("stage", "play"))
-	if stage == "ready":
-		_draw_ready_banner()
-	elif stage != "play":
-		_draw_closing_card()
+	if not bool(state.get("photo_ready", false)): _draw_word()
+	aside(_draw_readouts)
 
 
 # --- Backdrop ---------------------------------------------------------------
@@ -185,7 +178,7 @@ func _draw_scene() -> void:
 	_draw_raft()
 	_draw_rope()
 	_draw_fog()
-	_draw_gap_gauge()
+	aside(_draw_gap_gauge)
 	_draw_postcard()
 
 
@@ -414,10 +407,10 @@ func _draw_gap_gauge() -> void:
 	var rect := Rect2(380, 172, 520, 18)
 	panel(rect.grow(4.0), "groove", Color("#3a2433"))
 	var fill := 1.0 - clampf(gap / 760.0, 0.0, 1.0)
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x * fill, rect.size.y)), WITH if bool(state.get("in_reach", false)) else Color("#e9d7a6"))
+	pen.draw_rect(Rect2(rect.position, Vector2(rect.size.x * fill, rect.size.y)), WITH if bool(state.get("in_reach", false)) else Color("#e9d7a6"))
 	label(Vector2(rect.position.x - 40.0, rect.get_center().y), "木筏", 18, CREAM)
 	label(Vector2(rect.end.x + 40.0, rect.get_center().y), "錨錨", 18, CREAM)
-	label(Vector2(rect.get_center().x, rect.end.y + 18.0), "還差 %d 公尺" % roundi(gap / 20.0), 18, CREAM)
+	readout(Vector2(rect.get_center().x, rect.end.y + 18.0), "還差 %d 公尺" % roundi(gap / 20.0), 18, CREAM)
 
 
 ## Out of time: 錨錨 sails off, a wave flips the raft, and a postcard arrives.

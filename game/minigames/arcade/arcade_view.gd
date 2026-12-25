@@ -19,6 +19,7 @@ const Collage = preload("res://game/ui/collage_kit.gd")
 ## Shared feedback-word lettering (two-tone outline, pop and squash).
 const Caption = preload("res://game/ui/caption_style.gd")
 const RoundDriver = preload("res://game/minigames/arcade/arcade_driver.gd")
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const DESIGN := Vector2(1280, 720)
 ## Dusky plum the circus sprites' shadows lean toward.
 const SPRITE_SHADE := Color(0.05, 0.02, 0.09)
@@ -65,12 +66,17 @@ var _font: Font
 var _display: Font
 var _digits: Font
 var player_art := Visitor.new()
+## Where the drawing helpers draw: this picture, or the sheet photos leave out.
+var pen: CanvasItem = self
+var _asides: Array[Callable] = []
+var _painted := false
 
 
 func _init() -> void:
 	size = DESIGN
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	PhotoSheet.over(self, _paint_sheet)
 
 
 ## Bound before _ready so a view can prepare poses without a second copy
@@ -84,6 +90,7 @@ func present(next_state: Dictionary, reduced: bool) -> void:
 	reduced_motion = reduced
 	now = float(state.get("clock", 0.0))
 	queue_redraw()
+	_asides.clear()
 
 
 func _draw() -> void:
@@ -96,14 +103,39 @@ func _draw() -> void:
 	if _airy: StageSets.air(self, now, reduced_motion)
 	_draw_scene()
 	draw_set_transform(Vector2.ZERO)
-	_draw_medal_strip()
-	_draw_hint()
 	_draw_word()
+	aside(_draw_readouts)
+
+
+## What only the player needs: photos of the round do not show it.
+func _draw_readouts() -> void:
+	if not bool(state.get("photo_ready", false)):
+		_draw_medal_strip()
+		_draw_hint()
 	var stage := str(state.get("stage", "play"))
 	if stage == "ready":
 		_draw_ready_banner()
 	elif stage != "play":
 		_draw_closing_card()
+
+
+## Draw something that tells the player what to press or how it is going. It lies
+## on top of the scene and is left out of the round's photos. Inside `draw` use
+## the helpers below, or `pen.draw_...`.
+func aside(draw: Callable) -> void:
+	if pen != self:
+		draw.call()
+		return
+	if _painted: _asides.clear()
+	_painted = false
+	_asides.append(draw)
+
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	pen = sheet
+	for draw in _asides: draw.call()
+	_painted = true
+	pen = self
 
 
 # --- Hooks ------------------------------------------------------------------
@@ -168,65 +200,65 @@ func use_set_quadrant(path: String, location: int) -> bool:
 ## Stage boards from `top` to the bottom edge, with haze where they meet the wall.
 func stage_floor(top: float, wood: Color, seam: Color) -> void:
 	for band in 4:
-		draw_rect(Rect2(0, top - 96.0 + band * 24.0, DESIGN.x, 24), Color(0.09, 0.05, 0.14, 0.14 + band * 0.12))
+		pen.draw_rect(Rect2(0, top - 96.0 + band * 24.0, DESIGN.x, 24), Color(0.09, 0.05, 0.14, 0.14 + band * 0.12))
 	var rows := int((DESIGN.y - top) / TEXEL) + 1
 	var boards := Pixels.bake("stage|%s|%s|%d" % [wood.to_html(), seam.to_html(), rows], Vector2i(320, rows), func(x: int, y: int) -> Color:
 		return Pixels.stage_boards(wood, seam, x, y))
 	stamp(boards, Vector2(0, top))
 	# A moulded skirting board where the boards meet the wall.
 	panel(Rect2(-8, top - 14.0, DESIGN.x + 16.0, 18), "planks", wood.lightened(0.06))
-	draw_rect(Rect2(0, top + 4.0, DESIGN.x, 8), Color(0.08, 0.03, 0.1, 0.3))
+	pen.draw_rect(Rect2(0, top + 4.0, DESIGN.x, 8), Color(0.08, 0.03, 0.1, 0.3))
 
 
 ## A baked material (see Pixels.surface) stretched over `rect`, outline included.
 func panel(rect: Rect2, kind: String, base: Color, trim := Color(0, 0, 0, 0), texel := TEXEL, tint := Color.WHITE) -> void:
-	Props.surface(self, rect, kind, base, trim, texel, tint)
+	Props.surface(pen, rect, kind, base, trim, texel, tint)
 
 
 ## A chipped gilt frame `border` design pixels wide around `rect`'s edge.
 func gilt_frame(rect: Rect2, border: float, base := GILT, texel := TEXEL, tint := Color.WHITE) -> void:
-	Props.gilt_frame(self, rect, border, base, texel, tint)
+	Props.gilt_frame(pen, rect, border, base, texel, tint)
 
 
 ## A highlight sweeping across something round and shiny every `period` seconds.
 func glint(center: Vector2, radius: float, period := 3.0, offset := 0.0) -> void:
 	if not reduced_motion:
-		Props.glint(self, center, radius, fposmod(now + offset, period) / 0.45)
+		Props.glint(pen, center, radius, fposmod(now + offset, period) / 0.45)
 
 
 ## A slanted band of light crossing `rect` as `phase` runs from 0 to 1, drawn
 ## in texel rows so it stays pixel art.
 func sheen(rect: Rect2, phase: float, width: float, alpha := 0.18, slant := 0.6) -> void:
 	if not reduced_motion:
-		Props.sheen(self, rect, phase, width, alpha, slant, TEXEL)
+		Props.sheen(pen, rect, phase, width, alpha, slant, TEXEL)
 
 
 ## Dust kicked up where something lands; `elapsed` counts from the impact.
 func dust_puffs(at: Vector2, elapsed: float, spread := 60.0) -> void:
 	if not reduced_motion:
-		Props.dust_puffs(self, at, elapsed, spread)
+		Props.dust_puffs(pen, at, elapsed, spread)
 
 
 ## Draw a baked sprite (arcade_pixels.gd) so texel (0, 0) of its shape lands on `at`.
 func stamp(texture: Texture2D, at: Vector2, scale_factor := TEXEL, tint := Color.WHITE) -> void:
-	Props.stamp(self, texture, at, scale_factor, tint)
+	Props.stamp(pen, texture, at, scale_factor, tint)
 
 
 ## The shadow a hung or standing sprite throws on whatever is behind it.
 func cast_shadow(texture: Texture2D, at: Vector2, offset := Vector2(10, 14), scale_factor := TEXEL, strength := 0.3) -> void:
-	Props.sprite_shadow(self, texture, at, offset, scale_factor, strength, SPRITE_SHADE)
+	Props.sprite_shadow(pen, texture, at, offset, scale_factor, strength, SPRITE_SHADE)
 
 
 ## Darkened side edges keep the eye on the middle and sink sprites into the painting.
 func vignette(strength := 0.5) -> void:
-	Props.vignette(self, Rect2(0, PLAY_TOP, DESIGN.x, DESIGN.y - PLAY_TOP), strength, Color(0.04, 0.02, 0.07))
+	Props.vignette(pen, Rect2(0, PLAY_TOP, DESIGN.x, DESIGN.y - PLAY_TOP), strength, Color(0.04, 0.02, 0.07))
 
 
 ## A wooden bench or shelf from `top` to the bottom edge: grained boards, a lit
 ## front lip, and dusk gathering where it meets the wall.
 func bench(top: float, wood: Color) -> void:
 	for band in 4:
-		draw_rect(Rect2(0, top - 72.0 + band * 18.0, DESIGN.x, 18), Color(0.09, 0.05, 0.14, 0.1 + band * 0.1))
+		pen.draw_rect(Rect2(0, top - 72.0 + band * 18.0, DESIGN.x, 18), Color(0.09, 0.05, 0.14, 0.1 + band * 0.1))
 	var rows := int((DESIGN.y - top) / TEXEL) + 1
 	var boards := Pixels.bake("bench|%s|%d" % [wood.to_html(), rows], Vector2i(320, rows), func(x: int, y: int) -> Color:
 		if y < 2:
@@ -267,7 +299,7 @@ func pulse(rate := 1.0, offset := 0.0) -> float:
 
 ## Soft contact shadow so objects sit on the floor instead of floating.
 func ground_shadow(center: Vector2, radii: Vector2, strength := 0.34) -> void:
-	Props.oval_shadow(self, center, radii, strength, SPRITE_SHADE)
+	Props.oval_shadow(pen, center, radii, strength, SPRITE_SHADE)
 
 
 ## Centred text with a dark pixel outline; `scale_factor` pops it around its
@@ -278,12 +310,17 @@ func label(center: Vector2, content: String, font_size: int, color := CREAM, sca
 	if font == null or content.is_empty():
 		return
 	var extent := font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	draw_set_transform(center, 0.0, Vector2.ONE * scale_factor)
+	pen.draw_set_transform(center, 0.0, Vector2.ONE * scale_factor)
 	var origin := Vector2(-extent.x * 0.5, extent.y * 0.32)
 	if outlined:
-		draw_string_outline(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, clampi(int(font_size * 0.22), 3, 12), Color(INK, alpha))
-	draw_string(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, alpha))
-	draw_set_transform(Vector2.ZERO)
+		pen.draw_string_outline(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, clampi(int(font_size * 0.22), 3, 12), Color(INK, alpha))
+	pen.draw_string(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, alpha))
+	pen.draw_set_transform(Vector2.ZERO)
+
+
+## A `label` with a count, an order or a key in it; photos do not show it.
+func readout(center: Vector2, content: String, font_size: int, color := CREAM, scale_factor := 1.0, alpha := 1.0, outlined := true, face: Font = null) -> void:
+	aside(label.bind(center, content, font_size, color, scale_factor, alpha, outlined, face))
 
 
 func label_width(content: String, font_size: int) -> float:
@@ -292,42 +329,46 @@ func label_width(content: String, font_size: int) -> float:
 
 ## A flat dark plate with a hairline.
 func plate(rect: Rect2, face: Color, edge: Color, _outline := INK) -> void:
-	draw_rect(rect, face)
-	Paper.Board.outline(get_canvas_item(), rect, edge, 2.0)
+	pen.draw_rect(rect, face)
+	Paper.Board.outline(pen.get_canvas_item(), rect, edge, 2.0)
 
 
-## A keyboard key cap centred on `center`; returns its width.
+## A keyboard key cap centred on `center`; returns its width. Photos leave it out.
 func key_cap(center: Vector2, content: String, pressed := false, font_size := 20) -> float:
 	var width := maxf(40.0, label_width(content, font_size) + 22.0)
+	aside(_paint_key_cap.bind(center, width, content, pressed, font_size))
+	return width
+
+
+func _paint_key_cap(center: Vector2, width: float, content: String, pressed: bool, font_size: int) -> void:
 	var height := font_size + 16.0
 	var rect := Rect2(center.x - width * 0.5, center.y - height * 0.5, width, height).abs()
-	draw_rect(rect, GOLD if pressed else KEY_FACE)
-	Paper.Board.outline(get_canvas_item(), rect, GOLD if pressed else KEY_EDGE, 2.0)
+	pen.draw_rect(rect, GOLD if pressed else KEY_FACE)
+	Paper.Board.outline(pen.get_canvas_item(), rect, GOLD if pressed else KEY_EDGE, 2.0)
 	if _font != null:
 		var extent := _font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		draw_string(_font, Vector2(center.x - extent.x * 0.5, center.y + (_font.get_ascent(font_size) - _font.get_descent(font_size)) * 0.5), content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK if pressed else CREAM)
-	return width
+		pen.draw_string(_font, Vector2(center.x - extent.x * 0.5, center.y + (_font.get_ascent(font_size) - _font.get_descent(font_size)) * 0.5), content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK if pressed else CREAM)
 
 
 ## A flat slip of photo stock with a hairline, for a word on the stage.
 func paper_scrap(rect: Rect2, _angle: float, _salt: int, tone := Collage.CREAM) -> void:
-	draw_rect(rect, tone)
-	Paper.Board.outline(get_canvas_item(), rect, INK, 2.0)
+	pen.draw_rect(rect, tone)
+	Paper.Board.outline(pen.get_canvas_item(), rect, INK, 2.0)
 
 
 # --- Shared layers ----------------------------------------------------------
 
 ## A black terminal plate with a hairline edge and four bright corner strokes.
 func terminal_plate(rect: Rect2, alpha := 1.0, edge := TERM_HAIR) -> void:
-	draw_rect(rect, Color(TERM_PLATE, 0.93 * alpha))
-	draw_rect(rect, Color(edge, alpha), false, 2.0)
+	pen.draw_rect(rect, Color(TERM_PLATE, 0.93 * alpha))
+	pen.draw_rect(rect, Color(edge, alpha), false, 2.0)
 	var reach := minf(14.0, rect.size.y * 0.3)
 	for corner in 4:
 		var side := Vector2(corner % 2, corner >> 1)
 		var at := rect.position + rect.size * side
 		var inward := Vector2(1.0 - 2.0 * side.x, 1.0 - 2.0 * side.y)
-		draw_line(at, at + Vector2(reach * inward.x, 0), Color(TERM_HAIR_LIT, alpha), 3.0)
-		draw_line(at, at + Vector2(0, reach * inward.y), Color(TERM_HAIR_LIT, alpha), 3.0)
+		pen.draw_line(at, at + Vector2(reach * inward.x, 0), Color(TERM_HAIR_LIT, alpha), 3.0)
+		pen.draw_line(at, at + Vector2(0, reach * inward.y), Color(TERM_HAIR_LIT, alpha), 3.0)
 
 
 func _draw_medal_strip() -> void:
@@ -340,8 +381,8 @@ func _draw_medal_strip() -> void:
 	var score := int(state.get("score", 0))
 	var full := float(lines[2]) * 1.12
 	var earned := int(state.get("medal", 0))
-	draw_rect(STRIP.grow(7.0), Color(TERM_PLATE, 0.92))
-	draw_rect(STRIP.grow(7.0), TERM_HAIR, false, 2.0)
+	pen.draw_rect(STRIP.grow(7.0), Color(TERM_PLATE, 0.92))
+	pen.draw_rect(STRIP.grow(7.0), TERM_HAIR, false, 2.0)
 	# A row of small lamps, so progress clicks on one at a time.
 	var lamps := 46
 	var pitch := STRIP.size.x / lamps
@@ -350,24 +391,24 @@ func _draw_medal_strip() -> void:
 	for index in lamps:
 		var on := index < lit_lamps
 		var lamp := Rect2(STRIP.position.x + index * pitch + 1.0, STRIP.position.y, pitch - 3.0, STRIP.size.y)
-		draw_rect(lamp, tone if on else Color(TERM_HAIR, 0.75))
+		pen.draw_rect(lamp, tone if on else Color(TERM_HAIR, 0.75))
 		if on and index == lit_lamps - 1:
-			draw_rect(lamp.grow(2.0), Color(tone, 0.35 + 0.3 * pulse(2.0)))
+			pen.draw_rect(lamp.grow(2.0), Color(tone, 0.35 + 0.3 * pulse(2.0)))
 	for index in 3:
 		var at := Vector2(STRIP.position.x + STRIP.size.x * float(lines[index]) / full, STRIP.get_center().y)
 		var lit := earned > index
-		Medal.paint(self, at + Vector2(0, 2), 2.0, index + 1, lit)
+		Medal.paint(pen, at + Vector2(0, 2), 2.0, index + 1, lit)
 		# Its own dark tab: the picture behind may be as pale as the figures.
 		var wide := _digits.get_string_size(str(lines[index]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x if _digits != null else 30.0
-		draw_rect(Rect2(at + Vector2(34.0 - wide * 0.5 - 4.0, -24.0), Vector2(wide + 8.0, 17.0)), Color(TERM_PLATE, 0.92)) # flat: meter
+		pen.draw_rect(Rect2(at + Vector2(34.0 - wide * 0.5 - 4.0, -24.0), Vector2(wide + 8.0, 17.0)), Color(TERM_PLATE, 0.92)) # flat: meter
 		label(at + Vector2(34, -15), str(lines[index]), 16, Medal.FACES[index + 1] if lit else TERM_DIM, 1.0, 1.0, true, _digits)
 
 
 ## An open-ended run: how far the score is from the running picture.
 ## Flat: meter
 func _draw_picture_goal() -> void:
-	draw_rect(STRIP.grow(7.0), Color(TERM_PLATE, 0.92))
-	draw_rect(STRIP.grow(7.0), TERM_HAIR, false, 2.0)
+	pen.draw_rect(STRIP.grow(7.0), Color(TERM_PLATE, 0.92))
+	pen.draw_rect(STRIP.grow(7.0), TERM_HAIR, false, 2.0)
 	var from := int(state.get("frame_from", 0))
 	var goal := int(state.get("frame_goal", 1))
 	var score := int(state.get("score", 0))
@@ -376,11 +417,11 @@ func _draw_picture_goal() -> void:
 	var pitch := STRIP.size.x / lamps
 	var lit := int(clampf(float(score - from) / maxf(1.0, goal - from), 0.0, 1.0) * lamps + 0.001)
 	for index in lamps:
-		draw_rect(Rect2(STRIP.position.x + index * pitch + 1.0, STRIP.position.y, pitch - 3.0, STRIP.size.y), (MINT if done else TERM_AMBER) if index < lit else Color(TERM_HAIR, 0.75))
+		pen.draw_rect(Rect2(STRIP.position.x + index * pitch + 1.0, STRIP.position.y, pitch - 3.0, STRIP.size.y), (MINT if done else TERM_AMBER) if index < lit else Color(TERM_HAIR, 0.75))
 	var note := "這一格拍得成" if done else "這一格還差 %d 分" % (goal - score)
 	var plate := Rect2(STRIP.get_center() + Vector2(-92, 13), Vector2(184, 28))
-	draw_rect(plate, Color(TERM_PLATE, 0.92))
-	draw_rect(plate, TERM_HAIR, false, 2.0)
+	pen.draw_rect(plate, Color(TERM_PLATE, 0.92))
+	pen.draw_rect(plate, TERM_HAIR, false, 2.0)
 	label(STRIP.get_center() + Vector2(0, 26), note, 17, MINT if done else TERM_BONE)
 
 
@@ -420,7 +461,7 @@ func _draw_hint() -> void:
 func _side_plate(content: String, left: float, lamp: Color) -> void:
 	var rect := Rect2(left, 669.0, label_width(content, 17) + 44.0, 40.0)
 	terminal_plate(rect)
-	draw_rect(Rect2(left + 12.0, 684.0, 9, 9), Color(lamp, 0.6 + 0.4 * pulse(0.8)))
+	pen.draw_rect(Rect2(left + 12.0, 684.0, 9, 9), Color(lamp, 0.6 + 0.4 * pulse(0.8)))
 	label(Vector2(left + 28.0 + label_width(content, 17) * 0.5, 689.0), content, 17, TERM_BONE, 1.0, 1.0, false)
 
 
@@ -433,7 +474,7 @@ func _draw_word() -> void:
 	var fade := 1.0 - smoothstep(WORD_SECONDS - 0.25, WORD_SECONDS, elapsed)
 	# The letters pop in and settle, then the word drifts up as it fades.
 	var rise := 0.0 if reduced_motion else -18.0 * smoothstep(0.4, WORD_SECONDS, elapsed)
-	Caption.draw(self, word_anchor + Vector2(0, rise), word, 54, good, elapsed, reduced_motion, fade)
+	Caption.draw(pen, word_anchor + Vector2(0, rise), word, 54, good, elapsed, reduced_motion, fade)
 
 
 func _draw_ready_banner() -> void:
@@ -442,16 +483,16 @@ func _draw_ready_banner() -> void:
 	var enter := 1.0 if reduced_motion else smoothstep(0.0, 0.18, stage_time)
 	# The banner sits low so the scene above it doubles as the opening demo.
 	var band := Rect2(0, 536.0 + 40.0 * (1.0 - enter), 1280, 112)
-	draw_rect(band, Color(TERM_PLATE, 0.94 * enter))
-	draw_rect(Rect2(band.position, Vector2(1280, 2)), Color(TERM_HAIR_LIT, enter))
-	draw_rect(Rect2(band.position.x, band.end.y - 2.0, 1280, 2), Color(TERM_HAIR_LIT, enter))
+	pen.draw_rect(band, Color(TERM_PLATE, 0.94 * enter))
+	pen.draw_rect(Rect2(band.position, Vector2(1280, 2)), Color(TERM_HAIR_LIT, enter))
+	pen.draw_rect(Rect2(band.position.x, band.end.y - 2.0, 1280, 2), Color(TERM_HAIR_LIT, enter))
 	# Worn hazard paint runs off both ends and stops short of the words.
 	for index in 9:
 		for side in 2:
 			var x := -30.0 + index * 26.0 if side == 0 else 1310.0 - index * 26.0
 			var fade := enter * (1.0 - index / 9.0) * 0.8
 			var lean := 34.0
-			draw_colored_polygon(PackedVector2Array([Vector2(x, band.end.y - 2.0), Vector2(x + 13.0, band.end.y - 2.0), Vector2(x + 13.0 + lean, band.position.y + 2.0), Vector2(x + lean, band.position.y + 2.0)]), Color(TERM_AMBER, fade * 0.55))
+			pen.draw_colored_polygon(PackedVector2Array([Vector2(x, band.end.y - 2.0), Vector2(x + 13.0, band.end.y - 2.0), Vector2(x + 13.0 + lean, band.position.y + 2.0), Vector2(x + lean, band.position.y + 2.0)]), Color(TERM_AMBER, fade * 0.55))
 	label(Vector2(600, band.position.y + 43.0), Prompts.words(str(state.get("verb", ""))), 38, TERM_BONE, pop_in(stage_time, 0.3), enter, true, _display)
 	var variant_label := str(state.get("variant_label", ""))
 	if not variant_label.is_empty():
@@ -461,16 +502,16 @@ func _draw_ready_banner() -> void:
 	var count := clampi(3 - int(stage_time / beat), 1, 3)
 	var beat_age := fmod(stage_time, beat)
 	var dial := Rect2(962, band.position.y + 12.0, 88, 88)
-	draw_rect(dial, Color("#05070a"))
-	draw_rect(dial, TERM_AMBER, false, 3.0)
+	pen.draw_rect(dial, Color("#05070a"))
+	pen.draw_rect(dial, TERM_AMBER, false, 3.0)
 	# The frame burns down with every beat.
-	draw_rect(Rect2(dial.position.x, dial.end.y - 6.0, dial.size.x * (1.0 - beat_age / beat), 6.0), TERM_AMBER)
+	pen.draw_rect(Rect2(dial.position.x, dial.end.y - 6.0, dial.size.x * (1.0 - beat_age / beat), 6.0), TERM_AMBER)
 	label(dial.get_center() - Vector2(0, 2), str(count), 60, TERM_AMBER, 0.7 + 0.3 * pop_in(beat_age, 0.22), 1.0, true, _digits)
 
 
 func _draw_closing_card() -> void:
 	var elapsed := float(state.get("stage_time", 0.0)) if str(state.get("stage", "")) == "closing" else 9.0
-	draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(Color("#04060a"), 0.68 * (1.0 if reduced_motion else smoothstep(0.0, 0.2, elapsed))))
+	pen.draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(Color("#04060a"), 0.68 * (1.0 if reduced_motion else smoothstep(0.0, 0.2, elapsed))))
 	var earned := int(state.get("medal", 0))
 	var lines: Array = state.get("thresholds", [0, 0, 0])
 	var tone: Color = Medal.FACES[earned] if earned > 0 else TERM_ALARM
@@ -478,13 +519,13 @@ func _draw_closing_card() -> void:
 	var open := 1.0 if reduced_motion else 1.0 - pow(1.0 - clampf(elapsed / 0.16, 0.0, 1.0), 3.0)
 	var tall := 236.0 * open
 	var band := Rect2(0, 366.0 - tall * 0.5, 1280, tall)
-	draw_rect(band, Color(TERM_PLATE, 0.97))
-	draw_rect(Rect2(band.position, Vector2(1280, 4)), tone)
-	draw_rect(Rect2(0, band.end.y - 4.0, 1280, 4), tone)
+	pen.draw_rect(band, Color(TERM_PLATE, 0.97))
+	pen.draw_rect(Rect2(band.position, Vector2(1280, 4)), tone)
+	pen.draw_rect(Rect2(0, band.end.y - 4.0, 1280, 4), tone)
 	if open < 1.0:
 		return
 	for row in 14:
-		draw_rect(Rect2(0, band.position.y + 10.0 + row * 16.0, 1280, 1), Color(TERM_HAIR, 0.45))
+		pen.draw_rect(Rect2(0, band.position.y + 10.0 + row * 16.0, 1280, 1), Color(TERM_HAIR, 0.45))
 	var centre := Vector2(640, 366)
 	var strip := bool(state.get("endless", false))
 	_card_text(centre, 0.0, Vector2(-430, -72), "拍成的格數" if strip else "時間到", 24, TERM_DIM, 1.0, false)
@@ -508,10 +549,10 @@ func _draw_closing_card() -> void:
 	if drop_age >= 0.0 or reduced_motion:
 		if landed_for >= 0.0 and not reduced_motion:
 			var ring := clampf(landed_for / 0.45, 0.0, 1.0)
-			draw_arc(centre + Vector2(0, 4), 60.0 + 190.0 * (1.0 - pow(1.0 - ring, 3.0)), 0.0, TAU, 40, Color(tone, 0.8 * (1.0 - ring)), 8.0 * (1.0 - ring) + 1.0)
-		draw_set_transform(centre + Vector2(0, 14.0 + fall), 0.0, squash(landed_for, 0.3))
-		Medal.paint(self, Vector2.ZERO, 9.0, earned)
-		draw_set_transform(Vector2.ZERO)
+			pen.draw_arc(centre + Vector2(0, 4), 60.0 + 190.0 * (1.0 - pow(1.0 - ring, 3.0)), 0.0, TAU, 40, Color(tone, 0.8 * (1.0 - ring)), 8.0 * (1.0 - ring) + 1.0)
+		pen.draw_set_transform(centre + Vector2(0, 14.0 + fall), 0.0, squash(landed_for, 0.3))
+		Medal.paint(pen, Vector2.ZERO, 9.0, earned)
+		pen.draw_set_transform(Vector2.ZERO)
 		if earned > 0 and landed_for > 0.44:
 			glint(centre + Vector2(0, 14), 56.0, 2.4, -0.96)
 	if landed_for >= 0.0 or reduced_motion:
@@ -524,7 +565,7 @@ func _draw_closing_card() -> void:
 			var aim := Vector2.from_angle(fposmod(sin(key) * 431.3, 1.0) * TAU) * Vector2(1.7, 0.9)
 			var speed := 160.0 + fposmod(sin(key * 3.1) * 77.7, 1.0) * 340.0
 			var at := centre + aim * (50.0 + speed * (1.0 - exp(-landed_for * 4.0))) + Vector2(0, 300.0 * landed_for * landed_for)
-			draw_rect(Rect2(at.floor(), Vector2(4 + index % 5, 4)), Color(tone, 1.0 - smoothstep(0.4, 0.9, landed_for)))
+			pen.draw_rect(Rect2(at.floor(), Vector2(4 + index % 5, 4)), Color(tone, 1.0 - smoothstep(0.4, 0.9, landed_for)))
 
 
 ## Text on the tilted closing card, centred on `offset` in card space.
@@ -533,9 +574,9 @@ func _card_text(centre: Vector2, angle: float, offset: Vector2, content: String,
 	if font == null:
 		return
 	var extent := font.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	draw_set_transform(centre + offset.rotated(angle), angle, Vector2.ONE * scale_factor)
+	pen.draw_set_transform(centre + offset.rotated(angle), angle, Vector2.ONE * scale_factor)
 	var origin := Vector2(-extent.x * 0.5, extent.y * 0.32)
 	if outlined:
-		draw_string_outline(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, clampi(int(font_size * 0.22), 3, 12), INK)
-	draw_string(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-	draw_set_transform(Vector2.ZERO)
+		pen.draw_string_outline(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, clampi(int(font_size * 0.22), 3, 12), INK)
+	pen.draw_string(font, origin, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	pen.draw_set_transform(Vector2.ZERO)

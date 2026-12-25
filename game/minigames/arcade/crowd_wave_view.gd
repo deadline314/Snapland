@@ -187,7 +187,7 @@ func _draw_hero(phase: String, since: float) -> void:
 		stamp(_tub, Vector2(feet.x + 50.0, BENCH_Y[2] - 15.0 * ROW_SCALE[2]), ROW_SCALE[2], LAMP)
 	var streak := int(state.get("streak", 0))
 	if streak >= 2 and phase != "alone":
-		label(Vector2(feet.x, BENCH_Y[2] - 170.0), "人浪 ×%d" % streak, 22, GOLD)
+		readout(Vector2(feet.x, BENCH_Y[2] - 170.0), "人浪 ×%d" % streak, 22, GOLD)
 
 
 ## The hero stands alone: every head turns, the popcorn flies and lands on the bench.

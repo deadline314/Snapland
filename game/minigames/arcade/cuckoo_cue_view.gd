@@ -90,7 +90,7 @@ func _draw_scene() -> void:
 	_draw_clock(since, targets)
 	_draw_card(targets)
 	_draw_decoy()
-	_draw_streak()
+	aside(_draw_streak)
 
 
 func _at(texel: Vector2) -> Vector2:
@@ -307,9 +307,9 @@ func _draw_card(targets: Array) -> void:
 			row.x += 22.0
 		label(row, words, 52 if targets.size() == 1 else 38, DARK, 1.0, 1.0, false)
 		if targets.size() == 1:
-			label(row + Vector2(0, 60), "在滴答中間！" if tick > floorf(tick) else "開門！", 24, ROOF.darkened(0.1), 1.0, 1.0, false)
+			readout(row + Vector2(0, 60), "在滴答中間！" if tick > floorf(tick) else "開門！", 24, ROOF.darkened(0.1), 1.0, 1.0, false)
 	if bool(state.get("silent", false)):
-		label(CARD_AT + Vector2(124, 218), "沒聲音：看鐘擺", 20, Color("#4f5f8c"), 1.0, 1.0, false)
+		readout(CARD_AT + Vector2(124, 218), "沒聲音：看鐘擺", 20, Color("#4f5f8c"), 1.0, 1.0, false)
 
 
 ## The decoy bird's crooked little house: it pops on the wrong tick to bait a press.
@@ -338,7 +338,7 @@ func _draw_streak() -> void:
 	cast_shadow(_plaque, at, Vector2(6, 8))
 	stamp(_plaque, at, TEXEL, DUSK)
 	label(at + Vector2(68, 20), "連續", 16, PAPER)
-	label(at + Vector2(68, 46), "× %d" % streak, 26, GOLD, 1.0 + 0.1 * pulse(2.0))
+	readout(at + Vector2(68, 46), "× %d" % streak, 26, GOLD, 1.0 + 0.1 * pulse(2.0))
 
 
 # --- Texel painters ---------------------------------------------------------

@@ -201,7 +201,7 @@ func _draw_drop() -> void:
 	glint(centre + Vector2(-radius * 0.3, -radius * 0.3), radius * 0.5, 2.6)
 	var sips := int(state.get("sips", 0))
 	if sips > 0:
-		label(centre + Vector2(0, -radius - 22.0), "×%d" % sips, 18, CREAM)
+		readout(centre + Vector2(0, -radius - 22.0), "×%d" % sips, 18, CREAM)
 
 
 func _draw_droplets() -> void:

@@ -105,13 +105,13 @@ func _replies() -> void:
 	if state.phase != "reply" or fallen() >= 0.0: return
 	var count := int(state.count)
 	var done := int(state.answered)
-	label(Vector2(640, 486), "換你敲" if done == 0 else "", 34, CREAM, 1.0 + 0.06 * pulse(3.0))
+	readout(Vector2(640, 486), "換你敲" if done == 0 else "", 34, CREAM, 1.0 + 0.06 * pulse(3.0))
 	if done == 0 and state.who != "arms": return
 	for index in count:
 		var at := Vector2(640.0 + (index - (count - 1) * 0.5) * minf(74.0, 460.0 / count), 520)
-		draw_circle(at, 17.0, INK) # flat: meter
-		if index < done: draw_circle(at, 13.0, WARM) # flat: meter
-		else: draw_arc(at, 13.0, 0, TAU, 20, STEEL, 4.0) # flat: meter
+		aside(func() -> void: pen.draw_circle(at, 17.0, INK)) # flat: meter
+		if index < done: aside(func() -> void: pen.draw_circle(at, 13.0, WARM)) # flat: meter
+		else: aside(func() -> void: pen.draw_arc(at, 13.0, 0, TAU, 20, STEEL, 4.0)) # flat: meter
 
 
 func _hand() -> void:

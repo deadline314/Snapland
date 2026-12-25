@@ -5,6 +5,8 @@ class_name BalloonHarborView
 ## design plane. Geometry and materials are created once; present() only updates
 ## transforms, visibility, and the existing lighting resources.
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
+const UNSEEN_LAYER := 20
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const StageProps = preload("res://game/minigames/stage_props.gd")
@@ -488,6 +490,10 @@ func _build_wind_arrows() -> void:
 	_world.add_child(_forecast_wind)
 	_current_wind.position = _design_to_world(Vector2(187.0,611.0)) + Vector3(0,0.12,0)
 	_forecast_wind.position = _design_to_world(Vector2(187.0,671.0)) + Vector3(0,0.12,0)
+	# The legend always lies over these two; a photo has no legend, so nobody films them.
+	_camera.set_cull_mask_value(UNSEEN_LAYER, false)
+	for arrow in [_current_wind, _forecast_wind]:
+		for part: MeshInstance3D in arrow.find_children("*", "MeshInstance3D", true, false): part.layers = 1 << (UNSEEN_LAYER - 1)
 	# This pooled legend remains in the play area for every legal balloon position.
 	var legend := Panel.new()
 	legend.name = "WindLegend"
@@ -496,7 +502,9 @@ func _build_wind_arrows() -> void:
 	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	legend.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	legend.draw.connect(func() -> void: Props.wood_panel(legend, Rect2(Vector2.ZERO, legend.size), Props.SIGN_TEAL, true))
-	_viewport.add_child(legend)
+	# Beside the harbour picture, not in it, so photos can leave it out.
+	PhotoSheet.keep_out(legend)
+	add_child(legend)
 	for row in 2:
 		var caption := Label.new()
 		caption.name = "CurrentCaption" if row == 0 else "ForecastCaption"

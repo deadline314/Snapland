@@ -58,7 +58,7 @@ func _draw_scene() -> void:
 		_:
 			walking_actor(foot, film_time() * 145, 4.8)
 	brackets(Vector2(641, 486), Vector2(132, 127), trim)
-	label(Vector2(814, 327), "就是現在！" if hot else "等燈亮再擺", 26, trim)
+	readout(Vector2(814, 327), "就是現在！" if hot else "等燈亮再擺", 26, trim)
 
 
 func _front_page() -> void:

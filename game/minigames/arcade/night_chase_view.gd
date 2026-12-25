@@ -96,8 +96,8 @@ func _draw_scene() -> void:
 	if not bool(state.tunnel): rain(Rect2(-60, 120, 1400, 600), 0.26, -0.05, 2300.0)
 	if not reduced_motion: _draw_speed()
 	if int(state.string) >= 4:
-		label(Vector2(1130, 214), "×%d" % int(state.bonus), 54, WARM, 1.0 + 0.25 * fade(state.can_at, 0.2), 1.0, true, _digits)
-		label(Vector2(1130, 254), "連撿", 22, CREAM)
+		readout(Vector2(1130, 214), "×%d" % int(state.bonus), 54, WARM, 1.0 + 0.25 * fade(state.can_at, 0.2), 1.0, true, _digits)
+		readout(Vector2(1130, 254), "連撿", 22, CREAM)
 	vignette(0.55)
 
 

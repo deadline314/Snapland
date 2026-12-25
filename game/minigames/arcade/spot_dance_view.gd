@@ -181,7 +181,7 @@ func _draw_hero(phase: String) -> void:
 		# The dark ring fills under the feet: when it closes, the lights die.
 		draw_arc(feet + Vector2(0, 4), 52.0, -PI * 0.5, -PI * 0.5 + TAU * dark, 32, INK, 9.0)
 		draw_arc(feet + Vector2(0, 4), 52.0, -PI * 0.5, -PI * 0.5 + TAU * dark, 32, ROSE, 5.0)
-		label(feet + Vector2(0, -210), "快回光裡！", 22, ROSE, 0.9 + 0.1 * pulse(4.0))
+		readout(feet + Vector2(0, -210), "快回光裡！", 22, ROSE, 0.9 + 0.1 * pulse(4.0))
 
 
 # --- Audience and blackout ----------------------------------------------------------

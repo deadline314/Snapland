@@ -79,7 +79,7 @@ func _draw_scene() -> void:
 			cue(PROMPT, "拍！　第 %d 格" % state.cue_number, FORWARD, 1.0 - t, 311)
 		else:
 			cue(PROMPT, "第 %d 張洗好了！" % state.taken, FORWARD, 0, 311)
-	_strip()
+	aside(_strip)
 
 
 func _window(index: int, rewinding: bool, shooting: bool, pie: bool) -> void:
@@ -146,7 +146,7 @@ func _slate(center: Vector2, zoom: float, title: String, close: float) -> void:
 func _projector(at: Vector2, reverse: bool) -> void:
 	ground_shadow(at + Vector2(0, 56), Vector2(98, 11))
 	plate(Rect2(at - Vector2(79, 2), Vector2(158, 60)), CHARCOAL, COPPER)
-	label(at + Vector2(0, 27), "底片　%d / 6" % state.taken, 22, CREAM)
+	readout(at + Vector2(0, 27), "底片　%d / 6" % state.taken, 22, CREAM)
 	if wheel == null: return
 	for side: int in [-1, 1]:
 		_reel(at + Vector2(side * 44, -33), 0.38, -2.4 if reverse else 1.3)

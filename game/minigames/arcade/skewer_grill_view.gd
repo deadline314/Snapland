@@ -46,8 +46,8 @@ func _draw_guest() -> void:
 		_say_in_cloud(Vector2(850, 196), "白吃", GOLD)
 		# How long he keeps his mouth open.
 		var left := clampf(1.0 - age(state.free_at) / Driver.FREE_SECONDS, 0.0, 1.0)
-		draw_rect(Rect2(790, 236, 160, 8), Color(0, 0, 0, 0.6)) # flat: meter
-		draw_rect(Rect2(790, 236, 160 * left, 8), GOLD) # flat: meter
+		aside(func() -> void: pen.draw_rect(Rect2(790, 236, 160, 8), Color(0, 0, 0, 0.6))) # flat: meter
+		aside(func() -> void: pen.draw_rect(Rect2(790, 236, 160 * left, 8), GOLD)) # flat: meter
 	elif spat < 1.5:
 		var run := maxf(0.0, spat - 0.55) * 900.0
 		stand("inspector_2", Vector2(1000 + run, 470) + jitter(4.0), 340.0, spat > 0.55, Color(1.0, 0.72, 0.66))
@@ -92,7 +92,7 @@ func _draw_stick(lane: int, stick: Dictionary) -> void:
 		var from := -1.0 if lane == 0 else 1.0
 		var spot := at + Vector2(from * lerpf(330.0, 178.0, reach), 54 + (3.0 * sin(now * 20.0) if not reduced_motion else 0.0))
 		stand("cat_2", spot, 118.0, lane == 0)
-		label(at + Vector2(from * 172, -92), "拍牠", 30, GOLD, 1.0 + 0.12 * pulse(5.0))
+		readout(at + Vector2(from * 172, -92), "拍牠", 30, GOLD, 1.0 + 0.12 * pulse(5.0))
 	_draw_key(lane, stick, true)
 
 
@@ -124,10 +124,14 @@ func _draw_key(lane: int, stick: Dictionary, live: bool) -> void:
 	var at := Vector2(LANE_X[lane], 634)
 	key_cap(at, KEYS[lane], float(stick.cold) > 0.0, 26)
 	if not live: return
-	label(at + Vector2(62, 0), "翻面" if int(stick.side) == 0 else "上桌", 22, CREAM if int(stick.side) == 0 else GOLD)
-	if int(stick.side) == 1:
-		draw_circle(at + Vector2(-58, 0), 14, INK) # flat: mark
-		draw_circle(at + Vector2(-58, 0), 10, DONE[Driver.grade(float(stick.heat[0]))]) # flat: mark
+	readout(at + Vector2(62, 0), "翻面" if int(stick.side) == 0 else "上桌", 22, CREAM if int(stick.side) == 0 else GOLD)
+	if int(stick.side) == 1: aside(_draw_first_side.bind(at, stick))
+
+
+## Flat: mark
+func _draw_first_side(at: Vector2, stick: Dictionary) -> void:
+	pen.draw_circle(at + Vector2(-58, 0), 14, INK)
+	pen.draw_circle(at + Vector2(-58, 0), 10, DONE[Driver.grade(float(stick.heat[0]))])
 
 
 func _draw_toss(toss: Dictionary) -> void:

@@ -5,6 +5,7 @@ signal axis_requested(value: float)
 signal target_x_requested(value: float)
 signal catch_requested(pressed: bool)
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
 const HatRescueModelScript = preload("res://game/minigames/hat_rescue_model.gd")
@@ -43,6 +44,9 @@ const PALETTE_NOON: Array[Color] = [Color("#b9d3cf"), Color("#5faab4"), Color("#
 const PALETTE_DUSK: Array[Color] = [Color("#c98f82"), Color("#4e8797"), Color("#293948"), Color("#d4a556"), Color("#d97662"), Color("#674d43"), Color("#e9d8bb"), Color("#66828a")]
 const PALETTE_NIGHT: Array[Color] = [Color("#405669"), Color("#356875"), Color("#1c303f"), Color("#d6bd76"), Color("#c97869"), Color("#443d43"), Color("#d8d8c8"), Color("#526f77")]
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _snapshot: Dictionary = {}
 var _time_phase := "noon"
 var _reduced_motion := false
@@ -282,7 +286,14 @@ func _draw() -> void:
 	_draw_rescue_rack(ink, wood, brass)
 	_draw_hat_paths(ink, brass)
 	_draw_avatar(ink, coral)
-	_draw_score_note(ink, paper, brass, coral)
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	var palette := _palette()
+	pen = sheet
+	_draw_forecast_plaque(palette[2], palette[6])
+	_draw_landing_ranks(palette[2], palette[6])
+	_draw_score_note(palette[2], palette[6], palette[3], palette[4])
+	pen = self
 
 func _palette() -> Array[Color]:
 	if _time_phase == "dawn":
@@ -408,6 +419,10 @@ func _draw_forecast_flag(ink: Color, brass: Color, coral: Color, paper: Color) -
 			# Cloth shades toward its trailing edge and keeps a deepened hem.
 			draw_colored_polygon(PackedVector2Array([flag[0].lerp(flag[2], 0.5), flag[1], flag[2]]), Props.deepen(flag_color, 0.18))
 			draw_polyline(PackedVector2Array([flag[0], flag[1], flag[2]]), Props.deepen(flag_color), 2.0)
+
+func _draw_forecast_plaque(ink: Color, paper: Color) -> void:
+	var forecast := bool(_snapshot.get("forecast_visible", false))
+	var gust_active := absf(float(_snapshot.get("wind_strength", 0.0))) > 1.0
 	var pair := int(_snapshot.get("gust_hat_count", 0)) >= 2 and (forecast or gust_active)
 	var label := ""
 	if forecast:
@@ -415,9 +430,9 @@ func _draw_forecast_flag(ink: Color, brass: Color, coral: Color, paper: Color) -
 	elif gust_active:
 		label = "兩頂一起飛！" if pair else "帽子被吹走了"
 	if not label.is_empty():
-		var plaque := Rect2(MAST_X + 20.0, top + 36.0, 132.0, 24.0)
-		Props.block_shadow(self, plaque, Vector2(3.0, 4.0), 0.35)
-		Props.wood_panel(self, plaque, ink.lightened(0.08), true)
+		var plaque := Rect2(MAST_X + 20.0, 176.0, 132.0, 24.0)
+		Props.block_shadow(pen, plaque, Vector2(3.0, 4.0), 0.35)
+		Props.wood_panel(pen, plaque, ink.lightened(0.08), true)
 		_draw_label(plaque.position + Vector2(8.0, 17.0), label, paper, HORIZONTAL_ALIGNMENT_LEFT, int(plaque.size.x) - 12, 14)
 
 const WIND_STRENGTH_DISPLAY := 156.0
@@ -460,10 +475,17 @@ func _draw_catch_rail(ink: Color, brass: Color, coral: Color, paper: Color) -> v
 		draw_arc(projected, 12.0, PI * 1.05, PI * 1.55, 8, Props.lighten(ring, 0.5), 2.0)
 		if bool(_snapshot.get("assisted", false)):
 			draw_arc(projected, 19.0, 0.0, TAU, 28, paper, 1.5)
-		if airborne.size() > 1:
-			# Two brims at once: number the landing rings in arrival order.
-			Props.token(self, projected + Vector2(0.0, -24.0), 10.0, ink.lightened(0.1))
-			_draw_label(projected + Vector2(-4.0, -19.0), str(rank), paper, HORIZONTAL_ALIGNMENT_LEFT, 20, 13)
+
+## Two brims at once: number the landing rings in arrival order.
+func _draw_landing_ranks(ink: Color, paper: Color) -> void:
+	var airborne := _airborne_hat_indices()
+	if airborne.size() < 2:
+		return
+	for index in airborne:
+		var hat: Dictionary = _snapshot["hats"][index]
+		var projected := Vector2(float(hat.get("landing_x", hat.get("x", 0.0))), CATCH_LINE_Y - 20.0)
+		Props.token(pen, projected + Vector2(0.0, -24.0), 10.0, ink.lightened(0.1))
+		_draw_label(projected + Vector2(-4.0, -19.0), str(int(hat.get("airborne_rank", 1))), paper, HORIZONTAL_ALIGNMENT_LEFT, 20, 13)
 
 func _draw_hat_paths(ink: Color, brass: Color) -> void:
 	var hats_value: Variant = _snapshot.get("hats", [])
@@ -664,9 +686,9 @@ func _draw_score_note(ink: Color, paper: Color, brass: Color, coral: Color) -> v
 	var prompt := bottom_control_hint()
 	var plate := Rect2(414.0, 653.0, 452.0, 42.0)
 	# A stained deck sign screwed down at the boardwalk edge, with a brass tab.
-	Props.block_shadow(self, plate, Vector2(4.0, 5.0), 0.4)
-	Props.wood_panel(self, plate, ink.lightened(0.06), true)
-	Props.metal_plate(self, Rect2(plate.position.x, plate.position.y, 8.0, plate.size.y), brass, false)
+	Props.block_shadow(pen, plate, Vector2(4.0, 5.0), 0.4)
+	Props.wood_panel(pen, plate, ink.lightened(0.06), true)
+	Props.metal_plate(pen, Rect2(plate.position.x, plate.position.y, 8.0, plate.size.y), brass, false)
 	_draw_label(Vector2(plate.position.x + 20.0, plate.position.y + 27.0), prompt, paper, HORIZONTAL_ALIGNMENT_LEFT, 416, 15)
 
 ## Airborne, unresolved hats in chart order; malformed entries are skipped.
@@ -701,7 +723,7 @@ func _ledger_status(ledger: Array, index: int) -> String:
 
 
 func _draw_label(position: Vector2, text: String, color: Color, alignment: HorizontalAlignment, width: int, size: int) -> void:
-	draw_string(FontProfiles.current_font(), position, text, alignment, width, size, color)
+	pen.draw_string(FontProfiles.current_font(), position, text, alignment, width, size, color)
 
 func _normalize_phase(value: String) -> String:
 	return value if value == "dawn" or value == "noon" or value == "dusk" or value == "night" else "noon"

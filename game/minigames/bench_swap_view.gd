@@ -3,6 +3,7 @@ class_name BenchSwapView
 
 signal seat_requested(index: int)
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
@@ -29,6 +30,9 @@ const HAIR_STYLES := ["bob", "curly", "windswept", "bob", "curly", "windswept"]
 const HAIR_COLORS := ["chestnut", "ink", "silver", "chestnut", "ink", "silver"]
 const BADGE_COLORS := [Color("#df7865"), Color("#46a6aa"), Color("#d6a63e"), Color("#7585ba"), Color("#62a36f"), Color("#ba79a0")]
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _snapshot: Dictionary = {}
 var _time_phase := "noon"
 var _reduced_motion := false
@@ -205,12 +209,20 @@ func _draw() -> void:
 	draw_set_transform(offset, 0.0, Vector2.ONE * scale_value)
 	var palette := _palette()
 	_draw_waiting_room()
-	_draw_header(palette)
 	_draw_diorama(palette, offset, scale_value)
-	draw_set_transform(offset, 0.0, Vector2.ONE * scale_value)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	var scale_value := minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	var palette := _palette()
+	pen = sheet
+	pen.draw_set_transform((size - DESIGN_SIZE * scale_value) * 0.5, 0.0, Vector2.ONE * scale_value)
+	_draw_header(palette)
+	for index in _seat_rects.size():
+		_draw_seat_number(_seat_rects[index].get_center() + Vector2(0.0, 125.0 - _seat_lift(index)), index + 1, palette)
 	_draw_rules(palette)
 	_draw_footer(palette)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	pen = self
 
 func _draw_waiting_room() -> void:
 	# The painted hall stays quiet behind the puzzle; only dust moves in it.
@@ -235,25 +247,22 @@ func _draw_diorama(palette: Dictionary, offset: Vector2, scale_value: float) -> 
 	_draw_rim(Vector2(0, 52), Vector2(466, 112), PI * 0.1, PI * 0.9, Color(Props.deepen(palette.wood, 0.3), 0.7), 3.0)
 	_draw_bench_back(palette)
 	var seat_values: Array = _snapshot.get("seats", [])
-	var selected := int(_snapshot.get("selected_seat", -1))
 	var hint: Array = _snapshot.get("hint_pair", [])
-	var from_seat := int(_snapshot.get("swap_from", -1))
-	var to_seat := int(_snapshot.get("swap_to", -1))
-	var swap_progress := float(_snapshot.get("swap_progress", 1.0))
-	if _reduced_motion: swap_progress = 1.0
 	for index in _seat_rects.size():
 		var seat := _seat_rects[index]
 		var center := seat.get_center()
 		var guest := int(seat_values[index]) if index < seat_values.size() else index
-		var lift := 0.0
-		if index == selected: lift = 13.0
-		if index == from_seat or index == to_seat: lift = sin(swap_progress * PI) * 30.0
 		if not hint.is_empty() and (index == int(hint[0]) or index == int(hint[1])):
 			draw_arc(center + Vector2(0, 66), 43.0, 0.0, TAU, 48, palette.hint, 4.0, true)
-		_draw_seat(index, center + Vector2(0, -lift), guest, seat_highlight_kind(index), palette)
+		_draw_seat(index, center + Vector2(0, -_seat_lift(index)), guest, seat_highlight_kind(index), palette)
 	for entry in moving_avatar_geometry():
 		_draw_avatar(int(entry.guest), entry.baseline, palette)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _seat_lift(index: int) -> float:
+	if index == int(_snapshot.get("swap_from", -1)) or index == int(_snapshot.get("swap_to", -1)):
+		return 0.0 if _reduced_motion else sin(float(_snapshot.get("swap_progress", 1.0)) * PI) * 30.0
+	return 13.0 if index == int(_snapshot.get("selected_seat", -1)) else 0.0
 
 func _draw_bench_back(palette: Dictionary) -> void:
 	Props.block_shadow(self, Rect2(-413, -3, 826, 28), Vector2(0, 8), 0.3)
@@ -294,7 +303,6 @@ func _draw_seat(index: int, center: Vector2, guest: int, highlight: String, pale
 		_draw_avatar(guest, seat_avatar_baseline_local(index, maxf(0.0, -float(center.y - _seat_rects[index].get_center().y))), palette)
 	draw_string_outline(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, 7, LEGEND_EDGE)
 	draw_string(ThemeDB.fallback_font, Vector2(x - 46, y + 104), "%s %s" % [GUEST_MARKS[guest], GUEST_NAMES[guest]], HORIZONTAL_ALIGNMENT_CENTER, 92, 15, LEGEND)
-	_draw_seat_number(Vector2(x, y + 125), index + 1, palette)
 	if _keyboard_seat == index and (has_focus() or Prompts.pad):
 		draw_arc(Vector2(x, y + 54), 66.0, 0.0, TAU, 48, palette.focus, 3.0, true)
 
@@ -305,8 +313,8 @@ func _draw_avatar(guest: int, baseline_center: Vector2, palette: Dictionary) -> 
 	draw_texture_rect(_textures[guest], rect, false, Color.WHITE)
 
 func _draw_seat_number(center: Vector2, number: int, palette: Dictionary) -> void:
-	Props.token(self, center, 13.0, palette.brass)
-	draw_string(ThemeDB.fallback_font, center + Vector2(-5, 5), str(number), HORIZONTAL_ALIGNMENT_CENTER, 10, 13, palette.ink)
+	Props.token(pen, center, 13.0, palette.brass)
+	pen.draw_string(ThemeDB.fallback_font, center + Vector2(-5, 5), str(number), HORIZONTAL_ALIGNMENT_CENTER, 10, 13, palette.ink)
 
 func _draw_ellipse(center: Vector2, radii: Vector2, color: Color, texture: Texture2D = null) -> void:
 	var points := PackedVector2Array()
@@ -328,33 +336,33 @@ func _draw_rim(center: Vector2, radii: Vector2, from: float, to: float, color: C
 
 func _draw_header(palette: Dictionary) -> void:
 	var current := int(_snapshot.get("level", 0))
-	draw_string_outline(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, 7, LEGEND_EDGE)
-	draw_string(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, LEGEND)
+	pen.draw_string_outline(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, 7, LEGEND_EDGE)
+	pen.draw_string(ThemeDB.fallback_font, Vector2(70, 158), "喬座位 · %s" % str(_snapshot.get("level_name", ["窗邊重逢", "海風與留白", "長椅邀約"][mini(current, 2)])), HORIZONTAL_ALIGNMENT_LEFT, 420, 24, LEGEND)
 	var dots := int(_snapshot.get("level", 0))
 	for i in 3:
-		draw_circle(Vector2(588.0 + i * 46.0, 157), 7.0, palette.coral if i <= dots else palette.inactive)
+		pen.draw_circle(Vector2(588.0 + i * 46.0, 157), 7.0, palette.coral if i <= dots else palette.inactive)
 
 func _draw_rules(palette: Dictionary) -> void:
 	var rect := Rect2(172, 174, 936, 68)
-	Props.block_shadow(self, rect, Vector2(4, 6), 0.3)
-	Props.wood_panel(self, rect, Props.SIGN_TEAL, true)
+	Props.block_shadow(pen, rect, Vector2(4, 6), 0.3)
+	Props.wood_panel(pen, rect, Props.SIGN_TEAL, true)
 	var labels := str(_snapshot.get("rule_text", "先看一下提示的標記")).split("　", false)
 	for index in labels.size():
 		var column := index % 2
 		var row := int(index / 2)
 		var x := rect.position.x + 22.0 + column * 468.0
 		var y := rect.position.y + 24.0 + row * 25.0
-		draw_string(ThemeDB.fallback_font, Vector2(x, y), str(labels[index]), HORIZONTAL_ALIGNMENT_LEFT, 444, 16, Color("#f4eedc"))
+		pen.draw_string(ThemeDB.fallback_font, Vector2(x, y), str(labels[index]), HORIZONTAL_ALIGNMENT_LEFT, 444, 16, Color("#f4eedc"))
 
 func _draw_footer(palette: Dictionary) -> void:
 	var contracts := footer_text_contracts()
 	var status: Dictionary = contracts[0]
 	var help: Dictionary = contracts[1]
-	draw_string_outline(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, 7, LEGEND_EDGE)
-	draw_string(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, LEGEND)
+	pen.draw_string_outline(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, 7, LEGEND_EDGE)
+	pen.draw_string(ThemeDB.fallback_font, status.origin, status.text, HORIZONTAL_ALIGNMENT_CENTER, status.width, status.font_size, LEGEND)
 	# The medal rule lives in the tooltip; an assisted hint still shows here.
 	if bool(_snapshot.get("assisted", false)) and not _snapshot.get("hint_pair", []).is_empty():
-		draw_string(ThemeDB.fallback_font, help.origin, help.text, HORIZONTAL_ALIGNMENT_CENTER, help.width, help.font_size, palette.hint)
+		pen.draw_string(ThemeDB.fallback_font, help.origin, help.text, HORIZONTAL_ALIGNMENT_CENTER, help.width, help.font_size, palette.hint)
 
 func _palette() -> Dictionary:
 	var phase_colors := {"night": [Color("#243644"), Color("#678094"), Color("#334e60"), Color("#779eaa")], "dusk": [Color("#f0e2d6"), Color("#bd7d60"), Color("#704a3b"), Color("#c79775")], "dawn": [Color("#f6edda"), Color("#bf9560"), Color("#78533d"), Color("#8bb8b1")], "noon": [Color("#f5efe2"), Color("#b98555"), Color("#744d39"), Color("#92c3bd")]}

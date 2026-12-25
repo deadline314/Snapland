@@ -61,7 +61,7 @@ func _draw_ends() -> void:
 	if served < 1.1:
 		var at := Vector2(1214 if bool(state.serve_right) else 66, FLOOR - 236 - 34 * minf(1.0, served * 4.0))
 		stand("bowl", at, 56.0)
-		if int(state.paid) > 0: label(at + Vector2(0, 26), "+%d" % int(state.paid), 28, GOLD)
+		if int(state.paid) > 0: readout(at + Vector2(0, 26), "+%d" % int(state.paid), 28, GOLD)
 
 
 func _draw_mark(thing: Dictionary) -> void:

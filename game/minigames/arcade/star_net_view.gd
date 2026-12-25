@@ -260,7 +260,7 @@ func _draw_net(feet: Vector2, zapped: float, arm: int) -> void:
 func _draw_combo() -> void:
 	var combo := int(state.get("combo", 0))
 	if combo >= 4:
-		label(Vector2(1110, 520), "連接 × %d" % combo, 26, GOLD_STAR, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1110, 520), "連接 × %d" % combo, 26, GOLD_STAR, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -------------------------------------------------------------

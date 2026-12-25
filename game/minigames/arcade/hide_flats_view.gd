@@ -24,7 +24,7 @@ func _draw_scene() -> void:
 		var pose: StringName = &"idle" if index < 0 else [&"left", &"up", &"right"][index]
 		actor(Vector2(640, 632), 2.91, pose, "plain", 0, false)
 		panel(Rect2(927, 543, 217, 60), "lacquer", INDIGO, GILT)
-		label(Vector2(1035, 575), "入鏡  %d / 2" % state.leaks, 25, GOLD if state.leaks == 0 else ROSE)
+		readout(Vector2(1035, 575), "入鏡  %d / 2" % state.leaks, 25, GOLD if state.leaks == 0 else ROSE)
 
 
 func _flat(base: Vector2, i: int, entry: Dictionary) -> void:
@@ -38,7 +38,7 @@ func _flat(base: Vector2, i: int, entry: Dictionary) -> void:
 		if entry.kind == 2:
 			_cat(guest + Vector2(86 * (2 * t - 1), -45))
 			if not state.missed:
-				label(base - Vector2(0, 231), "等牠走", 25, CREAM)
+				readout(base - Vector2(0, 231), "等牠走", 25, CREAM)
 		else:
 			if entry.kind == 0:
 				actor(guest, 2.7, &"up", "shocked", 0, true, "drummer")
@@ -64,7 +64,7 @@ func _flat(base: Vector2, i: int, entry: Dictionary) -> void:
 	panel(Rect2(base - Vector2(147, 7), Vector2(294, 22)), "lacquer", GILT, INK)
 	for side in [-1, 1]:
 		bead(base + Vector2(side * 101, 65), Vector2(14, 14), INDIGO)
-	label(base + Vector2(0, 37), ["←","↑","→"][i], 29)
+	readout(base + Vector2(0, 37), ["←","↑","→"][i], 29)
 
 
 func _cat(at: Vector2) -> void:

@@ -90,11 +90,11 @@ func _draw_hook(index: int, hook: Dictionary) -> void:
 	if bool(hook.lit): glow(place + Vector2(0, 40), Vector2(170, 150), Color("#ff9a3c"), 0.5 + 0.08 * pulse(1.1, index * 0.21))
 	stand("rooftop_1" if bool(hook.lit) else "rooftop_0", place + Vector2(0, 80) + shake, 88.0, false, Color.WHITE if bool(hook.lit) else Color(0.82, 0.82, 0.95))
 	if int(state.ready_hook) == index:
-		draw_arc(place + Vector2(0, 26), 58.0 + 5.0 * pulse(3.0), 0, TAU, 36, INK, 9.0) # flat: meter
-		draw_arc(place + Vector2(0, 26), 58.0 + 5.0 * pulse(3.0), 0, TAU, 36, CYAN, 4.0) # flat: meter
+		aside(func() -> void: pen.draw_arc(place + Vector2(0, 26), 58.0 + 5.0 * pulse(3.0), 0, TAU, 36, INK, 9.0)) # flat: meter
+		aside(func() -> void: pen.draw_arc(place + Vector2(0, 26), 58.0 + 5.0 * pulse(3.0), 0, TAU, 36, CYAN, 4.0)) # flat: meter
 	if rust > 0.0:
-		draw_arc(place, 24, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - rust), 30, INK, 10.0) # flat: meter
-		draw_arc(place, 24, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - rust), 30, RED if rust > 0.6 else CREAM, 5.0) # flat: meter
+		aside(func() -> void: pen.draw_arc(place, 24, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - rust), 30, INK, 10.0)) # flat: meter
+		aside(func() -> void: pen.draw_arc(place, 24, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - rust), 30, RED if rust > 0.6 else CREAM, 5.0)) # flat: meter
 
 
 func _draw_swinger() -> void:

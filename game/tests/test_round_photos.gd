@@ -1,0 +1,134 @@
+extends SceneTree
+## Photos of a round show the game, not its interface: every readable thing a round
+## puts on the screen is on the sheet photos leave out, funny words excepted. The
+## pictures themselves are compared in native_round_photo_review.tscn (needs a GPU).
+const Session := preload("res://game/minigames/session.gd")
+const Catalog := preload("res://game/core/game_catalog.gd")
+const RoundCamera := preload("res://game/photo/round_camera.gd")
+const PhotoSheet := preload("res://game/ui/photo_sheet.gd")
+## Counts written straight into a scene would end up in photos.
+const COUNT_IN_SCENE := "(?m)^(?!func ).*(?<![\\w.])(label|tag|marquee)\\(.*(×\\s?%d|\\+%d|連\\S*\\s?%d)"
+var failures: Array[String] = []
+
+
+func _init() -> void: _run.call_deferred()
+
+
+func _check(ok: bool, text: String) -> void:
+	if not ok: failures.append(text)
+
+
+func _run() -> void:
+	_camera()
+	var games := 0
+	for zone: String in Catalog.DATA_PATHS:
+		for definition: Dictionary in Catalog.definitions(zone):
+			games += 1
+			await _round(definition)
+	_check(games >= 100, "all games were tried (%d)" % games)
+	_scenes_hold_no_counts()
+	await _words()
+	await _finish()
+	if failures.is_empty(): print("PASS: round photos leave the interface out and keep the funny words (%d games)" % games)
+	else:
+		for text in failures: push_error("Round photos: " + text)
+	quit(0 if failures.is_empty() else 1)
+
+
+func _camera() -> void:
+	var camera := RoundCamera.new()
+	_check(camera.canvas_cull_mask & PhotoSheet.LAYER == 0 and root.canvas_cull_mask & PhotoSheet.LAYER != 0, "the screen shows the sheet, a photo does not")
+	_check(camera.disable_3d and camera.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the camera costs nothing until it is used")
+	camera.free()
+
+
+func _open(id: String) -> Control:
+	var session := Session.new()
+	root.add_child(session)
+	session.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	session.start(id)
+	return session
+
+
+## Words and buttons that a photo of this round would show.
+func _readable(item: Node, found: Array[String]) -> void:
+	if item is CanvasItem and (not item.visible or item.visibility_layer & ~PhotoSheet.LAYER == 0): return
+	if (item is Label or item is Button) and not str(item.text).is_empty(): found.append("%s \"%s\"" % [item.name, item.text])
+	for child in item.get_children(true): _readable(child, found)
+
+
+## The engine drops a sheet smaller than its view as soon as the picture shakes.
+func _covers(item: Node, id: String) -> void:
+	if item.get_script() == PhotoSheet:
+		var view: Control = item.get_parent()
+		_check(view.size != Vector2.ZERO and item.size.is_equal_approx(view.size), "%s: the sheet over %s covers it (%s of %s)" % [id, view.name, item.size, view.size])
+	for child in item.get_children(true): _covers(child, id)
+
+
+func _round(definition: Dictionary) -> void:
+	var session := _open(str(definition.id))
+	session._feedback("", session.PINK)
+	await process_frame
+	var found: Array[String] = []
+	_readable(session, found)
+	_check(found.is_empty(), "%s: a photo shows %s" % [definition.id, ", ".join(found)])
+	_covers(session, str(definition.id))
+	# Rounds without a screen have no arcade view; put the same one up by hand.
+	if session.active_driver != null and session.active_driver.view_script != null:
+		var view: Control = session.active_driver.view_script.new()
+		view.present(session.active_driver._state, false)
+		view.size = Vector2(1280, 720)
+		root.add_child(view)
+		await process_frame
+		_readable(view, found)
+		_check(found.is_empty(), "%s: a photo shows %s" % [definition.id, ", ".join(found)])
+		var sheets: Array = view.get_children(true).filter(func(child: Node) -> bool: return child.get_script() == PhotoSheet)
+		_check(sheets.size() == 1, "%s keeps its hints and points on a sheet of their own" % definition.id)
+		_covers(view, str(definition.id))
+		view.queue_free()
+	session.queue_free()
+	await process_frame
+
+
+func _scenes_hold_no_counts() -> void:
+	var pattern := RegEx.create_from_string(COUNT_IN_SCENE)
+	var folder := "res://game/minigames/arcade"
+	for file in DirAccess.get_files_at(folder):
+		if not file.ends_with(".gd") or file.ends_with("_driver.gd"): continue
+		for hit in pattern.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
+			failures.append("%s writes a count into the scene: %s" % [file, hit.get_string().strip_edges()])
+
+
+func _words() -> void:
+	var session := _open("game-001")
+	await process_frame
+	var slip: Control = session.minigame_hud.find_child("ContextFeedback", true, false)
+	var kept := func(message: String, color: Color) -> bool:
+		session._feedback(message, color)
+		return slip.visible and slip.visibility_layer & ~PhotoSheet.LAYER != 0
+	session.balloon_started = true
+	_check(kept.call("海膽擦到氣球了！看風往哪邊吹，繞過去", session.PINK), "funny words stay in the photo")
+	_check(not kept.call("安全通過 +50", session.MINT), "points do not")
+	_check(not kept.call("先讓橫向的人過", session.BLUE), "nor does what to do next")
+	_check(not kept.call(session._control_line("launch"), session.YELLOW), "nor do keys")
+	session.show_launch_notice("紀錄沒有存到。")
+	_check(slip.visible and slip.visibility_layer == PhotoSheet.LAYER, "nor does a notice of the game")
+	session.queue_free()
+	await process_frame
+
+
+## Whoever keeps the photos gets one frame to take the finishing picture.
+func _finish() -> void:
+	for keeps in [true, false]:
+		var session := _open("game-001")
+		await process_frame
+		var order: Array[String] = []
+		session.round_closed.connect(func() -> void: order.append("picture"))
+		session.finished.connect(func(_result: Dictionary) -> void: order.append("result"))
+		session.keeps_photos = keeps
+		session._finish(true)
+		_check(order == (["picture"] if keeps else ["result"]), "the end of a round comes in order: %s" % str(order))
+		for index in 3: await process_frame
+		_check(order.back() == "result" and order.count("result") == 1, "the result still comes, once: %s" % str(order))
+		session.queue_free()
+		await process_frame

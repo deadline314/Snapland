@@ -49,7 +49,7 @@ func _draw_scene() -> void:
 		if winner:
 			sparkle(aim.position, 14)
 			sparkle(aim.end, 14)
-	label(Vector2(246, 560), "停！" if winner else "等他的家鄉轉進框裡", 28, trim)
+	readout(Vector2(246, 560), "停！" if winner else "等他的家鄉轉進框裡", 28, trim)
 
 
 func _turntable(motion: float) -> void:

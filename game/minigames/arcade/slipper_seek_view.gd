@@ -53,7 +53,7 @@ func _draw_scene() -> void:
 		bead(Vector2(reach + side * dx, 473), Vector2(14, 13), MINT if state.lined_up else CREAM)
 	bead(tip, Vector2(20, 21), GILT)
 	if state.lined_up:
-		label(tip + Vector2(0, 48), "放！", 25, MINT)
+		readout(tip + Vector2(0, 48), "放！", 25, MINT)
 	if state.missed:
 		var t := smoothstep(0.04, 0.62, miss_phase())
 		var cat := Vector2(reach, 490).lerp(head, t) - Vector2(0, sin(PI * t) * 217)

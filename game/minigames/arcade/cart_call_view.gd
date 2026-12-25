@@ -98,4 +98,4 @@ func _spill(foot: Vector2) -> void:
 		var pos := foot + Vector2((col - 2) * 104 + 34 * (row % 2), 14 - row * 71 + 27 * absf(col - 2))
 		pos.y -= (1 - smoothstep(i * 0.018, i * 0.018 + 0.28, phase)) * 605
 		_item(1 + i % 9, pos, 127)
-	marquee(Vector2(640, 608), "先看地名，再選要哪台車", 302)
+	aside(marquee.bind(Vector2(640, 608), "先看地名，再選要哪台車", 302))

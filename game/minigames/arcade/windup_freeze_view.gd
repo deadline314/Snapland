@@ -134,7 +134,7 @@ func _track() -> void:
 		var color := GOLD if i <= state.best else Color("#706881")
 		draw_circle(center, 17.0 * size_factor, INDIGO)
 		_star(center, 14 * size_factor, color)
-	label(Vector2(942, at.y), "第 %d 幕　 %d / %d" % [state.act, state.best, FINISH], 24, CREAM)
+	readout(Vector2(942, at.y), "第 %d 幕　 %d / %d" % [state.act, state.best, FINISH], 24, CREAM)
 
 
 func _star(at: Vector2, r: float, color: Color) -> void:

@@ -75,7 +75,7 @@ func _draw_scene() -> void:
 			var angle := TAU * i / 8.0
 			glint(pose + Vector2.from_angle(angle) * (135 if reduced_motion else 104 + t * 100), 16, 0.9, i * 0.1)
 	if state.stage == "play" and age(state.word_at) > 0.95: _cue(cursor == target, holding, t)
-	label(Vector2(1097, 155), "月光　%d / 6" % state.taken, 27, GOLD)
+	readout(Vector2(1097, 155), "月光　%d / 6" % state.taken, 27, GOLD)
 
 
 func _flight(pad: Vector2, t: float, motion: String) -> Vector2:

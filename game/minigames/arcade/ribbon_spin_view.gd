@@ -163,7 +163,7 @@ func _draw_beat_ring(phase: String) -> void:
 	_ellipse_ring(at, Vector2(150, 30), Color(GILT, 0.9), 6.0)
 	var expect: StringName = state.get("expect", &"")
 	var text := "← 或 →" if expect == &"" else ("←" if expect == &"left" else "→")
-	label(at + Vector2(0, 38), text, 22, CREAM)
+	readout(at + Vector2(0, 38), text, 22, CREAM)
 	var press: Dictionary = state.get("last_press", {})
 	if not press.is_empty() and age(float(press.at)) < 0.3 and bool(press.get("perfect", false)):
 		label(FEET + Vector2(0, -260), "漂亮！", 22, GOLD, pop_in(age(float(press.at)), 0.15))
@@ -298,7 +298,7 @@ func _draw_cues(phase: String, since: float) -> void:
 			label(DRUMMER + Vector2(140, -230), "鏘…還沒啦！", 22, ROSE)
 		if now >= crash:
 			label(DRUMMER + Vector2(140, -230), "鏘！", 34, GOLD, pop_in(now - crash, 0.15))
-		label(FEET + Vector2(0, 60), Prompts.words("聽到「鏘！」就按空白鍵"), 20, CREAM)
+		readout(FEET + Vector2(0, 60), Prompts.words("聽到「鏘！」就按空白鍵"), 20, CREAM)
 
 
 ## The bass drum seen head-on: brass hoops round a red shell laced with a zigzag

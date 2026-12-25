@@ -68,7 +68,7 @@ func _draw_scene() -> void:
 		if str(hazard.kind) == "drip":
 			_draw_drip(hazard)
 	_draw_delivery()
-	label(Vector2(1110, 200), "第 %d 顆夢" % (int(state.get("delivered", 0)) + 1), 22, CREAM)
+	readout(Vector2(1110, 200), "第 %d 顆夢" % (int(state.get("delivered", 0)) + 1), 22, CREAM)
 
 
 # --- The corridor ------------------------------------------------------------------

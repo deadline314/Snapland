@@ -5,6 +5,7 @@ class_name CrowdSemaphoreView
 ## snapshot; all timing, arrivals, and outcomes remain owned by the model.
 signal signal_requested(lane: int)
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
@@ -49,6 +50,8 @@ const TEXT_LIGHT := Color("#fff0d2")
 const TEXT_GOLD := Color("#f0c878")
 const TEXT_RISK := Color("#ff9a8f")
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _viewport: SubViewport
 var _viewport_container: SubViewportContainer
 var _stage: Node3D
@@ -131,10 +134,12 @@ func present_traffic(snapshot: Dictionary, elapsed: float, reduced_motion: bool,
 ## carries the risk and advice colours.
 func _draw() -> void:
 	_draw_harbor_backdrop()
+
+func _paint_sheet(sheet: CanvasItem) -> void:
 	for child in get_children():
 		if child is PanelContainer:
-			Props.block_shadow(self, Rect2(child.position, child.size), Vector2(4, 6), 0.35)
-			Props.wood_panel(self, Rect2(child.position, child.size), Props.SIGN_TEAL, true)
+			Props.block_shadow(sheet, Rect2(child.position, child.size), Vector2(4, 6), 0.35)
+			Props.wood_panel(sheet, Rect2(child.position, child.size), Props.SIGN_TEAL, true)
 
 ## The model stands in the open bay. Its viewport is transparent, so the painting
 ## shows all round it.
@@ -483,6 +488,7 @@ func _make_card(card_name: String, position: Vector2) -> VBoxContainer:
 	style.content_margin_bottom = 5.0
 	panel.add_theme_stylebox_override("panel", style)
 	_card_styles.append(style)
+	PhotoSheet.keep_out(panel)
 	add_child(panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 1)

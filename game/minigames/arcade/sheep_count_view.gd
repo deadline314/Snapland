@@ -58,7 +58,7 @@ func _draw_scene() -> void:
 	_draw_room()
 	var streak := int(state.get("streak", 0))
 	if streak >= 3:
-		label(Vector2(1150, 430), "連數 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1150, 430), "連數 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Through the window -------------------------------------------------------------
@@ -152,7 +152,7 @@ func _draw_curtains() -> void:
 			_star(at, 7.0, Color(STAR, 0.18))
 	var done := int(state.get("constellations", 0))
 	if done > 0:
-		label(Vector2(240, 556), "★ × %d" % done, 22, STAR)
+		readout(Vector2(240, 556), "★ × %d" % done, 22, STAR)
 
 
 func _star(at: Vector2, radius: float, tone: Color) -> void:
@@ -188,7 +188,7 @@ func _draw_room() -> void:
 	ground_shadow(Vector2(lamp_at.x + 52.0, DESIGN.y - 4.0), Vector2(56, 10), 0.4)
 	stamp(_lamp, lamp_at, TEXEL, NIGHT_TINT)
 	plate(Rect2(lamp_at.x - 6.0, lamp_at.y + 80.0, 116, 34), Color("#2a2a32"), Color("#141418"))
-	label(lamp_at + Vector2(52, 97), "%d 隻" % int(state.get("counted", 0)), 22, CREAM)
+	readout(lamp_at + Vector2(52, 97), "%d 隻" % int(state.get("counted", 0)), 22, CREAM)
 
 
 ## The traveller nods off: a stream of Zzz pours up, then they roll out of bed

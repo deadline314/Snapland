@@ -152,7 +152,7 @@ func _draw_gap() -> void:
 	var to := Vector2(NOSE + float(state.gap), FLOOR + 22)
 	draw_line(from, to, INK, 11.0) # flat: mark
 	draw_line(from, to, GOLD.lerp(RED, 1.0 - share * 1.6), 5.0) # flat: mark
-	if int(state.row) > 1: label(Vector2(250, 226), "連過 %d 台" % int(state.row), 26, GOLD)
+	if int(state.row) > 1: readout(Vector2(250, 226), "連過 %d 台" % int(state.row), 26, GOLD)
 
 
 ## One heap: two carts, two drivers and the soup.

@@ -150,7 +150,7 @@ func _draw_gauge(phase: String) -> void:
 		label(pin + Vector2(66, -22.0 + bob), "贏過對手了", 15, Color("#bfe6cf"))
 	var readable := not winding or turns <= total * cover_from
 	var count := "發條 %d 圈" % int(turns) if readable and cover_from > 0.0 else "發條 ？？圈"
-	label(Vector2(GAUGE.position.x - 104.0, GAUGE.get_center().y - 16.0), count, 19, PAPER)
+	readout(Vector2(GAUGE.position.x - 104.0, GAUGE.get_center().y - 16.0), count, 19, PAPER)
 	# The key gets stiffer: the cap sinks less, reddens and creaks near the limit.
 	var cap := Vector2(GAUGE.position.x - 104.0, GAUGE.get_center().y + 22.0)
 	var tight := smoothstep(0.6, 1.0, strain) if winding else 0.0
@@ -158,9 +158,14 @@ func _draw_gauge(phase: String) -> void:
 		cap.x += sin(now * 70.0) * 3.0 * tight
 	var pressed := winding and age(float(state.get("press_at", -99.0))) < 0.07
 	var width := key_cap(cap, Prompts.words("空白鍵"), pressed and tight < 0.7, 17)
-	draw_rect(Rect2(cap.x - width * 0.5, cap.y - 17.5, width, 35), Color(ROSE, 0.55 * tight))
+	aside(_redden_cap.bind(Rect2(cap.x - width * 0.5, cap.y - 17.5, width, 35), tight))
 	if winding and strain >= 0.88:
 		label(Vector2(GAUGE.end.x + 76.0, GAUGE.get_center().y), "好緊喔！", 26, ROSE, 0.85 + 0.15 * pulse(5.0))
+
+
+## Flat: mark
+func _redden_cap(cap: Rect2, tight: float) -> void:
+	pen.draw_rect(cap, Color(ROSE, 0.55 * tight))
 
 
 ## A small pennant on a pin: pole with a dark edge, cloth with a lit fold.
@@ -179,7 +184,7 @@ func _draw_best_flag() -> void:
 		return
 	var foot := Vector2(_track_x(best) + NOSE, MAT_RECT.end.y - 4.0)
 	_draw_flag(foot, 32.0, Color("#d9b04a"))
-	label(foot + Vector2(0, -46), "最佳 %.1f m" % best, 15, Color("#f0d48a"))
+	readout(foot + Vector2(0, -46), "最佳 %.1f m" % best, 15, Color("#f0d48a"))
 
 
 # --- Toys -------------------------------------------------------------------
@@ -256,7 +261,7 @@ func _draw_rival(phase: String, since: float) -> void:
 				feet.y -= 3.0 * pulse(1.2)
 			# Its finishing post stands on the mat before anybody runs.
 			_draw_flag(goal, 34.0, PALETTES[look][0])
-			label(goal + Vector2(0, -48), "對手 %.1f m" % distance, 15, PALETTES[look][2])
+			readout(goal + Vector2(0, -48), "對手 %.1f m" % distance, 15, PALETTES[look][2])
 		"run":
 			feet.x = _track_x(distance * _run_share(since, float(state.get("run_seconds", 1.0))))
 			mood = "happy"

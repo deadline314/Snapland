@@ -111,7 +111,7 @@ func _draw_balloons() -> void:
 			draw_arc(at, 40.0, 0, TAU, 32, Color(INK, 0.6), 7.0)
 			if fill > 0.0:
 				draw_arc(at, 40.0, -PI * 0.5, -PI * 0.5 + TAU * fill, 32, GOLD, 5.0)
-			label(at + Vector2(0, -56), "照 2 秒", 18, GOLD)
+			readout(at + Vector2(0, -56), "照 2 秒", 18, GOLD)
 
 
 func _draw_pop(at: Vector2, since: float, gold: bool) -> void:

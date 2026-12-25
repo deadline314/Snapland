@@ -29,7 +29,7 @@ func _draw_scene() -> void:
 	_gate()
 	_front_water()
 	_wreckage()
-	_pressure()
+	aside(_pressure)
 	rain(Rect2(0, 122, 1280, 560), 0.14)
 	vignette(0.42)
 
@@ -94,7 +94,7 @@ func _boat(boat: Dictionary) -> void:
 	var picture := piece(art)
 	if picture == null: return
 	stand(art, feet, long * picture.get_height() / picture.get_width(), lean, false, tint)
-	if boat.state == "wait": label(feet - Vector2(0, 130), "開門", 30, CREAM, 1.0 + 0.1 * pulse(4.0))
+	if boat.state == "wait": readout(feet - Vector2(0, 130), "開門", 30, CREAM, 1.0 + 0.1 * pulse(4.0))
 
 
 ## Two honest halves, each with its own opinion about which way is up.
@@ -135,7 +135,7 @@ func _gate() -> void:
 	if drop < 0.35:
 		dust_puffs(Vector2(Driver.GATE, WATER + 10), drop, 110.0)
 		spray(Vector2(Driver.GATE, WATER + 10), drop, 90.0 if not bool(state.slam_hard) else 170.0, 14)
-	if bool(state.raising) and _lift() < 1.0: draw_arc(Vector2(640, 152), 17.0, now * 12.0, now * 12.0 + 4.4, 16, WARM, 6.0) # flat: meter
+	if bool(state.raising) and _lift() < 1.0: aside(func() -> void: pen.draw_arc(Vector2(640, 152), 17.0, now * 12.0, now * 12.0 + 4.4, 16, WARM, 6.0)) # flat: meter
 
 
 func _wreckage() -> void:
@@ -159,9 +159,9 @@ func _wreckage() -> void:
 func _pressure() -> void:
 	var level := float(state.level)
 	var bar := Rect2(46, 214, 26, 300)
-	draw_rect(bar.grow(6), INK) # flat: meter
-	draw_rect(bar, Color("#16232a")) # flat: meter
+	pen.draw_rect(bar.grow(6), INK) # flat: meter
+	pen.draw_rect(bar, Color("#16232a")) # flat: meter
 	var tall := bar.size.y * level
-	draw_rect(Rect2(bar.position + Vector2(0, bar.size.y - tall), Vector2(bar.size.x, tall)), RED if level > 0.72 else Color("#3d8f9c")) # flat: meter
-	draw_rect(Rect2(bar.position.x - 10, bar.position.y - 2, 46, 5), RED) # flat: meter
-	if level > 0.72: label(Vector2(150, 262), "水快滿了", 28, RED, 1.0 + 0.1 * pulse(4.0))
+	pen.draw_rect(Rect2(bar.position + Vector2(0, bar.size.y - tall), Vector2(bar.size.x, tall)), RED if level > 0.72 else Color("#3d8f9c")) # flat: meter
+	pen.draw_rect(Rect2(bar.position.x - 10, bar.position.y - 2, 46, 5), RED) # flat: meter
+	if level > 0.72: readout(Vector2(150, 262), "水快滿了", 28, RED, 1.0 + 0.1 * pulse(4.0))

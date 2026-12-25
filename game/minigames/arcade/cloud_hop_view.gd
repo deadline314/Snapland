@@ -71,7 +71,7 @@ func _draw_scene() -> void:
 			_draw_hero(Vector2(FIRST_X + (pad - cam) * SPACING, _top(pad, heights)), &"idle", mood)
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(180, 200), "連跳 ×%d" % streak, 24, GOLD)
+		readout(Vector2(180, 200), "連跳 ×%d" % streak, 24, GOLD)
 
 
 func _top(index: int, heights: Array) -> float:
@@ -134,7 +134,7 @@ func _draw_level_line(cam: float, pad: int, heights: Array) -> void:
 		draw_line(a, b, INK, 7.0)
 		draw_line(a, b, color, 4.0)
 	if ready:
-		label((from + to) * 0.5 + Vector2(0, -34), "跳！", 30, GOLD, 0.9 + 0.1 * pulse(6.0))
+		readout((from + to) * 0.5 + Vector2(0, -34), "跳！", 30, GOLD, 0.9 + 0.1 * pulse(6.0))
 
 
 func _draw_hero(feet: Vector2, pose: StringName, mood: String) -> void:

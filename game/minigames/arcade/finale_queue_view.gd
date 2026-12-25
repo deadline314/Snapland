@@ -15,10 +15,10 @@ func _draw_scene() -> void:
 	var total := int(state.cast.size())
 	var needed := int(state.capacity) - total
 	var cue := "大家都站好了！" if needed == 0 else "還差 %d 個人" % needed
-	marquee(Vector2(640, 204), cue, 282, MINT if state.waiting else GOLD, 32)
+	aside(marquee.bind(Vector2(640, 204), cue, 282, MINT if state.waiting else GOLD, 32))
 	if age(float(state.notice)) < 0.75:
 		var text := "插隊 +1" if state.event > 0 else "離場 −1"
-		marquee(Vector2(916, 202), text, 178, ROSE)
+		aside(marquee.bind(Vector2(916, 202), text, 178, ROSE))
 	for slot in int(state.capacity):
 		var x: float = 640.0 + (slot - (int(state.capacity) - 1.0) * 0.5) * 120
 		var pos := Vector2(x, FLOOR_Y)
@@ -48,7 +48,7 @@ func _lineup(side: int) -> void:
 	for i in actors.size():
 		var x := (i - (actors.size() - 1) * 0.5) * 76
 		musician(actors[i], here + Vector2(x, -8 if i % 2 == 0 else -41), 96)
-	marquee(here + Vector2(0, 24), ("←  " if side == 0 else "→  ") + "%d 位" % actors.size(), 235)
+	aside(marquee.bind(here + Vector2(0, 24), ("←  " if side == 0 else "→  ") + "%d 位" % actors.size(), 235))
 	label(here - Vector2(0, 162), "候場", 22, KRAFT)
 
 

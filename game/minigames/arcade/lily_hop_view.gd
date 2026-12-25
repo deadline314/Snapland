@@ -92,7 +92,7 @@ func _draw_scene() -> void:
 	for index in pads.size():
 		_draw_pad(pads[index], columns, index == standing, float(state.get("sink_left", 1.0)))
 	_draw_visitor(columns, mode, since)
-	label(Vector2(96, 172), "第 %d 座池塘" % int(state.get("pond", 1)), 20, Color("#fff2cc"))
+	readout(Vector2(96, 172), "第 %d 座池塘" % int(state.get("pond", 1)), 20, Color("#fff2cc"))
 	vignette(0.35)
 
 
@@ -111,7 +111,7 @@ func _draw_cues(columns: int, pads: Array, mode: String) -> void:
 		if absi(step) > 1 or absf(float(pad.lane) - roundf(float(pad.lane))) > 0.42:
 			continue
 		var at := spot(column + 1, float(pad.lane), columns)
-		label(at + Vector2(0, -46), ["↑", "→", "↓"][step + 1], 34, Color("#fff2cc"), 1.0, 0.6 + 0.35 * pulse(1.2))
+		readout(at + Vector2(0, -46), ["↑", "→", "↓"][step + 1], 34, Color("#fff2cc"), 1.0, 0.6 + 0.35 * pulse(1.2))
 
 
 func _draw_pad(pad: Dictionary, columns: int, under_visitor: bool, sink_left: float) -> void:

@@ -309,7 +309,7 @@ func _draw_racket(grip: Vector2) -> void:
 func _draw_rally() -> void:
 	var rally := int(state.get("rally", 0))
 	if rally >= 3:
-		label(Vector2(1120, 230), "連續 × %d" % rally, 26, SUN, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1120, 230), "連續 × %d" % rally, 26, SUN, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -------------------------------------------------------------

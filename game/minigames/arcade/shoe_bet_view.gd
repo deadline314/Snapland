@@ -54,8 +54,8 @@ func _draw_dealer(losing: bool, bust: float) -> void:
 func _draw_deck() -> void:
 	var left := int(state.left)
 	for index in left: _back(Rect2(DECK_AT + Vector2(-48 - index * 1.5, -60 - index * 3.0), CARD))
-	label(DECK_AT + Vector2(0, 92), "剩 %d 張" % left, 22, CREAM)
-	label(DECK_AT + Vector2(0, 120), "查票員 %d 張" % int(state.inspectors), 22, RED)
+	readout(DECK_AT + Vector2(0, 92), "剩 %d 張" % left, 22, CREAM)
+	readout(DECK_AT + Vector2(0, 120), "查票員 %d 張" % int(state.inspectors), 22, RED)
 
 
 func _back(rect: Rect2) -> void:
@@ -116,11 +116,11 @@ func _draw_pot(losing: bool) -> void:
 		draw_circle(Vector2.ZERO, 24, [Color("#a8382c"), Color("#c49a3f"), Color("#3f8f8a")][column % 3])
 		draw_arc(Vector2.ZERO, 17, 0, TAU, 14, CREAM, 3.0)
 	draw_set_transform(Vector2.ZERO)
-	terminal_plate(Rect2(96, 356, 200, 74))
-	label(Vector2(196, 380), "桌上", 20, TERM_DIM)
-	label(Vector2(196, 408), str(pot), 36, WARM if pot > 0 else TERM_DIM, 1.0 + 0.25 * fade(state.flip_at, 0.2), 1.0, false, _digits)
-	if pot > 0 and going <= 0.0 and not losing: label(Vector2(196, 450), "再翻一張 %d" % int(state.next_pot), 20, CREAM)
-	if bool(state.doubled): label(Vector2(196, 336), "賭注 ×2", 26, RED)
+	aside(terminal_plate.bind(Rect2(96, 356, 200, 74)))
+	readout(Vector2(196, 380), "桌上", 20, TERM_DIM)
+	readout(Vector2(196, 408), str(pot), 36, WARM if pot > 0 else TERM_DIM, 1.0 + 0.25 * fade(state.flip_at, 0.2), 1.0, false, _digits)
+	if pot > 0 and going <= 0.0 and not losing: readout(Vector2(196, 450), "再翻一張 %d" % int(state.next_pot), 20, CREAM)
+	if bool(state.doubled): readout(Vector2(196, 336), "賭注 ×2", 26, RED)
 
 
 func _draw_losses() -> void:

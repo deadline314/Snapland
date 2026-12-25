@@ -18,7 +18,7 @@ func _draw_scene() -> void:
 	panel(Rect2(616, 505, 530, 75), "lacquer", INDIGO, GILT)
 	for x in range(646, 1130, 38):
 		bead(Vector2(x, 546), Vector2(9, 9), GOLD if state.printed > 0 else GILT)
-	label(Vector2(327, 595), "第 %02d 格" % (state.frame + 1), 27)
+	readout(Vector2(327, 595), "第 %02d 格" % (state.frame + 1), 27)
 	_monster(LEFT, state.targets, true)
 	if state.missed:
 		_melt()
@@ -37,7 +37,7 @@ func _draw_scene() -> void:
 		if not good:
 			direction_mark(target - Vector2(0, radius + 21), Vector2.DOWN, GOLD, 3)
 		else:
-			label(Vector2(877, 613), "放開", 24, MINT)
+			readout(Vector2(877, 613), "放開", 24, MINT)
 	actor(Vector2(1193, 624), 2.65, &"left", "plain")
 	film_camera(Vector2(1113, 548), 1.8, -1)
 

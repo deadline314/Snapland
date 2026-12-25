@@ -121,9 +121,9 @@ func _horn() -> void:
 	var at := Vector2(1190, 236)
 	var left := clampf(float(state.count_at) / float(state.count), 0.0, 1.0)
 	var hurry := float(state.count_at) < 3.0
-	draw_circle(at, 44.0, Color("#0a0e11")) # flat: meter
-	draw_arc(at, 38.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left), 40, RED if hurry and pulse(3.0) > 0.5 else WARM, 9.0) # flat: meter
-	tag(at, str(state.worth), CREAM, 28)
+	aside(func() -> void: pen.draw_circle(at, 44.0, Color("#0a0e11"))) # flat: meter
+	aside(func() -> void: pen.draw_arc(at, 38.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - left), 40, RED if hurry and pulse(3.0) > 0.5 else WARM, 9.0)) # flat: meter
+	aside(tag.bind(at, str(state.worth), CREAM, 28))
 	var paid := fade(float(state.counted_at), 1.1)
 	if paid > 0.0 and int(state.counted) > 0:
 		for index in int(state.counted): lay("crate_side", Vector2(640.0 + (index - int(state.counted) * 0.5) * 90.0, 440.0 - 400.0 * (1.0 - paid)), 60.0, 0.0, false, Color(1, 1, 1, paid))

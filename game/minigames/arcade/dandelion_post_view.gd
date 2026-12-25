@@ -291,7 +291,7 @@ func _draw_sneeze() -> void:
 func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(1110, 250), "連投 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1110, 250), "連投 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -----------------------------------------------------------------

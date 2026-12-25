@@ -7,6 +7,7 @@ const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const BOARD_RECT := Rect2(320.0, 166.0, 640.0, 400.0)
 const GRID_SIDE := 4
 const FLOW_SECONDS := 1.15
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const COPPER := Color("#cf9b5c")
@@ -32,6 +33,9 @@ const UI_LABEL_RECT := Rect2(96.0, 180.0, 220.0, 64.0)
 const UI_TURN_RECT := Rect2(1080.0, 180.0, 120.0, 68.0)
 const FLOWER_SIZE := Vector2(102.0, 64.0)
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var cells: Array[int] = []
 var cursor := -1
 var move_count := 0
@@ -229,11 +233,17 @@ func _draw() -> void:
 	var paper := _paper_color()
 	draw_rect(Rect2(Vector2.ZERO, DESIGN_SIZE), paper, true)
 	_draw_workbench()
-	_draw_blueprint_margins(paper)
 	_draw_board(paper)
 	_draw_flow()
-	_draw_bloom()
 	draw_set_transform(Vector2.ZERO)
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	var scale_factor := _design_scale()
+	pen = sheet
+	pen.draw_set_transform((size - DESIGN_SIZE * scale_factor) * 0.5, 0.0, Vector2.ONE * scale_factor)
+	_draw_blueprint_margins()
+	_draw_bloom()
+	pen = self
 
 func _draw_workbench() -> void:
 	# A quiet joiner's table gives the plan its own harbor-garden identity.
@@ -248,22 +258,22 @@ func _draw_workbench() -> void:
 			draw_circle(Vector2(x, y), 4.0, WOOD_DARK)
 			draw_circle(Vector2(x - 1.0, y - 1.0), 1.5, WOOD_LIGHT)
 
-func _draw_blueprint_margins(paper: Color) -> void:
+func _draw_blueprint_margins() -> void:
 	# Separate the order slip and turn tally from the board and all garden beds.
 	_draw_slip(UI_LABEL_RECT)
-	draw_line(Vector2(108, 191), Vector2(108, 232), TEAL, 4.0)
-	draw_string(FontProfiles.current_font(), Vector2(122, 200), "供水工單　%d / %d" % [order_index + 1, order_count], HORIZONTAL_ALIGNMENT_LEFT, 178, 16, INK)
-	draw_string(FontProfiles.current_font(), Vector2(122, 227), _compact_brief(), HORIZONTAL_ALIGNMENT_LEFT, 180, 14, TEAL)
+	pen.draw_line(Vector2(108, 191), Vector2(108, 232), TEAL, 4.0)
+	pen.draw_string(FontProfiles.current_font(), Vector2(122, 200), "供水工單　%d / %d" % [order_index + 1, order_count], HORIZONTAL_ALIGNMENT_LEFT, 178, 16, INK)
+	pen.draw_string(FontProfiles.current_font(), Vector2(122, 227), _compact_brief(), HORIZONTAL_ALIGNMENT_LEFT, 180, 14, TEAL)
 	_draw_slip(UI_TURN_RECT)
-	draw_string(FontProfiles.current_font(), Vector2(1096, 199), "轉水管", HORIZONTAL_ALIGNMENT_LEFT, 90, 14, INK)
-	draw_string(FontProfiles.current_font(), Vector2(1096, 230), "%02d" % move_count, HORIZONTAL_ALIGNMENT_LEFT, 90, 23, OCHRE)
+	pen.draw_string(FontProfiles.current_font(), Vector2(1096, 199), "轉水管", HORIZONTAL_ALIGNMENT_LEFT, 90, 14, INK)
+	pen.draw_string(FontProfiles.current_font(), Vector2(1096, 230), "%02d" % move_count, HORIZONTAL_ALIGNMENT_LEFT, 90, 23, OCHRE)
 
 ## A pinned paper slip with a shadow under it and a brass pin.
 func _draw_slip(rect: Rect2) -> void:
-	Props.block_shadow(self, rect, Vector2(4, 5), 0.3)
-	Props.surface(self, rect, "paper", Color("#f5e9ce"))
-	draw_rect(rect, Props.deepen(Color("#f5e9ce"), 0.3), false, 2.0)
-	Props.rivet(self, rect.position + Vector2(rect.size.x * 0.5, 6), Props.BRASS)
+	Props.block_shadow(pen, rect, Vector2(4, 5), 0.3)
+	Props.surface(pen, rect, "paper", Color("#f5e9ce"))
+	pen.draw_rect(rect, Props.deepen(Color("#f5e9ce"), 0.3), false, 2.0)
+	Props.rivet(pen, rect.position + Vector2(rect.size.x * 0.5, 6), Props.BRASS)
 
 func _draw_board(paper: Color) -> void:
 	var size_per_cell := BOARD_RECT.size / float(GRID_SIDE)
@@ -567,7 +577,7 @@ func _flow_point(point_index: int) -> Vector2:
 
 func _draw_bloom() -> void:
 	if completed_beds > 0:
-		draw_string(FontProfiles.current_font(), Vector2(420, 694), completed_order_text(), HORIZONTAL_ALIGNMENT_LEFT, 180, 14, Color("#f1dfbb"))
+		pen.draw_string(FontProfiles.current_font(), Vector2(420, 694), completed_order_text(), HORIZONTAL_ALIGNMENT_LEFT, 180, 14, Color("#f1dfbb"))
 
 func completed_order_text() -> String:
 	return "完成 %d 張" % completed_beds

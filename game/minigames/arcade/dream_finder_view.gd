@@ -79,7 +79,7 @@ func _draw_scene() -> void:
 		for side in [-1, 1]:
 			glint(view + Vector2(side * 101, -64), 17.0, 0.84, 0.2)
 	if not demo and age(state.word_at) > 0.95: _caption(fraction)
-	label(Vector2(1011, 573), "好夢　%d / 6" % state.taken, 27, CREAM)
+	readout(Vector2(1011, 573), "好夢　%d / 6" % state.taken, 27, CREAM)
 	_prop(bell, Vector2(211, 567), 0.33)
 	label(Vector2(304, 569), "104 號", 24, GOLD)
 

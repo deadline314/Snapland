@@ -45,8 +45,8 @@ func _hole() -> void:
 	if open or won > 0.0:
 		glow(at, Vector2.ONE * (110.0 + 30.0 * pulse(3.0)), WARM, 0.8)
 		Stage.lay(self, "hole", at, size_of * 2.0 + 18.0)
-		draw_arc(at, size_of + 16.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.hole_left), 48, CREAM, 6.0) # flat: meter
-		tag(at, str(state.pot if open else state.won), CREAM, 26 + int(14.0 * won))
+		aside(func() -> void: pen.draw_arc(at, size_of + 16.0, -PI / 2.0, -PI / 2.0 + TAU * float(state.hole_left), 48, CREAM, 6.0)) # flat: meter
+		aside(tag.bind(at, str(state.pot if open else state.won), CREAM, 26 + int(14.0 * won)))
 	else:
 		Stage.lay(self, "drain", at, size_of * 2.0 + 14.0)
 	if won > 0.0 and not reduced_motion:

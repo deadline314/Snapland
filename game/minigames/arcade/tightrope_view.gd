@@ -281,4 +281,4 @@ func _draw_level() -> void:
 	draw_circle(bubble + Vector2(-4, -4), 4.0, Color.WHITE)
 	if absf(lean) > limit * 0.6:
 		var toward := "←" if lean > 0.0 else "→"
-		label(Vector2(LEVEL.end.x + 46.0, middle.y), toward, 34, ROSE, 0.9 + 0.1 * pulse(5.0))
+		readout(Vector2(LEVEL.end.x + 46.0, middle.y), toward, 34, ROSE, 0.9 + 0.1 * pulse(5.0))

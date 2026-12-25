@@ -62,7 +62,7 @@ func _draw_count(press: Dictionary) -> void:
 	for biscuit: Dictionary in state.biscuits:
 		var way := (Vector2(biscuit.at) - at).abs()
 		here += int(way.x < half.x and way.y < half.y)
-	if here > 0: label(at + Vector2(0, half.y + 20), "%d 片" % here, 24, GOLD if here >= 4 else BONE)
+	if here > 0: readout(at + Vector2(0, half.y + 20), "%d 片" % here, 24, GOLD if here >= 4 else BONE)
 
 
 func _draw_biscuit(biscuit: Dictionary) -> void:

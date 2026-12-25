@@ -33,7 +33,7 @@
  "arcade/ghost_window_view.gd": 16,
  "arcade/hat_trick_view.gd": 17,
  "arcade/hide_flats_view.gd": 5,
- "arcade/hold_still_view.gd": 21,
+ "arcade/hold_still_view.gd": 20,
  "arcade/human_cannon_view.gd": 16,
  "arcade/jelly_shell_view.gd": 33,
  "arcade/kite_wind_view.gd": 22,
@@ -89,7 +89,7 @@
  "arcade/vine_weave_view.gd": 32,
  "arcade/wheel_boarding_view.gd": 6,
  "arcade/wind_chimes_view.gd": 4,
- "arcade/windup_dash_view.gd": 32,
+ "arcade/windup_dash_view.gd": 31,
  "arcade/windup_freeze_view.gd": 16,
  "arcade/wire_cut_view.gd": 21,
  "arcade/yard_sneak_view.gd": 17,
@@ -101,7 +101,7 @@
  "jobs/job_view.gd": 7,
  "kite_flight_view.gd": 30,
  "melody_memory_view.gd": 57,
- "pipe_plan_view.gd": 62,
+ "pipe_plan_view.gd": 61,
  "ribbon_rhythm_view.gd": 28,
  "sign_balance_view.gd": 29
 }

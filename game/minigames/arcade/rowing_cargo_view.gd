@@ -116,7 +116,7 @@ func _boat() -> void:
 	if float(state.exposed) > 0.0 and fall < 0.0:
 		label(feet - Vector2(0, 160), "!", 60, RED, 1.0 + 0.3 * float(state.exposed), 1.0, true, _digits)
 	if int(state.cargo) > 0 and fall < 0.0 and landed > 0.8:
-		tag(feet - Vector2(0, 150), str(Driver.PAY[int(state.cargo)]), WARM, 26)
+		aside(tag.bind(feet - Vector2(0, 150), str(Driver.PAY[int(state.cargo)]), WARM, 26))
 
 
 ## The customs men find nothing but bath toys.

@@ -4,6 +4,7 @@ class_name RibbonRhythmView
 signal action_pressed(action: String)
 signal action_released(action: String)
 
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
@@ -41,6 +42,9 @@ const PALETTES := {
 }
 const POSE_NAMES: Array[String] = ["idle_front", "walk_left", "walk_right", "jump_front", "wave_front", "celebrate_front"]
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _snapshot: Dictionary = {}
 var _time_phase := "noon"
 var _reduced_motion := false
@@ -374,11 +378,17 @@ func _avatar_texture(pose: String, elapsed: float, _partner: bool = false) -> Te
 func _draw() -> void:
 	var palette: Dictionary = PALETTES[_time_phase]
 	_draw_stage(palette)
-	_draw_timeline(palette)
 	_draw_ribbon_trails(palette)
 	_draw_performers(palette)
 	_draw_beat_guides(palette)
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	var palette: Dictionary = PALETTES[_time_phase]
+	pen = sheet
+	_draw_timeline(palette)
+	_draw_count_in(palette)
 	_draw_controls(palette)
+	pen = self
 
 func _draw_stage(palette: Dictionary) -> void:
 	Stage.backdrop(self, "cabaret", Rect2(Vector2.ZERO, DESIGN_SIZE), _time_phase)
@@ -414,15 +424,15 @@ func _draw_timeline(palette: Dictionary) -> void:
 	_draw_cue_card(UPCOMING_CUE_RECTS[0], upcoming[0] if upcoming.size() > 0 else {}, false, palette)
 	_draw_cue_card(UPCOMING_CUE_RECTS[1], upcoming[1] if upcoming.size() > 1 else {}, false, palette)
 	# Thin timeline lines point into the stage while leaving faces unobstructed.
-	draw_line(Vector2(303, 267), Vector2(415, 350), Color(palette.gold, 0.66), 2.0)
-	draw_line(Vector2(977, 267), Vector2(878, 353), Color(palette.accent, 0.62), 2.0)
-	draw_line(Vector2(1018, 349), Vector2(926, 415), Color(palette.coral, 0.58), 2.0)
+	pen.draw_line(Vector2(303, 267), Vector2(415, 350), Color(palette.gold, 0.66), 2.0)
+	pen.draw_line(Vector2(977, 267), Vector2(878, 353), Color(palette.accent, 0.62), 2.0)
+	pen.draw_line(Vector2(1018, 349), Vector2(926, 415), Color(palette.coral, 0.58), 2.0)
 	var active_hold := str(_snapshot.get("hold_action", ""))
 	if not active_hold.is_empty():
 		var required := maxf(0.01, float(_snapshot.get("hold_required", 0.0)))
 		var ratio := clampf(float(_snapshot.get("hold_elapsed", 0.0)) / required, 0.0, 1.0)
-		draw_rect(Rect2(458, 210, 364, 7), Color(palette.gold, 0.22))
-		draw_rect(Rect2(458, 210, 364 * ratio, 7), palette.gold)
+		pen.draw_rect(Rect2(458, 210, 364, 7), Color(palette.gold, 0.22))
+		pen.draw_rect(Rect2(458, 210, 364 * ratio, 7), palette.gold)
 		_draw_label(Vector2(458, 201), "按住，走完整條弧線", palette.text, HORIZONTAL_ALIGNMENT_CENTER, 364, 13)
 
 func _draw_cue_card(rect: Rect2, cue: Dictionary, is_current: bool, palette: Dictionary) -> void:
@@ -431,9 +441,9 @@ func _draw_cue_card(rect: Rect2, cue: Dictionary, is_current: bool, palette: Dic
 	var paper: Color = palette.sky.darkened(0.10) if is_current else Color(palette.sky, 0.75)
 	var key_color: Color = palette.gold if bool(cue.get("strong", false)) else palette.accent
 	# A stained board with a soft drop shadow instead of a flat card on black.
-	Props.block_shadow(self, rect, Vector2(4, 6), 0.4)
-	Props.wood_panel(self, rect, paper, true)
-	draw_rect(rect.grow(-3.0), key_color if is_current else Color(key_color, 0.62), false, 2.0)
+	Props.block_shadow(pen, rect, Vector2(4, 6), 0.4)
+	Props.wood_panel(pen, rect, paper, true)
+	pen.draw_rect(rect.grow(-3.0), key_color if is_current else Color(key_color, 0.62), false, 2.0)
 	var icon_center := rect.position + Vector2(34, rect.size.y * 0.52)
 	_draw_action_glyph(icon_center, str(cue.get("action", "")), key_color, bool(cue.get("strong", false)))
 	var title := str(cue.get("label", "下一拍"))
@@ -443,16 +453,16 @@ func _draw_cue_card(rect: Rect2, cue: Dictionary, is_current: bool, palette: Dic
 	_draw_label(rect.position + Vector2(63, rect.size.y - 15), subline, palette.gold if held > 0.0 or bool(cue.get("strong", false)) else palette.text.darkened(0.05), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 69, 11)
 
 func _draw_action_glyph(center: Vector2, action: String, color: Color, strong: bool) -> void:
-	draw_circle(center, 23.0 if strong else 19.0, Color(color, 0.12))
-	Props.token(self, center, 14.0 if strong else 12.0, color)
+	pen.draw_circle(center, 23.0 if strong else 19.0, Color(color, 0.12))
+	Props.token(pen, center, 14.0 if strong else 12.0, color)
 	match action:
 		"left":
-			draw_colored_polygon(PackedVector2Array([center + Vector2(-8, 0), center + Vector2(4, -8), center + Vector2(4, 8)]), Color("#28384a"))
+			pen.draw_colored_polygon(PackedVector2Array([center + Vector2(-8, 0), center + Vector2(4, -8), center + Vector2(4, 8)]), Color("#28384a"))
 		"right":
-			draw_colored_polygon(PackedVector2Array([center + Vector2(8, 0), center + Vector2(-4, -8), center + Vector2(-4, 8)]), Color("#28384a"))
+			pen.draw_colored_polygon(PackedVector2Array([center + Vector2(8, 0), center + Vector2(-4, -8), center + Vector2(-4, 8)]), Color("#28384a"))
 		"jump":
-			draw_line(center + Vector2(-8, 4), center + Vector2(0, -6), Color("#28384a"), 3.0)
-			draw_line(center + Vector2(0, -6), center + Vector2(8, 4), Color("#28384a"), 3.0)
+			pen.draw_line(center + Vector2(-8, 4), center + Vector2(0, -6), Color("#28384a"), 3.0)
+			pen.draw_line(center + Vector2(0, -6), center + Vector2(8, 4), Color("#28384a"), 3.0)
 
 func _draw_ribbon_trails(palette: Dictionary) -> void:
 	var trails: Array = _snapshot.get("ribbon_trail", [])
@@ -555,16 +565,17 @@ func _draw_controls(palette: Dictionary) -> void:
 		var label := "←  A / ←" if action == "left" else ("跳起  SPACE" if action == "jump" else "D / →  →")
 		if Prompts.pad: label = {"left": "←", "jump": "跳起  A", "right": "→"}[action]
 		# Physical keys that sink while held, at the same rects and labels.
-		Props.control_key(self, rect, active, {"left": "left", "jump": "up", "right": "right"}[action], label, FontProfiles.current_font(), 15)
+		Props.control_key(pen, rect, active, {"left": "left", "jump": "up", "right": "right"}[action], label, FontProfiles.current_font(), 15)
 
-func _draw_beat_guides(palette: Dictionary) -> void:
+## The count-in and the rings that close in on the next beat.
+func _draw_count_in(palette: Dictionary) -> void:
 	var number := count_in_number()
 	if number > 0:
 		# Count-in medallion beside the dancer: the music is already playing the clicks.
-		draw_circle(COUNT_IN_CENTER, 46.0, Color(palette.sky.darkened(0.25), 0.92))
-		draw_arc(COUNT_IN_CENTER, 46.0, 0.0, TAU, 40, palette.gold, 3.0, true)
+		pen.draw_circle(COUNT_IN_CENTER, 46.0, Color(palette.sky.darkened(0.25), 0.92))
+		pen.draw_arc(COUNT_IN_CENTER, 46.0, 0.0, TAU, 40, palette.gold, 3.0, true)
 		var beat_fraction := fposmod(float(_snapshot.get("count_in_left", 0.0)), BEAT_INTERVAL) / BEAT_INTERVAL
-		draw_arc(COUNT_IN_CENTER, 38.0, -PI * 0.5, -PI * 0.5 + TAU * beat_fraction, 40, palette.accent, 4.0, true)
+		pen.draw_arc(COUNT_IN_CENTER, 38.0, -PI * 0.5, -PI * 0.5 + TAU * beat_fraction, 40, palette.accent, 4.0, true)
 		_draw_label(COUNT_IN_CENTER + Vector2(-40.0, 14.0), str(number), palette.gold, HORIZONTAL_ALIGNMENT_CENTER, 80, 40)
 		_draw_label(COUNT_IN_CENTER + Vector2(-60.0, 70.0), "預備", palette.text, HORIZONTAL_ALIGNMENT_CENTER, 120, 15)
 	var radius := approach_radius(time_to_current_beat())
@@ -572,9 +583,11 @@ func _draw_beat_guides(palette: Dictionary) -> void:
 		var current: Dictionary = _snapshot.get("current_gesture", {})
 		var ring_color: Color = palette.gold if bool(current.get("strong", false)) else palette.accent
 		var card_center := CURRENT_CUE_RECT.position + Vector2(34.0, CURRENT_CUE_RECT.size.y * 0.52)
-		draw_arc(card_center, radius, 0.0, TAU, 36, ring_color, 3.0, true)
+		pen.draw_arc(card_center, radius, 0.0, TAU, 36, ring_color, 3.0, true)
 		var light := beat_marker_rect(int(_snapshot.get("gesture_index", 0))).get_center()
-		draw_arc(light, radius * 0.5, 0.0, TAU, 28, ring_color, 2.0, true)
+		pen.draw_arc(light, radius * 0.5, 0.0, TAU, 28, ring_color, 2.0, true)
+
+func _draw_beat_guides(palette: Dictionary) -> void:
 	if not _reduced_motion:
 		# Decorative lamp pulse on every beat of the groove (count-in included).
 		var beat_clock := float(_snapshot.get("elapsed", 0.0)) - float(_snapshot.get("count_in_left", 0.0)) - RibbonModel.FIRST_BEAT_TIME
@@ -596,4 +609,4 @@ func _draw_beat_guides(palette: Dictionary) -> void:
 		_draw_label(JUDGEMENT_RECT.position + Vector2(0.0, 26.0), stamp, tone, HORIZONTAL_ALIGNMENT_CENTER, int(JUDGEMENT_RECT.size.x), 14)
 
 func _draw_label(position: Vector2, text: String, color: Color, alignment: HorizontalAlignment, width: int, size_value: int) -> void:
-	draw_string(FontProfiles.current_font(), position, text, alignment, width, size_value, color)
+	pen.draw_string(FontProfiles.current_font(), position, text, alignment, width, size_value, color)

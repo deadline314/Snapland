@@ -261,7 +261,7 @@ func _draw_beads(pose: Dictionary) -> void:
 				var at := top.lerp(end, t)
 				var near := clampf(1.0 - absf(left) / 0.3, 0.0, 1.0)
 				stamp(_bead, at - Vector2(BEAD) * TEXEL * 0.5, TEXEL, DUSK.lerp(Color.WHITE, 0.3 * near))
-				label(at + Vector2(0, 1), ARROWS[string], 18, DARK, 1.0, 1.0, false)
+				readout(at + Vector2(0, 1), ARROWS[string], 18, DARK, 1.0, 1.0, false)
 			"hit":
 				var since := age(float(bead.at))
 				var burst := pop_in(since, 0.15)
@@ -299,8 +299,8 @@ func _draw_hero(tangled: bool) -> void:
 func _draw_combo() -> void:
 	var combo := int(state.get("combo", 0))
 	if combo >= 4:
-		label(Vector2(1110, 250), "連拍 × %d" % combo, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
-	label(Vector2(200, 250), "第 %d 段" % (int(state.get("section", 0)) + 1), 22, LABEL)
+		readout(Vector2(1110, 250), "連拍 × %d" % combo, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
+	readout(Vector2(200, 250), "第 %d 段" % (int(state.get("section", 0)) + 1), 22, LABEL)
 
 
 # --- Texel painters -------------------------------------------------------------

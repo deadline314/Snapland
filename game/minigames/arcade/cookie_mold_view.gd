@@ -76,8 +76,8 @@ func _draw_mould(act: String) -> void:
 	if act == "fly":
 		var turns := int(float(state.angle) / 360.0)
 		var next := mini(turns + 1, 6)
-		label(at + Vector2(148, -34), "%d 圈" % turns, 40, WARM if turns > 0 else BONE, 1.0 + 0.3 * maxf(0.0, 1.0 - fposmod(float(state.angle), 360.0) / 60.0) * float(turns > 0))
-		label(at + Vector2(148, 4), "再一圈 %d" % turn_pay(next), 20, Color("#aebbc2"))
+		readout(at + Vector2(148, -34), "%d 圈" % turns, 40, WARM if turns > 0 else BONE, 1.0 + 0.3 * maxf(0.0, 1.0 - fposmod(float(state.angle), 360.0) / 60.0) * float(turns > 0))
+		readout(at + Vector2(148, 4), "再一圈 %d" % turn_pay(next), 20, Color("#aebbc2"))
 		_draw_level(at, turn)
 	elif act == "drop" and int(state.landed_turns) > 0:
 		_draw_biscuits(at, elapsed)
@@ -134,7 +134,7 @@ func _draw_crate() -> void:
 		var row := int(index / 7.0)
 		prop("biscuit", CRATE + Vector2(-78 + (index % 7) * 26 + (row % 2) * 10, -44 - row * 20), Vector2(0.55, 0.55), Color(0.95, 0.95, 1.0))
 	fit("tray", CRATE + Vector2(0, -12), 224.0, Color(1.45, 1.45, 1.55))
-	tag(CRATE + Vector2(0, -6), "合格品 %d" % int(state.tray), WARM)
+	aside(tag.bind(CRATE + Vector2(0, -6), "合格品 %d" % int(state.tray), WARM))
 
 
 func _draw_bear() -> void:

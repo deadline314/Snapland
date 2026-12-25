@@ -337,7 +337,7 @@ func _draw_speed_lines() -> void:
 func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak >= 3:
-		label(Vector2(1110, 430), "枕頭 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1110, 430), "枕頭 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters ---------------------------------------------------------------

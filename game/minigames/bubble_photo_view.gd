@@ -2,6 +2,7 @@ extends Control
 class_name BubblePhotoView
 
 ## Close portrait view for SG-25. Session owns inputs and uses the model as truth.
+const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const BubblePhotoModelScript = preload("res://game/minigames/bubble_photo_model.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
@@ -47,6 +48,9 @@ const PHOTO_READOUT_PANEL := Color("#142b31")
 const PRINT_PAPER := Color("#e9d8b2")
 const PRINT_INK := Color("#2c3d40")
 
+## The interface is drawn on a sheet that photos leave out (photo_sheet.gd).
+var pen: CanvasItem = self
+var _sheet := PhotoSheet.over(self, _paint_sheet)
 var _renderer: RefCounted
 var _appearance: Dictionary = {}
 var _equipped: Dictionary = {}
@@ -398,9 +402,16 @@ func _draw() -> void:
 	_draw_character()
 	_draw_pop_splash()
 	_draw_camera_frame()
+
+func _paint_sheet(sheet: CanvasItem) -> void:
+	if not _initialized:
+		return
+	pen = sheet
+	pen.draw_string(ThemeDB.fallback_font, PLAQUE_LIGHT_RECT.position + Vector2(0.0, 17.0), light_label(), HORIZONTAL_ALIGNMENT_RIGHT, PLAQUE_LIGHT_RECT.size.x, 14, READOUT_INK)
 	_draw_camera_controls()
 	_draw_readouts()
 	_draw_photo_rail()
+	pen = self
 
 func _draw_camera_shell() -> void:
 	# Glossy enamel camera body with brass rivets, lit from the top left and
@@ -421,7 +432,6 @@ func _draw_camera_shell() -> void:
 	for point in BODY_SCREWS:
 		Props.rivet(self, point, Color("#c89454"))
 	draw_string(ThemeDB.fallback_font, PLAQUE_TITLE_RECT.position + Vector2(0.0, 18.0), plaque_title_text(), HORIZONTAL_ALIGNMENT_LEFT, PLAQUE_TITLE_RECT.size.x, 15, SHELL_INK)
-	draw_string(ThemeDB.fallback_font, PLAQUE_LIGHT_RECT.position + Vector2(0.0, 17.0), light_label(), HORIZONTAL_ALIGNMENT_RIGHT, PLAQUE_LIGHT_RECT.size.x, 14, READOUT_INK)
 	# The print tray is a walnut shelf with a brass lip.
 	Props.block_shadow(self, PHOTO_RAIL, Vector2(6.0, 6.0), 0.4)
 	Props.wood_panel(self, PHOTO_RAIL, Color("#5a4232"))
@@ -473,10 +483,10 @@ func _draw_readouts() -> void:
 	_draw_badge(readout_badge_rect(0), str(status.coverage_text), str(status.coverage_shape))
 	_draw_badge(readout_badge_rect(1), str(status.center_text), str(status.center_shape))
 	_draw_badge(readout_badge_rect(2), str(status.timing_text), str(status.timing_shape))
-	Props.metal_plate(self, PREVIEW_BACKPLATE_RECT, PHOTO_READOUT_PANEL, false)
+	Props.metal_plate(pen, PREVIEW_BACKPLATE_RECT, PHOTO_READOUT_PANEL, false)
 	if str(_bubble_state.get("phase", "idle")) != "idle":
-		draw_string(ThemeDB.fallback_font, BUBBLE_STATUS_RECT.position + Vector2(0.0, 16.0), bubble_status_text(), HORIZONTAL_ALIGNMENT_CENTER, BUBBLE_STATUS_RECT.size.x, 13, Color("#a9e6dc") if bool(_bubble_state.get("enveloped", false)) else READOUT_INK)
-	draw_string(ThemeDB.fallback_font, PREVIEW_LABEL.position + Vector2(0.0, 16.0), preview_label_text(), HORIZONTAL_ALIGNMENT_RIGHT, PREVIEW_LABEL.size.x, 14, READOUT_INK)
+		pen.draw_string(ThemeDB.fallback_font, BUBBLE_STATUS_RECT.position + Vector2(0.0, 16.0), bubble_status_text(), HORIZONTAL_ALIGNMENT_CENTER, BUBBLE_STATUS_RECT.size.x, 13, Color("#a9e6dc") if bool(_bubble_state.get("enveloped", false)) else READOUT_INK)
+	pen.draw_string(ThemeDB.fallback_font, PREVIEW_LABEL.position + Vector2(0.0, 16.0), preview_label_text(), HORIZONTAL_ALIGNMENT_RIGHT, PREVIEW_LABEL.size.x, 14, READOUT_INK)
 
 func _draw_bubble_envelope() -> void:
 	var bubble_phase := str(_bubble_state.get("phase", "idle"))
@@ -526,34 +536,34 @@ func _draw_pop_splash() -> void:
 		draw_rect(Rect2(at - Vector2(size, size) * 0.5, Vector2(2.0, 2.0)), Color(1, 1, 1, 0.8 * (1.0 - t)))
 
 func _draw_badge(rect: Rect2, label: String, shape: String) -> void:
-	Props.block_shadow(self, rect, Vector2(2.0, 3.0), 0.3)
-	Props.metal_plate(self, rect, PHOTO_READOUT_PANEL, false)
+	Props.block_shadow(pen, rect, Vector2(2.0, 3.0), 0.3)
+	Props.metal_plate(pen, rect, PHOTO_READOUT_PANEL, false)
 	_draw_status_shape(shape, rect.position + Vector2(17, 15))
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(31, 21), label, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 36, 15, READOUT_INK)
+	pen.draw_string(ThemeDB.fallback_font, rect.position + Vector2(31, 21), label, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 36, 15, READOUT_INK)
 
 func _draw_status_shape(shape: String, center: Vector2) -> void:
 	match shape:
 		"closed_frame":
-			draw_rect(Rect2(center - Vector2(6, 6), Vector2(12, 12)), Color("#9fd4bb"), false, 2.0)
+			pen.draw_rect(Rect2(center - Vector2(6, 6), Vector2(12, 12)), Color("#9fd4bb"), false, 2.0)
 		"partial_frame":
-			draw_rect(Rect2(center - Vector2(6, 6), Vector2(12, 12)), Color("#efbd83"), false, 1.0)
-			draw_line(center + Vector2(-2, -8), center + Vector2(-2, 8), Color("#efbd83"), 2.0)
+			pen.draw_rect(Rect2(center - Vector2(6, 6), Vector2(12, 12)), Color("#efbd83"), false, 1.0)
+			pen.draw_line(center + Vector2(-2, -8), center + Vector2(-2, 8), Color("#efbd83"), 2.0)
 		"cropped_frame":
 			for c_index in 4:
 				var c := Vector2(-6.0 if c_index % 2 == 0 else 6.0, -6.0 if c_index < 2 else 6.0)
-				draw_line(center + c, center + c + Vector2(-signf(c.x)*4, 0), Color("#efbd83"), 2.0)
+				pen.draw_line(center + c, center + c + Vector2(-signf(c.x)*4, 0), Color("#efbd83"), 2.0)
 		"balanced_crosshair":
-			draw_arc(center, 7.0, 0.0, TAU, 16, Color("#9fd4bb"), 1.5)
-			draw_line(center + Vector2(-10, 0), center + Vector2(10, 0), Color("#9fd4bb"), 1.0)
+			pen.draw_arc(center, 7.0, 0.0, TAU, 16, Color("#9fd4bb"), 1.5)
+			pen.draw_line(center + Vector2(-10, 0), center + Vector2(10, 0), Color("#9fd4bb"), 1.0)
 		"offset_crosshair":
-			draw_arc(center + Vector2(3, -2), 7.0, 0.0, TAU, 16, Color("#efbd83"), 1.5)
-			draw_line(center + Vector2(-10, 0), center + Vector2(10, 0), Color("#efbd83"), 1.0)
+			pen.draw_arc(center + Vector2(3, -2), 7.0, 0.0, TAU, 16, Color("#efbd83"), 1.5)
+			pen.draw_line(center + Vector2(-10, 0), center + Vector2(10, 0), Color("#efbd83"), 1.0)
 		"aperture_open":
-			draw_circle(center, 7.0, Color("#9fd4bb"))
-			draw_circle(center, 3.0, Color("#19363c"))
+			pen.draw_circle(center, 7.0, Color("#9fd4bb"))
+			pen.draw_circle(center, 3.0, Color("#19363c"))
 		_:
-			draw_circle(center, 7.0, Color("#efbd83"), false, 2.0)
-			draw_line(center + Vector2(-5, 5), center + Vector2(5, -5), Color("#efbd83"), 2.0)
+			pen.draw_circle(center, 7.0, Color("#efbd83"), false, 2.0)
+			pen.draw_line(center + Vector2(-5, 5), center + Vector2(5, -5), Color("#efbd83"), 2.0)
 
 func _draw_character() -> void:
 	if _avatar_frames.is_empty():
@@ -589,34 +599,34 @@ func _draw_camera_controls() -> void:
 	var focus := bool(_model_snapshot.get("focus_available", false))
 	var button_color := Color("#d9ad67") if focus else Color("#906f4f")
 	# A gunmetal top plate carries a brass-collared release button.
-	Props.metal_plate(self, SHUTTER_COLUMN, Color("#2a4a4e"))
+	Props.metal_plate(pen, SHUTTER_COLUMN, Color("#2a4a4e"))
 	var button_depth := 2.0 if _phase == "exposure" else 0.0
 	var button_center := Vector2(1020.0, 184.0 + button_depth)
-	Props.oval_shadow(self, button_center + Vector2(3.0, 6.0), Vector2(24.0, 22.0), 0.5)
-	Props.token(self, button_center, 22.0, Color("#b48c57"))
-	draw_circle(button_center, 17.0, Color("#0d2026"))
-	Props.token(self, button_center + Vector2(0.0, button_depth * 0.35), 15.0, button_color, _phase == "exposure")
+	Props.oval_shadow(pen, button_center + Vector2(3.0, 6.0), Vector2(24.0, 22.0), 0.5)
+	Props.token(pen, button_center, 22.0, Color("#b48c57"))
+	pen.draw_circle(button_center, 17.0, Color("#0d2026"))
+	Props.token(pen, button_center + Vector2(0.0, button_depth * 0.35), 15.0, button_color, _phase == "exposure")
 	if exposure_flash_enabled():
-		draw_arc(button_center, 28.0, 0.0, TAU, 28, Color("#f5dda4"), 2.0)
+		pen.draw_arc(button_center, 28.0, 0.0, TAU, 28, Color("#f5dda4"), 2.0)
 		for ray in 4:
 			var angle := TAU * float(ray) / 4.0 + PI / 4.0
 			var direction := Vector2(cos(angle), sin(angle))
-			draw_line(button_center + direction * 31.0, button_center + direction * 36.0, Color("#f5dda4"), 2.0)
+			pen.draw_line(button_center + direction * 31.0, button_center + direction * 36.0, Color("#f5dda4"), 2.0)
 	# The key name sits on a small key cap; framing shows as a lit glass slot
 	# (the coverage tab names it), so the column carries one word.
 	var key_rect := Rect2(SHUTTER_KEY_RECT.position + Vector2(14.0, -12.0), Vector2(SHUTTER_KEY_RECT.size.x - 28.0, 30.0))
-	Props.key_cap(self, key_rect, _phase == "exposure")
-	draw_string(ThemeDB.fallback_font, key_rect.position + Vector2(0.0, 16.0 + (6.0 if _phase == "exposure" else 0.0)), Prompts.pick("Space", "A"), HORIZONTAL_ALIGNMENT_CENTER, key_rect.size.x, 13, Color("#f0f0d8"))
+	Props.key_cap(pen, key_rect, _phase == "exposure")
+	pen.draw_string(ThemeDB.fallback_font, key_rect.position + Vector2(0.0, 16.0 + (6.0 if _phase == "exposure" else 0.0)), Prompts.pick("Space", "A"), HORIZONTAL_ALIGNMENT_CENTER, key_rect.size.x, 13, Color("#f0f0d8"))
 	var coverage := clampf(float(_model_snapshot.get("coverage", 0.0)), 0.0, 1.0)
 	var slot := Rect2(996.0, 262.0, 68.0, 8.0)
-	draw_rect(slot.grow(2.0), Props.deepen(Color("#2a4a4e"), 0.5))
-	draw_rect(slot, Color("#0d2026"))
+	pen.draw_rect(slot.grow(2.0), Props.deepen(Color("#2a4a4e"), 0.5))
+	pen.draw_rect(slot, Color("#0d2026"))
 	var lit := Color("#9fd4bb") if coverage >= 0.8 else Color("#e6ad75")
-	draw_rect(Rect2(slot.position, Vector2(slot.size.x * coverage, slot.size.y)), lit)
-	draw_rect(Rect2(slot.position, Vector2(slot.size.x * coverage, 2.0)), Props.lighten(lit, 0.45))
+	pen.draw_rect(Rect2(slot.position, Vector2(slot.size.x * coverage, slot.size.y)), lit)
+	pen.draw_rect(Rect2(slot.position, Vector2(slot.size.x * coverage, 2.0)), Props.lighten(lit, 0.45))
 	if _phase == "exposure":
-		draw_rect(BubblePhotoModelScript.PLAY_RECT, Color("#fff4db", 0.78), false, 3.0)
-		draw_string(ThemeDB.fallback_font, EXPOSURE_TEXT_RECT.position + Vector2(0.0, 18.0), "曝光中・照片慢慢出來", HORIZONTAL_ALIGNMENT_RIGHT, EXPOSURE_TEXT_RECT.size.x, 15, READOUT_INK)
+		pen.draw_rect(BubblePhotoModelScript.PLAY_RECT, Color("#fff4db", 0.78), false, 3.0)
+		pen.draw_string(ThemeDB.fallback_font, EXPOSURE_TEXT_RECT.position + Vector2(0.0, 18.0), "曝光中・照片慢慢出來", HORIZONTAL_ALIGNMENT_RIGHT, EXPOSURE_TEXT_RECT.size.x, 15, READOUT_INK)
 
 func _draw_photo_rail() -> void:
 	var photos: Array = _model_snapshot.get("photos", [])
@@ -626,30 +636,30 @@ func _draw_photo_rail() -> void:
 		# Preserve the photograph itself while giving only its filmstrip chrome
 		# the same square-corner navy treatment as the game's other readouts.
 		# Warm print paper on the walnut tray, with its shadow and a dark photo slot.
-		Props.block_shadow(self, card, Vector2(4.0, 5.0), 0.4)
-		Props.surface(self, card, "paper", PRINT_PAPER)
-		draw_rect(card.grow(1.0), Props.deepen(PRINT_PAPER, 0.4), false, 1.0)
+		Props.block_shadow(pen, card, Vector2(4.0, 5.0), 0.4)
+		Props.surface(pen, card, "paper", PRINT_PAPER)
+		pen.draw_rect(card.grow(1.0), Props.deepen(PRINT_PAPER, 0.4), false, 1.0)
 		var image_rect := Rect2(card.position + Vector2(8, 7), Vector2(48, 62))
-		Props.surface(self, image_rect, "photo", Color("#3d6470") if has_photo else Color("#2a4650"))
-		draw_rect(image_rect, Props.deepen(PRINT_PAPER, 0.3), false, 1.0)
+		Props.surface(pen, image_rect, "photo", Color("#3d6470") if has_photo else Color("#2a4650"))
+		pen.draw_rect(image_rect, Props.deepen(PRINT_PAPER, 0.3), false, 1.0)
 		if has_photo:
 			var shot: Dictionary = photos[index]
 			if bool(shot.get("captured", false)) and not _avatar_frames.is_empty():
 				var texture: Texture2D = _avatar_frames[_pose_frame_at(float(shot.get("shutter_time", 0.0)))]
-				draw_texture_rect_region(texture, _fit_rect(_union_alpha_bounds.size, image_rect), Rect2(_union_alpha_bounds), light_tint(str(shot.get("time_of_day", "noon"))), false, true)
+				pen.draw_texture_rect_region(texture, _fit_rect(_union_alpha_bounds.size, image_rect), Rect2(_union_alpha_bounds), light_tint(str(shot.get("time_of_day", "noon"))), false, true)
 				if bool(shot.get("bubble_enveloped", false)):
-					draw_arc(image_rect.get_center(), 26.0, 0.0, TAU, 40, Color("#66b9b1", 0.9), 1.5, true)
+					pen.draw_arc(image_rect.get_center(), 26.0, 0.0, TAU, 40, Color("#66b9b1", 0.9), 1.5, true)
 			else:
-				draw_line(image_rect.position, image_rect.end, Color("#dfb95f"), 2.0)
-				draw_line(Vector2(image_rect.end.x, image_rect.position.y), Vector2(image_rect.position.x, image_rect.end.y), Color("#dfb95f"), 2.0)
+				pen.draw_line(image_rect.position, image_rect.end, Color("#dfb95f"), 2.0)
+				pen.draw_line(Vector2(image_rect.end.x, image_rect.position.y), Vector2(image_rect.position.x, image_rect.end.y), Color("#dfb95f"), 2.0)
 		var text_rect := photo_text_rect(index)
 		var labels := photo_label_text(index)
 		# An empty print shows only its number; a taken one its result and score.
 		if not has_photo:
-			draw_string(ThemeDB.fallback_font, text_rect.position + Vector2(0.0, 24.0), labels[0], HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x, 13, Color("#263a3d"))
+			pen.draw_string(ThemeDB.fallback_font, text_rect.position + Vector2(0.0, 24.0), labels[0], HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x, 13, Color("#263a3d"))
 		else:
-			draw_string(ThemeDB.fallback_font, text_rect.position + Vector2(0.0, 22.0), labels[1], HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x, 13, Color("#17272b"))
-			draw_string(ThemeDB.fallback_font, text_rect.position + Vector2(0.0, 44.0), labels[2], HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x, 12, Color("#6b4a1e"))
+			pen.draw_string(ThemeDB.fallback_font, text_rect.position + Vector2(0.0, 22.0), labels[1], HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x, 13, Color("#17272b"))
+			pen.draw_string(ThemeDB.fallback_font, text_rect.position + Vector2(0.0, 44.0), labels[2], HORIZONTAL_ALIGNMENT_LEFT, text_rect.size.x, 12, Color("#6b4a1e"))
 
 func _build_avatar_cache() -> void:
 	_avatar_frames.clear()

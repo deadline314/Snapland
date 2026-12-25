@@ -257,7 +257,7 @@ func _draw_combo() -> void:
 	var combo := int(state.get("combo", 0))
 	if combo >= 3:
 		# Low on the right, clear of the wind arrow that roams along the top.
-		label(Vector2(1120, 540), "連穿 × %d" % combo, 26, SUN, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1120, 540), "連穿 × %d" % combo, 26, SUN, 1.0 + 0.08 * pulse(2.0))
 
 
 func _paint_kite(x: int, y: int) -> Color:

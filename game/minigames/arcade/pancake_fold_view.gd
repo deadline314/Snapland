@@ -96,7 +96,7 @@ func _draw_wrap() -> void:
 	for index in state.wrap_goods.size():
 		var spot := middle + lift + Vector2.from_angle(TAU * index / state.wrap_goods.size()) * 22.0 * float(state.wrap_goods.size() > 1)
 		lay("goods_%d" % int(state.wrap_goods[index]), spot, 34.0, 0.0, Color(1, 1, 1, 0.75 * (1.0 - gone)))
-	label(middle + lift * 0.4 + Vector2(0, -52), "+%d" % Driver.WRAP[mini(int(state.wrap_count), Driver.WRAP.size() - 1)], 28 + 6 * mini(5, int(state.wrap_count)), GOLD, pop_in(gone))
+	readout(middle + lift * 0.4 + Vector2(0, -52), "+%d" % Driver.WRAP[mini(int(state.wrap_count), Driver.WRAP.size() - 1)], 28 + 6 * mini(5, int(state.wrap_count)), GOLD, pop_in(gone))
 
 
 ## What a wrap of one, two, three… is worth.
@@ -105,7 +105,7 @@ func _draw_prices() -> void:
 		var at := Vector2(1130, 216 + (count - 1) * 50)
 		var hot := age(state.wrap_at) < 1.0 and mini(int(state.wrap_count), 5) == count
 		for dot in count: lay("goods_%d" % ((dot + count) % 7), at + Vector2(-dot * 21, 0), 26.0)
-		label(at + Vector2(58, 0), str(Driver.WRAP[count]), 32 if hot else 24, GOLD if hot else CREAM)
+		readout(at + Vector2(58, 0), str(Driver.WRAP[count]), 32 if hot else 24, GOLD if hot else CREAM)
 
 
 ## Six legs, one pancake, no goodbye.

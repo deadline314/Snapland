@@ -35,7 +35,7 @@ func _screen() -> void:
 		bead(cue, Vector2(30, 30), JADE if state.struck.has(prop) else INDIGO)
 		label(cue, "✓" if state.struck.has(prop) else SYMBOLS[prop], 33, color)
 		if hit and not state.struck.has(prop):
-			label(cue + Vector2(78, 0), "敲！", 24, MINT)
+			readout(cue + Vector2(78, 0), "敲！", 24, MINT)
 
 
 func _take(center: Vector2, prop: int, t: float) -> void:

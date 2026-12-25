@@ -72,15 +72,8 @@ func _draw() -> void:
 	_draw_scene()
 	draw_set_transform(Vector2.ZERO)
 	# The curtain-call and selfie pictures are kept clean for the album.
-	if not bool(state.get("photo_ready", false)):
-		_draw_medal_strip()
-		_draw_hint()
-		_draw_word()
-	var stage := str(state.get("stage", "play"))
-	if stage == "ready":
-		_draw_ready_banner()
-	elif stage != "play":
-		_draw_closing_card()
+	if not bool(state.get("photo_ready", false)): _draw_word()
+	aside(_draw_readouts)
 
 
 # --- Backdrop ---------------------------------------------------------------
@@ -485,7 +478,7 @@ func _draw_viewfinder() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var capture := now - float(state.get("capture_at", -99.0))
 	if capture >= 0.0 and capture < 1.0:
-		label(center + Vector2(0, -half.y - 26.0 - 30.0 * capture), "+%d" % int(state.get("last_quality", 0)), 30, GOLD, 1.0, 1.0 - capture)
+		readout(center + Vector2(0, -half.y - 26.0 - 30.0 * capture), "+%d" % int(state.get("last_quality", 0)), 30, GOLD, 1.0, 1.0 - capture)
 
 
 func _draw_hero() -> void:

@@ -82,7 +82,7 @@ func _draw_scene() -> void:
 		_draw_bundle_flight(shot, phase, since)
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(180, 200), "連中 ×%d" % streak, 24, GOLD)
+		readout(Vector2(180, 200), "連中 ×%d" % streak, 24, GOLD)
 
 
 func _pad_x(pressure: float) -> float:
@@ -236,7 +236,7 @@ func _draw_gauge(needle: float, target: float, zone: float, bursting: bool, sinc
 	draw_circle(at, 8.0, BRASS)
 	draw_circle(at + Vector2(-2, -2), 3.0, BRASS.lightened(0.4))
 	if needle >= target - zone and needle <= target + zone and bool(state.get("pumping", false)):
-		label(at + Vector2(0, -GAUGE_RADIUS - 34.0), "放開！", 28, GOLD, 0.95 + 0.08 * pulse(6.0))
+		readout(at + Vector2(0, -GAUGE_RADIUS - 34.0), "放開！", 28, GOLD, 0.95 + 0.08 * pulse(6.0))
 
 
 func _angle(pressure: float) -> float:

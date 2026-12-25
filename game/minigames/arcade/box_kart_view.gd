@@ -234,10 +234,10 @@ func _draw_folded(at: Vector2, since: float) -> void:
 
 func _draw_speed() -> void:
 	var speed := float(state.get("speed", 1.0))
-	label(Vector2(1130, 250), "時速 × %.1f" % speed, 24, GOLD if speed > 1.3 else LABEL)
+	readout(Vector2(1130, 250), "時速 × %.1f" % speed, 24, GOLD if speed > 1.3 else LABEL)
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(1130, 290), "連續落地 × %d" % streak, 22, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1130, 290), "連續落地 × %d" % streak, 22, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -------------------------------------------------------------

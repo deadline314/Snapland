@@ -26,7 +26,7 @@ func _draw_scene() -> void:
 	for person: Dictionary in order: _draw_person(person)
 	rain(Rect2(0, 120, 1280, 540), 0.2)
 	puddle_rings(Rect2(0, 600, 1280, 60), 10)
-	_draw_notice()
+	aside(_draw_notice)
 	vignette(0.4)
 	var gone := dazed()
 	word_anchor = Vector2(640, 336) if gone < 0.0 else Vector2(400, 336)
@@ -88,9 +88,9 @@ func _draw_person(person: Dictionary) -> void:
 			stand("folk_%d" % (int(person.look) % 6), feet + Vector2(0, 8), 190.0)
 			var part := clampf(float(person.deal), 0.0, 1.0)
 			var at := feet + Vector2(0, -218)
-			draw_arc(at, 20, 0, TAU, 28, INK, 12.0) # flat: meter
-			draw_arc(at, 20, -PI * 0.5, -PI * 0.5 + TAU * part, 28, GOLD, 7.0) # flat: meter
-			if not bool(state.real): label(at, "?", 26, CREAM)
+			aside(func() -> void: pen.draw_arc(at, 20, 0, TAU, 28, INK, 12.0)) # flat: meter
+			aside(func() -> void: pen.draw_arc(at, 20, -PI * 0.5, -PI * 0.5 + TAU * part, 28, GOLD, 7.0)) # flat: meter
+			if not bool(state.real): readout(at, "?", 26, CREAM)
 			return
 		stand("folk_side_%d" % (int(person.look) % 5), feet - Vector2(0, bob), 186.0, right)
 		if bool(person.get("happy", false)): lay(WARES[int(person.look) % 4], feet + Vector2(0, -204), 34.0)
@@ -105,9 +105,9 @@ func _draw_person(person: Dictionary) -> void:
 func _draw_notice() -> void:
 	if float(state.notice) <= 0.02: return
 	var at := Vector2(SIGN.end.x + 58, 222)
-	draw_arc(at, 27, 0, TAU, 32, INK, 13.0) # flat: meter
-	draw_arc(at, 27, -PI * 0.5, -PI * 0.5 + TAU * float(state.notice), 32, RED, 8.0) # flat: meter
-	label(at, "!", 34, RED)
+	pen.draw_arc(at, 27, 0, TAU, 32, INK, 13.0) # flat: meter
+	pen.draw_arc(at, 27, -PI * 0.5, -PI * 0.5 + TAU * float(state.notice), 32, RED, 8.0) # flat: meter
+	readout(at, "!", 34, RED)
 
 
 ## He walks off with the sign on his back; the player is left with a brush.

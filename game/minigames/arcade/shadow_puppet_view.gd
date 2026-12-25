@@ -170,7 +170,7 @@ func _draw_hand_shadow(phase: String, since: float) -> void:
 		return
 	_shadow(shape, at, turn, 0.86, grow)
 	if shape == "fist":
-		label(at + Vector2(0, -116), "比個手影！", 18, Color("#5a3a3a"), 1.0, 0.75, false)
+		readout(at + Vector2(0, -116), "比個手影！", 18, Color("#5a3a3a"), 1.0, 0.75, false)
 
 
 # --- Hero ------------------------------------------------------------------------
@@ -190,7 +190,7 @@ func _draw_hero(phase: String, since: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 	var streak := int(state.get("streak", 0))
 	if streak >= 2 and phase != "bark":
-		label(feet + Vector2(20, -210), "連續 ×%d" % streak, 22, GOLD)
+		readout(feet + Vector2(20, -210), "連續 ×%d" % streak, 22, GOLD)
 
 
 func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:

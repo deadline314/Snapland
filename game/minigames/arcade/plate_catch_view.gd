@@ -129,7 +129,7 @@ func _draw_tower_count() -> void:
 		return
 	var at := Vector2(846, 470)
 	stamp(_plate_edge, at + Vector2(-40, -10), 3.0, LAMP)
-	label(at + Vector2(64, 0), "× %d" % tower, 26, GOLD if tower >= 8 else CREAM)
+	readout(at + Vector2(64, 0), "× %d" % tower, 26, GOLD if tower >= 8 else CREAM)
 
 
 # --- Clown and tower ----------------------------------------------------------
@@ -182,7 +182,7 @@ func _draw_tower() -> void:
 			at = Vector2(FEET.x, FEET.y - HANDS_UP * UNIT).lerp(at, t) + Vector2(0, -50.0 * sin(t * PI))
 		stamp(_plate_edge, at - Vector2(40, 10), TEXEL, LAMP)
 	if int(state.get("tower", 0)) > STACK_SHOWN:
-		label(Vector2(FEET.x, base - 6.0 - STACK_SHOWN * STACK_STEP - 22.0), "+%d" % (int(state.get("tower", 0)) - STACK_SHOWN), 20, GOLD)
+		readout(Vector2(FEET.x, base - 6.0 - STACK_SHOWN * STACK_STEP - 22.0), "+%d" % (int(state.get("tower", 0)) - STACK_SHOWN), 20, GOLD)
 
 
 ## The tower comes down on the clown: plates tumble out both ways and smash on
@@ -274,7 +274,7 @@ func _draw_flight(thing: Dictionary) -> void:
 	stamp(_pie if pie else _plate, Vector2(-8, -8), 1.0, LAMP)
 	draw_set_transform(Vector2.ZERO)
 	if pie:
-		label(at + Vector2(0, -50), "不要接！", 20, ROSE, 0.9 + 0.1 * pulse(4.0))
+		readout(at + Vector2(0, -50), "不要接！", 20, ROSE, 0.9 + 0.1 * pulse(4.0))
 
 
 ## The brass hoop the clown catches in, hung behind him so he stays in view.

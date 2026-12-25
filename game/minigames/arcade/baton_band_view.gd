@@ -33,7 +33,7 @@ func _draw_scene() -> void:
 			_note(pos, RED if absf(beat.wait) < state.span else NAVY)
 	if hit < 0.26:
 		sparkle(GATE + Vector2(45, -53), 17, CREAM)
-	marquee(Vector2(751, 615), "合奏　%d / 10" % state.members, 242)
+	aside(marquee.bind(Vector2(751, 615), "合奏　%d / 10" % state.members, 242))
 
 
 func _band() -> void:

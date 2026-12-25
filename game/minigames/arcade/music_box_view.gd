@@ -278,7 +278,7 @@ func _draw_hero() -> void:
 func _draw_combo() -> void:
 	var combo := int(state.get("combo", 0))
 	if combo >= 4:
-		label(Vector2(1110, 250), "連拍 × %d" % combo, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1110, 250), "連拍 × %d" % combo, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 # --- Texel painters -------------------------------------------------------------

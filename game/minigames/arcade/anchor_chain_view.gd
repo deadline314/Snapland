@@ -30,7 +30,7 @@ func _draw_scene() -> void:
 	_monster()
 	_chain()
 	_capstan()
-	_dial()
+	aside(_dial)
 	rain(Rect2(0, 122, 1280, 560), 0.16, -0.26)
 	vignette(0.42)
 
@@ -82,7 +82,7 @@ func _monster() -> void:
 	if not reduced_motion: wave = sin(now * (13.0 if bool(state.gripped) else 9.0)) * (0.05 if bool(state.gripped) else 0.22)
 	stand("tentacle", Vector2(1130, 700.0 + 340.0 * (1.0 - shown)), 380.0, -0.1 + wave)
 	stand("tentacle", Vector2(880, 730.0 + 340.0 * (1.0 - shown)), 300.0, 0.18 - wave, true)
-	if bool(state.gripped): label(Vector2(1010, 300), "↘", 60, RED, 1.0 + 0.15 * pulse(5.0))
+	if bool(state.gripped): readout(Vector2(1010, 300), "↘", 60, RED, 1.0 + 0.15 * pulse(5.0))
 
 
 func _chain() -> void:
@@ -144,18 +144,18 @@ func _dial() -> void:
 	var hand := int(state.hand)
 	var next := (hand + 1) % 4 if hand >= 0 else 0
 	var wrong := fade(float(state.wrong_at), 0.3)
-	draw_circle(at, 86.0, Color("#05090b", 0.72)) # flat: meter
-	draw_arc(at, 82.0, 0, TAU, 40, Color(RED if wrong > 0.0 else TERM_HAIR_LIT, 0.8), 3.0) # flat: meter
+	pen.draw_circle(at, 86.0, Color("#05090b", 0.72)) # flat: meter
+	pen.draw_arc(at, 82.0, 0, TAU, 40, Color(RED if wrong > 0.0 else TERM_HAIR_LIT, 0.8), 3.0) # flat: meter
 	for index in 4:
 		var spot := at + WAYS[index] * 50.0 + (jitter(4.0) if wrong > 0.0 else Vector2.ZERO)
 		var on := index == next
-		draw_circle(spot, 25.0 if on else 18.0, WARM if on else Color("#1c262b")) # flat: meter
-		label(spot, ARROWS[index], 32 if on else 22, INK if on else STEEL, 1.0, 1.0, false)
+		pen.draw_circle(spot, 25.0 if on else 18.0, WARM if on else Color("#1c262b")) # flat: meter
+		readout(spot, ARROWS[index], 32 if on else 22, INK if on else STEEL, 1.0, 1.0, false)
 	# Pull now, or only load.
 	var go := bool(state.lifted)
 	var bar := Rect2(520, 190, 330, 18)
-	draw_rect(bar.grow(5), INK) # flat: meter
-	draw_rect(bar, Color("#1c262b")) # flat: meter
+	pen.draw_rect(bar.grow(5), INK) # flat: meter
+	pen.draw_rect(bar, Color("#1c262b")) # flat: meter
 	var strain := clampf(float(state.strain), 0.0, 1.0)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * strain, bar.size.y)), RED if strain > 0.8 else (WARM if go else STEEL)) # flat: meter
-	if go and age(float(state.freed_at)) > 1.4: label(Vector2(685, 256), "浪來了，快絞", 34, WARM, 1.0 + 0.07 * pulse(4.0))
+	pen.draw_rect(Rect2(bar.position, Vector2(bar.size.x * strain, bar.size.y)), RED if strain > 0.8 else (WARM if go else STEEL)) # flat: meter
+	if go and age(float(state.freed_at)) > 1.4: readout(Vector2(685, 256), "浪來了，快絞", 34, WARM, 1.0 + 0.07 * pulse(4.0))

@@ -32,8 +32,8 @@ func _draw_scene() -> void:
 	_draw_catcher()
 	if int(state.chain) >= 5 and bool(state.flying):
 		var times := 1 + int(int(state.chain) / 5.0)
-		label(Vector2(1156, 330), "×%d" % times, 62, GOLD, 1.0 + 0.2 * fade(state.word_at, 0.2), 1.0, true, _digits)
-		label(Vector2(1156, 374), "滯空", 20, BONE)
+		readout(Vector2(1156, 330), "×%d" % times, 62, GOLD, 1.0 + 0.2 * fade(state.word_at, 0.2), 1.0, true, _digits)
+		readout(Vector2(1156, 374), "滯空", 20, BONE)
 	if bool(state.cut): _draw_splat()
 	vignette(0.4)
 

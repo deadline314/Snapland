@@ -201,8 +201,8 @@ func walker(view: String, frame: int, feet: Vector2, tall: float, tint := Color.
 ## Flat: mark
 func tag(at: Vector2, content: String, tone := GOLD) -> void:
 	var wide := label_width(content, 22) + 20.0
-	draw_rect(Rect2(at - Vector2(wide * 0.5, 17), Vector2(wide, 34)), Color(TERM_PLATE, 0.92))
-	draw_rect(Rect2(at - Vector2(wide * 0.5, 17), Vector2(4, 34)), tone)
+	pen.draw_rect(Rect2(at - Vector2(wide * 0.5, 17), Vector2(wide, 34)), Color(TERM_PLATE, 0.92))
+	pen.draw_rect(Rect2(at - Vector2(wide * 0.5, 17), Vector2(4, 34)), tone)
 	label(at, content, 22, tone, 1.0, 1.0, false)
 
 

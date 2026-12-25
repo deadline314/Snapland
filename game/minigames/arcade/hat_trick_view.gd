@@ -92,7 +92,7 @@ func _draw_scene() -> void:
 		_draw_stink(since)
 	else:
 		_draw_hero(phase, since)
-	_draw_pot(phase)
+	aside(_draw_pot.bind(phase))
 
 
 # --- The line -----------------------------------------------------------------
@@ -216,7 +216,7 @@ func _draw_pot(phase: String) -> void:
 	var pot := int(state.get("pot", 0))
 	if phase == "pull" and pot > 0:
 		var board := Rect2(840, 560, 150, 48)
-		draw_rect(Rect2(board.position + Vector2(4, 6), board.size), Color(0.06, 0.02, 0.08, 0.4))
+		pen.draw_rect(Rect2(board.position + Vector2(4, 6), board.size), Color(0.06, 0.02, 0.08, 0.4))
 		panel(board, "lacquer", LACQUER, GILT, 3.0)
 		label(board.get_center(), "這一帽 %d" % pot, 22, GOLD)
 

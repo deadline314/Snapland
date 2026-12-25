@@ -24,7 +24,7 @@ func _draw_scene() -> void:
 		if star.wait <= star.duration:
 			_rise(star, i == 0)
 	if state.stars.size() > 1:
-		marquee(Vector2(644, 362), "一次兩顆　分開按", 207, LAMP, 22)
+		aside(marquee.bind(Vector2(644, 362), "一次兩顆　分開按", 207, LAMP, 22))
 
 
 func _at(star: Dictionary, before := 0.0) -> Vector2:
@@ -46,7 +46,7 @@ func _rise(star: Dictionary, first: bool) -> void:
 		var radius := 26 + clampf(star.wait - state.opening, 0, 1) * 56
 		draw_arc(top, radius, 0, TAU, 42, MINT if prime else KRAFT, 4)
 		if prime:
-			label(top - Vector2(0, 51), "現在！", 24, MINT)
+			readout(top - Vector2(0, 51), "現在！", 24, MINT)
 		else:
 			direction_mark(top - Vector2(0, 51), Vector2.DOWN, CREAM, 3.0)
 	draw_circle(p, 21 if first else 15, color)
@@ -87,4 +87,4 @@ func _rebound(foot: Vector2) -> void:
 	for i in 6:
 		var puff := Vector2(31 * sin(i * 3.7 + phase * 7), -i * 24 - phase * 38)
 		bead(HEAD + puff, Vector2.ONE * (24 - 2 * i), Color("#848298"))
-	label(Vector2(424, 558), "下次早一點按！", 24, LAMP)
+	readout(Vector2(424, 558), "下次早一點按！", 24, LAMP)

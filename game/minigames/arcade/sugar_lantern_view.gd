@@ -76,8 +76,8 @@ func _draw_ladle() -> void:
 	draw_colored_polygon(PackedVector2Array([tip + way * 17, tip + way.orthogonal() * 12, tip - way.orthogonal() * 12]), PINK if trouble < 0.3 else RED) # flat: mark
 	_draw_spoon(spoon, spoon + Vector2(158, -96))
 	if trouble > 0.0:
-		draw_arc(at, 32, -PI * 0.5, -PI * 0.5 + TAU * trouble, 28, INK, 11.0) # flat: meter
-		draw_arc(at, 32, -PI * 0.5, -PI * 0.5 + TAU * trouble, 28, RED, 6.0) # flat: meter
+		aside(func() -> void: pen.draw_arc(at, 32, -PI * 0.5, -PI * 0.5 + TAU * trouble, 28, INK, 11.0)) # flat: meter
+		aside(func() -> void: pen.draw_arc(at, 32, -PI * 0.5, -PI * 0.5 + TAU * trouble, 28, RED, 6.0)) # flat: meter
 
 
 ## The customer and the picture in his hand; he puts it away as he gets bored.
@@ -116,7 +116,7 @@ func _draw_sold() -> void:
 	_draw_syrup(state.sold, rise, grow)
 	if gone > 0.18: _draw_eyes(str(state.sold_kind), Driver.CENTRE + rise, grow)
 	var share := roundi(float(state.likeness) * 100.0)
-	label(Vector2(250, 330), "%d%%" % share, 64, GOLD if share > 90 else CREAM, pop_in(gone))
+	readout(Vector2(250, 330), "%d%%" % share, 64, GOLD if share > 90 else CREAM, pop_in(gone))
 	label(Vector2(250, 384), "像%s" % str(state.beast_name), 28, CREAM)
 
 

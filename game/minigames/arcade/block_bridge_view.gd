@@ -313,7 +313,7 @@ func _draw_stars(at: Vector2, since: float) -> void:
 func _draw_streak() -> void:
 	var streak := int(state.get("streak", 0))
 	if streak >= 2:
-		label(Vector2(1110, 250), "剛好 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(1110, 250), "剛好 × %d" % streak, 26, GOLD, 1.0 + 0.08 * pulse(2.0))
 	var pier: Array = state.get("pier", [])
 	var blocks := int(state.get("pier_blocks", 8))
 	# A wooden gauge post beside the plinth counts the pier up to its arch.

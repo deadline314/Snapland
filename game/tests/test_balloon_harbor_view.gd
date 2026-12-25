@@ -50,8 +50,8 @@ func _run() -> void:
 	_expect(world.get_node("LighthouseRoof").position.y > 6.0, "lighthouse lantern and cap form the highest stationary landmark")
 	var delivered_bag: Node3D = world.get_node("DeliveredBag0")
 	_expect(delivered_bag.get_parent() == world and delivered_bag.get_node("BagBody") is MeshInstance3D, "delivered bag is a mailbox-side parcel in the shared harbor world")
-	_expect(view._viewport.has_node("WindLegend/CurrentCaption") and view._viewport.has_node("WindLegend/ForecastCaption"), "fixed wind legend labels current and forecast separately")
-	_expect(view._current_indicator.get_parent() == view._viewport.get_node("WindLegend") and view._forecast_indicator.get_parent() == view._current_indicator.get_parent(), "actual wind indicators render on the legend canvas above its opaque background")
+	_expect(view.has_node("WindLegend/CurrentCaption") and view.has_node("WindLegend/ForecastCaption"), "fixed wind legend labels current and forecast separately")
+	_expect(view._current_indicator.get_parent() == view.get_node("WindLegend") and view._forecast_indicator.get_parent() == view._current_indicator.get_parent(), "actual wind indicators render on the legend canvas above its opaque background")
 	var legend_position: Vector3 = view._current_wind.position
 	for edge_position: Vector2 in [Vector2(220,210),Vector2(1080,585)]:
 		view.present(edge_position,Vector2.ZERO,Vector2.UP*42.0,Vector2.DOWN*42.0,0,0.0,false,0.0,true,"noon",0)

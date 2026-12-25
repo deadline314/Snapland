@@ -31,9 +31,9 @@ func _draw_scene() -> void:
 		walking_actor(foot, float(state.travel), 4.55)
 	var right: bool = state.shade == state.gates[0].bars
 	var status := "影子" if state.shade else "實體"
-	marquee(foot + Vector2(0, 81), status, 148, MINT if right else LAMP)
+	aside(marquee.bind(foot + Vector2(0, 81), status, 148, MINT if right else LAMP))
 	if not right:
-		marquee(Vector2(642, 604), "按一下切換", 237)
+		aside(marquee.bind(Vector2(642, 604), "按一下切換", 237))
 	elif age(float(state.hit_at)) < 0.42:
 		sparkle(Vector2(x - 92, 371), 27)
 	if not reduced_motion and age(float(state.switched)) < 0.31:

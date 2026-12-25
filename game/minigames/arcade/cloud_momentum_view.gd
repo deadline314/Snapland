@@ -87,8 +87,8 @@ func _draw_scene() -> void:
 			for i in 3: draw_circle(star + Vector2(0, 51 + i * 16), 3, BRASS)
 	_boat(feet, 0.55, miss, flashed)
 	if state.stage == "play" and not miss: _callout()
-	plate(Rect2(924, 102, 167, 46), Color("#182440"), BRASS)
-	label(Vector2(1008, 125), "星星　%d / %d" % [state.taken, state.needed], 24, BRASS, 1, 1, false)
+	aside(plate.bind(Rect2(924, 102, 167, 46), Color("#182440"), BRASS))
+	readout(Vector2(1008, 125), "星星　%d / %d" % [state.taken, state.needed], 24, BRASS, 1, 1, false)
 
 
 func _current(x: float, waving: bool) -> void:

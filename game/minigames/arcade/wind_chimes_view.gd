@@ -46,14 +46,14 @@ func _draw_scene() -> void:
 			for side in [-1, 1]:
 				sparkle(at + Vector2(114 * side, -22), 16, ROSE if fake else GOLD)
 			if fake:
-				label(at + Vector2(98, 55), "不要敲", 26, ROSE)
+				readout(at + Vector2(98, 55), "不要敲", 26, ROSE)
 	if state.missed:
 		bead(Vector2(640, 468), Vector2(24, 23), GILT)
 		for i in 5:
 			sparkle(Vector2(544 + i * 48, 488 - sin(i) * 18), 12)
 		return
 	var instruction := "仔細聽" if state.listening else "換你敲"
-	label(Vector2(365, 517), instruction, 33, CREAM if state.listening else MINT)
+	readout(Vector2(365, 517), instruction, 33, CREAM if state.listening else MINT)
 	for i in state.length:
 		var x: float = 915 + (i - (state.length - 1) * 0.5) * 39.0
 		bead(Vector2(x, 533), Vector2(15, 15), MINT if i < state.answer else LACQUER, 0, true)

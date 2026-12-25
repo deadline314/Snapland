@@ -51,10 +51,10 @@ func _draw_scene() -> void:
 	_car(camera, 3, 1.35)
 	film_camera(camera - Vector2(6, 44), 1.85)
 	var advice := "跟上了" if absf(behind) < 42 else ("加速" if behind >= 0 else "放開")
-	label(camera + Vector2(185, -6), advice, 28, GOLD if good else ROSE)
-	panel(Rect2(235, 571, 254, 34), "lacquer", INDIGO, GILT)
-	draw_rect(Rect2(250, 582, speed / 596 * 220, 12), MINT if state.boost else GOLD)
-	label(Vector2(360, 548), "攝影車", 20)
+	readout(camera + Vector2(185, -6), advice, 28, GOLD if good else ROSE)
+	aside(panel.bind(Rect2(235, 571, 254, 34), "lacquer", INDIGO, GILT))
+	aside(func() -> void: pen.draw_rect(Rect2(250, 582, speed / 596 * 220, 12), MINT if state.boost else GOLD))
+	readout(Vector2(360, 548), "攝影車", 20)
 
 
 func _car(at: Vector2, index: int, unit: float) -> void:

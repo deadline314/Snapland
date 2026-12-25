@@ -56,10 +56,10 @@ func _draw_scene() -> void:
 		_draw_bed(index, guests[index], str(states[index]) if index < states.size() else "snore")
 	_draw_hero()
 	_draw_pillow_throw()
-	label(Vector2(1110, 180), "第 %d 間" % int(state.get("row", 1)), 22, CREAM)
+	readout(Vector2(1110, 180), "第 %d 間" % int(state.get("row", 1)), 22, CREAM)
 	var streak := int(state.get("streak", 0))
 	if streak >= 3:
-		label(Vector2(170, 180), "連過 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
+		readout(Vector2(170, 180), "連過 × %d" % streak, 24, GOLD, 1.0 + 0.08 * pulse(2.0))
 
 
 func _x(at: float) -> float:

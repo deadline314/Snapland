@@ -56,9 +56,12 @@ func _draw() -> void:
 	_draw_backdrop()
 	_draw_scene()
 	draw_set_transform(Vector2.ZERO)
-	if state.ending == "":
-		_draw_hint()
-		_draw_word()
+	if state.ending == "": _draw_word()
+	aside(_draw_readouts)
+
+
+func _draw_readouts() -> void:
+	if state.ending == "": _draw_hint()
 	if state.stage == "ready":
 		_draw_ready_banner()
 	elif state.stage != "play":
@@ -89,10 +92,14 @@ func guest(feet: Vector2, zoom: float, facing := "front", exposure := -1, tint :
 
 
 func cue(at: Vector2, text: String, colour: Color, full := 0.0, wide := 240.0) -> void:
+	aside(_paint_cue.bind(at, text, colour, full, wide))
+
+
+func _paint_cue(at: Vector2, text: String, colour: Color, full: float, wide: float) -> void:
 	var rect := Rect2(at - Vector2(wide, 62) * 0.5, Vector2(wide, 62))
 	plate(rect, Color("#182440"), colour)
 	if full > 0.0:
-		draw_rect(Rect2(rect.position + Vector2(7, 51), Vector2((wide - 14.0) * clampf(full, 0, 1), 5)), colour)
+		pen.draw_rect(Rect2(rect.position + Vector2(7, 51), Vector2((wide - 14.0) * clampf(full, 0, 1), 5)), colour)
 	label(at - Vector2(0, 3), text, 29, colour, 1, 1, false, _display)
 
 
