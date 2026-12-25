@@ -8,6 +8,7 @@ const IslandShape = preload("res://game/world/island_shape.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const IslandLayout = preload("res://game/world/island_layout.gd")
 const SceneryKit = preload("res://game/world/scenery_kit.gd")
+const RideCatalog = preload("res://game/rides/ride_catalog.gd")
 ## Per-district cost ceilings (MAIN-64), about 15% over what each builds
 ## today: nodes, drawn geometry (one draw each in the main pass), shadow casters
 ## (one draw per sun cascade and lamp) and merged-mesh vertices. A district
@@ -47,6 +48,7 @@ func _run() -> void:
 	_check_builds(world, host)
 	_check_bands(host)
 	_check_closed_built(world)
+	_check_shut_edges(world, host)
 	_check_reach(world, host)
 	_check_mechanics(world, host)
 	_check_blend(world, host)
@@ -210,17 +212,72 @@ func _check_closed_built(world: Node3D) -> void:
 		_check(not world.is_walkable(_approach_middle(region)), "%s approach stays shut behind a closed gate after it is built" % region)
 	world.set_sticker_count(180)
 
+## With every gate shut the walker is on the welcome island wherever they stand:
+## the edge of a district they cannot enter yet never counts as being there, and
+## neither does a ride or a sticker machine of the welcome island (MAIN-131).
+func _check_shut_edges(world: Node3D, host: Node) -> void:
+	world.set_sticker_count(0)
+	var bounds := IslandShape.bounds()
+	var columns := int(bounds.size.x / GRID) + 1
+	var walk := _flood(world, bounds, columns)
+	for region: String in DistrictSites.regions():
+		var worst := 0.0
+		var where := Vector2.INF
+		for cell: int in walk.cells:
+			var at := bounds.position + Vector2(cell % columns, cell / columns) * GRID
+			var share := DistrictSites.weight(region, at)
+			if share > worst:
+				worst = share
+				where = at
+		host.standing = host.HOME
+		host.track(Vector3(where.x, 0.2, where.y), 0.0)
+		_check(host.standing == host.HOME, "%s is not entered while its gate is shut (%.2f at %s)" % [region, worst, where])
+	world.set_sticker_count(180)
+	for region: String in DistrictSites.regions():
+		host.standing = host.HOME
+		host.track(DistrictSites.arrival(region), 0.0)
+		_check(host.standing == region, "%s is entered once its gate is open" % region)
+	for id: String in RideCatalog.ROWS:
+		if RideCatalog.ROWS[id].zone != "welcome": continue
+		for spot: Vector3 in [RideCatalog.gate_point(id), RideCatalog.booth_point(id), RideCatalog.gate_point(id) + Vector3(0.8, 0, 1.2)]:
+			host.standing = host.HOME
+			host.track(spot, 0.0)
+			_check(host.standing == host.HOME, "beside %s at %s the walker is on the welcome island, not in %s" % [id, spot, host.standing])
+	host.standing = host.HOME
+
 ## Every interaction point of every district can be reached on foot from the
 ## plaza, over ground the walking rules allow.
 func _check_reach(world: Node3D, host: Node) -> void:
 	var bounds := IslandShape.bounds()
 	var columns := int(bounds.size.x / GRID) + 1
 	var rows := int(bounds.size.y / GRID) + 1
+	_check(world.is_walkable(world.PLAZA_ARRIVAL), "the plaza arrival point is walkable")
+	var seen: PackedByteArray = _flood(world, bounds, columns).seen
+	for point: Dictionary in world.points:
+		if not point.has("region"): continue
+		if (point.position as Vector3).y < -10.0:
+			# A point on a level below the island is reached through its district's
+			# passage down; that district's own test walks the level itself.
+			var below: Node3D = host.built(point.region)
+			var down := below != null and below.has_method("passage_entrance")
+			var entrance: Vector3 = below.to_global(below.passage_entrance()) if down else Vector3.INF
+			_check(down and _reached(seen, bounds, columns, rows, Vector2(entrance.x, entrance.z)),
+				"%s point %s is reached by the walk down from the plaza" % [point.region, point.id])
+			continue
+		var spot := Vector2(point.position.x, point.position.z)
+		_check(_reached(seen, bounds, columns, rows, spot), "%s point %s can be reached on foot from the plaza" % [point.region, point.id])
+	for region: String in DistrictSites.regions():
+		var arrival := DistrictSites.arrival(region)
+		_check(_reached(seen, bounds, columns, rows, Vector2(arrival.x, arrival.z)), "%s arrival point is on the walk from the plaza" % region)
+
+## Everywhere the walker gets on foot from the plaza: `seen` holds 2 for those
+## cells, `cells` lists them.
+func _flood(world: Node3D, bounds: Rect2, columns: int) -> Dictionary:
+	var rows := int(bounds.size.y / GRID) + 1
 	var seen := PackedByteArray()
 	seen.resize(columns * rows)
 	var queue := PackedInt32Array()
 	var start := Vector2i(((Vector2(world.PLAZA_ARRIVAL.x, world.PLAZA_ARRIVAL.z) - bounds.position) / GRID).round())
-	_check(world.is_walkable(world.PLAZA_ARRIVAL), "the plaza arrival point is walkable")
 	queue.append(start.y * columns + start.x)
 	seen[start.y * columns + start.x] = 2
 	var head := 0
@@ -243,22 +300,7 @@ func _check_reach(world: Node3D, host: Node) -> void:
 			else:
 				seen[index] = 1
 	print("[district] flood fill: %d walkable cells in %d ms" % [queue.size(), Time.get_ticks_msec() - started])
-	for point: Dictionary in world.points:
-		if not point.has("region"): continue
-		if (point.position as Vector3).y < -10.0:
-			# A point on a level below the island is reached through its district's
-			# passage down; that district's own test walks the level itself.
-			var below: Node3D = host.built(point.region)
-			var down := below != null and below.has_method("passage_entrance")
-			var entrance: Vector3 = below.to_global(below.passage_entrance()) if down else Vector3.INF
-			_check(down and _reached(seen, bounds, columns, rows, Vector2(entrance.x, entrance.z)),
-				"%s point %s is reached by the walk down from the plaza" % [point.region, point.id])
-			continue
-		var spot := Vector2(point.position.x, point.position.z)
-		_check(_reached(seen, bounds, columns, rows, spot), "%s point %s can be reached on foot from the plaza" % [point.region, point.id])
-	for region: String in DistrictSites.regions():
-		var arrival := DistrictSites.arrival(region)
-		_check(_reached(seen, bounds, columns, rows, Vector2(arrival.x, arrival.z)), "%s arrival point is on the walk from the plaza" % region)
+	return {"seen": seen, "cells": queue}
 
 func _reached(seen: PackedByteArray, bounds: Rect2, columns: int, rows: int, spot: Vector2) -> bool:
 	var centre := Vector2i(((spot - bounds.position) / GRID).round())

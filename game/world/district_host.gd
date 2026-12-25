@@ -25,7 +25,8 @@ const DistrictSites = preload("res://game/world/district_sites.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const HOME := "welcome"
 ## The walker belongs to a district above ENTER and to the island again below LEAVE.
-const ENTER_WEIGHT := 0.6
+## Close to the claim itself: the pier's swing stands in the sky park's outer air.
+const ENTER_WEIGHT := 0.9
 const LEAVE_WEIGHT := 0.4
 const STREAM_INTERVAL := 0.4
 const AIR_STEP := 0.002
@@ -177,7 +178,7 @@ func track(at: Vector3, delta: float) -> void:
 		_apply_presence()
 		world.blend_air()
 	var next := standing
-	if lead >= ENTER_WEIGHT: next = leader
+	if lead >= ENTER_WEIGHT and _may_enter(leader): next = leader
 	elif standing != HOME and float(weights.get(standing, 0.0)) <= LEAVE_WEIGHT: next = HOME
 	# A film looks at the edges of a district too; the walker has not moved.
 	if next != standing and not world.is_filming():
@@ -212,6 +213,11 @@ func set_avatar_look(appearance: Dictionary, equipped: Dictionary) -> void:
 	_look = [appearance, equipped]
 	for region: String in districts:
 		districts[region].set_avatar_look(appearance, equipped)
+
+## The coast and the lawns run right up to a district whose gate is shut: standing
+## there is not being in it. Before the first sticker count nothing is shut.
+func _may_enter(region: String) -> bool:
+	return _stickers < 0 or gate_is_open(region)
 
 ## Open every gate whose sticker threshold is met. The first call after a load
 ## opens them quietly; a gate that opens later celebrates.
