@@ -1,5 +1,6 @@
 extends "res://game/ui/ensemble_stage.gd"
 const Party := preload("res://game/story/closing_party.gd")
+const LiveView := preload("res://game/ui/live_view.gd")
 const SET := "res://assets/ui/moon-pier.webp"
 const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
 const CAKE := Rect2(38,10,216,272)
@@ -10,6 +11,8 @@ const HOLD := 0.86
 var party: Party
 var print_texture: Texture2D
 var actual_photo := false
+## Over the picture from the moment it has gone out; the kept photograph is taken before that.
+var live: LiveView
 var _source := ""
 var _lit := -1
 var _slide := 1.0
@@ -21,12 +24,16 @@ func prepare(story: Party, world: Node3D) -> void:
 	party = story
 	art = Art.open(SET)
 	prepare_cast(world)
+	live = LiveView.new()
+	add_child(live)
 
 
 func refresh() -> void:
 	var changed := _lit != party.beat
 	var reduced := Paper.reduced_motion()
 	_lit = party.beat
+	if _lit >= Party.Beat.SIGNED: live.open()
+	else: live.close()
 	if changed and _lit == Party.Beat.JOIN: _arrival = 1.0 if reduced else 0.0
 	if changed and _lit == Party.Beat.SIGNED: _fanfare = 1.0 if reduced else 0.0
 	if _lit >= Party.Beat.SHUTTER: _arrival = 1.0

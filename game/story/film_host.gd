@@ -13,6 +13,7 @@ const RegionRoutes := preload("res://game/core/region_routes.gd")
 const MODAL := "film"
 const PRINT_SECONDS := 1.9
 const FLASH_SECONDS := 0.4
+const LIFT_SECONDS := 0.8
 
 var main: Node
 var player: Player
@@ -54,6 +55,11 @@ func clear_name() -> void:
 ## caller then goes on without it. `after` is called when the player has the park.
 func opening(after: Callable) -> bool:
 	return _show(Book.OPENING, after, false)
+
+
+## What follows a group photograph. False when it cannot be shown; nothing has changed then.
+func ending(id: String, after: Callable) -> bool:
+	return _show(id, after, false)
 
 
 ## The walker is in a district. Shown at once behind a travel cover, else as soon
@@ -128,8 +134,23 @@ func _show(id: String, after: Callable, lead: bool) -> bool:
 func _over(skipped: bool) -> void:
 	var picture: Texture2D = null if skipped else player.last_picture
 	var after := _after
+	var dark: bool = player.film.get("ends", "walker") == "dark"
 	_give_back()
+	if dark: _lift_black()
 	if after.is_valid(): after.call(picture) if after.get_argument_count() > 0 else after.call()
+
+
+## The park comes back out of the black a film ended in.
+func _lift_black() -> void:
+	var cover := ColorRect.new()
+	cover.name = "FilmBlack"
+	cover.color = Color(0.015, 0.02, 0.03)
+	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	main.ui.add_child(cover)
+	var fade := cover.create_tween()
+	fade.tween_property(cover, "color:a", 0.0, LIFT_SECONDS)
+	fade.tween_callback(cover.queue_free)
 
 
 func _give_back() -> void:

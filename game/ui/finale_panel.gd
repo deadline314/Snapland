@@ -2,6 +2,8 @@ extends "res://game/ui/ensemble_panel.gd"
 const Finale = preload("res://game/story/theatre_finale.gd")
 const Stage = preload("res://game/ui/finale_stage.gd")
 const ConfirmRun = preload("res://game/story/confirm_run.gd")
+const DutyPage := preload("res://game/ui/duty_page.gd")
+const Pages := preload("res://game/story/script_pages.gd")
 const Rumble := preload("res://game/ui/pad_rumble.gd")
 ## The register's line is read before there is anything to press.
 const READING := 1.6
@@ -15,12 +17,19 @@ const CALM := "你按三下就好。"
 const NUDGE := [0.12, 0.22, 0.05]
 const TREMBLE := [0.06, 0.0, 0.04]
 const TREMBLE_EVERY := 5
+## The print turns over, and its back is there alone before anybody talks.
+const TURNING := 0.62
+const BACK_ALONE := 3.6
+const BACK_SHARE := 0.8
 ## The confirmations while they are being pressed; null at any other time.
 var run: ConfirmRun
 var _reading := 0.0
 var _quiet := 0.0
 var _hushed := false
 var _trembled := 0
+var back: Control
+var _turn := 0.0
+var _alone := 0.0
 
 
 func _init() -> void:
@@ -48,7 +57,12 @@ func caption(words: Array, tip: String) -> void:
 		if run.calm: tip = CALM
 		elif run.runs(): tip = MAY_HOLD
 	leave.visible = not pressing
-	accept.visible = not pressing or _reading <= 0.0
+	if back != null and story.beat == Finale.Beat.SIGNED:
+		words = ["", "", ""]
+		tip = ""
+		skippable = false
+	accept.visible = (not pressing or _reading <= 0.0) and not words[1].is_empty()
+	if story.beat == Finale.Beat.END and back == null: _turn_over(true)
 	say(words, tip, selecting, skippable)
 	_hush(Finale.LOG.has(story.beat) and story.beat >= Finale.Beat.PRESSED)
 	previous.tooltip_text = "上一區" if story.beat == Finale.Beat.SCENERY else Finale.CHOICES[0]
@@ -70,7 +84,7 @@ func _begin_run() -> void:
 
 func _process(delta: float) -> void:
 	if run == null:
-		set_process(false)
+		set_process(back != null and _read_back(delta))
 		return
 	if _reading > 0.0:
 		_reading -= delta
@@ -151,7 +165,12 @@ func _notification(what: int) -> void:
 
 ## These presses have a beginning and an end of their own (_press, _let_go).
 func confirm() -> void:
-	if run == null: super()
+	if run != null or busy: return
+	if story.beat != Finale.Beat.SIGNED: super()
+	elif back == null:
+		cue()
+		_turn_over(false)
+	elif _turn >= 1.0: _say_goodbye()
 
 
 ## Out they go all at once, but what the ticket seller says after it stays.
@@ -162,6 +181,58 @@ func skip_lines() -> void:
 	stage.put_out(ConfirmRun.TOTAL)
 	audio.play_sfx("record_out")
 	_end_run()
+
+
+# --- The back of the photograph -------------------------------------------------------
+
+func _turn_over(at_once: bool) -> void:
+	back = DutyPage.make(Pages.page(Finale.ID, story.details()))
+	add_child(back)
+	_turn = 1.0 if at_once or Paper.reduced_motion() else 0.0
+	_alone = BACK_ALONE
+	if at_once:
+		_layout()
+		return
+	set_process(true)
+	_refresh()
+
+
+## False once the page has been read and somebody talks again.
+func _read_back(delta: float) -> bool:
+	if story.beat != Finale.Beat.SIGNED: return false
+	if _turn < 1.0:
+		_turn = minf(1.0, _turn + minf(delta, 0.1) / TURNING)
+		_layout()
+		return true
+	_alone -= delta
+	if _alone > 0.0: return true
+	_say_goodbye()
+	return false
+
+
+func _say_goodbye() -> void:
+	story.beat = Finale.Beat.END
+	_refresh()
+
+
+func _layout() -> void:
+	super()
+	if back == null or not is_instance_valid(next) or size.x < 2: return
+	# Seen from the front until it stands on its edge, then from behind.
+	var share := maxf(0.02, absf(cos(smoothstep(0.0, 1.0, _turn) * PI)))
+	var front := _turn < 0.5
+	var photo := Rect2(stage.position, stage.size)
+	stage.visible = front
+	stage.pivot_offset = stage.size * 0.5
+	stage.scale.x = share if front else 1.0
+	back.visible = not front
+	back.reset_size()
+	back.pivot_offset = back.size * 0.5
+	var fit := minf(photo.size.x * BACK_SHARE / back.size.x, photo.size.y * 0.86 / back.size.y)
+	back.scale = Vector2(fit * share, fit)
+	back.position = (photo.get_center() - back.size * 0.5).round()
+	var wide := photo.size.x * share
+	_page.arrange(_page.sheet, Rect2(photo.get_center().x - wide * 0.5, photo.position.y, wide, photo.size.y), _speaker_rect if not line.text.is_empty() else Rect2())
 
 
 func cue() -> void:

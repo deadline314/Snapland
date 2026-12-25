@@ -2598,7 +2598,16 @@ func _start_party() -> void:
 		Paper.button("打開拍貼本", _show_album, body)
 		_back(body)
 		return
-	_start_ensemble(ClosingPartyPanel.new(), "party")
+	var panel := ClosingPartyPanel.new()
+	panel.outside.connect(_look_outside.bind(panel))
+	_start_ensemble(panel, "party")
+
+
+## The other end of the broadcast: the pier everybody arrives at.
+func _look_outside(owner: EnsemblePanel) -> void:
+	if not _owns_ensemble(owner): return
+	if films.ending(FilmHost.Book.PIER, _notice.bind(ClosingParty.NEXT)): _dispose_ensemble()
+	else: (owner as ClosingPartyPanel).stay()
 
 
 func _open_bow() -> void:

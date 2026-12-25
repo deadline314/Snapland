@@ -117,8 +117,8 @@ func run_finale() -> void:
 	_check(owner.story.beat == Beat.SIGNED and Progress.photos.has(Finale.ID), "finale exposed")
 	if not Progress.photos.has(Finale.ID): return
 	await linger("signed", 70)
-	_pad(JOY_BUTTON_X)
-	_check(owner.story.beat == Beat.END, "skip to signature")
+	_key(KEY_SPACE)
+	await turn_over(owner)
 	await linger("end", 60)
 	_pad(JOY_BUTTON_A)
 	await _settle()
@@ -139,6 +139,9 @@ func run_finale() -> void:
 			_check(repeat.story.beat == Beat.SLIP and repeat.stage._out == ConfirmRun.TOTAL, "skipping puts all of them out and the ticket seller still speaks")
 		else: _key(KEY_SPACE)
 	_check(repeat.story.beat == Beat.SIGNED and Progress.photos[Finale.ID] == photo and FileAccess.get_sha256(photo.original_frames[0]) == original, "first negative survives replay")
+	_pad(JOY_BUTTON_X)
+	_check(repeat.story.beat == Beat.END and repeat.back != null and repeat.back.visible and not repeat.stage.visible and repeat.line.visible, "skipping still leaves the back of it up")
+	check_layout(repeat)
 	_key(KEY_ESCAPE)
 	await _settle()
 	_check(main.modal_kind == "" and not main.world.blocked and main.ensemble_panel == null, "leave freely")
@@ -148,6 +151,23 @@ func run_finale() -> void:
 	_key(KEY_ESCAPE)
 	await _settle()
 	_check(main.modal_kind == "" and not main.world.blocked and not main.audio.is_music_suppressed(), "leaving in the middle gives the music back")
+
+
+## The print turns over where it lies, and the page is read before anybody talks.
+func turn_over(owner: Control) -> void:
+	_check(owner.story.beat == Beat.SIGNED and owner.back != null and not owner.accept.visible and owner.line.text.is_empty(), "the print turns, and nobody talks over it")
+	await _until(func() -> bool: return owner._turn >= 0.3, 200)
+	await _snap("flip-half")
+	await _until(func() -> bool: return owner._turn >= 1.0, 900)
+	var page: Label = owner.back.find_child("PhotoViewerBackText", true, false)
+	_check(owner.back.visible and not owner.stage.visible and page.text == Finale.PAGE_BY_ANSWER[owner.story.details().answer], "the last page of the log is on its back")
+	_check(owner.story.beat == Beat.SIGNED and owner.line.text.is_empty(), "it is read in silence")
+	var paper := Rect2(owner._page.photo)
+	var card := Rect2(owner.back.position + owner.back.size * 0.5 * (Vector2.ONE - owner.back.scale), owner.back.size * owner.back.scale)
+	_check(paper.encloses(card), "the page lies on the print: %s in %s" % [card, paper])
+	await _snap("flip-page")
+	await _until(func() -> bool: return owner.story.beat == Beat.END, 9000)
+	_check(owner.story.beat == Beat.END and owner.speaker.text == "幕幕" and owner.accept.visible and owner.back.visible, "then the register says goodbye")
 
 
 ## The player presses the 311 names out: one by one, then with the key held.

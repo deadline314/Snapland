@@ -3,6 +3,7 @@ extends Control
 const Paper = preload("res://game/ui/paper_ui.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
+const DutyPage = preload("res://game/ui/duty_page.gd")
 const PrintCopy = preload("res://game/photo/print_copy.gd")
 
 var source_label := "原始照片"
@@ -97,7 +98,7 @@ func _ready() -> void:
 		_copy.name="PhotoViewerCopy"
 		_copy.tooltip_text="存到電腦的圖片資料夾，可以傳給朋友"
 	if not _back.is_empty():
-		_back_card=_make_back()
+		_back_card=DutyPage.make(_back)
 		picture_frame.add_child(_back_card)
 		_flip=Paper.button("翻到背面",_toggle_back,controls)
 		_flip.name="PhotoViewerFlip"
@@ -118,35 +119,6 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	resized.connect(_fit)
 	_fit()
-
-## The back of the sticker: a torn page of the duty log in pencil.
-func _make_back() -> Control:
-	var card := PanelContainer.new()
-	card.name="PhotoViewerBack"
-	card.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
-	card.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	card.custom_minimum_size=Vector2(520,0)
-	card.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
-	Collage.backing(card,"note",3,Collage.CREAM)
-	# Margins live on a container so a menu-wide restyle cannot squeeze the pencil text to the edge.
-	var margin := MarginContainer.new()
-	for side in ["left","right"]: margin.add_theme_constant_override("margin_"+side,34)
-	margin.add_theme_constant_override("margin_top",26)
-	margin.add_theme_constant_override("margin_bottom",28)
-	card.add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation",10)
-	margin.add_child(column)
-	var stamp := Paper.label("值班日誌　第 %d 頁" % int(_back.get("page",0)),16,Color("#8a2f1c"))
-	stamp.name="PhotoViewerBackStamp"
-	column.add_child(stamp)
-	var text := Paper.label(str(_back.get("text","")),22,Paper.TICKET_INK)
-	text.name="PhotoViewerBackText"
-	text.add_theme_color_override("font_color",Color("#3a382c"))
-	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size=Vector2(440,0)
-	column.add_child(text)
-	return card
 
 ## A print on glossy paper catches the light for as long as it is held up.
 func shine(still: bool) -> void:

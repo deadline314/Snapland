@@ -113,6 +113,16 @@ func dress_rides(looks: Dictionary) -> void:
 		if _world.ride_host.stage(id, looks[id]): _rides[id] = true
 
 
+## Parts of the park that are not there in this story; close() brings them back.
+func take_away(names: Array) -> void:
+	for id: String in names:
+		var piece := _world.find_child(id, true, false) as Node3D
+		if piece == null or not piece.visible: continue
+		piece.hide()
+		_away.append(piece)
+	_world.dim_lamps(_world.lamp_share)
+
+
 func launch(row: Dictionary, around: Vector3) -> void:
 	var at := around + Vector3(row.at[0], row.at[1], row.at[2])
 	if _sky == null:

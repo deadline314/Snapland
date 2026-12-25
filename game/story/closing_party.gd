@@ -15,6 +15,9 @@ const CHOICES := [
 	"放在靠摩天輪那邊。最上面那節的人還沒下來。",
 ]
 
+## Where to go next, told once the pier has been seen.
+const NEXT := "地底劇場還有一台機器。要拍滿 180 張，它才會開門。"
+
 enum Beat { INVITE, PRINT, CAKE, COUNT, CALL, JOIN, SHUTTER, SIGNED, END }
 var beat := Beat.INVITE
 var prints: Array[String] = []
@@ -148,7 +151,12 @@ func line() -> Array:
 		Beat.JOIN: return ["團長", "不要拍我。我的臉有別人在用。", "往中間站"]
 		Beat.SHUTTER: return ["露露", "現在有四萬人在線上。想講什麼就用表情講，給你們三秒。", "按快門"]
 		Beat.SIGNED: return ["阿浪", "公司打電話來了。……我兩隻手都沒空，就讓它響吧。", "看外面"]
-	return ["旁白", "外面的人看到了，留言有四萬則。船沒有來。", "回園區"]
+	return ["旁白", line_at_end(), "回園區"]
+
+
+## The pier says this in two parts, with a silence in between (cutscenes.json).
+func line_at_end() -> String:
+	return "外面的人看到了，留言有四萬則。船沒有來。"
 
 
 func tip() -> String:
@@ -161,4 +169,4 @@ func tip() -> String:
 		Beat.JOIN: return "馬戲團說他去出差了，已經出差七年。"
 		Beat.SHUTTER: return "重拍不會蓋掉第一張" if old_print else "合照會收進迎賓大道那一冊"
 		Beat.SIGNED: return "第一張還在" if old_print else "合照已收進拍貼本"
-	return "地底劇場還有一台機器。要拍滿 180 張，它才會開門。"
+	return NEXT

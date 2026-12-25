@@ -16,6 +16,46 @@ func _ready() -> void:
 	await finish("PASS: closing party eligibility, staging, controls, save, album and replay")
 
 
+## The picture is on the air: more and more people, and what they write.
+func watch_live(live: Control) -> void:
+	_check(live.visible and live.is_processing() != small, "the photograph has become a broadcast")
+	for word: String in ["披風", "可愛", "門票", "停車"]:
+		_check(live.COMMENTS.any(func(line: String) -> bool: return line.contains(word)), "somebody writes what the park talks about later: " + word)
+	var last: int = live.watching
+	var grew := 0
+	var halfway := false
+	for i in 9000:
+		if live.shown == live.COMMENTS.size(): break
+		if i == 60: await _snap("live-start")
+		if live.shown == 3 and not halfway:
+			halfway = true
+			await _snap("live-middle")
+		await get_tree().process_frame
+		_check(live.watching >= last, "nobody leaves")
+		if live.watching > last: grew += 1
+		last = live.watching
+	_check(live.shown == live.COMMENTS.size() and last > 40000 and last < 50000 and (small or grew > 10), "forty thousand and more: %d in %d steps" % [last, grew])
+
+
+## The pier of the opening, at night, and nobody comes.
+func look_outside() -> void:
+	_check(main.films.running() and main.modal_kind == "film" and main.ensemble_panel == null, "the picture changes to the pier")
+	if not main.films.running(): return
+	var film: Node3D = main.films.player
+	film.manual = true
+	for stop: Array in [["pier-title", 2.0], ["pier-quiet", 5.2], ["pier-line", 3.0]]:
+		for i in roundi(stop[1] / 0.05): film.advance(0.05)
+		await _snap(stop[0])
+	_check(film.view.line == "船沒有來。", "one line")
+	film.manual = false
+	for i in 9000:
+		if not main.films.running(): break
+		await get_tree().process_frame
+	await _settle()
+	_check(main.modal_kind == "" and not main.world.blocked and main.world.player.visible, "continue park")
+	_check(main._toast_line == Party.NEXT and main.toast.visible, "and the way on is told")
+
+
 func run_party() -> void:
 	_check(Progress.normal_count() == 59 and not Party.ready(Progress), "no incidental cards at 59")
 	_check(Party.invitation(Progress).contains("1 張"), "missing card guidance")
@@ -126,14 +166,10 @@ func run_party() -> void:
 	_check(owner.story.beat == Beat.SIGNED and Progress.photos.has(Party.ID), "souvenir saved")
 	if not Progress.photos.has(Party.ID): return
 	check_layout(owner)
+	await watch_live(stage.live)
 	await _snap("signed")
-	_pad(JOY_BUTTON_X)
-	_check(owner.story.beat == Beat.END, "skip to tomorrow")
-	check_layout(owner)
-	await _snap("end")
-	_pad(JOY_BUTTON_A)
-	await _settle()
-	_check(main.modal_kind == "" and not main.world.blocked, "continue park")
+	_key(KEY_SPACE)
+	await look_outside()
 	Progress.load_progress()
 	var photo: Dictionary = Progress.photos.get(Party.ID, {}).duplicate(true)
 	_check(photo.get("print") == source and photo.get("seat") == 2 and Progress.normal_count() == 60, "reload choice and count")
@@ -161,7 +197,12 @@ func run_party() -> void:
 			if repeat.story.beat in [Beat.PRINT, Beat.CAKE]: _key(KEY_RIGHT)
 			_key(KEY_SPACE)
 		_check(repeat.story.beat == Beat.SIGNED and Progress.photos[Party.ID] == photo and FileAccess.get_sha256(photo.original_frames[0]) == original, "replay preserves first print")
-		_key(KEY_ESCAPE)
+		_check(repeat.stage.live.visible, "still on the air")
+		_pad(JOY_BUTTON_X)
+		_check(repeat.story.beat == Beat.END and repeat.line.text == repeat.story.line_at_end(), "the words are there for somebody who skips")
+		check_layout(repeat)
+		await _snap("end")
+		_pad(JOY_BUTTON_A)
 	else: _check(false, "replay from camera")
 	await _settle()
 	_check(main.modal_kind == "" and Progress.normal_count() == 60 and not main._travel_to_region("theatre"), "gate still 180")

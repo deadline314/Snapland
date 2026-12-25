@@ -294,6 +294,17 @@
           {"phase": ""}
         ]}
       ]
+    },
+    "ending:pier": {
+      "region": "welcome", "ends": "dark",
+      "shots": [
+        {"note": "黑畫面：外面的人看到了", "seconds": 4.6, "look": [1.5, 2.4, 14], "yaw": 2, "pitch": 17, "away": 38, "height": 15, "cues": [
+          {"phase": "night", "walker": false, "gone": ["WelcomeFerry"], "hush": true, "title": {"text": "外面的人看到了，留言有四萬則。", "seconds": 4.4}}
+        ]},
+        {"note": "開場船靠岸的地方，現在是晚上，船沒有來。先安靜三秒再說話", "seconds": 10.0, "enter": "fade", "ease": "none", "look": [[1.5, 2.4, 14], [2.2, 2.2, 18]], "yaw": [2, 5], "pitch": [17, 14], "away": [38, 40], "height": [15, 16], "cues": [
+          {"at": 3.6, "say": {"who": "旁白", "text": "船沒有來。", "seconds": 4.6}}
+        ]}
+      ]
     }
   }
 }

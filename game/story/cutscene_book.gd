@@ -3,12 +3,13 @@ extends RefCounted
 ## game/data/cutscenes.json holds them; CutscenePlayer shows them. A new district
 ## needs a row here and nothing else.
 ##
-## films: {id: film}. An id is "opening" or "arrival:<region>". A film has
+## films: {id: film}. An id is "opening", "arrival:<region>" or "ending:<what>". A film has
 ##   region: the district whose origin its places are measured from ("welcome" is
 ##     the island's own metres).
 ##   shots: one row per shot, shown in turn.
 ##   ends: "walker" (default) hands the view to the walking camera; "print" does the
-##     same and turns the last picture into the district's photograph.
+##     same and turns the last picture into the district's photograph; "dark" fades
+##     out where it is and has no shot that goes home.
 ##
 ## A shot:
 ##   seconds; enter: "cut" (default), "fade" (out of black), "flash" (out of white)
@@ -18,13 +19,14 @@ extends RefCounted
 ##     (each a number, or several spread evenly over the shot)
 ##   ease: "both" (default), "in", "out", "none"
 ##   around: a ride id; its places are then measured from that ride
-##   home: true: the last shot. Its places are measured from the walker, wherever
+##   home: true: the last shot (never in a film that ends "dark"). Its places are measured from the walker, wherever
 ##     they stand, and it ends exactly on the walking camera
 ##   still: share of the shot (0..1) that reduced motion shows, default 0.5
 ##   cues: things that happen, each {"at": seconds (default 0), ...}:
 ##     phase: "night"...; "" gives the player's own hour back
 ##     lamps: 0..1 of the island's lamps; walker: whether the player is in sight
 ##     rides: {id: {power, crowd, clock}} (RideHost.stage); {} is the ride as the save has it
+##     gone: [node names] of the park that are not there for the rest of the film
 ##     cast: [{id, who, at, pose, to, left, shade}] people put in the picture (CutsceneStage)
 ##     pose: {cast id: pose}; leave: [cast ids]
 ##     firework: {at: [x, y, z], colour: "#rrggbb", kind: peony|ring|willow, rise: metres}
@@ -42,10 +44,12 @@ const RegionRoutes := preload("res://game/core/region_routes.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 const OPENING := "opening"
 const ARRIVAL := "arrival:"
+## What the outside looks like at the end of the staff photograph.
+const PIER := "ending:pier"
 const ENTERS := ["cut", "fade", "flash"]
 const EASES := ["both", "in", "out", "none"]
-const ENDS := ["walker", "print"]
-const CUES := ["at", "phase", "lamps", "walker", "rides", "cast", "pose", "leave", "firework", "music", "hush", "sfx", "say", "title", "pass", "snap"]
+const ENDS := ["walker", "print", "dark"]
+const CUES := ["at", "phase", "lamps", "walker", "rides", "gone", "cast", "pose", "leave", "firework", "music", "hush", "sfx", "say", "title", "pass", "snap"]
 const SHOT := ["note", "seconds", "enter", "look", "yaw", "pitch", "away", "height", "ease", "around", "home", "still", "cues"]
 ## Characters somebody reads in a second, and the time to notice a line at all.
 const READING := 7.0
@@ -132,11 +136,11 @@ static func check(row: Dictionary) -> PackedStringArray:
 		if not row.shots[index] is Dictionary:
 			faults.append("shot %d is not a row" % index)
 			continue
-		for fault in _check_shot(row.shots[index], index == row.shots.size() - 1): faults.append("shot %d: %s" % [index, fault])
+		for fault in _check_shot(row.shots[index], index == row.shots.size() - 1 and str(row.get("ends", "walker")) != "dark"): faults.append("shot %d: %s" % [index, fault])
 	return faults
 
 
-static func _check_shot(shot: Dictionary, last: bool) -> PackedStringArray:
+static func _check_shot(shot: Dictionary, goes_home: bool) -> PackedStringArray:
 	var faults := PackedStringArray()
 	for key: String in shot:
 		if key not in SHOT: faults.append("unknown '%s'" % key)
@@ -144,7 +148,7 @@ static func _check_shot(shot: Dictionary, last: bool) -> PackedStringArray:
 	if str(shot.get("enter", "cut")) not in ENTERS: faults.append("unknown entrance")
 	if str(shot.get("ease", "both")) not in EASES: faults.append("unknown ease")
 	if shot.has("around") and not RideCatalog.ROWS.has(shot.around): faults.append("unknown ride")
-	if bool(shot.get("home", false)) != last: faults.append("only the last shot goes home, and it must")
+	if bool(shot.get("home", false)) != goes_home: faults.append("only the last shot goes home, and it must")
 	if places(shot.get("look")).is_empty(): faults.append("nothing to look at")
 	for key: String in ["yaw", "pitch", "away", "height"]:
 		var values: Variant = shot.get(key)

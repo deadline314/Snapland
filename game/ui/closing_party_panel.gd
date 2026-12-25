@@ -1,4 +1,7 @@
 extends "res://game/ui/ensemble_panel.gd"
+## Somebody wants to see what is outside. Whoever listens shows it and takes this
+## page away, or calls stay().
+signal outside
 const Party := preload("res://game/story/closing_party.gd")
 const Stage := preload("res://game/ui/closing_stage.gd")
 
@@ -10,6 +13,25 @@ func _init() -> void:
 
 func make_stage() -> Control:
 	return Stage.new()
+
+
+func setup(world: Node3D, sound: Node) -> void:
+	super(world, sound)
+	stage.live.posted.connect(func() -> void: audio.play_sfx("ui_move"))
+
+
+func confirm() -> void:
+	if busy or story.beat != Party.Beat.SIGNED or outside.get_connections().is_empty():
+		super()
+		return
+	cue()
+	outside.emit()
+
+
+## Nothing to see out there: the same words are said here.
+func stay() -> void:
+	story.beat = Party.Beat.END
+	_refresh()
 
 
 func caption(words: Array, tip: String) -> void:

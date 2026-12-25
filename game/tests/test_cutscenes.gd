@@ -12,9 +12,13 @@ const Poses := preload("res://game/photo/pose_book.gd")
 const Ambience := preload("res://game/world/world_ambience.gd")
 const MusicBook := preload("res://game/audio/music_book.gd")
 const SoundBank := preload("res://game/audio/sound_bank.gd")
+const Party := preload("res://game/story/closing_party.gd")
 const AudioDirector := preload("res://game/audio/audio_director.gd")
 const OPENING_SECONDS := [60.0, 90.0]
 const ARRIVAL_SECONDS := [8.0, 14.0]
+const PIER_SECONDS := [12.0, 18.0]
+## Nothing is said on the pier before this.
+const SILENCE := 3.0
 const STEP := 0.1
 const HAND_OVER := 0.03
 ## Until the walker stands on the ground and the camera has followed.
@@ -42,6 +46,7 @@ func _run() -> void:
 	await _test_arrivals()
 	await _test_one_at_a_time()
 	await _test_interruptions()
+	await _test_pier()
 	for failure in failures: push_error("FAIL: " + failure)
 	if failures.is_empty(): print("PASS: films play once, can be skipped, and give the park back")
 	await _frames(3)
@@ -53,6 +58,7 @@ func _run() -> void:
 func _test_data() -> void:
 	var wanted: Array[String] = [Book.OPENING]
 	for region: String in Routes.ORDER.slice(1): wanted.append(Book.arrival(region))
+	_test_pier_data()
 	for id in wanted:
 		var film := Book.film(id)
 		_check(not film.is_empty(), "%s can be shown: %s" % [id, "; ".join(Book.check(Book.films().get(id, {})))])
@@ -63,7 +69,7 @@ func _test_data() -> void:
 		_check(film.ends == ("walker" if id == Book.OPENING else "print"), id + " ends the way its kind does")
 		if id != Book.OPENING: _check(str(film.region) == id.trim_prefix(Book.ARRIVAL), id + " is shot in its own district")
 		_test_names(id, film)
-	_check(Book.films().size() == wanted.size(), "no film without a place in the game")
+	_check(Book.films().size() == wanted.size() + 1, "no film without a place in the game")
 	var routes: Dictionary = {}
 	for region: String in Routes.ORDER.slice(1):
 		var pace: Array = Book.films().get(Book.arrival(region), {}).get("shots", []).map(func(shot: Dictionary) -> Array: return [shot.seconds, shot.yaw, shot.pitch])
@@ -86,6 +92,57 @@ func _test_names(id: String, film: Dictionary) -> void:
 				elif who.begins_with("back:"): _check(not Homecomers.person(who.trim_prefix("back:")).is_empty(), "%s: %s is somebody" % [id, who])
 	for ride: String in Book.rides(film):
 		_check(str(RideCatalog.ROWS[ride].zone) == str(film.region), "%s shows a ride of its own district" % id)
+
+
+## The staff photograph ends where the boat came in, seen from the same side.
+func _test_pier_data() -> void:
+	var film := Book.film(Book.PIER)
+	_check(not film.is_empty(), "the pier can be shown: " + "; ".join(Book.check(Book.films().get(Book.PIER, {}))))
+	if film.is_empty(): return
+	var seconds := Book.seconds(film)
+	_check(film.ends == "dark" and seconds >= PIER_SECONDS[0] and seconds <= PIER_SECONDS[1], "the pier takes %.1f s" % seconds)
+	_test_names(Book.PIER, film)
+	var landing: Array = Book.film(Book.OPENING).shots.filter(func(shot: Dictionary) -> bool: return str(shot.note).contains("靠岸"))
+	_check(landing.size() == 1, "the opening has the boat coming in")
+	if landing.size() != 1: return
+	var first := Lens.view(landing[0], Vector3.ZERO, 1.0)
+	var again := Lens.view(film.shots[1], Vector3.ZERO, 0.0)
+	for key: String in first: _check(str(first[key]) == str(again[key]), "the pier is seen from where the opening left it: " + key)
+	var opened: Dictionary = film.shots[0].cues[0]
+	_check(opened.phase == "night" and opened.gone == ["WelcomeFerry"] and opened.hush, "at night, without the boat and without music")
+	var words: Array = film.shots[1].cues.filter(func(cue: Dictionary) -> bool: return cue.has("say"))
+	_check(words.size() == 1 and words[0].say.text == "船沒有來。" and float(words[0].at) >= SILENCE, "it is quiet before the one line")
+	var said: String = str(opened.title.text) + str(words[0].say.text)
+	_check(Party.new().line_at_end() == said, "and the words are the ones of the scene")
+
+
+func _test_pier() -> void:
+	_open_save()
+	await _spawn()
+	await _frames(SETTLE)
+	var boat := main.world.find_child("WelcomeFerry", true, false) as Node3D
+	_check(boat != null and boat.visible, "the boat lies at the pier")
+	for reduced: bool in [false, true]:
+		Progress.settings["reduced_motion"] = reduced
+		for skip: bool in [false, true]:
+			var before := _state()
+			var told: Array[int] = [0]
+			_check(main.films.ending(Book.PIER, func() -> void: told[0] += 1), "the pier is shown")
+			var film: Node3D = main.films.player
+			if film == null: continue
+			film.manual = true
+			_advance(film, 5.2)
+			_check(not boat.visible and str(main.world.active_time_phase) == "night" and main.audio.is_music_suppressed(), "night, no boat, no music")
+			_check(film.view.line.is_empty() and film.view.title.is_empty(), "nobody says a word yet")
+			_advance(film, 3.6)
+			_check(film.view.line == "船沒有來。", "and then the line")
+			if skip: film.finish(true)
+			else: _roll(film)
+			await _frames(SETTLE)
+			_check(told[0] == 1 and boat.visible and _walks() and not main.audio.is_music_suppressed(), "the park is back after the pier")
+			var after := _state()
+			for key: String in before: _check(str(after[key]) == str(before[key]), "the pier leaves %s alone: %s / %s" % [key, str(after[key]).left(160), str(before[key]).left(160)])
+	await _dispose()
 
 
 # --- The opening --------------------------------------------------------------------

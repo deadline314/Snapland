@@ -221,13 +221,14 @@ func _cover(delta: float, shot: Dictionary) -> void:
 	view.white = _white
 	var dark := 0.0
 	var left := float(shot.seconds) - _clock
-	var last: bool = index + 1 >= film.shots.size()
+	# Where a film ends in the dark there is nothing to hand the picture to.
+	var last: bool = index + 1 >= film.shots.size() and film.get("ends", "walker") != "dark"
 	if _reduced:
 		dark = 1.0 - smoothstep(0.0, STILL_FADE, _clock)
 		if not last: dark = maxf(dark, 1.0 - smoothstep(0.0, STILL_FADE, left))
 	else:
 		if shot.get("enter", "cut") == "fade": dark = 1.0 - smoothstep(0.0, FADE, _clock)
-		if not last and film.shots[index + 1].get("enter", "cut") == "fade": dark = maxf(dark, 1.0 - smoothstep(0.0, FADE, left))
+		if not last and (index + 1 >= film.shots.size() or film.shots[index + 1].get("enter", "cut") == "fade"): dark = maxf(dark, 1.0 - smoothstep(0.0, FADE, left))
 	view.dark = 1.0 if _title_left > 0.0 else dark
 
 
@@ -243,6 +244,7 @@ func _run_cues(shot: Dictionary) -> void:
 func _cue(cue: Dictionary, around: Vector3) -> void:
 	if cue.has("phase"): stage.set_phase(str(cue.phase))
 	if cue.has("lamps"): _world.dim_lamps(float(cue.lamps))
+	if cue.has("gone"): stage.take_away(cue.gone)
 	if cue.has("rides"): stage.dress_rides(cue.rides)
 	if cue.has("walker"): _world.show_walker(bool(cue.walker))
 	for row: Dictionary in cue.get("cast", []): stage.enter(row, around, _is_photographed(str(row.id)))
