@@ -10,6 +10,8 @@ const LongLens := preload("res://game/world/long_lens.gd")
 const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Heads := preload("res://game/photo/photo_heads.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
+const PageKeys := preload("res://game/ui/page_keys.gd")
+const Tags := preload("res://game/photo/finder_tags.gd")
 const SHOT_SIZE := Vector2i(720, 900)
 const SHOTS := 4
 ## Metres between the lens and whoever is in the picture.
@@ -497,6 +499,8 @@ func _steer(delta: float) -> void:
 	if push.length() < 0.25: push = Vector2.ZERO
 	push += Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	var closer := float(Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(pad, JOY_BUTTON_RIGHT_SHOULDER)) - float(Input.is_physical_key_pressed(KEY_Q) or Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_SHOULDER))
+	var pulled := Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y)
+	if absf(pulled) >= 0.25: closer = clampf(closer - pulled, -1.0, 1.0)
 	look(push * delta * Vector2(0.9, -0.5))
 	zoom(-closer * delta * 3.2)
 
@@ -517,6 +521,10 @@ func handle(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_RIGHT: look(event.relative * Vector2(-0.004, 0.003))
 		return false
+	# One picture for one pull, however long the trigger stays down.
+	if event is InputEventJoypadMotion:
+		if PageKeys.shelf(event) == 1: snap()
+		return event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
 	if not event.is_pressed() or event.is_echo(): return event is InputEventKey
 	if event is InputEventMouseButton:
 		match event.button_index:
@@ -580,6 +588,12 @@ func frame_rect() -> Rect2:
 	return Rect2((size - Vector2(wide, tall)) * 0.5, Vector2(wide, tall))
 
 
+## Left of the frame and above the four poses.
+func tag_room() -> Rect2:
+	var frame := frame_rect()
+	return Rect2(18.0, frame.position.y, maxf(1.0, frame.position.x - 18.0 - 24.0), maxf(1.0, size.y - 306.0 - frame.position.y))
+
+
 func _draw() -> void:
 	var font := Paper.font()
 	var enter := smoothstep(0.0, 1.0, _share)
@@ -596,9 +610,7 @@ func _draw() -> void:
 		_shadowed(font, Vector2((size.x - wide) * 0.5, frame.end.y + 36), _wish, 19, Color("#ffd87a", enter))
 	_strip(font, enter)
 	_poses(font, enter)
-	var pad := Prompts.pad
-	var lines := ["A 拍照", "左搖桿 轉方向", "LB、RB 調遠近", "B 收起來"] if pad else ["空白鍵 拍照", "WASD 轉方向", "Q、E 調遠近", "Esc 收起來"]
-	for index in lines.size(): _shadowed(font, Vector2(40, 60 + index * 30), lines[index], 19, Color(CREAM, enter * (1.0 if index == 0 else 0.8)))
+	Tags.draw(self, tag_room(), font, Paper.physical_scale(self), enter, "snap" if _busy > 0.0 else "")
 	if _flash > 0.0: draw_rect(frame, Color(1, 0.98, 0.94, _flash * _flash))
 
 

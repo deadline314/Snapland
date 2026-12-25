@@ -14,6 +14,9 @@ const Fun := preload("res://game/photo/booth_fun.gd")
 const Sheet := preload("res://game/photo/print_sheet.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const Verge := preload("res://game/world/avenue_verge.gd")
+const Tags := preload("res://game/photo/finder_tags.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
+const Paper := preload("res://game/ui/paper_ui.gd")
 const Layout := preload("res://game/world/island_layout.gd")
 const Residents := preload("res://game/world/residents.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
@@ -289,6 +292,7 @@ func _check_run() -> void:
 	await _worn()
 	await _booth_fun(world)
 	await _hold_up(world)
+	await _finder_keys(world)
 	await _behind_sign(world)
 	await _stand_ins(world)
 	await _grant(world)
@@ -396,6 +400,73 @@ func _hold_up(world: Node3D) -> void:
 	machine.press("close")
 	await _frames(3)
 	_check(_main.modal_kind == "" and world.player.visible and not world.holding_camera, "and the walk goes on")
+
+
+## A pull of the trigger is one picture, the right stick goes nearer and farther, and
+## the stickers beside the finder show the keys of whatever is in the player's hands.
+func _finder_keys(world: Node3D) -> void:
+	world.place_player(world.residents.figures[0].global_position + Vector3(1.2, 0.2, 0.4))
+	await _frames(4)
+	Prompts.pad = false
+	_check(_main._raise_camera(), "the camera comes up once more")
+	var camera: Control = _main.photo_park.camera
+	if not is_instance_valid(camera): return
+	camera.advance(1.0)
+	for value: float in [0.3, 0.6, 0.8, 1.0, 0.7]: _main._input(_axis(JOY_AXIS_TRIGGER_RIGHT, value))
+	_check(camera.shots.size() == 1, "one pull, one picture: %d" % camera.shots.size())
+	camera.advance(1.0)
+	_main._input(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.9))
+	_check(camera.shots.size() == 1, "a trigger that stays down takes no second one")
+	_main._input(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	_main._input(_axis(JOY_AXIS_TRIGGER_LEFT, 1.0))
+	_main._input(_axis(JOY_AXIS_TRIGGER_LEFT, 0.0))
+	_check(camera.shots.size() == 1, "the left trigger takes none")
+	_main._input(_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+	_main._input(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	_check(camera.shots.size() == 2, "let go and pulled again it takes the next")
+	Prompts.device = 0
+	var far: float = camera.height
+	for push: Array in [[-1.0, -1.0], [1.0, 1.0], [0.1, 0.0]]:
+		Input.parse_input_event(_axis(JOY_AXIS_RIGHT_Y, push[0]))
+		Input.flush_buffered_events()
+		camera.height = 5.0
+		camera._steer(0.1)
+		_check(signf(camera.height - 5.0) == push[1], "the right stick at %.1f: %.2f" % [push[0], camera.height])
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_Y, 0.0))
+	Input.flush_buffered_events()
+	camera.height = far
+	var font: Font = Paper.font()
+	for pad: bool in [false, true]:
+		Prompts.pad = pad
+		var shown := []
+		for row: Array in Tags.ROWS: shown.append_array(Tags.keys(row))
+		_check(shown == (["A", "RT", "左搖桿", "右搖桿", "B"] if pad else ["空白鍵", "WASD", "Q", "E", "Esc"]), "the stickers name the keys in hand: %s" % [shown])
+		for physical: float in [1.0, 0.75, 0.5]:
+			for large: float in [1.0, 1.25]:
+				Paper.set_text_scale(large)
+				var room: Rect2 = camera.tag_room()
+				var unit: float = Tags.scale_for(room, font, physical)
+				for index in Tags.ROWS.size():
+					var tag: Rect2 = Tags.place(index, room, font, unit)
+					_check(room.grow(0.5).encloses(tag) and not tag.intersects(camera.frame_rect()), "sticker %d lies beside the finder: %s" % [index, tag])
+	Paper.set_text_scale(1.0)
+	Prompts.pad = false
+	Prompts.device = -1
+	camera.shots.clear()
+	camera._busy = 0.0
+	camera.lower()
+	camera.advance(1.0)
+	camera.advance(1.0)
+	await _frames(2)
+	_check(_main.modal_kind == "", "and it goes down again")
+
+
+func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
+	var event := InputEventJoypadMotion.new()
+	event.device = 0
+	event.axis = axis
+	event.axis_value = value
+	return event
 
 
 ## Behind a sign the player is drawn in front of it, and nothing else moves.
