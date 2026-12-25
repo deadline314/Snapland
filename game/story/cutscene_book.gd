@@ -46,6 +46,8 @@ const OPENING := "opening"
 const ARRIVAL := "arrival:"
 ## What the outside looks like at the end of the staff photograph.
 const PIER := "ending:pier"
+## The park at night behind the stickers and the names (credits_roll.gd sets its length).
+const CREDITS := "ending:credits"
 const ENTERS := ["cut", "fade", "flash"]
 const EASES := ["both", "in", "out", "none"]
 const ENDS := ["walker", "print", "dark"]

@@ -110,8 +110,12 @@ func play_scene(id: String) -> void:
 			# The pier, or the back of the print before the register says goodbye.
 			if main.films.running():
 				main.films.player.finish(true)
+				main.films.player.finish(true)
 				break
 			while panel.story.beat == step: await get_tree().process_frame
+		if step == panel.story.Beat.END:
+			if main.films.running(): main.films.player.finish(true)
+			break
 		if panel.busy or panel.retrying:
 			_check(false,"shutter did not finish")
 			return

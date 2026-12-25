@@ -3,6 +3,8 @@ signal retake_requested(game_id: String, devil: bool)
 signal practice_requested(game_id: String, devil: bool)
 signal postcard_pinned(id: String)
 signal rift_requested(region: String, page: int)
+## The stickers and the names after the ending that this photograph is from.
+signal credits_requested(photo_id: String)
 signal story_replay_requested(region: String)
 signal errand_replay_requested(region: String)
 ## A photo the player wants to take to the sticker machine.
@@ -938,6 +940,10 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		replay = func(): story_replay_requested.emit(str(entry.story_region))
 	elif entry.has("story_errand"):
 		replay = func(): errand_replay_requested.emit(str(entry.story_errand))
+	elif photo_id in [ClosingParty.ID, Finale.ID]:
+		replay = func(): credits_requested.emit(photo_id)
+		viewer.replay_label = "重看片尾"
+		viewer.replay_tip = "再看一次你印的拍貼跟回來的人"
 	if illustration: viewer.source_label = "存檔照片"
 	elif not original and texture != null: viewer.source_label = "拍貼本裡的那一格"
 	viewer.focus_resolver = _resolve_origin.bind(tile.name)

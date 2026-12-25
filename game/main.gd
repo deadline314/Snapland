@@ -2607,7 +2607,7 @@ func _start_party() -> void:
 ## The other end of the broadcast: the pier everybody arrives at.
 func _look_outside(owner: EnsemblePanel) -> void:
 	if not _owns_ensemble(owner): return
-	if films.ending(FilmHost.Book.PIER, _notice.bind(ClosingParty.NEXT)): _dispose_ensemble()
+	if films.ending(FilmHost.Book.PIER, _show_credits.bind(ClosingParty.ID)): _dispose_ensemble()
 	else: (owner as ClosingPartyPanel).stay()
 
 
@@ -2653,7 +2653,32 @@ func _start_ensemble(panel: EnsemblePanel, kind: String) -> void:
 	panel.setup(world, audio)
 	panel.cancelled.connect(_close)
 	panel.shutter.connect(_take_group_photo.bind(panel))
+	panel.ended.connect(_end_ensemble.bind(panel))
 	ui.add_child(panel)
+
+
+## The last button of an ending leads to the stickers and the names.
+func _end_ensemble(owner: EnsemblePanel) -> void:
+	if not _owns_ensemble(owner): return
+	var id: String = owner.story.ID
+	_close()
+	_show_credits(id)
+
+
+func _show_credits(id: String) -> void:
+	var after := _notice.bind(ClosingParty.NEXT) if id == ClosingParty.ID else Callable()
+	if not films.credits(id, after) and after.is_valid(): after.call()
+
+
+## Again, from the photograph in the album, and back to that page.
+func _replay_credits(id: String) -> void:
+	if modal_kind != "album" or not overlay.visible or not Progress.photos.has(id): return
+	_discard_memory()
+	_shelved_album = true
+	overlay.hide()
+	modal_kind = ""
+	var region := Programme.REGION if id == Finale.ID else "welcome"
+	if not films.credits(id, _restore_album.bind(region), "回到拍貼本"): _restore_album(region)
 
 
 func _dispose_ensemble() -> void:
@@ -3735,6 +3760,7 @@ func _show_album(album_region := "", devil_page := -1) -> void:
 	book.postcard_pinned.connect(_pin_postcard)
 	book.story_replay_requested.connect(_start_region_story_visit.bind(true))
 	book.errand_replay_requested.connect(_start_region_story_visit.bind(true,true))
+	book.credits_requested.connect(_replay_credits)
 	book.retake_requested.connect(_request_retake)
 	book.decorate_requested.connect(_decorate_boss_photo)
 	book.practice_requested.connect(_practice_for_retake)

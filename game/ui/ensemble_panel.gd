@@ -2,6 +2,8 @@
 extends "res://game/ui/keepsake_panel.gd"
 ## Both authored finales wait for a real exposure, lock input while
 ## reading the frame and return to the same shutter on a failed write.
+## The last word has been said and the player goes on. Without a listener the page closes.
+signal ended
 var story: RefCounted
 var _voiced_beat := -1
 
@@ -44,7 +46,8 @@ func move(direction: int, jump: bool) -> void:
 func confirm() -> void:
 	if busy: return
 	if story.beat == story.Beat.END:
-		close()
+		if ended.get_connections().is_empty(): close()
+		else: ended.emit()
 		return
 	if story.beat == story.Beat.SHUTTER:
 		busy = true

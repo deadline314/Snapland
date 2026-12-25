@@ -305,6 +305,19 @@
           {"at": 3.6, "say": {"who": "旁白", "text": "船沒有來。", "seconds": 4.6}}
         ]}
       ]
+    },
+    "ending:credits": {
+      "region": "welcome", "ends": "dark",
+      "shots": [
+        {"note": "晚上從海上看整條長堤", "seconds": 11, "enter": "fade", "ease": "none", "look": [[15, 5.5, 40], [17, 5.0, 42]], "yaw": [17, 11], "pitch": [12, 11], "away": [60, 50], "height": [25, 21], "cues": [
+          {"phase": "night", "walker": false, "gone": ["WelcomeFerry"], "music": "menu", "rides": {"pier_coaster": {"power": 1, "crowd": 1, "clock": 4}, "pier_swing": {"power": 1, "crowd": 1, "clock": 4}}}
+        ]},
+        {"note": "大門跟旋轉木馬", "seconds": 10, "enter": "fade", "ease": "none", "look": [[-7, 2.6, 8], [1, 2.8, 6]], "yaw": [-10, 2], "pitch": [12, 13], "away": [30, 30], "height": [12, 12.5], "cues": []},
+        {"note": "鞦韆從底下往上看", "seconds": 10, "enter": "fade", "ease": "none", "look": [26.4, 6.2, 44.6], "yaw": [-20, 6], "pitch": [-3, 0], "away": [19, 17], "height": [14.5, 13.5], "cues": []},
+        {"note": "廣場慢慢轉過去", "seconds": 10, "enter": "fade", "ease": "none", "look": [[-4, 1.6, -8], [4, 1.6, -12]], "yaw": [12, -4], "pitch": [27, 24], "away": [44, 42], "height": [19, 18], "cues": []},
+        {"note": "海灣飛車從旁邊過去", "seconds": 9, "enter": "fade", "ease": "none", "look": [[32, 3.0, 50], [22, 3.0, 52]], "yaw": [-30, -18], "pitch": [8, 9], "away": [34, 32], "height": [14, 13], "cues": []},
+        {"note": "一直往後退，整個園區都在後面", "seconds": 12, "enter": "fade", "ease": "none", "look": [[14, 4, 42], [12, 6, 34]], "yaw": [8, 4], "pitch": [9, 15], "away": [46, 66], "height": [19, 28], "cues": []}
+      ]
     }
   }
 }

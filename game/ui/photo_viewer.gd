@@ -12,6 +12,8 @@ var _texture: Texture2D
 var _photo_title := ""
 var _focus_origin: Control
 var _replay_action := Callable()
+var replay_label := "重看這段"
+var replay_tip := "在原地再演一次"
 ## The sticker's back: {"page": int, "text": String}; empty when it has none.
 var _back: Dictionary = {}
 var _image_rect: TextureRect
@@ -106,9 +108,9 @@ func _ready() -> void:
 		# A sticker with no picture left to show opens on its back.
 		_show_back(_texture==null)
 	if _replay_action.is_valid():
-		var replay := Paper.button("重看這段", _replay, controls)
+		var replay := Paper.button(replay_label, _replay, controls)
 		replay.name = "PhotoViewerReplayStory"
-		replay.tooltip_text = "在原地再演一次"
+		replay.tooltip_text = replay_tip
 	if decorate.is_valid() and _texture!=null:
 		Paper.button("拿去拍貼機裝飾",decorate,controls).name="PhotoViewerDecorate"
 	var close_button := Paper.button("返回",_close,controls)

@@ -59,6 +59,7 @@ func _test_data() -> void:
 	var wanted: Array[String] = [Book.OPENING]
 	for region: String in Routes.ORDER.slice(1): wanted.append(Book.arrival(region))
 	_test_pier_data()
+	_test_credits_data()
 	for id in wanted:
 		var film := Book.film(id)
 		_check(not film.is_empty(), "%s can be shown: %s" % [id, "; ".join(Book.check(Book.films().get(id, {})))])
@@ -69,7 +70,7 @@ func _test_data() -> void:
 		_check(film.ends == ("walker" if id == Book.OPENING else "print"), id + " ends the way its kind does")
 		if id != Book.OPENING: _check(str(film.region) == id.trim_prefix(Book.ARRIVAL), id + " is shot in its own district")
 		_test_names(id, film)
-	_check(Book.films().size() == wanted.size() + 1, "no film without a place in the game")
+	_check(Book.films().size() == wanted.size() + 2, "no film without a place in the game")
 	var routes: Dictionary = {}
 	for region: String in Routes.ORDER.slice(1):
 		var pace: Array = Book.films().get(Book.arrival(region), {}).get("shots", []).map(func(shot: Dictionary) -> Array: return [shot.seconds, shot.yaw, shot.pitch])
@@ -114,6 +115,17 @@ func _test_pier_data() -> void:
 	_check(words.size() == 1 and words[0].say.text == "船沒有來。" and float(words[0].at) >= SILENCE, "it is quiet before the one line")
 	var said: String = str(opened.title.text) + str(words[0].say.text)
 	_check(Party.new().line_at_end() == said, "and the words are the ones of the scene")
+
+
+## The park at night behind the stickers; how long it takes is up to the roll.
+func _test_credits_data() -> void:
+	var film := Book.film(Book.CREDITS)
+	_check(not film.is_empty(), "the credits can be shown: " + "; ".join(Book.check(Book.films().get(Book.CREDITS, {}))))
+	if film.is_empty(): return
+	var opened: Dictionary = film.shots[0].cues[0]
+	_check(film.ends == "dark" and opened.phase == "night" and not opened.walker and opened.has("music"), "over the park at night, with music, and nobody is walked home")
+	_check(film.shots.all(func(shot: Dictionary) -> bool: return shot.cues.all(func(cue: Dictionary) -> bool: return not cue.has("say") and not cue.has("title"))), "and nobody talks")
+	_test_names(Book.CREDITS, film)
 
 
 func _test_pier() -> void:

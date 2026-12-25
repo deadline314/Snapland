@@ -9,8 +9,12 @@ extends Node
 const Book := preload("res://game/story/cutscene_book.gd")
 const Player := preload("res://game/story/cutscene_player.gd")
 const Print := preload("res://game/ui/film_print.gd")
+const CreditsRoll := preload("res://game/story/credits_roll.gd")
+const CreditsView := preload("res://game/ui/credits_view.gd")
 const RegionRoutes := preload("res://game/core/region_routes.gd")
 const MODAL := "film"
+## Kept with the other things the player has been shown once.
+const SEEN := "credits:"
 const PRINT_SECONDS := 1.9
 const FLASH_SECONDS := 0.4
 const LIFT_SECONDS := 0.8
@@ -62,6 +66,27 @@ func ending(id: String, after: Callable) -> bool:
 	return _show(id, after, false)
 
 
+## The stickers, the names and the photograph `ending` (its id in the album). Whoever
+## has seen it once may leave it. False when it cannot be shown.
+func credits(ending_id: String, after: Callable, back_to := "回到園區") -> bool:
+	var film := Book.film(Book.CREDITS)
+	if film.is_empty(): return false
+	var roll: CreditsRoll = CreditsRoll.of(ending_id, Progress.prints, Progress.photos, bool(Progress.settings.get("reduced_motion", false)))
+	var sheet := CreditsView.new()
+	sheet.open(roll, Progress.has_seen_lesson(SEEN + ending_id), back_to)
+	if not _run(roll.stretch(film, Book.seconds(film)), _seen_credits.bind(ending_id, after), false, sheet):
+		sheet.free()
+		return false
+	return true
+
+
+func _seen_credits(ending_id: String, after: Callable) -> void:
+	if not Progress.has_seen_lesson(SEEN + ending_id):
+		Progress.mark_lesson_seen(SEEN + ending_id)
+		Progress.save_progress()
+	if after.is_valid(): after.call()
+
+
 ## The walker is in a district. Shown at once behind a travel cover, else as soon
 ## as the player is free.
 func arrive(region: String) -> void:
@@ -110,15 +135,17 @@ func _free() -> bool:
 
 
 func _show(id: String, after: Callable, lead: bool) -> bool:
-	if running() or main.quitting: return false
-	var film := Book.film(id)
-	if film.is_empty(): return false
+	return _run(Book.film(id), after, lead)
+
+
+func _run(film: Dictionary, after: Callable, lead: bool, view: Control = null) -> bool:
+	if running() or main.quitting or film.is_empty(): return false
 	player = Player.new()
 	main.world.add_child(player)
 	main.world.blocked = true
 	var options := {
 		"appearance": Progress.appearance, "equipped": Progress.equipped, "audio": main.audio, "lead": lead,
-		"reduced": bool(Progress.settings.get("reduced_motion", false)),
+		"reduced": bool(Progress.settings.get("reduced_motion", false)), "view": view,
 	}
 	if not player.play(main.world, main.ui, film, options):
 		player.queue_free()

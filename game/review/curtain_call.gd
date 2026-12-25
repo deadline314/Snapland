@@ -23,6 +23,7 @@ func _ready() -> void:
 	Progress.photos["photo-theatre-devil-8"] = {}
 	_check(not Finale.ready(Progress) and Finale.hint(Progress).contains("1 道"), "a demon card cannot replace an act")
 	Progress.photos.erase("photo-theatre-devil-8")
+	print_some()
 	await launch()
 	await run_finale()
 	if reel != null: reel.close()
@@ -58,6 +59,7 @@ func run_finale() -> void:
 	if native and not target.is_empty() and OS.get_environment("SNAPLAND_REEL") == "1":
 		reel = FileAccess.open(target.path_join("stride.mjpeg"), FileAccess.WRITE)
 		_check(reel != null, "can open review reel")
+	spoil_some()
 	if not await enter_bow(): return
 	var owner = main.ensemble_panel
 	if not is_instance_valid(owner):
@@ -99,6 +101,9 @@ func run_finale() -> void:
 	_key(KEY_RIGHT)
 	_check(not owner.story.signed() and owner.accept.text == Finale.CHOICES[1], "leave it open")
 	await linger("choice-blank", 60)
+	# The small run puts the picture in, so that both last pages are turned over.
+	var answer := "signed" if small else "blank"
+	if small: _key(KEY_LEFT)
 	_key(KEY_SPACE)
 	_check(owner.story.beat == Beat.SHUTTER and not scene.is_processing(), "all players settled")
 	await linger("shutter", 61)
@@ -122,16 +127,18 @@ func run_finale() -> void:
 	await linger("end", 60)
 	_pad(JOY_BUTTON_A)
 	await _settle()
+	await watch_credits(Finale.ID)
+	_check(main.world_region == Programme.REGION, "still below the park")
 	Progress.load_progress()
 	var photo: Dictionary = Progress.photos.get(Finale.ID, {}).duplicate(true)
-	_check(photo.get("scenery") == "garden" and photo.get("answer") == "blank" and Progress.normal_count() == 180 and Programme.count(Progress.photos) == 8, "choices and counts survive reload")
+	_check(photo.get("scenery") == "garden" and photo.get("answer") == answer and Progress.normal_count() == 180 and Programme.count(Progress.photos) == 8, "choices and counts survive reload")
 	if not photo.has("original_frames"): return
 	var original := FileAccess.get_sha256(photo.original_frames[0])
 	_check(original.length() == 64, "original intact")
 	await read_signature()
 	if not await enter_bow(): return
 	var repeat = main.ensemble_panel
-	_check(repeat.story.old_print and repeat.story.index == 6 and not repeat.story.signed(), "restore original scenery and answer")
+	_check(repeat.story.old_print and repeat.story.index == 6 and repeat.story.signed() == small, "restore original scenery and answer")
 	for i in Beat.SHUTTER + 1:
 		if repeat.story.beat == Beat.SCENERY: _key(KEY_LEFT)
 		if repeat.story.beat == Beat.PRESSED:
@@ -159,9 +166,11 @@ func turn_over(owner: Control) -> void:
 	await _until(func() -> bool: return owner._turn >= 0.3, 200)
 	await _snap("flip-half")
 	await _until(func() -> bool: return owner._turn >= 1.0, 900)
+	for i in 4: await get_tree().process_frame
 	var page: Label = owner.back.find_child("PhotoViewerBackText", true, false)
 	_check(owner.back.visible and not owner.stage.visible and page.text == Finale.PAGE_BY_ANSWER[owner.story.details().answer], "the last page of the log is on its back")
 	_check(owner.story.beat == Beat.SIGNED and owner.line.text.is_empty(), "it is read in silence")
+	_check(owner.back.size.is_equal_approx(owner.back.get_combined_minimum_size()), "and the page is no longer than what is written on it")
 	var paper := Rect2(owner._page.photo)
 	var card := Rect2(owner.back.position + owner.back.size * 0.5 * (Vector2.ONE - owner.back.scale), owner.back.size * owner.back.scale)
 	_check(paper.encloses(card), "the page lies on the print: %s in %s" % [card, paper])
@@ -302,6 +311,7 @@ func read_signature() -> void:
 			flip.pressed.emit()
 			_check(flip.text == "翻回正面", "show the signed page")
 			await linger("signature", 78)
+		await replay_credits(Finale.ID)
 	if reel != null:
 		_check(reel.get_error() == OK, "reel written")
 		reel.close()

@@ -188,6 +188,8 @@ func skip_lines() -> void:
 func _turn_over(at_once: bool) -> void:
 	back = DutyPage.make(Pages.page(Finale.ID, story.details()))
 	add_child(back)
+	# Its text knows its height only once it has been laid out.
+	back.minimum_size_changed.connect(_layout, CONNECT_DEFERRED)
 	_turn = 1.0 if at_once or Paper.reduced_motion() else 0.0
 	_alone = BACK_ALONE
 	if at_once:

@@ -6,6 +6,9 @@ const Guard = preload("res://game/core/test_save_guard.gd")
 const Release = preload("res://game/tests/audio_playback_release.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Party = preload("res://game/story/closing_party.gd")
+const CreditsView = preload("res://game/ui/credits_view.gd")
+const Roll = preload("res://game/story/credits_roll.gd")
+const STEP := 0.1
 var target := ""
 var errors: Array[String] = []
 var native := false
@@ -57,6 +60,101 @@ func finish(marker: String) -> void:
 	for issue in errors: push_error(issue)
 	if errors.is_empty(): print(marker)
 	get_tree().quit(int(not errors.is_empty()))
+
+
+## A few stickers of the player's own.
+func print_some() -> void:
+	for index in 5:
+		var file := save_path.get_base_dir().path_join("sticker-%d.webp" % index)
+		var image := Image.create(480, 600, false, Image.FORMAT_RGB8)
+		image.fill(Color.from_hsv(index * 0.2, 0.4, 0.9))
+		_check(image.save_webp(file) == OK, "sticker fixture")
+		_check(Progress.add_print({"frame": file, "zone": Progress.ZONES[index], "title": "", "source": "walk:" + Progress.ZONES[index]}), "keep a sticker")
+
+
+## The file of one is gone, another one is broken. Not before the ending: the title
+## screen and the map complain about such files on their own.
+func spoil_some() -> void:
+	DirAccess.remove_absolute(save_path.get_base_dir().path_join("sticker-1.webp"))
+	var broken := FileAccess.open(save_path.get_base_dir().path_join("sticker-3.webp"), FileAccess.WRITE)
+	broken.store_string("this is not a picture, it only says that it is one")
+	broken.close()
+
+
+## The stickers, the names, and the photograph `ending` at the end of it.
+func watch_credits(ending: String) -> void:
+	_check(main.films.running() and main.modal_kind == "film" and main.films.player.view is CreditsView, "the credits follow the ending")
+	if not main.films.running(): return
+	var film: Node3D = main.films.player
+	var view: CreditsView = film.view
+	film.manual = true
+	var roll: Roll = view.roll
+	_check(roll.photo == str(Progress.photos[ending].original_frames[0]), "the photograph that was just taken")
+	_check(roll.names.size() == mini(Progress.normal_count(), roll.names.size()) and roll.names.size() > 0, "somebody has come back: %d" % roll.names.size())
+	for i in 12: film.advance(STEP)
+	for press in 3: _key(KEY_ESCAPE)
+	_check(film.running() and view.hint_text().contains("第一次"), "the first time it is seen to the end")
+	hold_key(KEY_SPACE, true)
+	film.advance(STEP)
+	_check(view.pace > 1.0, "a held key hurries it along")
+	hold_key(KEY_SPACE, false)
+	film.advance(STEP)
+	_check(view.pace == 1.0, "and lets it go at its own pace again")
+	var most := 0
+	var shot := 0
+	var shown := {}
+	while film.running() and not view.waiting() and view._age < roll.seconds + 30.0:
+		film.advance(STEP)
+		for index in roll.cards.size():
+			if view._strength(index) > 0.99:
+				shown[index] = true
+				_check(view._shelf.has(roll.cards[index].frame), "its picture is read before it comes out: %d" % index)
+		most = maxi(most, view._shelf.held())
+		await get_tree().process_frame
+		if view._age > roll.seconds * (0.05 + shot * 0.18) and shot < 6:
+			await _snap("credits-%d" % shot)
+			shot += 1
+	# The broken one has done its duty; the album would read it again and complain.
+	if FileAccess.file_exists(save_path.get_base_dir().path_join("sticker-3.webp")): DirAccess.remove_absolute(save_path.get_base_dir().path_join("sticker-3.webp"))
+	_check(shown.size() == roll.cards.size() and most <= 8, "every sticker was there, a few in memory at a time: %d of %d, %d" % [shown.size(), roll.cards.size(), most])
+	for i in 60: film.advance(STEP)
+	_check(film.running() and view.waiting() and view.dark == 0.0 and view._shelf.picture(roll.photo) != null, "it stays on the photograph for as long as the player likes")
+	await _snap("credits-last")
+	_check(not Progress.has_seen_lesson(main.films.SEEN + ending), "not seen yet")
+	_key(KEY_SPACE)
+	for i in 30:
+		if film.running(): film.advance(STEP)
+	await _settle()
+	_check(not main.films.running() and main.modal_kind == "" and not main.world.blocked and main.world.player.visible, "and then the park is back")
+	_check(Progress.has_seen_lesson(main.films.SEEN + ending), "it is written down as seen")
+
+
+## The photograph is open in the album: from there it can be seen again, and left.
+func replay_credits(ending: String) -> void:
+	var again: Button = main.overlay.find_child("PhotoViewerReplayStory", true, false)
+	_check(again != null and again.text == "重看片尾", "the album has them too")
+	if again == null: return
+	again.pressed.emit()
+	_check(main.films.running() and main.modal_kind == "film" and not main.overlay.visible, "again from the album")
+	if not main.films.running(): return
+	var film: Node3D = main.films.player
+	film.manual = true
+	for i in 8: film.advance(STEP)
+	_check(film.view.hint_text().contains("跳過"), "it can be left now")
+	_pad(JOY_BUTTON_B)
+	_check(film.running(), "but not by accident")
+	_pad(JOY_BUTTON_B)
+	await _settle()
+	_check(not main.films.running() and main.modal_kind == "album" and main.overlay.visible and main.world.blocked, "back to the same page")
+	_check(main.overlay.find_child("PhotoViewer", true, false) != null, "with the photograph still open: " + ending)
+
+
+func hold_key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	get_viewport().push_input(event)
 
 
 func approach(id: String) -> bool:

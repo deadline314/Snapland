@@ -11,6 +11,7 @@ func _ready() -> void:
 		Progress.photos[Catalog.identity("game-%03d" % i).photo_id] = {}
 	for fake in ["photo-harbor-devil-1", "photo-theatre-game-1", "photo-cinema-story-999"]:
 		Progress.photos[fake] = {}
+	print_some()
 	await launch()
 	await run_party()
 	await finish("PASS: closing party eligibility, staging, controls, save, album and replay")
@@ -49,10 +50,9 @@ func look_outside() -> void:
 	_check(film.view.line == "船沒有來。", "one line")
 	film.manual = false
 	for i in 9000:
-		if not main.films.running(): break
+		if not is_instance_valid(film): break
 		await get_tree().process_frame
-	await _settle()
-	_check(main.modal_kind == "" and not main.world.blocked and main.world.player.visible, "continue park")
+	await watch_credits(Party.ID)
 	_check(main._toast_line == Party.NEXT and main.toast.visible, "and the way on is told")
 
 
@@ -94,6 +94,7 @@ func run_party() -> void:
 	_check(not Party.validate(Progress, {"seat": -1, "print":source}) and not Party.validate(Progress, {"seat":0, "print":"photo-theatre-game-1"}), "malformed choices")
 	Progress.save_progress()
 	await _settle()
+	spoil_some()
 	_key(KEY_E)
 	await _settle()
 	_check(main.modal_kind == "party" and main.world.blocked, "start from actual camera")
@@ -186,6 +187,7 @@ func run_party() -> void:
 	if card:
 		card.pressed.emit()
 		await _snap("album")
+		await replay_credits(Party.ID)
 	main._close()
 	await _settle()
 	_key(KEY_E)
@@ -203,6 +205,8 @@ func run_party() -> void:
 		check_layout(repeat)
 		await _snap("end")
 		_pad(JOY_BUTTON_A)
+		_check(main.films.running(), "and they lead to the stickers as well")
+		if main.films.running(): main.films.player.finish(true)
 	else: _check(false, "replay from camera")
 	await _settle()
 	_check(main.modal_kind == "" and Progress.normal_count() == 60 and not main._travel_to_region("theatre"), "gate still 180")

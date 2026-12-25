@@ -71,7 +71,7 @@ var _ask := 0.0
 var _asked: Dictionary = {}
 
 
-## `options`: appearance, equipped (how the player looks), reduced, audio, lead (true:
+## `options`: view (a CutsceneView of its own; it may set a pace and hold the end), appearance, equipped (how the player looks), reduced, audio, lead (true:
 ## the walk goes dark first instead of being covered already). False when the film cannot be shown; nothing has changed then.
 func play(world: Node3D, home: Control, row: Dictionary, options: Dictionary) -> bool:
 	if not film.is_empty() or row.is_empty() or not Book.check(row).is_empty(): return false
@@ -92,7 +92,7 @@ func play(world: Node3D, home: Control, row: Dictionary, options: Dictionary) ->
 	add_child(stage)
 	stage.open(world, _appearance, _equipped, _reduced)
 	stage.bill(film)
-	view = View.new()
+	view = options.get("view") if options.get("view") is View else View.new()
 	view.reduced = _reduced
 	view.skip_requested.connect(finish.bind(true))
 	home.add_child(view)
@@ -118,7 +118,11 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if running() and not manual: advance(minf(delta, LONGEST_STEP))
+	if not running() or manual: return
+	var left := minf(delta, LONGEST_STEP) * (float(view.pace) if "pace" in view else 1.0)
+	while left > 0.0 and running():
+		advance(minf(left, LONGEST_STEP))
+		left -= LONGEST_STEP
 
 
 ## Ends the film at any moment. Safe to call twice and from inside a cue.
@@ -156,6 +160,8 @@ func advance(delta: float) -> void:
 		return
 	_clock += delta
 	var shot: Dictionary = film.shots[index]
+	# The last picture stays until the view lets go; only then does it get dark.
+	if index + 1 >= film.shots.size() and view.has_method("holds") and view.holds(): _clock = minf(_clock, float(shot.seconds) - STILL_FADE)
 	while _clock >= float(shot.seconds):
 		if index + 1 >= film.shots.size():
 			_picture(1.0)
