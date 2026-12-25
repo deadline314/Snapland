@@ -155,7 +155,9 @@ func _review_pause(hud: Control, game_id: String, size_tag: String, session_id: 
 	return await _wait_until(func() -> bool: return _live_session(session_id) and not bool(main.session.paused) and not overlay.visible, "resume callback " + game_id)
 
 func _review_details(hud: Control, game_id: String, size_tag: String) -> bool:
-	var button := hud.find_child("DetailsButton", true, false) as Button
+	if not await _click_button(hud.find_child("PauseButton", true, false) as Button, "%s pause before details %s" % [game_id, size_tag]):
+		return false
+	var button := hud.find_child("DetailsFromPauseButton", true, false) as Button
 	if not await _click_button(button, "%s details %s" % [game_id, size_tag]):
 		return false
 	var overlay := hud.find_child("ScoreDetailsOverlay", true, false) as Control
@@ -168,12 +170,17 @@ func _review_details(hud: Control, game_id: String, size_tag: String) -> bool:
 	if not await _click_button(back, "%s details return %s" % [game_id, size_tag]):
 		return false
 	if overlay.visible:
-		await _review_fail("Details return did not restore active play for " + game_id)
+		await _review_fail("Details stayed open after its way back for " + game_id)
 		return false
-	return true
+	if not bool(main.session.paused) or not (hud.find_child("PauseOverlay", true, false) as Control).visible:
+		await _review_fail("Details did not return to the pause menu for " + game_id)
+		return false
+	return await _click_button(hud.find_child("ResumeButton", true, false) as Button, "%s resume after details %s" % [game_id, size_tag])
 
 func _review_help(hud: Control, game_id: String) -> bool:
-	var button := hud.find_child("HelpButton", true, false) as Button
+	if not await _click_button(hud.find_child("PauseButton", true, false) as Button, "%s pause before help" % game_id):
+		return false
+	var button := hud.find_child("HelpFromPauseButton", true, false) as Button
 	if not await _click_button(button, "%s help" % game_id):
 		return false
 	if not await _wait_until(func() -> bool: return is_instance_valid(main.tutorial_panel) and main.tutorial_panel.visible and main.tutorial_panel.target_id == game_id, "real session tutorial " + game_id):
@@ -219,12 +226,11 @@ func _check_hud_layout(hud: Control, game_id: String, physical_size: Vector2i) -
 	if not viewport_rect.encloses(left_rect) or not viewport_rect.encloses(right_rect) or left_rect.end.x >= right_rect.position.x:
 		push_error("HUD plates leave no actual center gap or exceed viewport for %s: left=%s right=%s viewport=%s" % [game_id, left_rect, right_rect, viewport_rect])
 		return false
-	for name in ["DetailsButton", "HelpButton", "PauseButton"]:
-		var button := hud.find_child(name, true, false) as Button
-		if button == null or not _physical_target_at_least(button, 44.0):
-			push_error("HUD physical target is below 44px for %s/%s at window %s" % [game_id, name, physical_size])
-			return false
-	print("HUD_BOUNDS game=%s window=%s left=%s right=%s details=%s help=%s pause=%s" % [game_id, physical_size, left_rect, right_rect, _physical_rect(hud.find_child("DetailsButton", true, false) as Button), _physical_rect(hud.find_child("HelpButton", true, false) as Button), _physical_rect(hud.find_child("PauseButton", true, false) as Button)])
+	var button := hud.find_child("PauseButton", true, false) as Button
+	if button == null or not _physical_target_at_least(button, 44.0):
+		push_error("HUD physical target is below 44px for %s/PauseButton at window %s" % [game_id, physical_size])
+		return false
+	print("HUD_BOUNDS game=%s window=%s left=%s right=%s pause=%s" % [game_id, physical_size, left_rect, right_rect, _physical_rect(button)])
 	return true
 
 func _wait_standard_layout(hud: Control, game_id: String) -> bool:

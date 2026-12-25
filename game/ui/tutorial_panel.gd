@@ -34,6 +34,9 @@ class TutorialHeader extends HBoxContainer:
 var catalog: RefCounted
 var target_id := ""
 var current_step := 0
+## Opened from a paused round: the only way out is back to its pause menu, so the
+## keys that would start a game are not there.
+var over_round := false
 var _lesson: Dictionary = {}
 var _missing_images: Dictionary = {}
 var _step_counter: Label
@@ -119,8 +122,10 @@ func open_tutorial(id: String) -> bool:
 	_lesson = loaded
 	current_step = 0
 	visible = true
+	_skip_button.visible = not over_round
+	_start_button.visible = not over_round
 	_render_step()
-	_skip_button.grab_focus()
+	(_close_button if over_round else _skip_button).grab_focus()
 	step_changed.emit(target_id, current_step, _lesson.steps.size())
 	return true
 
@@ -397,7 +402,14 @@ func request_close() -> void:
 	if not _lesson.is_empty(): close_requested.emit()
 
 func _input(event: InputEvent) -> void:
-	if not visible or not event is InputEventKey or not event.pressed or event.echo: return
+	if not visible: return
+	if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]:
+		# The same as Esc. The round or the park under the lesson must not hear it.
+		get_viewport().set_input_as_handled()
+		if _screenshot_zoom.visible: _close_screenshot_zoom()
+		else: request_close()
+		return
+	if not event is InputEventKey or not event.pressed or event.echo: return
 	var key := (event as InputEventKey).keycode
 	if _screenshot_zoom.visible:
 		if key == KEY_ESCAPE:

@@ -390,6 +390,10 @@ func projected_sign_bounds(snapshot: Dictionary = {}) -> Rect2:
 	max_point += Vector2(4.0, 4.0)
 	return Rect2(min_point, max_point - min_point)
 
+## The extra offer stands next to the corner where the chain snapped (session.gd).
+func offer_spot() -> Vector2:
+	return _camera.unproject_position(_broken_chain.position) + Vector2(180, 30) if is_instance_valid(_camera) and is_instance_valid(_broken_chain) else FEEDBACK_ANCHOR
+
 func spatial_node_count() -> int:
 	if not is_instance_valid(_world_root): return 0
 	var count := 0

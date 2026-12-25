@@ -194,6 +194,10 @@ func set_animation_active(active: bool) -> void:
 func get_board_rect() -> Rect2:
 	return BOARD_RECT
 
+## The extra offer stands under the work order, next to the spring (session.gd).
+func offer_spot() -> Vector2:
+	return Vector2(UI_LABEL_RECT.get_center().x, UI_LABEL_RECT.end.y + 40.0)
+
 func cell_at(point: Vector2) -> int:
 	if not BOARD_RECT.has_point(point):
 		return -1

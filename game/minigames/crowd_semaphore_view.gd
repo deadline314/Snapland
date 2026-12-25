@@ -436,6 +436,11 @@ func signal_card_rect(lane: int) -> Rect2:
 	var panel := get_node_or_null("SignalControl%d" % lane) as Control
 	return Rect2(panel.position, panel.size) if panel != null else Rect2()
 
+## The extra offer stands under the light the player would change to (session.gd).
+func offer_spot() -> Vector2:
+	var card := signal_card_rect(1 - clampi(_walk_lane, 0, 1))
+	return Vector2(card.get_center().x, card.end.y + 25.0)
+
 func signal_card_status(lane: int) -> String:
 	return _lane_status_labels[lane].text if lane >= 0 and lane < _lane_status_labels.size() else ""
 

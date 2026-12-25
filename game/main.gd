@@ -1895,6 +1895,7 @@ func _open_tutorial(target_id: String, origin: String, assisted_mode: bool = fal
 		world.set_process(false)
 	tutorial_panel=TutorialPanelScript.new()
 	tutorial_panel.name="TutorialPanel"
+	tutorial_panel.over_round=origin=="session" and session!=null
 	ui.add_child(tutorial_panel)
 	PaperMotion.fade_in(tutorial_panel,0.14)
 	tutorial_panel.close_requested.connect(_tutorial_close)

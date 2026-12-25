@@ -136,6 +136,11 @@ func geometry_bounds() -> Rect2:
 	# The scene paint reaches both canvas edges on the boardwalk and the full reserved vertical stage.
 	return STAGE_BOUNDS
 
+## The extra offer stands beside the visitor who reaches out, clear of the falling hats (session.gd).
+func offer_spot() -> Vector2:
+	var x := float(_snapshot.get("player_x", 640.0))
+	return Vector2(x + (175.0 if x < 940.0 else -175.0), 600.0)
+
 func time_palette_phase() -> String:
 	return _time_phase
 

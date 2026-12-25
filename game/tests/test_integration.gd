@@ -177,13 +177,20 @@ func _test_live_session_help() -> void:
 	var phase_before: float = active.phase
 	var elapsed_before: float = active.elapsed
 	var score_before: int = active.score
-	var help_button := active.minigame_hud.find_child("HelpButton", true, false) as Button
-	_check(help_button != null, "active round exposes its actual HUD help button")
+	var pause_button := active.minigame_hud.find_child("PauseButton", true, false) as Button
+	var help_button := active.minigame_hud.find_child("HelpFromPauseButton", true, false) as Button
+	_check(pause_button != null and help_button != null, "active round has its pause key, and the lesson in the pause menu")
 	if _abort_tests: return
+	_click_real_button(pause_button)
+	await _frames(2)
+	_check(active.paused, "the pause key pauses the live round")
+	phase_before = active.phase
+	elapsed_before = active.elapsed
+	score_before = active.score
 	_click_real_button(help_button)
 	await _frames(4)
 	var lesson: Control = main.tutorial_panel
-	_check(is_instance_valid(lesson) and active.paused, "HUD help opens screenshot teaching and pauses the live round")
+	_check(is_instance_valid(lesson) and active.paused, "the pause menu opens screenshot teaching over the paused round")
 	if _abort_tests: return
 	_check(lesson.target_id == active.game_id and main.tutorial_origin == "session", "help loads this game's lesson")
 	for key in ["_goal_label", "_input_label", "_ordinary_label", "_bonus_label"]:
@@ -192,14 +199,35 @@ func _test_live_session_help() -> void:
 	await _frames(8)
 	_check(main.session == active and active.phase == phase_before and active.elapsed == elapsed_before and active.score == score_before, "reading help preserves session phase, time and score")
 	_check(not main.hud.visible and not main.world.visible and main.world.blocked, "session lesson keeps park controls hidden and blocked")
+	_check(not (lesson.get("_start_button") as Button).visible and not (lesson.get("_skip_button") as Button).visible and (lesson.get("_close_button") as Button).has_focus(), "a lesson over a paused round only offers the way back, already in focus")
 	_click_real_button(lesson.get("_close_button") as Button)
 	await _frames(3)
 	_check(main.session == active and not is_instance_valid(main.tutorial_panel) and active.paused, "closing teaching returns to the paused same round")
+	_check(help_button.has_focus(), "back on the line of the pause menu it was opened from")
 	_check(active.phase == phase_before and active.elapsed == elapsed_before and active.score == score_before, "closing teaching does not reset progress")
 	_click_real_button(active.minigame_hud.find_child("ResumeButton", true, false) as Button)
 	await _frames(5)
 	var learning_balloon: bool = active.mode == "balloon_delivery" and not active.balloon_started
 	_check(not active.paused and active.phase > phase_before and (active.elapsed == elapsed_before if learning_balloon else active.elapsed > elapsed_before), "resume advances the preserved round and untimed learning remains untimed")
+	_click_real_button(pause_button)
+	await _frames(2)
+	_pad_tap(JOY_BUTTON_DPAD_DOWN)
+	_pad_tap(JOY_BUTTON_A)
+	await _frames(3)
+	var score_page := active.minigame_hud.find_child("ScoreDetailsOverlay", true, false) as Control
+	_check(score_page.visible, "a pad opens the score page from the pause menu")
+	var score_paper := active.minigame_hud.get("_score_panel") as Control
+	_check(score_paper.position.y >= 0.0 and score_paper.size.y <= 720.0, "the whole score page is on the screen (%s %s)" % [score_paper.position, score_paper.size])
+	_pad_tap(JOY_BUTTON_B)
+	await _frames(2)
+	_check(not score_page.visible and active.paused, "B on the pad leaves the score page for the pause menu")
+	_pad_tap(JOY_BUTTON_DPAD_DOWN)
+	_pad_tap(JOY_BUTTON_A)
+	await _frames(4)
+	_check(is_instance_valid(main.tutorial_panel) and active.paused, "a pad opens the lesson from the pause menu")
+	_pad_tap(JOY_BUTTON_B)
+	await _frames(3)
+	_check(not is_instance_valid(main.tutorial_panel) and active.paused, "B on the pad leaves the lesson with the round still paused")
 	_click_real_button(help_button)
 	await _frames(3)
 	_key_down(KEY_ESCAPE)
@@ -208,6 +236,14 @@ func _test_live_session_help() -> void:
 	_check(main.session == active and not is_instance_valid(main.tutorial_panel) and active.paused and not main.hud.visible and main.modal_kind == "", "teaching Escape returns to paused game without leaking into park pause")
 	_click_real_button(active.minigame_hud.find_child("ResumeButton", true, false) as Button)
 	await _frames(2)
+
+func _pad_tap(button: JoyButton) -> void:
+	for is_down in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = is_down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
 
 func _click_real_button(button: Button) -> void:
 	var pressed_observed := {"value": false}

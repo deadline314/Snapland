@@ -18,21 +18,19 @@ const TICKET_LABEL := Paper.TEAL
 const TICKET_GAP := 22
 const SCORE_GAP := 6
 const PLATE_PADDING := 8.0
-## Text is enlarged by text scale / display scale; past these factors the rail
-## sheds its button icons, then the small captions beside the digits.
+## Text is enlarged by text scale / display scale; past these factors the title
+## plate gives up its edge, then the digits their small captions.
 const GLYPH_MAGNIFICATION := 1.3
 const CAPTION_MAGNIFICATION := 2.2
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const PaperMotion := preload("res://game/ui/paper_motion.gd")
 const Collage := preload("res://game/ui/collage_kit.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const PhotoSheet := preload("res://game/ui/photo_sheet.gd")
 const HudArt := preload("res://game/ui/hud_collage.gd")
-## Rail keys: icon and hint.
-const RAIL_STUBS := {"DetailsButton": ["task", "看這一局怎麼算分"], "HelpButton": ["help", "重看操作教學"], "PauseButton": ["pause", "暫停這一局"]}
-## Icon column of a rail key, and in a crowded compact rail.
-const STUB_BAND := 30.0
-const STUB_BAND_COMPACT := 4.0
+## Icon column of the pause key.
+const STUB_BAND := 34.0
 const TAG_BAND_COMPACT := 4.0
 
 ## The strip of four pictures between the title and the ticket; the session feeds it.
@@ -68,8 +66,12 @@ var _pause_layer: ColorRect
 var _pause_panel: PanelContainer
 var _pause_title: Label
 var _pause_status: Label
+var _paused := false
+## The line of the pause menu the player comes back to from a page behind it.
+var _pause_line := "ResumeButton"
 var _score_layer: ColorRect
 var _score_panel: PanelContainer
+var _score_scroll: ScrollContainer
 var _score_rows: VBoxContainer
 var _confirm_layer: ColorRect
 var _confirm_panel: PanelContainer
@@ -200,12 +202,24 @@ func set_score_details(details: Dictionary) -> void:
 		_render_score_rows()
 
 func set_paused(value: bool) -> void:
-	_pause_layer.visible = value
-	if value:
+	_paused = value
+	if not value:
+		_pause_line = "ResumeButton"
+		for layer: Control in [_pause_layer, _score_layer, _confirm_layer]: layer.hide()
+	elif not (_score_layer.visible or _confirm_layer.visible):
+		var entering := not _pause_layer.visible
+		_pause_layer.show()
 		_pause_layer.move_to_front()
-		call_deferred("_focus_resume_button")
-	else:
-		_pause_layer.hide()
+		_focus_pause_menu.call_deferred(entering)
+
+## Leave the page opened from the pause menu. True when there was one: the round
+## stays paused and only 繼續遊玩 goes on.
+func close_page() -> bool:
+	if not _paused: return false
+	if _score_layer.visible: close_score_details()
+	elif _confirm_layer.visible: _close_confirm()
+	else: return false
+	return true
 
 ## Up and down walk the buttons of this menu and nothing else; the round behind it
 ## is one large control the focus would otherwise land on.
@@ -220,19 +234,30 @@ func _keep_focus_in(layer: Control) -> void:
 		button.focus_neighbor_left = NodePath(".")
 		button.focus_neighbor_right = NodePath(".")
 
-func _focus_resume_button() -> void:
-	var button := find_child("ResumeButton", true, false) as Button
-	if button != null and _pause_layer.visible:
-		_keep_focus_in(_pause_layer)
-		button.grab_focus()
+## A lesson lying over a menu that was already open keeps its own focus.
+func _focus_pause_menu(take := true) -> void:
+	if not is_inside_tree() or not _pause_layer.visible: return
+	if not take and get_viewport().gui_get_focus_owner() != null: return
+	_keep_focus_in(_pause_layer)
+	(find_child(_pause_line, true, false) as Button).grab_focus()
+
+func _back_to_pause_menu() -> void:
+	_pause_layer.show()
+	_focus_pause_menu()
 
 func open_score_details() -> void:
-	_score_layer.visible = true
+	_pause_layer.hide()
+	_score_layer.show()
 	_render_score_rows()
+	_score_scroll.scroll_vertical = 0
 	_score_layer.move_to_front()
+	_layout()
+	_keep_focus_in(_score_layer)
+	(_score_layer.find_child("ScoreDetailsBackButton", true, false) as Button).grab_focus()
 
 func close_score_details() -> void:
 	_score_layer.hide()
+	if _paused: _back_to_pause_menu()
 
 func _build_header() -> void:
 	_header = PanelContainer.new()
@@ -269,8 +294,8 @@ func _build_header() -> void:
 	status_row.add_child(_progress)
 	_title_art = HudArt.attach(_header, "title", -3.0, {"title": _title, "progress": _progress})
 
-	# The rail itself is invisible: score and time stubs and three button stubs
-	# sit side by side, so the play area keeps as much sky as possible.
+	# The rail itself is invisible: score, time and one small pause key sit side by
+	# side, so the play area keeps as much sky as possible.
 	_status_rail = HBoxContainer.new()
 	_status_rail.name = "MinigameStatusRail"
 	_status_rail.position = Vector2(640, 18)
@@ -322,29 +347,19 @@ func _build_header() -> void:
 	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ticket_lines.add_child(_badge)
 	_ticket_art = HudArt.attach(_ticket, "ticket", -4.0, {"score_caption": _score_label, "score": _score, "time_caption": _time_label, "time": _time, "badge": _badge}, 0.05)
-	var detail_button := _button("分數明細", 16)
-	detail_button.name = "DetailsButton"
-	detail_button.custom_minimum_size = Vector2(132, 44)
-	detail_button.pressed.connect(func(): details_requested.emit(); open_score_details())
-	_status_rail.add_child(detail_button)
-	var help_button := _button("教學", 15)
-	help_button.name = "HelpButton"
-	help_button.custom_minimum_size = Vector2(92, 44)
-	help_button.pressed.connect(func(): help_requested.emit())
-	_status_rail.add_child(help_button)
-	var pause_button := _button("暫停", 15)
+	var pause_button := _button("", 15)
 	pause_button.name = "PauseButton"
-	pause_button.custom_minimum_size = Vector2(92, 44)
+	pause_button.custom_minimum_size = Vector2(44, 44)
+	pause_button.tooltip_text = "暫停這一局"
 	pause_button.pressed.connect(func(): pause_requested.emit())
 	_status_rail.add_child(pause_button)
-	var index := 0
-	for button: Button in [detail_button, help_button, pause_button]:
-		var look: Array = RAIL_STUBS[button.name]
-		var art := Collage.dress(button, "stub", index + 4, str(look[0]))
-		button.tooltip_text = str(look[1])
-		art.set_band(STUB_BAND)
-		button.set_meta("hud_icon", str(look[0]))
-		index += 1
+	var art := Collage.dress(pause_button, "stub", 4, "pause")
+	art.key_cap = true
+	art.set_band(STUB_BAND)
+	# The key to press, for whichever device is in the player's hands.
+	Prompts.follow(pause_button, func() -> void:
+		pause_button.text = Prompts.cap("menu")
+		if _result_layer != null: _layout())
 
 func _build_feedback() -> void:
 	_feedback = PanelContainer.new()
@@ -391,33 +406,54 @@ func _build_pause_layer() -> void:
 	_pause_status = _label("正式挑戰", 14, MINT)
 	body.add_child(_pause_status)
 	_add_action_button(body, "繼續遊玩", func(): resume_requested.emit(), "primary").name = "ResumeButton"
-	_add_action_button(body, "查看教學", func(): help_requested.emit()).name = "HelpFromPauseButton"
+	_add_action_button(body, "分數明細", _open_from_pause.bind("DetailsFromPauseButton", func(): details_requested.emit(); open_score_details())).name = "DetailsFromPauseButton"
+	_add_action_button(body, "查看教學", _open_from_pause.bind("HelpFromPauseButton", func(): help_requested.emit())).name = "HelpFromPauseButton"
 	_add_action_button(body, "改成練習（不會記分）", func(): practice_requested.emit()).name = "PracticeButton"
 	_add_action_button(body, "重新開始本局", _ask_retry).name = "RetryButton"
 	_add_action_button(body, "離開小遊戲", _ask_leave).name = "LeaveButton"
 	_pause_layer.hide()
 	add_child(_pause_layer)
 
+func _open_from_pause(line: String, open: Callable) -> void:
+	_pause_line = line
+	open.call()
 
 ## Rounds outside the catalogue have no written lesson, so no button for one.
 func hide_help() -> void:
-	for button_name: String in ["HelpButton", "HelpFromPauseButton"]:
-		var button := find_child(button_name, true, false) as Button
-		if button != null: button.hide()
+	(find_child("HelpFromPauseButton", true, false) as Button).hide()
 
 func _build_score_layer() -> void:
 	_score_layer = _overlay("ScoreDetailsOverlay")
-	_score_panel = _dialog_panel(_score_layer, Vector2(390, 170), Vector2(500, 380))
+	_score_panel = _dialog_panel(_score_layer, Vector2(320, 230), Vector2(640, 260))
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 8)
 	_score_panel.add_child(body)
 	body.add_child(_label("分數怎麼來的", 24, PAPER))
+	_score_scroll = ScrollContainer.new()
+	_score_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(_score_scroll)
 	_score_rows = VBoxContainer.new()
 	_score_rows.add_theme_constant_override("separation", 7)
-	body.add_child(_score_rows)
-	_add_action_button(body, "返回遊戲", func(): close_score_details()).name = "ScoreDetailsBackButton"
+	_score_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_score_rows.minimum_size_changed.connect(_fit_score_page, CONNECT_DEFERRED)
+	_score_scroll.add_child(_score_rows)
+	var back := _add_action_button(body, "返回暫停選單", close_score_details)
+	back.name = "ScoreDetailsBackButton"
+	back.gui_input.connect(_scroll_score_page.bind(back))
 	_score_layer.hide()
 	add_child(_score_layer)
+
+## As tall as its lines, until the screen ends; the rest scrolls.
+func _fit_score_page() -> void:
+	var around := _score_panel.get_combined_minimum_size().y - _score_scroll.get_combined_minimum_size().y
+	_score_scroll.custom_minimum_size.y = minf(_score_rows.get_combined_minimum_size().y, DESIGN_SIZE.y - 40.0 - around)
+
+## The page has one button, so up and down are free to move its lines.
+func _scroll_score_page(event: InputEvent, back: Button) -> void:
+	var way := int(event.is_action_pressed("ui_down", true)) - int(event.is_action_pressed("ui_up", true))
+	if way == 0: return
+	_score_scroll.scroll_vertical += way * 90
+	back.accept_event()
 
 func _build_confirm_layer() -> void:
 	_confirm_layer = _overlay("ConfirmOverlay")
@@ -430,7 +466,7 @@ func _build_confirm_layer() -> void:
 	body.add_child(_confirm_label)
 	var confirm_button := _add_action_button(body, "確定", _confirm_action, "primary")
 	confirm_button.name = "ConfirmAction"
-	_add_action_button(body, "返回暫停選單", func(): _confirm_layer.hide(); _pause_layer.show(); _focus_resume_button())
+	_add_action_button(body, "返回暫停選單", _close_confirm)
 	_confirm_layer.hide()
 	add_child(_confirm_layer)
 
@@ -453,6 +489,7 @@ func _render_score_rows() -> void:
 	if _score_rows == null:
 		return
 	for child in _score_rows.get_children():
+		_score_rows.remove_child(child)
 		child.queue_free()
 	var rule_label := _label("計分：" + str(_details.get("rule", "有做到就會給分")), 15, MINT)
 	rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -482,6 +519,12 @@ func _dialog_panel(parent: Control, at: Vector2, dimensions: Vector2) -> PanelCo
 	var panel := PanelContainer.new()
 	panel.position = at
 	panel.size = dimensions
+	panel.set_meta("hud_design_size", dimensions)
+	# Enlarged words make a panel taller; it grows from its middle.
+	panel.resized.connect(func() -> void: panel.position = ((DESIGN_SIZE - panel.size) * 0.5).round())
+	# A wrapping line measures itself one word wide before it is laid out, which
+	# would leave the panel taller than the screen: take that height back.
+	panel.minimum_size_changed.connect(func() -> void: panel.set_deferred("size", dimensions))
 	panel.add_theme_stylebox_override("panel", Paper.signboard())
 	parent.add_child(panel)
 	return panel
@@ -537,10 +580,15 @@ func _ask_leave() -> void:
 
 ## The question takes the focus, or a gamepad would still be walking the menu behind it.
 func _open_confirm() -> void:
+	_pause_line = "RetryButton" if _confirm_kind == "retry" else "LeaveButton"
 	_confirm_layer.show()
 	_confirm_layer.move_to_front()
 	_keep_focus_in(_confirm_layer)
 	(_confirm_layer.find_child("ConfirmAction", true, false) as Button).grab_focus()
+
+func _close_confirm() -> void:
+	_confirm_layer.hide()
+	if _paused: _back_to_pause_menu()
 
 func _confirm_action() -> void:
 	_confirm_layer.hide()
@@ -588,7 +636,7 @@ func _layout() -> void:
 	var rail_minimum := _status_rail.get_combined_minimum_size()
 	var panel_height := maxf(84.0,ceilf(maxf(header_minimum.y,rail_minimum.y)))
 	_header.size=Vector2(maxf(392.0,ceilf(header_minimum.x)),panel_height)
-	_status_rail.size=Vector2(maxf(616.0,ceilf(rail_minimum.x)),panel_height)
+	_status_rail.size=Vector2(ceilf(rail_minimum.x),panel_height)
 	_status_rail.position.x=DESIGN_SIZE.x-24.0-_status_rail.size.x
 	if is_instance_valid(strip):
 		# Enlarged text takes the room first; the strip gives way.
@@ -597,7 +645,11 @@ func _layout() -> void:
 		var fit := minf(1.0,room/strip.size.x)
 		strip.scale=Vector2.ONE*maxf(fit,0.01)
 		strip.modulate.a=1.0 if fit>=0.6 else 0.0
-		strip.position=Vector2(left+maxf(0.0,room-strip.size.x*fit)*0.5,_header.position.y+(panel_height-strip.size.y*fit)*0.5)
+		var spare := maxf(0.0,room-strip.size.x*fit)
+		strip.position=Vector2(left+clampf((DESIGN_SIZE.x-strip.size.x*fit)*0.5-left,0.0,spare),_header.position.y+(panel_height-strip.size.y*fit)*0.5)
+	_fit_score_page()
+	for panel: PanelContainer in [_pause_panel,_score_panel,_confirm_panel,_result_panel]:
+		panel.size=panel.get_meta("hud_design_size")
 	# A state anchor (launch notice, sign balance) wins while it lasts; a banner
 	# the game placed stays put; only an unplaced banner sits under the header.
 	if _feedback_anchor_override is Vector2:
@@ -677,15 +729,6 @@ func _fit_semantic_text_and_targets(fitted: float) -> void:
 				var desired_size := maxi(int(button.get_meta("hud_base_font_size", 18)), ceili(float(button.get_meta("hud_base_font_size", 18)) * Paper.text_scale() / fitted))
 				if button.get_theme_font_size("font_size") != desired_size:
 					button.add_theme_font_size_override("font_size", desired_size)
-				var art := button.get_node_or_null("CollageArt")
-				if art != null and button.has_meta("hud_icon"):
-					# Icons are decoration: drop them, and the stub's band, where the
-					# rail has no room to spare.
-					var icon_name := "" if compact else str(button.get_meta("hud_icon"))
-					if art.icon_name != icon_name:
-						art.icon_name = icon_name
-						art.far_margin = 12.0 if not compact else 4.0
-						art.set_band(STUB_BAND if not compact else STUB_BAND_COMPACT)
 			elif child is Label and child.has_meta("hud_base_font_size"):
 				var base_font_size := int(child.get_meta("hud_base_font_size"))
 				var desired_size := maxi(base_font_size, ceili(float(base_font_size) * Paper.text_scale() / fitted))

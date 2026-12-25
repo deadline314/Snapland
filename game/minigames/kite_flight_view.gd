@@ -22,6 +22,7 @@ const STREAMER_START_X: Array[float] = [154.0, 555.0, 947.0]
 const STREAMER_LENGTH: Array[float] = [188.0, 214.0, 176.0]
 const STREAMER_BASE_Y: Array[float] = [244.0, 299.0, 255.0]
 const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
+const Feel := preload("res://game/ui/minigame_feel.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const Stage = preload("res://game/minigames/stage_kit.gd")
@@ -141,6 +142,10 @@ func kite_screen_center() -> Vector2:
 
 func kite_visual_bounds() -> Rect2:
 	return _kite_bounds
+
+## The extra offer stands over the kite, under its caption (session.gd).
+func offer_spot() -> Vector2:
+	return Feel.beside(_kite_bounds, 180.0)
 
 func warning_triangle_bounds() -> Rect2:
 	return Rect2(Vector2(866.0, 657.0) + Vector2(-9.0, -10.0), Vector2(18.0, 17.0)).grow(1.0)

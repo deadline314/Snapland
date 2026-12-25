@@ -256,7 +256,7 @@ PASS_MARKERS = {
     "avatar role rig tests": "PASS: role metadata path, two-view coverage, scaled fixed bones/boots, ground following, actual NPC source-width legs/opaque boot attachment, non-skin trouser limb ownership, and missing-role fallback",
     "avatar motion world integration tests": "PASS: integrated avatar motion world checks",
     "welcome follow interpolation cadence tests": "PASS: welcome follow interpolation cadence",
-    "minigame HUD hierarchy tests": "PASS: minigame HUD hierarchy checks (71 checks)",
+    "minigame HUD hierarchy tests": "PASS: minigame HUD hierarchy checks (75 checks)",
     "eight-direction walk tests": "PASS: eight-direction avatar walk checks",
     "boardwalk gait tests": "PASS: 128 grounded boardwalk poses, alternate contacts, independent skin and coat, fallback",
     "authored avatar walk loop tests": "PASS: real world avatar presents authored eight-direction walk cels, natural stance holds, and allocates no unused hero rig",

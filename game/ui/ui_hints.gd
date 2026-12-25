@@ -30,11 +30,12 @@ const BY_NAME := {
 	"NearbyPostcard": "拍下這裡，不花錢",
 	"MarathonStartButton": "連續玩五款，比總分",
 	"ResumeButton": "回到這一局",
+	"DetailsFromPauseButton": "看這一局怎麼算分",
 	"HelpFromPauseButton": "重看操作教學",
 	"PracticeButton": "練習的時候不會存照片",
 	"RetryButton": "這一局從頭開始",
 	"LeaveButton": "放棄這一局，回到園區",
-	"ScoreDetailsBackButton": "關掉分數，繼續玩",
+	"ScoreDetailsBackButton": "關掉分數，回到暫停",
 	"ConfirmAction": "確定要這樣做",
 }
 

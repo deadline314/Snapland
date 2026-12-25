@@ -139,7 +139,9 @@ func _first_entry_lesson() -> bool:
 func _in_round_lesson_pause(session_id: int) -> bool:
 	if not await _wait_until(func() -> bool: return _hat_elapsed(session_id) >= 0.6, "early round clock"): return false
 	var session := _session_by_id(session_id)
-	if not await _native_click_button(session.minigame_hud.find_child("HelpButton", true, false), "open lesson mid-round"): return false
+	if not await _native_click_button(session.minigame_hud.find_child("PauseButton", true, false), "pause mid-round"): return false
+	if not await _wait_until(func() -> bool: return session.paused, "paused mid-round"): return false
+	if not await _native_click_button(session.minigame_hud.find_child("HelpFromPauseButton", true, false), "open lesson mid-round"): return false
 	if not await _wait_until(func() -> bool: return is_instance_valid(main.tutorial_panel), "mid-round lesson"): return false
 	var frozen := _hat_elapsed(session_id)
 	await _frames(30)

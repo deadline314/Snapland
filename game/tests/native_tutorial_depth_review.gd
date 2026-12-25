@@ -327,11 +327,13 @@ func _assert_tutorial_open(target_id: String, origin: String) -> bool:
 
 func _review_session_pause_and_practice() -> bool:
 	var session: Control = main.session
-	var help_button := session.minigame_hud.find_child("HelpButton", true, false) as Button
+	var help_button := session.minigame_hud.find_child("HelpFromPauseButton", true, false) as Button
 	if help_button == null:
 		await _review_fail("Started minigame has no live help control")
 		return false
 	await get_tree().create_timer(0.3).timeout
+	if not await _click_control(session.minigame_hud.find_child("PauseButton", true, false) as Button): return false
+	await _frames(2)
 	if not await _click_control(help_button): return false
 	await _frames(3)
 	if main.tutorial_panel == null or not session.paused or main.tutorial_origin != "session":

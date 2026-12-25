@@ -115,8 +115,11 @@ func _flow() -> void:
 	await get_tree().process_frame
 	_check(main.session != null and main.session.game_id == "job-08" and not main.world.visible, "the round opens over the park")
 	if main.session == null: return
-	var help := main.session.minigame_hud.find_child("HelpButton", true, false) as Button
-	_check(help != null and not help.visible, "no dead lesson button")
+	main.session.set_paused(true)
+	await get_tree().process_frame
+	var shown: Array = main.session.minigame_hud.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.is_visible_in_tree()).map(func(button: Button) -> String: return button.text)
+	_check(shown.has("分數明細") and not shown.has("查看教學"), "a paused job shows its score but no dead lesson button %s" % str(shown))
+	main.session.set_paused(false)
 	var game: RefCounted = main.session.active_driver
 	while game.stage != "play": game.step(0.05)
 	game.touched = true

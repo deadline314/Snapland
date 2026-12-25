@@ -182,6 +182,10 @@ func avatar_available() -> bool:
 func avatar_sprite() -> Sprite3D:
 	return _avatar if _initialized and is_instance_valid(_avatar) else null
 
+## The extra offer stands above the spout the third jump clears (session.gd).
+func offer_spot() -> Vector2:
+	return _camera.unproject_position(Vector3(_jet_nodes[2].position.x, 2.75, _jet_nodes[2].position.z)) if _initialized else Vector2(640, 236)
+
 ## Central crest height: it rests low, rises during the phrase's last interval
 ## and peaks exactly on the judged beat, then falls over one interval.
 func timed_jet_height_pixels(phase: float, attempt: int, reduced_motion: bool = false) -> float:

@@ -133,7 +133,9 @@ func _review_game(number: int, progress: Node) -> void:
 	await _wait_frames(3)
 	var before := _persistent_snapshot(progress)
 	_set_phase(id, "HUD help pauses session")
-	await _click_named(session, "HelpButton")
+	await _click_named(session.minigame_hud, "PauseButton")
+	await _wait_until(func(): return session.paused, id + " pause key pauses before help")
+	await _click_named(session.minigame_hud, "HelpFromPauseButton")
 	await _wait_until(func(): return is_instance_valid(main.tutorial_panel) and session.paused, id + " HUD help pauses session")
 	if not is_instance_valid(main.tutorial_panel): return
 	var elapsed_before := float(session.elapsed)
@@ -197,7 +199,9 @@ func _review_game(number: int, progress: Node) -> void:
 	_check(practice_session.practice_mode, id + " practice HUD action marks the session private")
 	_check(private_before == _persistent_snapshot(progress), id + " starting private practice leaves the tracked progress snapshot unchanged")
 	_set_phase(id, "private practice Help freezes clocks")
-	await _click_named(practice_session.minigame_hud, "HelpButton")
+	await _click_named(practice_session.minigame_hud, "PauseButton")
+	await _wait_until(func(): return practice_session.paused, id + " private practice pauses before help")
+	await _click_named(practice_session.minigame_hud, "HelpFromPauseButton")
 	await _wait_until(func(): return is_instance_valid(main.tutorial_panel) and practice_session.paused, id + " private practice Help pauses and opens the tutorial")
 	if not is_instance_valid(main.tutorial_panel): return
 	var practice_elapsed_before := float(practice_session.elapsed)

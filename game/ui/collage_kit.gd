@@ -337,6 +337,8 @@ class Item extends Control:
 		set(value):
 			danger = value
 			queue_redraw()
+	## The words are the name of a key to press: they stand on a small key cap.
+	var key_cap := false
 	## Width of the index column before scaling (0 = the kind's default).
 	var band := 0.0
 	## Text margin at the far end before scaling; set it before `set_band`.
@@ -561,10 +563,21 @@ class Item extends Control:
 				draw_string(font, Vector2(at.x - wide * 0.5, at.y + small * 0.36).round(), number, HORIZONTAL_ALIGNMENT_LEFT, -1, small, side)
 		var margin := far_margin * unit()
 		var left := column + (4.0 * unit() if column > 0.0 else margin)
+		var room := Rect2(area.position.x + left, 0.0, size.x - left - margin, size.y)
+		if key_cap: _draw_cap(room.grow_individual(6.0, 0.0, 6.0, 0.0))
 		# A column too slim for a number is only a margin: keep the words centred.
-		_draw_text(Rect2(area.position.x + left, 0.0, size.x - left - margin, size.y), tone, column <= 0.0)
+		_draw_text(room, tone, column <= 0.0 or key_cap)
 		if focused and not off:
 			Paper.Board.ring(item, area.grow(3.0), Paper.GOLD)
+
+	## The same cap the hint line along the bottom of a menu wears.
+	func _draw_cap(room: Rect2) -> void:
+		var tall := minf(size.y - 12.0, button.get_theme_font("font").get_height(button.get_theme_font_size("font_size")) + 4.0)
+		var cap := Rect2(room.position.x, (size.y - tall) * 0.5, room.size.x, tall)
+		cap = Rect2(cap.position.round(), cap.size.round())
+		draw_rect(Rect2(cap.position + Vector2(0, 2), cap.size), Paper.WOOD)
+		draw_rect(cap, Paper.TICKET)
+		Paper.Board.outline(get_canvas_item(), cap, Paper.WOOD)
 
 	## The button's own words, shrunk only if they would not fit.
 	func _draw_text(room: Rect2, tone: Color, centred: bool) -> void:

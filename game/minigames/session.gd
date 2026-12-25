@@ -1983,9 +1983,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var viewport := get_viewport()
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
 		if viewport: viewport.set_input_as_handled()
-		set_paused(not paused)
+		# Esc on the score page goes back to the pause menu, not on with the round.
+		if minigame_hud == null or not minigame_hud.close_page(): set_paused(not paused)
 		return
 	if paused:
+		var pad_back: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+		if pad_back and minigame_hud != null and minigame_hud.close_page() and viewport: viewport.set_input_as_handled()
 		return
 	if active_driver != null:
 		var point := Vector2.ZERO
@@ -2712,6 +2715,10 @@ func _feedback_anchor() -> Vector2:
 		"melody_memory": return Vector2(640, 405)
 	return Vector2(640, 400)
 
+## Where the extra offer stands: beside the thing it is about. Each view knows its own.
+func _offer_spot() -> Vector2:
+	return presentation.offer_spot() if is_instance_valid(presentation) and presentation.has_method("offer_spot") else MinigameFeelScript.OFFER_SPOT
+
 func _to_design(point: Vector2) -> Vector2:
 	var scale_factor := minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
 	if scale_factor <= 0.0: return point
@@ -2812,7 +2819,7 @@ func _sync_atmosphere() -> void:
 		if mode not in ["melody_memory", "bubble_photo", "fountain_timing"] and (mode != "balloon_delivery" or balloon_started): remaining = round_seconds - elapsed
 		if _laps(): remaining = -1.0 if score >= _film.frame_goal else _film_left()
 		spoken = feedback_age < 0.1 and prompt.contains("+")
-		if not ended: feel.set_offer(twist.offer, twist.offer_tone)
+		if not ended: feel.set_offer(twist.offer, twist.offer_tone, _offer_spot())
 		if not twist.spit.is_zero_approx() and not paused: feel.puff(p, twist.spit)
 		atmosphere.set_dim(twist.dim if not ended else 0.0)
 	if score > feel._score and minigame_hud != null:

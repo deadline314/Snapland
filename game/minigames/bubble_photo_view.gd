@@ -3,6 +3,7 @@ class_name BubblePhotoView
 
 ## Close portrait view for SG-25. Session owns inputs and uses the model as truth.
 const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
+const Feel := preload("res://game/ui/minigame_feel.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const BubblePhotoModelScript = preload("res://game/minigames/bubble_photo_model.gd")
 const AvatarRendererScript = preload("res://game/world/avatar_renderer.gd")
@@ -181,6 +182,11 @@ func bubble_visual_radius() -> float:
 func bubble_visual_bounds() -> Rect2:
 	var radius := bubble_visual_radius()
 	return Rect2(bubble_visual_center() - Vector2.ONE * radius, Vector2.ONE * radius * 2.0) if radius > 0.0 else Rect2()
+
+## The extra offer stands over the bubble, inside the viewfinder (session.gd).
+func offer_spot() -> Vector2:
+	var spot := Feel.beside(bubble_visual_bounds(), 222.0)
+	return Vector2(spot.x, minf(spot.y, 580.0))
 
 func bubble_status_text() -> String:
 	var bubble_phase := str(_bubble_state.get("phase", "idle"))

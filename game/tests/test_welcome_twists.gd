@@ -23,6 +23,7 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	await process_frame
 	_rules()
+	_places()
 	_balloon()
 	_kite()
 	_fountain()
@@ -54,6 +55,26 @@ func _rules() -> void:
 		var mode := str(definition.mode)
 		_expect(Twists.RULES.has(mode), "%s explains its extra pay" % mode)
 		_expect(str(Twists.RULES.get(mode, "")).length() <= 24, "%s explains it in one breath" % mode)
+
+
+## An offer stands beside what it is about, never up by the score and the clock.
+func _places() -> void:
+	const Feel := preload("res://game/ui/minigame_feel.gd")
+	for number in [2, 4, 6, 7, 11]:
+		var session := _open(number)
+		if number == 2: _key(session, KEY_SPACE)
+		if number == 4: _key(session, KEY_Q)
+		if number == 6: for beat in 3: session.twist.awarded("ribbon", 100)
+		var guard := 0
+		while session.twist.offer.is_empty() and guard < 200:
+			session._process(0.05)
+			guard += 1
+		session._process(0.05)
+		var spot: Vector2 = session.presentation.offer_spot()
+		_expect(not session.twist.offer.is_empty() and session.feel._offer_goal.distance_to(spot) < 48.0, "%s puts its offer where the view says" % session.mode)
+		_expect(spot != Feel.OFFER_SPOT and Feel.OFFER_AREA.encloses(Rect2(spot, Vector2.ZERO).grow(Feel.OFFER_TALL * 0.5)), "%s keeps it out of the row on top (%s)" % [session.mode, spot])
+		session.queue_free()
+	_expect(Feel.beside(Rect2(600, 300, 80, 80)).y < 300.0 and Feel.beside(Rect2(600, 140, 80, 80)).y > 220.0, "over a thing with room above it, under one without")
 
 
 func _balloon() -> void:

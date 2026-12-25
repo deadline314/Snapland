@@ -7,6 +7,7 @@ signal lamp_target_requested(target: Vector2)
 signal shutter_requested
 
 const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
+const Feel := preload("res://game/ui/minigame_feel.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const ModelScript = preload("res://game/minigames/shadow_theatre_model.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
@@ -822,6 +823,10 @@ func lamp_body_screen_bounds() -> Rect2:
 		result = bounds if first else result.merge(bounds)
 		first = false
 	return result
+
+## The extra offer stands over the lamp that is burning out (session.gd).
+func offer_spot() -> Vector2:
+	return Feel.beside(lamp_body_screen_bounds())
 
 func _mesh_screen_bounds(mesh: MeshInstance3D) -> Rect2:
 	if not is_instance_valid(mesh) or not is_instance_valid(_camera): return Rect2()

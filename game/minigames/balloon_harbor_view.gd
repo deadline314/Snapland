@@ -6,6 +6,7 @@ class_name BalloonHarborView
 ## transforms, visibility, and the existing lighting resources.
 
 const PhotoSheet = preload("res://game/ui/photo_sheet.gd")
+const Feel := preload("res://game/ui/minigame_feel.gd")
 const UNSEEN_LAYER := 20
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
@@ -138,6 +139,10 @@ func design_to_screen(point: Vector2) -> Vector2:
 	if not _initialized:
 		initialize()
 	return _camera.unproject_position(_design_to_world(point))
+
+## The extra offer stands over the leaking balloon (session.gd).
+func offer_spot() -> Vector2:
+	return Feel.beside(Rect2(_camera.unproject_position(_balloon.global_position), Vector2.ZERO).grow(46.0)) if _initialized else Feel.OFFER_SPOT
 
 func screen_to_design(point: Vector2) -> Vector2:
 	if not _initialized:

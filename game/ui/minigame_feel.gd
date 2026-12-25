@@ -24,6 +24,12 @@ const COLD := Color("#e9f1ec")
 const INK := Color("#07090f")
 const MEDALS: Array[Color] = [Color("#8a93a0"), Color("#d98a52"), Color("#cfd9e2"), Color("#ffd166")]
 
+## Where an offer stands when the game has no better place for it, and the band of
+## the canvas it may use: clear of the score above and the keys below.
+const OFFER_SPOT := Vector2(640, 236)
+const OFFER_AREA := Rect2(24, 134, 1232, 566)
+const OFFER_TALL := 42.0
+
 const POPS := 8
 const PUFFS := 28
 const PUFF_SECONDS := 0.5
@@ -92,6 +98,8 @@ var _next_puff := 0
 var _offer := ""
 var _offer_tone := HIT
 var _offer_age := 9.0
+var _offer_at := OFFER_SPOT
+var _offer_goal := OFFER_SPOT
 var _live_pop: Pop
 ## Points, streaks and the verdict go on a sheet that photos leave out.
 var _pen: CanvasItem = self
@@ -254,14 +262,26 @@ func verdict(success: bool, gold: bool) -> void:
 	cue(StringName("medal_%d" % _verdict_tier))
 
 
-## The standing offer (or bad news) of this moment, on a small plate up top.
-func set_offer(text: String, tone: Color) -> void:
+## The standing offer (or bad news) of this moment, on a small plate with its middle
+## at `at`. A new offer opens there; one that stands already glides along.
+func set_offer(text: String, tone: Color, at := OFFER_SPOT) -> void:
+	if at != _offer_goal:
+		_offer_goal = at
+		if not text.is_empty(): queue_redraw()
+	if _offer.is_empty(): _offer_at = at
 	if text == _offer and tone == _offer_tone: return
 	# Counting numbers tick quietly; a new kind of offer pops.
 	if text.left(2) != _offer.left(2): _offer_age = 0.0
 	_offer = text
 	_offer_tone = tone
 	queue_redraw()
+
+
+## The middle of an offer right above `thing`, or right below it where `top` leaves no room.
+static func beside(thing: Rect2, top := OFFER_AREA.position.y) -> Vector2:
+	const GAP := OFFER_TALL * 0.5 + 12.0
+	var above := thing.position.y - GAP
+	return Vector2(thing.get_center().x, above if above - OFFER_TALL * 0.5 >= top else thing.end.y + GAP)
 
 
 ## A burst of leaking air from `at` towards `aim` (length is its force).
@@ -357,6 +377,9 @@ func advance(delta: float) -> void:
 			speck.at += speck.drift * step
 			alive = true
 	_offer_age += step
+	if _offer_at != _offer_goal:
+		_offer_at = _offer_at.lerp(_offer_goal, 1.0 - exp(-step * 16.0)) if moving() and _offer_at.distance_to(_offer_goal) > 0.5 else _offer_goal
+		alive = alive or not _offer.is_empty()
 	if alive or _offer_age < 0.4: queue_redraw()
 
 
@@ -408,8 +431,9 @@ func _draw_pops(origin: Vector2, factor: float, words: bool) -> void:
 func _draw_offer(origin: Vector2, factor: float) -> void:
 	var extent := _display.get_string_size(_offer, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	var grow := 1.0 + (0.35 * exp(-_offer_age * 14.0) if moving() else 0.0)
-	_pen.draw_set_transform(origin + Vector2(800, 100) * factor, 0.0, Vector2.ONE * factor * grow)
-	var plate := Rect2(-extent.x * 0.5 - 20.0, -21.0, extent.x + 40.0, 42.0)
+	var plate := Rect2(-extent.x * 0.5 - 20.0, -OFFER_TALL * 0.5, extent.x + 40.0, OFFER_TALL)
+	var room := OFFER_AREA.grow_individual(plate.position.x, plate.position.y, plate.position.x, plate.position.y)
+	_pen.draw_set_transform(origin + _offer_at.clamp(room.position, room.end) * factor, 0.0, Vector2.ONE * factor * grow)
 	_pen.draw_rect(plate, Color(INK, 0.9))
 	_pen.draw_rect(plate, _offer_tone, false, 2.0)
 	_pen.draw_rect(Rect2(plate.position, Vector2(6, plate.size.y)), _offer_tone)

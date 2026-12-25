@@ -85,6 +85,10 @@ func playfield_rect() -> Rect2:
 func geometry_bounds() -> Rect2:
 	return TABLE_BOUNDS
 
+## The extra offer stands on the table, where the tip is left (session.gd).
+func offer_spot() -> Vector2:
+	return Vector2(TABLE_BOUNDS.get_center().x, TABLE_BOUNDS.end.y - 48.0)
+
 func seat_geometry_bounds(index: int) -> Rect2:
 	return _seat_rects[index] if index >= 0 and index < _seat_rects.size() else Rect2()
 

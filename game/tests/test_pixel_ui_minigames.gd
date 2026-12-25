@@ -46,9 +46,8 @@ func _run() -> void:
 	_check(title_host.get_theme_stylebox("panel") is StyleBoxEmpty and ticket.get_theme_stylebox("panel") is StyleBoxEmpty,"HUD title and ticket draw no flat panel box")
 	_check(title_art!=null and title_art.kind=="title" and title_art.rotation==0.0,"HUD title is one square plate")
 	_check(ticket_art!=null and ticket_art.kind=="ticket" and ticket_art.rotation==0.0,"score and time share one square plate")
-	for button_name in ["DetailsButton","HelpButton","PauseButton"]:
-		var stub := hud.find_child(button_name,true,false).get_node_or_null("CollageArt")
-		_check(stub!=null and stub.kind=="stub" and stub.rotation==0.0,"%s is a flat key"%button_name)
+	var stub := hud.find_child("PauseButton",true,false).get_node_or_null("CollageArt")
+	_check(stub!=null and stub.kind=="stub" and stub.rotation==0.0 and stub.key_cap and stub.icon_name=="pause","the pause key is a flat key with its icon and a key cap")
 	var hidden_ink := true
 	for label_name in ["_title","_progress","_score","_time","_score_label","_badge"]:
 		hidden_ink = hidden_ink and is_zero_approx((hud.get(label_name) as Label).get_theme_color("font_color").a)
@@ -74,7 +73,7 @@ func _run() -> void:
 	(hud.find_child("LeaveButton",true,false) as Button).pressed.emit()
 	(hud.find_child("ConfirmAction",true,false) as Button).pressed.emit()
 	hud.set_score_details({"rule":"依實際事件計分","rows":[{"label":"接住","amount":80,"count":3}],"total":816})
-	(hud.find_child("DetailsButton",true,false) as Button).pressed.emit()
+	(hud.find_child("DetailsFromPauseButton",true,false) as Button).pressed.emit()
 	_check((hud.get("_score_layer") as Control).visible and hud.find_child("ScoreDetailsBackButton",true,false) is Button,"score detail remains returnable without a scroll layer")
 	hud.close_score_details()
 	hud.set_state({"title":"海風接帽","objective":"完成六次接取","progress_text":"6/6 接住","score":816,"time_text":"00:00","ended":true,"won":true,"devil":true})

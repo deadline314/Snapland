@@ -4,7 +4,7 @@
 
 This pass reduces the shared overlay's visual weight so each game's own playfield can carry its verb and feedback. It changes only `MinigameHUD` and adds a focused HUD test. The HUD continues to receive the same `set_state` dictionary and exposes the same pause, help, details, practice, retry, and leave signals. It does not change game rules, timing, or per-game drawings, and does not claim that twelve games now have distinct or finished art.
 
-The full objective remains exact state and a title tooltip; the existing `help_requested` button remains the route to the full lesson. The permanent sentence is removed from the shared overlay. Two quiet opaque plates occupy the upper corners: the left groups title, live round progress, and assist/practice labels; the right groups explicitly labeled score, time, score details, tutorial, and pause. Both plates have bounded paper depth and leave the middle of the viewport open. Result, pause, confirmation, and score-detail overlays keep their previous behavior.
+The full objective remains exact state and a title tooltip; `查看教學` in the pause menu is the route to the full lesson. The permanent sentence is removed from the shared overlay. Two quiet opaque plates occupy the upper corners: the left groups title, live round progress, and assist/practice labels; the right groups explicitly labeled score and time and one small pause key; score details and the tutorial are pages of the pause menu. Both plates have bounded paper depth and leave the middle of the viewport open. Result, pause, confirmation, and score-detail overlays keep their previous behavior.
 
 ## What the six supplied official stills show
 

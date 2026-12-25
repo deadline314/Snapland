@@ -539,6 +539,10 @@ func _draw_phase_steps(ink: Color, brass: Color, teal: Color) -> void:
 		if slot >= slots.y:
 			pen.draw_string(FontProfiles.current_font(), center + Vector2(-8.0, 6.0), "?", HORIZONTAL_ALIGNMENT_CENTER, 16, 16, Color("#f4eedc"))
 
+## The extra offer stands below the instruments, where the keys are named (session.gd).
+func offer_spot() -> Vector2:
+	return Vector2(640, 672)
+
 func _phase_label() -> String:
 	match str(_snapshot.get("phase", "listen")):
 		"listen": return "先聽這一句"

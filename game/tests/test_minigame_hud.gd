@@ -1,6 +1,7 @@
 extends SceneTree
 
 const HudScene: PackedScene = preload("res://game/tests/test_minigame_hud.tscn")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 
 var _checks := 0
 var _failures: Array[String] = []
@@ -104,16 +105,57 @@ func _test_signals_and_overlays(hud: Control) -> void:
 	hud.pause_requested.connect(func(): events.append("pause"))
 	hud.help_requested.connect(func(): events.append("help"))
 	hud.details_requested.connect(func(): events.append("details"))
-	(hud.find_child("PauseButton", true, false) as Button).emit_signal("pressed")
-	await _click_button(hud.find_child("HelpButton", true, false) as Button)
+	var rail := hud.find_child("MinigameStatusRail", true, false) as Control
+	var rail_buttons := rail.find_children("*", "Button", true, false)
+	_check(rail_buttons.size() == 1 and rail_buttons[0].name == "PauseButton", "the pause key is the only button beside the score")
+	var pause := rail_buttons[0] as Button
+	Prompts.pad = false
+	_check(pause.text == "Esc", "the pause key names its key on the keyboard (%s)" % pause.text)
+	Prompts.pad = true
+	_check(pause.text == "Menu", "and the pad's own button once a pad is used (%s)" % pause.text)
+	Prompts.pad = false
+	await _click_button(pause)
+	hud.set_paused(true)
+	await process_frame
+	await _click_button(hud.find_child("HelpFromPauseButton", true, false) as Button)
 	hud.set_score_details({"rule":"依實際接住帽子計分", "rows":[{"label":"中心接住", "amount":120, "count":3}], "total":360})
-	(hud.find_child("DetailsButton", true, false) as Button).emit_signal("pressed")
+	await _click_button(hud.find_child("DetailsFromPauseButton", true, false) as Button)
 	var details: Control = hud.get("_score_layer")
 	var score_rows: VBoxContainer = hud.get("_score_rows")
 	_check(events == ["pause", "help", "details"], "pause, tutorial, and details controls emit their existing public signals")
 	_check(details.visible and score_rows.get_child_count() == 3, "details opens with the real rule, event row, and total")
-	hud.close_score_details()
-	_check(not details.visible, "details can return to active play")
+	var many := range(30).map(func(index: int) -> Dictionary: return {"label":"第 %d 頂" % index, "amount":10, "count":1})
+	hud.set_score_details({"rule":"依實際接住帽子計分", "rows":many, "total":300})
+	for frame in 3: await process_frame
+	var long_page: Control = hud.get("_score_panel")
+	_check(long_page.position.y >= 0.0 and long_page.size.y <= 720.0, "a long score page still ends on the screen (%s %s)" % [long_page.position, long_page.size])
+	var scroll: ScrollContainer = hud.get("_score_scroll")
+	for down in [true, false]:
+		var press := InputEventKey.new()
+		press.keycode = KEY_DOWN
+		press.pressed = down
+		root.push_input(press)
+	await process_frame
+	_check(scroll.scroll_vertical > 0, "and down moves its lines")
+	hud.set_score_details({"rule":"依實際接住帽子計分", "rows":[{"label":"中心接住", "amount":120, "count":3}], "total":360})
+	var pause_layer: Control = hud.get("_pause_layer")
+	var back := hud.find_child("ScoreDetailsBackButton", true, false) as Button
+	await process_frame
+	var page: Control = hud.get("_score_panel")
+	_check(page.size.y <= 720.0 and page.position.y >= 0.0, "the whole score page is on the screen (%s %s)" % [page.position, page.size])
+	_check(not pause_layer.visible and back.has_focus(), "the score page stands alone, with its way back in focus")
+	hud.set_paused(true)
+	await process_frame
+	_check(details.visible and not pause_layer.visible, "pausing again (a lost window) keeps the page that is being read")
+	await _click_button(back)
+	_check(not details.visible and pause_layer.visible and (hud.find_child("DetailsFromPauseButton", true, false) as Button).has_focus(), "closing it goes back to the same line of the pause menu")
+	_check(not hud.close_page(), "with no page open there is nothing to go back from")
+	(hud.find_child("RetryButton", true, false) as Button).pressed.emit()
+	_check(hud.close_page() and not (hud.get("_confirm_layer") as Control).visible and pause_layer.visible, "the back key leaves the question for the pause menu")
+	await _walk_the_menu(hud)
+	hud.open_score_details()
+	hud.set_paused(false)
+	_check(not details.visible and not pause_layer.visible, "going on with the round leaves no page behind")
 	hud.set_paused(true)
 	await process_frame
 	var resume := hud.find_child("ResumeButton", true, false) as Button
@@ -131,6 +173,23 @@ func _test_signals_and_overlays(hud: Control) -> void:
 	_check(result_layer.visible and result_status.text.contains("普通和小惡魔都拿到了") and result_status.text.ends_with("　816"), "formal result shows qualification before persistence and actual total")
 	hud.set_state({"title":"練習", "objective":"完整目標文字", "progress_text":"6/6 接住", "score":816, "time_text":"00:00", "ended":true, "won":true, "devil":false, "practice":true})
 	_check(result_status.text.contains("練習，不會記分") and result_status.text.ends_with("　816") and not result_status.text.contains("拍貼拿到了"), "practice result keeps its actual total without claiming collection qualification")
+
+## Down on the keyboard or the cross of a pad reaches every line, and comes round again.
+func _walk_the_menu(hud: Control) -> void:
+	(hud.find_child("ResumeButton", true, false) as Button).grab_focus()
+	var wanted: Array[String] = ["ResumeButton", "DetailsFromPauseButton", "HelpFromPauseButton", "PracticeButton", "RetryButton", "LeaveButton"]
+	var met: Array[String] = []
+	for step in wanted.size():
+		met.append(str(root.gui_get_focus_owner().name))
+		for down in [true, false]:
+			var press: InputEvent = InputEventJoypadButton.new() if step % 2 == 0 else InputEventKey.new()
+			if press is InputEventJoypadButton: press.button_index = JOY_BUTTON_DPAD_DOWN
+			else: press.keycode = KEY_DOWN
+			press.pressed = down
+			root.push_input(press)
+		await process_frame
+	_check(met == wanted, "keyboard and pad reach every line of the pause menu %s" % str(met))
+	_check(root.gui_get_focus_owner().name == "ResumeButton", "and come round to the first")
 
 func _click_button(button: Button) -> void:
 	var click := InputEventMouseButton.new()
@@ -158,7 +217,7 @@ func _test_responsive_targets(hud: Control, viewport_size: Vector2, check_panel_
 		var viewport_transform_scale := hud.get_viewport().get_final_transform().get_scale()
 		var previous_card_height := 124.0 * absf(hud_transform_scale.y) * absf(viewport_transform_scale.y)
 		_check(left_rect.size.y < previous_card_height and right_rect.size.y < previous_card_height, "compact stretched plates stay shorter than their previous 124px-card equivalents")
-	for name in ["DetailsButton", "HelpButton", "PauseButton", "ResumeButton"]:
+	for name in ["PauseButton", "ResumeButton", "DetailsFromPauseButton", "HelpFromPauseButton", "LeaveButton"]:
 		var button := hud.find_child(name, true, false) as Button
 		if button == null or not button.is_visible_in_tree():
 			continue

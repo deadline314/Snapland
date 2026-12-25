@@ -169,6 +169,10 @@ func beat_marker_rect(index: int) -> Rect2:
 	var center_y := 600.0 + (3.0 if index % 2 == 1 else 0.0)
 	return Rect2(Vector2(184.0 + float(index) * 130.0 - 12.0, center_y - 11.0), Vector2(24.0, 32.0))
 
+## The extra offer stands under the beat that is coming up (session.gd).
+func offer_spot() -> Vector2:
+	return Vector2(CURRENT_CUE_RECT.get_center().x, CURRENT_CUE_RECT.end.y + 34.0)
+
 func beat_marker_state(index: int, snapshot: Dictionary = {}) -> String:
 	if index < 0 or index >= BEAT_MARKER_COUNT:
 		return "invalid"
