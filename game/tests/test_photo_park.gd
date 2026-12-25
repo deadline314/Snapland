@@ -483,10 +483,11 @@ func _machine_sounds() -> void:
 	machine.press("tool:stamp")
 	var takes := {}
 	var last := ""
-	for number in 12:
+	# Four takes in a random order that never repeats one: forty presses meet them all.
+	for number in 40:
 		sounds.stop_all()
 		sounds._last_msec.clear()
-		machine.cursor = Vector2(60 + number * 30, 200)
+		machine.cursor = Vector2(60 + (number % 12) * 30, 150 + number / 12 * 60)
 		machine._put_down()
 		var take := _playing(sounds, "sticker_stamp")
 		_check(not take.is_empty() and take != last, "stamp %d lands with a sound of its own: %s" % [number, take])

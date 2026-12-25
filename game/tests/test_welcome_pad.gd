@@ -12,6 +12,17 @@ const KEYBOARD_WORDS := ["Space", "SPACE", "空白鍵", "Enter", "WASD", "Shift"
 const BUTTONS := {KEY_LEFT: JOY_BUTTON_DPAD_LEFT, KEY_RIGHT: JOY_BUTTON_DPAD_RIGHT, KEY_UP: JOY_BUTTON_DPAD_UP, KEY_DOWN: JOY_BUTTON_DPAD_DOWN,
 	KEY_SPACE: JOY_BUTTON_A, KEY_E: JOY_BUTTON_X, KEY_ENTER: JOY_BUTTON_X}
 
+## The steady player with a pad in its hands instead of the keyboard.
+class PadPlayer extends SteadyPlayer:
+	var press: Callable
+
+	func _key(session: Control, code: int, down: bool) -> void:
+		if _held.has(code) == down: return
+		if down: _held[code] = true
+		else: _held.erase(code)
+		if session.mode == "crowd_traffic": press.call(JOY_BUTTON_DPAD_LEFT if code == KEY_Q else JOY_BUTTON_DPAD_RIGHT, down)
+		else: press.call(BUTTONS[code], down)
+
 var _left := false
 
 
@@ -38,7 +49,8 @@ func _run() -> void:
 
 
 func _begin(id: String) -> Control:
-	_held.clear()
+	_player = PadPlayer.new()
+	_player.press = _press
 	var session: Control = Session.new()
 	session.size = Vector2(1280, 720)
 	root.add_child(session)
@@ -102,10 +114,10 @@ func _play_through(id: String) -> void:
 		_:
 			var spent := 0.0
 			while not session.ended and spent < 90.0:
-				_steady(session)
+				_player.play(session)
 				_time(session)
 				spent += STEP
-	for code: int in _held.keys(): _key(session, code, false)
+	_player.let_go(session)
 	_expect(session.ended and session.won, "%s is played to the end on a pad (score %d)" % [id, session.score])
 	session.free()
 
@@ -150,7 +162,7 @@ func _shadow_by_pad(session: Control) -> void:
 	while not session.ended and spent < 90.0:
 		var off: Vector2 = model.round_solution(int(model.snapshot().round)) - model.lamp_position
 		var fits := absf(off.x) <= 0.045 and absf(off.y) <= 0.045
-		_keys(session, {KEY_LEFT: off.x < -0.03, KEY_RIGHT: off.x > 0.03, KEY_UP: off.y > 0.03, KEY_DOWN: off.y < -0.03, KEY_E: off.length() < 0.2})
+		_player.hold(session, {KEY_LEFT: off.x < -0.03, KEY_RIGHT: off.x > 0.03, KEY_UP: off.y > 0.03, KEY_DOWN: off.y < -0.03, KEY_E: off.length() < 0.2})
 		if fits: _tap(JOY_BUTTON_A)
 		if is_instance_valid(session.presentation): session.presentation._process(STEP)
 		_time(session)
@@ -189,14 +201,6 @@ func _slanted_stick() -> void:
 
 func _time(session: Control, frames := 1) -> void:
 	for frame in frames: session._process(STEP)
-
-
-func _key(session: Control, code: int, down: bool) -> void:
-	if _held.has(code) == down: return
-	if down: _held[code] = true
-	else: _held.erase(code)
-	if session.mode == "crowd_traffic": _press(JOY_BUTTON_DPAD_LEFT if code == KEY_Q else JOY_BUTTON_DPAD_RIGHT, down)
-	else: _press(BUTTONS[code], down)
 
 
 func _tap(button: JoyButton) -> void:
