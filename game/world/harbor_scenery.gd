@@ -53,16 +53,18 @@ const LAMP_POSTS := [
 const WRECKS := [
 	# North basin and the water behind the booths.
 	[-6.2, -1.25, -6.1, 0.45, 0.0, 0.20, 4.6, 0, false], [4.2, -1.5, -5.9, -0.3, 0.12, -0.12, 3.4, 2, true],
-	[-9.4, -0.7, -14.6, 0.10, 0.0, 0.06, 6.0, 1, false], [-8.6, 1.6, -14.9, -0.12, 0.0, 0.02, 4.6, 0, false],
-	[-13.2, -1.1, -15.2, 0.6, 0.1, -0.1, 4.6, 3, false], [1.8, -0.9, -15.4, -0.08, 0.0, -0.09, 6.0, 0, false],
-	[2.6, 1.35, -15.7, 0.16, 0.0, -0.07, 4.6, 2, false], [12.0, -0.8, -15.2, 0.22, 0.0, 0.10, 5.4, 1, false],
-	[12.8, 1.5, -15.6, -0.1, 0.05, 0.08, 3.6, 5, true], [16.8, -1.3, -12.6, 1.1, 0.1, 0.16, 4.6, 3, false],
+	[-9.4, -0.7, -14.6, 0.10, 0.0, 0.06, 6.0, 1, false, [0.55, -0.05, 4.6, 0, false]],
+	[-13.2, -1.1, -15.2, 0.6, 0.1, -0.1, 4.6, 3, false], [1.8, -0.9, -15.4, -0.08, 0.0, -0.09, 6.0, 0, false, [0.5, 0.06, 4.6, 2, false]],
+	[12.0, -0.8, -15.2, 0.22, 0.0, 0.10, 5.4, 1, false, [0.6, -0.07, 3.6, 5, true]],
+	[16.8, -1.3, -12.6, 1.1, 0.1, 0.16, 4.6, 3, false],
 	# East of the steel pier.
-	[18.4, -0.9, -5.4, 1.45, 0.06, 0.05, 6.0, 0, false], [18.7, 1.4, -6.2, 1.2, 0.0, 0.03, 4.4, 4, false], [18.6, -1.3, 8.8, 1.9, 0.14, 0.12, 4.6, 1, false],
+	[18.4, -0.62, -5.4, 1.45, 0.03, 0.05, 6.0, 0, false, [0.55, 0.04, 4.4, 4, false]], [18.6, -1.3, 8.8, 1.9, 0.14, 0.12, 4.6, 1, false],
 	# West, beside the causeway, and the south water.
 	[-18.6, -1.2, -7.4, 1.8, 0.1, 0.14, 5.2, 2, false], [-18.8, -1.45, 11.0, 0.7, 0.10, 0.16, 4.6, 0, false],
 	[4.0, -1.55, 6.3, 0.18, 0.06, 0.10, 4.0, 3, false],
 ]
+const CONTAINER_ROOF := 2.42
+const TIMBER_HEIGHT := 0.14
 ## Freight chained down on the quays.
 const CARGO: Array[Vector3] = [Vector3(14.0, 0.2, -7.4), Vector3(14.0, 0.2, 8.0), Vector3(-2.0, 0.2, -11.3), Vector3(8.3, 0.2, 11.0)]
 ## Flat clutter nobody trips over: rubble x, z, spread; drums x, z, tipped, turn; tyres x, z.
@@ -357,10 +359,23 @@ func _notice(at: Vector3, number: int, yaw := 0.0, height := 0.95) -> void:
 	if not ResourceLoader.exists(POSTER_ART): return
 	cold.card(POSTER_ART, at - Vector3(0, height * 0.6, 0), height, yaw, {"fill": 0.10}, Rect2(Vector2(number % 4, floori(number / 4.0)) * Vector2(96, 144), Vector2(96, 144)))
 
+func _wreck_frame(wreck: Array) -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(wreck[4], wreck[3], wreck[5])), Vector3(wreck[0], wreck[1], wreck[2]))
+
+## `load`: metres along the lower container's roof, yaw against it, length, paint, doors
+## open. It lies in the lower one's own frame, so however that one leans the load sits
+## flat on its roof with timbers between (ART-154).
+func _stack_container(under: Transform3D, load: Array) -> void:
+	var roof := under * Transform3D(Basis.IDENTITY, Vector3(load[0], CONTAINER_ROOF, 0))
+	for side: float in [-0.36, 0.0, 0.36]:
+		kit.detail.box(roof * Vector3(side * float(load[2]), TIMBER_HEIGHT * 0.5, 0), Vector3(0.2, TIMBER_HEIGHT, 2.3), Props.WOOD.lightened(0.12), roof.basis)
+	var frame := roof * Transform3D(Basis(Vector3.UP, load[1]), Vector3(0, TIMBER_HEIGHT, 0))
+	cold.tumbled_container(frame, load[2], Props.PAINTS[load[3]], load[4])
+
 func _build_wrecks() -> void:
 	for wreck: Array in WRECKS:
-		var frame := Transform3D(Basis.from_euler(Vector3(wreck[4], wreck[3], wreck[5])), Vector3(wreck[0], wreck[1], wreck[2]))
-		cold.tumbled_container(frame, wreck[6], Props.PAINTS[wreck[7]], wreck[8])
+		cold.tumbled_container(_wreck_frame(wreck), wreck[6], Props.PAINTS[wreck[7]], wreck[8])
+		if wreck.size() > 9: _stack_container(_wreck_frame(wreck), wreck[9])
 	# Far side of the bay: the ship that brought the cargo, and what slid off it.
 	if ResourceLoader.exists(SHIP_ART): cold.card(SHIP_ART, Vector3(-3.0, -0.9, -19.4), 6.4, 0.0, {"fill": 0.42, "tint": Color("#c3cbc9")})
 	if ResourceLoader.exists(HEAP_ART):
