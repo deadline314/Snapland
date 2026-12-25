@@ -186,8 +186,7 @@ func _draw_flash_and_print() -> void:
 	var shot := age(float(state.get("shot_at", -99.0)))
 	if shot < 0.0 or shot > 2.2:
 		return
-	if shot < 0.25 and not reduced_motion:
-		draw_rect(Rect2(BOX.grow(30.0)), Color(WHITE, 0.6 * (1.0 - shot / 0.25)))
+	if shot < 0.25: CameraFlash.draw(self, BOX.grow(30.0), 0.6 * (1.0 - shot / 0.25), reduced_motion)
 	# The print slides out of the camera and settles beside it.
 	var slide := smoothstep(0.0, 0.5, shot)
 	var fade := 1.0 - smoothstep(1.7, 2.2, shot)

@@ -6,6 +6,7 @@ extends Node3D
 ## the closer to its peak, the higher the score. The best shot is kept, and the
 ## first good one becomes the souvenir sticker.
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Catalog = preload("res://game/core/island_event_catalog.gd")
 const IslandShape = preload("res://game/world/island_shape.gd")
 const IslandScenery = preload("res://game/world/island_scenery.gd")
@@ -268,7 +269,7 @@ func _draw() -> void:
 			glow.set_instance_shader_parameter("glow_color", colour)
 			glow.set_instance_shader_parameter("strength", light)
 	if _glow_material != null: _glow_material.set_shader_parameter("clock", 0.0 if _reduced else _clock)
-	var flash := 0.0 if _reduced else brightest * 0.28
+	var flash := CameraFlash.wash(brightest * 0.28, _reduced)
 	var dim := _dimming()
 	if absf(flash - _flash) > 0.01 or (flash == 0.0 and _flash != 0.0) or dim != _dim:
 		_flash = flash

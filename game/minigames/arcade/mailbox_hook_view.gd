@@ -70,7 +70,7 @@ func _boat() -> void:
 	glow(Vector2(700, LINE - 70), Vector2(170, 120), WARM, 0.5)
 	if fall >= 0.0:
 		var flash := 1.0 - smoothstep(0.0, 0.25, fall)
-		glow(Vector2(640, 200), Vector2(560, 420), Color("#ffd9a0"), flash)
+		glow(Vector2(640, 200), Vector2(560, 420), Color("#ffd9a0"), flash * (0.3 if CameraFlash.soft(reduced_motion) else 1.0))
 		for index in 20:
 			var aim := Vector2.from_angle(-PI * chance(index)) * (60.0 + 330.0 * fall * (0.4 + chance(index + 5)))
 			draw_rect(Rect2(Vector2(640, 214) + aim + Vector2(0, 420.0 * fall * fall), Vector2(12, 12) * (1.0 + chance(index))), Color("#1d1512", 1.0 - fall)) # flat: particle

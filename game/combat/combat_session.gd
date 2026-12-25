@@ -15,6 +15,7 @@ signal warmed
 ## A boss is beaten and the best picture of the fight is ready.
 signal developed(picture: Image)
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Model = preload("res://game/combat/combat_model.gd")
 const Stage = preload("res://game/combat/stage/combat_stage.gd")
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
@@ -407,7 +408,8 @@ func _close(outcome: Dictionary) -> void:
 
 func _finish_pass() -> void:
 	_skin.set_shader_parameter("clock", stage.clock)
-	_skin.set_shader_parameter("flash", stage.white)
+	_skin.set_shader_parameter("flash", CameraFlash.wash(stage.white, stage.calm))
+	_skin.set_shader_parameter("flash_edge", CameraFlash.edge(stage.white, stage.calm))
 	_skin.set_shader_parameter("split", 0.0 if calm else stage.split)
 	_skin.set_shader_parameter("hurt", stage.hurt)
 	_skin.set_shader_parameter("bars", stage.bars)

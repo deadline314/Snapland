@@ -145,8 +145,7 @@ func _draw_mirror() -> void:
 	var prints: Array = state.get("prints", [])
 	if printing and not prints.is_empty():
 		var shot := age(float(prints.back().at))
-		if shot < 0.16 and not reduced_motion:
-			draw_rect(GLASS, Color(1, 1, 1, 0.85 * (1.0 - shot / 0.16)))
+		if shot < 0.16: CameraFlash.draw(self, GLASS, 0.85 * (1.0 - shot / 0.16), reduced_motion)
 	gilt_frame(frame.grow(4.0), 30.0, BRASS, TEXEL, DUSK)
 	_draw_bulbs(frame)
 	_draw_band_lamps(frame)
@@ -220,8 +219,7 @@ func _draw_reflection() -> void:
 			draw_set_transform(center + (band_center - center) * stretch, 0.0, squash(landed, 0.3) * stretch)
 			draw_texture_rect_region(sheet, Rect2(Vector2(-16, -rows.y * 0.5) * UNIT, Vector2(32, rows.y) * UNIT), Faces.region(reel, int(picked[reel])))
 			draw_set_transform(Vector2.ZERO)
-			if landed < 0.14 and not reduced_motion:
-				draw_rect(row_rect, Color(1, 1, 1, 0.5 * (1.0 - landed / 0.14)))
+			if landed < 0.14: CameraFlash.draw(self, row_rect, 0.5 * (1.0 - landed / 0.14), reduced_motion)
 			continue
 		var band: Array = bands[reel]
 		var at := float(positions[reel])

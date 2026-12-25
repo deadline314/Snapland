@@ -172,7 +172,7 @@ func _draw() -> void:
 	for index in range(_latest() - PLACES.size(), _latest() + 1): _draw_sticker(index, corner, unit)
 	if over > 0.0: _draw_last(corner, unit)
 	draw_set_transform(Vector2.ZERO)
-	if white > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.98, 0.94, white))
+	CameraFlash.draw(self, Rect2(Vector2.ZERO, size), white)
 	if dark > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.02, 0.03, dark))
 	var hint := hint_text()
 	if not hint.is_empty(): _draw_hint(hint, Paper.text_scale() / Paper.physical_scale(self), size.y * BAR)

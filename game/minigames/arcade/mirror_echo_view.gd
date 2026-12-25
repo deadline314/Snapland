@@ -496,8 +496,7 @@ func _draw_flash() -> void:
 	var age := now - float(state.get("flash_at", -99.0))
 	if age < 0.0 or age > 1.1:
 		return
-	if age < 0.25:
-		draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 1, 1, 0.55 * (1.0 - age / 0.25)))
+	if age < 0.25: CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 0.55 * (1.0 - age / 0.25), reduced_motion)
 	var drop := pop_in(age, 0.25)
 	var at := Vector2(640, 300 + 30.0 * age)
 	draw_set_transform(at, 0.08 * sin(age * 4.0), Vector2.ONE * drop)

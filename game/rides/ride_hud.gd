@@ -1,6 +1,7 @@
 extends Control
 ## What the screen shows during a ride: the strip of four prints filling up, the
 ## countdown to the next flash, and the four poses on the direction keys.
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const Keys := preload("res://game/ui/input_prompts.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
@@ -70,7 +71,7 @@ func posed(id: String) -> void:
 
 
 func flash(shot: int) -> void:
-	_flash = 0.35 if bool(_save().settings.get("reduced_motion", false)) else 1.0
+	_flash = 1.0
 	prints[shot] = {"age": 0.0}
 
 
@@ -99,7 +100,7 @@ func _draw() -> void:
 		if _grown[index] > 0.0: _held_up(index, enter)
 	_poses(font, enter)
 	if left <= 3.2: _countdown(font)
-	if _flash > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.98, 0.94, _flash * _flash))
+	CameraFlash.draw(self, Rect2(Vector2.ZERO, size), _flash * _flash, bool(_save().settings.get("reduced_motion", false)))
 
 
 ## The print, hanging at the right edge and swaying a little.

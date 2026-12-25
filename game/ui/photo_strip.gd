@@ -3,6 +3,7 @@ extends Control
 ## somebody who was struck off the list is in it. The better the round goes, the
 ## clearer they get; whoever is back already keeps the player company in the frames.
 ## design/08-photo-park/one-strip.md. Only a picture: the session tells it everything.
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 
@@ -123,11 +124,11 @@ func _window(window: Rect2, slot: int, running: int) -> void:
 	if not _cells.is_empty(): _figure(window, slot, now, seen)
 	if now:
 		draw_rect(window.grow(1.0), Paper.GOLD, false, 2.0)
-		if _flashed < FLASH_SECONDS and not reduced_motion: draw_rect(window, Color(1, 1, 1, 0.5 * (1.0 - _flashed / FLASH_SECONDS)))
+		if _flashed < FLASH_SECONDS: CameraFlash.draw(self, window, 0.5 * (1.0 - _flashed / FLASH_SECONDS), reduced_motion)
 	var before := (running + SLOTS - 1) % SLOTS
 	if slot == before and not _taken.is_empty() and _flashed < FLASH_SECONDS:
-		var white := 0.35 if reduced_motion else 1.0 - _flashed / FLASH_SECONDS
-		draw_rect(window.grow(3.0 * white), Color(1, 1, 1, white))
+		var white := 1.0 - _flashed / FLASH_SECONDS
+		CameraFlash.draw(self, window.grow(3.0 * white), white, reduced_motion)
 	# A roll that went to waste is struck out.
 	var index := _taken.size() - 1 - posmod(running - 1 - slot, SLOTS)
 	if index >= 0 and index < _taken.size() and not _taken[index] and not now:

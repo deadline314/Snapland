@@ -694,7 +694,7 @@ func _on_shutter(event: Dictionary, at: Vector3) -> void:
 	burst_light(at, Color("#eaf6ff"), 4.2 if perfect else 2.6, 9.0)
 	bits.star(at, Color.WHITE, 3.2 if perfect else 2.0, 0.16)
 	if perfect:
-		white = 0.55 if not calm else 0.1
+		white = 0.55
 		shake(0.3)
 		slow_motion(0.34, 0.2, at, 0.45, false)
 	else: white = 0.22 if not calm else 0.0
@@ -738,12 +738,12 @@ func _on_evidence(event: Dictionary, at: Vector3) -> void:
 	_wreck(int(event.id), 0.6, true, at, bool(event.get("survives", false)) or bool(event.get("practice", false)))
 	bits.papers(middle, 22, Color("#f1ead6"))
 	burst_light(middle, Color("#f4fbff"), 5.0, 10.0)
-	white = 0.75 if not calm else 0.12
+	white = 0.75
 	_sound("evidence", at)
 
 
 func _on_ultimate(event: Dictionary, at: Vector3) -> void:
-	white = 0.6 if not calm else 0.1
+	white = 0.6
 	shake(1.0)
 	slow_motion(0.5, 0.25, at, 0.6)
 	for foe: Actor in model.foes: bits.star(foe.pos + Vector3(0, foe.height * 0.6, 0), HERO_BLADE.lightened(0.5), 2.0, 0.3)

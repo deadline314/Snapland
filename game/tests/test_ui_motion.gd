@@ -2,6 +2,7 @@ extends SceneTree
 ## Interface motion contracts that must hold without a display: every effect
 ## leaves controls in their resting state, and the region cover always releases.
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const PaperMotion = preload("res://game/ui/paper_motion.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const RegionTransition = preload("res://game/ui/region_transition.gd")
@@ -36,6 +37,19 @@ func _luminance(color: Color) -> float:
 	return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 
+## One setting makes every camera flash gentle, and so does reduced motion.
+func _check_flash() -> void:
+	_check(not CameraFlash.soft() and is_equal_approx(CameraFlash.wash(0.8), 0.8) and is_zero_approx(CameraFlash.edge(0.8)), "without the setting a flash is as white as before")
+	_check(CameraFlash.soft(true) and is_zero_approx(CameraFlash.wash(0.8, true)), "a calm game gets the gentle flash")
+	CameraFlash.set_soft(true)
+	_check(is_zero_approx(CameraFlash.wash(1.0)) and CameraFlash.edge(1.0) > 0.3, "the gentle flash leaves the middle alone and still lights the edge")
+	CameraFlash.set_soft(false)
+	Paper.set_reduced_motion(true)
+	_check(CameraFlash.soft(), "reduced motion includes the gentle flash")
+	Paper.set_reduced_motion(false)
+	_check(not CameraFlash.soft(), "both off again")
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -49,6 +63,7 @@ func _run() -> void:
 	_check(not PaperMotion.has_display(), "this suite expects a headless run")
 	_check(not PaperMotion.enabled(), "motion is off without a display")
 
+	_check_flash()
 	var panel := Control.new()
 	panel.position = Vector2(40, 60)
 	host.add_child(panel)

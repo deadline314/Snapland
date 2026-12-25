@@ -139,4 +139,4 @@ func _draw_portrait(gone: float) -> void:
 		draw_rect(rect, RED, false, 4.0) # flat: mark
 		label(rect.position + Vector2(160, 362), ["瞪大眼", "吐舌頭", "閉眼睛"][copy], 26, CREAM)
 	label(Vector2(640, 166), "已經登錄，不能重拍。", 32, RED, pop_in(gone))
-	if flash > 0.0: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 1, 1, flash * (0.25 if reduced_motion else 0.8))) # flat: shadow
+	if flash > 0.0: CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 0.8 * flash, reduced_motion)

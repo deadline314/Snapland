@@ -173,4 +173,4 @@ func _draw_wreck(gone: float) -> void:
 	traveller(&"up", heap + Vector2(-10, -190 + 14 * sin(now * 6.0)), 176.0, "shocked")
 	stand("bowl", heap + Vector2(-10, -348), 58.0, false, Color.WHITE, PI)
 	label(Vector2(640, 176), "維修費 %d，巷子明天才會通。" % Driver.REPAIR, 30, CREAM, pop_in(gone))
-	if boom > 0.0: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 0.9, 0.7, boom * (0.2 if reduced_motion else 0.7))) # flat: shadow
+	if boom > 0.0: CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 0.7 * boom, reduced_motion, Color(1, 0.9, 0.7))

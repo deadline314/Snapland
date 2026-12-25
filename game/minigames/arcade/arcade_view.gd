@@ -7,6 +7,7 @@ extends Control
 ## The whole picture is a pure function of the driver state (`now` is the
 ## driver clock), so pausing freezes it and reduced motion only removes easing.
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
 const Medal = preload("res://game/ui/arcade_medal.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")

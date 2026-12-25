@@ -2,6 +2,7 @@ extends Control
 ## The name of the game as two strips of four sticker pictures: SNAP and LAND.
 ## Each picture flashes, comes up, and then gets its letter written on it with the
 ## sticker machine's pen. A new part of the day takes all eight again.
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const PaperMotion := preload("res://game/ui/paper_motion.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
@@ -182,7 +183,7 @@ func _picture(index: int, at: Vector2, letter: String, place: Transform2D) -> vo
 	_guest(str(row[1]), twist, window, tone)
 	var written := clampf((age - FLASH) / WRITE, 0.0, 1.0) if age >= 0.0 else 1.0
 	_letter(letter, index, window, PENS[part][int(row[2])], written)
-	if age >= 0.0 and age < 0.3: draw_rect(window, Color(1, 1, 1, 1.0 - age / 0.3))
+	if age >= 0.0 and age < 0.3: CameraFlash.draw(self, window, 1.0 - age / 0.3)
 	draw_set_transform_matrix(place)
 	draw_rect(window, Color(0.17, 0.08, 0.16, 0.5), false, 1.5)
 

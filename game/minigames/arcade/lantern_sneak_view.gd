@@ -403,8 +403,7 @@ func _draw_player() -> void:
 	stamp(sprite, at - Visitor.STAMP * 2.5 - Vector2(0, stride_elevation), 2.5)
 	if bool(state.get("player_lit", false)):
 		draw_arc(at + Vector2(0, -40), 46.0, 0.0, TAU, 20, Color(BEAM, 0.8), TEXEL)
-	if not reduced_motion and caught >= 0.0 and caught < 0.25:
-		draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, 0.44 * (1.0 - caught / 0.25)))
+	if caught >= 0.0 and caught < 0.25: CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 0.44 * (1.0 - caught / 0.25), reduced_motion)
 
 
 ## The finale: lanterns light up along the whole street.

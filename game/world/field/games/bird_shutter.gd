@@ -3,6 +3,8 @@ extends "res://game/world/field/field_game.gd"
 ## frames of film: press interact when the most birds are inside. Flocks get
 ## faster, and some are strung out too far to fit, so waiting is a gamble.
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
+
 const POOL := 8
 const FILM := 3
 const SLOW_FLIGHT := 2.3
@@ -208,7 +210,7 @@ func conclude(_medal: int) -> void:
 
 
 func _draw() -> void:
-	_flash.visible = _flash_time > 0.0 and not reduced()
+	_flash.visible = _flash_time > 0.0 and not CameraFlash.soft(reduced())
 	for index in range(POOL):
 		if not _active or index >= flock:
 			_birds.hide_item(index)

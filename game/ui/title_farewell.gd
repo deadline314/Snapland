@@ -1,6 +1,8 @@
 extends Control
 ## One flash, and what was on the screen a moment ago is a sticker print that
 ## drops out of the picture. Whatever comes next is already there behind it.
+
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const FRAME := 26.0
 var _print: Control
 var _white := 1.0
@@ -42,4 +44,4 @@ func _play(picture: Texture2D) -> void:
 
 
 func _draw() -> void:
-	if _white > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, _white))
+	CameraFlash.draw(self, Rect2(Vector2.ZERO, size), _white)

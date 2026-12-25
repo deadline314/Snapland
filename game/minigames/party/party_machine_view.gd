@@ -4,6 +4,7 @@ extends Control
 ## winner's stamp. Pictures only: it reads the crew, the points and the booth, and
 ## the screen decides what happens. Drawn on the machine's own 1344 x 756 stage.
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Machine = preload("res://game/photo/sticker_machine.gd")
 const Stamps = preload("res://game/photo/stamp_book.gd")
 const Cast = preload("res://game/minigames/party/party_cast.gd")
@@ -184,7 +185,7 @@ func _follow_booth() -> void:
 	_look.visible = booth.phase == "shoot"
 	if booth.shots.size() != _seen_shots:
 		_seen_shots = booth.shots.size()
-		_flash = 0.35 if still else 1.0
+		_flash = 1.0
 		sheet.shots = booth.shots
 		sheet.refresh()
 	if _look.visible:
@@ -248,7 +249,7 @@ func paint_over(canvas: Control) -> void:
 
 ## Flat: glow
 func _paint_flash(canvas: Control) -> void:
-	canvas.draw_rect(MAIN, Color(1, 1, 1, _flash * _flash))
+	CameraFlash.draw(canvas, MAIN, _flash * _flash, still)
 
 
 ## Flat: mark

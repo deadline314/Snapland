@@ -474,7 +474,7 @@ func _draw_viewfinder() -> void:
 			draw_rect(Rect2(spot.round(), Vector2(TEXEL * 4.0, TEXEL * 3.0)), CONFETTI[blob % CONFETTI.size()])
 	var flash := now - float(state.get("shutter_at", -99.0))
 	if flash >= 0.0 and flash < 0.14:
-		draw_rect(Rect2(-half, half * 2.0), Color(1, 1, 1, 0.75 * (1.0 - flash / 0.14)))
+		CameraFlash.draw(self, Rect2(-half, half * 2.0), 0.75 * (1.0 - flash / 0.14), reduced_motion)
 	draw_set_transform(Vector2.ZERO)
 	var capture := now - float(state.get("capture_at", -99.0))
 	if capture >= 0.0 and capture < 1.0:
@@ -559,7 +559,7 @@ func _draw_curtains() -> void:
 func _draw_selfie(age: float) -> void:
 	var flash_age := age - 1.6
 	if flash_age >= 0.0 and flash_age < 0.25:
-		draw_rect(Rect2(0, 0, 1280, 720), Color(1, 1, 1, 0.8 * (1.0 - flash_age / 0.25)))
+		CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 0.8 * (1.0 - flash_age / 0.25), reduced_motion)
 	if age < 2.2:
 		label(Vector2(640, 250), "倒倒把相機拿走了……", 34, CREAM)
 		return

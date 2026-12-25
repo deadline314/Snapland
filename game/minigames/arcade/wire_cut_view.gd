@@ -123,8 +123,8 @@ func _draw_cutters() -> void:
 
 func _draw_party(elapsed: float) -> void:
 	var centre := CASE.get_center()
-	if elapsed < 0.1 and not reduced_motion:
-		draw_rect(Rect2(Vector2.ZERO, DESIGN), Color("#fff3cf"))
+	if elapsed < 0.1 and not CameraFlash.soft(reduced_motion):
+		CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 1.0, false, Color("#fff3cf"))
 		return
 	glow(centre, Vector2(460, 420), WARM, 0.8 * (1.0 - elapsed / float(state.party)))
 	_draw_cake(centre + Vector2(0, 40), pop_in(elapsed, 0.3))

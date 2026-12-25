@@ -100,6 +100,7 @@ func _fill_play() -> void:
 	_heading("settings.play.title")
 	_add_toggle("assist",_t("settings.assist"))
 	_add_toggle("reduced_motion",_t("settings.reduced_motion"))
+	_add_toggle("soft_flash",_t("settings.soft_flash"))
 	_add_toggle("roaming_thief",_t("settings.roaming_thief"))
 	(content.get_node("Value_roaming_thief") as Control).tooltip_text = _t("settings.roaming_thief.hint")
 	_add_toggle("island_events",_t("settings.island_events"))

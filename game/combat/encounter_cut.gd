@@ -7,6 +7,7 @@ extends Control
 signal opened
 signal closed
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const BURN := preload("res://game/combat/stage/photo_burn.gdshader")
 const SNAP := 0.07
 const HOLD := 0.27
@@ -56,7 +57,7 @@ func freeze(picture: Image, at: Vector2, quick: bool) -> void:
 	skin.set_shader_parameter("size", 1.0)
 	skin.set_shader_parameter("shift", Vector2.ZERO)
 	skin.set_shader_parameter("tilt", -0.035)
-	skin.set_shader_parameter("white", 0.0 if quick else 1.0)
+	skin.set_shader_parameter("white", CameraFlash.wash(1.0, quick))
 	arena_ready = false
 	_quick = quick
 	_time = 0.0
@@ -82,7 +83,7 @@ func _process(delta: float) -> void:
 	_time += minf(delta, 0.05)
 	match mode:
 		Mode.FREEZE:
-			skin.set_shader_parameter("white", 0.0 if _quick else clampf(1.0 - (_time - SNAP) / 0.12, 0.0, 1.0))
+			skin.set_shader_parameter("white", CameraFlash.wash(1.0 - (_time - SNAP) / 0.12, _quick))
 			skin.set_shader_parameter("print", 0.0 if _quick else ease(clampf((_time - SNAP) / 0.16, 0.0, 1.0), 0.35))
 			if arena_ready and (_quick or _time >= SNAP + HOLD):
 				_time = 0.0

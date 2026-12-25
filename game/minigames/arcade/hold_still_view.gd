@@ -209,10 +209,10 @@ func _draw_decoys() -> void:
 				label(socket + Vector2(0, 4), str(FAKES[look][1]), 28, BODY, 1.0, fade, false)
 			"flash":
 				# A soft wash, never a hard strobe; reduced motion gets a still frame line instead.
-				if reduced_motion:
+				if CameraFlash.soft(reduced_motion):
 					draw_rect(Rect2(60, 140, 1160, 322), Color(1, 1, 1, 0.5 * fade), false, 6.0)
 				else:
-					draw_rect(Rect2(0, PLAY_TOP, DESIGN.x, CAMERA_TOP - PLAY_TOP), Color(1, 1, 1, 0.2 * (1.0 - smoothstep(0.0, 0.5, shown))))
+					CameraFlash.draw(self, Rect2(0, PLAY_TOP, DESIGN.x, CAMERA_TOP - PLAY_TOP), 0.2 * (1.0 - smoothstep(0.0, 0.5, shown)))
 				label(spot, "♪？", 40, PAPER, pop_in(shown, 0.16), fade * 0.8)
 
 

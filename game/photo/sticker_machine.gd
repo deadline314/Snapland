@@ -20,6 +20,7 @@ signal cue(sound: String)
 ## How fast the pen runs over the print, 0 to 1; 0 when it rests or is lifted.
 signal scratching(level: float)
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
@@ -343,7 +344,7 @@ func _scratch(delta: float) -> void:
 
 func _snap() -> void:
 	_clock = 0.0
-	_flash = 0.3 if _still else 1.0
+	_flash = 1.0
 	var shot := {"backdrop": backdrop, "pose": Poses.STUDIO[_pose], "companion": companion}
 	var who := [companion] if not companion.is_empty() else []
 	if shots.size() == _slip_at and not slipped.is_empty():
@@ -1064,7 +1065,7 @@ func _draw_stamps() -> void:
 ## What is in the hand, drawn above the print (see Ghost).
 func paint_hand(canvas: CanvasItem) -> void:
 	if phase == "shoot" and _flash > 0.0:
-		canvas.draw_rect(Rect2(_origin + MAIN.position * _scale, MAIN.size * _scale), Color(1, 1, 1, _flash * _flash))
+		CameraFlash.draw(canvas, Rect2(_origin + MAIN.position * _scale, MAIN.size * _scale), _flash * _flash, _still)
 	if phase != "deco" or not in_hand or tool not in ["stamp", "pen"]: return
 	var at := _origin + (WORK.position + cursor * WORK.size.x / Sheet.SHEET.x) * _scale
 	if tool == "stamp":

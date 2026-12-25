@@ -7,6 +7,7 @@ extends Control
 ## button they had just pressed. Walking keys only bring the hint up.
 signal skip_requested
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const Prompts := preload("res://game/ui/input_prompts.gd")
 const Print := preload("res://game/ui/film_print.gd")
@@ -215,7 +216,7 @@ func hint_text() -> String:
 func _draw() -> void:
 	var factor := Paper.physical_scale(self)
 	var scale_up := Paper.text_scale() / factor
-	if white > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.98, 0.94, white))
+	CameraFlash.draw(self, Rect2(Vector2.ZERO, size), white)
 	if dark > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.02, 0.03, dark))
 	var bar := size.y * BAR * smoothstep(0.0, 1.0, _bars)
 	draw_rect(Rect2(0, 0, size.x, bar), Color("#05070a"))

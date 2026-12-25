@@ -611,7 +611,7 @@ func _draw() -> void:
 	_strip(font, enter)
 	_poses(font, enter)
 	Tags.draw(self, tag_room(), font, Paper.physical_scale(self), enter, "snap" if _busy > 0.0 else "")
-	if _flash > 0.0: draw_rect(frame, Color(1, 0.98, 0.94, _flash * _flash))
+	CameraFlash.draw(self, frame, _flash * _flash)
 
 
 func _corners(frame: Rect2, tone: Color) -> void:

@@ -140,6 +140,10 @@
       "text": "Reduce motion: water and decorations stay still",
       "source": "降低動態：水波和裝飾不會動"
     },
+    "settings.soft_flash": {
+      "text": "Gentle flash: the screen no longer turns white when a photo is taken",
+      "source": "閃光柔和一點：拍照的時候畫面不會整個變白"
+    },
     "settings.pad_rumble": {
       "text": "Vibration: the gamepad shakes for photos, stamps and fights",
       "source": "手把震動：拍照、蓋章和打架的時候會震"

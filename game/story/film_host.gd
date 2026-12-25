@@ -6,6 +6,7 @@ extends Node
 ## An arrival waits until the player is free: a fight, a menu, a ride or a district
 ## that is still being built comes first. It is written down the moment it starts, so
 ## it never shows twice, and it is dropped when the player leaves before that.
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Book := preload("res://game/story/cutscene_book.gd")
 const Player := preload("res://game/story/cutscene_player.gd")
 const Print := preload("res://game/ui/film_print.gd")
@@ -206,11 +207,4 @@ func _sign(picture: Texture2D, region: String) -> void:
 	made.keep(home.size, PRINT_SECONDS, still)
 	main.audio.play_sfx("photo_shutter")
 	if still: return
-	var flash := ColorRect.new()
-	flash.color = Color(1.0, 0.98, 0.94)
-	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	home.add_child(flash)
-	var fade := flash.create_tween()
-	fade.tween_property(flash, "color:a", 0.0, FLASH_SECONDS)
-	fade.tween_callback(flash.queue_free)
+	CameraFlash.burst(home, FLASH_SECONDS)

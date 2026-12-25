@@ -419,7 +419,7 @@ func _draw_postcard() -> void:
 		return
 	var age := now - float(state.get("phase_at", now))
 	if age >= 1.4 and age < 1.8:
-		draw_rect(Rect2(0, SEA_TOP, 1280, 720 - SEA_TOP), Color(1, 1, 1, 0.6 * (1.0 - (age - 1.4) / 0.4)))
+		CameraFlash.draw(self, Rect2(0, SEA_TOP, 1280, 720 - SEA_TOP), 0.6 * (1.0 - (age - 1.4) / 0.4), reduced_motion)
 	if age < 2.4:
 		label(Vector2(640, 260), "錨錨開船跑掉了……", 32, CREAM)
 		return

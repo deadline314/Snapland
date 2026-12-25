@@ -1,4 +1,5 @@
 extends Node
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const WorldScene = preload("res://game/world/park_world.gd")
 const Programme = preload("res://game/core/theatre_programme.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
@@ -1295,6 +1296,7 @@ func _refresh() -> void:
 		return
 	Paper.set_font_style(str(Progress.settings.get("font_style", "rounded")))
 	Paper.set_reduced_motion(bool(Progress.settings.get("reduced_motion",false)))
+	CameraFlash.set_soft(bool(Progress.settings.get("soft_flash",false)))
 	Paper.set_text_scale(float(Progress.settings.get("ui_scale",1.0)))
 	if is_instance_valid(ui): ui.theme=Paper.theme()
 	if is_instance_valid(world) and world.has_method("refresh_label_fonts"):

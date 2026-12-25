@@ -12,6 +12,8 @@ uniform float hurt = 0.0;
 uniform float drained = 0.0;
 uniform float split = 0.0;
 uniform float flash = 0.0;
+// The gentle flash: only the edge of the picture lights up.
+uniform float flash_edge = 0.0;
 uniform float bars = 0.0;
 uniform bool soft = true;
 uniform float grain = 0.03;
@@ -59,7 +61,8 @@ void fragment() {
 	c *= 1.0 - dark * vignette;
 	c = mix(c, vec3(0.55, 0.03, 0.03), hurt * smoothstep(0.4, 0.85, length(v)));
 	c += (hash21(floor(uv * vec2(640.0, 360.0)) + fract(clock) * 7.0) - 0.5) * grain;
-	c = mix(c, vec3(1.0, 0.98, 0.94), flash);
+	vec2 rim = min(uv, 1.0 - uv) * vec2(1.78, 1.0);
+	c = mix(c, vec3(1.0, 0.98, 0.94), max(flash, flash_edge * (1.0 - smoothstep(0.0, 0.13, min(rim.x, rim.y)))));
 	c *= step(bars, uv.y) * step(uv.y, 1.0 - bars);
 	COLOR = vec4(c, 1.0);
 }

@@ -3,6 +3,7 @@ extends Control
 ## player along the top, the words, and the count-in. A game draws its own scene
 ## in `_scene`. Everything is drawn from the round's state on a 1280 x 720 sheet.
 
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Cast = preload("res://game/minigames/party/party_cast.gd")
 const Crew = preload("res://game/minigames/party/party_crew.gd")
 const Hands = preload("res://game/minigames/party/party_hands.gd")
@@ -178,6 +179,5 @@ func words(text: String, at: Vector2, points: int, tone: Color, wide := -1.0, al
 
 
 ## A camera flash over the whole picture, 1 to 0.
-## Flat: glow
 func flash(strength: float) -> void:
-	if strength > 0.0: draw_rect(Rect2(Vector2.ZERO, DESIGN), Color(1, 1, 1, clampf(strength, 0.0, 1.0) * (0.3 if still else 0.92)))
+	CameraFlash.draw(self, Rect2(Vector2.ZERO, DESIGN), 0.92 * clampf(strength, 0.0, 1.0), still)
