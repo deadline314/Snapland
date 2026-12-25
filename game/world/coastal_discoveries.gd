@@ -1,6 +1,7 @@
 extends Node3D
 ## Optional, scene-owned toys: manual optics and a garden that responds to water.
 ## No score, quest event, item, timer pressure or persistent reward.
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const CoastalCircuit = preload("res://game/world/coastal_circuit.gd")
 const BEAM = preload("res://game/world/light_beam.gdshader")
 var world: Node3D
@@ -129,7 +130,7 @@ func activate(id: String) -> bool:
 	return true
 
 func prompt(id: String) -> String:
-	if controlling: return "←／→ 或拖曳轉燈鏡 · E 離開"
+	if controlling: return Prompts.pick("←／→ 或拖曳轉燈鏡 · E 離開", "左搖桿轉燈鏡 · A 離開")
 	if id == "coast:lighthouse": return "轉動燈鏡，找出海上的反光"
 	if id == "coast:glass-garden": return "關掉灑水，花會留著" if garden_open else "打開溫室的灑水"
 	return ""

@@ -8,6 +8,7 @@ signal errand_replay_requested(region: String)
 ## A paged paper book over the existing photo and achievement records.
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const TimeOfDay = preload("res://game/core/time_of_day.gd")
 const DistrictArt := preload("res://game/ui/district_art.gd")
 const WELCOME_PRINT := "res://assets/ui/welcome-memory.webp"
@@ -80,6 +81,7 @@ var _page_label: Label
 var _empty_message: Label
 var _collection_state: Label
 var _photo_details: Label
+var _details := ""
 var _normal_button: Button
 var _devil_button: Button
 var _time_button: Button
@@ -295,7 +297,7 @@ func _refresh_book() -> void:
 	_built_profile="%s:%s:%s" % [Paper.physical_scale(self),_compact_cards(),_page_capacity()]
 	if _progress==null or not is_instance_valid(_spread):
 		return
-	_photo_details.text = _category_prompt()
+	_describe(_category_prompt())
 	var any_photos := _set_tab_labels(Paper.physical_scale(self))
 	_collection_state.visible = not any_photos and _category not in ["fail","own","back"]
 	_collection_state.text = "拿到銅牌就會有第一幕。" if _region == Programme.REGION else "你現在一張都沒有，票票還在等你。"
@@ -437,11 +439,11 @@ func _rebuild_profile() -> void:
 	if profile==_built_profile:
 		return
 	_built_profile=profile
-	var details := _photo_details.text
+	var details := _details
 	var focused := get_viewport().gui_get_focus_owner()
 	var focused_name := str(focused.name) if focused!=null and focused.get_parent()==_spread else ""
 	_refresh_book()
-	_photo_details.text=details
+	_describe(details)
 	if not focused_name.is_empty():
 		var replacement := _spread.get_node_or_null(NodePath(focused_name)) as Control
 		if replacement!=null and replacement.is_visible_in_tree(): replacement.grab_focus()
@@ -630,6 +632,11 @@ func _game_of(photo_id: String) -> Dictionary:
 		if GameCatalog.identity(str(game.get("id",""))).get("photo_id","")==photo_id: return game
 	return {}
 
+## The line over the page; it names the keys of whatever the player holds.
+func _describe(line: String) -> void:
+	_details=line
+	Prompts.tell(_photo_details,line)
+
 ## Short enough for the tile: where the person who is missing can be found.
 func _way_name(photo_id: String) -> String:
 	var game := _game_of(photo_id)
@@ -788,7 +795,7 @@ func _photo_tile(entry: Dictionary) -> Control:
 	var method := Paper.label(str(entry.instructions),16,Paper.INK)
 	method.visible=false
 	(copy_column if compact_layout else content_row).add_child(method)
-	var show_details := func(): _photo_details.text=str(entry.title)+"｜"+str(entry.instructions)
+	var show_details := func(): _describe(str(entry.title)+"｜"+str(entry.instructions))
 	tile.mouse_entered.connect(show_details)
 	tile.focus_entered.connect(show_details)
 	tile.pressed.connect(func(): _open_collected_photo(entry,tile))
@@ -811,7 +818,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		_open_print(entry,tile)
 		return
 	if entry.has("homecomer"):
-		_photo_details.text=str(entry.title)+"｜"+str(entry.instructions)
+		_describe(str(entry.title)+"｜"+str(entry.instructions))
 		return
 	if not _progress.photos.has(entry.id):
 		if entry.has("game_id"):
@@ -820,7 +827,7 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 			else:
 				practice_requested.emit(str(entry.game_id),bool(entry.devil))
 			return
-		_photo_details.text = str(entry.instructions)
+		_describe(str(entry.instructions))
 		if not PostcardStops.lookup(entry.id).is_empty():
 			postcard_pinned.emit(str(entry.id))
 		return
@@ -831,9 +838,9 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 	if texture == null:
 		texture = _saved_texture(photo_id)
 		if texture != null and not has_original:
-			_photo_details.text = str(entry.title) + "｜原圖已經不在了，只剩下這一格。"
+			_describe(str(entry.title) + "｜原圖已經不在了，只剩下這一格。")
 		elif texture != null:
-			_photo_details.text = str(entry.title) + "｜原圖打不開，先看這一格吧。"
+			_describe(str(entry.title) + "｜原圖打不開，先看這一格吧。")
 	var illustration := texture != null and texture.resource_path == WELCOME_PRINT
 	# Welcome has always awarded a story card, without a frame file.
 	# For an unreadable old regional card never invent a saved photograph.
@@ -854,11 +861,11 @@ func _open_collected_photo(entry: Dictionary, tile: Button) -> void:
 		elif entry.has("story_errand"):
 			errand_replay_requested.emit(str(entry.story_errand))
 		else:
-			_photo_details.text="這張照片糊掉了，先幫你留在本子裡。"
+			_describe("這張照片糊掉了，先幫你留在本子裡。")
 		return
 	var modal_overlay := _find_modal_overlay()
 	if modal_overlay == null:
-		_photo_details.text="這張照片打不開。"
+		_describe("這張照片打不開。")
 		return
 	var viewer := PhotoViewer.new()
 	var replay := Callable()
@@ -876,10 +883,10 @@ func _open_print(entry: Dictionary, tile: Button) -> void:
 	var texture := StickerMachine.thumbnail(str(entry.print_frame))
 	var modal_overlay := _find_modal_overlay()
 	if texture == null or modal_overlay == null:
-		_photo_details.text="這張照片打不開。"
+		_describe("這張照片打不開。")
 		return
 	var viewer := PhotoViewer.new()
-	viewer.source_label=str(entry.instructions)
+	viewer.source_label=Prompts.words(str(entry.instructions))
 	viewer.focus_resolver=_resolve_origin.bind(tile.name)
 	viewer.setup(texture,str(entry.title),tile,Callable(),{})
 	modal_overlay.add_child(viewer)
@@ -900,11 +907,11 @@ func _resolve_origin(card_name: StringName) -> Control:
 func _open_fail_replay(entry: Dictionary, tile: Button) -> void:
 	var game_id := str(entry.fail_game)
 	if not _progress.fail_stickers.has(game_id):
-		_photo_details.text=str(entry.instructions)
+		_describe(str(entry.instructions))
 		return
 	var modal_overlay := _find_modal_overlay()
 	if modal_overlay == null:
-		_photo_details.text="這張照片打不開。"
+		_describe("這張照片打不開。")
 		return
 	var path := "res://game/minigames/arcade/%s_driver.gd" % str(GameCatalog.find(game_id).get("mode",""))
 	var view_script: Script = (load(path) as Script).new().view_script if ResourceLoader.exists(path) else null

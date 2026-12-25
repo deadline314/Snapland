@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 	if target == null and hovered is BaseButton: target = hovered
 	if target != null and (not target.is_visible_in_tree() or (not menu and target == focused and not (target is BaseButton))): target = null
 	if target != null and not menu and target != hovered and target.has_meta(&"hint_on_hover"): target = null
-	var words := Hints.of(target)
+	var words := Prompts.words(Hints.of(target))
 	var place := target.get_global_rect() if target != null and not menu else Rect2()
 	if target == _target and words == text and place == _place and _pad == Prompts.pad: return
 	_target = target

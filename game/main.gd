@@ -98,6 +98,8 @@ var context_bar: PanelContainer
 var ticket_button: Button
 var premiere_stub: Button
 var toast: Label
+## The message on the toast as it was given, before it is told for a pad.
+var _toast_line := ""
 ## HUD values by id: photos, parts, film.
 var stock_labels := {}
 ## The word before each of those numbers.
@@ -546,9 +548,10 @@ func _greet_arrival(region: String) -> void:
 ## A message under a film or a district's name would never be read: it waits its turn.
 func hold_message() -> void:
 	if not toast.visible or toast.text.is_empty(): return
-	_tell(toast.text,true)
+	_tell(_toast_line if not _toast_line.is_empty() else toast.text,true)
 	toast.visible=false
 	toast.text=""
+	_toast_line=""
 
 func _replace_region(destination: String, returning: bool = false) -> void:
 	if quitting: return
@@ -809,7 +812,7 @@ func _build_ui() -> void:
 	keepsakes.add_child(devil_count_label)
 	coin_count_label=Paper.label("",18,Paper.GOLD)
 	keepsakes.add_child(coin_count_label)
-	ticket_button=Paper.button("員工證  M",_press_ticket,hud)
+	ticket_button=Paper.button("員工證  "+InputPrompts.cap("map"),_press_ticket,hud)
 	ticket_button.name="VoyageTicket"
 	ticket_button.grow_horizontal=Control.GROW_DIRECTION_BEGIN
 	ticket_button.anchor_left=1.0
@@ -855,7 +858,8 @@ func _build_ui() -> void:
 	context_action.name="ContextAction"
 	context_action.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	context_action.visible=false
-	Collage.dress(context_action,"prompt",6)
+	var prompt_art := Collage.dress(context_action,"prompt",6)
+	InputPrompts.follow(context_action,prompt_art.queue_redraw,"cap")
 	context_bar.visible=false
 	postcard_guide = PostcardGuide.new()
 	postcard_guide.requested.connect(_try_postcard)
@@ -1255,7 +1259,8 @@ func _result_photo_source() -> Dictionary:
 	return {"photo":photo.texture,"rect":Rect2(area.get_center()-picture*fit*0.5,picture*fit)}
 
 func _back(parent: Node, caption := "") -> void:
-	var button := Paper.button(Localization.text("button.back") if caption.is_empty() else caption,_close,modal_footer)
+	var button := Paper.button("",_close,modal_footer)
+	InputPrompts.tell(button,Localization.text("button.back") if caption.is_empty() else caption)
 	button.name="MenuBackButton"
 	button.custom_minimum_size=Vector2(190,44)
 	button.tooltip_text="回到上一個畫面"
@@ -1349,8 +1354,9 @@ func _dress_hud() -> void:
 		if stock_labels.has(id):
 			stock_labels[id].visible=with_film
 			stock_captions[id].visible=with_film
-	var words := ("員工證  " if Progress.has_feature("ticket") else "園區地圖  ")+"M"
-	if ticket_button.text!=words: ticket_button.text=words
+	InputPrompts.follow(ticket_button,func():
+		var words := ("員工證  " if Progress.has_feature("ticket") else "園區地圖  ")+InputPrompts.cap("map")
+		if ticket_button.text!=words: ticket_button.text=words)
 	ticket_button.tooltip_text="" if Progress.has_feature("ticket") else "看你在哪裡、各區要幾張"
 
 ## A page of the menu has been opened: its mark has done its work.
@@ -3056,7 +3062,7 @@ func _show_game_rules(id: String) -> void:
 	objective_card.name="GameRulesDetails"
 	var notes := [
 		{"kind":"goal","definition":definition},
-		{"kind":"instructions","text":str(definition.get("instructions","照畫面上寫的按就可以了。"))},
+		{"kind":"instructions","definition":definition},
 		{"text":"小惡魔："+str(definition.get("devil_hint","條件要到現場才看得到。")),"color":Paper.TEAL},
 		{"text":"玩到結束就有普通拍貼，輸贏都算。小惡魔照上面的條件，或直接補拍。","color":Paper.INK},
 		{"text":"輔助：時間或判定會放寬，一樣拿得到普通拍貼。練習的時候不會記分。","color":Paper.TEAL},
@@ -3096,11 +3102,16 @@ func _show_game_rules(id: String) -> void:
 func _render_game_rules_page(parent: VBoxContainer, entry: Dictionary, index: int) -> void:
 	if entry.get("kind","")=="instructions":
 		parent.add_child(Paper.section_title("操作方式",Paper.DEEP_TEAL))
-		parent.add_child(Paper.label(str(entry.text),20))
+		var how := Paper.label("",20)
+		how.name="GameRulesHow"
+		InputPrompts.follow(how,func(): how.text=InputPrompts.field(entry.definition,"instructions","照畫面上寫的按就可以了。"))
+		parent.add_child(how)
 	elif entry.get("kind","")=="goal":
 		var definition: Dictionary=entry.definition
 		parent.add_child(Paper.section_title("本局目標"))
-		parent.add_child(Paper.label(str(definition.get("goal","完成挑戰")),22))
+		var aim := Paper.label("",22)
+		InputPrompts.tell(aim,str(definition.get("goal","完成挑戰")))
+		parent.add_child(aim)
 	else:
 		_render_rules_note(parent,entry,index-2)
 
@@ -3783,7 +3794,9 @@ func _show_tasks() -> void:
 		if world_region == Programme.REGION:
 			harbor_body.add_child(Paper.label("主機有八道鎖。你可以到後台看節目單，或是先回地面把工作做完。", 22))
 		else:
-			harbor_body.add_child(Paper.label("選一站，然後跟著箭頭走。到了之後按 R 或手把 X。", 19, Paper.TEAL))
+			var walk_there := Paper.label("", 19, Paper.TEAL)
+			InputPrompts.tell(walk_there, "選一站，然後跟著箭頭走。到了之後按 R。")
+			harbor_body.add_child(walk_there)
 			for stop in PostcardStops.for_region(world_region):
 				if stop.kind != "quest":
 					continue
@@ -4067,7 +4080,10 @@ func _show_quest(id: String) -> void:
 		"photo": prompt_card.add_child(Paper.label("把指定的合照拍完，就會自動完成這一步。",18,Paper.TEAL))
 		"observation": prompt_card.add_child(Paper.label("去看展示燈，或是把歡迎牆對準了再拍下來。",18,Paper.TEAL))
 		"minigame_result": prompt_card.add_child(Paper.label("要正式過關才算，練習的不算。",18,Paper.TEAL))
-		_: prompt_card.add_child(Paper.label("走到他旁邊，按 E 跟他說話。",18,Paper.TEAL))
+		_:
+			var talk := Paper.label("",18,Paper.TEAL)
+			InputPrompts.tell(talk,"走到他旁邊，按 E 跟他說話。")
+			prompt_card.add_child(talk)
 	_back(body)
 
 func _advance_quest(id: String, step: int, quest: Dictionary) -> void:
@@ -4369,8 +4385,8 @@ func _tell_next() -> void:
 	_notice(_news.pop_front())
 
 func _notice(message: String) -> void:
-	message=_two_lines(message)
-	toast.text=message
+	_toast_line=message
+	InputPrompts.follow(toast,func(): toast.text=_two_lines(InputPrompts.words(_toast_line)))
 	toast.visible=not message.is_empty()
 	# Shrink the ticket to the wrapped message instead of a fixed slab.
 	toast.size.y=0.0
@@ -4379,7 +4395,7 @@ func _notice(message: String) -> void:
 		PaperMotion.flash(toast,PaperMotion.GAIN_TINT,0.3)
 	# A long line stays until it can have been read.
 	var timer := get_tree().create_timer(maxf(3.5,message.length()/8.0))
-	timer.timeout.connect(func(): if is_instance_valid(toast) and toast.text==message: toast.text=""; toast.visible=false)
+	timer.timeout.connect(func(): if is_instance_valid(toast) and _toast_line==message: _toast_line=""; toast.text=""; toast.visible=false)
 
 ## An island event's goal was met: keep the moment on screen as its souvenir
 ## sticker. Without a picture (no renderer, or the save of it failed) the
@@ -4837,8 +4853,10 @@ func _show_ticket() -> void:
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		button.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		Collage.dress(button,"stub",index,str(entry[3]))
-	var help := Paper.label("WASD 移動　E 互動　P 拍照　Esc 暫停",16,Paper.TEAL)
+	var help := Paper.label("",16,Paper.TEAL)
 	help.name="TicketQuickHelp"
+	var camera := Progress.has_feature("camera")
+	InputPrompts.tell(help,"WASD 移動　E 互動　"+("R 拍照　" if camera else "")+"Esc 暫停","左搖桿 移動　A 互動　"+("X 拍照　" if camera else "")+"Menu 暫停")
 	body.add_child(help)
 	_back(body)
 
@@ -4888,6 +4906,8 @@ func _show_controls(pad := InputPrompts.pad) -> void:
 	other.name="ControlsOtherButton"
 	other.tooltip_text="換成看另一種的按鍵"
 	_back(body)
+	var held := InputPrompts.pad
+	InputPrompts.follow(body,func(): if InputPrompts.pad!=held and modal_kind=="controls": _show_controls.call_deferred())
 
 func _append_photo_snapshot() -> void:
 	if DisplayServer.get_name()=="headless" or session==null: return

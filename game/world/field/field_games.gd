@@ -17,6 +17,7 @@ signal round_finished(result: Dictionary)
 signal round_aborted(id: String)
 
 const Registry = preload("res://game/world/field/field_registry.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Kit = preload("res://game/world/field/field_kit.gd")
 const Toys = preload("res://game/world/field/field_toys.gd")
 const AmbienceProfiles = preload("res://game/world/ambience_profiles.gd")
@@ -425,7 +426,7 @@ func _start_countdown(record: Dictionary) -> void:
 	_action_point.position = record.ground
 	_place_banner(world.player.global_position)
 	# One line stands in for a tutorial page.
-	_caption.text = String(row.get("hint", ""))
+	Prompts.tell(_caption, String(row.get("hint", "")))
 	_caption.visible = true
 	_show_count(3)
 	round_started.emit({

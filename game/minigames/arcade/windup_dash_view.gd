@@ -157,7 +157,7 @@ func _draw_gauge(phase: String) -> void:
 	if not reduced_motion:
 		cap.x += sin(now * 70.0) * 3.0 * tight
 	var pressed := winding and age(float(state.get("press_at", -99.0))) < 0.07
-	var width := key_cap(cap, "空白鍵", pressed and tight < 0.7, 17)
+	var width := key_cap(cap, Prompts.words("空白鍵"), pressed and tight < 0.7, 17)
 	draw_rect(Rect2(cap.x - width * 0.5, cap.y - 17.5, width, 35), Color(ROSE, 0.55 * tight))
 	if winding and strain >= 0.88:
 		label(Vector2(GAUGE.end.x + 76.0, GAUGE.get_center().y), "好緊喔！", 26, ROSE, 0.85 + 0.15 * pulse(5.0))

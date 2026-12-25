@@ -5,6 +5,7 @@ extends Control
 signal cancelled
 signal shutter
 const Paper := preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const PrintPage := preload("res://game/ui/print_page.gd")
 const HintLine := preload("res://game/ui/hint_line.gd")
 var stage: Control
@@ -37,9 +38,9 @@ func mount(scene: Control, sound: Node) -> void:
 	speaker = _text("Speaker", Paper.ON_ACCENT)
 	line = _text("Line", Paper.PAPER)
 	hint = _text("Tip", Paper.TEAL)
-	accept = _button("Confirm", "", "空白鍵或手把 A", confirm)
+	accept = _button("Confirm", "", "空白鍵", confirm)
 	Paper.set_button_role(accept, "primary")
-	leave = _button("Leave", "離開", "Esc 或手把 B", close)
+	leave = _button("Leave", "離開", "Esc", close)
 	skip = _button("Skip", "略過對話", "直接跳到下一個操作", skip_lines)
 	previous = _button("Previous", "◀", "左", move.bind(-1, false))
 	next = _button("Next", "▶", "右", move.bind(1, false))

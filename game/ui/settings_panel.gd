@@ -5,6 +5,7 @@ const RenderQuality = preload("res://game/world/render_quality.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
 const KeysRow = preload("res://game/ui/combat_keys_row.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
+const Prompts = preload("res://game/ui/input_prompts.gd")
 var host: Node
 var body: VBoxContainer
 var content: VBoxContainer
@@ -135,7 +136,8 @@ func _fill_combat() -> void:
 	row.build(note)
 
 func _fill_controls() -> void:
-	_heading("settings.controls.title")
+	var on_pad: bool = Prompts.pad
+	_heading("settings.controls.pad_title" if on_pad else "settings.controls.title")
 	var rows := [["move"],["walk"],["interact"],["greet"],["photo"],["wardrobe"],["time"],["ticket"],["pause"]]
 	var grid := GridContainer.new()
 	# Two action/key pairs share each row; every cell keeps one complete line.
@@ -153,12 +155,14 @@ func _fill_controls() -> void:
 		label.autowrap_mode=TextServer.AUTOWRAP_OFF
 		label.size_flags_vertical=Control.SIZE_FILL
 		grid.add_child(label)
-		var value := Paper.label(_t("controls." + row_key + ".keys"),18,Paper.GOLD)
+		var value := Paper.label(_t("controls." + row_key + (".pad" if on_pad else ".keys")),18,Paper.GOLD)
 		value.autowrap_mode=TextServer.AUTOWRAP_OFF
 		value.size_flags_vertical=Control.SIZE_FILL
 		value.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		grid.add_child(value)
 	_fit_control_rows(grid)
+	# Whoever picks up the other device reads the page for that one.
+	Prompts.follow(grid,func(): if Prompts.pad!=on_pad and active_category=="controls": _show_category.call_deferred("controls"))
 
 func _fit_control_rows(grid: GridContainer) -> void:
 	if not is_instance_valid(grid) or active_category!="controls" or grid.get_child_count()!=18: return

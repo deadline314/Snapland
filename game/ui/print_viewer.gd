@@ -3,6 +3,7 @@ extends Control
 ## window allows, at the size it was taken. Left and right change the picture; the
 ## back key or another press puts it down again.
 const Paper := preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const PaperMotion := preload("res://game/ui/paper_motion.gd")
 const HintLine := preload("res://game/ui/hint_line.gd")
 
@@ -88,7 +89,7 @@ func close() -> void:
 
 func _show() -> void:
 	_picture.texture = _read.call(index)
-	if _caption != null: _caption.text = "這是第 %d 張照片，一共有 %d 張。按左右鍵可以換一張看。" % [index + 1, _count]
+	if _caption != null: Prompts.tell(_caption, "這是第 %d 張照片，一共有 %d 張。按左右鍵可以換一張看。" % [index + 1, _count])
 	_fit()
 
 

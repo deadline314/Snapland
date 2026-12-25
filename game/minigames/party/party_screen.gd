@@ -18,6 +18,7 @@ const Games = preload("res://game/minigames/party/party_games.gd")
 const MachineView = preload("res://game/minigames/party/party_machine_view.gd")
 const Store = preload("res://game/photo/print_store.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts = preload("res://game/ui/input_prompts.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const BOOTH_MUSIC := "candy"
 ## Holding the key this long leaves a running game; a single press must not.
@@ -91,6 +92,7 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	theme = Paper.theme()
 	_machine = MachineView.new()
+	Prompts.follow(_machine, func() -> void: if mode == "lobby" and crew.humans().is_empty(): _lobby_words())
 	_machine.setup(crew, cast, _still)
 	add_child(_machine)
 	_veil = Veil.new()
@@ -465,7 +467,7 @@ func _build_pause() -> Control:
 # --- Words and sounds ----------------------------------------------------------------------
 
 func _lobby_words() -> void:
-	if crew.humans().is_empty(): _machine.hint = "想玩的人按自己的按鍵，就可以坐下來。按 Esc 會回到標題。"
+	if crew.humans().is_empty(): _machine.hint = "想玩的人按自己的按鍵，就可以坐下來。按 %s 會回到標題。" % Prompts.cap("menu")
 	elif crew.all_ready(): _machine.hint = "大家都準備好了，要開始囉！"
 	else: _machine.hint = "再按一次自己的按鍵就準備好了，大家都好了就會開始。"
 

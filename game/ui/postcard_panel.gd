@@ -6,6 +6,7 @@ const Take = preload("res://game/story/postcard_take.gd")
 const Stage = preload("res://game/ui/postcard_stage.gd")
 const Stops = preload("res://game/story/postcard_stops.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const PrintPage = preload("res://game/ui/print_page.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
 var _page: PrintPage
@@ -53,7 +54,7 @@ func setup(stop: Dictionary, world: Node3D, audio: Node, roles: Dictionary, view
 	_again = _button("重來", "從頭再來一次", _reset)
 	_left = _button("◀", "往左邊", _move.bind(Vector2i.LEFT))
 	_right = _button("▶", "往右邊", _move.bind(Vector2i.RIGHT))
-	_confirm = _button("", "空白鍵或手把 A", confirm)
+	_confirm = _button("", "空白鍵", confirm)
 	_confirm.name = "PostcardConfirm"
 	Paper.set_button_role(_confirm, "primary")
 	_nick = LineEdit.new()
@@ -139,9 +140,7 @@ func _refresh() -> void:
 	var beat := take.current()
 	var mode := take.mode()
 	_counter.text = "%02d  /  %02d" % [mini(take.step + 1, take.stop.steps.size()), take.stop.steps.size()]
-	_prompt.text = str(beat.get("prompt", "好了，可以拍了。"))
-	if mode == "talk":
-		_prompt.text = str(beat.speaker) + "　" + _prompt.text
+	Prompts.tell(_prompt, (str(beat.speaker) + "　" if mode == "talk" else "") + str(beat.get("prompt", "好了，可以拍了。")))
 	_again.text = "略過" if mode == "talk" else "重來"
 	_again.tooltip_text = "直接到合照" if mode == "talk" else "從頭再來一次"
 	_again.visible = not replay or mode == "talk"
@@ -151,10 +150,10 @@ func _refresh() -> void:
 		_nick.release_focus()
 	_left.visible = take.aiming() or not take.options().is_empty() or mode == "trail"
 	_right.visible = _left.visible
-	var help := "空白鍵 / A　確認"
+	var help := "空白鍵　確認"
 	if not take.options().is_empty():
 		_confirm.text = str(take.options()[take.selection])
-		help = "按左右選擇　·　空白鍵 / A " + str(beat.action)
+		help = "按左右選擇　·　空白鍵 " + str(beat.action)
 		if mode == "sequence":
 			help = "%s　　%d / %d" % [help, take.count, beat.order.size()]
 	elif take.aiming():
@@ -166,10 +165,10 @@ func _refresh() -> void:
 	elif mode == "credit":
 		help = "最多 10 個字　·　空白就印臨時工"
 	elif mode == "talk":
-		help = "空白鍵 / A　下一句"
+		help = "空白鍵　下一句"
 	if not take.tip.is_empty():
 		help = take.tip
-	_hint.text = help
+	Prompts.tell(_hint, help)
 	_hint.add_theme_color_override("font_color", Paper.TEAL if take.tip.is_empty() else Paper.GOLD)
 	stage.refresh()
 	_layout()
@@ -238,8 +237,8 @@ func show_print(message: String) -> void:
 	busy = false
 	_confirm.disabled = false
 	_confirm.text = "收好照片"
-	_prompt.text = message
-	_hint.text = "空白鍵 / A　回到原地"
+	Prompts.tell(_prompt, message)
+	Prompts.tell(_hint, "空白鍵　回到原地")
 	_cancel.hide()
 	_again.hide()
 	_layout()

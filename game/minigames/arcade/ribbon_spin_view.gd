@@ -298,7 +298,7 @@ func _draw_cues(phase: String, since: float) -> void:
 			label(DRUMMER + Vector2(140, -230), "鏘…還沒啦！", 22, ROSE)
 		if now >= crash:
 			label(DRUMMER + Vector2(140, -230), "鏘！", 34, GOLD, pop_in(now - crash, 0.15))
-		label(FEET + Vector2(0, 60), "聽到「鏘！」就按空白鍵", 20, CREAM)
+		label(FEET + Vector2(0, 60), Prompts.words("聽到「鏘！」就按空白鍵"), 20, CREAM)
 
 
 ## The bass drum seen head-on: brass hoops round a red shell laced with a zigzag

@@ -4,6 +4,7 @@ signal capture_requested(image: Image)
 signal close_requested()
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
 const Lessons = preload("res://game/ui/tutorial_catalog.gd")
 const AvatarRenderer = preload("res://game/world/avatar_renderer.gd")
@@ -273,7 +274,8 @@ func _arrange_page() -> void:
 func _refresh() -> void:
 	_title.text = "免費補拍｜%s · %s卡" % [_definition.get("name","未命名"),"小惡魔" if _devil else "普通"]
 	_step.text = ["1／3 先看示範","2／3 調整布景","3／3 拍攝布景"][current_step]
-	_hint.text = ["這張是示範。下一步換你自己擺，不會計時。", "這是補拍，不算過關。按 Tab 換選項、Enter 換下一個，隨時都可以返回。", "預覽是什麼樣子，拍出來就是什麼樣子。補拍只會拿到你選的這張卡，不算完成挑戰。"][current_step]
+	var lines := ["這張是示範。下一步換你自己擺，不會計時。", "這是補拍，不算過關。按 Tab 換選項、Enter 換下一個，隨時都可以返回。", "預覽是什麼樣子，拍出來就是什麼樣子。補拍只會拿到你選的這張卡，不算完成挑戰。"]
+	Prompts.tell(_hint, lines[current_step], "這是補拍，不算過關。往左右選要換的東西，按 A 換下一個，隨時都可以返回。" if current_step == 1 else "")
 	_choices.visible = current_step == 1 and _valid
 	_preview.texture = _source if current_step == 0 else _viewport.get_texture()
 	_arrange_page()

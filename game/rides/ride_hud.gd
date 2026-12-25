@@ -2,6 +2,7 @@ extends Control
 ## What the screen shows during a ride: the strip of four prints filling up, the
 ## countdown to the next flash, and the four poses on the direction keys.
 const Paper := preload("res://game/ui/paper_ui.gd")
+const Keys := preload("res://game/ui/input_prompts.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const KEYS := [["cheer", Vector2(0, -1)], ["wave", Vector2(-1, 0)], ["camera", Vector2(1, 0)], ["duck", Vector2(0, 1)]]
 const CELL := Vector2(112, 140)
@@ -17,9 +18,9 @@ var _flash := 0.0
 var _pop := 0.0
 var _age := 0.0
 var _dolls: Dictionary = {}
-## Words under the four dolls.
-var asks := "閃光前按方向鍵擺姿勢"
-var leaves := "Esc 下車"
+## Words under the four dolls: with the keyboard, with a pad.
+var asks := ["閃光前按方向鍵擺姿勢", "閃光前推左搖桿擺姿勢"]
+var leaves := ["Esc 下車", "Menu 下車"]
 
 
 func _init() -> void:
@@ -125,9 +126,9 @@ func _poses(font: Font, enter: float) -> void:
 		var tip: Vector2 = middle + (pair[1] as Vector2) * 20.0
 		var side := (pair[1] as Vector2).orthogonal() * 7.0
 		draw_colored_polygon(PackedVector2Array([tip + (pair[1] as Vector2) * 10.0, tip + side, tip - side]), Color(1, 1, 1, 0.75))
-	var hint := asks if pose in ["", "plain"] else str(Poses.POSES[pose][0]) + "！"
+	var hint: String = Keys.pick(asks[0], asks[1]) if pose in ["", "plain"] else str(Poses.POSES[pose][0]) + "！"
 	_shadowed(font, Vector2(40, size.y - 24 + (1.0 - enter) * 60.0), hint, 21, CREAM)
-	_shadowed(font, Vector2(260, size.y - 24 + (1.0 - enter) * 60.0), leaves, 17, Color(CREAM, 0.7))
+	_shadowed(font, Vector2(260, size.y - 24 + (1.0 - enter) * 60.0), Keys.pick(leaves[0], leaves[1]), 17, Color(CREAM, 0.7))
 
 
 func _countdown(font: Font) -> void:

@@ -10,6 +10,7 @@ extends Control
 const Visitor = preload("res://game/minigames/arcade/arcade_guest.gd")
 const Medal = preload("res://game/ui/arcade_medal.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Pixels = preload("res://game/minigames/arcade/arcade_pixels.gd")
 ## The shared minigame drawing kit; the helpers below are thin wrappers over it.
 const Props = preload("res://game/ui/pixel_props.gd")
@@ -383,8 +384,13 @@ func _draw_picture_goal() -> void:
 	label(STRIP.get_center() + Vector2(0, 26), note, 17, MINT if done else TERM_BONE)
 
 
+## The control line in the words of whatever the player holds.
+static func told_hint(pairs: Array) -> Array:
+	return pairs.map(func(pair: Array) -> Array: return [Prompts.words(str(pair[0])), Prompts.words(str(pair[1]))])
+
+
 func _draw_hint() -> void:
-	var pairs: Array = state.get("hint", [])
+	var pairs := told_hint(state.get("hint", []))
 	if pairs.is_empty() or _font == null:
 		return
 	var font_size := 20
@@ -446,7 +452,7 @@ func _draw_ready_banner() -> void:
 			var fade := enter * (1.0 - index / 9.0) * 0.8
 			var lean := 34.0
 			draw_colored_polygon(PackedVector2Array([Vector2(x, band.end.y - 2.0), Vector2(x + 13.0, band.end.y - 2.0), Vector2(x + 13.0 + lean, band.position.y + 2.0), Vector2(x + lean, band.position.y + 2.0)]), Color(TERM_AMBER, fade * 0.55))
-	label(Vector2(600, band.position.y + 43.0), str(state.get("verb", "")), 38, TERM_BONE, pop_in(stage_time, 0.3), enter, true, _display)
+	label(Vector2(600, band.position.y + 43.0), Prompts.words(str(state.get("verb", ""))), 38, TERM_BONE, pop_in(stage_time, 0.3), enter, true, _display)
 	var variant_label := str(state.get("variant_label", ""))
 	if not variant_label.is_empty():
 		label(Vector2(600, band.position.y + 86.0), "這場的狀況：" + variant_label, 20, TERM_AMBER, 1.0, enter)

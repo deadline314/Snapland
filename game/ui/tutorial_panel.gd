@@ -10,6 +10,7 @@ signal replay_requested(target_id: String)
 signal close_requested()
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const CatalogScript = preload("res://game/ui/tutorial_catalog.gd")
 const HintLine = preload("res://game/ui/hint_line.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
@@ -669,8 +670,8 @@ func _render_step() -> void:
 	_step_counter.text = "步驟 %d / %d" % [current_step + 1, steps.size()]
 	_step_title.text = str(step.get("title", ""))
 	_goal_label.text = str(step.get("goal", ""))
-	_input_label.text = str(step.get("input", ""))
-	_success_label.text = str(step.get("success", ""))
+	Prompts.follow(_input_label, func() -> void: _input_label.text = Prompts.field(step, "input"))
+	Prompts.follow(_success_label, func() -> void: _success_label.text = Prompts.field(step, "success"))
 	_ordinary_label.text = str(_lesson.get("ordinary", ""))
 	_bonus_label.text = str(_lesson.get("bonus", ""))
 	_copy_page=0

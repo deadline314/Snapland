@@ -3,6 +3,7 @@ extends Control
 ## job taped in, its three pay lines and the medals already earned. Mounted inside the
 ## ordinary menu panel, like the ticket of an other-space show.
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const SideJobs = preload("res://game/core/side_jobs.gd")
 const MEDALS: Array[Color] = [Color("#b0703f"), Color("#8d979c"), Color("#d8a02c")]
@@ -46,7 +47,8 @@ static func mount(body: VBoxContainer, row: Dictionary, progress: Node, play: Ca
 
 
 static func _copy(parent: Control, text: String, point := 21) -> void:
-	var line := Paper.label(text, point)
+	var line := Paper.label("", point)
+	Prompts.tell(line, text)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(line)
 

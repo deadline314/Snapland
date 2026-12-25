@@ -76,8 +76,8 @@ func raise(owner_world: Node3D, zone: String, region_tint: Color) -> void:
 	_zone = zone
 	begin({"name": "隨身相機", "tint": region_tint}, SHOTS)
 	left = 2.0
-	asks = "按方向鍵擺姿勢"
-	leaves = ""
+	asks = ["按方向鍵擺姿勢", "按十字鍵擺姿勢"]
+	leaves = ["", ""]
 	pose = "plain"
 	_still = bool(_save().settings.get("reduced_motion", false))
 	var lens: Camera3D = world.camera

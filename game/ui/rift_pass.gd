@@ -3,6 +3,7 @@ extends Control
 ## The stamp silhouettes and number give the same information without colour.
 const Art = preload("res://game/ui/district_art.gd")
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const Routes = preload("res://game/core/region_routes.gd")
 const Catalog = preload("res://game/core/game_catalog.gd")
@@ -61,7 +62,8 @@ static func mount(body: VBoxContainer, show: Dictionary, progress: Node, play: C
 
 
 static func _copy(parent: Control, text: String, point := 21) -> Label:
-	var line := Paper.label(text, point)
+	var line := Paper.label("", point)
+	Prompts.tell(line, text)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(line)
 	return line

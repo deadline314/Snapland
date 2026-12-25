@@ -965,7 +965,7 @@ func _refresh_hud(force: bool = false) -> void:
 	if launch_notice: feedback_text=_launch_notice
 	minigame_hud.set_state({
 		"title": str(info.get("name", "小遊戲")),
-		"objective": str(info.get("goal", "完成這個遊戲")),
+		"objective": Prompts.words(str(info.get("goal", "完成這個遊戲"))),
 		"progress_text": _progress_text() + ("" if ended or active_driver != null or endless or WelcomeMedals.hope(self).is_empty() else "　" + WelcomeMedals.hope(self)),
 		"score": score,
 		"time_text": time_text,
@@ -3301,7 +3301,7 @@ func _draw_balloon() -> void:
 			draw_rect(Rect2(target.x-48,target.y+balloon_dock_radius+6,96,8),Color("#31495b"),true)
 			draw_rect(Rect2(target.x-48,target.y+balloon_dock_radius+6,96*dock_fraction,8),MINT,true)
 	else:
-		var lesson: String = ["1　← →／WASD 推氣球", "2　↑↓ 換風道　・　空白／右鍵煞車", "3　送三站　・　Enter 開始計時"][balloon_intro_step]
+		var lesson: String = Prompts.pick(["1　← →／WASD 推氣球", "2　↑↓ 換風道　・　空白鍵／右鍵煞車", "3　送三站　・　Enter 開始計時"][balloon_intro_step], ["1　左搖桿推氣球", "2　往上下推換風道　・　A 煞車", "3　送三站　・　X 開始計時"][balloon_intro_step])
 		_draw_scene_label("送郵袋練習　" + lesson,Vector2(470,205),17)
 
 func _draw_balloon_wind_gauge() -> void:
@@ -3346,7 +3346,7 @@ func _draw_crowd() -> void:
 	# Signal aspect and arrow show the selected direction with a friendly signal keeper.
 	draw_rect(Rect2(586,238,108,92),Color("#76533f"),true); draw_rect(Rect2(594,246,92,76),Color("#bd9263"),false,3)
 	draw_circle(Vector2(640,270),20,MINT if lane==0 else Color("#563f52")); draw_circle(Vector2(640,300),13,PINK if lane==1 else Color("#563f52"))
-	_draw_scene_label("換行人燈　Q / E 或點卡片　　通過　"+str(count)+" / 6",Vector2(640,558),17)
+	_draw_scene_label(Prompts.pick("換行人燈　Q / E 或點卡片　　通過　", "換行人燈　← / →　　通過　")+str(count)+" / 6",Vector2(640,558),17)
 
 func _draw_ribbon() -> void:
 	# Dancer and stage ribbon trace a unique eight-count phrase across the proscenium.
@@ -3364,7 +3364,7 @@ func _draw_ribbon() -> void:
 		draw_circle(Vector2(x,420), 30, c); draw_arc(Vector2(x,420),35,0,TAU,32,Color("#f5d69d"),2)
 	var labels := ["←","→","跳","→","←","跳","←","→"]
 	for i in 8: draw_string(FontProfiles.current_font(), Vector2(310+i*90,429), labels[i], HORIZONTAL_ALIGNMENT_CENTER, 40, 24, PAPER)
-	_draw_scene_label("跟著跳舞的人轉方向、跳起來　　←　→　空白鍵",Vector2(640,290),20)
+	_draw_scene_label(Prompts.words("跟著跳舞的人轉方向、跳起來　　←　→　空白鍵"),Vector2(640,290),20)
 	draw_circle(Vector2(640,535), 26, YELLOW if beat_window else Color("#617b8f")); draw_circle(Vector2(640,535),8,Color("#fff4d3"))
 	for i in mini(8,beat): draw_circle(Vector2(475+i*34,570),5,MINT)
 

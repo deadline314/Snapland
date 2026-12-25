@@ -21,6 +21,7 @@ signal cue(sound: String)
 signal scratching(level: float)
 
 const Paper := preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Stamps := preload("res://game/photo/stamp_book.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const Sheet := preload("res://game/photo/print_sheet.gd")
@@ -31,7 +32,6 @@ const Wishes := preload("res://game/photo/photo_wishes.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Unlocks := preload("res://game/core/feature_unlocks.gd")
-const Prompts := preload("res://game/ui/input_prompts.gd")
 
 ## Rows of the feature table this machine asks about, and the button each one is.
 const TOOLS := {"pen": "tool:pen", "frames": "tool:border", "story_strip": "story"}
@@ -904,7 +904,7 @@ func _draw_shoot() -> void:
 		var spot := Rect2(SIDE.position + Vector2(34 + (index % 2) * 76, 40 + (index / 2) * 100), Vector2(66, 84))
 		draw_rect(spot, MILK if index < shots.size() else GLASS)
 		draw_rect(spot, HOT, false, 3.0)
-	_note("按左右鍵換姿勢，也可以點名字。倒數完就會拍。", 270)
+	_note(Prompts.pick("按左右鍵換姿勢，也可以點名字。倒數完就會拍。", "按 ← → 換姿勢。倒數完就會拍。"), 270)
 
 
 ## The machine talks: a paper bubble over the countdown.
@@ -1134,7 +1134,7 @@ func _draw_hint() -> void:
 	if _busy: text = "正在印……"
 	elif KNOBS.has(pointed) and (pointed == _hover or not in_hand): text = _knob_hint(pointed)
 	elif phase == "deco" and in_hand and tool == "stamp": text = _stamp_words()
-	elif phase == "deco" and in_hand: text = "方向鍵移動，確認鍵%s，返回鍵放下。滑鼠可以直接點照片。" % ("蓋章" if tool == "stamp" else "下筆或停筆")
+	elif phase == "deco" and in_hand: text = Prompts.pick("方向鍵移動，確認鍵下筆或停筆，返回鍵放下。滑鼠可以直接點照片。", "左搖桿移動，按 A 下筆或停筆，按 B 放下。")
 	elif not _fresh_words().is_empty() and (_hover.is_empty() or TOOLS.values().has(_hover)): text = _fresh_words()
 	elif pointed.begins_with("stamp:"):
 		for row: Dictionary in _stamps:

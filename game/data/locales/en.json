@@ -196,6 +196,46 @@
       "text": "Enlarges text only. Buttons keep their size.",
       "source": "只有字會變大，按鈕大小不會變。"
     },
+    "settings.controls.pad_title": {
+      "text": "Gamepad controls",
+      "source": "手把操作"
+    },
+    "controls.move.pad": {
+      "text": "Left stick",
+      "source": "左搖桿"
+    },
+    "controls.walk.pad": {
+      "text": "Light push of the stick",
+      "source": "輕輕推左搖桿"
+    },
+    "controls.interact.pad": {
+      "text": "A",
+      "source": "A"
+    },
+    "controls.greet.pad": {
+      "text": "Not on a gamepad",
+      "source": "手把沒有"
+    },
+    "controls.photo.pad": {
+      "text": "X",
+      "source": "X"
+    },
+    "controls.wardrobe.pad": {
+      "text": "Menu",
+      "source": "Menu"
+    },
+    "controls.time.pad": {
+      "text": "Menu",
+      "source": "Menu"
+    },
+    "controls.ticket.pad": {
+      "text": "Menu",
+      "source": "Menu"
+    },
+    "controls.pause.pad": {
+      "text": "Menu",
+      "source": "Menu"
+    },
     "settings.controls.title": {
       "text": "Keyboard controls",
       "source": "鍵盤操作"
@@ -253,8 +293,8 @@
       "source": "F"
     },
     "controls.photo.keys": {
-      "text": "P",
-      "source": "P"
+      "text": "R",
+      "source": "R"
     },
     "controls.wardrobe.keys": {
       "text": "C",

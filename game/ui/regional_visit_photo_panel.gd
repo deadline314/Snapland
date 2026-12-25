@@ -5,6 +5,7 @@ signal shutter_requested
 signal cancel_requested
 
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const EDGE := Color("#ddd2b6")
 var photo_title := ""
 var replay := false
@@ -30,13 +31,14 @@ func _ready() -> void:
 	var cancel := Paper.button("取消", func(): cancel_requested.emit(), row)
 	cancel.name = "StoryPhotoCancel"
 	cancel.tooltip_text = "我不拍了"
-	_shutter = Paper.button("快門 · P", func(): shutter_requested.emit(), row)
+	_shutter = Paper.button("", func(): shutter_requested.emit(), row)
 	_shutter.name = "StoryPhotoShutter"
+	Prompts.tell(_shutter, "快門 · P")
 	_shutter.tooltip_text = "把框裡的合照拍下來"
 	if replay:
 		cancel.text = "回到拍貼本"
 		cancel.tooltip_text = "回到原本的照片"
-		_shutter.text = "重拍一次 · P"
+		Prompts.tell(_shutter, "重拍一次 · P")
 		_shutter.tooltip_text = "原本的照片會留著"
 	_shutter.grab_focus()
 	get_viewport().size_changed.connect(_fit)

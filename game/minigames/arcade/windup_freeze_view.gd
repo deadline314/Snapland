@@ -122,7 +122,7 @@ func _dial(up: bool, frozen: bool) -> void:
 	if state.stage == "play" and age(state.word_at) > 0.95:
 		if up: cue(Vector2(400, 368), "按快門！", GOLD)
 		elif frozen and not state.warning and not state.needs_release: cue(Vector2(400, 368), "往右走　→", MINT)
-		elif state.needs_release: cue(Vector2(400, 368), "放開方向鍵", ROSE)
+		elif state.needs_release: cue(Vector2(400, 368), Prompts.words("放開方向鍵"), ROSE)
 
 
 func _track() -> void:

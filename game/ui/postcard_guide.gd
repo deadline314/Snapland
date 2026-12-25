@@ -3,6 +3,7 @@ extends Control
 ## card is projected through the actual camera, not an assumed world compass.
 signal requested
 const Paper = preload("res://game/ui/paper_ui.gd")
+const Prompts := preload("res://game/ui/input_prompts.gd")
 const Stops = preload("res://game/story/postcard_stops.gd")
 const Routes = preload("res://game/core/region_routes.gd")
 const ARROWS := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
@@ -84,8 +85,9 @@ func update_nearby(world: Node3D, region: String, delta: float) -> void:
 		_kept = kept
 		action.visible = not active.is_empty()
 		if action.visible:
-			action.text = "R   %s · %s" % ["重拍" if kept else Stops.TYPES[stop.kind], stop.title]
-			action.tooltip_text = "手把 X · 舊的那張還在" if kept else "手把 X"
+			var offer := "   %s · %s" % ["重拍" if kept else Stops.TYPES[stop.kind], stop.title]
+			Prompts.follow(action, func() -> void: action.text = Prompts.cap("photo") + offer)
+			action.tooltip_text = "舊的那張還在" if kept else "拍下這裡，不花錢"
 			_layout()
 	if pinned.is_empty():
 		return
@@ -97,12 +99,12 @@ func update_nearby(world: Node3D, region: String, delta: float) -> void:
 		return
 	_elapsed = 0.0
 	tracker.visible = true
-	var label := "M   " + Routes.title(pinned.region)
+	var label := Prompts.cap("map") + "   " + Routes.title(pinned.region)
 	if region == pinned.region:
 		if _spot.is_empty() or not is_instance_valid(_spot.get("marker")):
 			_spot = world._point_by_id(pinned.anchor)
 		if not _spot.is_empty():
-			var direction := "R" if active == pinned else arrow(world, _spot.position)
+			var direction := Prompts.cap("photo") if active == pinned else arrow(world, _spot.position)
 			if not direction.is_empty(): label = direction + "   " + str(pinned.spot)
 	else:
 		_spot = {}
