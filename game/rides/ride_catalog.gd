@@ -90,7 +90,7 @@ const ROWS := {
 		"tint": Color("#9fe870"), "height": 15.5, "aim": Vector3(0, 5.0, 0), "guest": 1, "person": "yelaoshi", "landmark": true,
 	},
 	"hotel_lift": {
-		"zone": "hotel", "name": "故障電梯", "sound": "lift", "rig": "tower", "skin": "lift", "standing": true, "at": Vector2(-14, 103), "radius": 4.0,
+		"zone": "hotel", "name": "故障電梯", "sound": "lift", "rig": "tower", "skin": "lift", "standing": true, "at": Vector2(7, 84), "radius": 4.0,
 		"gate": Vector3(0, 0, 4.4), "booth": Vector3(3.3, 0, 3.6), "block": [Rect2(-1.9, -1.9, 3.8, 3.8)],
 		"tint": Color("#8fe0c0"), "height": 15.5, "aim": Vector3(0, 5.0, 0), "guest": 1, "person": "ade", "landmark": true,
 	},

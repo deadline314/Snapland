@@ -558,6 +558,11 @@ func _check_reachability(world: Node) -> void:
 		if float(IslandLayout.RideCatalog.ROWS[ride_id].radius) <= 0.0: continue
 		var gate: Vector3 = IslandLayout.RideCatalog.gate_point(ride_id)
 		_check(_near(around, columns, rows, Vector2(gate.x, gate.z) - bounds.position, 1.6), "%s can be walked to from the plaza" % ride_id)
+	# The lift is as tall as the hotel is deep: south of it, it would hide the hotel (ART-156).
+	var lift: Dictionary = IslandLayout.RideCatalog.ROWS.hotel_lift
+	var hotel: Rect2 = DistrictSites.SITES.hotel.claim
+	hotel.position += Vector2(DistrictSites.SITES.hotel.at.x, DistrictSites.SITES.hotel.at.z)
+	_check(lift.at.x - lift.radius > hotel.end.x or lift.at.x + lift.radius < hotel.position.x, "the hotel lift stands beside the hotel, not in front of it")
 	# Counter-examples: open sea and a pond are never reached.
 	_check(not _near(reached, columns, rows, Vector2(-40, -178) - bounds.position, 1.5) and not _near(reached, columns, rows, Vector2(-41, -30) - bounds.position, 1.5), "the walk does not cross open water or a pond")
 	# The lookout deck is a ledge: the only way up is its ramp from the west.
