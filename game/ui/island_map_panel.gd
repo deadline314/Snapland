@@ -103,6 +103,17 @@ class MapSurface extends Control:
 	var next := Vector3.INF
 	## Where an island event happens (the fireworks lookout): {"center", "radius"}.
 	var event_area: Dictionary = {}
+	## Districts whose gate is still shut.
+	var closed: Array = []
+	## {region or "ride:<id>": the picture on its card}, as they come from the disk.
+	var pictures: Dictionary = {}
+	## Where the districts' cards and the rides' stickers lie: {id: Rect2}.
+	var cards: Dictionary = {}
+	var slips: Dictionary = {}
+	## Rides whose name found no room at the last drawing.
+	var unnamed: PackedStringArray = []
+	## What the names on the chart have to keep clear of.
+	var _written: Array[Rect2] = []
 	var walk_chart := Rect2()
 	var station_index := Rect2()
 	var region_overview := Rect2()
@@ -131,6 +142,7 @@ class MapSurface extends Control:
 			plot.size.y -= 24.0 * _unit
 		_scale = maxf(0.0, minf(plot.size.x / bounds.size.x, plot.size.y / bounds.size.y))
 		_origin = plot.get_center() - bounds.get_center() * _scale
+		_settle()
 		queue_redraw()
 
 	func project(point: Vector3) -> Vector2:
@@ -182,8 +194,7 @@ class MapSurface extends Control:
 		draw_polyline(coast, INK, 1.6 * _unit, true)
 		for region: String in DistrictSites.regions():
 			var plot := district_plot(region)
-			draw_rect(plot, (DistrictSites.SITES[region].ground as Color).lerp(SHORE, 0.62))
-			draw_rect(plot, INK, false, 1.4 * _unit)
+			draw_rect(plot, Color(SHORE, 0.55))
 		for pond: Vector3 in IslandLayout.PONDS:
 			draw_circle(_project_xz(Vector2(pond.x, pond.y)), pond.z * _scale, WATER, true, -1.0, true)
 		# Lanes first, then the coastal loop, then the promenade on top.
@@ -208,55 +219,140 @@ class MapSurface extends Control:
 			draw_rect(Rect2(_project_xz(deck.position), deck.size * _scale), PLAZA)
 		var font := Paper.font()
 		draw_string(font, plaza + Vector2(8, 4) * _unit, "廣場", HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(12.0 * _unit), Paper.PAPER)
-		for region: String in DistrictSites.regions():
-			var plot := district_plot(region)
-			draw_string(font, plot.position + Vector2(3, 13) * _unit, str(SHORT_NAMES.get(region, "")), HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(11.0 * _unit), Paper.TEAL)
 
 	## A district's own ground in chart pixels.
 	func district_plot(region: String) -> Rect2:
 		var claim := DistrictSites.world_rect(region, "claim")
 		return Rect2(_project_xz(claim.position), claim.size * _scale)
 
+	## Where the districts' cards and the rides' stickers lie: a card on its own ground,
+	## a sticker beside its ride, moved over when something already lies there.
+	func _settle() -> void:
+		cards.clear()
+		slips.clear()
+		var room := walk_chart.grow(-4.0 * _unit)
+		if _scale <= 0.0 or room.size.x <= 0.0 or room.size.y <= 0.0: return
+		var tiny := _scale < 1.05 * _unit
+		for region: String in DistrictSites.regions():
+			var plot := district_plot(region)
+			var high := clampf(plot.size.y, 18.0 * _unit, 26.0 * _unit) if tiny else clampf(plot.size.y + 4.0 * _unit, 36.0 * _unit, 58.0 * _unit)
+			var extent := Vector2(high * 0.8, high)
+			var card := Rect2(plot.get_center() - extent * 0.5, extent)
+			# The name under it stays on the ground too.
+			if not tiny: card.position.y -= 6.0 * _unit
+			cards[region] = card
+		var half := Vector2(9, 11) * _unit * (0.58 if tiny else 1.0)
+		var gap := (0.8 if tiny else 2.0) * _unit
+		for _turn in 40:
+			var still := true
+			for region: String in cards:
+				var card: Rect2 = cards[region]
+				var aside := Vector2.ZERO
+				for other: String in cards:
+					if other != region: aside += _way_out(card.grow(gap), (cards[other] as Rect2).grow(gap)) * 0.5
+				if aside.length() < 0.1: continue
+				still = false
+				card.position = (card.position + aside).clamp(room.position, room.end - card.size)
+				cards[region] = card
+			if still: break
+		for id: String in Rides.ROWS: slips[id] = _free_spot(_project_xz(Rides.ROWS[id].at), half, room, gap)
+
+	## The free place for a slip nearest to `at`, looked for in widening rings.
+	func _free_spot(at: Vector2, half: Vector2, room: Rect2, gap: float) -> Rect2:
+		for ring in 40:
+			for turn in (24 if ring > 0 else 1):
+				var slip := Rect2(at + Vector2.from_angle(TAU * turn / 24.0) * ring * 1.5 * _unit - half, half * 2.0)
+				var taken := func(other: Rect2) -> bool: return other.grow(gap).intersects(slip.grow(gap))
+				if room.encloses(slip) and not cards.values().any(taken) and not slips.values().any(taken): return slip
+		return Rect2(at - half, half * 2.0)
+
+	## The shortest step that takes `moving` off `other`, zero when they are apart.
+	static func _way_out(moving: Rect2, other: Rect2) -> Vector2:
+		if not moving.intersects(other): return Vector2.ZERO
+		var shared := moving.intersection(other).size
+		var side := moving.get_center() - other.get_center()
+		if shared.x < shared.y: return Vector2(shared.x if side.x >= 0.0 else -shared.x, 0)
+		return Vector2(0, shared.y if side.y >= 0.0 else -shared.y)
+
+	## A name in dark ink on its own pale edge, at the first place around `beside` that is
+	## free: under it, else over it, else at its sides or corners. Says whether it found one.
+	func _write_beside(beside: Rect2, words: String, type: int, sides_first := false) -> bool:
+		var font := Paper.font()
+		var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
+		var middle := clampf(beside.get_center().x - wide * 0.5, walk_chart.position.x + 2.0, walk_chart.end.x - wide - 2.0)
+		var level := beside.get_center().y + type * 0.36
+		var under := beside.end.y + type + _unit
+		var over := beside.position.y - 4.0 * _unit
+		var right := beside.end.x + 4.0 * _unit
+		var left := beside.position.x - wide - 4.0 * _unit
+		var sides: Array[Vector2] = [Vector2(right, level), Vector2(left, level)]
+		var tries: Array[Vector2] = [Vector2(middle, under)]
+		if sides_first: tries.append_array(sides)
+		tries.append(Vector2(middle, over))
+		if not sides_first: tries.append_array(sides)
+		for height: float in [under, over]: tries.append_array([Vector2(beside.position.x, height), Vector2(beside.end.x - wide, height)])
+		for at in tries:
+			var label := Rect2(at - Vector2(0, type * 0.86), Vector2(wide, type * 1.02))
+			if not walk_chart.encloses(label) or _written.any(func(other: Rect2) -> bool: return other.intersects(label)): continue
+			_written.append(label)
+			draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, ceili(4.0 * _unit), Color(Paper.TICKET, 0.85))
+			draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.INK)
+			return true
+		return false
+
+	## Every district as a small photo of itself: its own backdrop until the player has
+	## printed a sticker there, dimmed and locked while its gate is shut.
+	func _draw_districts() -> void:
+		var type := ceili((13.0 if _scale > 1.4 * _unit else 11.0) * _unit)
+		_written.clear()
+		for region: String in cards: _written.append(cards[region])
+		for id: String in slips: _written.append(slips[id])
+		var turn := 0
+		for region: String in cards:
+			var card: Rect2 = cards[region]
+			var shut: bool = region in closed
+			turn += 1
+			draw_set_transform(card.get_center(), 0.05 if turn % 2 == 0 else -0.05)
+			var print_area := Rect2(-card.size * 0.5, card.size)
+			draw_rect(Rect2(print_area.grow(2.0 * _unit).position + Vector2(1, 2) * _unit, print_area.size + Vector2.ONE * 4.0 * _unit), Paper.SHADOW)
+			draw_rect(print_area.grow(2.0 * _unit), Paper.TICKET)
+			if pictures.has(region): draw_texture_rect(pictures[region], print_area, false, Color(0.58, 0.56, 0.66) if shut else Color.WHITE)
+			else: draw_rect(print_area, DistrictSites.SITES[region].ground)
+			if shut: Collage.glyph(self, "lock", Vector2.ZERO, Color.WHITE, card.size.y / 24.0)
+			draw_set_transform(Vector2.ZERO)
+		for region: String in cards: _write_beside((cards[region] as Rect2).grow(3.0 * _unit), str(SHORT_NAMES.get(region, "")), type)
+
 	## Every ride has a place for its sticker on the map: dashed until the player
 	## pastes one, then the newest picture taken there.
 	func _draw_rides() -> void:
-		var font := Paper.font()
 		var type := ceili((13.0 if _scale > 1.4 * _unit else 11.0) * _unit)
-		var written: Array[Rect2] = []
 		# On the chart of a small window the names would lie on top of each other.
 		var tiny := _scale < 1.05 * _unit
-		var half := Vector2(9, 11) * _unit * (0.66 if tiny else 1.0)
-		for id: String in Rides.ROWS:
-			var slip := Rect2(_project_xz(Rides.ROWS[id].at) - half, half * 2.0)
-			var picture := _newest_from("ride:" + id)
+		unnamed.clear()
+		for id: String in slips:
+			var slip: Rect2 = slips[id]
+			var place := _project_xz(Rides.ROWS[id].at)
+			if slip.get_center().distance_to(place) > 5.0 * _unit:
+				draw_line(slip.get_center(), place, INK, 1.4 * _unit, true)
+				draw_circle(place, 2.2 * _unit, INK)
+		for id: String in slips:
+			var slip: Rect2 = slips[id]
 			if Progress.ride_whole(id):
 				draw_rect(slip.grow(2.0 * _unit), Paper.TICKET)
-				if picture != null: draw_texture_rect(picture, slip, false)
+				if pictures.has("ride:" + id): draw_texture_rect(pictures["ride:" + id], slip, false)
 				else: draw_rect(slip, Rides.ROWS[id].tint)
 			else:
 				draw_rect(slip, Color(Paper.TICKET, 0.75))
 				Collage.dashes(self, slip, Paper.GOLD)
 				Collage.glyph(self, "camera", slip.get_center(), Color(Paper.GOLD, 0.8), (0.9 if tiny else 1.3) * _unit)
-			if tiny: continue
-			var words := str(Rides.ROWS[id].name)
-			var wide := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
-			var at := Vector2(clampf(slip.get_center().x - wide * 0.5, walk_chart.position.x + 2.0, walk_chart.end.x - wide - 2.0), slip.end.y + 12.0 * _unit)
-			var label := Rect2(at - Vector2(0, type), Vector2(wide, type * 1.2))
-			# Two rides side by side: the second name goes above its slip.
-			if written.any(func(other: Rect2) -> bool: return other.intersects(label)):
-				at.y = slip.position.y - 4.0 * _unit
-				label.position.y = at.y - type
-				if written.any(func(other: Rect2) -> bool: return other.intersects(label)): continue
-			written.append(label)
-			draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, ceili(4.0 * _unit), Color(Paper.TICKET, 0.85))
-			draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, type, Paper.INK)
+			if tiny or not _write_beside(slip.grow(2.0 * _unit), str(Rides.ROWS[id].name), type, true): unnamed.append(id)
 
-	static func _newest_from(source: String) -> Texture2D:
-		for index in range(Progress.prints.size() - 1, -1, -1):
-			if Progress.prints[index].source == source: return StickerMachine.thumbnail(str(Progress.prints[index].frame))
-		return null
+	func show_picture(small: Texture2D, place: String) -> void:
+		pictures[place] = small
+		queue_redraw()
 
 	func _draw_markers() -> void:
+		_draw_districts()
 		_draw_rides()
 		if not event_area.is_empty():
 			_draw_event(project(event_area.center), float(event_area.radius) * _scale)
@@ -458,6 +554,7 @@ func _ready() -> void:
 	_station_style = _map_button_style(false, true)
 	_selected_station_style = _map_button_style(true, true)
 	_add_destination_buttons()
+	_picture_places()
 
 	var detail := PanelContainer.new()
 	_detail_panel = detail
@@ -520,6 +617,7 @@ func _legend_words(brief: bool) -> String:
 	if not thief_area.is_empty(): words.append("紅圈：怪盜在這附近")
 	if not errand_marks.is_empty() or not next.is_empty(): words.append("小旗：下一步" if brief else "小旗：下一步要去的地方")
 	if not event_area.is_empty(): words.append("金十字：島上活動")
+	if not brief and not _canvas.closed.is_empty(): words.append("鎖頭：還進不去")
 	return "　".join(words)
 
 func _add_destination_buttons() -> void:
@@ -590,6 +688,21 @@ func _fetch(path: String, give: Callable) -> void:
 	else:
 		_reading.append([path, give])
 		set_process(true)
+
+## The newest sticker of every district and ride for the chart, and the district's own
+## backdrop where there is none yet.
+func _picture_places() -> void:
+	for region: String in DistrictSites.regions():
+		var threshold := RegionRoutes.threshold(region) if RegionRoutes.supports(region) else 0
+		if _normal_count < threshold: _canvas.closed.append(region)
+		var own := _newest_print("zone", region)
+		_fetch(own if FileAccess.file_exists(own) else Stamps.ART % ("bg_" + region), _canvas.show_picture.bind(region))
+	for id: String in Rides.ROWS: _fetch(_newest_print("source", "ride:" + id), _canvas.show_picture.bind("ride:" + id))
+
+func _newest_print(field: String, value: String) -> String:
+	for index in range(Progress.prints.size() - 1, -1, -1):
+		if str(Progress.prints[index].get(field, "")) == value: return str(Progress.prints[index].frame)
+	return ""
 
 func _process(_delta: float) -> void:
 	if _reading.is_empty():

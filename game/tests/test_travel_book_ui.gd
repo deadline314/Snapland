@@ -171,7 +171,7 @@ func _test_map() -> void:
 				if not canvas.get_global_rect().grow(-8.0).encloses(target.get_global_rect()): selection_fits=false
 				for other in all_gates:
 					if other!=target and target.get_global_rect().intersects(other.get_global_rect()): selection_fits=false
-		_check_map_names(canvas, all_stops, all_gates, viewport_size)
+		await _check_map_names(canvas, all_stops, all_gates, viewport_size)
 		_check(gate_copy_fits,"future gate labels fit their actual font and target at %dx%d" % [viewport_size.x,viewport_size.y])
 		_check(selection_fits,"selecting every future gate keeps map details and return visible at %dx%d" % [viewport_size.x,viewport_size.y])
 		var station_details_fit := true
@@ -214,6 +214,20 @@ func _check_map_names(canvas: Control, stops: Array[Button], gates: Array[Button
 		var whole := RegionRoutes.title(str(gate.name).trim_prefix("MapGate_"))
 		if gate.text != whole and (window.x > 1100 or not whole.contains(gate.text)): wrong.append(gate.text)
 	_check(wrong.is_empty(), "the map calls every stall and district what its sign says at %s: %s" % [at, ", ".join(wrong)])
+	var touching := PackedStringArray()
+	var pieces: Array = canvas.cards.values() + canvas.slips.values()
+	var places: Array = canvas.cards.keys() + canvas.slips.keys()
+	for one in pieces.size():
+		if not canvas.walk_chart.encloses(pieces[one]): touching.append(places[one] + " outside")
+		for two in range(one + 1, pieces.size()):
+			if (pieces[one] as Rect2).intersects(pieces[two]): touching.append(places[one] + "+" + places[two])
+	_check(canvas.cards.size() == 10 and canvas.slips.size() == 11 and touching.is_empty(), "ten districts and eleven rides lie apart on the chart at %s: %s" % [at, ", ".join(touching)])
+	if window.x > 1100:
+		canvas.unnamed.clear()
+		canvas.queue_redraw()
+		await _frames(2)
+		_check(canvas.unnamed.is_empty(), "every ride's name is written beside it at %s: %s" % [at, ", ".join(canvas.unnamed)])
+	_check(canvas.closed.size() == 10, "every district is locked for a player without stickers at " + at)
 
 func _open_map_from_ticket() -> void:
 	_main._show_ticket()
