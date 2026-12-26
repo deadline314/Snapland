@@ -31,6 +31,7 @@ const MIRROR := 3.2
 const ROOMY := 50.0
 ## The photo taken from afar, so it shows which ride this is; the others stay close.
 const WIDE_SHOT := 1
+const PhotoSky := preload("res://game/rides/photo_sky.gd")
 const LENS_ANGLE := 40.0
 ## Seconds before a flash in which a pose counts.
 const POSE_WINDOW := 2.2
@@ -613,6 +614,7 @@ func _open_shutter() -> void:
 	_flash.light_specular = 0.3
 	_flash.hide()
 	_lens.add_child(_flash)
+	_lens.add_child(PhotoSky.sheet(str(Catalog.ROWS[active].zone), str(world.active_time_phase), absi(active.hash()) % 89))
 	var night: Environment = _booth.world_3d.environment
 	if night != null:
 		_lens.environment = night.duplicate()
