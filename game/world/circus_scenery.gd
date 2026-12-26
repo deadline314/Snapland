@@ -496,6 +496,7 @@ func _console(at: Vector3, title: String, id: String, trim: Color, in_photo := f
 	var bank := foyer_glass if in_photo else monitors
 	bank.pane(glass_at.origin, Vector2(0.82, 0.82), glass_at.basis, Color("#dbe8ee"), ColdKit._chance(at), id)
 	var label: Label3D = world._label(title, at + Vector3(0, 2.44, -0.13), 40, Props.COLD)
+	label.set_meta(&"stand_sign", true)
 	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	label.pixel_size = 0.0068
 	label.outline_size = 0

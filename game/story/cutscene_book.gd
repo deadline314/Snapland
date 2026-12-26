@@ -24,10 +24,13 @@ extends RefCounted
 ##   still: share of the shot (0..1) that reduced motion shows, default 0.5
 ##   cues: things that happen, each {"at": seconds (default 0), ...}:
 ##     phase: "night"...; "" gives the player's own hour back
+##     stalls: 0..1 of the light on the names over the stalls: turned down they leave the
+##       picture to the district's own machine and ride; it comes up slowly, and back by itself
 ##     lamps: 0..1 of the island's lamps; walker: whether the player is in sight
 ##     rides: {id: {power, crowd, clock}} (RideHost.stage); {} is the ride as the save has it
 ##     gone: [node names] of the park that are not there for the rest of the film
-##     cast: [{id, who, at, pose, to, left, shade}] people put in the picture (CutsceneStage)
+##     cast: [{id, who, at, pose, to, left, shade, lit}] people put in the picture (CutsceneStage);
+##       lit: 0..1 of a lamp turned on them
 ##     pose: {cast id: pose}; leave: [cast ids]
 ##     firework: {at: [x, y, z], colour: "#rrggbb", kind: peony|ring|willow, rise: metres}
 ##     music: an AudioDirector context; hush: true stops the music, false lets it in
@@ -51,7 +54,7 @@ const CREDITS := "ending:credits"
 const ENTERS := ["cut", "fade", "flash"]
 const EASES := ["both", "in", "out", "none"]
 const ENDS := ["walker", "print", "dark"]
-const CUES := ["at", "phase", "lamps", "walker", "rides", "gone", "cast", "pose", "leave", "firework", "music", "hush", "sfx", "say", "title", "pass", "snap"]
+const CUES := ["at", "phase", "lamps", "walker", "rides", "gone", "cast", "pose", "leave", "stalls", "firework", "music", "hush", "sfx", "say", "title", "pass", "snap"]
 const SHOT := ["note", "seconds", "enter", "look", "yaw", "pitch", "away", "height", "ease", "around", "home", "still", "cues"]
 ## Characters somebody reads in a second, and the time to notice a line at all.
 const READING := 7.0
@@ -168,6 +171,7 @@ static func _check_cue(cue: Dictionary, length: float) -> PackedStringArray:
 		if key not in CUES: faults.append("unknown cue '%s'" % key)
 	var at := float(cue.get("at", 0.0))
 	if at < 0.0 or at >= length: faults.append("a cue at %.1f s is outside the shot" % at)
+	if cue.has("stalls") and (not _number(cue.stalls) or float(cue.stalls) < 0.0 or float(cue.stalls) > 1.0): faults.append("the stalls need a share from 0 to 1")
 	for id: String in cue.get("rides", {}):
 		if not RideCatalog.ROWS.has(id): faults.append("unknown ride '%s'" % id)
 	for actor: Dictionary in cue.get("cast", []):
