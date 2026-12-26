@@ -478,6 +478,14 @@ func _draw_word() -> void:
 	Caption.draw(pen, word_anchor + Vector2(0, rise), word, 54, good, elapsed, reduced_motion, fade)
 
 
+## The space the feedback word takes up now; empty when there is none.
+func word_box() -> Rect2:
+	var word := str(state.get("word", ""))
+	var elapsed := age(float(state.get("word_at", -99.0)))
+	if word.is_empty() or elapsed < 0.0 or elapsed > WORD_SECONDS: return Rect2()
+	return Caption.box(word_anchor + Vector2(0, -9), word, 54)
+
+
 func _draw_ready_banner() -> void:
 	var stage_time := float(state.get("stage_time", 0.0))
 	var total := float(state.get("ready_seconds", 2.4))

@@ -5,8 +5,17 @@ extends SubViewport
 ## more pass over the flat picture, because rooms in 3D are not drawn again.
 
 const Sheet = preload("res://game/ui/photo_sheet.gd")
+const Framing = preload("res://game/photo/photo_framing.gd")
+const Finder = preload("res://game/photo/player_finder.gdshader")
+const Guest = preload("res://game/minigames/arcade/arcade_guest.gd")
+## The small map on which the camera looks for the player.
+const MAP := Vector2i(160, 90)
 
+## What the last close picture showed, in design coordinates.
+var framed := Rect2()
+var found := Rect2()
 var _canvas := RID()
+var _finder: ShaderMaterial
 
 
 func _init() -> void:
@@ -44,11 +53,82 @@ func aim(subject: Control) -> void:
 
 
 ## The picture as this frame shows it; null when `subject` went away meanwhile.
-func shoot(subject: Control) -> Image:
+## A close one looks for the player first, which takes one frame more.
+func shoot(subject: Control, close := false) -> Image:
+	if close:
+		framed = await _frame(subject)
+		if not is_inside_tree() or not is_instance_valid(subject): return null
 	aim(subject)
+	if close: _narrow(subject, framed)
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	return get_texture().get_image() if is_inside_tree() and is_instance_valid(subject) else null
+
+
+## What goes into a close picture of this round (photo_framing.gd).
+func _frame(subject: Control) -> Rect2:
+	var hero: Rect2 = subject.photo_hero()
+	if not hero.has_area():
+		var view: Control = subject.photo_view()
+		if view != null: hero = await _find(subject, view)
+		if not is_inside_tree() or not is_instance_valid(subject): return Framing.FIELD
+	found = hero
+	return Framing.close_up(hero, subject.photo_place(), subject.photo_words_box(), not subject.photo_place_known())
+
+
+## Point at one part of the field only, drawn at full size instead of enlarged.
+func _narrow(subject: Control, part: Rect2) -> void:
+	var drawn: Transform2D = subject.design_transform()
+	var factor := size.y / part.size.y
+	var picture := Vector2i(Framing.FIELD.size * (size.y / Framing.FIELD.size.y))
+	if size != picture and size.x > picture.x: size = picture
+	var layer := subject.get_canvas_layer_node()
+	var screen := subject.get_viewport()
+	var into := screen.get_final_transform() * (layer.get_final_transform() if layer != null else screen.canvas_transform) * drawn
+	# The field point under each pixel stays the same whatever lies between.
+	global_canvas_transform = Transform2D(0.0, Vector2.ONE * factor, 0.0, -part.position * factor) * into.affine_inverse() * screen.get_final_transform()
+
+
+## Where the player's figure stands on the screen right now, in design coordinates.
+## The game does not have to know: every arcade view draws the same card
+## (arcade_guest.gd), and for this one small picture that card is marked.
+func _find(subject: Control, view: Control) -> Rect2:
+	if _finder == null:
+		_finder = ShaderMaterial.new()
+		_finder.shader = Finder
+		_finder.set_shader_parameter("figure", Vector2(Guest.SIZE))
+	aim(subject)
+	size = MAP
+	var whole := Framing.FIELD
+	var screen := subject.get_viewport()
+	var layer := subject.get_canvas_layer_node()
+	var into := screen.get_final_transform() * (layer.get_final_transform() if layer != null else screen.canvas_transform) * (subject.design_transform() as Transform2D)
+	var factor := MAP.y / whole.size.y
+	global_canvas_transform = Transform2D(0.0, Vector2.ONE * factor, 0.0, Vector2.ZERO) * into.affine_inverse() * screen.get_final_transform()
+	var plain: Array[CanvasItem] = []
+	_plain(view, plain)
+	for item in plain: RenderingServer.canvas_item_set_material(item.get_canvas_item(), _finder.get_rid())
+	render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	for item in plain:
+		if is_instance_valid(item): RenderingServer.canvas_item_set_material(item.get_canvas_item(), item.material.get_rid() if item.material != null else RID())
+	if not is_inside_tree(): return Rect2()
+	var map := get_texture().get_image()
+	map.convert(Image.FORMAT_RGBA8)
+	var bytes := map.get_data()
+	var marks := PackedByteArray()
+	marks.resize(MAP.x * MAP.y)
+	for index in marks.size(): marks[index] = 1 if bytes[index * 4] > 110 else 0
+	var patch := Framing.patch(marks, MAP.x)
+	return Rect2(patch.position * whole.size, patch.size * whole.size)
+
+
+## Everything in the view that is drawn without a material of its own.
+func _plain(item: CanvasItem, into: Array[CanvasItem]) -> void:
+	if not item.visible or item.visibility_layer == Sheet.LAYER: return
+	if item.material == null and not item.use_parent_material: into.append(item)
+	for child in item.get_children(true):
+		if child is CanvasItem: _plain(child, into)
 
 
 ## Give the memory back between rounds.
