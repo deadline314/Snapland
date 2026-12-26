@@ -2,6 +2,8 @@ name: Full available test suite
 
 on:
   push:
+    # A batch is tested once, when it is put together; single branches are not.
+    branches: [main, codex/batch]
     paths:
       - 'design/**'
       - 'pm/**'
