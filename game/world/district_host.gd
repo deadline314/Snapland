@@ -21,6 +21,7 @@ extends Node
 ## sleep beyond DORMANT_RADIUS. A district that fails to build is logged, its
 ## gate shows that it is closed for repairs, and the rest of the park runs on.
 
+const ColdAir := preload("res://game/world/cold_air.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 const RegionRoutes = preload("res://game/core/region_routes.gd")
 const HOME := "welcome"
@@ -192,11 +193,19 @@ func track(at: Vector3, delta: float) -> void:
 ## Mix every district's wanted light into `blend`, which starts as the island's
 ## own: a weighted sum with the island's share, so overlapping bands stay exact.
 func blend_air(blend: Dictionary, keys: Array) -> void:
+	# A gloomy district takes over sooner, or the sunshine outside spills into it.
+	var shares := {}
 	var home := island_share()
+	for region: String in districts:
+		var share := float(weights[region])
+		var wanted := share
+		if region in ColdAir.GLOOMY: wanted = minf(smoothstep(0.0, 0.6, share), share + home)
+		shares[region] = wanted
+		home -= wanted - share
 	for key: String in keys:
 		var mixed: Variant = blend[key] * home
 		for region: String in districts:
-			var share := float(weights[region])
+			var share: float = shares[region]
 			if share > 0.0: mixed += districts[region].air_target[key] * share
 		blend[key] = mixed
 

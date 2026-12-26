@@ -81,8 +81,8 @@ void fragment() {
 	float lantern = dock_glow * dock_shelf * smoothstep(0.09, 0.36, dock) * flecks;
 
 	vec3 water = mix(deep_color.rgb, shallow_color.rgb, shallow);
-	// Past the upkeep line the bay is oil and runoff, not a postcard.
-	float foul = decay_at(p);
+	// Past the upkeep line a little runoff dulls the blue, no more than that.
+	float foul = decay_at(p) * 0.12;
 	float slick = texture(snapland_grime, p * 0.023 + vec2(swell * 0.01)).g;
 	water = mix(water, mix(vec3(0.020, 0.040, 0.048), vec3(0.075, 0.095, 0.088), shallow * (0.55 + slick)), foul);
 	ALBEDO = water * (0.93 + swell * 0.15 - ruffle * 0.07)

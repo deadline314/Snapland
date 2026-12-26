@@ -5,41 +5,50 @@ extends RefCounted
 ## Keys match ParkWorld.AIR_KEYS; missing ones fall back to DAY, then to the
 ## region's own "day".
 
-const DAY := {
+## The places that stay as they were: rain, sickness, under the ground.
+const GLOOMY := ["nightmarket", "hotel", "theatre"]
+const GLOOM_DAY := {
 	"sky": Color("#6d7c86"), "fog": Color("#76858c"), "fog_density": 0.0028, "ambient": Color("#8fa3ad"), "ambient_energy": 0.79,
 	"sun": Color("#dfe6e6"), "sun_energy": 1.35, "glow": 0.10, "saturation": 0.95,
 	"shadow_tint": Color("#24404a"), "light_tint": Color("#fbfaf2"), "tint_strength": 0.27, "contrast": 1.14, "vignette": 0.42,
 }
-const HOURS := {
+const GLOOM_HOURS := {
 	"dawn": {"sky": Color("#4d5b69"), "fog": Color("#5f6a74"), "ambient_energy": 0.65, "sun": Color("#e8b48c"), "sun_energy": 0.95, "glow": 0.14},
 	"noon": {},
 	"dusk": {"sky": Color("#54454a"), "fog": Color("#6a5450"), "ambient": Color("#7d7c8c"), "ambient_energy": 0.61, "sun": Color("#ff9a5e"), "sun_energy": 1.05, "glow": 0.18},
 	"night": {"sky": Color("#0b1119"), "fog": Color("#16222c"), "ambient": Color("#4d6a80"), "ambient_energy": 0.56, "sun": Color("#8fb4d8"), "sun_energy": 0.34, "glow": 0.30, "contrast": 1.2, "vignette": 0.5},
 }
+## Everywhere else: a sunny day out, blue sky and warm light.
+const DAY := {"sky": Color("#8fcdf0"), "fog": Color("#bfe0ea"), "ambient": Color("#c4dcea"), "ambient_energy": 0.95, "sun": Color("#fff2cf"), "sun_energy": 2.0, "fog_density": 0.0014, "glow": 0.08, "saturation": 1.16, "shadow_tint": Color("#3a5a8c"), "light_tint": Color("#fffaf0"), "tint_strength": 0.14, "contrast": 1.05, "vignette": 0.18}
+const HOURS := {
+	"dawn": {"sky": Color("#b9cfe6"), "fog": Color("#f0d2c0"), "ambient": Color("#d8c8d8"), "ambient_energy": 0.8, "sun": Color("#ffcf9c"), "sun_energy": 1.5, "glow": 0.14},
+	"noon": {},
+	"dusk": {"sky": Color("#f09a78"), "fog": Color("#e8a488"), "ambient": Color("#b39ad6"), "ambient_energy": 0.85, "sun": Color("#ffab66"), "sun_energy": 1.8, "shadow_tint": Color("#5a4590"), "glow": 0.2},
+	"night": {"sky": Color("#1c2b52"), "fog": Color("#2a3c66"), "ambient": Color("#7f9ad6"), "ambient_energy": 0.85, "sun": Color("#b4ccff"), "sun_energy": 0.6, "shadow_tint": Color("#26366e"), "glow": 0.36, "contrast": 1.08, "vignette": 0.28},
+}
 const REGIONS := {
-	# The showroom: the one place still lit for the cameras. Too clean on purpose.
+	# The plaza, the first thing anybody sees.
 	"welcome": {
-		"day": {"sky": Color("#9cc9dc"), "fog": Color("#b9cdd0"), "fog_density": 0.0012, "ambient": Color("#cfd6d2"), "ambient_energy": 0.56, "sun": Color("#fff0cc"), "sun_energy": 1.5,
-			"saturation": 1.06, "shadow_tint": Color("#2c4a5c"), "tint_strength": 0.26, "contrast": 1.08, "vignette": 0.26, "glow": 0.08},
-		"dawn": {"sky": Color("#8fa6bd"), "fog": Color("#a9b0b8"), "ambient_energy": 0.44, "sun": Color("#ffc796"), "sun_energy": 1.1},
-		"dusk": {"sky": Color("#a86f63"), "fog": Color("#a87d70"), "ambient": Color("#8d7dba"), "ambient_energy": 0.47, "shadow_tint": Color("#3b2f68"), "sun": Color("#ff9d62"), "sun_energy": 1.2, "glow": 0.18},
-		"night": {"sky": Color("#121c2c"), "fog": Color("#1d2c3c"), "ambient": Color("#6483a3"), "ambient_energy": 0.38, "sun_energy": 0.36, "saturation": 1.0, "glow": 0.3},
+		"day": {"sky": Color("#86cdf2"), "fog": Color("#c3e2ea"), "ambient": Color("#d4e0e4"), "ambient_energy": 0.62, "sun": Color("#fff0cc"), "sun_energy": 1.65, "fog_density": 0.001, "saturation": 1.14, "shadow_tint": Color("#3a5f8a"), "tint_strength": 0.16, "contrast": 1.04, "vignette": 0.16},
+		"dawn": {"sky": Color("#a9c4e4"), "fog": Color("#e4ccc4"), "ambient": Color("#d6ccd8"), "ambient_energy": 0.5, "sun": Color("#ffcb9a"), "sun_energy": 1.25},
+		"dusk": {"sky": Color("#e8a488"), "fog": Color("#e0b09c"), "ambient": Color("#b8a8d8"), "ambient_energy": 0.62, "sun": Color("#ffbc84"), "sun_energy": 1.4, "shadow_tint": Color("#4a3a80"), "glow": 0.18},
+		"night": {"sky": Color("#1a2a50"), "fog": Color("#26385e"), "ambient": Color("#7496c8"), "ambient_energy": 0.48, "sun_energy": 0.44, "saturation": 1.1, "glow": 0.32},
 	},
 	# The island past the upkeep line, between the districts.
 	"wilds": {
-		"day": {"sky": Color("#65757d"), "fog": Color("#6d7b80"), "fog_density": 0.0034, "ambient": Color("#9fb0b6"), "ambient_energy": 0.86, "sun": Color("#efe6cf"), "sun_energy": 2.05, "saturation": 0.92, "shadow_tint": Color("#223c46")},
-		"dusk": {"ambient": Color("#8678ac"), "ambient_energy": 1.16, "shadow_tint": Color("#33295a"), "sun_energy": 1.75, "fog": Color("#4a4148")},
-		"night": {"sky": Color("#0a1018"), "fog": Color("#18242e"), "ambient": Color("#6d8ca6"), "ambient_energy": 0.98, "sun_energy": 0.72, "glow": 0.4, "vignette": 0.44},
+		"day": {"sky": Color("#93cdea"), "fog": Color("#cfe8dc"), "ambient": Color("#d6e6dc"), "ambient_energy": 1.0, "sun": Color("#fff0c0"), "sun_energy": 2.5, "saturation": 1.15, "shadow_tint": Color("#35587a")},
+		"dusk": {"fog": Color("#dca08c"), "ambient": Color("#b49ad8"), "ambient_energy": 1.1, "sun_energy": 2.0},
+		"night": {"ambient": Color("#86a4dc"), "ambient_energy": 1.1, "sun_energy": 0.85},
 	},
 	"harbor": {
-		"day": {"sky": Color("#59686c"), "fog": Color("#61706f"), "fog_density": 0.0048, "ambient": Color("#869a98"), "sun_energy": 1.46, "shadow_tint": Color("#1c3a3a"), "saturation": 0.90},
-		# The sun goes down over open water here: violet shadows, still a cold place.
-		"dusk": {"sky": Color("#7a4a58"), "fog": Color("#5a4459"), "ambient": Color("#8a7a9e"), "ambient_energy": 0.80, "shadow_tint": Color("#38295a"), "tint_strength": 0.34, "sun": Color("#ff9a66"), "sun_energy": 1.2},
-		"night": {"sky": Color("#0c1417"), "fog": Color("#182628"), "ambient": Color("#58747c"), "ambient_energy": 0.70},
+		"day": {"sky": Color("#7fcbe6"), "fog": Color("#bfe4e8"), "ambient": Color("#cfe4e4"), "ambient_energy": 1.15, "sun": Color("#fff1cc"), "sun_energy": 2.6, "fog_density": 0.0018, "shadow_tint": Color("#1f6a80"), "saturation": 1.15},
+		"dusk": {"sky": Color("#c9707a"), "fog": Color("#b07a92"), "ambient": Color("#a48cc0"), "ambient_energy": 0.95, "sun": Color("#ffa066"), "sun_energy": 1.6, "shadow_tint": Color("#4a3580"), "tint_strength": 0.26},
+		"night": {"sky": Color("#14284a"), "fog": Color("#213e5e"), "ambient": Color("#7a9cc4"), "ambient_energy": 0.85},
 	},
 	"candy": {
-		"day": {"sky": Color("#686a70"), "fog": Color("#7f7a80"), "fog_density": 0.0045, "ambient": Color("#9a9ba3"), "sun_energy": 1.60, "shadow_tint": Color("#2e3340"), "light_tint": Color("#fbf7f2"), "saturation": 1.00},
-		"night": {"fog": Color("#271c2a"), "ambient": Color("#5f6478"), "shadow_tint": Color("#231d30")},
+		"day": {"sky": Color("#a9d8f2"), "fog": Color("#f6d6e4"), "ambient": Color("#e6d4e4"), "ambient_energy": 1.0, "sun": Color("#fff2e0"), "sun_energy": 1.9, "fog_density": 0.0016, "shadow_tint": Color("#7a4a8c"), "light_tint": Color("#fff8f6"), "saturation": 1.2},
+		"dusk": {"sky": Color("#f29aa8"), "ambient": Color("#c49ad8"), "ambient_energy": 0.9},
+		"night": {"sky": Color("#2c2352"), "fog": Color("#3e2b5e"), "ambient": Color("#a08cd0"), "ambient_energy": 0.85, "shadow_tint": Color("#3a2a6a")},
 	},
 	# Always night, always raining, whatever the clock says.
 	"nightmarket": {
@@ -50,34 +59,33 @@ const REGIONS := {
 		"night": {"sky": Color("#070914"), "fog": Color("#17162a"), "ambient": Color("#505a84"), "ambient_energy": 1.16, "sun_energy": 0.59, "glow": 0.46},
 	},
 	"circus": {
-		"day": {"sky": Color("#5a5557"), "fog": Color("#645b59"), "fog_density": 0.0036, "ambient": Color("#a49b9e"), "ambient_energy": 1.3, "sun": Color("#f2ebdf"), "sun_energy": 2.9, "shadow_tint": Color("#2b1c22"), "saturation": 0.93, "contrast": 1.22, "vignette": 0.46},
-		"night": {"sky": Color("#0a080a"), "fog": Color("#17100f"), "ambient": Color("#746d78"), "ambient_energy": 0.98, "sun": Color("#b7c4d6"), "sun_energy": 0.5, "vignette": 0.44},
+		"day": {"sky": Color("#8ccbee"), "fog": Color("#f8e6c4"), "ambient": Color("#ece6d2"), "ambient_energy": 1.25, "sun": Color("#fff2d0"), "sun_energy": 3.0, "shadow_tint": Color("#5a4a78"), "tint_strength": 0.08, "saturation": 1.2, "contrast": 1.06},
+		"night": {"sky": Color("#1e1a40"), "fog": Color("#33264e"), "ambient": Color("#9a8cbc"), "ambient_energy": 1.1, "sun_energy": 0.6},
 	},
 	"toy": {
-		"day": {"sky": Color("#6e6d66"), "fog": Color("#7b786c"), "fog_density": 0.0044, "ambient": Color("#97958a"), "sun": Color("#ece3c8"), "sun_energy": 1.75, "shadow_tint": Color("#2f3430"), "saturation": 0.90},
-		"night": {"fog": Color("#2a1d12"), "sky": Color("#120d0a"), "ambient": Color("#8b7869")},
+		"day": {"sky": Color("#8ecdf0"), "fog": Color("#f2e2b4"), "ambient": Color("#e0dcc8"), "ambient_energy": 0.95, "sun": Color("#ffefc0"), "sun_energy": 2.1, "shadow_tint": Color("#4a5a80"), "saturation": 1.2},
+		"night": {"sky": Color("#241f44"), "fog": Color("#4a3a5a"), "ambient": Color("#a898c0"), "ambient_energy": 0.85},
 	},
 	"garden": {
-		"day": {"sky": Color("#2c4038"), "fog": Color("#3c5348"), "fog_density": 0.005, "ambient": Color("#789a88"), "ambient_energy": 0.76, "sun": Color("#cfe0c4"), "sun_energy": 1.38, "shadow_tint": Color("#0f3a30"), "saturation": 1.07, "glow": 0.2},
-		"night": {"sky": Color("#04100d"), "fog": Color("#0c2a24"), "ambient": Color("#3f7d6c"), "glow": 0.42, "sun_energy": 0.38},
+		"day": {"sky": Color("#9adcc8"), "fog": Color("#d4f0c8"), "ambient": Color("#e4f0cc"), "ambient_energy": 1.45, "sun": Color("#fffbd8"), "sun_energy": 3.2, "fog_density": 0.0008, "shadow_tint": Color("#1c7060"), "saturation": 1.18, "glow": 0.14},
+		"night": {"sky": Color("#0a2a2c"), "fog": Color("#14463e"), "ambient": Color("#56a890"), "ambient_energy": 0.8, "sun_energy": 0.45, "glow": 0.42},
 	},
 	"hotel": {
 		"day": {"sky": Color("#5b6963"), "fog": Color("#68766e"), "ambient": Color("#93a79a"), "ambient_energy": 0.83, "sun": Color("#dcebdd"), "sun_energy": 1.38, "shadow_tint": Color("#1f3d33"), "light_tint": Color("#f2fff4"), "saturation": 0.84},
 		"night": {"ambient": Color("#58786c"), "fog": Color("#13231e"), "sky": Color("#080f0d")},
 	},
-	# Above the smog: the second bright place, and the only real sunlight.
+	# High up: the brightest sky of all.
 	"sky": {
-		"day": {"sky": Color("#b9c6cb"), "fog": Color("#c9cfcd"), "fog_density": 0.0024, "ambient": Color("#b7c4cc"), "ambient_energy": 0.95, "sun": Color("#ffe2b0"), "sun_energy": 2.20, "shadow_tint": Color("#33526a"), "tint_strength": 0.3, "saturation": 1.10, "contrast": 1.1, "vignette": 0.3},
-		"dawn": {"sky": Color("#8d9aa8"), "fog": Color("#a3a7aa"), "fog_density": 0.0024, "ambient": Color("#a9b6c4"), "ambient_energy": 0.84, "sun": Color("#ffc48c"), "sun_energy": 1.95, "saturation": 1.08},
-		"dusk": {"sky": Color("#d08450"), "fog": Color("#d8935f"), "sun": Color("#ff9a48"), "sun_energy": 2.75, "ambient": Color("#9c98ae"), "ambient_energy": 0.86},
-		# Clear above the smog, so the moon gets through as well.
-		"night": {"sky": Color("#131d2a"), "fog": Color("#223142"), "ambient": Color("#7b93ae"), "ambient_energy": 0.92, "sun": Color("#a8c6ea"), "sun_energy": 1.05, "glow": 0.34, "contrast": 1.14, "vignette": 0.4},
+		"day": {"sky": Color("#9cd6f4"), "fog": Color("#dceaf0"), "ambient": Color("#cfe0ec"), "ambient_energy": 1.0, "sun": Color("#ffe8b8"), "sun_energy": 2.3, "fog_density": 0.0014, "shadow_tint": Color("#3c6a9c"), "tint_strength": 0.16, "saturation": 1.18, "vignette": 0.16},
+		"dawn": {"sky": Color("#b4c8dc"), "fog": Color("#ead8cc"), "ambient": Color("#c8cfdc"), "ambient_energy": 0.9, "sun": Color("#ffcc98"), "sun_energy": 2.0},
+		"dusk": {"sky": Color("#ec9860"), "fog": Color("#eca874"), "ambient": Color("#ac9cc4"), "ambient_energy": 0.92, "sun": Color("#ffa050"), "sun_energy": 2.75},
+		"night": {"sky": Color("#1a2c50"), "fog": Color("#2c4468"), "ambient": Color("#88a4cc"), "ambient_energy": 0.98, "sun": Color("#b4ccf0"), "sun_energy": 1.1, "glow": 0.34},
 	},
 	"cinema": {
-		"day": {"sky": Color("#45505f"), "fog": Color("#525b66"), "ambient": Color("#94a0b4"), "ambient_energy": 0.98, "sun": Color("#ffe3b8"), "sun_energy": 2.0, "shadow_tint": Color("#1a2a4a"), "saturation": 0.97, "contrast": 1.2},
-		"dawn": {"ambient_energy": 0.84},
-		"dusk": {"ambient": Color("#84839a"), "ambient_energy": 0.82},
-		"night": {"sky": Color("#070a12"), "fog": Color("#111827"), "ambient": Color("#6a7ca4"), "ambient_energy": 1.0, "sun": Color("#a9bfe6"), "sun_energy": 0.5, "vignette": 0.44},
+		"day": {"sky": Color("#8cccf2"), "fog": Color("#cfe0ea"), "ambient": Color("#cdd6e6"), "ambient_energy": 1.1, "sun": Color("#ffe9c0"), "sun_energy": 2.3, "shadow_tint": Color("#3a55a0"), "contrast": 1.06},
+		"dawn": {"ambient_energy": 0.9},
+		"dusk": {"ambient": Color("#b09ad0"), "ambient_energy": 0.95},
+		"night": {"sky": Color("#141f48"), "fog": Color("#22305e"), "ambient": Color("#7f98d0"), "ambient_energy": 1.05, "sun_energy": 0.6},
 	},
 	"theatre": {
 		"day": {"sky": Color("#2a2023"), "fog": Color("#37272a"), "fog_density": 0.005, "ambient": Color("#8a7276"), "ambient_energy": 0.8, "sun": Color("#e8cfc6"), "sun_energy": 1.35, "shadow_tint": Color("#3a0f16"), "light_tint": Color("#fff0ea"), "saturation": 0.93, "contrast": 1.24, "vignette": 0.55, "glow": 0.24},
@@ -92,9 +100,10 @@ const REGIONS := {
 ## hours, so a region that ignores the clock (the market) only lists its own.
 static func air(region: String, phase: String) -> Dictionary:
 	var row: Dictionary = REGIONS.get(region, {})
-	var result := DAY.duplicate()
+	var gloomy := region in GLOOMY
+	var result := (GLOOM_DAY if gloomy else DAY).duplicate()
 	result.merge(row.get("day", {}), true)
-	var hour: Dictionary = HOURS.get(phase, {}) if region != "nightmarket" else {}
+	var hour: Dictionary = (GLOOM_HOURS if gloomy else HOURS).get(phase, {}) if region != "nightmarket" else {}
 	result.merge(hour, true)
 	result.merge(row.get(phase, {}), true)
 	return result

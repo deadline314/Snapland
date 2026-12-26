@@ -67,8 +67,8 @@ void fragment() {
 		meadow = mix(meadow, tint.rgb * (0.40 + tone * 0.12 + blade * 0.05), clamp(amount, 0.0, 1.0));
 	}
 
-	// Watered on a budget: olive, never mint.
-	meadow *= vec3(0.96, 0.74, 0.62);
+	// Fresh and sunny: a warm leaf green, never mint.
+	meadow *= vec3(0.98, 0.94, 0.50);
 
 	// Grass presses down in a small ring around the walker.
 	float pressed = walker_brush(cell, 0.9);
@@ -82,7 +82,8 @@ void fragment() {
 	SPECULAR = 0.2;
 	float worn = decay_at(world_position.xz);
 	// The lawn dies in patches, not along a ruler.
-	worn = smoothstep(0.32, 0.62, worn + (patches - 0.5) * 0.55 * step(0.001, worn) * step(worn, 0.999));
+	// Green all the way out, with dry patches where nobody waters it.
+	worn *= smoothstep(0.60, 0.80, patches) * 0.6;
 	if (worn > 0.0) {
 		vec3 dead = texture(snapland_dead_ground, world_position.xz * 0.085).rgb;
 		// A second, turned sampling breaks the repeat across open ground.

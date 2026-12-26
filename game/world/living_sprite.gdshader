@@ -56,7 +56,7 @@ void vertex() {
 	VERTEX.x += lean * (1.0 - smoothstep(0.0, 0.95, local_uv.y));
 	neglect = 0.0;
 	if (motion_kind == 0) {
-		neglect = decay_at(MODEL_MATRIX[3].xz);
+		neglect = decay_at(MODEL_MATRIX[3].xz) * 0.12;
 		// Foliage rides the shared gust field: a light flutter when calm, a
 		// lean with a faster flutter while a gust front passes over its root.
 		vec2 root = MODEL_MATRIX[3].xz;

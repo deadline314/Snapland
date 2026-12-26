@@ -11,6 +11,8 @@ render_mode diffuse_burley;
 uniform sampler2D surface_art : source_color, repeat_enable, filter_nearest_mipmap;
 uniform float metres = 4.0;
 uniform vec4 tint : source_color = vec4(1.0);
+// A sunny district's own paint over its bare grey, and how much of it.
+uniform vec4 cheer : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 uniform bool unrolled = false;
 uniform float surface_roughness = 0.86;
 uniform float metal = 0.0;
@@ -55,7 +57,12 @@ void fragment() {
 		vec2 along = normalize(vec2(facing.z, -facing.x));
 		at = vec2(dot(art_position.xz, along), -art_position.y);
 	}
-	vec3 albedo = texture(surface_art, at / metres).rgb * tint.rgb * COLOR.rgb * 1.9;
+	vec3 paint = tint.rgb * COLOR.rgb;
+	float most = max(paint.r, max(paint.g, paint.b));
+	float bare = 1.0 - smoothstep(0.12, 0.5, (most - min(paint.r, min(paint.g, paint.b))) / max(most, 0.001));
+	paint = mix(paint, paint * cheer.rgb * 1.5, bare * cheer.a);
+	paint = max(mix(vec3(dot(paint, vec3(0.3, 0.59, 0.11))), paint, 1.0 + 0.45 * cheer.a), vec3(0.0));
+	vec3 albedo = texture(surface_art, at / metres).rgb * paint * 1.9;
 	float roughness = surface_roughness;
 	float specular = 0.25;
 	apply_decay_on(albedo, roughness, specular, world_position, normalize(world_normal), rides ? wear * 0.4 : wear, rusting);

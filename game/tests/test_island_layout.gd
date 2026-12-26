@@ -441,7 +441,8 @@ func _check_planting(world: Node) -> void:
 			kinds[kind] = int(kinds.get(kind, 0)) + 1
 			_check(world_script.tree_site_clear(anchor), "%s at %s stands on open lawn, off paths, courts and the beach" % [kind, anchor])
 	_check(trees >= 120 and trees <= 190, "groves and path-side trees cover the larger island without crowding it (%d trees)" % trees)
-	_check(withered >= 40, "nobody waters the trees outside the line (%d withered)" % withered)
+	# The island is a sunny day out (ART-174): a few bare trees, most in leaf.
+	_check(withered >= 10 and withered * 4 <= trees, "a few trees outside the line are bare, most are in leaf (%d of %d bare)" % [withered, trees])
 	# A withered tree still shows which grove it belonged to.
 	for kind: String in kinds.keys():
 		if not kind.begins_with("wild_"): continue

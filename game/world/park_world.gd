@@ -1106,9 +1106,9 @@ const GRIME_DETAIL := preload("res://assets/world/grime-detail-v1.png")
 
 ## Seven years without upkeep, for engine materials that cannot include
 ## decay.gdshaderinc: a world-space grime layer multiplied over the colour.
-## The welcome showroom is the one region that stays clean.
+## Only the gloomy districts wear it.
 func _weather(material: StandardMaterial3D) -> void:
-	if district.is_empty(): return
+	if district not in ColdAir.GLOOMY: return
 	material.detail_enabled = true
 	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
@@ -1503,7 +1503,7 @@ func _build_land() -> void:
 	sea_material = ShaderMaterial.new()
 	sea_material.shader = WATER
 	# The island ponds lie past the upkeep line.
-	sea_material.set_shader_parameter("water_color", Color("#222f2b"))
+	sea_material.set_shader_parameter("water_color", Color("#2f7f86"))
 	sea_material.set_shader_parameter("stagnant", 1.0)
 	welcome_sea_material = ShaderMaterial.new()
 	welcome_sea_material.shader = WELCOME_BAY_WATER
@@ -1623,9 +1623,9 @@ func _tree(pos: Vector3, seed_value: int, site_checked := false) -> void:
 		key = "ginkgo"
 		tree_height = 4.3
 	tree_height *= 0.94 + fposmod(float(seed_value) * 0.137, 0.14)
-	# Past the upkeep line four trees in five are dead or dying.
+	# Past the upkeep line one tree in six is bare.
 	var spot := Vector2(pos.x, pos.z)
-	if spot.distance_to(IslandScenery.UPKEEP_CENTER) > IslandScenery.WILD_RADIUS and seed_value % 5 != 4:
+	if spot.distance_to(IslandScenery.UPKEEP_CENTER) > IslandScenery.WILD_RADIUS and seed_value % 6 == 4:
 		var withered := "wild_" + ("oak" if key == "ginkgo" else key)
 		if foliage_textures.has(withered): key = withered
 	if _foliage_has(key):
@@ -1736,10 +1736,10 @@ const ACTOR_LIGHT := {
 	"night": Vector4(0.69, 0.80, 1.00, 0.32),
 }
 const FOLIAGE_PHASE_TINT := {
-	"dawn": Color(1.3, 1.18, 1.12),
+	"dawn": Color(0.78, 0.71, 0.67),
 	"noon": Color(1.0, 0.97, 0.90),
-	"dusk": Color(1.55, 1.42, 1.22),
-	"night": Color(1.5, 1.6, 1.8),
+	"dusk": Color(0.73, 0.67, 0.58),
+	"night": Color(0.59, 0.63, 0.71),
 }
 ## Bare bark is far paler paint than leaves, so it needs less help after dark.
 const WITHERED_PHASE_DIM := {"dawn": 0.85, "noon": 1.0, "dusk": 0.7, "night": 0.4}

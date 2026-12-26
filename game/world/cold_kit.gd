@@ -34,6 +34,16 @@ const SURFACES := {
 	"asphalt": ["asphalt", 5.0, 0.7, 0.0], "plates": ["plates", 4.0, 0.45, 0.4],
 }
 
+## What bare stone and bare steel are painted in each sunny district; the gloomy
+## ones (ColdAir.GLOOMY) keep their grey and all of their wear.
+const Air := preload("res://game/world/cold_air.gd")
+const PAINT := {
+	"": [Color("#ffe9c4"), Color("#9fd0d8")], "harbor": [Color("#f0eedc"), Color("#6fb6d6")],
+	"candy": [Color("#ffd3e2"), Color("#9fe0d4")], "toy": [Color("#ffe6a8"), Color("#7cc4e0")],
+	"garden": [Color("#e4f0c4"), Color("#8fd6a8")], "circus": [Color("#ffe4c0"), Color("#f08a7c")],
+	"sky": [Color("#fff0d4"), Color("#8cc8f0")], "cinema": [Color("#ffe0cc"), Color("#9db4f0")],
+}
+
 ## Kinds with no iron in them: they stain and crack, but do not rust.
 const STONE := ["concrete", "asphalt", "brick", "tile", "planks"]
 
@@ -73,7 +83,9 @@ func material(kind: String, unrolled := false) -> Material:
 	made.set_shader_parameter("unrolled", unrolled)
 	made.set_shader_parameter("rusting", 0.12 if kind in STONE else 1.0)
 	# The painted tiles already carry their own wear.
-	made.set_shader_parameter("wear", 0.45)
+	var place := str(world.get("district")) if world.get("district") != null else ""
+	made.set_shader_parameter("wear", 1.5 if place in Air.GLOOMY else 0.45)
+	if PAINT.has(place): made.set_shader_parameter("cheer", PAINT[place][0 if kind in STONE else 1])
 	world.material_cache[key] = made
 	return made
 

@@ -5,8 +5,8 @@ shader_type spatial;
 #include "res://game/world/sea_motion.gdshaderinc"
 #include "res://game/world/decay.gdshaderinc"
 
-uniform vec4 deep : source_color = vec4(0.050, 0.085, 0.090, 1.0);
-uniform vec4 murk : source_color = vec4(0.150, 0.190, 0.155, 1.0);
+uniform vec4 deep : source_color = vec4(0.045, 0.300, 0.430, 1.0);
+uniform vec4 murk : source_color = vec4(0.170, 0.480, 0.480, 1.0);
 uniform vec4 scum : source_color = vec4(0.46, 0.44, 0.36, 1.0);
 uniform vec4 sky_color : source_color = vec4(0.1, 0.13, 0.14, 1.0);
 // The evening sky lying on the water: orange on the crests, rose in between.

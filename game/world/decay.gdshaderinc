@@ -8,6 +8,10 @@ global uniform vec4 snapland_upkeep;
 const vec3 RUST = vec3(0.235, 0.085, 0.035);
 const vec3 DAMP = vec3(0.045, 0.055, 0.055);
 
+// How much of the wear shows. The park is worn and still a sunny day out; a
+// gloomy district asks for more through its own `wear` (see ColdKit).
+const float WEAR_SHOWN = 0.3;
+
 float decay_at(vec2 ground) {
 	return smoothstep(snapland_upkeep.z, snapland_upkeep.w, distance(ground, snapland_upkeep.xy));
 }
@@ -37,7 +41,7 @@ vec2 decay_plane(vec3 position, vec3 normal) {
 // `rusting` is how much of the surface is iron: 1 for plate, near 0 for stone,
 // which only shows a run where something bolted to it bled.
 void apply_decay_on(inout vec3 albedo, inout float roughness, inout float specular, vec3 position, vec3 normal, float strength, float rusting) {
-	float worn = decay_at(position.xz) * strength;
+	float worn = decay_at(position.xz) * strength * WEAR_SHOWN;
 	if (worn <= 0.01) { return; }
 	vec2 plane = decay_plane(position, normal);
 	vec4 near = texture(snapland_grime, plane * 0.21);
