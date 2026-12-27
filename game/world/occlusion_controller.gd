@@ -292,6 +292,11 @@ func register_sign(target: Label3D) -> void:
 	_signs.append(target)
 
 
+## For a sign that moves out of the way by itself: its lettering never fades.
+func release_sign(target: Label3D) -> void:
+	_signs.erase(target)
+
+
 func refresh_signs() -> void:
 	_covering.clear()
 	var frame := {} if resting else _reveal_frame()

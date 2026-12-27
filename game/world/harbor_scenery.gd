@@ -380,8 +380,8 @@ func _build_wrecks() -> void:
 	# Far side of the bay: the ship that brought the cargo, and what slid off it.
 	if ResourceLoader.exists(SHIP_ART): cold.card(SHIP_ART, Vector3(-3.0, -0.9, -19.4), 6.4, 0.0, {"fill": 0.42, "tint": Color("#c3cbc9")})
 	if ResourceLoader.exists(HEAP_ART):
-		cold.card(HEAP_ART, Vector3(15.5, -1.2, -18.8), 7.0, 0.0, {"fill": 0.16, "tint": Color("#a9b3b2")})
-		cold.card(HEAP_ART, Vector3(-19.2, -1.6, -15.4), 6.2, 0.35, {"fill": 0.16, "tint": Color("#97a5a6")}, Rect2())
+		cold.card(HEAP_ART, Vector3(15.5, -1.2, -18.8), 7.0, 0.0, {"fill": 0.16, "tint": Color(1.3, 1.29, 1.24)})
+		cold.card(HEAP_ART, Vector3(-19.2, -1.6, -15.4), 6.2, 0.35, {"fill": 0.16, "tint": Color(1.24, 1.25, 1.22)}, Rect2())
 	for band: Array in FOG: cold.haze(Vector3(band[0], band[1], band[2]), Vector2(band[3], band[4]), Color("#55656a"), band[5], Vector2(0.010, 0.006))
 	# Chains that still hold something under the water.
 	for run: Array in [[Vector3(-9.1, 0.3, -5.6), Vector3(-7.3, -0.4, -5.9)], [Vector3(4.05, 0.2, 2.2), Vector3(6.0, -0.4, 3.6)], [Vector3(15.1, 0.3, -5.2), Vector3(16.6, -0.1, -5.4)], [Vector3(8.6, 0.3, 8.1), Vector3(6.6, 0.3, 6.6)], [Vector3(-15.1, 0.3, -6.4), Vector3(-17.2, -0.2, -7.0)]]:
