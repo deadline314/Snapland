@@ -55,7 +55,6 @@ func _review(id: String,number: int) -> void:
  if station.is_empty():return
  main.world.player.position=station.position+Vector3(0,0.3,0)
  await _until(func():return str(main.world.nearest.get("id",""))==id,id+" nearest")
- var position_before: Vector3=main.world.player.position
  await _key(KEY_E)
  _check(main.modal_kind=="game_info",id+" E opens invite")
  _check(not main.hud.visible,id+" invite hides duplicate park HUD")
@@ -80,26 +79,15 @@ func _review(id: String,number: int) -> void:
    await _click(_button(main.overlay,"輔助挑戰"))
   else:
    await _click(invite.find_child("InviteStart",true,false))
-  await _until(func():return is_instance_valid(main.tutorial_panel),id+" first entry offers lesson")
-  if not is_instance_valid(main.tutorial_panel):return
-  _check(main.session==null and main.tutorial_assist==(number%2==1),id+" lesson retains chosen assistance without starting clock")
-  await _key(KEY_D)
-  _check(main.world.player.position.distance_to(position_before)<0.2,id+" tutorial blocks movement")
-  if number in [1,2]:await _capture(id+"-first-tutorial")
-  await _click(_button(main.tutorial_panel,"關閉"))
-  _check(not progress.has_seen_tutorial(id) and main.session==null,id+" cancel leaves lesson unseen")
-  if number%2==1:
-   await _click(_button(main.overlay,"輔助挑戰"))
-  else:
-   await _click(main.overlay.find_child("InviteStart",true,false))
-  await _until(func():return is_instance_valid(main.tutorial_panel),id+" second lesson")
-  if not is_instance_valid(main.tutorial_panel):return
-  await _click(_button(main.tutorial_panel,"略過"))
  else:
   await _click(invite.find_child("InviteStart",true,false))
  await _until(func():return is_instance_valid(main.session),id+" session starts")
  if not is_instance_valid(main.session):return
  _check(not is_instance_valid(main.tutorial_panel),id+" session has no lesson overlay")
+ _check(progress.has_seen_tutorial(id),id+" counts as learned from the first start")
+ if not returning:
+  await _frames(4)
+  if number!=1:_check(not main.session.lead_line().is_empty(),id+" first round says one short line")
  _check(main.session.game_id==id,id+" correct session")
  if not returning:_check(main.session.assisted==(number%2==1),id+" assistance preserved")
  if number in [1,2,12]:await _capture(id+"-session")

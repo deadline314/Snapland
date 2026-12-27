@@ -79,6 +79,7 @@ static func clean(value: Variant) -> Dictionary:
 
 
 static func key_name(code: int) -> String:
+	if code == KEY_SPACE: return "空白鍵"
 	return OS.get_keycode_string(code)
 
 

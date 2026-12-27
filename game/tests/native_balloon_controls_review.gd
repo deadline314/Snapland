@@ -43,7 +43,7 @@ func _run() -> void:
 	if not OS.get_cmdline_user_args().has("--balloon-routes-only"):
 		if not await _review_pause_and_retry(): return
 	if OS.get_cmdline_user_args().has("--balloon-retry-only"):
-		print("PASS: actual first tutorial and paused/resumed confirmed retry, exact signal-time reset and original0.20-second post-click bound")
+		print("PASS: direct first start and paused/resumed confirmed retry, exact signal-time reset and original0.20-second post-click bound")
 		await main._quit_game()
 		return
 	if not await _drive_route(false): return
@@ -141,15 +141,6 @@ func _launch_from_station(button_text: String) -> bool:
 		await _fail("Station action did not launch game-001: " + button_text)
 		return false
 	if not await _require_live_main("station action completion"): return false
-	if is_instance_valid(main.tutorial_panel):
-		if progress.has_seen_tutorial("game-001") or is_instance_valid(main.session):
-			await _fail("First tutorial did not precede a fresh session");return false
-		for step in 3:
-			if main.tutorial_panel.current_step != step:
-				await _fail("First tutorial skipped a page");return false
-			await _shot("balloon-first-tutorial-%d" % (step + 1))
-			if step < 2 and not await _native_click_button(_find(main.tutorial_panel, "下一步"), "next first lesson page"): return false
-		if not await _native_click_button(_find(main.tutorial_panel, "開始挑戰"), "begin first balloon lesson"): return false
 	var deadline := _wall_deadline(4.0)
 	while is_instance_valid(main) and not is_instance_valid(main.session) and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
@@ -157,6 +148,8 @@ func _launch_from_station(button_text: String) -> bool:
 	if not is_instance_valid(main) or not is_instance_valid(main.session):
 		await _fail("Station action left no active Session")
 		return false
+	if is_instance_valid(main.tutorial_panel) or not progress.has_seen_tutorial("game-001"):
+		await _fail("The round must start at once, without a lesson page, and count as learned");return false
 	active = main.session
 	_wind_pixels_verified = false
 	_case_result.clear()

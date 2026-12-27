@@ -43,6 +43,7 @@ func _run() -> void:
 		return
 	progress.reset_progress()
 	progress.intro_seen = true
+	progress.settings["unlock_all"] = true
 	progress.settings["assist"] = false
 	progress.settings["reduced_motion"] = false
 	progress.settings["time_phase"] = "noon"
@@ -54,7 +55,7 @@ func _run() -> void:
 	await _frames(6)
 	if not await _require_park("opening the first-visit game-002 route"):
 		return
-	if not await _launch_from_first_tutorial():
+	if not await _launch_first_visit():
 		return
 	var standard_session: Control = main.session
 	_ordinary_session_id = standard_session.get_instance_id()
@@ -123,39 +124,31 @@ func _run() -> void:
 	if _progress_state() != _progress_after_earned:
 		_fail("Reloading the isolated save after private practice changed the earned state")
 		return
-	print("PASS: first-visit tutorial, native keyboard Kite play, five center rings/500 and one ordinary+devil+achievement award, real return and achievement UI, isolated-save reload, assisted/reduced private practice with confirmed retry and leave, unchanged progression")
+	print("PASS: first visit starts at once with one short line, native keyboard Kite play, five center rings/500 and one ordinary+devil+achievement award, real return and achievement UI, isolated-save reload, assisted/reduced private practice with confirmed retry and leave, unchanged progression")
 	_guard_active = false
 	# Leaving practice just started the park audio fade. Use Main's shutdown
 	# while the tree is alive so its tweens and streams are released before exit;
 	# Main remains visible throughout the drain, preserving the final park frame.
 	await main._quit_game()
 
-func _launch_from_first_tutorial() -> bool:
+func _launch_first_visit() -> bool:
 	if not await _move_to_kite_station(): return false
 	_key(KEY_E)
 	if not await _wait_until(func() -> bool: return main.modal_kind == "game_info", "native E opens Kite station information"):
 		return false
 	if not await _activate_main_button("開始遊玩", "request the first game-002 play"):
 		return false
-	if not await _wait_until(func() -> bool: return is_instance_valid(main.tutorial_panel) and main.tutorial_panel.visible, "first-visit game-002 tutorial"):
+	if not await _wait_until(func() -> bool: return is_instance_valid(main.session) and main.session.game_id == TARGET_GAME_ID, "first visit launches the real game"):
 		return false
-	if progress.has_seen_tutorial(TARGET_GAME_ID):
-		_fail("First-visit tutorial unexpectedly began in the returning-player state")
+	if is_instance_valid(main.tutorial_panel) or main.session.lead_line().is_empty() or not main.session._lead_wait:
+		_fail("The first visit must start at once and wait with one short line")
 		return false
 	await RenderingServer.frame_post_draw
-	if not main._capture(MAIN_REVIEW_DIR + "/first-visit-tutorial.png"):
-		_fail("Could not capture the actual first-visit tutorial panel")
-		return false
-	var lesson_start := _find(main.tutorial_panel, "開始挑戰") as Button
-	if lesson_start == null:
-		_fail("First-visit tutorial does not expose a real start button")
-		return false
-	if not await _native_click_button(lesson_start, "start from the first-visit lesson"):
-		return false
-	if not await _wait_until(func() -> bool: return is_instance_valid(main.session) and main.session.game_id == TARGET_GAME_ID, "first-visit lesson launches the real game"):
+	if not main._capture(MAIN_REVIEW_DIR + "/first-visit-line.png"):
+		_fail("Could not capture the first-visit line")
 		return false
 	if not progress.has_seen_tutorial(TARGET_GAME_ID):
-		_fail("Starting the real lesson did not persist the tutorial-seen marker")
+		_fail("The first start did not persist the tutorial-seen marker")
 		return false
 	return true
 
@@ -278,6 +271,8 @@ func _capture_kite_route(live: Control, label: String, desired_centers: int) -> 
 	if held_key != 0: _send_key(held_key, false)
 	if boost_held: _send_key(KEY_SPACE, false)
 	if reel_held: _send_key(KEY_SHIFT, false)
+	# The round announces its result a moment after the last ring.
+	if label == "ordinary" and not await _wait_until(func() -> bool: return not _ordinary_result.is_empty(), "result after the last ring"): return false
 	if label == "ordinary" and not captured_gust:
 		_fail("The real " + label + " input route ended without a rendered natural gust sample: " + str(live.kite_model.snapshot()))
 		return false

@@ -1020,6 +1020,7 @@ func _refresh_hud(force: bool = false) -> void:
 		"feedback_width": 540.0 if launch_notice else (240.0 if mode in ["flower_pipes", "sign_balance"] else (420.0 if mode == "kite_rings" else 540.0)),
 		"feedback_anchor": Vector2(640,200) if launch_notice else (SignBalanceViewScript.FEEDBACK_ANCHOR if mode == "sign_balance" else null),
 		"feedback_top": FirstLines.SPOTS.get(mode) if not lead.is_empty() and not launch_notice else null,
+		"feedback_enlarged": FirstLines.ENLARGED.get(mode) if not launch_notice else null,
 		"feedback_color": YELLOW if launch_notice else (PAPER if not lead.is_empty() else feedback_color),
 		"assisted": assisted,
 		"practice": practice_mode,

@@ -65,6 +65,7 @@ func _run() -> void:
 	await process_frame
 	_test_responsive_targets(hud, Vector2(800, 450), true)
 	hud.set_paused(false)
+	await _test_first_line_leaves_the_conditions(hud)
 	host.free()
 	await process_frame
 	if _failures.is_empty() and _checks > 0:
@@ -74,6 +75,26 @@ func _run() -> void:
 		for failure in _failures:
 			push_error("FAIL: " + failure)
 		quit(1)
+
+## 喬座位: with the largest words in an 800 wide window the note stands under the board
+## of conditions and above the guests, and in a normal window where it always stood.
+func _test_first_line_leaves_the_conditions(hud: Control) -> void:
+	var Paper := load("res://game/ui/paper_ui.gd")
+	var Lines := load("res://game/minigames/first_lines.gd")
+	var before: float = Paper.text_scale()
+	Paper.set_text_scale(1.25)
+	var board := Rect2(172, 174, 936, 68)
+	for line: Array in Lines.LINES.bench_swap:
+		# The session says it again every frame.
+		for _again in 3:
+			hud.set_state({"title": "喬座位", "feedback_text": str(line[0]) + (Lines.WAIT_NOTE if line == Lines.LINES.bench_swap[0] else ""), "feedback_top": Lines.TOP, "feedback_enlarged": Lines.ENLARGED.bench_swap})
+			await process_frame
+		var note := hud.get("_feedback") as Control
+		var room := Rect2(note.position, note.size)
+		_check(not room.intersects(board), "the first line leaves the conditions free: %s" % room)
+		_check(room.end.y <= 330.0, "and the guests as well: %s" % room)
+	Paper.set_text_scale(before)
+	hud.call("_layout")
 
 func _test_live_content(hud: Control) -> void:
 	var full_goal := "依照風向和六頂帽子的落點移動，並在帽簷經過手線時接住；連續中心接取可獲得更高成果。"

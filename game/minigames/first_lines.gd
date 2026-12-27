@@ -28,3 +28,6 @@ const SPOTS := {
 	"ribbon_rhythm": TOP, "flower_pipes": Vector2(156, 258), "shadow_alignment": TOP,
 	"bubble_photo": TOP, "bench_swap": TOP, "melody_memory": TOP,
 }
+## With enlarged words a note can grow over what has to be read all the time. There it
+## stands here instead, wide enough for one line: [middle and top edge, width].
+const ENLARGED := {"bench_swap": [Vector2(640, 250), 980.0]}

@@ -149,9 +149,10 @@ func _check_source() -> void:
 ## The rules of the other-space shows, the places of the postcards, the bar over a ride
 ## and over the camera, the toast of the park, the album and the line of hints.
 ## The first lines of a game carry both and the session picks.
+## combat_input.gd is what the fight asks for the name of a key.
 ## localization.gd keeps names of keys that nothing shows any more.
 const TOLD_LATER: Array[String] = ["rift_catalog.gd", "postcard_stops.gd", "postcard_take.gd", "ride_hud.gd", "hand_camera.gd",
-	"island_event_fireworks.gd", "island_event_shower.gd", "field_registry.gd", "localization.gd", "regional_visit.gd", "keepsake_panel.gd", "first_lines.gd"]
+	"island_event_fireworks.gd", "island_event_shower.gd", "field_registry.gd", "localization.gd", "regional_visit.gd", "keepsake_panel.gd", "first_lines.gd", "combat_input.gd"]
 
 
 func _scripts(folder: String) -> Array[String]:

@@ -16,7 +16,7 @@ const CAPS := {
 	"confirm": ["Enter", "A"],
 	"back": ["Esc", "B"],
 	"attack": ["左鍵", "X"],
-	"dodge": ["Space", "A"],
+	"dodge": ["空白鍵", "A"],
 	"shutter": ["Q", "RB"],
 	"page": ["Q E", "LB RB"],
 	"shelf": ["", "LT RT"],
