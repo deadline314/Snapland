@@ -14,6 +14,10 @@ const PLACE := 460.0
 ## More than this is no longer a close picture.
 const LIMIT := 576.0
 const MARGIN := 18.0
+## On a sticker, in shares of the sticker: the player stays this far from its edge, and
+## words need only clear the paper border.
+const SIDE := 0.17
+const RIM := 0.055
 
 
 ## `hero` is empty when nobody was found; then `place`, where things happen, is the middle.
@@ -56,6 +60,40 @@ static func _beside(picture: Rect2, must: Rect2, words: Rect2) -> Rect2:
 			best = other
 			way = corner.distance_to(picture.position)
 	return best
+
+
+## A little more of the field when that lets a sticker of `shape` (width by height) show
+## the player and the words together. Too far apart for a close picture: nothing changes.
+static func for_sticker(shown: Rect2, shape: float, hero: Rect2, words: Rect2) -> Rect2:
+	if not hero.has_area() or not words.has_area() or not shown.grow(0.1).encloses(hero.merge(words)): return shown
+	var tall := hero.merge(words).size.x / (shape * (1.0 - RIM * 2.0)) + 1.0
+	if tall <= shown.size.y or tall > LIMIT: return shown
+	var extent := Vector2(tall * RATIO, tall)
+	return Rect2((shown.get_center() - extent * 0.5).clamp(FIELD.position, FIELD.end - extent), extent)
+
+
+## The part of a photo of size `area` that goes onto a taller or wider sticker, all of
+## it inside the photo. `hero` and `words` are shares of the photo. Without a hero it is
+## the middle. Otherwise it moves just as far as the player needs to stand clear of the
+## edge, and then, if both fit, as far as the words need to be read.
+static func trim(area: Vector2, sheet: Vector2, hero := Rect2(), words := Rect2()) -> Rect2:
+	var part := sheet / maxf(sheet.x / area.x, sheet.y / area.y)
+	var corner := (area - part) * 0.5
+	if not hero.has_area(): return Rect2(corner, part)
+	for axis in 2:
+		var room := maxf(0.0, area[axis] - part[axis])
+		var low: float = hero.position[axis] * area[axis]
+		var high: float = hero.end[axis] * area[axis]
+		var side := part[axis] * SIDE
+		if high - low > part[axis] - side * 2.0: corner[axis] = (low + high - part[axis]) * 0.5
+		else: corner[axis] = clampf(corner[axis], high - part[axis] + side, low - side)
+		if words.has_area():
+			var rim := part[axis] * RIM
+			var least := maxf(0.0, maxf(high, words.end[axis] * area[axis]) - part[axis] + rim)
+			var most := minf(room, minf(low, words.position[axis] * area[axis]) - rim)
+			if least <= most: corner[axis] = clampf(corner[axis], least, most)
+		corner[axis] = clampf(corner[axis], 0.0, room)
+	return Rect2(corner, part)
 
 
 ## The largest connected patch of marks on a small map, as a box in shares of the map.

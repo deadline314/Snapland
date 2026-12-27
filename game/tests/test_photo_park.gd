@@ -345,10 +345,15 @@ func _check_run() -> void:
 	machine.press("close")
 	await _frames(3)
 	var shot := ImageTexture.create_from_image(Image.create(64, 36, false, Image.FORMAT_RGBA8))
-	_main.photo_park.open_shots("welcome", "測試", "game:game-001", [shot, shot, shot, shot])
+	var aside := shot.duplicate() as Texture2D
+	aside.set_meta("hero", Rect2(0.05, 0.3, 0.1, 0.5))
+	_main.photo_park.open_shots("welcome", "測試", "game:game-001", [aside, shot, shot, shot])
 	machine = _main.photo_park.machine
 	_check(machine.phase == "pick" and not machine.foil and _main.modal_kind == "machine", "a minigame's pictures go into the same machine")
+	machine.press("shot1")
+	_check(not machine.work.hero.has_area(), "a picture without a player keeps its middle")
 	machine.press("shot0")
+	_check(machine.work.hero.is_equal_approx(Rect2(0.05, 0.3, 0.1, 0.5)), "the sticker knows where the player is in the picture")
 	machine.press("print")
 	await _frames(3)
 	_check(Progress.prints.size() == 2 and Progress.normal_count() == 0, "a free print never counts as a collected sticker")

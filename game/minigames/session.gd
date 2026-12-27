@@ -2808,6 +2808,11 @@ func photo_hero() -> Rect2:
 	if mode == "hat_catching": return Rect2(float(hat_model.snapshot().get("player_x", 640.0)) - 60.0, 500.0, 120.0, 150.0)
 	return Rect2()
 
+## The drawn player in the older games. Their pictures are framed around the place where
+## things happen, but a sticker (print_sheet.gd) must still not cut the player off.
+func photo_figure() -> Rect2:
+	return presentation.photo_figure() if is_instance_valid(presentation) and presentation.has_method("photo_figure") else Rect2()
+
 ## Where things are happening, the middle of the picture when there is no player in it.
 func photo_place() -> Vector2:
 	if is_instance_valid(presentation) and presentation.has_method("photo_place"): return presentation.photo_place()

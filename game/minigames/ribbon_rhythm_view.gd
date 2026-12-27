@@ -133,6 +133,9 @@ func avatar_bounds_for_pose(pose: String, partner: bool = false) -> Rect2:
 		return PARTNER_AVATAR_RECT
 	return JUMP_AVATAR_RECT if pose == "jump_front" else MAIN_AVATAR_RECT
 
+func photo_figure() -> Rect2:
+	return MAIN_AVATAR_RECT.grow_individual(-40, 0, -40, 0) if avatar_assets_ready() else Rect2()
+
 func available_pose_names() -> Array[String]:
 	return POSE_NAMES.duplicate()
 

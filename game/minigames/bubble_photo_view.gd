@@ -571,6 +571,10 @@ func _draw_status_shape(shape: String, center: Vector2) -> void:
 			pen.draw_circle(center, 7.0, Color("#efbd83"), false, 2.0)
 			pen.draw_line(center + Vector2(-5, 5), center + Vector2(5, -5), Color("#efbd83"), 2.0)
 
+func photo_figure() -> Rect2:
+	var target: Variant = _model_snapshot.get("target_box", Rect2())
+	return _fit_rect(_union_alpha_bounds.size, target) if target is Rect2 and not _avatar_frames.is_empty() else Rect2()
+
 func _draw_character() -> void:
 	if _avatar_frames.is_empty():
 		return
