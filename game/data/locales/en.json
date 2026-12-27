@@ -48,6 +48,10 @@
       "text": "Play the fight intro",
       "source": "播放進戰演出"
     },
+    "settings.combat.help": {
+      "text": "Marks and parts stay the same",
+      "source": "不影響評價和零件"
+    },
     "settings.combat.hint": {
       "text": "None of these change ranks, parts or film.",
       "source": "這三項輔助都不會影響評價、零件和底片。"
@@ -104,6 +108,26 @@
       "text": "On",
       "source": "開"
     },
+    "settings.listen": {
+      "text": "Listen",
+      "source": "聽聽看"
+    },
+    "speed.slow": {
+      "text": "Slow",
+      "source": "慢"
+    },
+    "speed.normal": {
+      "text": "Normal",
+      "source": "普通"
+    },
+    "speed.fast": {
+      "text": "Fast",
+      "source": "快"
+    },
+    "settings.text_sample": {
+      "text": "Words come out at this size and speed. Pick what is comfortable for you.",
+      "source": "字會用這個大小和速度跑出來，你看得舒服就好。"
+    },
     "settings.locale": {
       "text": "Interface language",
       "source": "介面語言"
@@ -113,8 +137,8 @@
       "source": "文字風格"
     },
     "settings.audio.title": {
-      "text": "Audio and text speed",
-      "source": "音訊與文字速度"
+      "text": "Volume",
+      "source": "音量"
     },
     "settings.master_volume": {
       "text": "Master volume",

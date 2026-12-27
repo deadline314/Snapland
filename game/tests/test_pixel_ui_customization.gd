@@ -111,18 +111,30 @@ func _run() -> void:
 	_check(settings_changes.is_empty(),"opening settings reads existing values without saving or emitting Progress.changed")
 	Progress.changed.disconnect(count_setting_changes)
 	_check(settings.tabs.size()==6 and settings.tabs.has_all(["audio", "play", "combat", "display", "controls", "text"]),"settings expose exactly Audio, Play, Combat, Display, Controls, and Language and Text categories")
-	_check(settings.content.find_child("Value_master_volume",true,false)!=null and settings.content.find_child("Value_reduced_motion",true,false)==null,"audio category keeps volume and text speed together")
+	_check(settings.content.find_child("Value_master_volume",true,false)!=null and settings.content.find_child("Value_reduced_motion",true,false)==null,"audio category keeps the volumes together")
 	settings._show_category("text")
 	_check(settings.tabs["text"].button_pressed and settings.content.find_child("Value_locale",true,false)!=null and settings.content.find_child("Value_font_style",true,false)!=null,"text category exposes locale and font style choices with its fixed tab selected")
-	settings._show_category("display")
+	_check(settings.content.find_child("Value_text_speed",true,false)!=null and settings.content.find_child("TextSampleLine",true,false)!=null,"text speed sits with the other text settings, over a line that shows it")
 	var scale_slider := settings.content.find_child("Value_ui_scale",true,false) as HSlider
 	_check(scale_slider!=null and scale_slider.min_value==1.0 and scale_slider.max_value==1.25,"text size uses the supported readable range")
 	if scale_slider!=null:
 		scale_slider.value=1.25
 		_check(is_equal_approx(float(Progress.settings.ui_scale),1.25),"text size control saves the changed value")
+	var speed_slider := settings.content.find_child("Value_text_speed",true,false) as HSlider
+	var spoken := settings.content.find_child("TextSampleLine",true,false) as Label
+	if speed_slider!=null and spoken!=null:
+		spoken.visible_characters=-1
+		speed_slider.value=2.0
+		_check(spoken.visible_characters==0,"a new speed says the sample line again")
+		_check((settings.content.find_child("Readout_text_speed",true,false) as Label).text=="快","the speed is a word, not a number")
+		speed_slider.value=1.0
+	settings._show_category("audio")
+	_check(settings.content.find_child("Listen_sfx_volume",true,false) is Button and settings.content.find_child("Listen_ambience_volume",true,false) is Button,"the sound effects and the park can be heard from the page")
 	settings._show_category("play")
 	var motion_toggle := settings.content.find_child("Value_reduced_motion",true,false) as CheckButton
 	if motion_toggle!=null:
+		await _frames(2)
+		_check(motion_toggle.words()==["關","開"] and motion_toggle.get_theme_icon("checked").get_size().x>=motion_toggle.cell().x*2.0,"a switch keeps room for both words")
 		motion_toggle.button_pressed=true
 		_check(bool(Progress.settings.reduced_motion),"reduced-motion control saves its value")
 	settings._show_category("controls")

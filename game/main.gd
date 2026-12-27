@@ -4812,7 +4812,8 @@ func _adapt_open_menu() -> void:
 	if header!=null:
 		header.custom_minimum_size.y=(40.0 if compact else 56.0)/scale_factor
 		# The tabs and lines on the pages already say which part of the album this is.
-		header.visible=not _on_album_pages()
+		# Large text in a small window needs the line for the settings themselves.
+		header.visible=not (_on_album_pages() or modal_kind=="settings" and compact)
 	if footer!=null: footer.custom_minimum_size.y=0.0 if footer.get_child_count()==0 else (44.0 if compact else 64.0)/scale_factor
 	var menu_margin := overlay.find_child("AdaptiveMenuMargin",true,false) as MarginContainer
 	if menu_margin!=null:

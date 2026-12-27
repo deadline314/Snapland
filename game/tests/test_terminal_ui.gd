@@ -170,7 +170,7 @@ func _check_fit() -> void:
 			await _frames(8)
 			_check_on_screen(panel, window)
 			if panel == "settings":
-				for tab: String in ["play", "display", "controls", "text"]:
+				for tab: String in ["play", "combat", "display", "controls", "text"]:
 					(_main.overlay.find_child("SettingsTab_" + tab, true, false) as Button).pressed.emit()
 					await _frames(6)
 					_check_on_screen("settings " + tab, window)
