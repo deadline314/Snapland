@@ -2,19 +2,25 @@
 
     python tools/art/pack_sunny.py <folder with <name>.png, where.json and j*.json>
     python tools/art/pack_sunny.py --pieces
+    python tools/art/pack_sunny.py --grounds <flagstone.png> <asphalt.png> <wool_bg.png> <circus-dressing.png>
 
 Every master was painted from the dark backdrop it replaces, in edit mode, so
 each ledge, door and floor line stays where its game expects it. `--pieces`
 brightens the cut-outs of the shared sheet that were painted for a night: run it
 once on a sheet that pack_kit.py has just made. The gloomy districts and the side
 jobs keep their own pictures.
+
+`--grounds` packs the four pictures a plain repaint made too flat: the paving and
+the road of the crossing and the lit tent of the balloon game come from the dark
+masters, which hold the stones and the shadows; the wool hall is quilted from its
+sunny painting along the joints of the floor, so no half mirrors the other.
 """
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ART = Path(__file__).resolve().parents[2] / "assets/minigames"
 ## Floors and walls that repeat: one quarter, mirrored both ways.
@@ -79,6 +85,88 @@ def tile(master: Image.Image, size: tuple[int, int]) -> Image.Image:
     return whole
 
 
+def cheapest_cut(cost: np.ndarray) -> np.ndarray:
+    """For each row, the column where two overlapping pictures differ least."""
+    total = cost.astype(np.float64).copy()
+    for row in range(1, len(total)):
+        above = np.pad(total[row - 1], 1, constant_values=np.inf)
+        total[row] += np.minimum(np.minimum(above[:-2], above[1:-1]), above[2:])
+    path = np.zeros(len(total), int)
+    path[-1] = total[-1].argmin()
+    for row in range(len(total) - 2, -1, -1):
+        low = max(path[row + 1] - 1, 0)
+        path[row] = low + total[row, low:path[row + 1] + 2].argmin()
+    return path
+
+
+def join(left: np.ndarray, right: np.ndarray, lap: int) -> np.ndarray:
+    """Lay `right` over the last `lap` columns of `left` along the cheapest cut."""
+    a, b = left[:, -lap:], right[:, :lap]
+    path = cheapest_cut(((a - b) ** 2).sum(-1))
+    keep = np.clip((path[:, None] - np.arange(lap)[None]) / 3 + 0.5, 0, 1)[..., None]
+    return np.concatenate([left[:, :-lap], a * keep + b * (1 - keep), right[:, lap:]], axis=1)
+
+
+def wrapped(art: np.ndarray, lap: int) -> np.ndarray:
+    """The picture made to repeat across, without a mirror."""
+    return join(art[:, lap:], art[:, :lap * 2], lap)[:, :art.shape[1] - lap]
+
+
+def turned(art: np.ndarray) -> np.ndarray:
+    return art.transpose(1, 0, 2)
+
+
+def even(art: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Brightness with the painter's pools of light taken out, 0..1, and the colour."""
+    grey = art @ np.array([0.3, 0.59, 0.11], np.float32)
+    haze = np.asarray(Image.fromarray((grey * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(110))).astype(np.float32) / 255
+    level = grey / (haze + 0.03)
+    low, high = np.percentile(level, [3, 97])
+    return ((level - low) / (high - low)).clip(0, 1)[..., None], (art - grey[..., None]) / (haze[..., None] + 0.03)
+
+
+def read(path: str) -> np.ndarray:
+    return np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255
+
+
+def write(art: np.ndarray, size: tuple[int, int], place: str) -> None:
+    small = Image.fromarray((art.clip(0, 1) * 255).round().astype(np.uint8)).resize(size, Image.Resampling.BOX)
+    small.quantize(192, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ART / f"{place}.webp", quality=94, method=6)
+
+
+def grounds(flagstone: str, asphalt: str, wool: str, tent: str) -> None:
+    # Warm light stone with dark joints: three whole courses, cut in a joint.
+    level, hue = even(read(flagstone))
+    stone = np.array([0.36, 0.29, 0.24]) * (1 - level ** 0.8) + np.array([0.97, 0.87, 0.71]) * level ** 0.8 + hue * 0.35
+    write(wrapped(stone[132:656].astype(np.float32), 200), (512, 330), "kit/flagstone")
+    level, hue = even(read(asphalt))
+    road = np.array([0.24, 0.27, 0.32]) * (1 - level) + np.array([0.70, 0.73, 0.76]) * level + hue * 0.3
+    road = turned(wrapped(turned(wrapped(road.astype(np.float32), 240)), 200))
+    write(road, (512, 368), "kit/asphalt")
+    # The hall: slabs as wide as the painting's own, every column in another order.
+    art = np.asarray(graded("wool_bg", Image.open(wool))).astype(np.float32) / 255
+    slabs = [np.asarray(Image.fromarray((art[24:, a:b] * 255).astype(np.uint8)).resize((430, 744))).astype(np.float32) / 255 for a, b in ((258, 680), (681, 1118))]
+    slabs += [slabs[0][:, ::-1], slabs[1][:, ::-1]]
+    columns = []
+    for order, shift in (((0, 3, 1), 210), ((1, 2, 0), 0), ((2, 1, 3), 330), ((3, 0, 2), 120), ((0, 1, 2), 280), ((1, 0, 3), 40), ((2, 3, 0), 190)):
+        column = turned(slabs[order[0]])
+        for index in order[1:]:
+            column = join(column, turned(slabs[index]), 150)
+        column = turned(column)[shift:shift + 1536]
+        # The joint between two slabs is a groove with a lit lip.
+        column[:, :5] *= 0.72
+        column[:, 5:9] = column[:, 5:9] * 0.8 + 0.2
+        columns.append(column)
+    write(np.concatenate(columns, axis=1)[:, :2752], (1280, 720), "candy/wool_bg")
+    # A tent lit from inside: the shadows stay, the lamps turn red and gold.
+    art = read(tent)
+    grey = (art @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
+    lit = 1.12 * (grey - 0.012).clip(0, 1) ** 0.74
+    warm = np.array([1.5, 0.74, 0.56]) * (1 - lit) + np.array([1.12, 1.0, 0.72]) * lit
+    glow = lit * warm + (art - grey) * np.array([1.9, 1.6, 0.9])
+    write(glow, (640, 360), "backdrops/sets/circus-beam")
+
+
 def pieces() -> None:
     sheet = ART / "kit/kit-sheet.webp"
     boxes = json.loads(sheet.with_suffix(".json").read_text(encoding="utf-8"))["pieces"]
@@ -96,6 +184,9 @@ def pieces() -> None:
 def main() -> None:
     if sys.argv[1] == "--pieces":
         pieces()
+        return
+    if sys.argv[1] == "--grounds":
+        grounds(*sys.argv[2:6])
         return
     folder = Path(sys.argv[1])
     where = json.loads((folder / "where.json").read_text(encoding="utf-8"))["where"]
