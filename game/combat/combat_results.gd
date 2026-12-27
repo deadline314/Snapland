@@ -10,6 +10,7 @@ signal eased(on: bool)
 
 const Paper = preload("res://game/ui/paper_ui.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
+const Switch = preload("res://game/ui/on_off_switch.gd")
 const Modules = preload("res://game/combat/data/modules.gd")
 const Contracts = preload("res://game/combat/data/contracts.gd")
 const ResultShot = preload("res://game/combat/result_shot.gd")
@@ -78,11 +79,11 @@ func build(result: Dictionary, gained: Dictionary, saved: Dictionary, title: Str
 		retry.custom_minimum_size.x = 190
 		if not result.cleared: go = retry
 	if may_ease:
-		_ease = CheckButton.new()
+		_ease = Switch.new()
 		_ease.name = "HalfDamage"
 		_ease.text = "受傷減半"
 		_ease.tooltip_text = "不影響評價和零件"
-		_ease.custom_minimum_size = Vector2(190, 44)
+		_ease.custom_minimum_size = Vector2(232, 44)
 		_ease.toggled.connect(func(on: bool) -> void: eased.emit(on))
 		add_child(_ease)
 	resized.connect(_place)

@@ -327,6 +327,7 @@ func _check_loss_and_bag() -> void:
 	check(await _until(func() -> bool: return is_instance_valid(flow.results), 4000), "a lost fight reaches its result")
 	if is_instance_valid(flow.results):
 		check(flow.results.find_child("HalfDamage", true, false) != null, "a lost fight offers half damage")
+		check(flow.results.find_child("HalfDamage", true, false).has_method("words"), "its switch says 關 and 開 like the ones in the settings")
 		await get_tree().process_frame
 		check(main.hint_line.menu, "the result page shows the menu keys")
 		flow.results.eased.emit(true)

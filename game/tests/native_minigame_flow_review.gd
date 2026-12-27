@@ -1,8 +1,8 @@
 extends "res://game/tests/native_fountain_review.gd"
 
 ## Generic first-entry and leave flow for one welcome game (real input only):
-## the lesson pages appear before any Session exists (no round clock), Start
-## launches a fresh round, and Pause → 離開小遊戲 → confirm returns to the park
+## Start launches the round at once, one short line says what to press and the clock
+## waits for that press, and Pause → 離開小遊戲 → confirm returns to the park
 ## without changing progress. Usage: -- --flow-game=game-006 [--flow-out=.review/flow]
 func _process(_delta: float) -> void:
 	if not Engine.get_write_movie_path().is_empty():
@@ -37,21 +37,16 @@ func _run() -> void:
 	_key(KEY_E)
 	if not await _wait_until(func() -> bool: return main.modal_kind == "game_info", "station details"): return
 	if not await _activate_main_button("開始遊玩", "first entry " + game_id): return
-	if not await _wait_until(func() -> bool: return is_instance_valid(main.tutorial_panel), "first lesson"): return
-	var steps: int = main.tutorial_panel.steps.size() if main.tutorial_panel.get("steps") is Array else 3
-	for step in steps:
-		await _frames(4)
-		if main.session != null or main.tutorial_panel.current_step != step:
-			await _fail("Lesson page %d ran a round or skipped a page" % step)
-			return
-		await RenderingServer.frame_post_draw
-		main._capture("%s/%s-lesson-%d.png" % [out, game_id, step + 1])
-		if step < steps - 1 and not await _native_click_button(_find(main.tutorial_panel, "下一步"), "next lesson page"): return
-	if not await _native_click_button(_find(main.tutorial_panel, "開始挑戰"), "start after lesson"): return
 	if not await _wait_until(func() -> bool: return main.session != null and main.session.game_id == game_id, "fresh round"): return
-	if not progress.has_seen_tutorial(game_id) or float(main.session.elapsed) > 0.5:
-		await _fail("Round after the lesson was not fresh or the lesson was not recorded")
+	await _frames(30)
+	if is_instance_valid(main.tutorial_panel) or not progress.has_seen_tutorial(game_id):
+		await _fail("The first round must start without a lesson page and count as learned")
 		return
+	if main.session._lead_wait and float(main.session.elapsed) > 0.0:
+		await _fail("The clock ran before the first press")
+		return
+	await RenderingServer.frame_post_draw
+	main._capture("%s/%s-first-line.png" % [out, game_id])
 	var protected := {"photos": progress.photos.duplicate(true), "achievements": progress.achievements.duplicate(true), "coins": progress.coins}
 	await get_tree().create_timer(1.5).timeout
 	await RenderingServer.frame_post_draw
@@ -64,5 +59,5 @@ func _run() -> void:
 	if progress.photos != protected.photos or progress.achievements != protected.achievements or progress.coins != protected.coins:
 		await _fail("Leaving a round changed collection or currency")
 		return
-	print("PASS: %s first lesson before any round clock, fresh round after Start, pause-leave back to park with unchanged progress" % game_id)
+	print("PASS: %s first round without a lesson page, pause-leave back to park with unchanged progress" % game_id)
 	await main._quit_game()

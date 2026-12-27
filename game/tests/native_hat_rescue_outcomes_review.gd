@@ -22,9 +22,9 @@ func _run() -> void:
 	main = _instantiate_main(false)
 	get_tree().root.add_child(main)
 	await get_tree().create_timer(1.0).timeout
-	if not await _first_entry_lesson(): return
-	if OS.get_cmdline_user_args().has("--lesson-only"):
-		print("PASS: SG-20 first lesson pages shown before any round clock (lesson-only capture)")
+	if not await _first_entry(): return
+	if OS.get_cmdline_user_args().has("--first-line-only"):
+		print("PASS: SG-20 first round waits for the first press with one short line (first-line capture)")
 		await main._quit_game()
 		return
 	var formal_id: int = main.session.get_instance_id()
@@ -107,10 +107,10 @@ func _run() -> void:
 	if FileAccess.get_file_as_bytes(save_path) != before:
 		await _fail("Failed round changed the complete earned save")
 		return
-	print("PASS: SG-20 first lesson before the round clock, in-round lesson pause, one-per-pair keyboard ordinary result with all pages, assisted formal pointer dusk ordinary-only, zero-input night failure with byte-identical save")
+	print("PASS: SG-20 first round waits for the first press, in-round lesson pause, one-per-pair keyboard ordinary result with all pages, assisted formal pointer dusk ordinary-only, zero-input night failure with byte-identical save")
 	await main._quit_game()
 
-func _first_entry_lesson() -> bool:
+func _first_entry() -> bool:
 	for point in main.world.points:
 		if point.id == "game-005": main.world.player.position = point.position + Vector3(0.0, 0.3, 0.0)
 	var deadline := _wall_deadline_ms(3500)
@@ -119,20 +119,16 @@ func _first_entry_lesson() -> bool:
 	_key(KEY_E)
 	if not await _wait_until(func() -> bool: return main.modal_kind == "game_info", "station details"): return false
 	if not await _activate_main_button("開始遊玩", "first entry"): return false
-	if not await _wait_until(func() -> bool: return is_instance_valid(main.tutorial_panel), "first lesson"): return false
-	for step in 3:
-		await _frames(4)
-		if main.session != null or main.tutorial_panel.current_step != step:
-			await _fail("First lesson page %d ran a session clock or skipped a page" % step)
-			return false
-		await _shot("first-lesson-%d" % (step + 1))
-		if step < 2 and not await _native_click_button(_find(main.tutorial_panel, "下一步"), "next lesson page"): return false
-	if not await _native_click_button(_find(main.tutorial_panel, "開始挑戰"), "start after lesson"): return false
-	if not await _wait_until(func() -> bool: return main.session != null and main.session.game_id == "game-005", "round after lesson"): return false
-	var state: Dictionary = main.session.hat_model.snapshot()
-	if float(state.elapsed) > 0.4 or float(state.lead_in_left) <= 0.0 or not progress.has_seen_tutorial("game-005"):
-		await _fail("Round did not begin fresh in its calm lead-in after the lesson: " + str(state.elapsed))
+	if not await _wait_until(func() -> bool: return main.session != null and main.session.game_id == "game-005", "round without a lesson page"): return false
+	await _frames(30)
+	var first_line: String = main.session.lead_line()
+	if is_instance_valid(main.tutorial_panel) or first_line.is_empty() or _hat_elapsed(main.session.get_instance_id()) > 0.0 or not progress.has_seen_tutorial("game-005"):
+		await _fail("The first round must wait with one short line and no lesson page: " + first_line)
 		return false
+	await _shot("first-line")
+	# The first press starts the clock.
+	_key(KEY_LEFT)
+	if not await _wait_until(func() -> bool: return not main.session._lead_wait, "first press starts the round"): return false
 	await _shot("lead-in")
 	return true
 

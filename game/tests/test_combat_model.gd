@@ -297,6 +297,7 @@ func _check_input() -> void:
 			if event is InputEventJoypadButton: pads += 1
 		check(pads >= 1, "%s is on the gamepad" % action)
 		check(Pad.label(Pad.VERBS[action]) != "?", "%s has a key name" % action)
+	check(Pad.key_name(KEY_SPACE) == "空白鍵", "the space bar is called what people call it")
 	var keys := Pad.rebound({}, "light", KEY_F)
 	Pad.use(keys)
 	check(_verb_of(KEY_F) == "light" and _verb_of(KEY_J).is_empty() and Pad.label("light") == "F", "a moved key works and is named")

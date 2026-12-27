@@ -94,43 +94,17 @@ func _review_game(number: int, progress: Node) -> void:
 	await _wait_until(func(): return main.modal_kind == "game_info", id + " info screen")
 	if main.modal_kind != "game_info": return
 	_check(not Progress.has_seen_tutorial(id), id + " begins with an unseen tutorial")
-	_set_phase(id, "first Start opens tutorial")
+	_set_phase(id, "first Start opens the round")
 	await _click_text(main.overlay, "開始遊玩")
-	await _wait_until(func(): return is_instance_valid(main.tutorial_panel), id + " first-entry tutorial from Start")
-	if not is_instance_valid(main.tutorial_panel): return
-	var panel: Control = main.tutorial_panel
-	_check(panel.current_step_data().size() > 0 and panel.current_step_data().has("image"), id + " first lesson step has real screenshot data")
-	_assert_lesson_image(panel, id + " step 1")
-	await _review_copy_pages(panel, id + " step 1")
-	await _draw_and_capture("%s-first-step.png" % id)
-	for step in range(1, 3):
-		_set_phase(id, "navigate tutorial step %d" % (step + 1))
-		var use_keyboard := (number + step) % 2 == 0
-		if use_keyboard:
-			await _key(KEY_RIGHT)
-		else:
-			await _click_text(panel, "下一步")
-		_check(panel.current_step == step, "%s lesson reaches step %d by %s input" % [id, step + 1, "keyboard" if use_keyboard else "mouse"])
-		_assert_lesson_image(panel, id + " step " + str(step + 1))
-		await _review_copy_pages(panel, id + " step " + str(step + 1))
-		await _draw_and_capture("%s-step-%02d.png" % [id, step + 1])
-	_set_phase(id, "keyboard previous/next round trip")
-	await _key(KEY_LEFT)
-	_check(panel.current_step == 1, id + " keyboard Left returns to the prior step")
-	_assert_lesson_image(panel, id + " keyboard Left")
-	await _key(KEY_RIGHT)
-	_check(panel.current_step == 2, id + " keyboard Right returns to the last step")
-	_assert_lesson_image(panel, id + " keyboard Right")
-	var launch_label := "開始挑戰" if number % 2 == 1 else "略過"
-	_set_phase(id, "launch via " + launch_label)
-	await _click_text(panel, launch_label)
-	await _wait_until(func(): return main.session != null, id + " " + launch_label + " starts selected session")
+	await _wait_until(func(): return main.session != null, id + " first Start starts the selected session")
 	if main.session == null: return
 	var session: Node = main.session
 	_check(session.game_id == id, id + " begins the selected game")
-	_check(Progress.has_seen_tutorial(id), id + " Begin or Skip persists learned state")
-	await _wait_until(func(): return not is_instance_valid(main.tutorial_panel), id + " tutorial closes after begin")
+	_check(not is_instance_valid(main.tutorial_panel), id + " first Start shows no lesson page")
+	_check(Progress.has_seen_tutorial(id), id + " first Start persists learned state")
+	_check(id == "game-001" or not session.lead_line().is_empty(), id + " says one short line")
 	await _wait_frames(3)
+	await _draw_and_capture("%s-first-line.png" % id)
 	var before := _persistent_snapshot(progress)
 	_set_phase(id, "HUD help pauses session")
 	await _click_named(session.minigame_hud, "PauseButton")
@@ -140,9 +114,9 @@ func _review_game(number: int, progress: Node) -> void:
 	if not is_instance_valid(main.tutorial_panel): return
 	var elapsed_before := float(session.elapsed)
 	var game_time_before := float(session.game_time)
-	panel = main.tutorial_panel
-	_set_phase(id, "capture real HUD help")
-	await _draw_and_capture("%s-help-step-01.png" % id)
+	var panel: Control = main.tutorial_panel
+	_set_phase(id, "read the three steps in HUD help")
+	await _review_steps(panel, id, number)
 	await _wait_frames(90)
 	_check(is_equal_approx(float(session.elapsed), elapsed_before), id + " tutorial holds round duration")
 	_check(is_equal_approx(float(session.game_time), game_time_before), id + " tutorial holds model clock")
@@ -158,6 +132,11 @@ func _review_game(number: int, progress: Node) -> void:
 		_set_phase(id, "real Enter starts the timed Balloon round")
 		await _key(KEY_ENTER)
 		await _wait_until(func(): return session.balloon_started, id + " Enter starts Balloon timed play")
+	elif session._lead_wait:
+		_set_phase(id, "first press starts the clock")
+		_check(float(session.elapsed) == 0.0, id + " the clock waits for the first press")
+		await _key(KEY_LEFT)
+		await _wait_until(func(): return not session._lead_wait, id + " first press starts the round")
 	await _wait_frames(45)
 	_check(not session.paused and not session.ended, id + " resumed session remains active while clocks advance")
 	_check(float(session.elapsed) > elapsed_before, id + " explicit resume advances duration")
@@ -253,6 +232,31 @@ func _review_game(number: int, progress: Node) -> void:
 		print("PASS: native tutorial lifecycle " + id)
 	else:
 		print("FAIL: native tutorial lifecycle %s (%d failure(s))" % [id, failures.size() - game_failure_count])
+
+## The whole lesson, one page after the other, by mouse and by keyboard.
+func _review_steps(panel: Control, id: String, number: int) -> void:
+	_check(panel.current_step_data().size() > 0 and panel.current_step_data().has("image"), id + " first lesson step has real screenshot data")
+	_assert_lesson_image(panel, id + " step 1")
+	await _review_copy_pages(panel, id + " step 1")
+	await _draw_and_capture("%s-step-01.png" % id)
+	for step in range(1, 3):
+		_set_phase(id, "navigate tutorial step %d" % (step + 1))
+		var use_keyboard := (number + step) % 2 == 0
+		if use_keyboard:
+			await _key(KEY_RIGHT)
+		else:
+			await _click_text(panel, "下一步")
+		_check(panel.current_step == step, "%s lesson reaches step %d by %s input" % [id, step + 1, "keyboard" if use_keyboard else "mouse"])
+		_assert_lesson_image(panel, id + " step " + str(step + 1))
+		await _review_copy_pages(panel, id + " step " + str(step + 1))
+		await _draw_and_capture("%s-step-%02d.png" % [id, step + 1])
+	_set_phase(id, "keyboard previous/next round trip")
+	await _key(KEY_LEFT)
+	_check(panel.current_step == 1, id + " keyboard Left returns to the prior step")
+	_assert_lesson_image(panel, id + " keyboard Left")
+	await _key(KEY_RIGHT)
+	_check(panel.current_step == 2, id + " keyboard Right returns to the last step")
+	_assert_lesson_image(panel, id + " keyboard Right")
 
 func _settle_near_station(id: String) -> void:
 	var deadline := Time.get_ticks_msec() + 3000

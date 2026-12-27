@@ -64,7 +64,7 @@ func _keys() -> Array:
 func _combos() -> Array:
 	var rows := []
 	for combo: Array in Moves.COMBOS:
-		var keys := str(combo[0]).replace("輕", Pad.label("light")).replace("重", Pad.label("heavy")).replace("快門", Pad.label("shutter")).replace("閃避", Pad.label("dodge"))
+		var keys := str(combo[0]).replace("輕", Pad.label("light")).replace("重", Pad.label("heavy")).replace("快門", Pad.label("shutter"))
 		rows.append([keys, str(combo[1])])
 	return rows
 

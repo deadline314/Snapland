@@ -566,7 +566,7 @@ func _draw_controls(palette: Dictionary) -> void:
 	for action in ["left", "jump", "right"]:
 		var rect: Rect2 = CONTROL_RECTS[action]
 		var active: bool = str(_snapshot.get("hold_action", "")) == action
-		var label := "←  A / ←" if action == "left" else ("跳起  SPACE" if action == "jump" else "D / →  →")
+		var label := "←  A / ←" if action == "left" else ("跳起  空白鍵" if action == "jump" else "D / →  →")
 		if Prompts.pad: label = {"left": "←", "jump": "跳起  A", "right": "→"}[action]
 		# Physical keys that sink while held, at the same rects and labels.
 		Props.control_key(pen, rect, active, {"left": "left", "jump": "up", "right": "right"}[action], label, FontProfiles.current_font(), 15)

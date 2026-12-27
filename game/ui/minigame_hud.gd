@@ -112,6 +112,8 @@ func _ready() -> void:
 func set_state(state: Dictionary) -> void:
 	_feedback_anchor_override = state.get("feedback_anchor") if state.get("feedback_anchor") is Vector2 else null
 	_feedback_top = state.get("feedback_top")
+	var roomy: Array = state.get("feedback_enlarged") if state.get("feedback_enlarged") is Array and words_enlarged() else []
+	if not roomy.is_empty(): _feedback_top = roomy[0]
 	if _title == null:
 		return
 	var title_before := _title.text + _progress.text
@@ -136,9 +138,11 @@ func set_state(state: Dictionary) -> void:
 	var message := str(state.get("feedback_text", ""))
 	_feedback.visible = not message.is_empty()
 	_feedback_label.text = message
-	var feedback_width := clampf(float(state.get("feedback_width", 540.0)), 230.0, 540.0)
+	var feedback_width := clampf(float(state.get("feedback_width", 540.0)), 230.0, 540.0) if roomy.is_empty() else float(roomy[1])
 	_feedback_label.custom_minimum_size.x = feedback_width - 30.0
 	_feedback.size.x = feedback_width
+	# One wide line must not keep the height of a longer note before it.
+	if not roomy.is_empty(): _feedback.size.y = 0.0
 	var feedback_color: Color = state.get("feedback_color", PAPER)
 	var ink := ink_on_paper(feedback_color)
 	if _feedback_label.get_theme_color("font_color") != ink:
@@ -657,7 +661,7 @@ func _layout() -> void:
 	if _feedback_top is Vector2:
 		_feedback.position = _feedback_top - Vector2(_feedback.size.x * 0.5, 0.0)
 		# Enlarged plates need that strip of the screen themselves.
-		if Paper.text_scale() / _effective_scale > 1.1:
+		if words_enlarged():
 			_feedback.position = Vector2(maxf(24.0, _feedback.position.x), maxf(gameplay_top(), _feedback.position.y))
 		_feedback_on_state_anchor = true
 	elif _feedback_anchor_override is Vector2:
@@ -669,6 +673,10 @@ func _layout() -> void:
 			_feedback_on_state_anchor = false
 	else:
 		_feedback.position.y=gameplay_top()
+
+## A small window or a large text setting makes the plates outgrow the drawn scene.
+func words_enlarged() -> bool:
+	return Paper.text_scale() / _effective_scale > 1.1
 
 func gameplay_top() -> float:
 	return maxf(130.0, _header.position.y + _header.size.y + 18.0)
