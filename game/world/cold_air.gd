@@ -21,23 +21,23 @@ const GLOOM_HOURS := {
 ## Everywhere else: a sunny day out, blue sky and warm light.
 const DAY := {"sky": Color("#8fcdf0"), "fog": Color("#bfe0ea"), "ambient": Color("#c4dcea"), "ambient_energy": 0.95, "sun": Color("#fff2cf"), "sun_energy": 2.0, "fog_density": 0.0014, "glow": 0.08, "saturation": 1.16, "shadow_tint": Color("#3a5a8c"), "light_tint": Color("#fffaf0"), "tint_strength": 0.14, "contrast": 1.05, "vignette": 0.18}
 const HOURS := {
-	"dawn": {"sky": Color("#b9cfe6"), "fog": Color("#f0d2c0"), "ambient": Color("#d8c8d8"), "ambient_energy": 0.8, "sun": Color("#ffcf9c"), "sun_energy": 1.5, "glow": 0.14},
+	"dawn": {"sky": Color("#b9cfe6"), "fog": Color("#f0d2c0"), "ambient": Color("#c2d0ea"), "ambient_energy": 0.98, "sun": Color("#ffe0c0"), "sun_energy": 1.55, "glow": 0.14},
 	"noon": {},
-	"dusk": {"sky": Color("#f09a78"), "fog": Color("#e8a488"), "ambient": Color("#b39ad6"), "ambient_energy": 0.85, "sun": Color("#ffab66"), "sun_energy": 1.8, "shadow_tint": Color("#5a4590"), "glow": 0.2},
+	"dusk": {"sky": Color("#f7b070"), "fog": Color("#f2bc8a"), "ambient": Color("#ecc08e"), "ambient_energy": 1.12, "sun": Color("#ffc15c"), "sun_energy": 2.7, "shadow_tint": Color("#6a4a7c"), "glow": 0.2},
 	"night": {"sky": Color("#1c2b52"), "fog": Color("#2a3c66"), "ambient": Color("#7f9ad6"), "ambient_energy": 0.85, "sun": Color("#b4ccff"), "sun_energy": 0.6, "shadow_tint": Color("#26366e"), "glow": 0.36, "contrast": 1.08, "vignette": 0.28},
 }
 const REGIONS := {
 	# The plaza, the first thing anybody sees.
 	"welcome": {
 		"day": {"sky": Color("#86cdf2"), "fog": Color("#c3e2ea"), "ambient": Color("#d4e0e4"), "ambient_energy": 0.62, "sun": Color("#fff0cc"), "sun_energy": 1.65, "fog_density": 0.001, "saturation": 1.14, "shadow_tint": Color("#3a5f8a"), "tint_strength": 0.16, "contrast": 1.04, "vignette": 0.16},
-		"dawn": {"sky": Color("#a9c4e4"), "fog": Color("#e4ccc4"), "ambient": Color("#d6ccd8"), "ambient_energy": 0.5, "sun": Color("#ffcb9a"), "sun_energy": 1.25},
-		"dusk": {"sky": Color("#e8a488"), "fog": Color("#e0b09c"), "ambient": Color("#b8a8d8"), "ambient_energy": 0.62, "sun": Color("#ffbc84"), "sun_energy": 1.4, "shadow_tint": Color("#4a3a80"), "glow": 0.18},
+		"dawn": {"sky": Color("#a9c4e4"), "fog": Color("#e4ccc4"), "ambient": Color("#c4d0e8"), "ambient_energy": 0.6, "sun": Color("#ffdcbc"), "sun_energy": 1.3},
+		"dusk": {"sky": Color("#f4b27a"), "fog": Color("#eebc94"), "ambient": Color("#eec894"), "ambient_energy": 0.84, "sun": Color("#ffcc78"), "sun_energy": 2.2, "shadow_tint": Color("#5c4478"), "glow": 0.18},
 		"night": {"sky": Color("#1a2a50"), "fog": Color("#26385e"), "ambient": Color("#7496c8"), "ambient_energy": 0.48, "sun_energy": 0.44, "saturation": 1.1, "glow": 0.32},
 	},
 	# The island past the upkeep line, between the districts.
 	"wilds": {
 		"day": {"sky": Color("#93cdea"), "fog": Color("#cfe8dc"), "ambient": Color("#d6e6dc"), "ambient_energy": 1.0, "sun": Color("#fff0c0"), "sun_energy": 2.5, "saturation": 1.15, "shadow_tint": Color("#35587a")},
-		"dusk": {"fog": Color("#dca08c"), "ambient": Color("#b49ad8"), "ambient_energy": 1.1, "sun_energy": 2.0},
+		"dusk": {"fog": Color("#f0ba86"), "ambient": Color("#f4cc8c"), "ambient_energy": 1.85, "sun_energy": 4.2},
 		"night": {"ambient": Color("#86a4dc"), "ambient_energy": 1.1, "sun_energy": 0.85},
 	},
 	"harbor": {
@@ -47,7 +47,7 @@ const REGIONS := {
 	},
 	"candy": {
 		"day": {"sky": Color("#a9d8f2"), "fog": Color("#f6d6e4"), "ambient": Color("#e6d4e4"), "ambient_energy": 1.0, "sun": Color("#fff2e0"), "sun_energy": 1.9, "fog_density": 0.0016, "shadow_tint": Color("#7a4a8c"), "light_tint": Color("#fff8f6"), "saturation": 1.2},
-		"dusk": {"sky": Color("#f29aa8"), "ambient": Color("#c49ad8"), "ambient_energy": 0.9},
+		"dusk": {"sky": Color("#f9ae94"), "ambient": Color("#eab2a8"), "ambient_energy": 0.9},
 		"night": {"sky": Color("#2c2352"), "fog": Color("#3e2b5e"), "ambient": Color("#a08cd0"), "ambient_energy": 0.85, "shadow_tint": Color("#3a2a6a")},
 	},
 	# Always night, always raining, whatever the clock says.
@@ -78,13 +78,13 @@ const REGIONS := {
 	"sky": {
 		"day": {"sky": Color("#9cd6f4"), "fog": Color("#dceaf0"), "ambient": Color("#cfe0ec"), "ambient_energy": 1.0, "sun": Color("#ffe8b8"), "sun_energy": 2.3, "fog_density": 0.0014, "shadow_tint": Color("#3c6a9c"), "tint_strength": 0.16, "saturation": 1.18, "vignette": 0.16},
 		"dawn": {"sky": Color("#b4c8dc"), "fog": Color("#ead8cc"), "ambient": Color("#c8cfdc"), "ambient_energy": 0.9, "sun": Color("#ffcc98"), "sun_energy": 2.0},
-		"dusk": {"sky": Color("#ec9860"), "fog": Color("#eca874"), "ambient": Color("#ac9cc4"), "ambient_energy": 0.92, "sun": Color("#ffa050"), "sun_energy": 2.75},
+		"dusk": {"sky": Color("#f4a868"), "fog": Color("#f0b47e"), "ambient": Color("#dab8a0"), "ambient_energy": 0.92, "sun": Color("#ffa050"), "sun_energy": 2.75},
 		"night": {"sky": Color("#1a2c50"), "fog": Color("#2c4468"), "ambient": Color("#88a4cc"), "ambient_energy": 0.98, "sun": Color("#b4ccf0"), "sun_energy": 1.1, "glow": 0.34},
 	},
 	"cinema": {
 		"day": {"sky": Color("#8cccf2"), "fog": Color("#cfe0ea"), "ambient": Color("#cdd6e6"), "ambient_energy": 1.1, "sun": Color("#ffe9c0"), "sun_energy": 2.3, "shadow_tint": Color("#3a55a0"), "contrast": 1.06},
 		"dawn": {"ambient_energy": 0.9},
-		"dusk": {"ambient": Color("#b09ad0"), "ambient_energy": 0.95},
+		"dusk": {"ambient": Color("#dcb49c"), "ambient_energy": 0.98},
 		"night": {"sky": Color("#141f48"), "fog": Color("#22305e"), "ambient": Color("#7f98d0"), "ambient_energy": 1.05, "sun_energy": 0.6},
 	},
 	"theatre": {
