@@ -70,7 +70,10 @@ static func mesh_for(id: String) -> ArrayMesh:
 			var radius: float = arc[2 + edge]
 			var flat := Vector3(cos(angle) * radius, sin(angle) * radius, 0.0)
 			# Tilting toward the viewer turns a wheel into a sweep.
-			points.append(Vector3(flat.x, flat.y * cos(tilt), -flat.y * sin(tilt)))
+			# Only a sweep flat over the ground goes round behind the body; any other
+			# stays in front, or the floor and whoever is hit would cut it in two.
+			var depth := -flat.y * sin(tilt)
+			points.append(Vector3(flat.x, flat.y * cos(tilt), depth if tilt > 1.2 else maxf(depth, 0.0)))
 			uvs.append(Vector2(u, edge))
 	for step in range(SEGMENTS):
 		var a := step * 2
