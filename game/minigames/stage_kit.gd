@@ -157,12 +157,20 @@ static func fill(canvas: CanvasItem, part: String, rect: Rect2, tint := Color.WH
 	if picture != null: canvas.draw_texture_rect(picture, rect, false, tint)
 
 
-## Whole painted backdrops are lit for dusk; the other hours only tint them.
+## The light on cut-out pieces, which are painted for dusk.
 const HOURS := {"dawn": Color(1.12, 1.02, 1.0), "noon": Color(1.28, 1.26, 1.2), "dusk": Color.WHITE, "night": Color(0.46, 0.55, 0.76)}
 
 
 static func hour(phase: String) -> Color:
 	return HOURS.get(phase, Color.WHITE)
+
+
+## Whole painted backdrops are a sunny noon (ART-179); the other hours tint them.
+const SKIES := {"dawn": Color(1.0, 0.9, 0.86), "noon": Color.WHITE, "dusk": Color(1.0, 0.78, 0.66), "night": Color(0.36, 0.44, 0.74)}
+
+
+static func sky(phase: String) -> Color:
+	return SKIES.get(phase, Color.WHITE)
 
 
 static func painted(called: String) -> Texture2D:
@@ -175,11 +183,11 @@ static func painted(called: String) -> Texture2D:
 static func backdrop(canvas: CanvasItem, painting: String, rect: Rect2, phase := "dusk", from := 0.0, to := 1.0) -> void:
 	var paint := painted(painting)
 	var whole := paint.get_size()
-	canvas.draw_texture_rect_region(paint, rect, Rect2(0, whole.y * from, whole.x, whole.y * (to - from)), hour(phase))
+	canvas.draw_texture_rect_region(paint, rect, Rect2(0, whole.y * from, whole.x, whole.y * (to - from)), sky(phase))
 
 
 ## A painted backdrop hung behind a small 3D set, filling an orthogonal `camera`
-## `far` metres away. Tint the returned material with `hour()`.
+## `far` metres away. Tint the returned material with `sky()`.
 static func behind(camera: Camera3D, painting: String, far: float) -> StandardMaterial3D:
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

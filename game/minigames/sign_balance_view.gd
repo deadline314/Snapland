@@ -322,7 +322,7 @@ func _apply_snapshot_to_scene() -> void:
 	var torque := float(_snapshot.get("forecast_torque", 0.0)) if bool(_snapshot.get("forecast_visible", false)) else float(_snapshot.get("wind_torque", 0.0))
 	var direction := -1.0 if int(_snapshot.get("wind_direction", 1)) < 0 else 1.0
 	_wind_pennant.rotation.z = direction * lerpf(0.07, 0.24, clampf(absf(torque) / 0.28, 0.0, 1.0))
-	_bay.albedo_color = Stage.hour(_time_of_day)
+	_bay.albedo_color = Stage.sky(_time_of_day)
 	if _time_of_day == "dawn":
 		_environment.background_color = PALETTE_DAWN[0]
 		_environment.ambient_light_color = Color("#d9c8aa")

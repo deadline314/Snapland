@@ -1,0 +1,228 @@
+{
+ "model": "Qwen Image 2.1 (local, tools/art/qwen.py)",
+ "date": "2026-12-27",
+ "packed_by": "tools/art/pack_sunny.py",
+ "from": "the dark backdrop of the same name",
+ "pictures": {
+  "kit/bay": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. An open sea bay: clear blue sky with a few white fluffy clouds, the sun high, sparkling turquoise blue water. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1790,
+   "steps": 16
+  },
+  "kit/skypark": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A Ferris wheel painted cream and sky blue with red gondolas above soft white clouds, a bright blue sky and a warm sun. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1791,
+   "steps": 16
+  },
+  "kit/room": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seaside room with white window frames, mint green wall panels, cream walls and a warm honey coloured wooden floor, sunbeams through the windows, blue sea outside. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1792,
+   "steps": 16
+  },
+  "kit/flagstone": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seamless paving texture seen from above: warm cream and sand coloured flagstones with light joints. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
+   "seed": 1793,
+   "steps": 16
+  },
+  "kit/asphalt": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seamless road texture seen from above: clean light warm grey pavement, only a few faint marks. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
+   "seed": 1794,
+   "steps": 16
+  },
+  "kit/rockface": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seamless cliff texture: warm sandstone in light orange and cream. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
+   "seed": 1795,
+   "steps": 16
+  },
+  "harbor/swell_bg": {
+   "prompt": "Repaint this exact pixel art game background as a colourful golden sunset. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. An open sea seen from the harbour: glowing orange and pink sky with soft clouds, a red and white harbour tower at the left, a yellow crane, a small ship on the horizon, deep blue water below with golden glitter. Clean fresh saturated paint, no gloom, no rust, no dirt, no fog, no rain. No people, no text, no letters, no frame.",
+   "seed": 1796,
+   "steps": 16
+  },
+  "harbor/mudflat_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A sandy beach at low tide: golden sand with shallow blue pools, wooden posts, a stranded boat painted blue and white, a yellow crane far away, blue sky with white clouds. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1797,
+   "steps": 16
+  },
+  "harbor/deck_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A container harbour on a sunny day: stacked containers in red, blue, yellow and mint, a big yellow and white crane, blue sky, bright blue sea. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1798,
+   "steps": 16
+  },
+  "harbor/seabed_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Under the sea on a sunny day: clear bright turquoise water, sunbeams, a strip of blue sky and the waterline at the top, a sandy floor with coral, shells and green seaweed at the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1799,
+   "steps": 16
+  },
+  "harbor/hatch_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. The steel hatch door of a ship painted sea blue and white with a narrow slot in the middle at exactly the same place, clean brass lamps, bright daylight, turquoise water at the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1800,
+   "steps": 16
+  },
+  "harbor/reef_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A wooden pier in warm honey colours reaching into a bright blue sea, green rocky islets with trees at the left, blue sky, white clouds, sparkling water. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1801,
+   "steps": 16
+  },
+  "harbor/ledge_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A clean light stone quay at the same angle, bright blue sea, yellow and white cranes far away, blue sky with white clouds and a warm sun. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1802,
+   "steps": 16
+  },
+  "harbor/sluice_bg": {
+   "prompt": "Repaint this exact pixel art game background as a colourful early evening. Keep the same composition, the same camera and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A canal lock between two cream coloured concrete walls with sky blue gate towers and small warm lamps, an opening with a glowing pink and golden evening sky between them at the same place, clear blue water. Clean fresh saturated paint, no gloom, no rust, no dirt, no fog, no rain. No people, no text, no letters, no frame.",
+   "seed": 1803,
+   "steps": 16
+  },
+  "harbor/sea_top": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. The sea surface seen straight from above: clear bright turquoise blue water with soft small waves and light glitter. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1804,
+   "steps": 16
+  },
+  "harbor/crab_table": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A wooden play table on the beach seen at the same angle: warm wooden rails with small yellow lamps at the same places, clean pale golden sand in the middle, blue water and green plants around it. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1805,
+   "steps": 16
+  },
+  "harbor/quay_top": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A quay floor texture seen straight from above: clean light warm sand coloured concrete with faint joints. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
+   "seed": 1806,
+   "steps": 16
+  },
+  "candy/bench_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. The clean floor of a candy factory seen at the same angle: mint green and cream floor tiles, a bright window wall along the top, sunlight in soft patches. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1807,
+   "steps": 16
+  },
+  "candy/depot_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. The floor of a candy store room seen straight from above: clean cream floor with mint green floor markings at the same places. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1808,
+   "steps": 16
+  },
+  "candy/freezer_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. The inside of a clean ice cream freezer: pale ice blue walls, white frost in the corners, a light calm back wall. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1809,
+   "steps": 16
+  },
+  "candy/hall_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A candy factory hall in daylight: a row of round copper and pink kettles at the left, a river of glossy pink syrup across the floor, cream walls and tall windows with blue sky. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1810,
+   "steps": 16
+  },
+  "candy/mould_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A cheerful candy factory wall: cream tiles, mint green pipes, small round gauges, one yellow lamp, a clean light counter floor across the lower half. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1811,
+   "steps": 16
+  },
+  "candy/peg_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A tall candy chute: mint green and white side columns, a calm light cream back wall in the middle, glossy pink syrup at the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1812,
+   "steps": 16
+  },
+  "candy/pipe_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A wall full of vertical pipes painted mint green, cream and pale pink, bright daylight from the top. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1813,
+   "steps": 16
+  },
+  "candy/press_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A clean candy press: a light cream metal plate in the middle at the same place, a mint green frame, pink and white striped edges. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1814,
+   "steps": 16
+  },
+  "candy/scale_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Two tall open lift shafts at exactly the same places with calm light cream back walls, a mint green control post between them, pink syrup at the floor. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1815,
+   "steps": 16
+  },
+  "candy/shaft_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Three tall lift lanes at exactly the same places with calm light cream back walls between mint green columns, a little glossy pink syrup at the bottom of each lane. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1816,
+   "steps": 16
+  },
+  "candy/slab_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A clean pastry table seen from above at the same angle: a dark chocolate brown slab in the middle at exactly the same place and size, a light wooden table, tidy baking tools, a pink cloth, a small lamp. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1817,
+   "steps": 16
+  },
+  "candy/wool_bg": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A clean floor seen straight from above: pale mint and cream tiles, a few pink sugar spots. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1818,
+   "steps": 16
+  },
+  "backdrops/sets/circus-dressing": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A circus dressing room in daylight: cream and coral walls, mirrors with bulbs, costume racks and trunks at the sides at the same places, a warm wooden floor. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1819,
+   "steps": 16
+  },
+  "backdrops/sets/circus-loft": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. High up under a circus tent roof in daylight: red and white striped canvas glowing in the sun, rope ladders at both sides, blue sky through the opening in the calm middle, a wooden platform at the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1820,
+   "steps": 16
+  },
+  "backdrops/sets/circus-ring": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Inside a circus tent in daylight: sunlight through red and cream striped canvas, coral red curtains at both sides, benches behind, a golden sawdust ring. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1821,
+   "steps": 16
+  },
+  "backdrops/sets/circus-yard": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Behind the circus on a sunny day: red and white striped tents and painted wooden wagons at the sides at the same places, a string of coloured flags across the top, blue sky, green grass and a sandy yard. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1822,
+   "steps": 16
+  },
+  "backdrops/sets/garden-cellar": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A stone garden vault in daylight: pale stone arch with green vines, shelves with mint coloured mushrooms at both sides, a calm light green back wall, sunlight from above. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1823,
+   "steps": 16
+  },
+  "backdrops/sets/garden-glass": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Inside a greenhouse on a sunny day: white frames, hanging green plants, flowers at both sides, pale bright sky behind the glass in the calm middle, a light brick ledge and floor. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1824,
+   "steps": 16
+  },
+  "backdrops/sets/garden-pond": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A greenhouse pond on a sunny day: glass dome with blue sky, big fresh green leaves at both sides, a calm pale green middle, a light brick edge and clear turquoise water at the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1825,
+   "steps": 16
+  },
+  "backdrops/sets/garden-shed": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A garden shed in daylight: cream walls, a wooden cabinet with drawers at the left, a sunny window in the middle, a workbench with pots at the right, warm wooden floor, all at the same places. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1826,
+   "steps": 16
+  },
+  "backdrops/sets/sky-dock": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A dock high above the clouds on a sunny day: hot air balloons at both sides at the same places, blue sky, white clouds, a cream and sky blue deck across the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1827,
+   "steps": 16
+  },
+  "backdrops/sets/sky-dusk": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A park deck above the clouds on a sunny day: a roller coaster at the left painted white and red, blue sky with white clouds, a warm wooden deck across the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1828,
+   "steps": 16
+  },
+  "backdrops/sets/sky-isles": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Floating green islands with trees at both sides at the same places, a wide blue sky with soft white clouds and warm light, grass across the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1829,
+   "steps": 16
+  },
+  "backdrops/sets/toy-hall": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A toy workshop in daylight: pale yellow walls, sky blue gears at the left, shelves full of colourful toys at the right at the same places, a tall sunny window, a light stone floor. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1830,
+   "steps": 16
+  },
+  "backdrops/sets/toy-shelves": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A toy store room in daylight: warm wooden shelves with colourful boxes at both sides at the same places, a round window with blue sky, pale yellow wall, a warm wooden floor. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1831,
+   "steps": 16
+  },
+  "backdrops/sets/toy-street": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A toy town street on a sunny day: colourful wooden houses at both sides at the same places, green hills, blue sky with white clouds, a light wooden ledge across the bottom. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1832,
+   "steps": 16
+  },
+  "backdrops/sets/toy-tower": {
+   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. Inside a clock tower in daylight: a big cream clock face at exactly the same place, painted sky blue and yellow gears at the sides, pale yellow walls, a warm wooden floor. Clean fresh saturated paint, warm sunlight from the upper left, soft blue shadows, no gloom, no rust, no dirt, no fog, no rain. Keep the calm open middle area with low contrast so game pieces stay readable. No people, no animals, no text, no letters, no signs with writing, no frame.",
+   "seed": 1833,
+   "steps": 16
+  }
+ }
+}
