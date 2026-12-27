@@ -19,6 +19,7 @@ const Prompts := preload("res://game/ui/input_prompts.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
 const Layout := preload("res://game/world/island_layout.gd")
 const Residents := preload("res://game/world/residents.gd")
+const Host := preload("res://game/rides/ride_host.gd")
 const Release := preload("res://game/tests/audio_playback_release.gd")
 
 var _failures: Array[String] = []
@@ -218,6 +219,7 @@ func _check_wide() -> void:
 			_check(close[0] < 6.0 and close[2] < 6.0, "%s stays close in the others: %s" % [name, close])
 			_check(jump <= stride + 0.05, "%s keeps the view of the ride steady: %.2f against %.2f" % [name, jump, stride])
 			_check(host.shots.map(func(row: Dictionary) -> bool: return row.guest) == [false, false, not host._friend, false], "%s has its extra passenger in the third" % name)
+			if not host._friend: _check(_both_seen(host.shots[2].heads), "%s shows both faces in it: %s" % [name, host.shots[2].heads])
 			var crew: Array = host.sites[id].riders
 			world.end_ride()
 			_check(host._twins.is_empty() and crew.all(func(figure: Sprite3D) -> bool: return figure.layers == 1), "%s has everybody back as they were" % name)
@@ -835,6 +837,14 @@ func _machine_sounds() -> void:
 
 ## A stamp that lies wrong is picked up again by mouse, and one in the hand is
 ## turned and sized by pad or keys; whoever does neither gets what they always got.
+## The player and the extra passenger: whole faces on the paper, neither behind the other.
+func _both_seen(heads: Array) -> bool:
+	if heads.size() < 2: return false
+	for head: Dictionary in heads.slice(0, 2):
+		if head.at.x < head.wide * 0.4 or head.at.x > Host.SHOT_SIZE.x - head.wide * 0.4: return false
+	return absf(heads[0].at.x - heads[1].at.x) > minf(heads[0].wide, heads[1].wide) * 0.6 or absf(heads[0].at.y - heads[1].at.y) > minf(heads[0].wide, heads[1].wide) * 0.8
+
+
 ## Crowns, ears, glasses and bows go onto heads; nothing else does, and only close by.
 func _worn() -> void:
 	var sheet: Control = Sheet.new()

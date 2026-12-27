@@ -32,6 +32,12 @@ const ROOMY := 50.0
 ## The photo taken from afar, so it shows which ride this is; the others stay close.
 const WIDE_SHOT := 1
 const PhotoSky := preload("res://game/rides/photo_sky.gd")
+## Metres a person needs to either side in a picture of two.
+const ELBOWS := 0.9
+## Metres between two people in a picture: as near as this one hides the other, and
+## as far as the next one both faces show.
+const HIDES := 0.3
+const SIDE_BY_SIDE := 0.78
 const LENS_ANGLE := 40.0
 ## Seconds before a flash in which a pose counts.
 const POSE_WINDOW := 2.2
@@ -440,7 +446,12 @@ func _aim_lens(shot: int, haunted: bool) -> Array[Vector3]:
 		var other: Vector3 = rig.seats[int(Catalog.ROWS[active].get("guest", 1))].global_position + Vector3(0, 1.0, 0)
 		var middle := view[1].lerp(other, 0.5)
 		var away := (view[0] - view[1]).normalized()
-		view = [middle + away * (view[0].distance_to(view[1]) + view[1].distance_to(other) * 1.1), middle]
+		var between := other - view[1]
+		var apart := (between - away * between.dot(away)).length()
+		# The picture is narrower than tall; each needs room beside the middle of their chest.
+		var fits := (apart * 0.5 + ELBOWS) / (tan(deg_to_rad(LENS_ANGLE * 0.5)) * SHOT_SIZE.x / SHOT_SIZE.y)
+		view = [middle + away * maxf(view[0].distance_to(view[1]) + between.length() * 1.1, fits), middle]
+	if _guest.visible and not wide: view[0] = _past_guest(view)
 	_lens.global_position = view[0]
 	_lens.look_at(view[1], Vector3.UP if wide else rig.photo_up(0))
 	_lens.fov = float(stand.fov) if wide else LENS_ANGLE
@@ -450,6 +461,23 @@ func _aim_lens(shot: int, haunted: bool) -> Array[Vector3]:
 	_lens.set_cull_mask_value(FRONT_LAYER, not wide)
 	_clear_view()
 	return view
+
+
+## Two people who sit face to face, as in a cup: from straight ahead the guest's back
+## covers the player. Then the camera walks round, on the outer side of the ride, until
+## they are SIDE_BY_SIDE metres apart in the picture.
+func _past_guest(view: Array[Vector3]) -> Vector3:
+	var rig: Node3D = sites[active].rig
+	var mine: Vector3 = (rig.seats[0] as Node3D).global_position
+	var gap := (_guest.get_parent() as Node3D).global_position - mine
+	var away := view[0] - view[1]
+	gap.y = 0.0
+	var flat := Vector3(away.x, 0, away.z).normalized()
+	if gap.dot(flat) <= 0.0 or gap.length() < 0.1 or (gap - flat * gap.dot(flat)).length() >= HIDES: return view[0]
+	var turn := asin(minf(SIDE_BY_SIDE / gap.length(), 0.95))
+	var ways: Array[Vector3] = []
+	for way: float in [-turn, turn]: ways.append(view[1] + gap.normalized().rotated(Vector3.UP, way) * Vector2(away.x, away.z).length() + Vector3(0, away.y, 0))
+	return ways[0] if ways[0].distance_to(rig.global_position) >= ways[1].distance_to(rig.global_position) else ways[1]
 
 
 ## Chairs and cars of the rides next door swing between the photo camera and this ride,

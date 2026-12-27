@@ -16,8 +16,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "game/data/faces.json"
-# Pictures the measuring cannot read: a balloon above the head.
-BY_HAND = {"apiao": [0.165, 0.535, 0.16, 0.09]}
+# Pictures the measuring cannot read: a balloon above the head, a pink bear at the cheek.
+BY_HAND = {"apiao": [0.165, 0.535, 0.16, 0.09], "h20": [0.38, 0.3, 0.42, 0.29]}
 GROUPS = [("residents", "people", "look", 0.05, 0.32), ("homecomers", "looks", "pose", 0.05, 0.42)]
 
 
