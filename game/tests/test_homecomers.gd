@@ -33,6 +33,7 @@ func _run() -> void:
 		people.set_process(false)
 		_check_count(world, people)
 		await _check_stroll(world, people)
+		_check_steps(world, people)
 		await _check_queue(world, people)
 		_check_talk(world, people)
 		_check_photo(world, people)
@@ -151,6 +152,42 @@ func _check_stroll(world: Park, people: Homecomers) -> void:
 
 ## A few of them line up at every ride, wave while the player is on it, and never
 ## stand where the player gets on.
+func _check_steps(world: Park, people: Homecomers) -> void:
+	var at := Vector3(0, 0.3, 4)
+	var who = people.figures[0]
+	who.leader = null
+	who.post = Vector3.INF
+	who._posing = false
+	who.talk = 0.0
+	who._glad = 0.0
+	var from: Vector3 = who.position
+	var way: Vector3 = Vector3.ZERO
+	for turn in 16:
+		var reach := world._view_basis.x.rotated(Vector3.UP, turn * TAU / 16.0) * 1.6
+		if people.way_clear(from, from + reach) and absf(reach.dot(world._view_basis.x)) > 0.8:
+			way = reach
+			break
+	if way == Vector3.ZERO: return
+	who._goal = from + way
+	var sole := INF
+	var shown := ""
+	var side: Vector3 = world._view_basis.x
+	for step in 240:
+		who.live(1.0 / 60.0, at + Vector3(0, 0, 90))
+		if not who._goal.is_finite(): break
+		var now: float = who.position.dot(side) + float(who._material.get_shader_parameter("body_slip")) * absf(float(who._material.get_shader_parameter("body_wide")))
+		if who.cell != shown:
+			shown = who.cell
+			sole = now
+		else: _check(absf(now - sole) < 0.03, "%s keeps the sole on its spot (%.3f)" % [who.shown_name, now - sole])
+	_check(from.distance_to(who.position) > 1.0, "%s walked" % who.shown_name)
+	who._left = not who._left
+	who._show(who.cell)
+	_check(who._turned < 0.5, "a turn is not over in one picture")
+	for step in 20: who.live(1.0 / 60.0, at + Vector3(0, 0, 90))
+	_check(who._turned == 1.0, "and is over soon")
+
+
 func _check_queue(world: Park, people: Homecomers) -> void:
 	var Catalog: GDScript = people.queue.Catalog
 	var host: Node3D = world.ride_host

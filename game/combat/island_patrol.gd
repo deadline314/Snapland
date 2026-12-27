@@ -41,6 +41,7 @@ var _shadow: Node3D
 var _leg := 1
 var _wait := 0.0
 var _clock := 0.0
+var _walked := 0.0
 var _chase := 0.0
 var _rules: Object
 
@@ -148,7 +149,9 @@ func advance(delta: float, player: Vector3, player_speed: float) -> String:
 			if _wait <= 0.0:
 				state = State.WALK
 				alert = 0.0
-	_show((position - before).length() / maxf(delta, 0.0001))
+	var way := (position - before).length()
+	_walked += way
+	_show(way / maxf(delta, 0.0001))
 	return ""
 
 
@@ -190,8 +193,8 @@ func _step(move: Vector2) -> bool:
 
 func _show(speed := 0.0) -> void:
 	var frame := 0
-	if state == State.CHASE: frame = _sheet.at("telegraph", 0.99) if _chase < 0.22 else _sheet.loop("move", _clock, 11.0)
-	elif speed > 0.1: frame = _sheet.loop("move", _clock, 6.0)
+	if state == State.CHASE: frame = _sheet.at("telegraph", 0.99) if _chase < 0.22 else _sheet.step("move", _walked)
+	elif speed > 0.1: frame = _sheet.step("move", _walked)
 	else: frame = _sheet.loop("idle", _clock, 2.0)
 	var cell := Vector2(_sheet.cell)
 	sprite.region_rect = Rect2(Vector2(frame % _sheet.columns, int(float(frame) / _sheet.columns)) * cell, cell)

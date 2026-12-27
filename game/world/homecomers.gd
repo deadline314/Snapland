@@ -535,6 +535,8 @@ func _face_sun() -> void:
 
 ## One person who is back. The node stands on the ground between their soles.
 class Visitor extends Node3D:
+	## Seconds to turn round, the head first.
+	const TURN := 0.24
 	var id := ""
 	var look := ""
 	var shown_name := ""
@@ -550,11 +552,18 @@ class Visitor extends Node3D:
 	var _shadow: Silhouette
 	var _material: ShaderMaterial
 	var _left := false
+	var _drawn_left := false
+	## The share of the last step that went across the screen, right is above 0.
+	var _across := 0.0
 	var _goal := Vector3.INF
 	var _rest := 0.0
 	var _pace := 1.1
 	var _stride := 0.45
 	var _walked := 0.0
+	var _speed := 0.0
+	## How far the soles are behind the body, and how much of a turn is done.
+	var _slip := 0.0
+	var _turned := 1.0
 	var _posing := false
 	var _pose := "pose"
 	var _glad := 0.0
@@ -585,7 +594,10 @@ class Visitor extends Node3D:
 		_sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_material = park.world._set_living_sprite_material(_sprite, 1, position.x, 0.5, 0, false)
+		_material.set_shader_parameter("body_room", 0.2)
+		_sprite.extra_cull_margin = 0.3
 		add_child(_sprite)
+		_drawn_left = _left
 		_shadow = Silhouette.new()
 		add_child(_shadow)
 		if not park.world.material_cache.has("actor_contact"): park.world._make_contact_shadow_material(true)
@@ -611,6 +623,26 @@ class Visitor extends Node3D:
 		_show("pose")
 
 	func live(delta: float, player: Vector3) -> void:
+		_turned = 1.0 if _park._still else minf(1.0, _turned + delta / TURN)
+		_act(delta, player)
+		_carry_body(delta)
+
+	## The soles stay on the ground while the body goes on; the picture in between
+	## bends at the hips. Standing, they come back under it.
+	func _carry_body(delta: float) -> void:
+		var walking := _goal.is_finite() and cell in ["walk", "pass"]
+		var share := fposmod(_walked / _stride, 1.0)
+		if not walking:
+			_slip = move_toward(_slip, 0.0, delta * 1.6)
+			_speed = 0.0
+		else: _slip = (0.5 - fposmod(share * 2.0, 1.0)) * _stride * 0.5 * _across
+		var wide := absf(float(_material.get_shader_parameter("body_wide")))
+		_material.set_shader_parameter("body_slip", _slip / wide)
+		# Lowest with the legs apart, highest as one passes the other.
+		_material.set_shader_parameter("body_dip", 0.007 * (1.0 + cos((share - 0.25) * TAU)) if walking else 0.0)
+		_material.set_shader_parameter("body_turn", _turned)
+
+	func _act(delta: float, player: Vector3) -> void:
 		if _glad > 0.0 and not _posing:
 			_glad -= delta
 			_turn_to(player)
@@ -685,7 +717,10 @@ class Visitor extends Node3D:
 
 	func _walk(delta: float, player: Vector3) -> void:
 		var flat := Vector3(_goal.x - position.x, 0, _goal.z - position.z)
-		var reach := _pace * (2.2 if _posing else 1.0) * delta
+		# Nobody starts or stops at full speed.
+		var full := _pace * (2.2 if _posing else 1.0)
+		_speed = minf(move_toward(_speed, full, delta * full * 5.0), maxf(full * 0.35, sqrt(2.0 * full * 4.0 * flat.length())))
+		var reach := _speed * delta
 		if _park._still or flat.length() <= reach:
 			position.x = _goal.x
 			position.z = _goal.z
@@ -709,6 +744,7 @@ class Visitor extends Node3D:
 		_settle()
 		var across: float = way.dot(_park.world._view_basis.x)
 		if absf(across) > 0.12: _left = across < 0.0
+		_across = across
 		_walked += reach
 		_show("walk" if fposmod(_walked / _stride, 1.0) < 0.5 else "pass")
 
@@ -750,11 +786,17 @@ class Visitor extends Node3D:
 		cell = next
 		var area: Array = _cells[next]
 		var size := Vector2(area[2], area[3])
+		if _left != _drawn_left:
+			_drawn_left = _left
+			_turned = 1.0 if _park._still else 1.0 - _turned
+			_material.set_shader_parameter("body_turn", _turned)
 		_sprite.flip_h = _left
 		_sprite.region_rect = Rect2(Vector2(area[0], area[1]), size)
 		var across := (size.x * 0.5 - float(area[4])) * (-1.0 if _left else 1.0)
 		_sprite.offset = Vector2(across, size.y * 0.5)
 		var sheet := _sprite.texture.get_size()
 		_material.set_shader_parameter("uv_rect", Vector4(area[0] / sheet.x, area[1] / sheet.y, size.x / sheet.x, size.y / sheet.y))
+		_material.set_shader_parameter("body_wide", size.x * _sprite.pixel_size * (-1.0 if _left else 1.0))
+		_material.set_shader_parameter("body_frame", Vector4(float(area[4]) / size.x, 1.0, 0.6, 0.0))
 		var view: Basis = _park.world._view_basis
 		_shadow.configure_static(_sprite, view.x * across * _sprite.pixel_size, size.y * _sprite.pixel_size / view.y.y)

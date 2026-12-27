@@ -4,6 +4,7 @@ render_mode cull_disabled, depth_draw_opaque;
 #include "res://game/world/wind.gdshaderinc"
 #include "res://game/world/island_billboard.gdshaderinc"
 #include "res://game/world/decay.gdshaderinc"
+#include "res://game/world/body_motion.gdshaderinc"
 
 uniform sampler2D texture_albedo : source_color, filter_nearest, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -29,6 +30,11 @@ uniform float lean = 0.0;
 // Below 1 the figure is drawn closer along its own line of sight, up to the near
 // plane at 0: same size and place on screen, but in front of a sign (hand_camera.gd).
 uniform float lens_share = 1.0;
+
+// Metres of empty picture on either side for a body that moves (body_motion), and
+// the picture's own width in metres, negative when it is mirrored. 0: a still figure.
+uniform float body_room = 0.0;
+uniform float body_wide = 1.0;
 
 // How strongly a lamp nearby draws the edge of a figure on its own side.
 uniform float lamp_edge : hint_range(0.0, 2.0) = 0.8;
@@ -72,6 +78,11 @@ void vertex() {
 		sway += brushed * (side * 3.6 + sin(snapland_wind_time * 13.0 + phase) * 0.7) * wind_strength;
 		VERTEX.x += sway * motion * root_safe_weight;
 	}
+	if (body_room > 0.0) {
+		float side = local_uv.x * 2.0 - 1.0;
+		VERTEX.x += side * body_room * sign(body_wide);
+		UV.x += side * body_room / abs(body_wide) * uv_rect.z;
+	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	Z_CLIP_SCALE = lens_share;
 }
@@ -90,6 +101,14 @@ void fragment() {
 	vec2 texture_size = vec2(textureSize(texture_albedo, 0));
 	vec2 atlas_texel = 1.0 / texture_size;
 	vec2 local_uv = clamp((UV - uv_rect.xy) / max(uv_rect.zw, vec2(0.000001)), vec2(0.0), vec2(1.0));
+	if (body_room > 0.0) {
+		vec2 at = (UV - uv_rect.xy) / max(uv_rect.zw, vec2(0.000001));
+		float mirrored = body_wide < 0.0 ? 1.0 : 0.0;
+		if (mirrored > 0.5) at.x = 1.0 - at.x;
+		at = body_at(at, mirrored);
+		if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0) discard;
+		local_uv = clamp(at, vec2(0.0), vec2(1.0));
+	}
 	// Sprite3D already submits atlas-normalized UVs. Keep those for sampling;
 	// use local_uv only for masks so all profile regions are crop-relative.
 	vec2 sample_uv = uv_rect.xy + atlas_texel * 0.5 + local_uv * max(vec2(0.0), uv_rect.zw - atlas_texel);
