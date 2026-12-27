@@ -210,7 +210,7 @@ func _ready() -> void:
 			copy.add_child(back)
 		row.add_child(copy)
 		_milestone_section.add_child(tile)
-	milestone_card.tooltip_text="只存在這台，還沒連 Steam。"
+	milestone_card.tooltip_text="成就只存在這台電腦，還沒有連上 Steam。"
 	content.add_child(_game_section)
 	content.add_child(milestone_card)
 	_page_controls=HBoxContainer.new()

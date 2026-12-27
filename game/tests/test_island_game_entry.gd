@@ -1,4 +1,5 @@
 extends Node
+const Prompts = preload("res://game/ui/input_prompts.gd")
 var failures: Array[String] = []
 func _ready() -> void:
 	call_deferred("_run")
@@ -43,7 +44,14 @@ func _run() -> void:
 		main._show_game_info("game-002")
 		main.overlay.find_child("InviteStart",true,false).pressed.emit()
 		for i in 3: await get_tree().process_frame
-		if not is_instance_valid(main.tutorial_panel) or not main.tutorial_panel.visible or main.tutorial_target != "game-002" or main.tutorial_origin != "first_entry": failures.append("First entry must retain the visible tutorial for this game")
+		if is_instance_valid(main.tutorial_panel) or not is_instance_valid(main.session): failures.append("First entry must go straight into the round")
+		else:
+			await _check_first_lines(main.session)
+			if not await _cancel_live_session(main, "first round"): failures.append("The first round must be leaveable")
+		Progress.tutorial_seen_games.clear()
+		main._show_game_info("game-002")
+		await _open_lesson(main)
+		if not is_instance_valid(main.tutorial_panel) or not main.tutorial_panel.visible or main.tutorial_target != "game-002" or main.tutorial_origin != "game_info": failures.append("The optional rules must open the visible tutorial for this game")
 		if is_instance_valid(main.tutorial_panel):
 			var tutorial: Control = main.tutorial_panel
 			var screenshot_button := tutorial.find_child("ScreenshotZoom",true,false) as Button
@@ -80,14 +88,14 @@ func _run() -> void:
 			if close_tutorial == null: failures.append("Tutorial cancel button is missing")
 			else: close_tutorial.pressed.emit()
 			for i in 3: await get_tree().process_frame
-			if is_instance_valid(main.session) or is_instance_valid(main.tutorial_panel) or main.modal_kind != "game_info":
-				failures.append("Closing first-entry tutorial must cancel cleanly and return to the compact invite")
+			if is_instance_valid(main.session) or is_instance_valid(main.tutorial_panel) or main.modal_kind != "game_rules":
+				failures.append("Closing the tutorial must return to the rules it was opened from")
 		if Progress.has_seen_tutorial("game-002"):
 			failures.append("Closing or replaying a tutorial must not mark it complete")
 		_check_no_awards("tutorial cancel")
 		if failures.is_empty():
-			var invite_start := main.overlay.find_child("InviteStart",true,false) as Button
-			if invite_start != null: invite_start.pressed.emit()
+			var lesson := _find_button_text(main.overlay, "圖解教學")
+			if lesson != null: lesson.pressed.emit()
 			for i in 3: await get_tree().process_frame
 			var practice_button := _find_button_text(main.tutorial_panel, "練習操作") if is_instance_valid(main.tutorial_panel) else null
 			if practice_button == null: failures.append("First-entry tutorial must offer its practice route")
@@ -109,21 +117,7 @@ func _run() -> void:
 			if assist_button == null: failures.append("Optional rules must preserve the assisted challenge action")
 			else: assist_button.pressed.emit()
 			for i in 4: await get_tree().process_frame
-			if not is_instance_valid(main.tutorial_panel) or is_instance_valid(main.session) or not main.tutorial_assist:
-				failures.append("First assisted entry must offer the same tutorial before the round starts")
-			else:
-				var cancel_assist := _find_button_text(main.tutorial_panel, "關閉")
-				if cancel_assist != null: cancel_assist.pressed.emit()
-				for i in 3: await get_tree().process_frame
-				if Progress.has_seen_tutorial("game-002") or main.modal_kind != "game_rules":
-					failures.append("Cancelling assisted onboarding must keep the lesson unseen and restore optional rules")
-				_check_no_awards("assisted tutorial cancel")
-				assist_button.pressed.emit()
-				for i in 3: await get_tree().process_frame
-				var skip_assist := _find_button_text(main.tutorial_panel, "略過")
-				if skip_assist == null: failures.append("Assisted onboarding must remain skippable")
-				else: skip_assist.pressed.emit()
-				for i in 4: await get_tree().process_frame
+			if is_instance_valid(main.tutorial_panel): failures.append("First assisted entry must go straight into the round too")
 			if not is_instance_valid(main.session) or not bool(main.session.assisted) or bool(main.session.practice_mode):
 				failures.append("Rules assisted challenge must start an assisted, non-practice session")
 			else:
@@ -176,6 +170,32 @@ func _cancel_live_session(main: Node, kind: String) -> bool:
 	confirm.pressed.emit()
 	for i in 3: await get_tree().process_frame
 	return main.session == null and main.modal_kind == ""
+
+func _open_lesson(main: Node) -> void:
+	main.overlay.find_child("InviteRules",true,false).pressed.emit()
+	for i in 2: await get_tree().process_frame
+	var lesson := _find_button_text(main.overlay, "圖解教學")
+	if lesson != null: lesson.pressed.emit()
+	for i in 3: await get_tree().process_frame
+
+## One short line at a time, and nothing moves until somebody does.
+func _check_first_lines(session: Control) -> void:
+	var Lines = load("res://game/minigames/first_lines.gd")
+	var before: float = session.elapsed
+	for i in 6: await get_tree().process_frame
+	if not session._lead_wait or not is_equal_approx(session.elapsed, before): failures.append("The first round must wait for the first press")
+	if not session.lead_line().begins_with(Prompts.pick(Lines.LINES[session.mode][0][0], Lines.LINES[session.mode][0][1])): failures.append("The first line must say what to press")
+	var press := InputEventKey.new()
+	press.keycode = KEY_UP
+	press.pressed = true
+	session._input(press)
+	if session._lead_wait or session.lead_line().contains(Lines.WAIT_NOTE): failures.append("The first press must start the round")
+	for turn in 3: session._turn_lead(Lines.SECONDS)
+	if not session.lead_line().is_empty(): failures.append("The short lines must end")
+	for mode: String in Lines.LINES:
+		for pair: Array in Lines.LINES[mode]:
+			for line: String in pair:
+				if line.length() > 24: failures.append("First lines must stay short: " + line)
 
 func _check_no_awards(stage: String) -> void:
 	if not Progress.photos.is_empty() or int(Progress.normal_count()) != 0 or int(Progress.devil_count()) != 0:

@@ -194,12 +194,12 @@ func bottom_control_hint() -> String:
 	if float(_snapshot.get("catch_window", 0.0)) > 0.0:
 		return "現在伸手！"
 	if float(_snapshot.get("lead_in_left", 0.0)) > 0.0:
-		return "準備：有亮圈的人，帽子先飛"
+		return "頭上有亮圈的人，帽子會先飛走"
 	if _airborne_hat_indices().size() > 1:
 		return "兩頂一起來：先接 1 號"
 	if _active_hat_index() >= 0:
 		return "跟著帽子的影子跑"
-	return Prompts.pick("← → 跑　Space 伸手　｜　滑鼠移動／點一下", "左搖桿 跑　A 伸手")
+	return Prompts.pick("← → 跑　空白鍵伸手　｜　滑鼠移動／點一下", "左搖桿 跑　A 伸手")
 
 func visible_rack_hat_count(snapshot: Dictionary = {}) -> int:
 	var state := snapshot if not snapshot.is_empty() else _snapshot

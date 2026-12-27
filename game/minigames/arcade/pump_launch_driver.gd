@@ -53,7 +53,7 @@ var _demo_aim := -1.0
 
 
 func _init() -> void:
-	verb = "按住打氣，指針在綠色時放開，彈到對面"
+	verb = "按住打氣，指針到綠色就放開，人會彈到對面"
 	hint = [["空白鍵", "按住打氣・放開發射"]]
 	round_seconds = 45.0
 	thresholds = [150, 380, 560]

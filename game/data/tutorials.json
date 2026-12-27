@@ -64,7 +64,7 @@
           "image": "res://assets/ui/tutorials/game-001-step-02.png",
           "alt": "氣球開進燈塔旁邊的收件圈，畫面提醒要煞車",
           "goal": "慢慢開進亮圈，在裡面停半秒。",
-          "input": "按住 Space、滑鼠右鍵或手把 A 就會煞車。",
+          "input": "按住空白鍵、滑鼠右鍵或手把 A 就會煞車。",
           "success": "停好郵袋就會送出去，衝過頭會算一次失誤。"
         },
         {
@@ -99,9 +99,9 @@
           "id": "rings",
           "title": "看風穿過風環",
           "image": "res://assets/ui/tutorials/game-002-step-02.png",
-          "alt": "風箏對準前面的風環，下面寫著現在的風和 1.25 秒後的風",
-          "goal": "畫面會先告訴你 1.25 秒後的風，先把高度調好。",
-          "input": "按 Space、左鍵或手把 A 往前衝，按 Shift、右鍵或手把 X 收線。",
+          "alt": "風箏對準前面的風環，下面寫著現在的風和等一下的風",
+          "goal": "畫面會先告訴你等一下是什麼風，先把高度調好。",
+          "input": "按空白鍵、左鍵或手把 A 往前衝，按 Shift、右鍵或手把 X 收線。",
           "input_pad": "按 A 往前衝，按 X 收線。",
           "success": "穿過正中間 100 分，擦到邊 60 分，沒穿到會退回來重穿。"
         },
@@ -109,8 +109,8 @@
           "id": "result",
           "title": "線不要拉太緊",
           "image": "res://assets/ui/tutorials/game-002-step-03.png",
-          "alt": "線拉得太緊，下面亮起張力警告",
-          "goal": "張力警告亮起來就趕快收線。",
+          "alt": "線拉得太緊，下面亮起警告",
+          "goal": "線太緊的警告亮起來，就趕快收線。",
           "input": "想加速就短短衝一下，線太緊就收線。",
           "success": "60 秒內穿過五個環就過關。"
         }
@@ -121,7 +121,7 @@
       "title": "水柱跳拍",
       "goal": "跟著水柱數拍子，第四拍的時候跳起來。",
       "ordinary": "只要正式玩完就會送你普通拍貼，輸了也有。過關就有銅牌，至少兩次跳得完美就有銀牌。",
-      "bonus": "不開輔助，三次都跳在 ±70 毫秒內。做到就是金牌。",
+      "bonus": "不開輔助，三次都剛好在水柱最高的時候跳。做到就是金牌。",
       "steps": [
         {
           "id": "read",
@@ -129,7 +129,7 @@
           "image": "res://assets/ui/tutorials/game-003-step-01.png",
           "alt": "第三根水柱噴起來，地上的拍子亮了三格",
           "goal": "旁邊的水柱會湧三次，第四拍中間那根升到最高。",
-          "input": "按 Space、手把 A 或點一下就會跳。",
+          "input": "按空白鍵、手把 A 或點一下就會跳。",
           "success": "太早按不會算，也不會浪費掉這次機會。"
         },
         {
@@ -138,7 +138,7 @@
           "image": "res://assets/ui/tutorials/game-003-step-02.png",
           "alt": "第三拍沒有水柱，地上那一格也沒有亮",
           "goal": "有一段的第三拍沒有聲音，你還是要照樣數。",
-          "input": "數到第四拍再按 Space 或手把 A，點一下也可以。",
+          "input": "數到第四拍再按空白鍵或手把 A，點一下也可以。",
           "success": "完美 300 分，準確 200 分，踩中 100 分。"
         },
         {
@@ -211,7 +211,7 @@
           "image": "res://assets/ui/tutorials/game-005-step-02.png",
           "alt": "帽子快到手邊了，人已經站在落點下面",
           "goal": "等帽簷飛到手邊再伸手。",
-          "input": "短短按一下 Space、手把 A 或點一下，不要一直按住。",
+          "input": "短短按一下空白鍵、手把 A 或點一下，不要一直按住。",
           "success": "正中間接到 120 分，擦到邊 70 分。"
         },
         {
@@ -238,7 +238,7 @@
           "image": "res://assets/ui/tutorials/game-006-step-01.png",
           "alt": "左步的圓圈正在縮小，三個按鈕在最下面",
           "goal": "圓圈縮到跟圖示一樣大，就是要按的時候。",
-          "input": "按 ←、→、Space（手把按 A），或點左、中、右的按鈕。",
+          "input": "按 ←、→、空白鍵（手把按 A），或點左、中、右的按鈕。",
           "input_pad": "按 ←、→ 和 A。",
           "success": "太早按、按錯、沒按到都會算失誤。"
         },
@@ -284,7 +284,7 @@
           "image": "res://assets/ui/tutorials/game-007-step-02.png",
           "alt": "水管都接好了，水正往花床流過去",
           "goal": "把管口跟管口接在一起。",
-          "input": "按 Space、手把 A 或滑鼠左鍵，水管就會轉。",
+          "input": "按空白鍵、手把 A 或滑鼠左鍵，水管就會轉。",
           "success": "水流到花床之後，就會換下一張工單。"
         },
         {
@@ -301,7 +301,7 @@
     {
       "id": "game-008",
       "title": "扶正招牌",
-      "goal": "推動配重，不要讓招牌倒下來。",
+      "goal": "推動秤錘，不要讓招牌倒下來。",
       "ordinary": "只要正式玩完就會送你普通拍貼，輸了也有。過關就有銅牌，穩住六段以上就有銀牌。",
       "bonus": "七段都停在正中間，而且沒有撞到線。做到就是金牌。",
       "steps": [
@@ -309,10 +309,10 @@
           "id": "control",
           "title": "先看風",
           "image": "res://assets/ui/tutorials/game-008-step-01.png",
-          "alt": "招牌下面有角度表和配重的滑軌，右上角寫著風向",
-          "goal": "先看旗子，再把配重往另一邊推。",
+          "alt": "招牌下面有角度表和秤錘的滑軌，右上角寫著風向",
+          "goal": "先看旗子，再把秤錘往另一邊推。",
           "input": "按住 ←→ 或左搖桿移動，或直接拖滑軌。",
-          "success": "招牌就會慢慢回到安全帶裡。"
+          "success": "招牌就會慢慢回到中間有顏色的地方。"
         },
         {
           "id": "hold",
@@ -321,7 +321,7 @@
           "alt": "招牌停在正中間，拿到了這一段的分數",
           "goal": "只有晃過中心不會算，要停在那裡才行。",
           "input": "一次修一點點就好，不要一直推到底。",
-          "success": "停在安全帶 70 分，停在正中間 100 分。"
+          "success": "停在有顏色的地方 70 分，停在正中間 100 分。"
         },
         {
           "id": "result",
@@ -352,11 +352,11 @@
         },
         {
           "id": "align",
-          "title": "微調之後再定影",
+          "title": "微調之後再拍",
           "image": "res://assets/ui/tutorials/game-009-step-02.png",
-          "alt": "影子和牆上的輪廓疊在一起了，可以按定影",
+          "alt": "影子和牆上的輪廓疊在一起了，可以按快門了",
           "goal": "等輪廓都貼齊了再按。",
-          "input": "按住 Shift 或手把 X 再移動可以微調，按 Space 或手把 A 定影。",
+          "input": "按住 Shift 或手把 X 再移動可以微調，按空白鍵或手把 A 拍下來。",
           "success": "沒有貼齊就按，會算一次失誤。"
         },
         {
@@ -365,7 +365,7 @@
           "image": "res://assets/ui/tutorials/game-009-step-03.png",
           "alt": "第三輪的影子比較大，也跟輪廓對齊了",
           "goal": "三輪的印記都長得不一樣。",
-          "input": "每一輪只要按一次 Space 或手把 A。",
+          "input": "每一輪只要按一次空白鍵或手把 A。",
           "success": "三輪裡面有兩輪合格就過關。"
         }
       ]
@@ -375,7 +375,7 @@
       "title": "泡泡封存",
       "goal": "用泡泡把自己包起來，拍三張全身照。",
       "ordinary": "只要正式玩完就會送你普通拍貼，輸了也有。過關就有銅牌，三張照片都合格就有銀牌。",
-      "bonus": "不開輔助，三張都有包住全身、站在正中間、有合焦。做到就是金牌。",
+      "bonus": "不開輔助，三張都有包住全身、站在正中間、拍得很清楚。做到就是金牌。",
       "steps": [
         {
           "id": "aim",
@@ -392,8 +392,8 @@
           "image": "res://assets/ui/tutorials/game-010-step-02.png",
           "alt": "整個人都在泡泡裡，第一張拍好了",
           "goal": "從頭髮到鞋底都要在泡泡裡面。",
-          "input": "按 Space、手把 A 或滑鼠左鍵就會拍照。",
-          "success": "還沒合焦的時候按，不會算。"
+          "input": "按空白鍵、手把 A 或滑鼠左鍵就會拍照。",
+          "success": "姿勢還沒擺好的時候按，不會算。"
         },
         {
           "id": "result",
@@ -401,7 +401,7 @@
           "image": "res://assets/ui/tutorials/game-010-step-03.png",
           "alt": "三張照片都拍好了，三張都合格",
           "goal": "要注意鞋子有沒有被切掉。",
-          "input": "看每一張的置中分數和時機分數。",
+          "input": "看每一張有沒有站在中間、時機準不準。",
           "success": "有兩張合格就過關。"
         }
       ]
@@ -520,7 +520,7 @@
           "image": "res://assets/ui/tutorials/game-014-step-01.png",
           "alt": "有人在泥灘上插了一支橘色的小旗子",
           "goal": "標插得越遠，分數就越高。",
-          "input": "按 ← → 跑步，按 Space 插標。",
+          "input": "按 ← → 跑步，按空白鍵插標。",
           "success": "要跑回階梯才會算分。"
         },
         {
@@ -557,7 +557,7 @@
           "alt": "巡邏艇撞到燈前面的石頭上",
           "goal": "巡邏艇也會跟著燈走。",
           "input": "把燈放在石頭後面，等它自己撞上去。",
-          "success": "按住 Space 會關燈，船就會停下來等。"
+          "success": "按住空白鍵會關燈，船就會停下來等。"
         }
       ]
     },
@@ -637,7 +637,7 @@
           "image": "res://assets/ui/tutorials/game-018-step-02.png",
           "alt": "油桶掉到海裡，船歪得很斜",
           "goal": "船太重的時候，就踢一件貨下海。",
-          "input": "面對那件貨，按 Space 就會踢出去。",
+          "input": "面對那件貨，按空白鍵就會踢出去。",
           "success": "船長每十一秒會來點一次貨。"
         }
       ]
@@ -655,7 +655,7 @@
           "image": "res://assets/ui/tutorials/game-019-step-01.png",
           "alt": "鉤子在船下面晃，海底有郵筒",
           "goal": "等鉤子晃到郵筒上面，再把它放下去。",
-          "input": "按 Space 就會放鉤子。",
+          "input": "按空白鍵就會放鉤子。",
           "success": "東西越重，拉上來就越久。"
         },
         {
@@ -682,7 +682,7 @@
           "image": "res://assets/ui/tutorials/game-020-step-01.png",
           "alt": "快艇用繩子勾住纜樁甩過彎",
           "goal": "看到纜樁發亮，就趕快按住。",
-          "input": "按住 Space 會把繩子勾上去，帶船甩過彎。",
+          "input": "按住空白鍵會把繩子勾上去，帶船甩過彎。",
           "success": "船頭對準下一段水道的時候，就放開。"
         },
         {
@@ -709,7 +709,7 @@
           "image": "res://assets/ui/tutorials/game-021-step-01.png",
           "alt": "門下面透出橘光，有人正在敲回去",
           "goal": "先聽他敲了幾下、中間隔多久。",
-          "input": "換你的時候，按 Space 敲出一樣的節奏。",
+          "input": "換你的時候，按空白鍵敲出一樣的節奏。",
           "success": "敲對了他就會開門，把貨給你。"
         },
         {
@@ -790,7 +790,7 @@
           "image": "res://assets/ui/tutorials/game-024-step-01.png",
           "alt": "掛著橘燈的小船從閘門下面通過",
           "goal": "掛橘燈的是走私船。",
-          "input": "按住 Space 把閘門拉起來。",
+          "input": "按住空白鍵把閘門拉起來。",
           "success": "等船尾也過去了，才可以放手。"
         },
         {
@@ -817,7 +817,7 @@
           "image": "res://assets/ui/tutorials/game-025-step-01.png",
           "alt": "主角掛在糖繩上，盪過很燙的糖槽",
           "goal": "按住會黏上鉤子，盪到前面再放開。",
-          "input": "按住 Space、E 或手把 A 會抓住，放開就會飛出去。",
+          "input": "按住空白鍵、E 或手把 A 會抓住，放開就會飛出去。",
           "success": "碰到料球就會收起來，最多可以抱八顆。"
         },
         {
@@ -844,7 +844,7 @@
           "image": "res://assets/ui/tutorials/game-026-step-01.png",
           "alt": "鐵模在半空中翻轉",
           "goal": "踩一下踏桿，鐵模就會飛起來。",
-          "input": "按 Space、E 或手把 A 踩踏桿，在空中按住就會翻。",
+          "input": "按空白鍵、E 或手把 A 踩踏桿，在空中按住就會翻。",
           "success": "落地的時候箭頭要朝上才會算。"
         },
         {
@@ -871,7 +871,7 @@
           "image": "res://assets/ui/tutorials/game-027-step-01.png",
           "alt": "主角在管架上，正在焊漏的地方",
           "goal": "看到哪裡冒粉紅色的，就跑去哪裡。",
-          "input": "用方向鍵、WASD 或左搖桿跑步、爬梯，按住 Space、E 或手把 A 焊。",
+          "input": "用方向鍵、WASD 或左搖桿跑步、爬梯，按住空白鍵、E 或手把 A 焊。",
           "success": "焊好大的漏洞，分數是小漏洞的六倍。"
         },
         {
@@ -898,7 +898,7 @@
           "image": "res://assets/ui/tutorials/game-028-step-01.png",
           "alt": "果凍沿著虛線飛出去",
           "goal": "虛線會畫出果凍前半段的路線。",
-          "input": "按左右鍵瞄準，按 Space、E 或手把 A 射出去。",
+          "input": "按左右鍵瞄準，按空白鍵、E 或手把 A 射出去。",
           "success": "連續撞到五下，分數就會開始加倍。"
         },
         {
@@ -934,7 +934,7 @@
           "image": "res://assets/ui/tutorials/game-029-step-02.png",
           "alt": "刻壞的齒輪被兔子吃掉了",
           "goal": "加熱的時候會快一倍，分數也加倍。",
-          "input": "按住 Space、E 或手把 A 就會加熱。",
+          "input": "按住空白鍵、E 或手把 A 就會加熱。",
           "success": "板子太熱會融掉，離開虛線太久會裂掉。"
         }
       ]
@@ -1006,7 +1006,7 @@
           "image": "res://assets/ui/tutorials/game-032-step-01.png",
           "alt": "冰塊滑出去，把警衛壓扁了",
           "goal": "有虛點的地方，就是冰塊會滑到的位置。",
-          "input": "用方向鍵、WASD 或左搖桿走路，按 Space、E 或手把 A 推。",
+          "input": "用方向鍵、WASD 或左搖桿走路，按空白鍵、E 或手把 A 推。",
           "success": "同一塊冰壓到兩台有 200 分，三台有 420 分。"
         },
         {
@@ -1069,7 +1069,7 @@
           "image": "res://assets/ui/tutorials/game-034-step-02.png",
           "alt": "領班抓到紙飛機，工人都嚇壞了",
           "goal": "被領班的燈照到，紙飛機就會被沒收。",
-          "input": "按住 Space、E 或手把 A 再傳，會跳過一桌。",
+          "input": "按住空白鍵、E 或手把 A 再傳，會跳過一桌。",
           "success": "拿太久會被那個人吃掉。戴紅色徽章的人會去告狀。"
         }
       ]
@@ -1465,7 +1465,7 @@
           "image": "res://assets/ui/tutorials/game-049-step-01.png",
           "alt": "左邊的立牌就是要拼的臉",
           "goal": "從上到下，會先停髮型，再來是眼睛和嘴巴。",
-          "input": "按 Space、E 或手把 A，直接點畫面也可以。",
+          "input": "按空白鍵、E 或手把 A，直接點畫面也可以。",
           "success": "對一個 10 分，三個都對再多 30 分。"
         },
         {
@@ -1501,7 +1501,7 @@
           "image": "res://assets/ui/tutorials/game-050-step-02.png",
           "alt": "選到假的鏡子，倒影跳出來吐舌頭",
           "goal": "連續抓到越多越值錢，一次最多 20 分。",
-          "input": "按 Space、E 或手把 A 指認。",
+          "input": "按空白鍵、E 或手把 A 指認。",
           "success": "認錯不會扣分，不過連續次數會歸零。"
         }
       ]
@@ -1546,7 +1546,7 @@
           "image": "res://assets/ui/tutorials/game-052-step-01.png",
           "alt": "小丑站在有條紋的鼓上",
           "goal": "金色的要接，打紅叉的派不要接。",
-          "input": "按 Space、E 或手把 A 就會接。",
+          "input": "按空白鍵、E 或手把 A 就會接。",
           "success": "疊得越高，就越值錢。"
         },
         {
@@ -1573,7 +1573,7 @@
           "image": "res://assets/ui/tutorials/game-053-step-01.png",
           "alt": "主角把手伸進魔術帽，拉出一整串彩旗",
           "goal": "拉得越多越值錢，拉到六樣就變兩倍。",
-          "input": "按住 Space、E 或手把 A 就會一直拉。",
+          "input": "按住空白鍵、E 或手把 A 就會一直拉。",
           "success": "整頂都拉光，會再多 30 分。"
         },
         {
@@ -1627,7 +1627,7 @@
           "image": "res://assets/ui/tutorials/game-055-step-01.png",
           "alt": "大砲對著水槽上面的網子",
           "goal": "小丑會掉在金色箭頭那裡，要算好網子會移到哪。",
-          "input": "按住 Space、E 或手把 A，放開就會發射。",
+          "input": "按住空白鍵、E 或手把 A，放開就會發射。",
           "success": "射到網子正中間，會多 20 分。"
         },
         {
@@ -1708,7 +1708,7 @@
           "image": "res://assets/ui/tutorials/game-058-step-01.png",
           "alt": "看台上的觀眾一個接一個站起來",
           "goal": "等人浪傳到你這一格再按。",
-          "input": "按 Space、E、↑ 或手把 A 就會站起來。",
+          "input": "按空白鍵、E、↑ 或手把 A 就會站起來。",
           "success": "有接上就有 10 分，剛剛好接到有 20 分。"
         },
         {
@@ -1771,7 +1771,7 @@
           "image": "res://assets/ui/tutorials/game-060-step-02.png",
           "alt": "主角被自己的絲帶纏住了",
           "goal": "鼓會先咚咚咚，後面那聲「鏘！」才是。",
-          "input": "按 Space、E 或手把 A 鞠躬。",
+          "input": "按空白鍵、E 或手把 A 鞠躬。",
           "success": "連續錯兩拍，會被絲帶纏住。"
         }
       ]
@@ -1789,7 +1789,7 @@
           "image": "res://assets/ui/tutorials/game-061-step-01.png",
           "alt": "玩具在起跑線上，上面的發條越轉越滿",
           "goal": "發條轉得越多，就跑得越遠。",
-          "input": "連續按 Space、E 或手把 A，按 X 或 ↓ 放手。",
+          "input": "連續按空白鍵、E 或手把 A，按 X 或 ↓ 放手。",
           "success": "貓開始發抖，就是快到極限了。"
         },
         {
@@ -1816,7 +1816,7 @@
           "image": "res://assets/ui/tutorials/game-062-step-01.png",
           "alt": "卡片上寫著要在第幾下開門",
           "goal": "金圈框住的那一格，就是要開門的時候。",
-          "input": "按 Space、E 或手把 A，一小節只能按一次。",
+          "input": "按空白鍵、E 或手把 A，一小節只能按一次。",
           "success": "連續準時越多次，就越值錢。"
         },
         {
@@ -1843,7 +1843,7 @@
           "image": "res://assets/ui/tutorials/game-063-step-01.png",
           "alt": "紅色的馬蹄形磁鐵吊在輸送帶上面",
           "goal": "會抖的才是鐵皮玩具，一次最多吸三個。",
-          "input": "按 ←→ 移動吊車，按 Space、↓ 或手把 A 放磁鐵。",
+          "input": "按 ←→ 移動吊車，按空白鍵、↓ 或手把 A 放磁鐵。",
           "success": "一次搬三個，會多 30 分。"
         },
         {
@@ -1870,7 +1870,7 @@
           "image": "res://assets/ui/tutorials/game-064-step-01.png",
           "alt": "吊鉤吊著一塊積木，晃到橋墩上面",
           "goal": "歪出去的部分會被鋸掉。",
-          "input": "按 Space、↓ 或手把 A 就會放下來。",
+          "input": "按空白鍵、↓ 或手把 A 就會放下來。",
           "success": "對得很準會多 10 分，疊滿八塊就通車。"
         },
         {
@@ -1897,7 +1897,7 @@
           "image": "res://assets/ui/tutorials/game-065-step-01.png",
           "alt": "發條青蛙蹲在積木上",
           "goal": "按越久跳越遠，不過積木會一直往左邊移動。",
-          "input": "按住 Space、E 或手把 A，放開就會跳。",
+          "input": "按住空白鍵、E 或手把 A，放開就會跳。",
           "success": "落在正中間，分數最高。"
         },
         {
@@ -2087,7 +2087,7 @@
           "image": "res://assets/ui/tutorials/game-072-step-01.png",
           "alt": "黃銅圓筒上的音針一排一排轉下來",
           "goal": "等亮圈轉到音梳的那條線。",
-          "input": "按 Space、↓ 或手把 A 就會補上音針。",
+          "input": "按空白鍵、↓ 或手把 A 就會補上音針。",
           "success": "剛好在線上有 15 分，差一點點有 10 分。"
         },
         {
@@ -2196,7 +2196,7 @@
           "image": "res://assets/ui/tutorials/game-076-step-01.png",
           "alt": "前面有一個揮著旗子的信箱",
           "goal": "投進信箱的正中間，分數比較多。",
-          "input": "按住 Space 會往上飄，放開就會往下。",
+          "input": "按住空白鍵會往上飄，放開就會往下。",
           "success": "連續投進越多，就越值錢。"
         },
         {
@@ -2223,7 +2223,7 @@
           "image": "res://assets/ui/tutorials/game-077-step-01.png",
           "alt": "主角站在岸邊，前面有三排睡蓮葉子",
           "goal": "箭頭會指出下一片葉子在哪裡。",
-          "input": "按 →、Space 往前跳，按 ↑↓ 換到旁邊那一排。",
+          "input": "按 →、空白鍵往前跳，按 ↑↓ 換到旁邊那一排。",
           "success": "跳一片 10 分，上岸 50 分。"
         },
         {
@@ -2331,7 +2331,7 @@
           "image": "res://assets/ui/tutorials/game-081-step-01.png",
           "alt": "主角站在木箱上，拿著綠色的水壺對準花盆",
           "goal": "小盆子的水漲得比較快，大盆子的比較慢。",
-          "input": "按住 Space、手把 A 或畫面，就會澆水。",
+          "input": "按住空白鍵、手把 A 或畫面，就會澆水。",
           "success": "剛好停在線上，分數比較多。"
         },
         {
@@ -2385,7 +2385,7 @@
           "image": "res://assets/ui/tutorials/game-083-step-01.png",
           "alt": "大印章吊在工作桌上面晃來晃去",
           "goal": "離十字越近，分數越高。",
-          "input": "按 Space、Enter、手把 A，或點畫面蓋章。",
+          "input": "按空白鍵、Enter、手把 A，或點畫面蓋章。",
           "success": "連續印在正中間，分數會比較多。"
         },
         {
@@ -2412,7 +2412,7 @@
           "image": "res://assets/ui/tutorials/game-084-step-01.png",
           "alt": "五個花盆排成一排，上面有秋天的葉子飄下來",
           "goal": "等一盆積滿三片，再一次吹走。只有一片就吹會扣分。",
-          "input": "按 ←→ 移動，按住 Space 或手把 A 吹葉子。",
+          "input": "按 ←→ 移動，按住空白鍵或手把 A 吹葉子。",
           "success": "把葉子吹走就有分數。"
         },
         {
@@ -2439,7 +2439,7 @@
           "image": "res://assets/ui/tutorials/game-085-step-01.png",
           "alt": "主角在旅館的長廊上往前跑",
           "goal": "你跳到最高的時候書頁剛好闔上，分數最多。",
-          "input": "按 Space、↑ 或手把 A 跳。",
+          "input": "按空白鍵、↑ 或手把 A 跳。",
           "success": "亂跳的話會站不穩。"
         },
         {
@@ -2493,7 +2493,7 @@
           "image": "res://assets/ui/tutorials/game-087-step-01.png",
           "alt": "房門上有一個黃銅做的圓鎖",
           "goal": "開始有回聲，就是快要轉到了。",
-          "input": "按 Space、↑ 或手把 A 就會轉鑰匙。",
+          "input": "按空白鍵、↑ 或手把 A 就會轉鑰匙。",
           "success": "把整扇門打開，會多給很多分。"
         },
         {
@@ -2574,7 +2574,7 @@
           "image": "res://assets/ui/tutorials/game-090-step-01.png",
           "alt": "黃銅電梯在樓層之間上上下下",
           "goal": "載的人越多，滑得越遠。",
-          "input": "按住 Space 或 ↓ 就會煞車。",
+          "input": "按住空白鍵或 ↓ 就會煞車。",
           "success": "停得越準，分數越多。"
         },
         {
@@ -2628,7 +2628,7 @@
           "image": "res://assets/ui/tutorials/game-092-step-01.png",
           "alt": "窗外月光下的草地",
           "goal": "八顆星星連成一個星座，會多給很多分。",
-          "input": "按 Space、↑ 或手把 A 就會數一隻。",
+          "input": "按空白鍵、↑ 或手把 A 就會數一隻。",
           "success": "按得越準，分數越多。"
         },
         {
@@ -2655,7 +2655,7 @@
           "image": "res://assets/ui/tutorials/game-093-step-01.png",
           "alt": "夾子夾住一隻粉紅色的兔子拖鞋",
           "goal": "套住拖鞋的時候會響一聲，這時候就放手。",
-          "input": "按住 Space 或手把 A 會伸出去，放開就收回來。",
+          "input": "按住空白鍵或手把 A 會伸出去，放開就收回來。",
           "success": "夾到會跑的拖鞋，會多 5 分。"
         },
         {
@@ -2709,7 +2709,7 @@
           "image": "res://assets/ui/tutorials/game-095-step-01.png",
           "alt": "兩層的木櫃裡，露出一對一樣的失物",
           "goal": "抽屜會先輪流打開，讓你看一次。",
-          "input": "按方向鍵選抽屜，按 Space 或手把 A 打開。",
+          "input": "按方向鍵選抽屜，按空白鍵或手把 A 打開。",
           "success": "湊成一對就有分數。"
         },
         {
@@ -2736,7 +2736,7 @@
           "image": "res://assets/ui/tutorials/game-096-step-01.png",
           "alt": "有星星圖案的床排成一排，一共五張",
           "goal": "箭頭和床的邊邊都亮起來才丟。",
-          "input": "按 Space、手把 A，或點畫面丟枕頭。",
+          "input": "按空白鍵、手把 A，或點畫面丟枕頭。",
           "success": "打中就有分數。"
         },
         {
@@ -2763,7 +2763,7 @@
           "image": "res://assets/ui/tutorials/game-097-step-01.png",
           "alt": "主角站在一朵雲上面",
           "goal": "畫面寫「跳！」的時候就按。",
-          "input": "按 Space、E、→ 或手把 A 就會跳過去。",
+          "input": "按空白鍵、E、→ 或手把 A 就會跳過去。",
           "success": "兩邊越平分數越高，到出口再多 30 分。"
         },
         {
@@ -2817,7 +2817,7 @@
           "image": "res://assets/ui/tutorials/game-099-step-01.png",
           "alt": "主角站在紅色的氣筒旁邊，上面有氣壓表",
           "goal": "出現「放開！」的時候就放手。",
-          "input": "按住 Space、E 或手把 A 打氣。",
+          "input": "按住空白鍵、E 或手把 A 打氣。",
           "success": "在綠色的正中間放開，分數最多。"
         },
         {
@@ -2844,7 +2844,7 @@
           "image": "res://assets/ui/tutorials/game-100-step-01.png",
           "alt": "三顆鈴分別寫著低、中、高",
           "goal": "出現「換你敲」的時候才開始。",
-          "input": "← 敲左邊，Space 敲中間（手把用 A），→ 敲右邊。",
+          "input": "← 敲左邊，空白鍵敲中間（手把用 A），→ 敲右邊。",
           "input_pad": "← 敲左邊，A 敲中間，→ 敲右邊。",
           "success": "整段都敲對才會有分數。"
         },
@@ -2872,7 +2872,7 @@
           "image": "res://assets/ui/tutorials/game-101-step-01.png",
           "alt": "粉紅色的星星毯子從左邊的島鋪出去",
           "goal": "毯子落在兩個箭頭中間，就可以走過去。",
-          "input": "按住 Space 或手把 A 會變長，放開就會落下。",
+          "input": "按住空白鍵或手把 A 會變長，放開就會落下。",
           "success": "落在正中間，會多 5 分。"
         },
         {
@@ -2899,7 +2899,7 @@
           "image": "res://assets/ui/tutorials/game-102-step-01.png",
           "alt": "月台上的乘客和車廂，都有顏色和圖案",
           "goal": "乘客胸前的圖案要跟車廂一樣。",
-          "input": "按 Space、手把 A，或點畫面開門。",
+          "input": "按空白鍵、手把 A，或點畫面開門。",
           "success": "有兩個人一起坐的，分數算兩倍。"
         },
         {
@@ -3034,7 +3034,7 @@
           "image": "res://assets/ui/tutorials/game-107-step-01.png",
           "alt": "牌子上寫著「拍！茶壺」，旁邊畫著茶壺的影子",
           "goal": "等它完全變好再拍，分數最高。",
-          "input": "按 Space、↓ 或手把 A 拍照。",
+          "input": "按空白鍵、↓ 或手把 A 拍照。",
           "success": "連續拍對越多，就越值錢。"
         },
         {
@@ -3061,7 +3061,7 @@
           "image": "res://assets/ui/tutorials/game-108-step-01.png",
           "alt": "打開一把紅白色的傘",
           "goal": "等「太快」變成「輕」，再落下去。",
-          "input": "按 ←→ 移動，按住 Space 或手把 A 開傘。",
+          "input": "按 ←→ 移動，按住空白鍵或手把 A 開傘。",
           "success": "踩在金色的正中間，分數比較多。"
         },
         {
@@ -3170,7 +3170,7 @@
           "image": "res://assets/ui/tutorials/game-112-step-01.png",
           "alt": "演員在紅毯上伸出手",
           "goal": "框的角落變成綠色再丟。",
-          "input": "按 Space、手把 A，或點畫面丟道具。",
+          "input": "按空白鍵、手把 A，或點畫面丟道具。",
           "success": "有送對就有分數。"
         },
         {
@@ -3197,7 +3197,7 @@
           "image": "res://assets/ui/tutorials/game-113-step-01.png",
           "alt": "左邊的底片上有姿勢的影子",
           "goal": "按住的時候，手會來回轉。",
-          "input": "按住 Space 或手把 A 轉動手臂。",
+          "input": "按住空白鍵或手把 A 轉動手臂。",
           "success": "姿勢對了就有分數。"
         },
         {
@@ -3224,7 +3224,7 @@
           "image": "res://assets/ui/tutorials/game-114-step-01.png",
           "alt": "膠捲從右邊轉到左邊",
           "goal": "上下都有紅色鋸齒的，才是斷口。",
-          "input": "按 Space、手把 A，或點畫面接起來。",
+          "input": "按空白鍵、手把 A，或點畫面接起來。",
           "success": "有接上就有分數。"
         },
         {
@@ -3251,7 +3251,7 @@
           "image": "res://assets/ui/tutorials/game-115-step-01.png",
           "alt": "女主角撐開一把紅傘",
           "goal": "傘打開就按住，傘收起來就放開。",
-          "input": "按住 Space、手把 A 或畫面就會下雨。",
+          "input": "按住空白鍵、手把 A 或畫面就會下雨。",
           "success": "有跟上就有分數。"
         },
         {
@@ -3278,7 +3278,7 @@
           "image": "res://assets/ui/tutorials/game-116-step-01.png",
           "alt": "模型車飛過一排小房子",
           "goal": "車子跑到右邊就加速，跑到左邊就放開。",
-          "input": "按住 Space、手把 A 或畫面會加速。",
+          "input": "按住空白鍵、手把 A 或畫面會加速。",
           "success": "車子都在框框裡，就會有分數。"
         },
         {
@@ -3305,7 +3305,7 @@
           "image": "res://assets/ui/tutorials/game-117-step-01.png",
           "alt": "遠處的恐龍和旁邊的演員站在同一條線上",
           "goal": "快到虛線就放開，再輕輕按著維持。",
-          "input": "按住 Space、手把 A 或畫面會拉近。",
+          "input": "按住空白鍵、手把 A 或畫面會拉近。",
           "success": "圈圈填滿了，就會拍下來。"
         },
         {
@@ -3413,7 +3413,7 @@
           "image": "res://assets/ui/tutorials/game-121-step-01.png",
           "alt": "主角自己走過走廊",
           "goal": "影子可以穿過欄杆，實體才踩得到踏板。",
-          "input": "按 Space、手把 A，或點畫面切換。",
+          "input": "按空白鍵、手把 A，或點畫面切換。",
           "success": "有過就有分數。"
         },
         {
@@ -3440,7 +3440,7 @@
           "image": "res://assets/ui/tutorials/game-122-step-01.png",
           "alt": "音符從右邊滑到左邊，進到金色圓圈",
           "goal": "一顆音符敲一下。",
-          "input": "按 Space、手把 A，或點畫面敲拍子。",
+          "input": "按空白鍵、手把 A，或點畫面敲拍子。",
           "success": "連續敲對，樂手會越來越多。"
         },
         {
@@ -3494,7 +3494,7 @@
           "image": "res://assets/ui/tutorials/game-124-step-01.png",
           "alt": "藍色的布浪把船抬到最高",
           "goal": "船被抬起來的時候，就要準備了。",
-          "input": "按 Space 或手把 A 跳起來。",
+          "input": "按空白鍵或手把 A 跳起來。",
           "success": "有跳過就有分數。"
         },
         {
@@ -3521,7 +3521,7 @@
           "image": "res://assets/ui/tutorials/game-125-step-01.png",
           "alt": "遠方的布景沿著圓弧的軌道轉動",
           "goal": "看他腳旁邊的牌子寫哪一區。",
-          "input": "按 Space、手把 A，或點畫面停住。",
+          "input": "按空白鍵、手把 A，或點畫面停住。",
           "success": "金框裡的地名跟他一樣，就有分數。"
         },
         {
@@ -3548,7 +3548,7 @@
           "image": "res://assets/ui/tutorials/game-126-step-01.png",
           "alt": "一個光點正要停在上面的亮圈裡",
           "goal": "先按最早升上去的那顆。",
-          "input": "按 Space、手把 A，或點畫面讓它開花。",
+          "input": "按空白鍵、手把 A，或點畫面讓它開花。",
           "success": "按得越準，花開得越大。"
         },
         {
@@ -3602,7 +3602,7 @@
           "image": "res://assets/ui/tutorials/game-128-step-01.png",
           "alt": "十區的樂手排成兩排",
           "goal": "驚嘆號都不見了再按。",
-          "input": "按 Space、手把 A，或點畫面拍照。",
+          "input": "按空白鍵、手把 A，或點畫面拍照。",
           "success": "有拍到就有分數。"
         },
         {

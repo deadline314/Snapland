@@ -36,6 +36,7 @@ const SEA := Color("#55b8ad")
 const GOLD := Color("#b77c45")
 const PAPER := Color("#fff2d4")
 const TimeOfDayScript = preload("res://game/core/time_of_day.gd")
+const FirstLines = preload("res://game/minigames/first_lines.gd")
 const MinigameHUDScript = preload("res://game/ui/minigame_hud.gd")
 const MinigameAtmosphereScript = preload("res://game/ui/minigame_atmosphere.gd")
 const WelcomeTwists = preload("res://game/minigames/welcome_twists.gd")
@@ -197,7 +198,7 @@ const CONTROL_LINES := {
 	"wind_3": ["練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 Enter 開始計時", "練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 X 開始計時"],
 	"brake": ["到郵箱前面要按空白鍵或右鍵煞車", "到郵箱前面要按 A 煞車"],
 	"launch": ["出發！按方向鍵／WASD 飛，按空白鍵或右鍵煞車", "出發！用左搖桿飛，按 A 煞車"],
-	"shadow": ["把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 Space 定影，總共三輪", "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 A 定影，總共三輪"],
+	"shadow": ["把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按空白鍵拍下來，總共三輪", "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 A 拍下來，總共三輪"],
 }
 ## Holding a direction follows the guest, who walks at most a third as fast.
 const BUBBLE_FRAME_SPEED := 260.0
@@ -357,6 +358,12 @@ var phase_wash := Color(0.93,0.72,0.55,0.055)
 var phase_shadow_color := Color(0.12,0.22,0.24,0.24)
 var phase_shadow_x := 4.0
 var feedback_age := 99.0
+## The first round of a welcome game: its lines, which one is up, for how long, and
+## whether the round is still waiting for the first press.
+var _lead: Array = []
+var _lead_at := 0
+var _lead_clock := 0.0
+var _lead_wait := false
 var _launch_notice := ""
 var _launch_notice_until_msec := 0
 var feedback_origin := Vector2(640, 400)
@@ -383,6 +390,8 @@ func start(id: String, assisted_mode: bool = false) -> void:
 	_pending_result = {}
 	_launch_notice=""
 	_launch_notice_until_msec=0
+	_lead = []
+	_lead_wait = false
 	_focus_axis_guards.clear()
 	if active_driver != null: active_driver.clear_input()
 	active_driver = null
@@ -824,7 +833,9 @@ func _turn_film(play: float) -> void:
 	_film.from = mini(_film.frame_goal, score)
 	_film.strip_frame += 1
 	_film.frame_goal = _film.from + _film_price(_film.strip_frame)
-	_feedback("第 %d 格拍成了" % _film.strip_frame if _film.frame_good else "這一格沒拍成", MINT if _film.frame_good else PINK)
+	# The strip at the top lights or crosses out that picture; a note in the middle
+	# would lie on whatever is flying there.
+	feedback.emit("success" if _film.frame_good else "miss")
 	if _film.films <= 0:
 		_finish(_film.strip_kept >= ArcadeDriver.STRIP_GOALS[0])
 
@@ -835,7 +846,12 @@ func _next_lap() -> void:
 	_lap += 1
 	balloon_tutorial_seen = true
 	reset_round(true)
-	_feedback("第 %d 輪開始" % (_lap + 1), BLUE)
+	# Said up in the header band: the next hats are already coming down the middle.
+	feedback.emit("interact")
+	_lead = [["第 %d 輪開始" % (_lap + 1), "第 %d 輪開始" % (_lap + 1)]]
+	_lead_at = 0
+	_lead_clock = FirstLines.SECONDS - 1.6
+	_refresh_hud(true)
 
 
 ## 0..1 of an older round that has no picture count of its own.
@@ -975,6 +991,9 @@ func _refresh_hud(force: bool = false) -> void:
 		feedback_text = prompt
 	elif feedback_age <= 1.2:
 		feedback_text = prompt
+	var lead := lead_line() if feedback_text.is_empty() else ""
+	if not lead.is_empty(): feedback_text = lead
+	if _lead_wait: time_text = "準備"
 	if active_driver != null:
 		time_text = str(_driver_state.get("time_text", ""))
 		# The driver view owns its feedback line below the controls.
@@ -990,7 +1009,8 @@ func _refresh_hud(force: bool = false) -> void:
 		"feedback_text": feedback_text,
 		"feedback_width": 540.0 if launch_notice else (240.0 if mode in ["flower_pipes", "sign_balance"] else (420.0 if mode == "kite_rings" else 540.0)),
 		"feedback_anchor": Vector2(640,200) if launch_notice else (SignBalanceViewScript.FEEDBACK_ANCHOR if mode == "sign_balance" else null),
-		"feedback_color": YELLOW if launch_notice else feedback_color,
+		"feedback_top": FirstLines.SPOTS.get(mode) if not lead.is_empty() and not launch_notice else null,
+		"feedback_color": YELLOW if launch_notice else (PAPER if not lead.is_empty() else feedback_color),
 		"assisted": assisted,
 		"practice": practice_mode,
 		"reduced_motion": reduced_motion,
@@ -1020,7 +1040,7 @@ func _progress_text() -> String:
 			var resolved := 0
 			for row in shadow_state.ledger:
 				if str(row.status) != "waiting": resolved += 1
-			return "定影 %d / 3　合格 %d" % [resolved, int(shadow_state.qualified_count)]
+			return "拍了 %d / 3　合格 %d" % [resolved, int(shadow_state.qualified_count)]
 		"bubble_photo":
 			var photo_state: Dictionary = bubble_model.snapshot()
 			return "合格 %d / 2　完美 %d / 3" % [int(photo_state.qualified_count), int(photo_state.perfect_count)]
@@ -1127,9 +1147,9 @@ func score_summary() -> Dictionary:
 		elif assisted:
 			summary["qualification_text"] = "三次都有跳中，這次過關了。因為有開輔助，所以沒有小惡魔拍貼（這次完美 %d / 3）。" % perfect_count
 		elif devil_won:
-			summary["qualification_text"] = "三次都在 ±70ms 內完美起跳，可以拿小惡魔拍貼。"
+			summary["qualification_text"] = "三次都剛好在水柱最高的時候跳，可以拿小惡魔拍貼。"
 		else:
-			summary["qualification_text"] = "三次都有跳中，這次過關了。要拿小惡魔拍貼，不能開輔助，三次都要完美（±70ms），這次完美 %d / 3。" % perfect_count
+			summary["qualification_text"] = "三次都有跳中，這次過關了。要拿小惡魔拍貼，不能開輔助，三次都要剛好在水柱最高的時候跳，這次有 %d / 3 次。" % perfect_count
 	if mode == "balloon_delivery" and ended and not practice_mode:
 		if not won:
 			summary["qualification_text"] = "三站都要在時間內送到才算過關（這次 %d / 3）。沒有開輔助，也沒有失誤，會再送你小惡魔拍貼。" % balloon_delivery_index
@@ -1164,14 +1184,14 @@ func _base_rule_text() -> String:
 	match mode:
 		"balloon_delivery": return "每送到一站 +150。撞到海膽或衝過頭不會扣分，但是會算一次失誤。三站都在時間內送到才算過關；沒有開輔助，也沒有失誤，才會送小惡魔拍貼。"
 		"kite_rings": return "穿過正中間 +100、擦到邊 +60，沒穿到或斷線不會加分。五個環都穿過才算過關；沒有開輔助，五個環都穿過正中間，也沒有用到救援，才會送小惡魔拍貼。"
-		"fountain_timing": return "跳三次，總共 0–900 分。每一次完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超過這個範圍或沒有跳，就是錯過，0 分。開輔助會放寬成 ±110／240／340ms。沒有跟著節奏亂跳會滑一下，要過一下子才能再跳。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
+		"fountain_timing": return "跳三次，總共 0–900 分。水柱最高的時候跳是完美 +300，差一點點是準確 +200，再差一點是踩中 +100，沒有跳到就是 0 分。開輔助會比較好跳中。沒有跟著節奏亂跳會滑一下，要過一下子才能再跳。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
 		"crowd_traffic": return "每一隊安全通過 +50。等不到 2.2 秒就開始過路 +20、不到 4.4 秒 +10，救援隊來得及通過再 +50。六隊都安全通過才算過關；沒有開輔助，沒有隊伍改道，而且總分至少 430，才會送小惡魔拍貼。"
 		"hat_catching": return HatRescueModelScript.score_rule_text()
 		"ribbon_rhythm": return RibbonRhythmModelScript.score_rule_text()
 		"flower_pipes": return "每完成一張工單 +1000，每轉一次水管 −20，最低 0 分。三張工單的花床都有水才算完成。"
-		"sign_balance": return "每一段都要動過配重，再連續穩住至少 0.52 秒，就有 70 分；停在正中間有 100 分。五段穩住就過關，七段都停在正中間，而且一次都沒有撞到線，會再送小惡魔拍貼。"
+		"sign_balance": return "每一段都要動過秤錘，再停在中間有顏色的地方一下子，就有 70 分；停在正中間有 100 分。五段穩住就過關，七段都停在正中間，而且一次都沒有撞到線，會再送小惡魔拍貼。"
 		"shadow_alignment": return "每一輪合格最高 500 分，影子的輪廓越吻合分數越高。三輪裡面至少兩輪合格才算過關；沒有開輔助，三輪都很精準，也沒有失誤，才會送小惡魔拍貼。"
-		"bubble_photo": return "三張照片各 0–100 分：全身有入鏡 60、站在中間 30、合焦的時機 10。泡泡也要把全身包起來才算合格。至少兩張合格就過關，三張都完美會再送小惡魔拍貼。"
+		"bubble_photo": return "三張照片各 0–100 分：全身有入鏡 60、站在中間 30、拍得清楚 10。泡泡也要把全身包起來才算合格。至少兩張合格就過關，三張都完美會再送小惡魔拍貼。"
 		"bench_swap": return "每一桌 300 分 − 交換次數 × 25。三桌都排好才算過關；沒有開輔助，也沒有重排，三桌都用最少的次數換好，才會送小惡魔拍貼。"
 		"melody_memory": return MelodyMemoryModelScript.score_rule_text()
 	return "分數是照遊戲裡記下來的每一筆加起來的。"
@@ -1421,6 +1441,12 @@ func _advance(delta: float) -> void:
 		_refresh_hud()
 		queue_redraw()
 		return
+	if _lead_wait:
+		_sync_presentation()
+		_refresh_hud()
+		queue_redraw()
+		return
+	_turn_lead(delta)
 	if mode == "melody_memory" and melody_finale_pending:
 		_tick_melody_finale(minf(maxf(delta, 0.0), 0.1))
 		return
@@ -1571,7 +1597,7 @@ func _tick_game(delta: float) -> void:
 					_feedback("停在正中間！" if bool(stage_result.precise) else "有穩住！", MINT if bool(stage_result.precise) else YELLOW, "有穩住！")
 				else:
 					_record_score_event("sign_stage_%d" % (_sign_stage_cursor + 1), "第 %d 段・沒有穩住" % (_sign_stage_cursor + 1), 0)
-					_feedback("這一段沒有穩在安全帶裡", PINK)
+					_feedback("這一段沒有停在有顏色的地方", PINK)
 				_sign_stage_cursor += 1
 			while _sign_impact_cursor < int(state.impacts):
 				_sign_impact_cursor += 1
@@ -1625,11 +1651,11 @@ func _on_shadow_shutter_requested() -> void:
 		return
 	var round_number := int(result.round) + 1
 	if bool(result.qualified):
-		_award_points("shadow_round_%d" % round_number, "第 %d 輪 · %s" % [round_number, "精準定影" if bool(result.perfect) else "合格定影"], int(result.score))
-		_feedback("影子完全對上，定影成功" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW, "一模一樣！" if bool(result.perfect) else "")
+		_award_points("shadow_round_%d" % round_number, "第 %d 輪 · %s" % [round_number, "拍得很準" if bool(result.perfect) else "合格"], int(result.score))
+		_feedback("影子完全對上，拍得很準" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW, "一模一樣！" if bool(result.perfect) else "")
 	else:
 		_record_score_event("shadow_round_%d" % round_number, "第 %d 輪影子不合格" % round_number, 0)
-		_feedback("影子不合格，左右和遠近調好再定影一次", PINK, "這是什麼影子？")
+		_feedback("影子不合格，左右和遠近調好再拍一次", PINK, "這是什麼影子？")
 	_sync_shadow_progress()
 	_sync_presentation()
 	_refresh_hud(true)
@@ -1927,6 +1953,7 @@ func _apply_kite_pointer_button(event: InputEventMouseButton) -> void:
 ## Ahead of the GUI, which would take the d-pad and A for moving between buttons.
 func _input(event: InputEvent) -> void:
 	if ended or paused or active_driver != null or mode.is_empty(): return
+	if _lead_wait: _start_on(event)
 	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion): return
 	# Somebody else's page is open on top of the round.
 	var focused := get_viewport().gui_get_focus_owner()
@@ -2192,7 +2219,7 @@ func _press_action() -> void:
 				return
 			if phase < fountain_slip_until:
 				fountain_slip_until = phase + FountainJumpModelScript.SLIP_SECONDS
-				_feedback("剛剛太早跳，你滑了一下，還沒站穩", BLUE, "滑了一下！")
+				_feedback("你剛剛太早跳，滑了一下還沒站穩", BLUE, "滑了一下！")
 				return
 			_resolve_fountain_jump(error)
 
@@ -2673,6 +2700,35 @@ func _on_melody_replay_requested() -> void:
 	if int(melody_snapshot.get("replay_count", 0)) > before_replays:
 		_feedback(str(melody_snapshot.get("last_event", "再聽一次這句")), BLUE)
 	queue_redraw()
+
+## Somebody plays this game for the first time: the round stands still until the first
+## press, and three short lines come up one after the other.
+func lead_in() -> void:
+	if active_driver != null or not FirstLines.LINES.has(mode): return
+	_lead = FirstLines.LINES[mode]
+	_lead_at = 0
+	_lead_clock = 0.0
+	_lead_wait = mode not in FirstLines.NO_WAIT
+	_refresh_hud(true)
+
+func lead_line() -> String:
+	if _lead_at >= _lead.size() or ended: return ""
+	return Prompts.pick(_lead[_lead_at][0], _lead[_lead_at][1]) + (FirstLines.WAIT_NOTE if _lead_wait else "")
+
+func _turn_lead(delta: float) -> void:
+	if _lead_at >= _lead.size(): return
+	_lead_clock += maxf(delta, 0.0)
+	if _lead_clock < FirstLines.SECONDS: return
+	_lead_clock = 0.0
+	_lead_at += 1
+
+## The press that starts the round also counts as the first move.
+func _start_on(event: InputEvent) -> void:
+	var pressed: bool = event.is_pressed() and not event.is_echo() and (event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventKey and event.keycode != KEY_ESCAPE)
+	if not pressed and not (event is InputEventJoypadMotion and absf(event.axis_value) >= ArcadeDriver.AXIS_PRESS): return
+	_lead_wait = false
+	# What to press has been done; the next line comes soon.
+	_lead_clock = FirstLines.SECONDS - 1.2
 
 func show_launch_notice(message: String) -> void:
 	_launch_notice=message

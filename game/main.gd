@@ -2534,13 +2534,13 @@ func _interact(id: String, title: String) -> void:
 				if RegionRoutes.supports(zone.id):
 					var threshold := RegionRoutes.threshold(zone.id)
 					var remaining := maxi(threshold-Progress.normal_count(),0)
-					body.add_child(Paper.label("門檻：%d 張普通拍貼，不會扣掉\n目前：%d 張\n%s" % [threshold,Progress.normal_count(),"張數夠了，可以去%s。"%zone.name if remaining==0 else "還差 %d 張。"%remaining],22))
+					body.add_child(Paper.label("要有 %d 張普通拍貼才能進去，拍貼不會被扣掉。\n你現在有 %d 張。\n%s" % [threshold,Progress.normal_count(),"張數夠了，可以去%s。"%zone.name if remaining==0 else "還差 %d 張。"%remaining],22))
 					if remaining==0:
 						var travel := Paper.button("前往"+str(zone.name),_travel_to_region.bind(str(zone.id)),body)
 						travel.name=RegionRoutes.travel_button(zone.id)
 						travel.tooltip_text="拍滿 %d 張就能去，來回都不用錢。" % threshold
 				else:
-					body.add_child(Paper.label("門檻：%d 張普通拍貼\n目前：%d 張\n\n這一區還沒開放。"%[zone.threshold,Progress.normal_count()],22))
+					body.add_child(Paper.label("要有 %d 張普通拍貼才能進去。\n你現在有 %d 張。\n\n這一區還沒開放。"%[zone.threshold,Progress.normal_count()],22))
 				_back(body)
 				break
 
@@ -3186,10 +3186,12 @@ func _render_game_rules_page(parent: VBoxContainer, entry: Dictionary, index: in
 
 func _request_game_start(id: String, assist: bool) -> void:
 	# Arcade games teach with their opening countdown; the lesson stays optional.
-	if not bool(_definition(id).get("arcade",false)) and not Progress.has_seen_tutorial(id):
-		_open_tutorial(id,"first_entry",assist)
-		return
+	# The first twelve start at once as well and say one short line at a time.
+	var fresh := not bool(_definition(id).get("arcade",false)) and not Progress.has_seen_tutorial(id)
 	_launch_game(id,assist)
+	if not fresh or session==null: return
+	session.lead_in()
+	if not Progress.mark_game_tutorial_seen(str(_definition(id).get("id",id))): session.show_launch_notice("這次的紀錄沒有存到，下次還會再教一次。")
 
 ## The open-ended run is there once a game has been passed. An arcade game gives its
 ## ordinary sticker only for that; the welcome games keep a note of it.
@@ -3795,7 +3797,7 @@ func _can_access_game(id: String) -> bool:
 	if identity.is_empty(): return false
 	var threshold := RegionRoutes.threshold(identity.zone)
 	if Progress.normal_count() < threshold and Progress.current_region != identity.zone:
-		_notice("要去%s還差 %d 張，先去拍迎賓大道的。" % [RegionRoutes.title(identity.zone),threshold-Progress.normal_count()])
+		_notice("要去%s還差 %d 張拍貼，先在迎賓大道多拍幾張吧。" % [RegionRoutes.title(identity.zone),threshold-Progress.normal_count()])
 		return false
 	return true
 
@@ -4244,7 +4246,7 @@ func _stored_mission_evidence(quest_id: String, cursor: int) -> Dictionary:
 func _show_exploration(id: String) -> void:
 	var index := int(id.trim_prefix("explore-"))
 	var titles := ["花壇裡的眼睛","歡迎牌的影子","保人合照"]
-	var prompts := ["花壇的感應器一直跟著你轉，它在等你擺表情。","影子歪到框外面去了。轉一下燈座，看箭頭指哪裡。","長椅上空了一個位子。借用架上有小角的立牌，押金要兩千。"]
+	var prompts := ["花壇的感應器一直跟著你轉，它在等你擺表情。","影子歪到框外面去了。轉一下燈座，看箭頭指哪裡。","長椅上空了一個位子。借用架上有小角的立牌，弄壞要賠兩千。"]
 	var choices := [["假笑，等它眨眼","翻白眼，等它眨眼"],["向左轉  ·  對準空框","向右轉  ·  看看影子"],["借一個小角立牌","幫立牌戴帽子"]]
 	var body := _open(titles[index-1],"自由探索","explore")
 	var zones := HBoxContainer.new()
@@ -4810,7 +4812,8 @@ func _adapt_open_menu() -> void:
 	if header!=null:
 		header.custom_minimum_size.y=(40.0 if compact else 56.0)/scale_factor
 		# The tabs and lines on the pages already say which part of the album this is.
-		header.visible=not _on_album_pages()
+		# Large text in a small window needs the line for the settings themselves.
+		header.visible=not (_on_album_pages() or modal_kind=="settings" and compact)
 	if footer!=null: footer.custom_minimum_size.y=0.0 if footer.get_child_count()==0 else (44.0 if compact else 64.0)/scale_factor
 	var menu_margin := overlay.find_child("AdaptiveMenuMargin",true,false) as MarginContainer
 	if menu_margin!=null:

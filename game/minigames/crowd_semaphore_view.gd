@@ -633,10 +633,10 @@ func _update_signal_surface(snapshot: Dictionary) -> void:
 	if _crossing_label != null:
 		var free_in := float(snapshot.get("time_to_free", 0.0))
 		match phase_value:
-			"walk": _crossing_label.text = "%s在過・%.1f 秒後可換" % ["橫向" if _walk_lane == 0 else "縱向", free_in]
+			"walk": _crossing_label.text = "%s還在過，再等 %.1f 秒" % ["橫向" if _walk_lane == 0 else "縱向", free_in]
 			"clearance", "all_red": _crossing_label.text = "清空中・%.1f 秒後放行" % free_in
 			"finished": _crossing_label.text = "六隊都處理完了"
-			_: _crossing_label.text = "路口空了・可以馬上放行"
+			_: _crossing_label.text = "路口空了，現在就可以放行"
 	var upcoming: Array = snapshot.get("upcoming", [])
 	for row in _forecast_labels.size():
 		if row < upcoming.size() and upcoming[row] is Dictionary:

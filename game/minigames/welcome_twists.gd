@@ -20,12 +20,12 @@ const RULES := {
 	"balloon_delivery": "第三封會開始漏氣，急件越快送到，加的錢越多。",
 	"kite_rings": "衝刺撐滿半秒再穿過環，那個環算兩倍。",
 	"fountain_timing": "前兩跳都完美的話，第三跳也完美會再加 300。",
-	"crowd_traffic": "綠燈剩 0.3 秒時換邊，不用等紅燈，加 30。",
+	"crowd_traffic": "綠燈剩 0.3 秒的時候換邊，會加 30 分。",
 	"hat_catching": "帽子快碰到手的時候才伸手，會加 40。",
 	"ribbon_rhythm": "連續三拍精準就會關燈，之後精準的都算兩倍。",
 	"flower_pipes": "水錶會越跳越快，接通的時候剩多少就拿多少。",
 	"sign_balance": "第五段鏈子會斷一邊，之後每過一段多加五成。",
-	"shadow_alignment": "燈泡快要燒掉了，越早定影加越多。",
+	"shadow_alignment": "燈泡快要燒掉了，越早拍加越多。",
 	"bubble_photo": "照片合格的話，泡泡吹得越小加越多。",
 	"bench_swap": "第三桌有人會反悔換條件，早一點坐好有小費。",
 	"melody_memory": "聽到一半就搶拍，沒聽完的部分會加價。",
@@ -236,7 +236,7 @@ func _chain() -> void:
 	if model.pull == 0.0:
 		model.pull = 0.055 if _session.assisted else 0.11
 		_session.feel.cue(&"miss", 0.8)
-		_session._feedback("右邊鏈子斷了，配重往左推", ALARM)
+		_session._feedback("右邊鏈子斷了，秤錘往左推", ALARM)
 	offer = "鏈子斷了 過段 +50%"
 	offer_tone = ALARM
 

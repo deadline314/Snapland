@@ -79,7 +79,7 @@ var _mid_skiff_left_points := PackedVector2Array()
 var _mid_skiff_right_points := PackedVector2Array()
 var _near_tideline_points := PackedVector2Array()
 var _feedback_cache: Dictionary = {
-	"coverage_text":"裁切", "coverage_shape":"open_frame", "center_text":"偏移",
+	"coverage_text":"有切到", "coverage_shape":"open_frame", "center_text":"沒有在中間",
 	"center_shape":"offset_crosshair", "timing_text":"等姿勢擺好",
 	"timing_shape":"aperture_closed", "timing_quality":0.0
 }
@@ -328,16 +328,16 @@ func readout_label_text(index: int) -> String:
 	return values[index] if index >= 0 and index < values.size() else ""
 
 func focus_label_text() -> String:
-	return "合焦了，可以拍" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
+	return "現在拍會很清楚" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
 
 func preview_label_text() -> String:
-	return "預估分數  %03d" % int(_model_snapshot.get("score_preview", 0))
+	return "現在拍有 %d 分" % int(_model_snapshot.get("score_preview", 0))
 
 func plaque_title_text() -> String:
 	return "港灣紀念相機  /  PORTRAIT 03"
 
 func shutter_label_texts() -> Array[String]:
-	return ["快門", Prompts.pick("Space", "A"), "%d%% 入框" % roundi(float(_model_snapshot.get("coverage", 0.0)) * 100.0)]
+	return ["快門", Prompts.pick("空白鍵", "A"), "%d%% 入框" % roundi(float(_model_snapshot.get("coverage", 0.0)) * 100.0)]
 
 func photo_body_rect(index: int) -> Rect2:
 	var photos: Array = _model_snapshot.get("photos", [])
@@ -358,7 +358,7 @@ func photo_status_text(index: int) -> String:
 	if not bool(shot.get("captured", false)):
 		return "沒有拍到"
 	if bool(shot.get("perfect", false)):
-		return "完整・置中・合焦"
+		return "全身・中間・清楚"
 	if not bool(shot.get("qualified", false)):
 		return "構圖不合格"
 	return "合照合格"
@@ -378,11 +378,11 @@ func _refresh_feedback() -> void:
 	var centering := float(_model_snapshot.get("centering", 0.0))
 	var timing := float(_model_snapshot.get("timing_quality", 0.0))
 	var frame_enclosed := bool(_model_snapshot.get("frame_enclosed", false))
-	_feedback_cache["coverage_text"] = ("完整" if coverage >= 0.999 else ("入框" if coverage >= 0.80 else "裁切")) if frame_enclosed else "裁切"
+	_feedback_cache["coverage_text"] = ("完整" if coverage >= 0.999 else ("入框" if coverage >= 0.80 else "有切到")) if frame_enclosed else "有切到"
 	_feedback_cache["coverage_shape"] = ("closed_frame" if coverage >= 0.999 else ("partial_frame" if coverage >= 0.80 else "cropped_frame")) if frame_enclosed else "cropped_frame"
-	_feedback_cache["center_text"] = "置中" if centering >= 0.92 else "偏移"
+	_feedback_cache["center_text"] = "在中間" if centering >= 0.92 else "沒有在中間"
 	_feedback_cache["center_shape"] = "balanced_crosshair" if centering >= 0.92 else "offset_crosshair"
-	_feedback_cache["timing_text"] = "合焦" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
+	_feedback_cache["timing_text"] = "很清楚" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
 	_feedback_cache["timing_shape"] = "aperture_open" if bool(_model_snapshot.get("focus_available", false)) else "aperture_closed"
 	_feedback_cache["timing_quality"] = timing
 
@@ -622,7 +622,7 @@ func _draw_camera_controls() -> void:
 	# (the coverage tab names it), so the column carries one word.
 	var key_rect := Rect2(SHUTTER_KEY_RECT.position + Vector2(14.0, -12.0), Vector2(SHUTTER_KEY_RECT.size.x - 28.0, 30.0))
 	Props.key_cap(pen, key_rect, _phase == "exposure")
-	pen.draw_string(ThemeDB.fallback_font, key_rect.position + Vector2(0.0, 16.0 + (6.0 if _phase == "exposure" else 0.0)), Prompts.pick("Space", "A"), HORIZONTAL_ALIGNMENT_CENTER, key_rect.size.x, 13, Color("#f0f0d8"))
+	pen.draw_string(ThemeDB.fallback_font, key_rect.position + Vector2(0.0, 16.0 + (6.0 if _phase == "exposure" else 0.0)), Prompts.pick("空白鍵", "A"), HORIZONTAL_ALIGNMENT_CENTER, key_rect.size.x, 13, Color("#f0f0d8"))
 	var coverage := clampf(float(_model_snapshot.get("coverage", 0.0)), 0.0, 1.0)
 	var slot := Rect2(996.0, 262.0, 68.0, 8.0)
 	pen.draw_rect(slot.grow(2.0), Props.deepen(Color("#2a4a4e"), 0.5))
@@ -736,7 +736,7 @@ func _photo_status_from(photos: Array, index: int) -> String:
 	if not bool(shot.get("captured", false)):
 		return "沒有拍到"
 	if bool(shot.get("perfect", false)):
-		return "完整・置中・合焦"
+		return "全身・中間・清楚"
 	if not bool(shot.get("qualified", false)):
 		return "構圖不合格"
 	return "合照合格"

@@ -564,7 +564,7 @@ func _candle(cold: ColdKit, at: Vector3) -> Callable:
 		var next := mini(2 + _turn("candle"), flames.size() - 1)
 		_glow(flames[next], 3.5, 0.0)
 		_flash(at + Vector3(0, 1.1, 0.7), Color("#ffb765"), 1.6, 2.2)
-		return _say("candle", ["相框是空的，蠟燭是新的。", "背面刻了一串員工編號。", "你應該不認識這個人。……應該吧。", "剩下的蠟燭留給別人點。"])
+		return _say("candle", ["相框是空的，蠟燭是新的。", "背面刻了一串員工編號。", "你應該不認識這個人……應該啦。", "剩下的蠟燭留給別人點。"])
 
 
 func _speaker(cold: ColdKit, at: Vector3) -> Callable:

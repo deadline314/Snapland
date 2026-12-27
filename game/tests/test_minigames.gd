@@ -546,7 +546,7 @@ func _test_sign_boundaries() -> void:
 	var moved: Dictionary = s.sign_model.snapshot()
 	assert(float(moved.balance) > float(initial.balance), "held right input moves the physical counterweight through the session: axis=%f initial=%s moved=%s" % [s._axis_x(), str(initial), str(moved)])
 	assert(float(moved.angle) > float(initial.angle), "counterweight torque turns the sign through the session model")
-	assert(s.score_summary().total == s.score and s.score_summary().rule.contains("0.52 秒"), "session score summary follows the seven-stage model rules")
+	assert(s.score_summary().total == s.score and s.score_summary().rule.contains("停在中間有顏色的地方"), "session score summary follows the seven-stage model rules")
 	var elapsed_before_pause: float = moved.elapsed
 	s.set_paused(true)
 	Input.action_press("ui_left")
@@ -684,7 +684,7 @@ func _test_shadow_boundaries() -> void:
 	_expect(ordinary_rows[0].perfect and ordinary_rows[1].status == "miss" and ordinary_rows[2].perfect and ordinary.mistakes == 1, "misaligned shutter remains in the real three-round ledger as a miss")
 	_expect(ordinary.score > 0 and _base(ordinary) == ordinary.shadow_model.score and ordinary.score_summary().total == ordinary.score, "captured model points flow into the shared score total and result summary")
 	var ordinary_summary: Dictionary = ordinary_results[0].score_summary
-	_expect(str(ordinary_summary.rows[0].label).contains("精準定影") and str(ordinary_summary.rows[1].label).contains("影子不合格"), "shadow result distinguishes precise captures from a missed projection")
+	_expect(str(ordinary_summary.rows[0].label).contains("拍得很準") and str(ordinary_summary.rows[1].label).contains("影子不合格"), "shadow result distinguishes precise captures from a missed projection")
 	_expect(_base(ordinary) == 1000 and ordinary.score == 1300 and str(ordinary_summary.rule).contains("最高 500 分"), "two exactly aligned ordinary plates earn 500 each, plus the unburnt bulb, and the public rule explains the maximum")
 	var ordinary_row_total := 0
 	for row in ordinary_summary.rows:

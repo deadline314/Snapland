@@ -58,7 +58,7 @@ const SHOWS := {
 		"keepsakes": ["夜芽溫室 · 翅膀", "你幫它拍了六次，它看了很久。", "夜芽溫室 · 花粉", "它打了一個噴嚏，你全身都是花粉。"]},
 	"hotel": {"id": "rift-hotel", "zone": "hotel", "arcade": true, "devil_hint": "", "devil": "", "ordinary": "",
 		"mode":"dream_finder", "name":"夢遊勿擾", "place":"夢裡旅館", "music":"game-090",
-		"goal": "用取景器找到夢夢六次", "instructions":"按住空白鍵或 A 看，左右選窗戶，放開會定格，再按一次拍",
+		"goal": "用取景器找到夢夢六次", "instructions":"按住空白鍵或 A 可以看，按左右換窗戶。放開之後會停住，再按一次就拍",
 		"assist": "輔助進入（不會換窗，停得比較久）",
 		"intro": "走廊上躺滿了人。夢夢抱著星星枕頭，在找自己的房間。\n按住快門左右找它，放手會定格，要在燈熄掉之前再按一次。",
 		"won": "它找到房間了", "lost": "換你被當成房客了",

@@ -53,7 +53,7 @@ var _demo := false
 
 func _init() -> void:
 	participation_buttons = HORIZONTAL_INPUT
-	verb = "左右跑，用網子接星星，躲開雷雲球"
+	verb = "左右跑去接星星，不要碰到雷雲球"
 	hint = [["← →", "移動網子"]]
 	round_seconds = 45.0
 	thresholds = [250, 520, 720]
