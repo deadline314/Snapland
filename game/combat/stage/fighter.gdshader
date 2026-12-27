@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_opaque;
 // A pixel-art fighter standing in the arena light. The rim is cut from the
 // sprite's own alpha on the side the key light comes from, so it stays crisp.
 #include "res://game/combat/stage/arena_light.gdshaderinc"
+#include "res://game/world/body_motion.gdshaderinc"
 
 uniform sampler2D sheet : source_color, filter_nearest, repeat_disable;
 // Cell origin and size in UV.
@@ -37,7 +38,7 @@ void fragment() {
 		float band = floor(at.y * 24.0);
 		at.x += (hash21(vec2(band, floor(clock * 9.0))) - 0.5) * 0.09 * glitch * step(0.72, hash21(vec2(band * 1.7, floor(clock * 6.0))));
 	}
-	if (flip > 0.5) at.x = 1.0 - at.x;
+	at = body_at(at, flip);
 	vec2 step_uv = texel / cell.zw;
 	vec4 c = pick(at);
 	float side = flip > 0.5 ? -1.0 : 1.0;

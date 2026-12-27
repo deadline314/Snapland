@@ -31,7 +31,11 @@ var squash := 0.0
 var squash_speed := 0.0
 var calm := false
 var show_mirror := true
+## Metres walked the way they face; backing away counts down.
 var _stride := 0.0
+## Where the last picture was drawn, and which share of that way ran across it.
+var _drawn := Vector3.INF
+var _across := -1.0
 var _seen := 0.0
 var _mono := 0.0
 var _spawn := 0.0
@@ -82,6 +86,9 @@ func bind(who: Actor, sheet_id: String) -> void:
 	_mono = 0.0
 	_spawn = 0.0
 	frame = -1
+	_drawn = Vector3.INF
+	_stride = who.sway
+	_measure_body()
 	show()
 
 
@@ -104,8 +111,7 @@ func chest() -> Vector3:
 func present(alpha: float, delta: float, clock: float) -> void:
 	if actor == null: return
 	var at := actor.last.lerp(actor.pos, alpha)
-	var moved := Vector2(actor.pos.x - actor.last.x, actor.pos.z - actor.last.z).length()
-	_stride += moved
+	_walk(at)
 	_seen += delta
 	_spawn = minf(1.0, _spawn + delta * 3.0)
 	# A short spring: hits stretch the body, then it settles.
@@ -126,6 +132,7 @@ func present(alpha: float, delta: float, clock: float) -> void:
 	body.position = stand
 	body.scale = Vector3(wide, tall, 1.0)
 	_pick_frame(clock)
+	_set_body(&"body_slip", _slip(wide))
 	var rect := sheet.rect(frame)
 	var flip := 1.0 if facing < 0 else 0.0
 	_mono = move_toward(_mono, 1.0 if actor.state == State.FROZEN else 0.0, delta * 9.0)
@@ -148,6 +155,43 @@ func present(alpha: float, delta: float, clock: float) -> void:
 		mirror.position = Vector3(at.x, 0.008, at.z + ECHO_SIZE.y * 0.5 - 0.02)
 		_echo_params(pool, plane, at.z, rect, flip)
 		pool.set_shader_parameter("clock", clock)
+
+
+## The way between two drawn pictures, not between two steps of the simulation: a
+## faster screen draws more pictures of the same step.
+func _walk(at: Vector3) -> void:
+	var way := at - _drawn if _drawn.is_finite() else Vector3.ZERO
+	_drawn = at
+	way.y = 0.0
+	var length := way.length()
+	# Nobody walks a metre in one picture; he was put somewhere else.
+	if length > 0.9: return
+	if length < 0.0005:
+		_across = -1.0
+		return
+	var back: bool = not actor.hero and way.x * actor.facing < -absf(way.z) * 0.5
+	_stride += -length if back else length
+	# The first step after standing knows its way at once.
+	var share := absf(way.x) / length
+	_across = share if _across < 0.0 else lerpf(_across, share, 1.0 - exp(-length * 40.0))
+
+
+func _slip(wide: float) -> float:
+	var pose := "run" if actor.hero else "move"
+	if actor.state != State.FREE or not sheet.has(pose) or frame not in sheet.frames(pose): return 0.0
+	return sheet.lag(pose, _stride) * maxf(_across, 0.0) * float(actor.facing) / wide
+
+
+## Where this drawing has its middle, soles, hips and crown.
+func _measure_body() -> void:
+	var cell := Vector2(sheet.cell)
+	var tall := actor.height * sheet.density / cell.y
+	var soles := sheet.feet.y / cell.y
+	_set_body(&"body_frame", Vector4(sheet.feet.x / cell.x, soles, soles - tall * 0.42, soles - tall))
+
+
+func _set_body(part: StringName, value: Variant) -> void:
+	for material: ShaderMaterial in [skin, shade, pool]: material.set_shader_parameter(part, value)
 
 
 func _echo_params(material: ShaderMaterial, plane: Vector4, depth: float, rect: Vector4, flip: float) -> void:
@@ -194,8 +238,7 @@ func hero_frame(clock: float) -> int:
 	match actor.state:
 		State.FREE:
 			if Vector2(actor.vel.x, actor.vel.z).length() > 0.7:
-				var run := sheet.frames("run")
-				return int(run[int(_stride / 0.42) % run.size()])
+				return sheet.step("run", _stride)
 			return _loop("idle", clock, 2.2)
 		State.CHARGE: return sheet.at("charge", 0.0 if actor.charge < 24 else (0.99 if fmod(clock, 0.16) < 0.08 else 0.0))
 		State.MOVE:
@@ -225,7 +268,7 @@ func foe_frame(clock: float) -> int:
 	match actor.state:
 		State.SPAWN: return sheet.at("telegraph", 0.0) if actor.boss() else sheet.at("launch", 0.0)
 		State.FREE:
-			if Vector2(actor.vel.x, actor.vel.z).length() > 0.35: return _loop("move", _stride * 1.7 + actor.sway, 1.0)
+			if Vector2(actor.vel.x, actor.vel.z).length() > 0.35: return sheet.step("move", _stride)
 			return _loop("idle", clock + actor.sway, 1.8)
 		State.WARN:
 			var special := str(attack.get("pose", "attack"))

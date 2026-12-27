@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabl
 // the light (or the mirrored view ray) back to the standing sprite. Exact for
 // any pose and height, and it costs one small quad.
 #include "res://game/combat/stage/arena_light.gdshaderinc"
+#include "res://game/world/body_motion.gdshaderinc"
 
 uniform sampler2D sheet : source_color, filter_nearest, repeat_disable;
 uniform vec4 cell = vec4(0.0, 0.0, 1.0, 1.0);
@@ -25,7 +26,7 @@ void vertex() {
 float at_plane(vec2 xy) {
 	vec2 uv = vec2((xy.x - plane.x) / plane.z, 1.0 - (xy.y - plane.y) / plane.w);
 	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
-	if (flip > 0.5) uv.x = 1.0 - uv.x;
+	uv = body_at(uv, flip);
 	return textureLod(sheet, cell.xy + uv * cell.zw, 0.0).a;
 }
 
@@ -41,7 +42,7 @@ void fragment() {
 		vec2 xy = vec2(world.x + ray.x * k, ray.y * k);
 		vec2 uv = vec2((xy.x - plane.x) / plane.z, 1.0 - (xy.y - plane.y) / plane.w);
 		if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
-		if (flip > 0.5) uv.x = 1.0 - uv.x;
+		uv = body_at(uv, flip);
 		vec4 c = textureLod(sheet, cell.xy + uv * cell.zw, 0.0);
 		if (c.a < 0.5) discard;
 		ALBEDO = c.rgb * (arena_light(world, vec3(0.0, 0.6, 0.8)) + vec3(0.2)) * 0.8;

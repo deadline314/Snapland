@@ -4,6 +4,11 @@ extends RefCounted
 ## falls back to a drawn silhouette, so a fight never fails for want of art.
 
 const ROOT := "res://assets/combat/"
+## Metres covered by one round of the walking pictures, measured from how far
+## apart the shoes are drawn. Whoever rolls or floats has no entry: no shoe of
+## theirs has to stay where it was put down.
+const STRIDES := {"hero_night": 2.52, "usher": 1.4, "porter": 1.75, "ringmaster": 1.65, "presser": 1.0, "swan": 1.3, "clown": 2.1, "dummy": 1.4}
+const ROLLING := 2.35
 const Silhouette = preload("res://game/combat/stage/silhouette_sheet.gd")
 
 class Sheet extends RefCounted:
@@ -39,6 +44,21 @@ class Sheet extends RefCounted:
 	func loop(pose: String, seconds: float, fps: float) -> int:
 		var list := frames(pose)
 		return int(list[int(seconds * fps) % list.size()])
+
+	## The walking picture after `metres` of the way, forwards or backwards.
+	func step(pose: String, metres: float) -> int:
+		var list := frames(pose)
+		return int(list[posmod(floori(metres / cycle() * list.size()), list.size())])
+
+	func cycle() -> float:
+		return float(STRIDES.get(id, ROLLING))
+
+	## How far the soles must lag behind the body so that they stay on their spot
+	## while one picture is shown; 0 in the middle of it.
+	func lag(pose: String, metres: float) -> float:
+		if not STRIDES.has(id): return 0.0
+		var gone := metres / cycle() * frames(pose).size()
+		return (0.5 - gone + floorf(gone)) * cycle() / frames(pose).size()
 
 static var _cache: Dictionary = {}
 

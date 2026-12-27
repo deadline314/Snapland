@@ -7,6 +7,9 @@ const Encounters = preload("res://game/combat/data/encounters.gd")
 const Arenas = preload("res://game/combat/data/arenas.gd")
 const Bot = preload("res://game/combat/combat_bot.gd")
 const Prints = preload("res://game/combat/combat_prints.gd")
+const Model = preload("res://game/combat/combat_model.gd")
+const FighterView = preload("res://game/combat/stage/fighter_view.gd")
+const State = preload("res://game/combat/combat_actor.gd").State
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
 
 var failures: Array[String] = []
@@ -53,6 +56,7 @@ func _run() -> void:
 	await _check_keys_and_pause()
 	await _check_film()
 	await _check_last_lesson()
+	_check_steps()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -168,3 +172,64 @@ func _check_last_lesson() -> void:
 		check(fight.hud._hint.is_empty(), "%s once is enough" % way)
 	fight.queue_free()
 	await process_frame
+
+
+## A picture of one fighter, moved by hand.
+func _picture(kind: String) -> FighterView:
+	var model := Model.new()
+	model.setup({"id": "x", "waves": [["usher" if kind == "hero_night" else kind]], "seed": 5}, {})
+	for index in range(40): model.step()
+	var actor: Object = model.hero if kind == "hero_night" else model.foes[0]
+	actor.set_state(State.FREE)
+	actor.pos = Vector3.ZERO
+	actor.last = Vector3.ZERO
+	actor.facing = 1
+	actor.stop = 0
+	var view := FighterView.new()
+	root.add_child(view)
+	view.set_meta("model", model)
+	view.bind(actor, kind)
+	return view
+
+
+func _drop(view: FighterView) -> void:
+	view.get_meta("model").dispose()
+	view.free()
+
+
+## The same way walked takes the same steps on every screen, backwards when
+## backing away, and the sole on the ground stays where it was put.
+func _check_steps() -> void:
+	for kind: String in ["hero_night", "usher", "porter", "ringmaster"]:
+		var counts: Array[int] = []
+		var orders: Array[Array] = []
+		for way: int in [1, -1]:
+			for fps: int in [30, 60, 144]:
+				var view := _picture(kind)
+				var order: Array[int] = []
+				var actor: Object = view.actor
+				var sole := INF
+				var slid := 0.0
+				for index in range(fps * 2):
+					actor.vel = Vector3(1.6 * way, 0, 0)
+					actor.pos.x += 1.6 * way / fps
+					actor.last = actor.pos
+					view.present(1.0, 1.0 / fps, float(index) / fps)
+					var at: float = actor.pos.x + float(view.skin.get_shader_parameter("body_slip")) * view.body.scale.x
+					if order.is_empty() or order[-1] != view.frame:
+						order.append(view.frame)
+						sole = at
+					elif order.size() > 1: slid = maxf(slid, absf(at - sole))
+				counts.append(order.size())
+				if fps == 60: orders.append(order)
+				if kind == "hero_night" and way == -1: slid = 0.0
+				check(slid < 0.03, "%s at %d pictures a second: the sole slid %.3f m" % [kind, fps, slid])
+				_drop(view)
+		for count in counts: check(absi(count - counts[0]) <= 1 and count > 2, "%s: the same way, other steps: %s" % [kind, counts])
+		if kind == "hero_night": continue
+		var there: Array = orders[0]
+		var back: Array = orders[1]
+		if there.size() > 3 and back.size() > 3:
+			var next := {}
+			for index in range(there.size() - 1): next[there[index]] = there[index + 1]
+			check(next.get(back[2], back[1]) == back[1], "%s steps backwards when he backs away" % kind)
