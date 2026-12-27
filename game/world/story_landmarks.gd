@@ -17,6 +17,10 @@ const BOARD_COLOR := Color("#9a6c44")
 const CAP_COLOR := Color("#5e3c24")
 const SIGN_INK_RIM := Color("#3a2414")
 const BOARD_PAD := Vector2(0.34, 0.26)
+## Whoever the camera would see behind the board makes it slide along its rail
+## until its edge clears them: half a figure, in metres, and a little air.
+const CLEAR_OF_FIGURE := Vector2(0.95, 1.0)
+const SLIDE_SPEED := 9.0
 ## Twice the 12 px pixel font, so the glyphs stay on whole pixels.
 const SIGN_TEXT_SIZE := 24
 ## Characters with something for the walker carry a small "!" until it is done.
@@ -39,6 +43,16 @@ var _cap: MeshInstance3D
 ## point id -> {"icon": Sprite3D, "wanted": bool}
 var _requests: Dictionary = {}
 var _talking := false
+## How far the board hangs to the side of its post, and where it is going.
+var _slide := 0.0
+var _slide_goal := 0.0
+
+func _ready() -> void:
+	set_process(false)
+
+func _process(delta: float) -> void:
+	_slide = move_toward(_slide, _slide_goal, delta * SLIDE_SPEED)
+	_hang_board()
 
 func set_dialogue_hold(held: bool) -> void:
 	if _talking == held: return
@@ -115,6 +129,7 @@ func update_signpost_visibility(player_position: Vector3) -> void:
 	if at == _last_sign_position:
 		return
 	_last_sign_position = at
+	_make_room(at)
 	_update_request_icons()
 	var closest := -1
 	var closest_distance := SIGN_READ_DISTANCE
@@ -193,6 +208,8 @@ func _build_signpost(world: Node3D, signpost: Dictionary) -> void:
 	board.line_spacing = 2.0
 	board.visibility_range_end = 0.0
 	board.set_meta(&"post_top", board.position.y - 1.3)
+	board.set_meta(&"post_x", board.position.x)
+	if is_instance_valid(world.occlusion_controller): world.occlusion_controller.release_sign(board)
 	board.hide()
 	_status_labels[id] = board
 	_signpost_records.append({"id": id, "title": str(signpost.get("title", "")), "position": base,
@@ -213,6 +230,36 @@ func _seat_board(label: Label3D) -> void:
 	_cap.scale = Vector3(size.x + 0.24, 0.16, 0.34)
 	_cap.position = Vector3(0, size.y * 0.5 + 0.07, -0.03)
 	_cap.show()
+	label.set_meta(&"half_size", size * 0.5)
+	_make_room(_last_sign_position)
+	# A board that comes up on another post is already where it belongs.
+	_slide = _slide_goal
+	_hang_board()
+
+## Which way, and how far, the board has to hang so that it covers nobody at `at`.
+func _make_room(at: Vector2) -> void:
+	if _focused_sign < 0 or not at.is_finite(): return
+	var label: Label3D = _status_labels[_signpost_records[_focused_sign].id]
+	var reach: Vector2 = label.get_meta(&"half_size", Vector2.ZERO) + CLEAR_OF_FIGURE
+	var hung := Vector3(float(label.get_meta(&"post_x")), label.position.y, label.position.z)
+	# Seen from the camera, which looks at the island a little from the side.
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var view := camera.global_basis if camera != null else Basis.IDENTITY
+	var away := (Vector3(at.x, 0.95, at.y) - hung) * view
+	var goal := 0.0
+	if away.z < 0.0 and absf(away.y) < reach.y and absf(away.x) < reach.x:
+		# Stay on the side it already hangs on until the walker is well past the post.
+		var side := signf(_slide_goal) if absf(away.x) < 0.5 and _slide_goal != 0.0 else (-1.0 if away.x > 0.0 else 1.0)
+		goal = (side * reach.x + away.x) / view.x.x
+	_slide_goal = goal
+	if _world.reduced_motion: _slide = goal
+	set_process(true)
+
+func _hang_board() -> void:
+	if _focused_sign < 0: return
+	var label: Label3D = _status_labels[_signpost_records[_focused_sign].id]
+	label.position.x = float(label.get_meta(&"post_x")) + _slide
+	set_process(_slide != _slide_goal)
 
 func _build_request_icons(world: Node3D) -> void:
 	for point_id: String in REQUEST_ROLES:

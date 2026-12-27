@@ -321,7 +321,9 @@ static func _ground(paint: Texture2D, metres: float, tint: Color) -> StandardMat
 	material.uv1_triplanar = true
 	material.uv1_world_triplanar = true
 	material.uv1_triplanar_sharpness = 40.0
-	material.uv1_scale = Vector3.ONE / metres
+	# `metres` across; the picture keeps its own proportions the other way.
+	var courses := float(paint.get_width()) / paint.get_height()
+	material.uv1_scale = Vector3(1.0, courses, courses) / metres
 	material.roughness = 0.95
 	return material
 
@@ -346,11 +348,11 @@ func _card(part: String, feet: Vector3, tall: float, parent: Node = null, flat :
 	return card
 
 func _build_harbor() -> void:
-	var paving := _ground(FLAGSTONE, 3.2, Color(0.66, 0.63, 0.62))
-	var raised := _ground(FLAGSTONE, 2.6, Color(0.8, 0.76, 0.73))
-	var wall := _ground(FLAGSTONE, 2.0, Color(0.5, 0.48, 0.48))
-	var road := _ground(ASPHALT, 4.0, Color(0.42, 0.45, 0.5))
-	var paint := _ground(FLAGSTONE, 1.4, Color.WHITE)
+	var paving := _ground(FLAGSTONE, 1.9, Color(0.8, 0.79, 0.8))
+	var raised := _ground(FLAGSTONE, 1.9, Color(0.98, 0.96, 0.93))
+	var wall := _ground(FLAGSTONE, 1.4, Color(0.62, 0.6, 0.6))
+	var road := _ground(ASPHALT, 2.6, Color(0.72, 0.75, 0.8))
+	var paint := _ground(FLAGSTONE, 1.4, Color(1.5, 1.6, 1.75))
 	_add_box("QuayWall", Vector3(0.0, -0.28, 0.0), Vector3(11.3, 0.42, 7.65), "#7b8188").material_override = wall
 	_add_box("QuayTop", Vector3(0.0, -0.04, 0.0), Vector3(11.3, 0.14, 7.65), "#c9ccd0").material_override = paving
 	for x in [-3.35, 3.35]:

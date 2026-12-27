@@ -20,6 +20,9 @@ const YARD_Y := 0.15
 const SYRUP_Y := -0.14
 ## The yard slab reaches this far from the centre, well past anything on screen.
 const FIELD := 66.0
+## On the island the yard breaks off within this many metres of its claim.
+const YARD_BREAK := 4.0
+const GATE_PAVING_WEST := -5.0
 const HALL_FACE_Z := -12.9
 const HALL_WEST := -36.0
 const HALL_EAST := 12.6
@@ -224,11 +227,14 @@ func _build_yard() -> void:
 		var backdrop: MeshInstance3D = world._mesh(bed, Vector3(0, -0.65, 0), world._mat(Color("#2b2229")))
 		backdrop.name = "FactoryBackdrop"
 		backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var field: Rect2 = world.dress_rect(Rect2(-FIELD, -FIELD, FIELD * 2.0, FIELD * 2.0))
+	var claim: Rect2 = world.dress_rect(Rect2(-FIELD, -FIELD, FIELD * 2.0, FIELD * 2.0))
+	var field := claim
 	var rows: Array[float] = []
 	for z in range(int(field.position.y), int(field.end.y) + 1, 2):
 		rows.append(float(z))
 		if z == 4: rows.append(5.0)
+	var west := claim.position.x + (YARD_BREAK if world.embedded_in != null else 0.0)
+	var east_side := claim.end.x - (YARD_BREAK if world.embedded_in != null else 0.0)
 	var slab := SurfaceTool.new()
 	slab.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var left := PackedVector3Array()
@@ -251,8 +257,15 @@ func _build_yard() -> void:
 		if index == rows.size() - 1: continue
 		var next := rows[index + 1]
 		var channel := z >= 0.0 and next <= 5.0
-		_yard_quad(slab, field.position.x, 4.0 if channel else river_left(z) - 0.5, z, field.position.x, 4.0 if channel else river_left(next) - 0.5, next)
-		_yard_quad(slab, river_right(z) + 0.5, field.end.x, z, river_right(next) + 0.5, field.end.x, next)
+		var from_x := west
+		var to_x := east_side
+		if world.embedded_in != null and (z < claim.position.y + YARD_BREAK or next > claim.end.y - YARD_BREAK):
+			# Past the last row only the way in and the river's banks stay whole.
+			from_x = GATE_PAVING_WEST if z > 0.0 else river_left(z) - 3.0
+			to_x = river_right(z) + 2.0
+		_yard_quad(slab, from_x, 4.0 if channel else river_left(z) - 0.5, z, from_x, 4.0 if channel else river_left(next) - 0.5, next)
+		_yard_quad(slab, river_right(z) + 0.5, to_x, z, river_right(next) + 0.5, to_x, next)
+	if world.embedded_in != null: _break_the_yard(slab, claim)
 	var ground: MeshInstance3D = world._mesh(slab.commit(), Vector3(0, YARD_GROUND_Y, 0), _painted("asphalt", Color("#c9c6c2"), 1.0))
 	ground.name = "FactoryYard"
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -279,7 +292,10 @@ func _build_yard() -> void:
 		kit.detail.box(Vector3(x, 0.02, z), Vector3(size * 1.5, size * 0.7, size), Props.CHALK.darkened(0.12 * (index % 3)), Basis.from_euler(Vector3(_scatter(index * 3.3) * 0.8, index * 1.1, 0.3)))
 	for patch: Array in PATCHES:
 		if not world.in_dress_reach(Vector2(float(patch[0]), float(patch[1]))): continue
-		cold.slab("concrete", Vector3(float(patch[0]), YARD_GROUND_Y - 0.05, float(patch[1])), Vector3(float(patch[2]), 0.13, float(patch[3])), Props.WHITE.darkened(float(patch[4])))
+		var pad := Rect2(float(patch[0]) - float(patch[2]) * 0.5, float(patch[1]) - float(patch[3]) * 0.5, float(patch[2]), float(patch[3]))
+		# A pad lies on the whole paving, never out over the broken margin.
+		if world.embedded_in != null: pad = pad.intersection(claim.grow(-YARD_BREAK - 0.2))
+		cold.slab("concrete", Vector3(pad.get_center().x, YARD_GROUND_Y - 0.05, pad.get_center().y), Vector3(pad.size.x, 0.13, pad.size.y), Props.WHITE.darkened(float(patch[4])))
 	if world.embedded_in != null:
 		# The river enters and leaves the works through a grated culvert.
 		for z: float in [field.position.y, field.end.y]:
@@ -287,6 +303,63 @@ func _build_yard() -> void:
 			cold.slab("concrete", Vector3(middle, 0.55, z), Vector3(7.6, 1.3, 0.8), Props.WHITE.darkened(0.12))
 			kit.detail.box(Vector3(middle, 0.1, z), Vector3(3.5, 0.62, 0.86), Props.INK.darkened(0.5))
 			for bar in 9: kit.detail.box(Vector3(middle - 1.6 + 0.4 * bar, 0.12, z), Vector3(0.06, 0.62, 0.92), Props.STEEL)
+
+
+## The yard's margins on the island: old paving that has broken off in bites and
+## tongues, with loose pieces of it lying in the grass. One strip runs round the
+## west side, from the way in to the river, and one round the east side.
+func _break_the_yard(slab: SurfaceTool, claim: Rect2) -> void:
+	var inner := claim.grow(-YARD_BREAK)
+	var south := inner.end.y
+	var north := inner.position.y
+	for side: float in [-1.0, 1.0]:
+		var x := inner.position.x if side < 0.0 else inner.end.x
+		var south_from := GATE_PAVING_WEST if side < 0.0 else river_right(south) + 2.0
+		var north_to := river_left(north) - 3.0 if side < 0.0 else river_right(north) + 2.0
+		# Each sample: a spot on the whole paving's edge and the way out from it.
+		var rim: Array[Vector2] = []
+		var ways: Array[Vector2] = []
+		var corners: Array = [[Vector2(south_from, south), Vector2(x, south), Vector2(0, 1)], [Vector2(x, south), Vector2(x, north), Vector2(side, 0)], [Vector2(x, north), Vector2(north_to, north), Vector2(0, -1)]]
+		for leg in 3:
+			var from: Vector2 = corners[leg][0]
+			var to: Vector2 = corners[leg][1]
+			var way: Vector2 = corners[leg][2]
+			var steps := int(from.distance_to(to) / 0.45)
+			for step in steps + 1:
+				rim.append(from.lerp(to, float(step) / steps))
+				ways.append(way)
+			if leg == 2: continue
+			for turn in range(1, 12):
+				rim.append(to)
+				ways.append(way.slerp(corners[leg + 1][2], turn / 12.0).normalized())
+		var last := Vector2.ZERO
+		for index in rim.size():
+			# Whole again where it meets the way in and the river's banks.
+			var whole := 1.0 - clampf(minf(index, rim.size() - 1 - index) * 0.45 / 3.0, 0.0, 1.0)
+			var reach := lerpf(_break_reach(index, side), YARD_BREAK, whole * whole)
+			var out := rim[index] + ways[index] * reach
+			if index > 0:
+				_yard_triangle(slab, rim[index - 1], last, out)
+				_yard_triangle(slab, rim[index - 1], out, rim[index])
+			last = out
+			if whole > 0.0 or _scatter(index * 2.9 + side) < 0.45: continue
+			var size := 0.16 + 0.42 * _scatter(index * 4.7 + side)
+			var at := out + ways[index] * (0.1 + 1.3 * pow(_scatter(index * 6.1 + side), 2.0))
+			kit.detail.box(Vector3(at.x, 0.06, at.y), Vector3(size * 1.3, 0.13, size), Color("#8d7f80").darkened(0.25 * _scatter(index * 8.3)), Basis.from_euler(Vector3(0.1 * _scatter(index * 1.7), TAU * _scatter(index * 3.1), 0.06)))
+
+
+func _break_reach(index: int, side: float) -> float:
+	var slow := sin(index * 0.185 + side * 1.9) * 0.55 + sin(index * 0.44 + side * 4.2) * 0.4
+	return clampf(2.45 + slow + 1.15 * (_scatter(index * 5.3 + side * 7.0) - 0.5), 0.6, YARD_BREAK - 0.1)
+
+
+func _yard_triangle(slab: SurfaceTool, a: Vector2, b: Vector2, c: Vector2) -> void:
+	# Seen from above, whichever way round the margin runs.
+	var facing_up := (b - a).cross(c - a) > 0.0
+	for corner: Vector2 in [a, b, c] if facing_up else [a, c, b]:
+		slab.set_normal(Vector3.UP)
+		slab.set_color(Color.WHITE)
+		slab.add_vertex(Vector3(corner.x, 0, corner.y))
 
 
 func _yard_quad(slab: SurfaceTool, west: float, east: float, z: float, west_next: float, east_next: float, next_z: float) -> void:

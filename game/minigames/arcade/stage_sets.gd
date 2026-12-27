@@ -7,7 +7,7 @@ extends RefCounted
 
 const ART := "res://assets/minigames/backdrops/sets/%s.webp"
 const PLACES := {
-	"funhouse_booth": "circus-dressing", "fake_reflection": "circus-dressing", "mirror_beam": "circus-dressing", "hat_trick": "circus-dressing",
+	"funhouse_booth": "circus-dressing", "fake_reflection": "circus-dressing", "mirror_beam": "circus-beam", "hat_trick": "circus-dressing",
 	"scenery_drop": "circus-loft", "tightrope": "circus-loft", "spot_dance": "circus-loft",
 	"human_cannon": "circus-yard", "shadow_puppet": "circus-yard",
 	"plate_catch": "circus-ring", "crowd_wave": "circus-ring", "ribbon_spin": "circus-ring",

@@ -35,8 +35,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.66, 0.6, 0.74))
-	# The tent is kept dim: the beam is what the player follows.
-	if _has_tent: (get_node("BackdropArt") as TextureRect).modulate = Color(0.5, 0.45, 0.56)
 	for tone in TONES:
 		_balloons.append(Pixels.bake("mirror-balloon|" + tone.to_html(), Vector2i(15, 18), func(x: int, y: int) -> Color: return _paint_balloon(tone, x, y)))
 	_gold = Pixels.bake("mirror-balloon|gold", Vector2i(15, 18), func(x: int, y: int) -> Color: return _paint_balloon(GOLD_BALLOON, x, y))

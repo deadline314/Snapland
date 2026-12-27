@@ -19,16 +19,6 @@
    "seed": 1792,
    "steps": 16
   },
-  "kit/flagstone": {
-   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seamless paving texture seen from above: warm cream and sand coloured flagstones with light joints. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
-   "seed": 1793,
-   "steps": 16
-  },
-  "kit/asphalt": {
-   "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seamless road texture seen from above: clean light warm grey pavement, only a few faint marks. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
-   "seed": 1794,
-   "steps": 16
-  },
   "kit/rockface": {
    "prompt": "Repaint this exact pixel art game background as a bright, cheerful, sunny daytime version. Keep the same composition, the same camera, the same horizon line and every large object in the same place and the same size. Keep the pixel art style with chunky clean visible pixels. A seamless cliff texture: warm sandstone in light orange and cream. Same tile layout, even light over the whole picture, low contrast, fresh clean colours, no objects, no text.",
    "seed": 1795,
@@ -224,5 +214,11 @@
    "seed": 1833,
    "steps": 16
   }
+ },
+ "regraded": {
+  "kit/flagstone": "the dark master, stones kept, lit warm",
+  "kit/asphalt": "the dark master, lit",
+  "candy/wool_bg": "its sunny painting, quilted along the floor joints",
+  "backdrops/sets/circus-beam": "the dark circus-dressing master, lamps turned red and gold"
  }
 }
