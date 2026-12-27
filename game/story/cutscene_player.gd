@@ -202,6 +202,7 @@ func _cut_to(number: int, clock := 0.0) -> void:
 	_run_cues(shot)
 	if not running(): return
 	_picture(_clock / float(shot.seconds))
+	_world.ride_host.look_round(_world.film_spot)
 	stage.mute_specks()
 
 
@@ -250,6 +251,7 @@ func _run_cues(shot: Dictionary) -> void:
 func _cue(cue: Dictionary, around: Vector3) -> void:
 	if cue.has("phase"): stage.set_phase(str(cue.phase))
 	if cue.has("lamps"): _world.dim_lamps(float(cue.lamps))
+	if cue.has("stalls"): stage.light_stalls(float(cue.stalls))
 	if cue.has("gone"): stage.take_away(cue.gone)
 	if cue.has("rides"): stage.dress_rides(cue.rides)
 	if cue.has("walker"): _world.show_walker(bool(cue.walker))

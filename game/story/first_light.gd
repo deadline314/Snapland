@@ -2,7 +2,9 @@ extends Control
 ## The moment the first print pays off: the view goes to the wall it hangs on, to a
 ## ride coming back to life, and to the person who is home again, one plain line
 ## each. The wall comes first from close by: the player's own print goes up, is
-## looked at, and then the camera steps back while the lamps come on one by one.
+## looked at, and then the camera steps back while the lamps come on one by one. From
+## there the street lamps follow, all the way down to the ride by the sea. It is always
+## evening for this, the hour in which lamps count; the player's own hour comes back.
 ## Any key ends it, and whatever was still to come on comes on at once.
 ## With reduced motion the view cuts instead of gliding; the lights still change.
 ##
@@ -24,19 +26,28 @@ const READING := 7.5
 const LEAST := 2.2
 ## The park without its power, laid over the picture until the switch goes.
 const UNLIT := Color(0.05, 0.08, 0.16, 0.5)
+## Less of it on the way down the street, or nobody sees the lamps come on.
+const DUSKY := 0.35
 const BRIGHTEN := 0.5
 ## The print goes up: when it is let go, how long it flies, how long it is looked at.
 const HAND := 0.3
 const STICK := 0.2
-const LOOK := 1.6
+const LOOK := 1.35
 ## Stepping back from it with the lamps coming on, and the look at the whole wall.
-const BACK := 2.0
-const WHOLE := 1.1
+const BACK := 1.8
+const WHOLE := 0.7
 ## Metres of picture height close to one print, and how dark it is there.
 const NEAR := 1.4
 const DIM := 0.22
 const PUT_UP := "你印的拍貼貼上去了。"
 const LAMPS_ON := "牆上的燈也亮了。"
+const HOUR := "night"
+## Down the street to the sea: how long, and how high the picture is on the way.
+const STREET := 2.5
+const ABOVE := 17.0
+## The lamps run a little ahead of the middle of the picture.
+const AHEAD := 5.0
+const FADE := 0.7
 const TYPE := 22.0
 const SMALL := 15.0
 const WIDEST := 760.0
@@ -59,6 +70,8 @@ var _print := Vector3.INF
 var _stuck := false
 var _over := false
 var _sound := Callable()
+## The player's own hour of the day.
+var _hour := ""
 
 
 func _init() -> void:
@@ -92,6 +105,10 @@ func begin(park: Node3D, person: String, reduced: bool, sound := Callable()) -> 
 	_camera.near = world.camera.near
 	_camera.focus_depth = world.camera.focus_depth
 	world.add_child(_camera)
+	_hour = str(world.active_time_phase)
+	if _hour != HOUR: world.set_time_of_day(HOUR)
+	world.begin_film(_camera, _shots[0].at)
+	world.spread_power(world.print_wall.global_position, 0.0)
 	world.print_wall.set_lit(0.0)
 	_print = world.print_wall.hold_newest()
 	_next()
@@ -135,11 +152,11 @@ func advance(delta: float) -> void:
 		return
 	var shot := _shots[step]
 	# Only the pictures of things that get their power are dark, not the one with people.
-	var shade := 1.0 if not _switched and step < _shots.size() - 1 else 0.0
+	var shade := 0.0 if _switched or step >= _shots.size() - 1 else 1.0 if step == 0 else DUSKY
 	var before := _shade
 	_shade = shade if _still else move_toward(_shade, shade, delta / BRIGHTEN)
 	if _shade != before: queue_redraw()
-	var arrives := 0.0 if _still or step == 0 else GLIDE
+	var arrives := _travel()
 	_place(1.0 if arrives <= 0.0 else clampf(_clock / arrives, 0.0, 1.0))
 	if not _switched and _clock >= arrives + (DARK if (shot.act as Callable).is_valid() else 0.0):
 		_switched = true
@@ -204,7 +221,19 @@ func _place(share: float) -> void:
 	var eased := smoothstep(0.0, 1.0, share)
 	_camera.global_transform = Transform3D(goal.basis, _from.origin.lerp(goal.origin, eased))
 	_camera.size = lerpf(_from_size, float(shot.size), eased)
+	var middle := _camera.global_position - (world.CAMERA_OFFSET as Vector3)
+	if step == 1:
+		# Higher up on the way, so that the street does not rush past.
+		_camera.size += sin(PI * eased) * (ABOVE - maxf(_from_size, float(shot.size)))
+		var wall: Vector3 = world.print_wall.global_position
+		world.spread_power(wall, INF if share >= 1.0 else Vector2(middle.x - wall.x, middle.z - wall.z).length() + AHEAD)
+	elif step > 1: world.spread_power(world.print_wall.global_position)
+	world.film_spot = middle
 	_camera.refresh()
+
+
+func _travel() -> float:
+	return 0.0 if _still or step == 0 else STREET if step == 1 else GLIDE
 
 
 func _wake() -> float:
@@ -221,11 +250,31 @@ func _end() -> void:
 
 func _let_go() -> void:
 	if is_instance_valid(world):
+		if world.film_lens == _camera: world.end_film()
+		world.spread_power(Vector3.ZERO)
+		if not _hour.is_empty() and _hour != str(world.active_time_phase):
+			_cover()
+			world.set_time_of_day(_hour)
 		if is_instance_valid(world.ride_host): world.ride_host.show_off("")
 		if is_instance_valid(world.print_wall): world.print_wall.put_away()
 		if is_instance_valid(world.camera) and world.camera.is_inside_tree(): world.camera.make_current()
 	if is_instance_valid(_camera): _camera.queue_free()
 	_camera = null
+
+
+## The day comes back out of the dark, not from one picture to the next.
+func _cover() -> void:
+	var parent := get_parent()
+	if _still or not is_inside_tree() or not is_instance_valid(parent) or not PaperMotion.has_display(): return
+	var dark := ColorRect.new()
+	dark.name = "FirstLightCover"
+	dark.color = Color("#070b14")
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(dark)
+	var going := dark.create_tween()
+	going.tween_property(dark, "color:a", 0.0, FADE).set_delay(0.12)
+	going.tween_callback(dark.queue_free)
 
 
 func _exit_tree() -> void:

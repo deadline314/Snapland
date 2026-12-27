@@ -77,3 +77,11 @@ static func draw(canvas: CanvasItem, center: Vector2, text: String, font_size: i
 				4:
 					canvas.draw_string(font, origin, character, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(face, alpha))
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## The space `text` takes up around `center`, outline and tilt included.
+static func box(center: Vector2, text: String, font_size: int) -> Rect2:
+	var font := FontProfiles.role_font("display")
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + text.length() * font_size * 0.08
+	var half := Vector2(wide * 0.5 + font_size * 0.2, font_size * 0.75 + wide * 0.5 * sin(deg_to_rad(TILT_DEGREES)))
+	return Rect2(center - half, half * 2.0)

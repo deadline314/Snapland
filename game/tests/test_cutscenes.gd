@@ -7,6 +7,7 @@ const Book := preload("res://game/story/cutscene_book.gd")
 const Lens := preload("res://game/story/cutscene_lens.gd")
 const Routes := preload("res://game/core/region_routes.gd")
 const RideCatalog := preload("res://game/rides/ride_catalog.gd")
+const GameCatalog := preload("res://game/core/game_catalog.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Poses := preload("res://game/photo/pose_book.gd")
 const Ambience := preload("res://game/world/world_ambience.gd")
@@ -402,6 +403,7 @@ func _test_arrivals() -> void:
 		_check(not main.arrival_stamp.showing(), "the name waits for the end")
 		var film: Node3D = main.films.player
 		film.manual = true
+		if region == "nightmarket": _check_ride_after_cut(film)
 		var here: Vector3 = main.world.player.global_position
 		_check(main.world_region == region and Progress.current_region == region, "the save is in the district already")
 		var last := _roll(film)
@@ -422,8 +424,14 @@ func _test_arrivals() -> void:
 			again.pressed.emit()
 			_check(main.films.running(), region + " again from the map")
 			main.films.player.manual = true
+			var signs: Array = main.world.find_children("*", "Label3D", true, false).filter(func(label: Node) -> bool: return label.has_meta(&"stand_sign"))
+			var titles: Array = GameCatalog.definitions(region).map(func(row: Dictionary) -> String: return GameCatalog.title_of(str(row.id), str(row.name)))
+			var named := signs.filter(func(label: Label3D) -> bool: return label.text.replace("\n", "") in titles).size()
+			_check(named >= 8, "%s: the names over its own stalls are known, %d" % [region, named])
 			_advance(main.films.player, 5.0)
+			_check(signs.all(func(label: Label3D) -> bool: return label.modulate.v < 0.3 and not label.text.is_empty()), region + ": the names over the stalls are turned down")
 			main.films.player.finish(true)
+			_check(signs.all(func(label: Label3D) -> bool: return label.modulate.v > 0.8), region + ": and up again, even when the film is skipped")
 			await _frames(SETTLE)
 			var after := _state()
 			for key: String in state: _check(str(after[key]) == str(state[key]), "a second look at %s leaves %s alone: %s / %s" % [region, key, str(after[key]).left(160), str(state[key]).left(160)])
@@ -617,6 +625,19 @@ func _roll(film: Node3D) -> Dictionary:
 func _close_to_walk(last: Dictionary) -> bool:
 	var camera: Camera3D = main.world.camera
 	return not last.is_empty() and last.at.distance_to(camera.global_position) < HAND_OVER * 10.0 and absf(last.size - camera.size) < 0.1 and last.facing.angle_to(-camera.global_basis.z) < HAND_OVER
+
+
+## The octopus is asleep while the film is at the other end of the market, and there in
+## the very first picture of its own shot, not a third of a second later.
+func _check_ride_after_cut(film: Node3D) -> void:
+	var host: Node3D = main.world.ride_host
+	var shots: Array = film.film.shots
+	while film.running() and film.index < 1: film.advance(STEP)
+	while host.raise_one(["market_octopus"]): pass
+	host._stream(main.world.film_spot)
+	_check(not host.sites.market_octopus.visible, "the octopus sleeps while the odds are shown")
+	while film.running() and str(shots[film.index].get("around", "")) != "market_octopus": film.advance(STEP)
+	_check(host.sites.market_octopus.visible and host.sites.market_octopus.awake, "the octopus is there from the first picture of its shot")
 
 
 func _advance(film: Node3D, seconds: float) -> void:

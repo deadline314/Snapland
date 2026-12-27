@@ -3749,6 +3749,20 @@ func dim_lamps(share: float) -> void:
 	_share_lamplight()
 	_update_lamp_selection(true)
 
+## The power comes back from one place outwards: street lamps farther than `reach`
+## metres from `from` are still dark. INF is the whole park, as always.
+func spread_power(from: Vector3, reach := INF) -> void:
+	_power_from = from
+	_power_reach = reach
+	ColdKit.neon_material(self).set_shader_parameter("power", Vector3(from.x, from.z, minf(reach, 1000000.0)))
+	_update_lamp_selection(true)
+
+var _power_from := Vector3.ZERO
+var _power_reach := INF
+
+func _has_power(lamp: Light3D) -> bool:
+	return is_inf(_power_reach) or Vector2(lamp.global_position.x - _power_from.x, lamp.global_position.z - _power_from.z).length() < _power_reach
+
 func _update_lamp_selection(force := false) -> void:
 	if embedded_in != null:
 		embedded_in._update_lamp_selection(force)
@@ -3782,7 +3796,7 @@ func _update_lamp_selection(force := false) -> void:
 		var lamp_index := active_lamp_indices[slot]
 		if lamp_index < 0: continue
 		var lamp := lamps[lamp_index]
-		var level := _lamp_level(lamp) * lamp_share
+		var level := _lamp_level(lamp) * lamp_share if _has_power(lamp) else 0.0
 		var enabled := level > 0.0 and slot < active_lamp_budget - reserved
 		lamp.light_energy = level if enabled else 0.0
 		lamp.shadow_enabled = false

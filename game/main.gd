@@ -159,6 +159,7 @@ var rift_shot: Image
 var rift_zone := "welcome"
 ## Seconds after a fail beat starts before it is photographed, so the gag shows.
 const FAIL_CAPTURE_DELAY := 0.5
+const MOMENT_DELAY := 0.4
 var dialogue: Array=[]
 var dialogue_index := 0
 var dialogue_label: Label
@@ -192,6 +193,9 @@ var _shelved_album := false
 var visit_photo_errand := false
 var capture_mode := false
 var photo_frames: Array[Image] = []
+## The best picture so far of this part of the round: frame, good and picture.
+var moment_photo := {}
+var photo_turn := 0
 var photo_original_frames: Array[Image] = []
 ## Photos of a minigame round: the same picture as the screen, without the interface.
 var round_camera: RoundCamera
@@ -1213,7 +1217,9 @@ func _bring_people_back() -> void:
 	people.set_back(Progress.photos)
 
 func _on_passing_words(figure: Node3D, who: String, line: String) -> void:
-	passing_words.say(figure,world.camera,who,photo_park.remark(figure,line) if is_instance_valid(photo_park) else line)
+	# Whoever was just saved in a fight has something of their own to say.
+	var own := figure!=null and str(figure.id).begins_with(Homecomers.SAVED)
+	passing_words.say(figure,world.camera,who,photo_park.remark(figure,line) if is_instance_valid(photo_park) and not own else line)
 
 ## Who just came back, in one line; a crowd is named by its first two.
 func _homecoming_line() -> String:
@@ -1485,7 +1491,9 @@ func _process(delta: float) -> void:
 	# An arcade round takes its own four pictures (frame_taken).
 	if session!=null and session.active_driver==null and not session.endless and DisplayServer.get_name()!="headless" and session.elapsed>=next_snapshot and not session.ended:
 		next_snapshot=session.elapsed+0.9
-		_sample_photo.call_deferred()
+		# Of any four in a row, one shows the whole place.
+		photo_turn+=1
+		_sample_photo.call_deferred(photo_turn%Progress.MAX_GAME_PHOTO_FRAMES!=0)
 	if is_instance_valid(world) and modal_kind=="" and session==null and not world.nearest.is_empty():
 		_errand_event("reach",str(world.nearest.get("id","")))
 	_guide_newcomer(delta)
@@ -3235,6 +3243,8 @@ func _launch_game(id: String, assist: bool, practice: bool = false, endless: boo
 	if not practice or retake_practice_target.get("id","") != id:
 		retake_practice_target.clear()
 	_dispose_retake()
+	moment_photo={}
+	photo_turn=0
 	photo_frames.clear()
 	photo_original_frames.clear()
 	next_snapshot=1.0
@@ -3259,10 +3269,11 @@ func _launch_game(id: String, assist: bool, practice: bool = false, endless: boo
 	session.strip_home=not session.strip_person.is_empty() and Progress.photos.has(Homecomers.photo_of(session.strip_person))
 	session.pace_changed.connect(audio.set_round_pace)
 	session.frame_taken.connect(_on_frame_taken)
+	session.moment.connect(_on_moment)
 	if DisplayServer.get_name()!="headless":
 		round_camera.aim(session)
 		session.keeps_photos=true
-		session.round_closed.connect(func() -> void: if not _strip_is_full(): _sample_photo())
+		session.round_closed.connect(func() -> void: if not _strip_is_full(): _sample_photo(true))
 	session.help_requested.connect(func(game_id: String): _open_tutorial(game_id,"session",assist))
 	session.note_played.connect(audio.play_note)
 	session.feedback.connect(audio.play_gameplay_feedback)
@@ -4622,16 +4633,38 @@ func _capture_sequence() -> void:
 	await _quit_game()
 
 
-func _on_frame_taken(_index: int) -> void:
-	if session!=null and (session.active_driver!=null or session.endless): _sample_photo()
+## The four pictures read like a short comic: the whole place first, then the player
+## when something happened in that part of the round, and the very last moment.
+func _on_frame_taken(index: int) -> void:
+	if session==null or (session.active_driver==null and not session.endless): return
+	var kept: Image=moment_photo.get("picture") if int(moment_photo.get("frame",-1))==index else null
+	moment_photo={}
+	if kept!=null: _append_photo_image(kept)
+	else: _sample_photo(index%Progress.MAX_GAME_PHOTO_FRAMES!=0)
 
-func _sample_photo() -> void:
+## Points or a mistake in the middle of the round. A mistake is the funnier picture, so it
+## may take the place of points; otherwise the first one stays.
+func _on_moment(good: bool) -> void:
+	if DisplayServer.get_name()=="headless" or session.active_driver==null: return
+	var frame: int=session.strip.frame
+	if not frame%Progress.MAX_GAME_PHOTO_FRAMES in [1,2]: return
+	if int(moment_photo.get("frame",-1))==frame and (good or not bool(moment_photo.good)): return
+	var claim := {"frame":frame,"good":good,"picture":moment_photo.get("picture") if int(moment_photo.get("frame",-1))==frame else null}
+	moment_photo=claim
+	var source := session
+	# The word has popped up by then and the gag is in full swing.
+	await get_tree().create_timer(MOMENT_DELAY,false).timeout
+	if not is_instance_valid(source) or session!=source or session.paused or not is_same(moment_photo,claim): return
+	var picture: Image = await round_camera.shoot(source,true)
+	if picture!=null and is_instance_valid(source) and session==source and not session.paused: claim.picture=picture
+
+func _sample_photo(close := false) -> void:
 	if DisplayServer.get_name()=="headless": return
 	# The last picture of the strip and the end of the round may share a frame.
 	if session==null or sampled_frame==Engine.get_process_frames(): return
 	sampled_frame=Engine.get_process_frames()
 	var source_session := session
-	var snapshot: Image = await round_camera.shoot(session)
+	var snapshot: Image = await round_camera.shoot(session,close)
 	if not is_instance_valid(source_session) or session!=source_session or session.paused or is_instance_valid(tutorial_panel): return
 	if snapshot==null or snapshot.is_empty():
 		push_warning("Could not capture gameplay photo for "+str(session.game_id))

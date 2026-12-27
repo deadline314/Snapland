@@ -96,7 +96,7 @@ func _fill(spot: Vector3) -> void:
 		if figure.post.is_finite() and _gap(figure.post, spot) < 0.1: return
 	var best: Node3D = null
 	for figure: Node3D in _park.figures:
-		if figure.post.is_finite() or figure.busy() or _tried.has(figure.get_instance_id()): continue
+		if figure.post.is_finite() or figure.busy() or figure.id.begins_with(_park.SAVED) or _tried.has(figure.get_instance_id()): continue
 		var far := _gap(figure.position, spot)
 		# With reduced motion nobody walks: only who is there already.
 		if far > (0.3 if _park._still else COME) or best != null and far >= _gap(best.position, spot): continue

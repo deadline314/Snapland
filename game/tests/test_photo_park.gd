@@ -54,6 +54,7 @@ func _run() -> void:
 	await _check_ground()
 	await _check_run()
 	await _check_wide()
+	await _check_next_door()
 	_main.quitting = true
 	var voices: Array[WeakRef] = Release.capture(_main.audio)
 	_main.audio.shutdown()
@@ -117,6 +118,44 @@ func _check_rides() -> void:
 		rig.free()
 	_check(zones.size() == 10 and not zones.has("theatre"), "all ten districts have a ride")
 	_check(people.size() == Catalog.ROWS.size(), "each ride kept a different person")
+
+
+## The chair swing stands beside the coaster. Wherever its chairs are just now, none of
+## them is between the photo camera and the train, and afterwards they are all back.
+func _check_next_door() -> void:
+	var world: Node3D = _main.world
+	var host: Node3D = world.ride_host
+	_main._close()
+	host.manual = true
+	host.set_reduced_motion(false)
+	world.place_player(Catalog.gate_point("pier_coaster") + Vector3(0, 0.3, 0.4))
+	host.ensure(world.player.global_position)
+	while host.raise_one(["pier_swing"]): pass
+	await _frames(2)
+	_check(world.board_ride("pier_coaster"), "the coaster can be boarded beside the swing")
+	var swing: Node3D = host.sites["pier_swing"]
+	swing.set_process(false)
+	var times: Array[float] = host.sites["pier_coaster"].rig.flashes()
+	var met := 0
+	for shot in 4:
+		while host._next < shot or times[shot] - host.clock > 0.1: host.advance(0.05)
+		for step in 40:
+			swing.hold_at(5.0 + step * 0.35)
+			host._aim_lens(shot, false)
+			var lens: Camera3D = host._lens
+			var train: float = -lens.to_local(host._rider.global_position).z
+			for seat: Node3D in swing.rig.seats:
+				var spot: Vector3 = seat.global_position + Vector3(0, 0.8, 0)
+				if lens.is_position_behind(spot) or -lens.to_local(spot).z > train or not Rect2(Vector2.ZERO, Vector2(host.SHOT_SIZE)).has_point(lens.unproject_position(spot)): continue
+				met += 1
+				for shape: VisualInstance3D in seat.get_parent().find_children("*", "VisualInstance3D", true, false):
+					if shape.layers & lens.cull_mask != 0: return _check(false, "a chair of the swing is before the coaster's picture %d" % (shot + 1))
+	_check(met > 0, "the swing does come past the coaster's photo camera")
+	host.end_ride()
+	_check(host._aside.is_empty() and swing.rig.find_children("*", "VisualInstance3D", true, false).all(func(shape: VisualInstance3D) -> bool: return shape.layers & (1 << (host.UNSEEN_LAYER - 1)) == 0), "and the swing has all its chairs again")
+	swing.set_process(true)
+	_main._close()
+	await _frames(2)
 
 
 ## One picture of each four is taken from afar: the ride and the rider are both in it,

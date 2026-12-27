@@ -41,6 +41,7 @@ func _run() -> void:
 		_check_rides(world, people)
 		_check_bustle(people)
 		_check_welcome(world, people)
+		_check_saved(world, people)
 	if failures.is_empty(): print("PASS: a hundred and eighty people come back, one a sticker")
 	else:
 		for text in failures: push_error("Homecomers: " + text)
@@ -367,3 +368,30 @@ func _check_welcome(world: Park, people: Homecomers) -> void:
 	people.advance(0.1, at)
 	var met := people.figures.filter(func(figure: Homecomers.Visitor) -> bool: return figure.id == "toy:8")
 	_check(met.size() == 1 and met[0].position.distance_to(at) < 2.6 and met[0].cell == "pose", "the one who came back stands beside the player, glad about it")
+
+
+## The last one saved in a fight: on the ground, out of everybody's way, one line, gone.
+func _check_saved(world: Park, people: Homecomers) -> void:
+	var at: Vector3 = world.player.global_position
+	var said := {}
+	for number in Homecomers.MissingNames.TOTAL:
+		var row: Dictionary = Homecomers.MissingNames.person(number)
+		said[row.said] = true
+		_check(str(row.said).length() >= 14 and str(row.said).length() <= 40, "%s says something in a whole sentence" % row.name)
+	_check(said.size() == 12, "every line in the register is said out loud by somebody (%d)" % said.size())
+	for number: int in [0, 7, 95, 311]:
+		people.wait_outside(number)
+		people.advance(0.1, at)
+		var out := people.figures.filter(func(figure: Homecomers.Visitor) -> bool: return figure.id.begins_with(Homecomers.SAVED))
+		_check(out.size() == 1, "one saved person waits, not %d" % out.size())
+		if out.size() != 1: return
+		var who: Homecomers.Visitor = out[0]
+		_check(who.shown_name == Homecomers.MissingNames.person(number).name and who.cell == "pose", "it is the one on the result page, and glad")
+		_check(who.position.distance_to(at) < 3.8 and is_equal_approx(who.position.y, world.ground_surface_y(who.position)), "beside the player, on the ground")
+		_check(not people.in_front(who.position) and people._roomy(who.position) and people._in_the_open(who.position), "in nobody's way, and not behind anything")
+		_check(people.figures.all(func(figure: Homecomers.Visitor) -> bool: return figure == who or Homecomers.drawing(figure.id) != Homecomers.drawing(who.id)), "and nobody there looks like them")
+		who.told = true
+		people.wait_outside(-1)
+		_check(who in people.figures, "no name, nobody new")
+		for step in 200: people.advance(0.1, at)
+		_check(not who in people.figures or who.position.distance_to(at) > 2.6, "and leaves once it is said")

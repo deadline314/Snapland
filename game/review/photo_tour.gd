@@ -4,12 +4,13 @@ extends Node
 ## picture survey, not a claim that anyone played it.
 ## Arguments after `--`: `rides=pier_swing,... night=1 look=gate,run,machine extra=pier
 ## quality=low`. `look=strip` keeps the four on-ride pictures themselves, `back=1` fills
-## the seats, `still=1` is reduced motion. costs.txt beside the pictures holds draws and nodes for each one.
+## the seats, `still=1` is reduced motion,
+## `hour=dusk` any time of day and `sky=0` the photos without their painted sky. costs.txt beside the pictures holds draws and nodes for each one.
 const MainScene := preload("res://game/main.tscn")
 const Catalog := preload("res://game/rides/ride_catalog.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 
-var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0", "booth": "", "back": "0", "still": "0"}
+var options := {"rides": "", "night": "1", "look": "gate,run", "extra": "", "photos": "0", "quality": "", "walk": "", "give": "0", "booth": "", "back": "0", "still": "0", "hour": "", "sky": "1"}
 var main: Node
 var out := ""
 var count := 0
@@ -35,6 +36,7 @@ func _run() -> void:
 	Progress.prologue_seen = true
 	for setting: String in ["roaming_thief", "island_events", "fullscreen"]: Progress.settings[setting] = false
 	Progress.settings["time_phase"] = "night" if options.night == "1" else "noon"
+	if not options.hour.is_empty(): Progress.settings["time_phase"] = options.hour
 	Progress.settings["reduced_motion"] = options.still == "1"
 	if not options.quality.is_empty(): Progress.settings["graphics_quality"] = options.quality
 	for number in int(options.photos): Progress.photos["photo-welcome-filler-%d" % number] = {}
@@ -190,6 +192,7 @@ func _ride(id: String) -> void:
 	if not world.board_ride(id):
 		push_error("Could not board " + id)
 		return
+	if options.sky == "0": host._lens.get_node("PhotoSky").hide()
 	var seconds: float = host.sites[id].rig.seconds
 	var poses := ["cheer", "wave", "", "duck"]
 	var flash := 0

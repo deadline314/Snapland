@@ -12,6 +12,8 @@ signal help_requested(game_id: String)
 signal funny_failed(game_id: String, state: Dictionary)
 ## One of the strip's pictures is taken now.
 signal frame_taken(index: int)
+## Points or a mistake: something worth a picture just happened.
+signal moment(good: bool)
 ## The round is over; its finishing picture is taken in this very frame.
 signal round_closed
 ## The round plays faster or slower than it was written.
@@ -190,6 +192,13 @@ const PHOTO_SPOTS := {
 	"fountain_timing": Vector2(660, 270), "crowd_traffic": Vector2(640, 225), "ribbon_rhythm": Vector2(870, 250),
 	"flower_pipes": Vector2(1095, 450), "sign_balance": Vector2(640, 155), "shadow_alignment": Vector2(620, 600),
 	"bubble_photo": Vector2(720, 300), "bench_swap": Vector2(640, 215), "melody_memory": Vector2(640, 250),
+}
+## The middle of a close picture in games where nobody walks about: what it is played with.
+const PHOTO_MIDDLES := {
+	"fountain_timing": Vector2(615, 420), "crowd_traffic": Vector2(646, 420), "ribbon_rhythm": Vector2(660, 440),
+	"flower_pipes": Vector2(640, 405), "sign_balance": Vector2(640, 400), "shadow_alignment": Vector2(630, 365),
+	"bubble_photo": Vector2(600, 340), "bench_swap": Vector2(646, 430), "melody_memory": Vector2(646, 350),
+	"game-048": Vector2(768, 430), "game-049": Vector2(640, 330), "game-055": Vector2(409, 470),
 }
 const CONTROL_LINES := {
 	"wind": ["先練習吹風：按方向鍵或 WASD 推氣球。準備好了隨時按 Enter 開始送", "先練習吹風：用左搖桿推氣球。準備好了隨時按 X 開始送"],
@@ -894,6 +903,7 @@ func _sync_strip() -> void:
 		strip.share = clampf(part * 4.0 - strip.frame, 0.0, 1.0)
 	if score > _strip_score: strip.scored()
 	elif mistakes > _strip_mistakes: strip.missed()
+	if score > _strip_score or mistakes > _strip_mistakes: moment.emit(mistakes <= _strip_mistakes)
 	_strip_score = score
 	_strip_mistakes = mistakes
 	# Time is up: that is the last of the four.
@@ -2785,6 +2795,38 @@ func _photo_spot() -> Vector2:
 	# The balloon carries its offer on top, so the words go into the water below it.
 	if mode == "balloon_delivery": return _offer_spot() + Vector2(0, 150)
 	return PHOTO_SPOTS.get(mode, _offer_spot())
+
+## For the close pictures of the round (round_camera.gd): the view to look for the player in,
+## null when this game draws them some other way.
+func photo_view() -> Control:
+	return presentation if active_driver != null and is_instance_valid(presentation) else null
+
+## Where the player is, for games that know; empty means the camera looks for them itself.
+func photo_hero() -> Rect2:
+	if is_instance_valid(presentation) and presentation.has_method("photo_hero"): return presentation.photo_hero()
+	if mode == "hat_catching": return Rect2(float(hat_model.snapshot().get("player_x", 640.0)) - 60.0, 500.0, 120.0, 150.0)
+	return Rect2()
+
+## Where things are happening, the middle of the picture when there is no player in it.
+func photo_place() -> Vector2:
+	if is_instance_valid(presentation) and presentation.has_method("photo_place"): return presentation.photo_place()
+	if active_driver == null: return PHOTO_MIDDLES.get(mode, PHOTO_SPOTS.get(mode, _offer_spot()))
+	if PHOTO_MIDDLES.has(game_id): return PHOTO_MIDDLES[game_id]
+	# Words pop up just above the action.
+	return (presentation.word_anchor if is_instance_valid(presentation) and "word_anchor" in presentation else DESIGN_SIZE * 0.5) + Vector2(0, 130)
+
+## False when photo_place() is only a guess.
+func photo_place_known() -> bool:
+	return active_driver == null or PHOTO_MIDDLES.has(game_id) or is_instance_valid(presentation) and presentation.has_method("photo_place")
+
+## The words written across the scene at this moment, empty when there are none.
+func photo_words_box() -> Rect2:
+	if active_driver == null: return photo_words.box() if photo_words != null and photo_words.showing() else Rect2()
+	return presentation.word_box() if is_instance_valid(presentation) and presentation.has_method("word_box") else Rect2()
+
+func design_transform() -> Transform2D:
+	var scale_factor := minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	return get_global_transform() * Transform2D(0.0, Vector2.ONE * scale_factor, 0.0, (size - DESIGN_SIZE * scale_factor) * 0.5)
 
 ## Where the extra offer stands: beside the thing it is about. Each view knows its own.
 func _offer_spot() -> Vector2:

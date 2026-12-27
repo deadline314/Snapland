@@ -6,6 +6,7 @@ const Session := preload("res://game/minigames/session.gd")
 const Catalog := preload("res://game/core/game_catalog.gd")
 const RoundCamera := preload("res://game/photo/round_camera.gd")
 const PhotoSheet := preload("res://game/ui/photo_sheet.gd")
+const Framing := preload("res://game/photo/photo_framing.gd")
 ## Counts written straight into a scene would end up in photos.
 const COUNT_IN_SCENE := "(?m)^(?!func ).*(?<![\\w.])(label|tag|marquee)\\(.*(×\\s?%d|\\+%d|連\\S*\\s?%d)"
 var failures: Array[String] = []
@@ -20,6 +21,7 @@ func _check(ok: bool, text: String) -> void:
 
 func _run() -> void:
 	_camera()
+	_framing()
 	var games := 0
 	for zone: String in Catalog.DATA_PATHS:
 		for definition: Dictionary in Catalog.definitions(zone):
@@ -41,6 +43,33 @@ func _camera() -> void:
 	_check(camera.canvas_cull_mask & PhotoSheet.LAYER == 0 and root.canvas_cull_mask & PhotoSheet.LAYER != 0, "the screen shows the sheet, a photo does not")
 	_check(camera.disable_3d and camera.render_target_update_mode == SubViewport.UPDATE_DISABLED, "the camera costs nothing until it is used")
 	camera.free()
+
+
+## Whoever plays is in a close picture from head to toe, wherever they stand, and
+## words are in it whole or not at all.
+func _framing() -> void:
+	var words: Array[Rect2] = [Rect2(), Rect2(500, 190, 280, 90), Rect2(360, 150, 560, 100), Rect2(20, 600, 600, 90)]
+	for x in range(40, 1241, 80):
+		for y in range(100, 681, 58):
+			for tall: float in [70.0, 130.0, 230.0]:
+				for word in words:
+					var hero := Rect2(x - tall * 0.4, y - tall, tall * 0.8, tall)
+					var seen := Framing.close_up(hero, Vector2(640, 366), word)
+					var where := "%s with words %s shows %s" % [hero, word, seen]
+					if not Framing.FIELD.encloses(seen) or absf(seen.size.x / seen.size.y - Framing.RATIO) > 0.01: return _check(false, "a picture is part of the field: " + where)
+					if not seen.grow(0.1).encloses(hero.intersection(Framing.FIELD)): return _check(false, "the player is whole: " + where)
+					if word.has_area() and seen.intersects(word) and not seen.grow(0.1).encloses(word): return _check(false, "words are whole or not there: " + where)
+					if not word.has_area() and seen.size.y > Framing.WIDEST + 0.1: return _check(false, "a close picture is close: " + where)
+	var nobody := Framing.close_up(Rect2(), Vector2(900, 400))
+	_check(nobody.has_point(Vector2(900, 400)) and nobody.size.y < 500.0, "without a player the place where it happens is in the middle")
+	var guessed := Framing.close_up(Rect2(), Vector2(900, 400), Rect2(), true)
+	_check(Framing.FIELD.encloses(guessed) and guessed.size.y > nobody.size.y and guessed.size.y <= Framing.LIMIT, "and when that is only a guess more of the field stays in")
+	var marks := PackedByteArray()
+	marks.resize(160 * 90)
+	for spot: Vector2i in [Vector2i(3, 3), Vector2i(4, 3)]: marks[spot.y * 160 + spot.x] = 1
+	for y in range(40, 60):
+		for x in range(80, 92): marks[y * 160 + x] = 1
+	_check(Framing.patch(marks, 160).is_equal_approx(Rect2(80.0 / 160.0, 40.0 / 90.0, 12.0 / 160.0, 20.0 / 90.0)), "the largest patch is the player")
 
 
 func _open(id: String) -> Control:

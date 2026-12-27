@@ -21,6 +21,8 @@ const READABLE := 0.008
 ## With the lamps out only the nearest boards can be read.
 const READABLE_DARK := 0.045
 const LOOK_EVERY := 0.2
+## The names over the stalls go down and up in this many seconds.
+const STALL_FADE := 0.7
 const BUBBLES := ["RequestIcon_*", "WishCorner_*"]
 const OUT_OF_SIGHT := 0.01
 ## A lens closer than this to what it shows is there for the people in the picture.
@@ -39,6 +41,10 @@ var _sky: Fireworks
 var _labels: Array[Label3D] = []
 var _muted: Dictionary = {}
 var _look_wait := 0.0
+## Names over the stalls and the colour each has while the park is open.
+var _stalls: Dictionary[Label3D, Color] = {}
+var _stall_light := 1.0
+var _stall_wanted := 1.0
 
 
 func open(world: Node3D, appearance: Dictionary, equipped: Dictionary, reduced: bool) -> void:
@@ -82,6 +88,9 @@ func close() -> void:
 		if is_instance_valid(piece): piece.visibility_range_end = _muted[piece]
 	_muted.clear()
 	_labels.clear()
+	_stall_wanted = 1.0
+	_show_stalls(1.0)
+	_stalls.clear()
 	_world.dim_lamps(1.0)
 	set_phase("")
 	_world.show_walker(true)
@@ -92,6 +101,7 @@ func advance(delta: float) -> void:
 	if _sky != null: _sky.burn(delta)
 	_look_wait -= delta
 	if _look_wait <= 0.0: mute_specks()
+	if _stall_light != _stall_wanted: _show_stalls(move_toward(_stall_light, _stall_wanted, delta / STALL_FADE))
 	if _reduced: return
 	for id: String in _cast:
 		var member: Dictionary = _cast[id]
@@ -160,6 +170,23 @@ func mute_specks() -> void:
 			_muted.erase(label)
 
 
+## Turn the names over the stalls down (or up again) and leave the picture to whoever it
+## is about. The boards stay, unlit; without letters they would look unfinished.
+func light_stalls(share: float) -> void:
+	for label in _labels:
+		if is_instance_valid(label) and not _stalls.has(label) and label.has_meta(&"stand_sign"): _stalls[label] = label.modulate
+	_stall_wanted = clampf(share, 0.0, 1.0)
+	if _reduced or _stall_wanted < _stall_light: _show_stalls(_stall_wanted)
+
+
+func _show_stalls(share: float) -> void:
+	_stall_light = share
+	for label: Variant in _stalls:
+		if not is_instance_valid(label): continue
+		var own: Color = _stalls[label]
+		label.modulate = Color(own.r * share, own.g * share, own.b * share, own.a)
+
+
 func _mute(piece: GeometryInstance3D) -> void:
 	if _muted.has(piece): return
 	_muted[piece] = piece.visibility_range_end
@@ -191,8 +218,34 @@ func enter(row: Dictionary, around: Vector3, hidden := false) -> void:
 	if ISLANDERS.has(member.who): _step_aside(member.who)
 	_contact(figure)
 	_stand(member)
+	if float(row.get("lit", 0.0)) > 0.0: _turn_lamp_on(figure, float(row.lit))
 	strike(id, str(row.get("pose", ("move" if member.foe != null else "walk") if row.has("to") else ("idle" if member.foe != null else "look"))))
 	figure.visible = not hidden
+
+
+## A stage lamp from above and in front, and a glow behind that brings out the outline.
+func _turn_lamp_on(figure: Sprite3D, share: float) -> void:
+	var back: Vector3 = _world.view_lens().global_basis.z
+	back = Vector3(back.x, 0, back.z).normalized()
+	var spot := SpotLight3D.new()
+	spot.name = "Lamp"
+	spot.light_color = Color("#ffe9c4")
+	spot.light_energy = 7.0 * share
+	spot.spot_range = 11.0
+	spot.spot_angle = 26.0
+	spot.spot_attenuation = 0.6
+	spot.light_specular = 0.0
+	figure.add_child(spot)
+	spot.position = back * 4.5 + Vector3(0, 6.5, 0) + back.cross(Vector3.UP) * 2.0
+	spot.look_at_from_position(figure.global_position + spot.position, figure.global_position + Vector3(0, 1.4, 0))
+	var glow := OmniLight3D.new()
+	glow.name = "Glow"
+	glow.light_color = Color("#ffd9a0")
+	glow.light_energy = 2.4 * share
+	glow.omni_range = 5.0
+	glow.light_specular = 0.0
+	figure.add_child(glow)
+	glow.position = back * -1.4 + Vector3(0, 1.8, 0)
 
 
 func reveal(id: String) -> void:

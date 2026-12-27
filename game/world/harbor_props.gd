@@ -168,7 +168,7 @@ static func stall(world: Node3D, kit: Kit, cold: Cold, ground: Vector3, yaw: flo
 	detail.frame = frame * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.5), Vector3(0.0, 3.0, -0.36))
 	emblem(detail, emblem_kind)
 	detail.frame = Transform3D.IDENTITY
-	cold.sign_board(frame * Vector3(0, 2.68, -0.3), title, Vector2(2.0, 0.5), Color("#12181a"), Color("#ffd9a8"), yaw)
+	cold.sign_board(frame * Vector3(0, 2.68, -0.3), title, Vector2(2.0, 0.5), Color("#12181a"), Color("#ffd9a8"), yaw).set_meta(&"stand_sign", true)
 	cold.neon_frame(frame * Vector3(0, 2.68, -0.23), Vector2(2.06, 0.56), SODIUM, yaw, 1.0 if variation % 4 != 2 else 0.6)
 	# One caged bulb lights the counter; its streak lies on the wet ground.
 	var lamp := frame * Vector3(-1.02, 2.04, 0.92)

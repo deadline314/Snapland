@@ -336,6 +336,7 @@ func _leave(outcome: Dictionary) -> void:
 		return
 	_wake()
 	if not won and not bool(outcome.get("quit", false)) and not _board: _walk_home(outcome)
+	if not outcome.get("names", []).is_empty() and is_instance_valid(main.world.get("homecomers")): main.world.homecomers.wait_outside(int(outcome.names_known) - 1)
 	if is_instance_valid(director): director.after_fight(_id, won)
 	cut.go_home(picture, won, _quick())
 	finished.emit(outcome)

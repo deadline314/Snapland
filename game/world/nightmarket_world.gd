@@ -174,9 +174,9 @@ func _build_stand(stand: Array, variation: int) -> void:
 		"cargo", "nest": props.cart(frame, stand[7], kind, variation, false)
 		_: props.cart(frame, stand[7], kind, variation)
 	if stand[8] == "tall":
-		props.tall_sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]), float(SIGN_CLEARANCE.get(stand[0], 1.3)))
+		props.tall_sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]), float(SIGN_CLEARANCE.get(stand[0], 1.3))).set_meta(&"stand_sign", true)
 		return
-	props.sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]), board.y)
+	props.sign(STAND_SIGNS[stand[0]], board, stand[10], str(stand[3]), board.y).set_meta(&"stand_sign", true)
 	if stand[8] == "roof":
 		var foot := at.y + 2.1
 		for side: float in [-1.0, 1.0]:
