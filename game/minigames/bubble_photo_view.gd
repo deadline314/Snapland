@@ -331,7 +331,7 @@ func focus_label_text() -> String:
 	return "現在拍會很清楚" if bool(_model_snapshot.get("focus_available", false)) else "等姿勢擺好"
 
 func preview_label_text() -> String:
-	return "預估分數  %03d" % int(_model_snapshot.get("score_preview", 0))
+	return "現在拍有 %d 分" % int(_model_snapshot.get("score_preview", 0))
 
 func plaque_title_text() -> String:
 	return "港灣紀念相機  /  PORTRAIT 03"
