@@ -7,18 +7,20 @@ const DUCK = preload("res://assets/ui/photo/extra_duck.webp")
 const SEA = preload("res://assets/ui/photo/bg_harbor.webp")
 ## A crest of the painted sea, cut along its foam.
 const CREST: PackedVector2Array = [Vector2(446, 694), Vector2(451, 680), Vector2(470, 672), Vector2(492, 678), Vector2(508, 692), Vector2(520, 706), Vector2(527, 722), Vector2(530, 742), Vector2(442, 742), Vector2(452, 726), Vector2(463, 712), Vector2(457, 699)]
-const START_X := 150.0
-const END_X := 1010.0
-const LEAN := 0.4
+const START_X := 130.0
+const END_X := 840.0
+## Every lane starts this much further right than the one in front of it, so that
+## nobody sits behind somebody else.
+const LEAN := 1.05
 const FRONT := 678.0
-const BOAT := 130.0
-const FIGURE := 0.98
+const BOAT := 110.0
+const FIGURE := 0.83
 const BUOY := 18
 
 
 func _lane(index: int) -> float:
 	var count := round_state.seats.size()
-	return FRONT - (count - 1 - index) * (62.0 if count > 2 else 100.0)
+	return FRONT - (count - 1 - index) * (72.0 if count > 2 else 100.0)
 
 
 func _along(x: float, y: float) -> float: return lerpf(START_X, END_X, x / round_state.GOAL) + (FRONT - y) * LEAN
@@ -27,18 +29,19 @@ func _along(x: float, y: float) -> float: return lerpf(START_X, END_X, x / round
 func _scene() -> void:
 	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, DESIGN), false)
 	progress = ""
-	_finish_line()
 	for index in round_state.seats.size():
 		var y := _lane(index)
 		_boat(round_state.seats[index], Vector2(_along(round_state.rows[round_state.seats[index]].x, y), y))
 		if round_state.wave >= 0.0: _swell(Vector2(_along(round_state.wave, y), y + 12.0), index)
+	# After the ducks: the water they sit in is painted over what lies behind it.
+	_finish_line()
 
 
 ## A string of life buoys across the water.
 func _finish_line() -> void:
 	var from := _lane(0) - 34.0
 	var ends: Array[Vector2] = []
-	for y: float in [from, 712.0]: ends.append(Vector2(_along(round_state.GOAL, y) + 142.0, y))
+	for y: float in [from, 712.0]: ends.append(Vector2(_along(round_state.GOAL, y) + 120.0, y))
 	Props.rope(self, ends[0], ends[1], 5.0)
 	var count := maxi(2, roundi(ends[0].distance_to(ends[1]) / 66.0))
 	for index in count + 1:
@@ -56,11 +59,11 @@ func _boat(seat: int, at: Vector2) -> void:
 	else:
 		var lean := 0.0 if still else sin(age * 15.0) * 0.3 * float(row.rock)
 		var home: bool = row.state == "home"
-		var seat_at := at + Vector2(-20, 0).rotated(lean)
+		var seat_at := at + Vector2(-17, 0).rotated(lean)
 		var which := &"up" if home else &"idle" if row.strokes == 0 else &"left" if row.strokes % 2 else &"right"
 		Cast.stand(self, cast.pose(seat, which, "tongue" if home else "shocked" if row.rock > 0.72 else "plain"), seat_at, FIGURE, lean)
 		_duck(at, lean, false)
-		_mark_over(seat, at + Vector2(34, -124).rotated(lean), 38.0)
+		_mark_over(seat, at + Vector2(-17, -146).rotated(lean), 36.0)
 		if row.speed > 1.0: _wake(at, row.speed)
 	_waterline(at, 100.0 if row.state == "over" else 70.0)
 
@@ -75,7 +78,7 @@ func _duck(at: Vector2, lean: float, over: bool) -> void:
 
 ## The picture's own water over whatever is below the surface.
 func _waterline(at: Vector2, deep: float) -> void:
-	var wide := 88.0 if deep < 90.0 else 124.0
+	var wide := 76.0 if deep < 90.0 else 108.0
 	var edge := PackedVector2Array()
 	for step in 17:
 		var x := at.x + wide * (step - 8.0) / 8.0
