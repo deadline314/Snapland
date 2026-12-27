@@ -350,6 +350,8 @@ func _clock(cold: ColdKit, at: Vector3) -> Callable:
 
 
 func _valve(cold: ColdKit, at: Vector3) -> Callable:
+	cold.slab("concrete", at + Vector3(0, 0.07, -0.2), Vector3(3.0, 0.14, 1.1), ColdKit.BONE)
+	for foot: float in [-1.1, 1.1]: cold.drum("panel", at + Vector3(foot, 0.2, -0.2), 0.5, 0.12, ColdKit.STEEL)
 	cold.pipe([at + Vector3(-1.1, 0.1, -0.2), at + Vector3(-1.1, 1.0, -0.2), at + Vector3(1.1, 1.0, -0.2), at + Vector3(1.1, 0.1, -0.2)] as Array[Vector3], 0.19, ColdKit.RUST)
 	cold.pipe([at + Vector3(0.45, 1.0, -0.2), at + Vector3(0.45, 1.9, -0.2)] as Array[Vector3], 0.1, ColdKit.STEEL)
 	cold.kit.blocker(at + Vector3(0, 0.9, -0.2), Vector3(2.4, 1.8, 0.5))

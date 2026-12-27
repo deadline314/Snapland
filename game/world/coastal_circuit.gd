@@ -1,5 +1,5 @@
 extends RefCounted
-## The coastal loop: its six stops, breaker heaps and offshore islets. What stands at
+## The coastal loop: its six stops, rock outcrops and offshore islets. What stands at
 ## a stop is coastal_landmarks.gd; the trail itself is an IslandLayout path.
 
 const IslandLayout = preload("res://game/world/island_layout.gd")
@@ -48,9 +48,9 @@ static func build(world: Node3D) -> void:
 		world._local_label(str(record.name), p + Vector3(0, 1.2, -1.9), 20)
 
 static func _build_rocks(world: Node3D) -> void:
-	# Heaps of cast wave breakers interrupt long views without sealing a path. They
-	# were poured for a sea wall that was never finished. A few shared heaps, turned
-	# per site, stand in for unique meshes.
+	# Outcrops of weathered boulders interrupt long views without sealing a path. A
+	# few shared heaps, turned per site, stand in for unique meshes; every second
+	# one has a bush at its foot.
 	while _heaps.size() < HEAP_VARIANTS: _heaps.append(_heap_mesh(_heaps.size()))
 	var concrete := ColdKit.new(SceneryKit.new(world)).material("concrete")
 	for index in IslandLayout.RIDGES.size():
@@ -61,27 +61,46 @@ static func _build_rocks(world: Node3D) -> void:
 		heap.name = "CoastalRidge%02d" % index
 		heap.create_convex_collision()
 		world.occlusion_controller.finish_building(heap.get_child(0) as StaticBody3D)
+		var turn := Basis(Vector3.UP, heap.rotation.y)
+		if index % 2 == 0 and world._foliage_has("shrub"): world._foliage_sprite("shrub", Vector3(site.x, IslandLayout.LAWN_Y, site.y) + turn * Vector3(-2.9, 0, 2.3), 1.25)
 	# Far islets create a horizon beyond the playable shoreline.
 	for index in ISLETS.size():
 		var p := Vector3(ISLETS[index].x, -0.3, ISLETS[index].y)
 		var profile: Array[Vector2] = [Vector2(0,0),Vector2(5.0,0),Vector2(4.0,1.4),Vector2(1.8,3.6),Vector2(0,3.9)]
 		world._mesh(_profile_mesh(profile,7,index+31),p,world._finish(Color("#5d6a6c"), Vector3(9, 4, 9)))
 
-## Four-legged breakers in three layers, each resting on the ones below.
+## Boulders in three layers, each bedded on the ones below, moss on the upper ones,
+## and a few small ones that rolled off.
 static func _heap_mesh(variant: int) -> ArrayMesh:
 	var sculpt := SceneryKit.Sculpt.new()
-	for layer: Array in [[7, 2.35, 0.75], [4, 1.35, 1.95], [1 + variant, 0.35, 3.1]]:
+	for layer: Array in [[7, 2.2, 0.35, 1.35], [4, 1.15, 1.35, 1.2], [1 + variant, 0.3, 2.3, 1.05], [3, 3.0, 0.12, 0.5]]:
 		var count: int = layer[0]
 		for index in count:
 			var seed_value := fposmod(sin(float(index * 17 + count * 31 + variant * 57)) * 43758.5453, 1.0)
 			var around := TAU * (float(index) + seed_value * 0.35) / float(count)
 			var center := Vector3(cos(around) * float(layer[1]), float(layer[2]) + (seed_value - 0.5) * 0.3, sin(around) * float(layer[1]) * 1.25)
-			var lean := Basis.from_euler(Vector3(seed_value * 2.4, float(index) * 1.7 + variant, seed_value * 1.3))
-			var shade := Color("#8d918d").darkened(seed_value * 0.28)
-			for leg: Vector3 in [Vector3(0, 1, 0), Vector3(0.943, -0.333, 0), Vector3(-0.471, -0.333, 0.816), Vector3(-0.471, -0.333, -0.816)]:
-				var way := lean * leg
-				sculpt.tube(center + way * 0.48, 0.44, 0.29, 0.96, shade, 9, ColdKit._along(way))
+			var stone := Color("#aca08c").lerp(Color("#8d867b"), seed_value)
+			var moss := Color("#6d8a4e").lerp(Color("#7f9657"), seed_value)
+			_boulder(sculpt, center, float(layer[3]) * (0.86 + seed_value * 0.3), stone, moss if float(layer[2]) > 1.0 else stone, index * 7 + count + variant * 13)
 	return sculpt.mesh()
+
+
+## One uneven stone: a ball whose rings bulge and flatten by turns, flat-topped.
+static func _boulder(sculpt: SceneryKit.Sculpt, center: Vector3, radius: float, stone: Color, top: Color, salt: int) -> void:
+	const SIDES := 9
+	const RINGS := 5
+	var at := func(ring: int, side: int) -> Vector3:
+		var latitude := lerpf(-PI * 0.5, PI * 0.5, float(ring) / RINGS)
+		var angle := TAU * float(side % SIDES) / SIDES
+		var bulge := 1.0
+		if ring > 0 and ring < RINGS: bulge += sin(float(side % SIDES) * 2.3 + float(ring) * 1.9 + float(salt)) * 0.13
+		return center + Vector3(cos(angle) * cos(latitude), minf(sin(latitude), 0.86) * 0.74, sin(angle) * cos(latitude) * 0.9) * radius * bulge
+	for ring in RINGS:
+		var tone := top if ring == RINGS - 1 else stone.darkened(0.16 if ring == 0 else 0.0)
+		for side in SIDES:
+			if ring == RINGS - 1: sculpt.tri(at.call(ring, side + 1), at.call(ring + 1, side + 1), at.call(ring, side), tone)
+			elif ring == 0: sculpt.tri(at.call(ring, side + 1), at.call(ring + 1, side + 1), at.call(ring + 1, side), tone)
+			else: sculpt.quad(at.call(ring, side + 1), at.call(ring + 1, side + 1), at.call(ring + 1, side), at.call(ring, side), tone)
 
 ## A faceted cone of rock with a slightly uneven outline, for the far islets.
 static func _profile_mesh(profile: Array[Vector2], sides: int, seed_value: int) -> ArrayMesh:
