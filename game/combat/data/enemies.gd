@@ -38,7 +38,7 @@ const BODIES := {
 	"director": {"name": "導演", "title": "星光影城・七年沒喊卡", "trait": "他喊什麼你就做什麼，做對了他就會愣住。", "height": 2.9, "radius": 0.85, "hp": 960, "poise": 220, "speed": 2.0,
 		"mass": 5.0, "range": [3.0, 5.4], "rest": 46, "parts": 12, "boss": true, "sturdy": true, "phases": [0.62, 0.3],
 		"attacks": ["dir_boom", "dir_lamp", "dir_cue"], "later": {"1": ["dir_reel", "dir_extras"], "2": ["dir_cut"]}},
-	"registrar": {"name": "名冊", "title": "地底劇場・主機", "trait": "它在找你的檔案，被圈起來的話要趕快走。", "height": 3.2, "radius": 0.95, "hp": 1300, "poise": 250, "speed": 1.6,
+	"registrar": {"name": "名冊主機", "title": "地底劇場・主機", "trait": "它在找你的檔案，被圈起來的話要趕快走。", "height": 3.2, "radius": 0.95, "hp": 1300, "poise": 250, "speed": 1.6,
 		"mass": 8.0, "range": [3.6, 6.0], "rest": 40, "parts": 16, "boss": true, "sturdy": true, "phases": [0.7, 0.4, 0.15],
 		"attacks": ["reg_erase", "reg_rows", "reg_hand"], "later": {"1": ["reg_burst"], "2": ["reg_summon"], "3": ["reg_blackout"]}},
 }

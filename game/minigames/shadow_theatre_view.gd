@@ -341,20 +341,21 @@ func _build_theatre() -> void:
 		geometry_build_count += 1
 
 func retell_controls() -> void:
-	_shutter_button.text = "定影　" + Prompts.pick("Space", "A")
+	_shutter_button.text = "按下快門　" + Prompts.pick("空白鍵", "A")
 
 func _build_shutter_button() -> void:
 	_shutter_button = Button.new()
 	_shutter_button.name = "ShadowShutterButton"
 	retell_controls()
-	_shutter_button.tooltip_text = "按下去就會定影，照現在牆上的影子判定"
+	_shutter_button.tooltip_text = "按下去就會拍下來，照現在牆上的影子判定"
 	_shutter_button.focus_mode = Control.FOCUS_ALL
 	_shutter_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shutter_button.anchor_left = 1.0
 	_shutter_button.anchor_top = 1.0
 	_shutter_button.anchor_right = 1.0
 	_shutter_button.anchor_bottom = 1.0
-	_shutter_button.offset_left = -220.0
+	_shutter_button.offset_left = -296.0
+	_shutter_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_shutter_button.offset_top = -86.0
 	_shutter_button.offset_right = -48.0
 	_shutter_button.offset_bottom = -38.0

@@ -217,6 +217,7 @@ func _ready() -> void:
 	_register_button=Paper.button("名冊  0 / 312",func(): _set_category("register"),_tabs)
 	_register_button.name="AlbumTab_register"
 	_register_button.tooltip_text="打架的時候拍照救回來的人都在這裡"
+	_tabs.move_child(_register_button,2)
 	for button in [_normal_button,_devil_button,_own_button,_time_button,_fail_button,_back_button,_register_button]:
 		button.custom_minimum_size=Vector2(0,44)
 		var category := str(button.name).trim_prefix("AlbumTab_")
@@ -663,11 +664,11 @@ func _category_prompt() -> String:
 		return "終場節目單｜" + (Finale.hint(_progress) if _progress != null else Programme.HINT)
 	match _category:
 		"devil": return "小惡魔拍貼｜點空的格子可以補拍，但是補拍不算過關。"
-		"back": return "回來的人｜你每收一張普通拍貼，就會有一個人回來。"
+		"back": return "回來的人｜這些人是你收普通拍貼帶回來的，收一張就會回來一個。"
 		"register":
 			var left: int = MissingNames.TOTAL-_rescued()
 			if left<=0: return "名冊｜%d 個人全部都回來了。" % MissingNames.TOTAL
-			return "名冊｜打架的時候拍照，就能把人救回來。" if _rescued()==0 else "名冊｜你救回 %d 個人了，還有 %d 個人在等。" % [_rescued(),left]
+			return "名冊｜這些人要靠打架救。打架的時候拍照，人就會回來。" if _rescued()==0 else "名冊｜你打架的時候拍照救回 %d 個人了，還有 %d 個人在等。" % [_rescued(),left]
 		"own": return "自己印的拍貼｜都是你在拍貼機拍完、自己貼的。"
 		"time": return "明信片與事件｜換時段去拍，或是剛好遇到。"
 		"fail": return "失敗拍貼｜每一款第一次輸掉的樣子，點了就會重播。"

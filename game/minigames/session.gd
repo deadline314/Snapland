@@ -197,7 +197,7 @@ const CONTROL_LINES := {
 	"wind_3": ["練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 Enter 開始計時", "練習 3/3　照順序送到三個亮起來的郵箱，進到圈裡要煞車停好。按 X 開始計時"],
 	"brake": ["到郵箱前面要按空白鍵或右鍵煞車", "到郵箱前面要按 A 煞車"],
 	"launch": ["出發！按方向鍵／WASD 飛，按空白鍵或右鍵煞車", "出發！用左搖桿飛，按 A 煞車"],
-	"shadow": ["把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 Space 定影，總共三輪", "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 A 定影，總共三輪"],
+	"shadow": ["把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按空白鍵拍下來，總共三輪", "把燈左右、前後移動，讓影子跟牆上的印記疊在一起，再按 A 拍下來，總共三輪"],
 }
 ## Holding a direction follows the guest, who walks at most a third as fast.
 const BUBBLE_FRAME_SPEED := 260.0
@@ -1020,7 +1020,7 @@ func _progress_text() -> String:
 			var resolved := 0
 			for row in shadow_state.ledger:
 				if str(row.status) != "waiting": resolved += 1
-			return "定影 %d / 3　合格 %d" % [resolved, int(shadow_state.qualified_count)]
+			return "拍了 %d / 3　合格 %d" % [resolved, int(shadow_state.qualified_count)]
 		"bubble_photo":
 			var photo_state: Dictionary = bubble_model.snapshot()
 			return "合格 %d / 2　完美 %d / 3" % [int(photo_state.qualified_count), int(photo_state.perfect_count)]
@@ -1169,9 +1169,9 @@ func _base_rule_text() -> String:
 		"hat_catching": return HatRescueModelScript.score_rule_text()
 		"ribbon_rhythm": return RibbonRhythmModelScript.score_rule_text()
 		"flower_pipes": return "每完成一張工單 +1000，每轉一次水管 −20，最低 0 分。三張工單的花床都有水才算完成。"
-		"sign_balance": return "每一段都要動過配重，再連續穩住至少 0.52 秒，就有 70 分；停在正中間有 100 分。五段穩住就過關，七段都停在正中間，而且一次都沒有撞到線，會再送小惡魔拍貼。"
+		"sign_balance": return "每一段都要動過秤錘，再停在中間有顏色的地方一下子，就有 70 分；停在正中間有 100 分。五段穩住就過關，七段都停在正中間，而且一次都沒有撞到線，會再送小惡魔拍貼。"
 		"shadow_alignment": return "每一輪合格最高 500 分，影子的輪廓越吻合分數越高。三輪裡面至少兩輪合格才算過關；沒有開輔助，三輪都很精準，也沒有失誤，才會送小惡魔拍貼。"
-		"bubble_photo": return "三張照片各 0–100 分：全身有入鏡 60、站在中間 30、合焦的時機 10。泡泡也要把全身包起來才算合格。至少兩張合格就過關，三張都完美會再送小惡魔拍貼。"
+		"bubble_photo": return "三張照片各 0–100 分：全身有入鏡 60、站在中間 30、拍得清楚 10。泡泡也要把全身包起來才算合格。至少兩張合格就過關，三張都完美會再送小惡魔拍貼。"
 		"bench_swap": return "每一桌 300 分 − 交換次數 × 25。三桌都排好才算過關；沒有開輔助，也沒有重排，三桌都用最少的次數換好，才會送小惡魔拍貼。"
 		"melody_memory": return MelodyMemoryModelScript.score_rule_text()
 	return "分數是照遊戲裡記下來的每一筆加起來的。"
@@ -1571,7 +1571,7 @@ func _tick_game(delta: float) -> void:
 					_feedback("停在正中間！" if bool(stage_result.precise) else "有穩住！", MINT if bool(stage_result.precise) else YELLOW, "有穩住！")
 				else:
 					_record_score_event("sign_stage_%d" % (_sign_stage_cursor + 1), "第 %d 段・沒有穩住" % (_sign_stage_cursor + 1), 0)
-					_feedback("這一段沒有穩在安全帶裡", PINK)
+					_feedback("這一段沒有停在有顏色的地方", PINK)
 				_sign_stage_cursor += 1
 			while _sign_impact_cursor < int(state.impacts):
 				_sign_impact_cursor += 1
@@ -1625,11 +1625,11 @@ func _on_shadow_shutter_requested() -> void:
 		return
 	var round_number := int(result.round) + 1
 	if bool(result.qualified):
-		_award_points("shadow_round_%d" % round_number, "第 %d 輪 · %s" % [round_number, "精準定影" if bool(result.perfect) else "合格定影"], int(result.score))
-		_feedback("影子完全對上，定影成功" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW, "一模一樣！" if bool(result.perfect) else "")
+		_award_points("shadow_round_%d" % round_number, "第 %d 輪 · %s" % [round_number, "拍得很準" if bool(result.perfect) else "合格"], int(result.score))
+		_feedback("影子完全對上，拍得很準" if bool(result.perfect) else "影子合格，換下一輪", MINT if bool(result.perfect) else YELLOW, "一模一樣！" if bool(result.perfect) else "")
 	else:
 		_record_score_event("shadow_round_%d" % round_number, "第 %d 輪影子不合格" % round_number, 0)
-		_feedback("影子不合格，左右和遠近調好再定影一次", PINK, "這是什麼影子？")
+		_feedback("影子不合格，左右和遠近調好再拍一次", PINK, "這是什麼影子？")
 	_sync_shadow_progress()
 	_sync_presentation()
 	_refresh_hud(true)

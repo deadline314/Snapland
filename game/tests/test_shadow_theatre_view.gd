@@ -65,7 +65,7 @@ func _test_real_3d_shadow_stage(view: Control) -> void:
 	_expect(shadow_lights.size() == 1 and shadow_lights[0] == light, "the miniature keeps one causal shadow light; readability fill comes from WorldEnvironment")
 	var shutter: Button = view.shutter_button()
 	var shutter_rect := shutter.get_rect() if shutter != null else Rect2()
-	_expect(shutter != null and shutter.name == "ShadowShutterButton" and shutter.text == "定影　Space" and shutter_rect.position.y >= view.hud_safe_rect().end.y and shutter_rect.end.x <= view.size.x and shutter_rect.end.y <= view.size.y, "click shutter is legible and stays inside the playfield below the HUD-safe band")
+	_expect(shutter != null and shutter.name == "ShadowShutterButton" and shutter.text == "按下快門　空白鍵" and shutter_rect.position.y >= view.hud_safe_rect().end.y and shutter_rect.end.x <= view.size.x and shutter_rect.end.y <= view.size.y, "click shutter is legible and stays inside the playfield below the HUD-safe band")
 	var shutter_events: Array[bool] = []
 	view.shutter_requested.connect(func() -> void: shutter_events.append(true))
 	if shutter != null:
@@ -247,7 +247,7 @@ func _test_native_shift_precision(view: Control) -> void:
 func _test_feedback_strip(view: Control) -> void:
 	var hud := HUD.new()
 	root.add_child(hud)
-	hud.set_feedback_at("影子完全對上，定影成功", Vector2(640, 230))
+	hud.set_feedback_at("影子完全對上，拍得很準", Vector2(640, 230))
 	await process_frame
 	var feedback := hud.find_child("ContextFeedback", true, false) as Control
 	var model := Model.new()

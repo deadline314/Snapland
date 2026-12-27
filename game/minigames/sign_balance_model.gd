@@ -153,7 +153,7 @@ func _step_slice(dt: float) -> void:
 				precise_stages += 1
 			last_event = "第 %d 段停在正中間" % (stage + 1) if precise else "第 %d 段穩住了" % (stage + 1)
 		else:
-			last_event = "第 %d 段沒有停在安全帶裡" % (stage + 1)
+			last_event = "第 %d 段沒有停在有顏色的地方" % (stage + 1)
 		stage += 1
 		stage_elapsed = 0.0
 		stable_seconds = 0.0

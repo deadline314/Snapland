@@ -8,8 +8,8 @@ const Prompts := preload("res://game/ui/input_prompts.gd")
 const FontProfiles = preload("res://game/ui/font_profiles.gd")
 const Props = preload("res://game/ui/pixel_props.gd")
 const StageProps = preload("res://game/minigames/stage_props.gd")
-const INPUT_HELP := "按住方向鍵移動配重　·　拖滑軌微調"
-const PAD_HELP := "左搖桿往兩邊推，移動配重"
+const INPUT_HELP := "按住方向鍵移動秤錘　·　拖滑軌微調"
+const PAD_HELP := "左搖桿往兩邊推，移動秤錘"
 const DESIGN_SIZE := Vector2(1280.0, 720.0)
 const HUD_SAFE_RECT := Rect2(34.0, 18.0, 1212.0, 112.0)
 const SCENE_BOUNDS := Rect2(0.0, 0.0, 1280.0, 720.0)
@@ -549,7 +549,7 @@ func _draw_balance_gauges(ink: Color, brass: Color, terracotta: Color, paper: Co
 	var scale_width := ANGLE_GAUGE.size.x
 	var units_per_radian := scale_width / 1.64
 	_label(Vector2(352.0, 532.0), "招牌角度", ivory, HORIZONTAL_ALIGNMENT_LEFT, 120, 14)
-	_label(Vector2(822.0, 532.0), "安全帶 ±%.2f" % safe_limit, ivory, HORIZONTAL_ALIGNMENT_RIGHT, 130, 13)
+	_label(Vector2(732.0, 532.0), "停在中間有顏色的地方", ivory, HORIZONTAL_ALIGNMENT_RIGHT, 220, 13)
 	pen.draw_rect(ANGLE_GAUGE.grow(4.0), Props.deepen(Props.BRASS))
 	pen.draw_rect(ANGLE_GAUGE.grow(2.0), Props.BRASS)
 	pen.draw_rect(Rect2(ANGLE_GAUGE.position - Vector2(2, 2), Vector2(ANGLE_GAUGE.size.x + 4, 2)), Props.lighten(Props.BRASS, 0.4))
@@ -564,7 +564,7 @@ func _draw_balance_gauges(ink: Color, brass: Color, terracotta: Color, paper: Co
 	var pointer_color := terracotta if absf(angle_value - target) > safe_limit else ink
 	Props.token(pen, Vector2(pointer_x, ANGLE_GAUGE.get_center().y), 10.0, pointer_color)
 	var rail_y := WEIGHT_RAIL.position.y + WEIGHT_RAIL.size.y * 0.5
-	_label(Vector2(356.0, 617.0), "移動配重", ivory, HORIZONTAL_ALIGNMENT_LEFT, 130, 14)
+	_label(Vector2(356.0, 617.0), "移動秤錘", ivory, HORIZONTAL_ALIGNMENT_LEFT, 130, 14)
 	_label(Vector2(794.0, 617.0), "左 ←　→ 右", ivory, HORIZONTAL_ALIGNMENT_RIGHT, 150, 13)
 	Props.shaded_box(pen, Rect2(WEIGHT_RAIL.position.x, rail_y - 5.0, WEIGHT_RAIL.size.x, 12.0), Props.IRON, 4.0)
 	for notch in range(9):
@@ -573,7 +573,7 @@ func _draw_balance_gauges(ink: Color, brass: Color, terracotta: Color, paper: Co
 	var weight_x := lerpf(WEIGHT_RAIL.position.x + 17.0, WEIGHT_RAIL.end.x - 17.0, (float(_snapshot.get("balance", 0.0)) + 1.0) * 0.5)
 	Props.contact_shadow(pen, Vector2(weight_x + 3.0, rail_y + 14.0), 34.0, 0.45)
 	Props.token(pen, Vector2(weight_x, rail_y), 16.0, brass.darkened(0.10))
-	_label(Vector2(356.0, 680.0), str(_snapshot.get("last_event", "先看風旗預告，再慢慢調配重")), ivory, HORIZONTAL_ALIGNMENT_CENTER, 564, 14)
+	_label(Vector2(356.0, 680.0), str(_snapshot.get("last_event", "先看風旗預告，再慢慢調秤錘")), ivory, HORIZONTAL_ALIGNMENT_CENTER, 564, 14)
 
 func _draw_controls_panel(paper: Color, brass: Color, ink: Color) -> void:
 	_board(CONTROLS_PANEL)
@@ -595,9 +595,9 @@ func _draw_round_marks(ink: Color, brass: Color, paper: Color) -> void:
 	var forecast_seconds := float(_snapshot.get("forecast_seconds", 0.0))
 	var message := str(_snapshot.get("last_event", ""))
 	if forecast_visible:
-		message = "%.1f 秒後起風 · 先移配重" % forecast_seconds
+		message = "%.1f 秒後起風 · 先移秤錘" % forecast_seconds
 	elif message.is_empty():
-		message = "停在中間的亮帶，把風頂住"
+		message = "停在有顏色的地方，把風頂住"
 	_label(Vector2(207.0, 207.0), message, ivory, HORIZONTAL_ALIGNMENT_CENTER, 170, 11)
 
 func draw_round_rect(rect: Rect2, radius: float, color: Color) -> void:
