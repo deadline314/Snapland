@@ -35,6 +35,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	_has_tent = use_backdrop_art(TENT_ART, Rect2(85, 0, 1366, 768), Color(0.66, 0.6, 0.74))
+	# The tent is kept dim: the beam is what the player follows.
+	if _has_tent: (get_node("BackdropArt") as TextureRect).modulate = Color(0.5, 0.45, 0.56)
 	for tone in TONES:
 		_balloons.append(Pixels.bake("mirror-balloon|" + tone.to_html(), Vector2i(15, 18), func(x: int, y: int) -> Color: return _paint_balloon(tone, x, y)))
 	_gold = Pixels.bake("mirror-balloon|gold", Vector2i(15, 18), func(x: int, y: int) -> Color: return _paint_balloon(GOLD_BALLOON, x, y))
@@ -151,8 +153,8 @@ func _draw_mirror() -> void:
 func _draw_beam(phase: String) -> void:
 	var mirror := _mirror_at()
 	# The column of light from the roof lamp onto the mirror.
-	draw_colored_polygon(PackedVector2Array([LAMP_AT + Vector2(-18, 30), LAMP_AT + Vector2(18, 30), mirror + Vector2(28, -6), mirror + Vector2(-28, -6)]), Color(WARM, 0.16))
-	draw_colored_polygon(PackedVector2Array([LAMP_AT + Vector2(-6, 30), LAMP_AT + Vector2(6, 30), mirror + Vector2(10, -6), mirror + Vector2(-10, -6)]), Color(WARM, 0.2))
+	draw_colored_polygon(PackedVector2Array([LAMP_AT + Vector2(-18, 30), LAMP_AT + Vector2(18, 30), mirror + Vector2(28, -6), mirror + Vector2(-28, -6)]), Color(WARM, 0.26))
+	draw_colored_polygon(PackedVector2Array([LAMP_AT + Vector2(-6, 30), LAMP_AT + Vector2(6, 30), mirror + Vector2(10, -6), mirror + Vector2(-10, -6)]), Color(WARM, 0.36))
 	if phase == "tanned":
 		return
 	var end: Vector2 = state.get("beam_end", mirror)
@@ -160,8 +162,8 @@ func _draw_beam(phase: String) -> void:
 		# Tilted too far: the light comes back down onto the hero's face.
 		end = FEET + Vector2(0, -140)
 	var across := (end - mirror).normalized().orthogonal()
-	draw_colored_polygon(PackedVector2Array([mirror + across * 12.0, mirror - across * 12.0, end - across * 20.0, end + across * 20.0]), Color(WARM, 0.22))
-	draw_colored_polygon(PackedVector2Array([mirror + across * 4.0, mirror - across * 4.0, end - across * 7.0, end + across * 7.0]), Color(1, 0.98, 0.88, 0.55))
+	draw_colored_polygon(PackedVector2Array([mirror + across * 12.0, mirror - across * 12.0, end - across * 20.0, end + across * 20.0]), Color(WARM, 0.36))
+	draw_colored_polygon(PackedVector2Array([mirror + across * 4.0, mirror - across * 4.0, end - across * 7.0, end + across * 7.0]), Color(1, 0.98, 0.88, 0.75))
 	draw_circle(end, 14.0 + pulse(5.0) * 4.0, Color(WARM, 0.45))
 	draw_circle(end, 6.0, Color(1, 1, 0.92, 0.8))
 

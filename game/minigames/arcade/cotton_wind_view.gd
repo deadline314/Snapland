@@ -54,7 +54,7 @@ func _draw_floor(hall: Vector2) -> void:
 			for y in 2:
 				var size_now := hall * 0.5
 				_in_hall(Vector2(size_now.x * (2 if x == 1 else 0), size_now.y * (2 if y == 1 else 0)), 0.0, Vector2(-1 if x == 1 else 1, -1 if y == 1 else 1))
-				draw_texture_rect(picture, Rect2(Vector2.ZERO, size_now), false, Color(1.3, 1.3, 1.38))
+				draw_texture_rect(picture, Rect2(Vector2.ZERO, size_now), false, Color(0.86, 0.9, 0.9))
 	_in_hall(Vector2.ZERO)
 	for x: float in [-60.0, hall.x]:
 		tiled("guide_rail", Rect2(x, -60, 60, hall.y + 120), Color(0.85, 0.85, 0.95), 0.0, true)

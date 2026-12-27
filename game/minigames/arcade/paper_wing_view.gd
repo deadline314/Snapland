@@ -122,7 +122,7 @@ func _draw_gate(depth: float, centre: float, width: float, serial: int) -> void:
 		# Cloud banks swallowing the foot of the spire.
 		for wisp in 4:
 			var x := lerpf(outer, edge, 0.08 + wisp * 0.3)
-			var at := _project(x, ROCK_FOOT + 70.0 + (wisp % 2) * 30.0, depth)
+			var at := _project(x, ROCK_FOOT + 15.0 + (wisp % 2) * 30.0, depth)
 			var texel := TEXEL * 3.0 * s
 			var puff := SkyBackdrop.cloud_puff(Vector2i(30, 12), (serial + wisp) % 6)
 			Props.stamp(self, puff, at - Vector2(15, 7) * texel, texel, Color(1, 1, 1, 1.0 - fog * 0.4))
@@ -137,15 +137,15 @@ func _rock_polygon(world: PackedVector2Array, depth: float, fog: float) -> void:
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var colors := PackedColorArray()
-	var high := Color(1.55, 1.55, 1.7)
-	var low := Color(0.8, 0.8, 0.95)
+	var high := Color(0.86, 0.76, 0.8)
+	var low := Color(0.52, 0.46, 0.62)
 	for point in world:
 		points.append(_project(point.x, point.y, depth))
 		uvs.append(Vector2(point.x, -point.y) / (ROCKFACE.get_width() * ROCK_TEXEL))
 		var down := clampf((ROCK_TOP - point.y) / (ROCK_TOP - ROCK_FOOT), 0.0, 1.0)
 		# Darker toward the foot; haze lets the sky through the far ones.
 		var tone := high.lerp(low, down)
-		colors.append(Color(tone, 1.0 - fog * 0.45))
+		colors.append(Color(tone, 1.0 - fog * 0.2))
 	draw_polygon(points, colors, uvs, ROCKFACE)
 
 
