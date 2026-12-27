@@ -14,6 +14,14 @@ const KINDS := ["game-1", "game-2", "game-3", "game-4", "game-5", "game-6", "gam
 const Silhouette := preload("res://game/world/actor_shadow_silhouette.gd")
 const DistrictSites := preload("res://game/world/district_sites.gd")
 const RideQueue := preload("res://game/world/ride_queue.gd")
+const MissingNames := preload("res://game/combat/data/missing_names.gd")
+## Somebody from the register, saved in a fight: "saved:<number>:<drawing>". They wait by
+## the door for the player, say one thing and go home; they are not part of the crowd.
+const SAVED := "saved:"
+## Grown-ups among the drawings, for people who worked here.
+const GROWN := {false: ["h01", "h03", "h08", "h11", "h14", "h18", "h21", "h24", "h36"], true: ["h02", "h04", "h10", "h12", "h15", "h20", "h22", "h25", "h32"]}
+## Free ground around somebody who waits, so that nobody has to squeeze past.
+const ELBOW_ROOM := 1.15
 
 const MOST := 20
 const MOST_SAVING := 8
@@ -65,6 +73,8 @@ var _next: Array[String] = []
 var _latest := ""
 ## Back from a game: this one waits right beside the player.
 var _waiting := ""
+## Where the player was when there was no good place yet for somebody saved to stand.
+var _tried := Vector3.INF
 var _all := 0
 
 
@@ -78,6 +88,9 @@ static func table() -> Dictionary:
 
 ## "zone:number" -> {name, look, line}, or {}.
 static func person(id: String) -> Dictionary:
+	if id.begins_with(SAVED):
+		var row := MissingNames.person(id.get_slice(":", 1).to_int())
+		return {"name": row.name, "look": id.get_slice(":", 2), "line": row.said}
 	var list: Array = table().people.get(id.get_slice(":", 0), [])
 	var number := id.get_slice(":", 1).to_int()
 	return list[number] if number >= 0 and number < list.size() else {}
@@ -209,6 +222,7 @@ func set_saving(value: bool) -> void:
 
 
 func _is_back(id: String) -> bool:
+	if id.begins_with(SAVED): return true
 	return id.get_slice(":", 1).to_int() in back.get(id.get_slice(":", 0), [])
 
 
@@ -256,6 +270,9 @@ func advance(delta: float, at: Vector3) -> void:
 	if not _waiting.is_empty() and not world.blocked: _meet(at)
 	for figure in figures.duplicate():
 		var gap := Vector2(figure.position.x - at.x, figure.position.z - at.z).length()
+		if figure.id.begins_with(SAVED) and figure.told and not gathered and not _in_view(figure.position):
+			_dismiss(figure)
+			continue
 		var waits: bool = figure.post.is_finite() and (riding or gap <= GONE)
 		if not waits and (gap > GONE or (figures.size() > wanted() and not gathered and not _in_view(figure.position))): _dismiss(figure)
 		else: figure.live(delta, at)
@@ -284,18 +301,72 @@ func _invite(at: Vector3, anywhere: bool) -> void:
 ## The one the player has just photographed back: a step away, glad about it.
 func _meet(at: Vector3) -> void:
 	var id := _waiting
+	var saved := id.begins_with(SAVED)
+	if saved and _tried.is_finite() and Vector2(at.x - _tried.x, at.z - _tried.z).length() < 0.8: return
 	_waiting = ""
 	for figure in figures.duplicate():
 		if figure.look == str(person(id).look).get_slice("_", 0): _dismiss(figure)
-	for reach: float in [1.7, 2.1, 1.3]:
+	var reaches: Array[float] = [1.7, 2.1, 1.3]
+	if saved: reaches = [1.8, 2.3, 2.9, 3.6]
+	for reach in reaches:
 		for step in 10:
 			# In front of the player first, then round to the back.
 			var way: Vector3 = (world._view_basis.z as Vector3).rotated(Vector3.UP, (0.7 + step * 0.45) * (1.0 if step % 2 else -1.0))
 			var spot := at + Vector3(way.x, 0, way.z).normalized() * reach
 			if not stand_ok(spot) or not way_clear(at, spot): continue
+			# Not right behind the player either: one would hide the other.
+			if saved and absf((spot - at).dot(world._view_basis.x as Vector3)) < 0.8: continue
+			if saved and (not free_spot(spot) or not _roomy(spot) or not _in_the_open(spot)): continue
 			_stand(id, Vector3(spot.x, world.ground_surface_y(spot), spot.z)).greet()
 			return
-	_next.push_front(id)
+	if not saved:
+		_next.push_front(id)
+		return
+	# A narrow place, as behind a counter: they are there a few steps further on.
+	_waiting = id
+	_tried = at
+
+
+## The last one saved in a fight stands outside when the player comes back to the park:
+## a drawing nobody else is wearing just now.
+func wait_outside(number: int) -> void:
+	if number < 0 or number >= MissingNames.TOTAL: return
+	for figure in figures.duplicate():
+		if figure.id.begins_with(SAVED): _dismiss(figure)
+	var looks: Array = GROWN[bool(MissingNames.person(number).woman)]
+	var taken := figures.map(func(figure: Visitor) -> String: return drawing(figure.id))
+	for step in looks.size():
+		var look: String = looks[(number + step) % looks.size()]
+		if str((table().looks[look] as Dictionary).get("like", look)) in taken: continue
+		_waiting = "%s%d:%s_0" % [SAVED, number, look]
+		_tried = Vector3.INF
+		return
+
+
+## Open ground all round, so somebody standing there is in nobody's way.
+func _roomy(spot: Vector3) -> bool:
+	for step in 8:
+		if not stand_ok(spot + Vector3.RIGHT.rotated(Vector3.UP, step * TAU / 8.0) * ELBOW_ROOM): return false
+	return true
+
+
+## Nothing between somebody standing there and the eye of the park, from the knees up.
+func _in_the_open(spot: Vector3) -> bool:
+	var ground := Vector3(spot.x, world.ground_surface_y(spot), spot.z)
+	for height: float in [0.5, 1.3]:
+		for side: float in [-0.35, 0.35]:
+			var from := ground + Vector3(side, height, 0)
+			if _solid(from, from + (world.CAMERA_OFFSET as Vector3).normalized() * 7.0): return false
+	return true
+
+
+## Where somebody who has said goodbye goes: away from the player.
+func way_home(who: Visitor, from: Vector3) -> Vector3:
+	var away := Vector3(who.position.x - from.x, 0, who.position.z - from.z).normalized()
+	for attempt in 12:
+		var goal := who.position + away.rotated(Vector3.UP, _rng.randf_range(-1.3, 1.3)) * _rng.randf_range(3.0, 7.0)
+		if free_spot(goal, who) and way_clear(who.position, goal): return goal
+	return errand(who)
 
 
 ## `id` steps up to the player now, even while something else has the screen.
@@ -634,7 +705,8 @@ class Visitor extends Node3D:
 			_attend(delta)
 			return
 		_rest -= delta
-		if _rest > 0.0 or _park._still: return
+		# Nobody leaves before they have said what they came for.
+		if _rest > 0.0 or _park._still or id.begins_with(SAVED) and not told and Vector2(player.x - position.x, player.z - position.z).length() < NEAR: return
 		if is_instance_valid(leader):
 			var beside: Vector3 = _park.beside(leader)
 			if beside.is_finite() and beside.distance_to(position) > 1.3 and _park.way_clear(position, beside):
@@ -643,7 +715,7 @@ class Visitor extends Node3D:
 			if not _park.in_front(position):
 				_pause(0.5)
 				return
-		_goal = _park.errand(self)
+		_goal = _park.way_home(self, player) if told and id.begins_with(SAVED) else _park.errand(self)
 		if not _goal.is_finite(): _pause(0.3 if _park.in_front(position) else 2.0)
 
 	func busy() -> bool:
