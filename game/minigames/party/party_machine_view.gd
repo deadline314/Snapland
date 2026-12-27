@@ -308,7 +308,7 @@ func _paint_lobby(canvas: Control) -> void:
 		if crew.is_human(seat):
 			Cast.mark(canvas, seat, spot.position + Vector2(20, 14), 62, -0.16)
 			_say(canvas, Cast.title(seat), under + Vector2(-92, 34), 26, Cast.tint(seat), 184, HORIZONTAL_ALIGNMENT_CENTER)
-			_say(canvas, Hands.device_name(crew.device(seat)), under + Vector2(-92, 58), 17, DIM, 184, HORIZONTAL_ALIGNMENT_CENTER)
+			_say(canvas, Hands.device_name(crew.device(seat)) + ("，你的主角" if seat == 0 and cast.has_hero else ""), under + Vector2(-92, 58), 17, DIM, 184, HORIZONTAL_ALIGNMENT_CENTER)
 			if crew.rows[seat].ready: Caption.draw(canvas, spot.get_center() + Vector2(0, 74), "好了！", 46, true, 9.0, still)
 			var device := crew.device(seat)
 			_key(canvas, Hands.cap(device), under + Vector2(-38, 84), 18)
