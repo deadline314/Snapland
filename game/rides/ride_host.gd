@@ -37,6 +37,8 @@ const LENS_ANGLE := 40.0
 const POSE_WINDOW := 2.2
 ## Metres in front of the rider that a photo keeps; anything nearer the lens is cut.
 const CLEAR := 1.9
+## Room for a chair with somebody in it, chains and all.
+const BESIDE := 2.2
 const HOLD_AFTER := 1.1
 const HOLD_SHARE := 0.4
 ## Metres the doll is taller on its feet than in a seat.
@@ -77,6 +79,8 @@ var _pose := ""
 var _next := 0
 ## Passenger -> [the one turned to the photo camera, the passenger's own layers].
 var _twins: Dictionary = {}
+## Pieces of the rides next door that would fly past before this photo -> their own layers.
+var _aside: Dictionary = {}
 ## A flash is being exposed: the riders face its lens until the frame is drawn.
 var _developing := false
 var _held := 0.0
@@ -118,6 +122,16 @@ func _stream(at: Vector3) -> bool:
 			_raise(id)
 			return true
 	return false
+
+
+## The picture has just jumped to `at`: whatever stands there is awake at once. Nothing is
+## built here, that takes too long for a cut.
+func look_round(at: Vector3) -> void:
+	for id: String in sites:
+		var row: Dictionary = Catalog.ROWS[id]
+		var gap := Vector2(at.x, at.z).distance_to(row.at)
+		if gap < SLEEP_RADIUS and not sites[id].awake: sites[id].wake(true)
+		if bool(row.get("landmark", false)) and gap < LANDMARK_RADIUS: sites[id].visible = true
 
 
 func _raise(id: String) -> void:
@@ -215,6 +229,9 @@ func stage(id: String, look: Dictionary) -> bool:
 		unstage(id)
 		return true
 	var site: Node3D = sites[id]
+	# The film is there from one picture to the next; a ride far from the last one sleeps,
+	# and the next look round would be a third of a second late.
+	if not site.awake: site.wake(true)
 	if look.has("power"): site.stage(float(look.power))
 	if look.has("crowd"):
 		var people: Array[String] = []
@@ -380,7 +397,9 @@ func _look_back(left: float) -> void:
 	var on := left <= MIRROR and not _developing and _held <= 0.0
 	_mirror(on)
 	hud.preview(_next if on else -1, _booth.get_texture())
-	if not on: return
+	if not on:
+		if not _developing: _give_back()
+		return
 	_aim_lens(_next, false)
 	for figure: Rider in _twins: (_twins[figure][0] as Rider).face(_lens)
 	if DisplayServer.get_name() == "headless": return
@@ -429,7 +448,37 @@ func _aim_lens(shot: int, haunted: bool) -> Array[Vector3]:
 	_lens.near = 0.3 if wide else maxf(0.1, view[0].distance_to(view[1]) - CLEAR)
 	# From afar the gate and the sticker machine stand before the ride.
 	_lens.set_cull_mask_value(FRONT_LAYER, not wide)
+	_clear_view()
 	return view
+
+
+## Chairs and cars of the rides next door swing between the photo camera and this ride,
+## and then it looks as if their people were hanging on to it. This photo leaves out
+## those that are nearer than the end of this ride; what is farther away stays, and the
+## player's own picture has them all.
+func _clear_view() -> void:
+	_give_back()
+	var here := _lens.global_transform.affine_inverse()
+	var deep := 0.0
+	for seat: Node3D in sites[active].rig.seats: deep = maxf(deep, -(here * seat.global_position).z)
+	var tall := tan(deg_to_rad(_lens.fov * 0.5))
+	var wide := tall * SHOT_SIZE.x / SHOT_SIZE.y
+	for id: String in sites:
+		if id == active or not sites[id].awake: continue
+		for seat: Node3D in sites[id].rig.seats:
+			var spot: Vector3 = here * (seat.global_position + Vector3(0, 0.8, 0))
+			var gap := -spot.z
+			if gap < -BESIDE or gap > deep + BESIDE or absf(spot.x) > maxf(gap, 0.0) * wide + BESIDE or absf(spot.y) > maxf(gap, 0.0) * tall + BESIDE: continue
+			for shape: VisualInstance3D in seat.get_parent().find_children("*", "VisualInstance3D", true, false):
+				if _aside.has(shape): continue
+				_aside[shape] = shape.layers
+				shape.layers = 1 << (UNSEEN_LAYER - 1)
+
+
+func _give_back() -> void:
+	for shape: Variant in _aside:
+		if is_instance_valid(shape): shape.layers = _aside[shape]
+	_aside.clear()
 
 
 ## Before they are home the guest shows in one picture only, the third, when
@@ -458,6 +507,7 @@ func _fire(shot: int) -> void:
 	if DisplayServer.get_name() == "headless":
 		_developing = false
 		_flash.hide()
+		_give_back()
 		if not _friend: _guest.hide()
 		return
 	if is_instance_valid(world.lens_finish):
@@ -468,6 +518,7 @@ func _fire(shot: int) -> void:
 	_booth.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	_developing = false
+	_give_back()
 	if not is_instance_valid(_booth): return
 	_flash.hide()
 	if is_instance_valid(rig): rig.see_through(true)
@@ -492,6 +543,7 @@ func end_ride() -> void:
 func _leave() -> void:
 	var site: Node3D = sites.get(active)
 	active = ""
+	_give_back()
 	for figure: Variant in _twins:
 		_twins[figure][0].queue_free()
 		if is_instance_valid(figure): figure.layers = _twins[figure][1]

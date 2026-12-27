@@ -202,6 +202,7 @@ func _cut_to(number: int, clock := 0.0) -> void:
 	_run_cues(shot)
 	if not running(): return
 	_picture(_clock / float(shot.seconds))
+	_world.ride_host.look_round(_world.film_spot)
 	stage.mute_specks()
 
 

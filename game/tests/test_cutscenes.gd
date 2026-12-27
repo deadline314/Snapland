@@ -403,6 +403,7 @@ func _test_arrivals() -> void:
 		_check(not main.arrival_stamp.showing(), "the name waits for the end")
 		var film: Node3D = main.films.player
 		film.manual = true
+		if region == "nightmarket": _check_ride_after_cut(film)
 		var here: Vector3 = main.world.player.global_position
 		_check(main.world_region == region and Progress.current_region == region, "the save is in the district already")
 		var last := _roll(film)
@@ -624,6 +625,19 @@ func _roll(film: Node3D) -> Dictionary:
 func _close_to_walk(last: Dictionary) -> bool:
 	var camera: Camera3D = main.world.camera
 	return not last.is_empty() and last.at.distance_to(camera.global_position) < HAND_OVER * 10.0 and absf(last.size - camera.size) < 0.1 and last.facing.angle_to(-camera.global_basis.z) < HAND_OVER
+
+
+## The octopus is asleep while the film is at the other end of the market, and there in
+## the very first picture of its own shot, not a third of a second later.
+func _check_ride_after_cut(film: Node3D) -> void:
+	var host: Node3D = main.world.ride_host
+	var shots: Array = film.film.shots
+	while film.running() and film.index < 1: film.advance(STEP)
+	while host.raise_one(["market_octopus"]): pass
+	host._stream(main.world.film_spot)
+	_check(not host.sites.market_octopus.visible, "the octopus sleeps while the odds are shown")
+	while film.running() and str(shots[film.index].get("around", "")) != "market_octopus": film.advance(STEP)
+	_check(host.sites.market_octopus.visible and host.sites.market_octopus.awake, "the octopus is there from the first picture of its shot")
 
 
 func _advance(film: Node3D, seconds: float) -> void:
