@@ -11,7 +11,7 @@
     "settings.combat": {"source": "戰鬥", "text": "戰鬥"},
     "settings.combat.title": {"source": "戰鬥輔助", "text": "戰鬥輔助"},
     "settings.combat_half_damage": {"source": "受傷減半", "text": "受傷減半"},
-    "settings.combat_long_warning": {"source": "預告加長：紅線會慢四成才亮滿", "text": "預告加長：紅線會慢四成才亮滿"},
+    "settings.combat_long_warning": {"source": "預告加長：地上的紅光會慢四成才亮滿", "text": "預告加長：地上的紅光會慢四成才亮滿"},
     "settings.combat_auto_combo": {"source": "自動連段：按住輕攻擊就會接招", "text": "自動連段：按住輕攻擊就會接招"},
     "settings.combat_intro": {"source": "播放進戰演出", "text": "播放進戰演出"},
     "settings.combat.hint": {"source": "這三項輔助都不會影響評價、零件和底片。", "text": "這三項輔助都不會影響評價、零件和底片。"},

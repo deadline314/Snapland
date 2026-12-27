@@ -19,7 +19,7 @@ const EMBEDDED_BASE_SOURCES := {
 	"settings.combat": "戰鬥",
 	"settings.combat.title": "戰鬥輔助",
 	"settings.combat_half_damage": "受傷減半",
-	"settings.combat_long_warning": "預告加長：紅線會慢四成才亮滿",
+	"settings.combat_long_warning": "預告加長：地上的紅光會慢四成才亮滿",
 	"settings.combat_auto_combo": "自動連段：按住輕攻擊就會接招",
 	"settings.combat_intro": "播放進戰演出",
 	"settings.combat.hint": "這三項輔助都不會影響評價、零件和底片。",

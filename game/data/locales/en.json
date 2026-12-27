@@ -37,8 +37,8 @@
       "source": "受傷減半"
     },
     "settings.combat_long_warning": {
-      "text": "Longer warnings: red lines fill 40% slower",
-      "source": "預告加長：紅線會慢四成才亮滿"
+      "text": "Longer warnings: the red light on the floor fills 40% slower",
+      "source": "預告加長：地上的紅光會慢四成才亮滿"
     },
     "settings.combat_auto_combo": {
       "text": "Auto combo: hold light attack",

@@ -78,6 +78,7 @@ var _lights := 1.0
 var _light_tint := Color(0.75, 0.8, 0.85)
 var _noise := FastNoiseLite.new()
 var _warned: Dictionary = {}
+var _grit := 0.0
 
 
 func _init() -> void:
@@ -214,6 +215,7 @@ func present(alpha: float, delta: float, real: float) -> void:
 	trails.advance(delta, alpha)
 	wrecks.advance(delta)
 	_present_marks()
+	_shake_grit(delta)
 	_present_shots(alpha)
 	_present_finders()
 	_present_ghosts(delta)
@@ -345,6 +347,27 @@ func _present_marks() -> void:
 		_mark(_marks[used], 0, foe.pos, atan2(-foe.aim.y, foe.aim.x), span, foe.warn_share(), foe.warn_left(), 0.0)
 		used += 1
 	for index in range(used, MAX_MARKS): _marks[index].hide()
+
+
+## The ground gives itself away as well: grit jumps where the light has arrived.
+func _shake_grit(delta: float) -> void:
+	_grit -= delta
+	if _grit > 0.0: return
+	_grit = 0.07
+	for part in _marks:
+		if not part.visible: continue
+		var skin := part.material_override as ShaderMaterial
+		var share := float(skin.get_shader_parameter("share"))
+		if share < 0.4 or share >= 1.0: continue
+		var shape := int(skin.get_shader_parameter("shape"))
+		var span: Vector2 = skin.get_shader_parameter("span")
+		if shape == 0 and span.y < 0.12: continue
+		var spot := Vector3(randf_range(0.0, share) * span.x, 0, randf_range(-span.y, span.y) * 0.8) if shape == 0 else Vector3(randf_range(-span.x, span.x) * 0.95, 0, randf_range(-span.y, span.y) * 0.8)
+		if shape in [1, 2]: spot = Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * sqrt(lerpf(pow(span.y / span.x, 2.0) if shape == 2 else 0.0, 1.0, randf())) * span.x * 0.92
+		var shift: Vector2 = skin.get_shader_parameter("origin")
+		var at := part.position + (spot - Vector3(shift.x, 0, 0)).rotated(Vector3.UP, part.rotation.y)
+		bits.one(Bits.Kind.SCRAP, at + Vector3(0, 0.03, 0), Vector3(randf_range(-0.4, 0.4), 0.9 + share * 1.4, randf_range(-0.2, 0.2)), Color("#7a5a50"), randf_range(0.025, 0.05), 0.34, 11.0, randf_range(-9.0, 9.0), 0.6)
+		if randf() < 0.3: bits.dust(at, 1, 0.12, Color(0.55, 0.36, 0.32, 0.34))
 
 
 func _lane_of(foe: Actor) -> Vector2:

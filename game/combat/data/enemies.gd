@@ -10,7 +10,7 @@ extends RefCounted
 const MIN_WARN := 27
 
 const BODIES := {
-	"usher": {"name": "剪票兔", "trait": "他撲過來之前會先蹲下，等紅線亮滿再閃。", "height": 1.95, "radius": 0.42, "hp": 120, "poise": 72, "speed": 2.5,
+	"usher": {"name": "剪票兔", "trait": "他撲過來之前會先蹲下，等地上的紅光亮滿再閃。", "height": 1.95, "radius": 0.42, "hp": 120, "poise": 72, "speed": 2.5,
 		"mass": 1.0, "range": [1.5, 3.0], "rest": 50, "parts": 1, "attacks": ["usher_lunge", "usher_snip"]},
 	"sweeper": {"name": "清場機", "trait": "正面有擋板，要繞到背後打，或是用破防。", "height": 1.7, "radius": 0.6, "hp": 150, "poise": 80, "speed": 1.9,
 		"mass": 1.5, "range": [1.4, 2.6], "rest": 58, "parts": 2, "guard": true, "attacks": ["sweeper_brush", "sweeper_dash"]},
@@ -22,7 +22,7 @@ const BODIES := {
 		"mass": 2.2, "range": [1.8, 3.0], "rest": 64, "parts": 3, "sturdy": true, "attacks": ["porter_grab", "porter_slam", "porter_throw"]},
 	"swan": {"name": "天鵝船", "trait": "它會直直衝過來，可以引它去撞牆。", "height": 2.0, "radius": 0.68, "hp": 180, "poise": 100, "speed": 2.2,
 		"mass": 1.9, "range": [4.0, 7.5], "rest": 70, "parts": 2, "attacks": ["swan_charge", "swan_peck"]},
-	"clown": {"name": "鏡面小丑", "trait": "沒有紅線的那一下是假的，先不要動。", "height": 1.85, "radius": 0.42, "hp": 140, "poise": 84, "speed": 3.0,
+	"clown": {"name": "鏡面小丑", "trait": "地上沒有紅光的那一下是假的，先不要動。", "height": 1.85, "radius": 0.42, "hp": 140, "poise": 84, "speed": 3.0,
 		"mass": 0.95, "range": [1.6, 3.2], "rest": 44, "parts": 2, "attacks": ["clown_feint", "clown_flurry"]},
 	"nurse": {"name": "房務員", "trait": "她會幫別人補血，被針筒打到會變慢。", "height": 1.75, "radius": 0.45, "hp": 112, "poise": 66, "speed": 2.3,
 		"mass": 1.0, "range": [3.6, 5.6], "rest": 74, "parts": 2, "attacks": ["nurse_heal", "nurse_needle", "nurse_jab"]},
