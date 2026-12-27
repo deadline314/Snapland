@@ -19,6 +19,7 @@ const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const Model = preload("res://game/combat/combat_model.gd")
 const Stage = preload("res://game/combat/stage/combat_stage.gd")
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
+const Arenas = preload("res://game/combat/data/arenas.gd")
 const Hud = preload("res://game/combat/combat_hud.gd")
 const Sound = preload("res://game/combat/combat_sound.gd")
 const Pad = preload("res://game/combat/combat_input.gd")
@@ -91,6 +92,7 @@ func prepare(fight: Dictionary, options: Dictionary = {}) -> void:
 	level = str(options.get("quality", "high"))
 	names_known = int(options.get("names_known", 0))
 	phase = Phase.LOADING
+	Arenas.hour = Arenas.hour_of(fight, str(options.get("hour", "night")))
 	ArenaSet.request(str(fight.get("arena", "road")))
 	Pad.ensure()
 
@@ -117,6 +119,9 @@ func _build() -> void:
 	_skin.set_shader_parameter("soft", profile.soft)
 	_skin.set_shader_parameter("shade", Color(str(stage.arena.row.shade)))
 	_skin.set_shader_parameter("sheen", Color(str(stage.arena.row.sheen)))
+	if stage.arena.row.has("look"):
+		var look: Array = stage.arena.row.look
+		for index in 3: _skin.set_shader_parameter(["contrast", "saturation", "vignette"][index], look[index])
 	_picture = TextureRect.new()
 	_picture.texture = _view.get_texture()
 	_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -145,7 +150,7 @@ func _add_air(glow: bool) -> void:
 	var world := WorldEnvironment.new()
 	var air := Environment.new()
 	air.background_mode = Environment.BG_COLOR
-	air.background_color = Color(str(stage.arena.row.low)).darkened(0.3)
+	air.background_color = Color(str(stage.arena.row.sky)) if stage.arena.row.has("sky") else Color(str(stage.arena.row.low)).darkened(0.3)
 	air.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	air.glow_enabled = glow
 	if glow:

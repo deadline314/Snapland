@@ -92,9 +92,9 @@ class LockMark extends Control:
 		Collage.glyph(self, "lock", size * 0.5, Paper.WOOD, size.y / 12.0)
 
 class MapSurface extends Control:
-	const WATER := Color("#a9c7c4")
+	const WATER := Color("#93cfe0")
 	const SHORE := Color("#ecd9ae")
-	const LAWN := Color("#c2cd98")
+	const LAWN := Color("#bcdc8e")
 	const LANE := Color("#a08a66")
 	const COAST := Color("#c09a6a")
 	const AVENUE := Color("#fff3d8")

@@ -1,5 +1,6 @@
 extends Node
-## Photographs the island's own districts at night as backdrops for the fights.
+## Photographs the island's own districts as backdrops for the fights: at night,
+## or with phase=noon as `<region>_day`.
 ## Arguments after `--`:  region=harbor  pitch=20  back=24  up=3  x=0  z=0  fov=30
 ## Without region= it walks through every row of SHOTS.
 
@@ -56,7 +57,7 @@ func _run() -> void:
 	add_child(main)
 	for index in range(40): await get_tree().process_frame
 	var world: Node3D = main.world
-	world.set_time_of_day("night")
+	world.set_time_of_day(str(options.get("phase", "night")))
 	main.hud.hide()
 	world.player.hide()
 	var view := SubViewport.new()
@@ -86,7 +87,7 @@ func _run() -> void:
 		for index in range(12): await get_tree().process_frame
 		_clear_the_set(world, shot.has("signs"))
 		await RenderingServer.frame_post_draw
-		view.get_texture().get_image().save_png("%s/%s.png" % [folder, region])
+		view.get_texture().get_image().save_png("%s/%s.png" % [folder, region + ("_day" if options.get("phase", "night") == "noon" else "")])
 	main.audio.shutdown()
 	await get_tree().process_frame
 	get_tree().quit()

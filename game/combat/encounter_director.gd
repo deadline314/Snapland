@@ -13,6 +13,7 @@ const Patrol = preload("res://game/combat/island_patrol.gd")
 const Encounters = preload("res://game/combat/data/encounters.gd")
 const Ledger = preload("res://game/combat/refit_ledger.gd")
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
+const Arenas = preload("res://game/combat/data/arenas.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
 const DistrictSites = preload("res://game/world/district_sites.gd")
 
@@ -197,6 +198,7 @@ func add_patrol(encounter: String, spot: Vector3, way: Vector2) -> Patrol:
 	patrol.setup(world, self, encounter, str(Encounters.TABLE[encounter].waves[0][0]), Vector3(spot.x, ground(spot), spot.z), way)
 	patrols.append(patrol)
 	# Its arena loads on a thread while the walker is still looking at it.
+	if is_instance_valid(_progress): Arenas.hour = str(_progress.settings.get("time_phase", "noon"))
 	ArenaSet.request(str(Encounters.TABLE[encounter].arena))
 	return patrol
 

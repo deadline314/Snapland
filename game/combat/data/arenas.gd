@@ -76,6 +76,53 @@ const TABLE := {
 		"kit": [["pillar", -9.0, -3.8, 7.5, 0.5], ["pillar", 9.0, -3.8, 7.5, 0.5], ["pipe", Vector3(-13, 5.4, -3.8), Vector3(13, 5.4, -3.8), 0.2], ["cable", Vector3(-9, 6.4, -3.6), Vector3(-1, 6.0, -3.9), 2.2], ["cable", Vector3(-1, 6.0, -3.9), Vector3(9, 6.4, -3.6), 2.0], ["cable", Vector3(-4, 6.4, -3.3), Vector3(5, 6.2, -3.3), 1.6], ["curb", -2.75]]},
 }
 
+## The same places while the sun is up, in the park's sunny look (ART-181): only
+## what differs from the row above. The market, the hotel and the theatre are not
+## here, so they stay as they are at every hour.
+## painting: the photograph behind the fight; mist, shaft, glare: how much of the
+## fog cards, the light beam and the extra glow of bright paint is left;
+## veil: how much haze lies over the painting;
+## ink: the blurred shapes in front; look: [contrast, saturation, vignette].
+const SUN := {
+	"wet": 0.12, "rain": 0.0, "low": "#a4acb0", "high": "#c0d0d8", "key": ["#fff0cc", 0.78, Vector3(-0.42, -0.8, 0.44), [0.0, 0.0, 60.0, 1.0], 0],
+	"haze": "#c4dfe8", "shade": "#101c34", "sheen": "#fffaf0", "sky": "#8fcdf0", "ink": "#2c3a4e", "mist": 0.35, "shaft": 0.0, "glare": 0.0, "hue": "#ffffff", "veil": 0.1, "look": [1.06, 1.22, 0.16],
+}
+const DAY := {
+	"road": {"painting": "bg_road_day", "tint": "#d6d2c4", "haze": "#cfe4d8"},
+	"harbor": {"painting": "bg_harbor_day", "tint": "#c4d0c8", "wet": 0.4, "haze": "#bfe0e6", "ink": "#243c4c"},
+	"candy": {"painting": "bg_candy_day", "tint": "#f0d8dc", "wet": 0.25, "haze": "#f2d4e0", "shade": "#2a1434", "ink": "#4c3046"},
+	"circus": {"painting": "bg_circus_day", "tint": "#e8d4b8", "haze": "#f4e2c4", "shade": "#241830", "ink": "#4a3034"},
+	"toy": {"painting": "bg_toy_day", "tint": "#e0d2ac", "haze": "#f0e0b8", "shade": "#1c1c34", "ink": "#443c30"},
+	"garden": {"painting": "bg_garden_day", "tint": "#d0e0c0", "wet": 0.3, "haze": "#d2ecc6", "shade": "#0a2c28", "ink": "#1e4034", "key": ["#fffbd8", 0.8, Vector3(0.42, -0.8, 0.42), [0.0, 0.0, 60.0, 1.0], 3]},
+	"sky": {"painting": "bg_sky_day", "tint": "#d4dae0", "haze": "#dceaf0", "ink": "#34485e"},
+	"cinema": {"painting": "bg_cinema_day", "tint": "#cdb794", "haze": "#cfdcea", "shade": "#141c40", "ink": "#2c3450"},
+}
+## What the other bright hours do to the day: light, shadow side and painting.
+const HOURS := {
+	"noon": {},
+	"dawn": {"sun": "#ffd4a4", "low": "#8a8aa0", "high": "#c0bccc", "hue": "#ffeee4"},
+	"dusk": {"sun": "#ffac68", "low": "#7a6a90", "high": "#b49cb8", "hue": "#ffc4a0", "shade": "#2a1440", "sky": "#f0a07c"},
+}
+## The hour of the fight being stood up. A session sets it before it loads.
+static var hour := "night"
+
+
+## The hour a fight is lit for. The big ones keep their own dark stage.
+static func hour_of(fight: Dictionary, outside: String) -> String:
+	return "night" if fight.has("boss") else outside
+
 
 static func row(id: String) -> Dictionary:
-	return TABLE.get(id, TABLE.road)
+	var night: Dictionary = TABLE.get(id, TABLE.road)
+	var place := id if TABLE.has(id) else "road"
+	if not HOURS.has(hour) or not DAY.has(place): return night
+	var made := night.duplicate()
+	made.merge(SUN, true)
+	made.merge(DAY[place], true)
+	var turn: Dictionary = HOURS[hour]
+	for part: String in turn:
+		if part != "sun": made[part] = turn[part]
+	if turn.has("sun"):
+		made.key = (made.key as Array).duplicate()
+		made.key[0] = turn.sun
+	return made

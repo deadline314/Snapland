@@ -49,7 +49,7 @@ static func ready(arena_id: String) -> bool:
 
 static func files(arena_id: String) -> Array[String]:
 	var data := Arenas.row(arena_id)
-	var needed: Array[String] = [ROOT + str(data.backdrop) + ".webp", SURFACE % data.floor, METAL]
+	var needed: Array[String] = [ROOT + str(data.get("painting", data.backdrop)) + ".webp", SURFACE % data.floor, METAL]
 	# Painted props are dressing: a set without them is complete.
 	var dressing := ROOT + str(data.props) + ".webp"
 	if ResourceLoader.exists(dressing): needed.append(dressing)
@@ -67,7 +67,7 @@ static func picture(path: String) -> Texture2D:
 func build(arena_id: String) -> void:
 	id = arena_id
 	row = Arenas.row(arena_id)
-	var painting := picture(ROOT + str(row.backdrop) + ".webp")
+	var painting := picture(ROOT + str(row.get("painting", row.backdrop)) + ".webp")
 	_build_backdrop(painting)
 	_build_floor(painting)
 	_build_kit()
@@ -128,6 +128,11 @@ func _build_backdrop(painting: Texture2D) -> void:
 	backdrop_skin = _skin(BACKDROP)
 	backdrop_skin.set_shader_parameter("paint", painting)
 	backdrop_skin.set_shader_parameter("haze", Color(str(row.haze)))
+	if row.has("painting"):
+		backdrop_skin.set_shader_parameter("level", 1.0)
+		backdrop_skin.set_shader_parameter("glare", row.glare)
+		backdrop_skin.set_shader_parameter("haze_amount", row.veil)
+		backdrop_skin.set_shader_parameter("hue", Color(str(row.hue)))
 	_show(quad, Vector3(0, tall * 0.5 - 0.5, BACKDROP_Z), backdrop_skin)
 	# Something dark above the painting for the tallest camera moves.
 	var lid := QuadMesh.new()
@@ -371,7 +376,7 @@ func _silhouette(sheet: Texture2D, index: int, x: float, tall: float) -> void:
 	material.render_priority = 20
 	material.set_shader_parameter("paint", sheet)
 	material.set_shader_parameter("cell", Vector4(cell.position.x, cell.position.y, cell.size.x, cell.size.y))
-	material.set_shader_parameter("ink", Color(str(row.low)).darkened(0.45))
+	material.set_shader_parameter("ink", Color(str(row.ink)) if row.has("ink") else Color(str(row.low)).darkened(0.45))
 	_show(quad, Vector3(x, tall * 0.5 - 1.6, 6.2), material)
 
 
@@ -382,7 +387,7 @@ func _build_mist() -> void:
 		var material := _skin(MIST, false, true)
 		material.render_priority = layer[3]
 		material.set_shader_parameter("color", Color(str(row.haze)).lightened(0.22))
-		material.set_shader_parameter("strength", layer[2])
+		material.set_shader_parameter("strength", float(layer[2]) * float(row.get("mist", 1.0)))
 		_show(quad, layer[0], material).name = "Mist"
 	var key: Array = row.key
 	var shaft := QuadMesh.new()
@@ -391,7 +396,7 @@ func _build_mist() -> void:
 	beam.render_priority = 4
 	beam.set_shader_parameter("shaft", true)
 	beam.set_shader_parameter("color", Color(str(key[0])))
-	beam.set_shader_parameter("strength", 0.2 * float(key[1]))
+	beam.set_shader_parameter("strength", 0.2 * float(key[1]) * float(row.get("shaft", 1.0)))
 	var travel: Vector3 = key[2]
 	var part := _show(shaft, Vector3(float(key[3][0]) - travel.x * 3.2, 4.3, -1.9), beam)
 	part.name = "Shaft"
