@@ -48,6 +48,9 @@ var _clock := 0.0
 var _cards: Array[Dictionary] = []
 var _intro := ""
 var _intro_age := 0.0
+## What a boss is saying while everybody waits for him.
+var _line := ""
+var _line_age := 0.0
 var _intro_face: Texture2D
 var _cue := ""
 var _cue_life := 0.0
@@ -111,6 +114,13 @@ func boss_intro(kind: String) -> void:
 	_intro_age = 0.0
 
 
+## A line of his at the foot of the picture, like a film's; "" ends it.
+func boss_line(text: String) -> void:
+	_line = text
+	_line_age = 0.0
+	queue_redraw()
+
+
 func hint(text: String, seconds := 3.0) -> void:
 	_hint = text
 	_hint_life = seconds
@@ -145,6 +155,7 @@ func advance(real: float) -> void:
 	if model == null: return
 	_clock += real
 	_intro_age += real
+	_line_age += real
 	var hp: float = model.hero.hp
 	# Only a new loss lights the film again, or it would never burn out.
 	if hp < _last_hp - 0.01: _burn = 1.0
@@ -189,6 +200,11 @@ func _draw() -> void:
 	var area := size / unit
 	if not _intro.is_empty():
 		_draw_intro(area)
+		return
+	if not _line.is_empty():
+		# Nothing but him and what he says.
+		var alpha := clampf((_line_age - 0.45) / 0.2, 0.0, 1.0)
+		if alpha > 0.0: _text(Vector2(40, area.y * 0.958), _line, 28, Color(INK, alpha), null, HORIZONTAL_ALIGNMENT_CENTER, area.x - 80)
 		return
 	# The hero's own things are a size larger than the rest.
 	var plain := _base

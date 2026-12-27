@@ -9,6 +9,8 @@ const Bot = preload("res://game/combat/combat_bot.gd")
 const Prints = preload("res://game/combat/combat_prints.gd")
 const Model = preload("res://game/combat/combat_model.gd")
 const FighterView = preload("res://game/combat/stage/fighter_view.gd")
+const Enemies = preload("res://game/combat/data/enemies.gd")
+const BossWords = preload("res://game/combat/data/boss_words.gd")
 const State = preload("res://game/combat/combat_actor.gd").State
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
 
@@ -59,6 +61,7 @@ func _run() -> void:
 	_check_steps()
 	_check_blows_bend_a_body()
 	_check_carried()
+	await _check_boss_turn()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -278,3 +281,48 @@ func _check_carried() -> void:
 	check(hero._drawn.y > 0.9 and hero._drawn.x > 1.0, "and up on the case: %s" % hero._drawn)
 	_drop(hero)
 	_drop(porter)
+
+
+## A boss who changes the fight says so, alive and on his feet, while nobody
+## else moves; any key goes on at once.
+func _check_boss_turn() -> void:
+	for kind: String in BossWords.TURNS:
+		var turns: Array = Enemies.body(kind).phases
+		check(BossWords.TURNS[kind].size() == turns.size(), "%s has a line for every new part" % kind)
+	var fight: Session = await _open("boss_ringmaster")
+	fight.start()
+	for index in range(400):
+		if fight.phase == Session.Phase.FIGHT: break
+		_key(KEY_K, index % 2 == 0)
+		await process_frame
+	_key(KEY_K, false)
+	for skip: bool in [true, false]:
+		var boss: Object = null
+		for foe: Object in fight.model.foes:
+			if foe.boss(): boss = foe
+		boss.hp = boss.hp_max * (0.6 if skip else 0.25)
+		boss.set_state(State.FREE)
+		fight.model._brain.phase_check(boss)
+		for index in range(400):
+			if fight.phase == Session.Phase.TURN: break
+			fight.model.hero.iframes = 30
+			await process_frame
+		check(fight.phase == Session.Phase.TURN, "a new part of the fight has its moment")
+		check(not fight.hud._line.is_empty() and boss.hp > 0.0, "he says something and is far from beaten")
+		var tick: int = fight.model.tick
+		if skip:
+			for index in range(900):
+				_key(KEY_J, index % 2 == 0)
+				await process_frame
+				if fight.phase != Session.Phase.TURN: break
+			_key(KEY_J, false)
+			check(fight._turn < 1.5, "any key goes on")
+		else:
+			for index in range(1200):
+				if fight.phase != Session.Phase.TURN: break
+				await process_frame
+		check(fight.phase == Session.Phase.FIGHT and fight.hud._line.is_empty(), "and the fight goes on")
+		check(fight.model.tick <= tick + 6, "nobody moved meanwhile")
+	fight.queue_free()
+	outcomes.clear()
+	await process_frame

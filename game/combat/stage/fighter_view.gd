@@ -18,6 +18,8 @@ const RECOIL := 3.4
 const TURN := 0.13
 ## The middle of the top of the case a porter holds out, from between his feet.
 const CASE := Vector2(1.55, 1.5)
+const SCENE_OPENS := 0.4
+const SCENE_SHOWS := 2.5
 const ECHO_SIZE := Vector2(6.0, 4.4)
 
 static var _quad: QuadMesh
@@ -51,6 +53,8 @@ var _across := -1.0
 var _faced := 1
 var _turned := 1.0
 var _seen := 0.0
+## Seconds into the scene in which a boss changes the fight; below 0 there is none.
+var scene := -1.0
 ## Who has scooped him up, and how far he is up there.
 var carrier: Actor
 var _carried := 0.0
@@ -105,6 +109,7 @@ func bind(who: Actor, sheet_id: String) -> void:
 	dip_speed = 0.0
 	_faced = who.facing
 	carrier = null
+	scene = -1.0
 	_carried = 0.0
 	_turned = 1.0
 	_mono = 0.0
@@ -323,7 +328,16 @@ func hero_frame(clock: float) -> int:
 	return sheet.at("idle", 0.0)
 
 
+## He pulls himself together, throws everything he has open and stays like that
+## while he speaks, then shows how the new thing begins.
+func _scene_frame() -> int:
+	if scene < SCENE_OPENS: return sheet.at("phase", 0.0)
+	if scene < SCENE_SHOWS: return sheet.at("phase", 0.99)
+	return sheet.at("telegraph", 0.0 if scene < SCENE_SHOWS + 0.35 else 0.99)
+
+
 func foe_frame(clock: float) -> int:
+	if scene >= 0.0: return _scene_frame()
 	var t := actor.t
 	var attack := actor.attack
 	match actor.state:

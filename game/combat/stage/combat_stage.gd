@@ -315,6 +315,26 @@ func let_go() -> void:
 	_bars_goal = 0.0
 
 
+## A boss changes the fight. `seconds` counts up while everybody else stands
+## still; below 0 it is over.
+func play_turn(boss: Actor, seconds: float) -> void:
+	var view := _view_of(boss.id)
+	if view == null: return
+	var before := view.scene
+	view.scene = seconds
+	if seconds < 0.0:
+		let_go()
+		return
+	if before < 0.0: hold_on(boss.pos)
+	if before < FighterView.SCENE_OPENS and seconds >= FighterView.SCENE_OPENS:
+		shake(0.75)
+		bits.dust(boss.pos, 14, 2.4)
+		bits.scrap(boss.pos, 1.0, 7, Color("#6c7276"), 5.0)
+		bits.scrap(boss.pos, -1.0, 7, Color("#6c7276"), 5.0)
+		burst_light(boss.pos + Vector3(0, boss.height * 0.6, 0.6), Color("#ffb070"), 2.2, 6.0)
+		_sound("boss_intro", boss.pos)
+
+
 func burst_light(at: Vector3, tone: Color, power: float, reach := 7.0) -> void:
 	_burst = power * (0.4 if calm else 1.0)
 	_burst_tone = Vector3(tone.r, tone.g, tone.b)
@@ -644,7 +664,6 @@ func _take_one(event: Dictionary) -> void:
 			white = 0.35 if not calm else 0.0
 			shake(1.0)
 			bits.papers(at + Vector3(0, 1.6, 0), 24)
-			slow_motion(0.5, 0.3, at, 0.7)
 			_sound("boss_phase", at)
 		"won": _sound("won", at)
 		"lost": _sound("lost", at)

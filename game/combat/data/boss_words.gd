@@ -24,6 +24,30 @@ const LOST := {
 }
 
 
+## What he says when the fight turns, one line for every new part. It also tells
+## what he is about to do, so nobody needs a second sentence for that.
+const TURNS := {
+	"ringmaster": [
+		"你一直盯著我看，那我就先不見，你要小心後面。",
+		"燈光師，麻煩把聚光燈全部打在這位客人身上。"],
+	"presser": [
+		"站在這裡壓太慢了，我直接跑過去撞你。",
+		"今天的進度快要來不及了，我連地板一起壓。"],
+	"director": [
+		"臨時演員可以進場了，底片也全部拿出來用。",
+		"這一段我要剪掉，等一下我會直接跳到你旁邊。"],
+	"registrar": [
+		"不好意思，您的照片太多了，我一次全部還給您。",
+		"我這邊快要忙不過來了，請其他同事一起來幫忙。",
+		"為了省電，我要先把燈關掉，請您走路小心。"],
+}
+
+
+static func turn(boss: String, phase: int) -> String:
+	var lines: Array = TURNS.get(boss, [])
+	return str(lines[phase - 1]) if phase >= 1 and phase <= lines.size() else ""
+
+
 static func lost(boss: String, phase: int) -> String:
 	var lines: Array = LOST.get(boss, [])
 	return "" if lines.is_empty() else str(lines[clampi(phase, 0, lines.size() - 1)])

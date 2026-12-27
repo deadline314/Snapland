@@ -27,6 +27,7 @@ const Quality = preload("res://game/combat/combat_quality.gd")
 const FightCamera = preload("res://game/combat/fight_camera.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
 const Names = preload("res://game/combat/data/missing_names.gd")
+const BossWords = preload("res://game/combat/data/boss_words.gd")
 const PauseCard = preload("res://game/combat/combat_pause.gd")
 const FINISH = preload("res://game/combat/stage/finish.gdshader")
 const STEP := 1.0 / 60.0
@@ -38,9 +39,15 @@ const LESSONS := [["light1", "light", "按 %s 揮刀，可以連按三下"], ["d
 const OUTRO_WON := 1.15
 const OUTRO_LOST := 1.5
 
-enum Phase { IDLE, LOADING, READY, INTRO, FIGHT, OUTRO, DONE }
+enum Phase { IDLE, LOADING, READY, INTRO, FIGHT, TURN, OUTRO, DONE }
 ## A boss is shown before he may move; any button cuts it short.
 const INTRO_SECONDS := 2.1
+## When a boss changes the fight everybody waits for him: the steps his cry still
+## pushes the hero back, then how long he has the stage. Any button cuts it short.
+const TURN_AFTER := 18
+const TURN_SECONDS := 3.3
+## Whoever is still hitting away does not skip him by accident.
+const TURN_HEARD := 1.0
 
 var model: Model
 var stage: Stage
@@ -56,6 +63,8 @@ var paused := false
 var names_known := 0
 ## Set by tests and capture scenes: a callable(model) that plays instead of a person.
 var autopilot := Callable()
+## Plays every scene in full even though a program holds the buttons.
+var patient := false
 var calm := false
 var level := "high"
 ## Shown inside another page (the refit bench): no pause card, no HUD of its own
@@ -71,6 +80,9 @@ var _pause: PauseCard
 var _bank := 0.0
 var _outro := 0.0
 var _intro := 0.0
+var _turn_in := 0
+var _turn := 0.0
+var _turning: Object
 var _warm := 0
 var _introduced: Dictionary = {}
 var _names: Array[Dictionary] = []
@@ -211,9 +223,33 @@ func _process(delta: float) -> void:
 			stage.present(0.0, delta, delta)
 			hud.advance(delta)
 			if _intro >= INTRO_SECONDS or autopilot.is_valid() and _intro > 1.2: _end_intro()
+		Phase.TURN:
+			if not paused: _play_turn(delta)
 		Phase.FIGHT, Phase.OUTRO:
 			if not paused: _advance(delta)
 	if _skin != null: _finish_pass()
+
+
+func _begin_turn() -> void:
+	phase = Phase.TURN
+	_turn = 0.0
+	hud.boss_line(BossWords.turn(str(_turning.kind), int(_turning.phase)))
+
+
+func _play_turn(delta: float) -> void:
+	_turn += delta
+	stage.play_turn(_turning, _turn)
+	stage.present(1.0, delta, delta)
+	hud.advance(delta)
+	if _turn >= TURN_SECONDS or autopilot.is_valid() and _turn > 0.5 and not patient: _end_turn()
+
+
+func _end_turn() -> void:
+	phase = Phase.FIGHT
+	stage.play_turn(_turning, -1.0)
+	hud.boss_line("")
+	_turning = null
+	_bank = 0.0
 
 
 func _end_intro() -> void:
@@ -250,6 +286,11 @@ func _advance(delta: float) -> void:
 		if autopilot.is_valid(): autopilot.call(model)
 		model.step()
 		_take(model.drain_events())
+		if _turn_in > 0:
+			_turn_in -= 1
+			if _turn_in == 0 and not model.over:
+				_begin_turn()
+				return
 		if model.over and phase == Phase.FIGHT:
 			phase = Phase.OUTRO
 			_outro = OUTRO_WON if model.won else OUTRO_LOST
@@ -292,6 +333,10 @@ func _take(events: Array[Dictionary]) -> void:
 	if not autopilot.is_valid(): _shake_pad(events)
 	for event in events:
 		match str(event.kind):
+			"phase":
+				for foe in model.foes:
+					if foe.id == int(event.id): _turning = foe
+				_turn_in = TURN_AFTER
 			"spawn": _introduce(str(event.get("foe", "")))
 			"evidence":
 				if event.has("foe"): _recover_name()
@@ -340,9 +385,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
 		get_viewport().set_input_as_handled()
 		if phase == Phase.FIGHT: pause()
+		elif phase == Phase.TURN and _turn > TURN_HEARD: _end_turn()
 		return
 	var verb := Pad.verb(event)
 	if phase == Phase.INTRO and event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion and _intro > 0.25: _end_intro()
+	if phase == Phase.TURN and event.is_pressed() and not event.is_echo() and not event is InputEventMouseMotion and not event is InputEventJoypadMotion and _turn > TURN_HEARD: _end_turn()
 	if not verb.is_empty() and phase == Phase.FIGHT:
 		model.press(verb)
 		get_viewport().set_input_as_handled()
@@ -379,6 +426,8 @@ func unpause() -> void:
 
 ## Same fight from the top; nothing earned so far is kept.
 func again() -> void:
+	_turn_in = 0
+	hud.boss_line("")
 	_names.clear()
 	names_known = int(loadout.get("names_known", 0))
 	if camera != null: camera.forget()
