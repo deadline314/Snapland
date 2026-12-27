@@ -22,6 +22,7 @@ func _check(ok: bool, text: String) -> void:
 func _run() -> void:
 	_camera()
 	_framing()
+	_trimming()
 	var games := 0
 	for zone: String in Catalog.DATA_PATHS:
 		for definition: Dictionary in Catalog.definitions(zone):
@@ -70,6 +71,43 @@ func _framing() -> void:
 	for y in range(40, 60):
 		for x in range(80, 92): marks[y * 160 + x] = 1
 	_check(Framing.patch(marks, 160).is_equal_approx(Rect2(80.0 / 160.0, 40.0 / 90.0, 12.0 / 160.0, 20.0 / 90.0)), "the largest patch is the player")
+
+
+## A sticker keeps the player whole and clear of the edge, never leaves the photo, and
+## shows the words whenever they fit beside the player.
+func _trimming() -> void:
+	var sheet := Vector2(480, 600)
+	for area: Vector2 in [Vector2(1280, 720), Vector2(1920, 1200), Vector2(1080, 1080), Vector2(400, 900)]:
+		var middle := Framing.trim(area, sheet)
+		var part := sheet / maxf(sheet.x / area.x, sheet.y / area.y)
+		_check(middle.is_equal_approx(Rect2((area - part) * 0.5, part)), "without a player a sticker shows the middle of %s" % area)
+		_check(Framing.trim(area, sheet, Rect2(), Rect2(0, 0, 0.3, 0.1)).is_equal_approx(middle), "words alone move nothing")
+		for step in 41:
+			for wide: float in [0.04, 0.1, 0.2]:
+				var hero := Rect2(step / 40.0 * (1.0 - wide), 0.4, wide, 0.4)
+				var box := Rect2(hero.position * area, hero.size * area)
+				for words: Rect2 in [Rect2(), Rect2(0.3, 0.1, 0.25, 0.1), Rect2(0.55, 0.1, 0.42, 0.1)]:
+					var seen := Framing.trim(area, sheet, hero, words)
+					var where := "%s, player %s, words %s: %s" % [area, hero, words, seen]
+					if not Rect2(Vector2.ZERO, area).grow(0.01).encloses(seen) or not seen.size.is_equal_approx(part): return _check(false, "a sticker stays inside the photo: " + where)
+					if not seen.grow(0.01).encloses(box): return _check(false, "the player is whole on a sticker: " + where)
+					var line := Rect2(words.position * area, words.size * area)
+					var both := box.merge(line)
+					if words.has_area() and both.size.x < part.x * 0.88 and both.position.x > part.x * 0.06 and both.end.x < area.x - part.x * 0.06 and (line.position.x < seen.position.x or line.end.x > seen.end.x): return _check(false, "words that fit are read: " + where)
+					if words.has_area() or box.position.x < part.x * 0.17 or box.end.x > area.x - part.x * 0.17 or box.size.x > part.x * 0.66: continue
+					if box.position.x - seen.position.x < part.x * 0.169 or seen.end.x - box.end.x < part.x * 0.169: return _check(false, "the player is clear of the edge: " + where)
+	var close := Rect2(224, 180, 818, 460)
+	var jumper := Rect2(430, 440, 90, 160)
+	var missed := Rect2(556, 220, 246, 80)
+	var wider := Framing.for_sticker(close, RoundCamera.STICKER, jumper, missed)
+	var shown := func(box: Rect2) -> Rect2: return Rect2((box.position - wider.position) / wider.size, box.size / wider.size)
+	var kept := Framing.trim(wider.size, sheet, shown.call(jumper), shown.call(missed))
+	_check(Framing.FIELD.encloses(wider) and wider.size.y <= Framing.LIMIT and kept.position.x + wider.position.x < 430.0 and kept.end.x + wider.position.x > 802.0, "a close picture leaves room for the player and the words on one sticker")
+	for far: Rect2 in [Rect2(), Rect2(930, 220, 110, 80)]: _check(Framing.for_sticker(close, RoundCamera.STICKER, jumper, far) == close, "and stays as it is when they are too far apart")
+	var photo := Image.create(64, 36, false, Image.FORMAT_RGBA8)
+	RoundCamera._note(photo, Rect2(320, 180, 640, 360), Rect2(300, 360, 84, 90), Rect2(300, 200, 300, 40))
+	_check((photo.get_meta("hero") as Rect2).is_equal_approx(Rect2(0, 0.5, 0.1, 0.25)) and not photo.has_meta("words"), "a photo remembers what of the player is on it, and only whole words")
+	_check((RoundCamera.texture(Image.create(64, 36, false, Image.FORMAT_RGBA8), photo) as Texture2D).get_meta("hero") == photo.get_meta("hero"), "and so does the picture in the machine")
 
 
 func _open(id: String) -> Control:

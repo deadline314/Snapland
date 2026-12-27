@@ -9,6 +9,8 @@ const Framing = preload("res://game/photo/photo_framing.gd")
 const Finder = preload("res://game/photo/player_finder.gdshader")
 const Guest = preload("res://game/minigames/arcade/arcade_guest.gd")
 ## The small map on which the camera looks for the player.
+## Width by height of what the machine prints (print_sheet.gd).
+const STICKER := 0.8
 const MAP := Vector2i(160, 90)
 
 ## What the last close picture showed, in design coordinates.
@@ -53,25 +55,68 @@ func aim(subject: Control) -> void:
 
 
 ## The picture as this frame shows it; null when `subject` went away meanwhile.
-## A close one looks for the player first, which takes one frame more.
-func shoot(subject: Control, close := false) -> Image:
+## A close one looks for the player first, which takes one frame more. With `sticker`
+## the picture also remembers where the player and the words are (see _note).
+func shoot(subject: Control, close := false, sticker := false) -> Image:
 	if close:
 		framed = await _frame(subject)
 		if not is_inside_tree() or not is_instance_valid(subject): return null
+		if sticker: framed = Framing.for_sticker(framed, STICKER, found if found.has_area() else subject.photo_figure(), subject.photo_words_box())
 	aim(subject)
 	if close: _narrow(subject, framed)
 	render_target_update_mode = SubViewport.UPDATE_ONCE
+	var words: Rect2 = subject.photo_words_box() if sticker else Rect2()
 	await RenderingServer.frame_post_draw
-	return get_texture().get_image() if is_inside_tree() and is_instance_valid(subject) else null
+	if not is_inside_tree() or not is_instance_valid(subject): return null
+	var picture := get_texture().get_image()
+	if sticker and picture != null:
+		var shown := framed if close else _whole(subject)
+		var hero := found if close else await _hero(subject)
+		if is_inside_tree() and is_instance_valid(subject): _note(picture, shown, hero if hero.has_area() else subject.photo_figure(), words)
+	return picture
+
+
+## The box in design coordinates that a picture of the whole screen shows.
+func _whole(subject: Control) -> Rect2:
+	var layer := subject.get_canvas_layer_node()
+	var screen := subject.get_viewport()
+	var into := screen.get_final_transform() * (layer.get_final_transform() if layer != null else screen.canvas_transform) * (subject.design_transform() as Transform2D)
+	return into.affine_inverse() * Rect2(Vector2.ZERO, size)
+
+
+## A sticker is taller than the photo, so whoever trims it has to know where to look.
+## Both boxes are kept in shares of the picture; nothing is kept that is not in it.
+static func _note(picture: Image, shown: Rect2, hero: Rect2, words: Rect2) -> void:
+	var seen := hero.intersection(shown)
+	if seen.has_area(): picture.set_meta("hero", Rect2((seen.position - shown.position) / shown.size, seen.size / shown.size))
+	if words.has_area() and shown.grow(1.0).encloses(words): picture.set_meta("words", Rect2((words.position - shown.position) / shown.size, words.size / shown.size))
+
+
+## The same picture for the sticker machine, still knowing what the camera noted.
+static func texture(picture: Image, noted: Image = picture) -> ImageTexture:
+	var made := ImageTexture.create_from_image(picture)
+	carry(noted, made)
+	return made
+
+
+## A copy of a picture does not take the notes along by itself.
+static func carry(noted: Image, onto: Resource) -> void:
+	if noted == null: return
+	for key: StringName in [&"hero", &"words"]:
+		if noted.has_meta(key): onto.set_meta(key, noted.get_meta(key))
+
+
+func _hero(subject: Control) -> Rect2:
+	var hero: Rect2 = subject.photo_hero()
+	if hero.has_area(): return hero
+	var view: Control = subject.photo_view()
+	return await _find(subject, view) if view != null else hero
 
 
 ## What goes into a close picture of this round (photo_framing.gd).
 func _frame(subject: Control) -> Rect2:
-	var hero: Rect2 = subject.photo_hero()
-	if not hero.has_area():
-		var view: Control = subject.photo_view()
-		if view != null: hero = await _find(subject, view)
-		if not is_inside_tree() or not is_instance_valid(subject): return Framing.FIELD
+	var hero := await _hero(subject)
+	if not is_inside_tree() or not is_instance_valid(subject): return Framing.FIELD
 	found = hero
 	return Framing.close_up(hero, subject.photo_place(), subject.photo_words_box(), not subject.photo_place_known())
 

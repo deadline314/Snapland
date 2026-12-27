@@ -218,7 +218,7 @@ func open_shots(zone: String, title: String, source: String, pictures: Array, na
 	_ride = ""
 	_haunted = false
 	var shots := []
-	for picture: Texture2D in pictures: shots.append({"picture": picture, "pose": "plain", "guest": false, "name": names[shots.size()] if shots.size() < names.size() else ""})
+	for picture: Texture2D in pictures: shots.append({"picture": picture, "hero": picture.get_meta("hero", Rect2()), "words": picture.get_meta("words", Rect2()), "pose": "plain", "guest": false, "name": names[shots.size()] if shots.size() < names.size() else ""})
 	_open({"zone": zone, "title": title, "source": source, "shots": shots})
 
 

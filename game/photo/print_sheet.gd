@@ -7,6 +7,7 @@ const Residents := preload("res://game/world/residents.gd")
 const Homecomers := preload("res://game/world/homecomers.gd")
 const Fun := preload("res://game/photo/booth_fun.gd")
 const Heads := preload("res://game/photo/photo_heads.gd")
+const Framing := preload("res://game/photo/photo_framing.gd")
 const SHEET := Vector2(480, 600)
 const BORDER := 20.0
 const MAX_STAMPS := 40
@@ -35,6 +36,9 @@ const LIGHTS := [
 var picture: Texture2D
 ## Whose heads are where in it, in shares of its size (photo_heads.gd).
 var faces: Array = []
+## Where the player and the words are in a minigame's picture, in shares of it.
+var hero := Rect2()
+var words := Rect2()
 var backdrop := ""
 var pose := "plain"
 var companion := ""
@@ -83,6 +87,8 @@ func _init() -> void:
 func use(shot: Dictionary) -> void:
 	picture = shot.get("picture")
 	faces = shot.get("heads", [])
+	hero = shot.get("hero", Rect2())
+	words = shot.get("words", Rect2())
 	backdrop = str(shot.get("backdrop", ""))
 	pose = str(shot.get("pose", "plain"))
 	companion = str(shot.get("companion", ""))
@@ -196,12 +202,13 @@ func heads() -> Array:
 	if not strip.is_empty() or covered: return found
 	if picture != null:
 		var area := picture.get_size()
-		var fit := maxf(SHEET.x / area.x, SHEET.y / area.y)
+		var shown := Framing.trim(area, SHEET, hero, words)
+		var fit := SHEET.x / shown.size.x
 		for head: Dictionary in faces:
 			var whole := head.duplicate()
 			whole.at = head.at * area
 			for part: String in ["wide", "up", "lean"]: whole[part] = head[part] * area.y
-			found.append(Heads.moved(whole, (SHEET - area * fit) * 0.5, fit))
+			found.append(Heads.moved(whole, -shown.position * fit, fit))
 		return found.filter(_in_view)
 	var doll := Poses.texture(pose, Progress.appearance, Progress.equipped)
 	if doll != null:
@@ -309,10 +316,7 @@ func _picture() -> void:
 		return
 	if picture != null:
 		# Fill the sheet, cropping whatever does not fit.
-		var area := picture.get_size()
-		var fit := maxf(SHEET.x / area.x, SHEET.y / area.y)
-		var source := SHEET / fit
-		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, SHEET), Rect2((area - source) * 0.5, source), LIGHTS[light][1])
+		draw_texture_rect_region(picture, Rect2(Vector2.ZERO, SHEET), Framing.trim(picture.get_size(), SHEET, hero, words), LIGHTS[light][1])
 	else: _studio()
 	if not extra.is_empty(): _odd_guest()
 	if light > 0: draw_rect(Rect2(Vector2.ZERO, SHEET), LIGHTS[light][2])
@@ -456,7 +460,7 @@ func develop(host: Node) -> Image:
 	room.render_target_update_mode = SubViewport.UPDATE_ONCE
 	host.add_child(room)
 	var twin: Control = (get_script() as GDScript).new()
-	for key: String in ["picture", "backdrop", "pose", "companion", "border", "caption", "foil", "light", "stamps", "strokes", "theme", "slip", "extra", "strip"]: twin.set(key, get(key))
+	for key: String in ["picture", "hero", "words", "backdrop", "pose", "companion", "border", "caption", "foil", "light", "stamps", "strokes", "theme", "slip", "extra", "strip"]: twin.set(key, get(key))
 	if twin.theme == null: twin.theme = preload("res://game/ui/paper_ui.gd").theme()
 	room.add_child(twin)
 	await RenderingServer.frame_post_draw

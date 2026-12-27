@@ -182,6 +182,35 @@ func avatar_available() -> bool:
 func avatar_sprite() -> Sprite3D:
 	return _avatar if _initialized and is_instance_valid(_avatar) else null
 
+## Where the jumper is on the screen, without the empty part of the drawing.
+func photo_figure() -> Rect2:
+	if not _initialized or not _avatar_available or _avatar.texture == null: return Rect2()
+	var image := _avatar.texture.get_image()
+	if image == null: return Rect2()
+	image = image.duplicate()
+	if image.is_compressed(): image.decompress()
+	var half := Vector2(image.get_size()) * 0.5
+	# The drawing has a faint rim that is never shown, so a small copy is looked through.
+	const GRID := Vector2i(48, 72)
+	image.resize(GRID.x, GRID.y, Image.INTERPOLATE_NEAREST)
+	var low := GRID
+	var high := Vector2i.ZERO
+	for y in GRID.y:
+		for x in GRID.x:
+			if image.get_pixel(x, y).a < 0.5: continue
+			low = low.min(Vector2i(x, y))
+			high = high.max(Vector2i(x, y) + Vector2i.ONE)
+	if high == Vector2i.ZERO: return Rect2()
+	var cell := half * 2.0 / Vector2(GRID)
+	var body := Rect2(Vector2(low) * cell, Vector2(high - low) * cell)
+	var across := _camera.global_basis.x.normalized() * _avatar.pixel_size
+	var up := _camera.global_basis.y.normalized() * _avatar.pixel_size
+	var box := Rect2()
+	for corner: Vector2 in [body.position, body.end]:
+		var at := _camera.unproject_position(_avatar.global_position + across * (corner.x - half.x) - up * (corner.y - half.y))
+		box = Rect2(at, Vector2.ZERO) if corner == body.position else box.expand(at)
+	return box
+
 ## The extra offer stands above the spout the third jump clears (session.gd).
 func offer_spot() -> Vector2:
 	return _camera.unproject_position(Vector3(_jet_nodes[2].position.x, 2.75, _jet_nodes[2].position.z)) if _initialized else Vector2(640, 236)

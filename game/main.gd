@@ -3707,7 +3707,7 @@ func _strip_finished(result: Dictionary) -> void:
 	var record := {}
 	var pictures := []
 	if DisplayServer.get_name()!="headless":
-		for image in photo_original_frames: pictures.append(ImageTexture.create_from_image(image))
+		for image in photo_original_frames: pictures.append(RoundCamera.texture(image))
 	if counted: record=Progress.record_field_result(Progress.strip_record(id),kept,int(result.strip.medal))
 	_cancel_game(false)
 	audio.play_sfx("success" if int(result.strip.medal)>0 else "miss")
@@ -3747,9 +3747,10 @@ func _strip_is_full() -> bool:
 ## The four pictures of the round go into the sticker machine.
 func _decorate_result(id: String, originals: Array[String]) -> void:
 	var pictures := []
-	for path in originals:
-		var image: Image = Image.load_from_file(path) if FileAccess.file_exists(path) else null
-		if image!=null: pictures.append(ImageTexture.create_from_image(image))
+	for index in originals.size():
+		var image: Image = Image.load_from_file(originals[index]) if FileAccess.file_exists(originals[index]) else null
+		# The files do not know where the player stands, the pictures of this round do.
+		if image!=null: pictures.append(RoundCamera.texture(image,photo_original_frames[index] if photo_original_frames.size()==originals.size() else null))
 	if pictures.is_empty():
 		_notice("這幾張照片打不開。")
 		return
@@ -4653,7 +4654,7 @@ func _on_moment(good: bool) -> void:
 	# The word has popped up by then and the gag is in full swing.
 	await get_tree().create_timer(MOMENT_DELAY,false).timeout
 	if not is_instance_valid(source) or session!=source or session.paused or not is_same(moment_photo,claim): return
-	var picture: Image = await round_camera.shoot(source,true)
+	var picture: Image = await round_camera.shoot(source,true,true)
 	if picture!=null and is_instance_valid(source) and session==source and not session.paused: claim.picture=picture
 
 func _sample_photo(close := false) -> void:
@@ -4662,7 +4663,7 @@ func _sample_photo(close := false) -> void:
 	if session==null or sampled_frame==Engine.get_process_frames(): return
 	sampled_frame=Engine.get_process_frames()
 	var source_session := session
-	var snapshot: Image = await round_camera.shoot(session,close)
+	var snapshot: Image = await round_camera.shoot(session,close,true)
 	if not is_instance_valid(source_session) or session!=source_session or session.paused or is_instance_valid(tutorial_panel): return
 	if snapshot==null or snapshot.is_empty():
 		push_warning("Could not capture gameplay photo for "+str(session.game_id))
@@ -5050,6 +5051,7 @@ func _append_photo_image(snapshot: Image) -> void:
 	var original := _prepare_photo_original(snapshot)
 	if original == null or original.is_empty():
 		return
+	RoundCamera.carry(snapshot,original)
 	var thumbnail := _prepare_photo_thumbnail(original)
 	if photo_frames.size() >= Progress.MAX_GAME_PHOTO_FRAMES:
 		photo_frames.pop_front()
