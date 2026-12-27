@@ -640,7 +640,7 @@ func _take_one(event: Dictionary) -> void:
 			hurt = 1.0 if event.heavy else 0.7
 			split = 0.6
 			bits.sparks(at, way, 10, Color("#ff6a50"), 7.0)
-			hero_view.hit(2.6, Color("#ff5a48"), way)
+			hero_view.hit(2.6, Color("#ff9470"), way)
 			shake(0.7 if event.heavy else 0.4, way)
 			_sound("hurt_heavy" if event.heavy else "hurt", at)
 		"grabbed": _sound("grab", at)

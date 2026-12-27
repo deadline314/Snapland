@@ -8,6 +8,7 @@ const Sheets = preload("res://game/combat/stage/sprite_sheets.gd")
 const HeroMoves = preload("res://game/combat/data/hero_moves.gd")
 const FIGHTER = preload("res://game/combat/stage/fighter.gdshader")
 const ECHO = preload("res://game/combat/stage/floor_echo.gdshader")
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const State = Actor.State
 ## The camera looks down a little; standing sprites are stretched back to square pixels.
 const UPRIGHT := 1.064
@@ -36,6 +37,8 @@ var pool: ShaderMaterial
 var frame := 0
 var flash := 0.0
 var flash_color := Color.WHITE
+## Which side of the screen the last blow came from.
+var struck := 1.0
 ## The crown, in metres to the right of the soles; a blow throws it back.
 var lean := 0.0
 var lean_speed := 0.0
@@ -128,7 +131,8 @@ func release() -> void:
 
 ## Thrown back by a blow that travels `way`; the soles stay where they are.
 func hit(strength: float, color: Color, way := 0.0) -> void:
-	flash = 0.45 if calm else 0.9
+	flash = 0.4 if CameraFlash.soft(calm) else 1.0
+	struck = -signf(way) if way != 0.0 else float(actor.facing)
 	flash_color = color
 	lean_speed = strength * RECOIL * (signf(way) if way != 0.0 else -float(actor.facing)) * (0.4 if calm else 1.0)
 
@@ -184,7 +188,8 @@ func present(alpha: float, delta: float, clock: float) -> void:
 	skin.set_shader_parameter("flip", flip)
 	skin.set_shader_parameter("base", Vector3(at.x, 0, at.z))
 	skin.set_shader_parameter("clock", clock)
-	skin.set_shader_parameter("flash", Color(flash_color, clampf(flash, 0.0, 1.0)))
+	skin.set_shader_parameter("blow", Color(flash_color, clampf(flash, 0.0, 1.0)))
+	skin.set_shader_parameter("blow_side", struck)
 	skin.set_shader_parameter("mono", _mono)
 	skin.set_shader_parameter("aura", _aura(clock))
 	skin.set_shader_parameter("glitch", 1.0 if actor.fake else 0.0)

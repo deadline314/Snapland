@@ -11,6 +11,10 @@ uniform vec4 cell = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float flip = 0.0;
 uniform vec2 texel = vec2(0.001);
 uniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+// The light of a blow: its colour and strength, and the side of the screen it
+// comes from. It falls on the painting; it never covers it.
+uniform vec4 blow : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+uniform float blow_side = 1.0;
 // Photograph look while frozen by the shutter.
 uniform float mono = 0.0;
 uniform vec4 aura : source_color = vec4(0.0);
@@ -75,7 +79,19 @@ void fragment() {
 		lit = mix(lit, c.rgb * 1.7, max(red, cyan));
 		float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
 		lit = mix(lit, vec3(0.74, 0.88, 1.0) * (0.2 + smoothstep(0.02, 0.62, grey) * 1.15), mono);
-		// Overexposed, not erased: the drawing stays readable through a hit.
+		if (blow.a > 0.01) {
+			// The edge that faces the blow burns, the half behind it is lit, the
+			// far half keeps its own colours.
+			float near = clamp(0.5 + blow_side * (world.x - base.x) * 1.1, 0.0, 1.0);
+			vec2 reach = vec2(blow_side * side, 0.0) * step_uv;
+			float open_near = 1.0 - pick(at + reach * 2.0).a;
+			float open_far = 1.0 - pick(at + reach * 4.0).a;
+			float open_top = 1.0 - pick(at + vec2(reach.x * 2.0, -step_uv.y * 3.0)).a;
+			float edge = max(step(0.5, open_near), max(step(0.5, open_far), step(0.5, open_top)) * 0.6) * (0.35 + 0.65 * near);
+			lit *= 1.0 + 0.55 * blow.a * near;
+			lit += blow.rgb * blow.a * (edge * 2.1 + near * near * (0.09 + c.rgb * 1.0));
+		}
+		// Only the after-images of a dash are one flat colour.
 		ALBEDO = mix(lit, flash.rgb * (0.30 + smoothstep(0.02, 0.5, grey) * 1.3), flash.a);
 	}
 	if (fade < 0.999 && hash21(floor(at / step_uv / 2.0)) > fade) discard;

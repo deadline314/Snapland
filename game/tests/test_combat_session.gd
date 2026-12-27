@@ -11,6 +11,7 @@ const Model = preload("res://game/combat/combat_model.gd")
 const FighterView = preload("res://game/combat/stage/fighter_view.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
 const BossWords = preload("res://game/combat/data/boss_words.gd")
+const CameraFlash = preload("res://game/ui/camera_flash.gd")
 const State = preload("res://game/combat/combat_actor.gd").State
 const ArenaSet = preload("res://game/combat/stage/arena_set.gd")
 
@@ -62,6 +63,7 @@ func _run() -> void:
 	_check_blows_bend_a_body()
 	_check_carried()
 	await _check_boss_turn()
+	_check_blow_light()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -326,3 +328,26 @@ func _check_boss_turn() -> void:
 	fight.queue_free()
 	outcomes.clear()
 	await process_frame
+
+
+## The light of a blow comes from where the blow came from, never paints the
+## whole body in one colour, and is weaker with the gentle flash.
+func _check_blow_light() -> void:
+	for kind: String in ["hero_night", "usher"]:
+		var view := _picture(kind)
+		for way: float in [1.0, -1.0]:
+			view.hit(2.0, Color.WHITE, way)
+			view.present(1.0, 1.0 / 60.0, 0.0)
+			check(float(view.skin.get_shader_parameter("blow_side")) == -way, "%s is lit from the side of the blow" % kind)
+			var flat: Variant = view.skin.get_shader_parameter("flash")
+			check(flat == null or (flat as Color).a == 0.0, "%s is not painted over" % kind)
+		var bright: float = (view.skin.get_shader_parameter("blow") as Color).a
+		CameraFlash.set_soft(true)
+		view.hit(2.0, Color.WHITE, 1.0)
+		view.present(1.0, 1.0 / 60.0, 0.0)
+		CameraFlash.set_soft(false)
+		var gentle: float = (view.skin.get_shader_parameter("blow") as Color).a
+		check(bright > 0.8 and gentle > 0.1 and gentle < bright * 0.5, "%s: a gentle flash is gentler here too (%.2f, %.2f)" % [kind, bright, gentle])
+		for index in range(40): view.present(1.0, 1.0 / 60.0, 0.0)
+		check((view.skin.get_shader_parameter("blow") as Color).a == 0.0, "%s: and it is over soon" % kind)
+		_drop(view)
