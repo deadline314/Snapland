@@ -50,6 +50,10 @@ DARK = 0.36
 
 # The player's outline is this navy, and a pixel thicker than the painter's.
 RIM = (14, 14, 38)
+# In the passing step: share of the height between the shoes, and how high the back one is.
+FEET_TOGETHER, FOOT_LIFT = 0.1, 0.025
+# Columns a leg may move from one row to the next before it looks torn.
+STEEPEST = 0.75
 
 
 def outlined(cell: Image.Image) -> Image.Image:
@@ -59,6 +63,51 @@ def outlined(cell: Image.Image) -> Image.Image:
     rim = ndimage.binary_dilation(solid) & ~solid
     art[rim] = (*RIM, 255)
     return Image.fromarray(art)
+
+
+def passing(cell: Image.Image) -> Image.Image:
+    """The step in between, with one leg going past the other. The painter leaves both far
+    apart; each leg is moved inwards from the hip as it is, its shoe whole."""
+    art = np.asarray(cell).copy()
+    tall = art.shape[0]
+
+    def between(row: int) -> tuple[int, int] | None:
+        """The widest gap in this row, as first and last empty column."""
+        filled = np.where(art[row, :, 3] > 0)[0]
+        if len(filled) < 2:
+            return None
+        wide = int(np.argmax(np.diff(filled)))
+        return (int(filled[wide]) + 1, int(filled[wide + 1])) if filled[wide + 1] - filled[wide] > 2 else None
+
+    ankle = round(tall * 0.9)
+    if between(ankle) is None:
+        return cell
+    fork = ankle
+    while fork > tall * 0.62 and between(fork - 1):
+        fork -= 1
+    # Two legs below the fork, each in one piece.
+    parts, count = ndimage.label(art[fork:, :, 3] > 0, structure=np.ones((3, 3)))
+    sizes = ndimage.sum_labels(parts > 0, parts, np.arange(1, count + 1))
+    if count < 2:
+        return cell
+    centre = lambda leg: np.where((parts == leg)[ankle - fork:].any(axis=0))[0].mean()  # noqa: E731
+    legs = [int(leg) + 1 for leg in np.argsort(sizes)[::-1][:2] if (parts == leg + 1)[ankle - fork:].any()]
+    if len(legs) < 2:
+        return cell
+    legs.sort(key=centre)
+    room = ankle - fork
+    move = min((centre(legs[1]) - centre(legs[0]) - tall * FEET_TOGETHER) / 2, room * STEEPEST)
+    if move < 2:
+        return cell
+    out = art.copy()
+    for leg in legs:
+        out[fork:][parts == leg] = 0
+    for leg, way in zip(legs, (1, -1)):
+        rows, columns = np.where(parts == leg)
+        share = np.minimum(1.0, (rows + 1) / room)
+        lift = np.rint(tall * FOOT_LIFT * share * min(1.0, move / 10)).astype(int) if way > 0 else 0
+        out[fork + rows - lift, columns + np.rint(move * share).astype(int) * way] = art[fork + rows, columns]
+    return Image.fromarray(out)
 
 
 def body_parts(cloth: np.ndarray, hue: np.ndarray, high: np.ndarray, art: np.ndarray) -> np.ndarray:
@@ -160,6 +209,7 @@ def pack(look: str, height: float, masters: Path, density: float) -> dict:
     people = dict(zip(NAMES, people_in(master)))
     tall = np.ptp(np.where(people["look"][..., 3] > 0)[0]) + 1
     cells = {name: outlined(shrink(art, (height * density - 2) / tall)) for name, art in people.items()}
+    cells["pass"] = passing(cells["pass"])
     width = sum(cell.width + GAP for cell in cells.values()) + GAP
     sheet = Image.new("RGBA", (width, max(cell.height for cell in cells.values()) + GAP * 2))
     regions, x = {}, GAP

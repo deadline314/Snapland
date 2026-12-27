@@ -28,7 +28,9 @@ import urllib.error
 import urllib.request
 import uuid
 
-HOST = "http://127.0.0.1:8188"
+# Not ComfyUI's usual 8188: Windows reserves blocks of ports around it on some days.
+PORT = os.environ.get("COMFYUI_PORT", "18188")
+HOST = f"http://127.0.0.1:{PORT}"
 COMFY = Path(os.environ.get("COMFYUI_DIR", "C:/ComfyUI"))
 UNET = "qwen-image-2.1-UC-int8_convrot.safetensors"
 CLIP = "qwen3vl_8b_int8_convrot.safetensors"
@@ -66,7 +68,7 @@ def start(cache: Path) -> None:
         (cache / folder).mkdir(exist_ok=True)
     with (cache / "comfy.log").open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
-            [str(python), "main.py", "--listen", "127.0.0.1", "--port", "8188", "--disable-auto-launch",
+            [str(python), "main.py", "--listen", "127.0.0.1", "--port", PORT, "--disable-auto-launch",
              "--output-directory", str(cache / "comfy-out"), "--temp-directory", str(cache / "comfy-temp"),
              *os.environ.get("COMFYUI_FLAGS", "--reserve-vram 1.5 --cache-lru 400").split()],
             cwd=COMFY, stdout=log, stderr=subprocess.STDOUT, creationflags=SERVER_FLAGS)
