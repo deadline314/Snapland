@@ -51,7 +51,7 @@ const EMBEDDED_BASE_SOURCES := {
 	"settings.text_speed": "對話文字速度",
 	"settings.play.title": "遊玩方式",
 	"settings.display.title": "螢幕與畫質",
-	"settings.assist": "輔助：時間和判定放寬，拍貼一樣會給",
+	"settings.assist": "輔助：時間變多，也比較好過關，一樣有拍貼",
 	"settings.reduced_motion": "降低動態：水波和裝飾不會動",
 	"settings.pad_rumble": "手把震動：拍照、蓋章和打架的時候會震",
 	"settings.roaming_thief": "怪盜：園區裡偶爾會遇到",

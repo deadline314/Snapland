@@ -110,7 +110,7 @@ func _check_planning_cards(view: Control) -> void:
 	model.reset(false)
 	model.step(0.1)
 	view.present_traffic(model.snapshot(), model.elapsed, false, "noon")
-	_expect(view.forecast_texts()[0].contains("橫向 2 人") and view.crossing_text().contains("可以馬上放行"), "opening board announces the first arrival and a free crossing")
+	_expect(view.forecast_texts()[0].contains("橫向 2 人") and view.crossing_text().contains("現在就可以放行"), "opening board announces the first arrival and a free crossing")
 	model.step(0.85)
 	model.request_lane(0)
 	model.step(3.61)

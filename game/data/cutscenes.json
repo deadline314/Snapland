@@ -81,7 +81,7 @@
         ]},
         {"note": "船靠岸，廣播還在唸同一句話", "seconds": 6.2, "enter": "fade", "look": [[3.0, 2.0, 24], [1.5, 2.4, 14]], "yaw": [8, 2], "pitch": [11, 17], "away": [42, 38], "height": [17, 15], "cues": [
           {"leave": ["me"], "walker": true},
-          {"at": 0.6, "say": {"who": "阿浪", "text": "今天也是美好的一天。……船靠岸了，行李請自己拿，請人搬要收費。", "seconds": 5.2}}
+          {"at": 0.6, "say": {"who": "阿浪", "text": "今天也是美好的一天。船靠岸了，行李請自己拿，請人搬要收費。", "seconds": 5.2}}
         ]},
         {"note": "票票看員工證", "seconds": 7.0, "ease": "none", "look": [-3.1, 1.5, 5.2], "yaw": [-5, 2], "pitch": [10, 9], "away": [8.2, 7.2], "height": [4.9, 4.1], "cues": [
           {"cast": [{"id": "host", "who": "ticket", "at": [-3.1, 0, 5.2], "pose": "idle"}]},
@@ -261,7 +261,7 @@
           {"at": 0.1, "sfx": "wave_start"}
         ]},
         {"note": "往後拉：天空是布，太陽是燈", "seconds": 3.6, "ease": "both", "look": [[-9.4, 3.2, -13], [2, 3.8, -10]], "yaw": [0, -10], "pitch": [2, 9], "away": [10, 44], "height": [5, 19], "cues": [
-          {"at": 0.3, "say": {"who": "阿浪", "text": "今天也是大晴天。……那個太陽是燈啦，不會曬黑。", "seconds": 3.8}}
+          {"at": 0.3, "say": {"who": "阿浪", "text": "今天也是大晴天。不過那個太陽是燈啦，不會曬黑。", "seconds": 3.8}}
         ]},
         {"note": "小火車從黑水上開過去", "seconds": 2.6, "around": "cinema_train", "ease": "none", "look": [[-2, 1.6, 0], [3, 1.6, 1]], "yaw": [12, 4], "pitch": [7, 7], "away": [18, 17], "height": [8, 7.4], "cues": [
           {"rides": {"cinema_train": {"power": 1, "crowd": 1, "clock": 1.0}}},

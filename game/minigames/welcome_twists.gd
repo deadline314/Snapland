@@ -20,7 +20,7 @@ const RULES := {
 	"balloon_delivery": "第三封會開始漏氣，急件越快送到，加的錢越多。",
 	"kite_rings": "衝刺撐滿半秒再穿過環，那個環算兩倍。",
 	"fountain_timing": "前兩跳都完美的話，第三跳也完美會再加 300。",
-	"crowd_traffic": "綠燈剩 0.3 秒時換邊，不用等紅燈，加 30。",
+	"crowd_traffic": "綠燈剩 0.3 秒的時候換邊，會加 30 分。",
 	"hat_catching": "帽子快碰到手的時候才伸手，會加 40。",
 	"ribbon_rhythm": "連續三拍精準就會關燈，之後精準的都算兩倍。",
 	"flower_pipes": "水錶會越跳越快，接通的時候剩多少就拿多少。",

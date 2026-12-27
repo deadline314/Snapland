@@ -16,7 +16,7 @@ var _clearing := false
 
 
 func _init() -> void:
-	verb = "按住找星星枕頭，放開定住，再按一下拍！"
+	verb = "按住去找星星枕頭，放開以後再按一下就拍！"
 	hint = [["空白 / A", "按住看，放開再按一下拍"], ["← →", "選窗戶"]]
 	participation_buttons = [&"action", &"left", &"right"]
 	thresholds = [960, 1230, 1430]

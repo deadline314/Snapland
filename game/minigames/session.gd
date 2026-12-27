@@ -1184,7 +1184,7 @@ func _base_rule_text() -> String:
 	match mode:
 		"balloon_delivery": return "每送到一站 +150。撞到海膽或衝過頭不會扣分，但是會算一次失誤。三站都在時間內送到才算過關；沒有開輔助，也沒有失誤，才會送小惡魔拍貼。"
 		"kite_rings": return "穿過正中間 +100、擦到邊 +60，沒穿到或斷線不會加分。五個環都穿過才算過關；沒有開輔助，五個環都穿過正中間，也沒有用到救援，才會送小惡魔拍貼。"
-		"fountain_timing": return "跳三次，總共 0–900 分。每一次完美 ±70ms +300、準確 ±160ms +200、踩中 ±220ms +100，超過這個範圍或沒有跳，就是錯過，0 分。開輔助會放寬成 ±110／240／340ms。沒有跟著節奏亂跳會滑一下，要過一下子才能再跳。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
+		"fountain_timing": return "跳三次，總共 0–900 分。水柱最高的時候跳是完美 +300，差一點點是準確 +200，再差一點是踩中 +100，沒有跳到就是 0 分。開輔助會比較好跳中。沒有跟著節奏亂跳會滑一下，要過一下子才能再跳。三次都跳中才算過關；沒有開輔助，三次又都是完美，才會送小惡魔拍貼。"
 		"crowd_traffic": return "每一隊安全通過 +50。等不到 2.2 秒就開始過路 +20、不到 4.4 秒 +10，救援隊來得及通過再 +50。六隊都安全通過才算過關；沒有開輔助，沒有隊伍改道，而且總分至少 430，才會送小惡魔拍貼。"
 		"hat_catching": return HatRescueModelScript.score_rule_text()
 		"ribbon_rhythm": return RibbonRhythmModelScript.score_rule_text()
@@ -2219,7 +2219,7 @@ func _press_action() -> void:
 				return
 			if phase < fountain_slip_until:
 				fountain_slip_until = phase + FountainJumpModelScript.SLIP_SECONDS
-				_feedback("剛剛太早跳，你滑了一下，還沒站穩", BLUE, "滑了一下！")
+				_feedback("你剛剛太早跳，滑了一下還沒站穩", BLUE, "滑了一下！")
 				return
 			_resolve_fountain_jump(error)
 

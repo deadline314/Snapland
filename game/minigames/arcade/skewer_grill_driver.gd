@@ -32,7 +32,7 @@ var _next_free := 0.0
 
 
 func _init() -> void:
-	verb = "顧好三支串，按一次翻面，再按上桌"
+	verb = "烤串按一下會翻面，再按一下就端上桌"
 	hint = [["← ↑ →", "翻面，再按就上桌"], ["越焦越貴", "整支黑掉就沒了"]]
 	round_seconds = 50.0
 	thresholds = [400, 1000, 1800]

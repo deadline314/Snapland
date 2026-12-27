@@ -43,7 +43,7 @@
     "settings.ambience_volume": {"source": "環境聲", "text": "環境聲"},
     "settings.text_speed": {"source": "對話文字速度", "text": "對話文字速度"},
     "settings.play.title": {"source": "遊玩方式", "text": "遊玩方式"},
-    "settings.assist": {"source": "輔助：時間和判定放寬，拍貼一樣會給", "text": "輔助：時間和判定放寬，拍貼一樣會給"},
+    "settings.assist": {"source": "輔助：時間變多，也比較好過關，一樣有拍貼", "text": "輔助：時間變多，也比較好過關，一樣有拍貼"},
     "settings.reduced_motion": {"source": "降低動態：水波和裝飾不會動", "text": "降低動態：水波和裝飾不會動"},
     "settings.soft_flash": {"source": "閃光柔和一點：拍照的時候畫面不會整個變白", "text": "閃光柔和一點：拍照的時候畫面不會整個變白"},
     "settings.pad_rumble": {"source": "手把震動：拍照、蓋章和打架的時候會震", "text": "手把震動：拍照、蓋章和打架的時候會震"},

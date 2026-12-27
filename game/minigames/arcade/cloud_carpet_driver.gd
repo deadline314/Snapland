@@ -16,7 +16,7 @@ var _sway := 0.0
 
 
 func _init() -> void:
-	verb = "等雲毯夠長，搭得到島上，就放手"
+	verb = "等雲毯長到對面的島，就可以放手"
 	hint = [["按住空白鍵", "捲出雲毯"], ["放開", "讓它落下"]]
 	round_seconds = 42.0
 	thresholds = [40, 105, 170]

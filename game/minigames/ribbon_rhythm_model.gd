@@ -289,7 +289,7 @@ func _finish_if_complete() -> void:
 	phase = "complete"
 	success = correct_count >= ORDINARY_SUCCESS_HITS
 	devil_success = success and precise_count == gestures.size() and error_count == 0 and not assisted
-	last_event = "八拍都跳完了，謝幕" if success else "八拍跳完了，再試一次，把節奏跟好"
+	last_event = "八拍都跳完了，謝幕" if success else "八拍跳完了，可是有幾拍沒有跟到，再試一次吧"
 	if devil_success:
 		last_event += "｜八拍全部精準"
 
