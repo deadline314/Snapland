@@ -43,6 +43,7 @@ func _init() -> void:
 	_check_nothing_unfair()
 	_check_refits_do_what_they_say()
 	_check_one_button_beats_no_boss()
+	_check_reach_is_drawn()
 	if failures.is_empty(): print("COMBAT MODEL PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -686,3 +687,25 @@ func _mash(model: Model, verb: String) -> void:
 	elif model.tick % 8 == 0 and model.hero.state != State.CHARGE:
 		model.press("light" if verb == "light" else "heavy")
 		model.heavy_held = verb == "charge"
+
+
+## No blow lands further out than the arm, stick or fist in its picture.
+func _check_reach_is_drawn() -> void:
+	for kind: String in Enemies.BODIES:
+		var file := "res://assets/combat/%s" % kind
+		if not FileAccess.file_exists(file + ".json"): continue
+		var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file + ".json"))
+		var art := Image.load_from_file(ProjectSettings.globalize_path(file + ".webp"))
+		if art == null: continue
+		var body: Dictionary = Enemies.BODIES[kind]
+		var ids: Array = body.attacks.duplicate()
+		for stage: String in body.get("later", {}): ids.append_array(body.later[stage])
+		for id: String in ids:
+			var data: Dictionary = Enemies.ATTACKS[id]
+			if not data.has("reach") or not data.kind in ["strike", "lunge", "grab"]: continue
+			var far := 0.0
+			for index: float in sheet.poses.get(data.get("pose", "attack"), sheet.poses.idle):
+				var cell := Rect2i(int(index) % int(sheet.columns) * int(sheet.cell[0]), int(index) / int(sheet.columns) * int(sheet.cell[1]), int(sheet.cell[0]), int(sheet.cell[1]))
+				var used := art.get_region(cell).get_used_rect()
+				far = maxf(far, (used.end.x - float(sheet.feet[0]) if sheet.get("faces", "right") == "right" else float(sheet.feet[0]) - used.position.x) / float(sheet.pixels_per_metre))
+			check(float(data.reach[1]) <= far + 0.25, "%s: %s reaches %.2f m, but its picture ends at %.2f" % [kind, id, data.reach[1], far])

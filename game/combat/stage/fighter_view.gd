@@ -348,12 +348,16 @@ func foe_frame(clock: float) -> int:
 		State.WARN:
 			var special := str(attack.get("pose", "attack"))
 			if special.begins_with("special") and sheet.has(special): return sheet.at(special, clampf(actor.warn_share() * 0.5, 0.0, 0.49))
+			# The arm starts out just before the blow, so that it is there when it lands.
+			var swing := str(attack.get("pose", "attack"))
+			if actor.warn_left() <= 4 and sheet.frames(swing).size() > 2 and attack.get("kind", "") != "feint": return sheet.at(swing, 0.0)
 			return sheet.at("telegraph", 0.0 if actor.warn_share() < 0.55 else 0.99)
 		State.ATTACK:
 			var pose := str(attack.get("pose", "attack"))
 			if not sheet.has(pose): pose = "attack"
 			var share := clampf(float(t) / float(maxi(1, mini(int(attack.get("active", 8)), 20))), 0.0, 0.99)
 			if pose.begins_with("special"): return sheet.at(pose, 0.5 + share * 0.49)
+			if sheet.frames(pose).size() > 2: return int(sheet.frames(pose)[1])
 			return sheet.at(pose, share * 0.66)
 		State.RECOVER:
 			if attack.is_empty(): return sheet.at("phase", fmod(float(t) / 24.0, 1.0)) if sheet.has("phase") else _loop("idle", clock, 6.0)
