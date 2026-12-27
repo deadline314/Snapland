@@ -234,7 +234,7 @@ func _test_assisted_eligibility_and_qualification() -> void:
 		_press_key(standard)
 	standard._process(standard.fountain_finish_at - standard.phase)
 	var ordinary_text := str(standard.score_summary().get("qualification_text", ""))
-	_expect(standard.won and not standard.devil_won and ordinary_text.contains("這次完美 2 / 3"), "ordinary result states the actual perfect count needed for devil")
+	_expect(standard.won and not standard.devil_won and ordinary_text.contains("這次有 2 / 3 次"), "ordinary result states the actual perfect count needed for devil")
 	standard.queue_free()
 	var missed := _new(false)
 	missed._process(FountainModel.last_deadline(missed._fountain_hit_tolerance()) + 0.05)

@@ -1147,9 +1147,9 @@ func score_summary() -> Dictionary:
 		elif assisted:
 			summary["qualification_text"] = "三次都有跳中，這次過關了。因為有開輔助，所以沒有小惡魔拍貼（這次完美 %d / 3）。" % perfect_count
 		elif devil_won:
-			summary["qualification_text"] = "三次都在 ±70ms 內完美起跳，可以拿小惡魔拍貼。"
+			summary["qualification_text"] = "三次都剛好在水柱最高的時候跳，可以拿小惡魔拍貼。"
 		else:
-			summary["qualification_text"] = "三次都有跳中，這次過關了。要拿小惡魔拍貼，不能開輔助，三次都要完美（±70ms），這次完美 %d / 3。" % perfect_count
+			summary["qualification_text"] = "三次都有跳中，這次過關了。要拿小惡魔拍貼，不能開輔助，三次都要剛好在水柱最高的時候跳，這次有 %d / 3 次。" % perfect_count
 	if mode == "balloon_delivery" and ended and not practice_mode:
 		if not won:
 			summary["qualification_text"] = "三站都要在時間內送到才算過關（這次 %d / 3）。沒有開輔助，也沒有失誤，會再送你小惡魔拍貼。" % balloon_delivery_index
