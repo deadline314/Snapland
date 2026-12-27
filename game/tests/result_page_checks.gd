@@ -5,6 +5,7 @@ const Catalog := preload("res://game/core/game_catalog.gd")
 const ParkVariety := preload("res://game/core/park_variety.gd")
 const HintLine := preload("res://game/ui/hint_line.gd")
 const Paper := preload("res://game/ui/paper_ui.gd")
+const CalmPicks := preload("res://game/tests/calm_daily_picks.gd")
 
 const ROWS := [{"label": "命中：第 1 環・中心穿環", "amount": 100}, {"label": "連續加分", "amount": 20}, {"label": "回合節奏", "amount": 30}, {"label": "完成獎勵", "amount": 40}, {"label": "準確操作", "amount": 50}, {"label": "失誤", "amount": 0, "count": 1, "progress_only": true}]
 
@@ -23,7 +24,10 @@ static func open(main: Node, case: String, thumbs: Array[Image], originals: Arra
 	if case == "full":
 		for pick: String in main._daily_picks():
 			if bool(main._definition(pick).get("arcade", false)): id = pick
-	elif case == "rows": id = "game-001"
+	else:
+		# On some days the booth is one of today's picks: its extra line belongs to "full" only.
+		CalmPicks.settle(Progress)
+		if case == "rows": id = "game-001"
 	var count: int = {"one": 1, "two": 2, "three": 3, "miss": 0, "practice": 0}.get(case, 4)
 	var photo := str(Catalog.identity(id).get("photo_id", ""))
 	Progress.photos.erase(photo)
