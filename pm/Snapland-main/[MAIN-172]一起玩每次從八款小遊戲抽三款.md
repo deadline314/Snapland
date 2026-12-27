@@ -57,4 +57,4 @@
 
 ## 截圖
 
-![八款小遊戲](images/MAIN-172-八款小遊戲.png)
+![八款小遊戲](images/MAIN-172-eight-games.png)

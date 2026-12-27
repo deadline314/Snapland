@@ -46,4 +46,4 @@
 
 ## 截圖
 
-![自己的主角](images/MAIN-173-自己的主角.png)
+![自己的主角](images/MAIN-173-own-hero.png)
