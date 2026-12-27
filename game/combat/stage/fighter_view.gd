@@ -16,6 +16,8 @@ const RECOIL := 3.4
 ## Seconds to turn round: the head first, the feet last. Whoever decides, aims
 ## and is hit already faces the other way; only the picture takes its time.
 const TURN := 0.13
+## The middle of the top of the case a porter holds out, from between his feet.
+const CASE := Vector2(1.55, 1.5)
 const ECHO_SIZE := Vector2(6.0, 4.4)
 
 static var _quad: QuadMesh
@@ -49,6 +51,10 @@ var _across := -1.0
 var _faced := 1
 var _turned := 1.0
 var _seen := 0.0
+## Who has scooped him up, and how far he is up there.
+var carrier: Actor
+var _carried := 0.0
+var _seat := Vector3.ZERO
 var _mono := 0.0
 var _spawn := 0.0
 
@@ -98,6 +104,8 @@ func bind(who: Actor, sheet_id: String) -> void:
 	dip = 0.0
 	dip_speed = 0.0
 	_faced = who.facing
+	carrier = null
+	_carried = 0.0
 	_turned = 1.0
 	_mono = 0.0
 	_spawn = 0.0
@@ -132,7 +140,7 @@ func chest() -> Vector3:
 
 func present(alpha: float, delta: float, clock: float) -> void:
 	if actor == null: return
-	var at := actor.last.lerp(actor.pos, alpha)
+	var at := actor.last.lerp(actor.pos, alpha) + _lift(delta)
 	_walk(at)
 	_seen += delta
 	_spawn = minf(1.0, _spawn + delta * 3.0)
@@ -235,6 +243,14 @@ func _set_body(part: StringName, value: Variant) -> void:
 	for material: ShaderMaterial in [skin, shade, pool]: material.set_shader_parameter(part, value)
 
 
+## A porter carries whoever he has caught on top of his suitcase, like luggage:
+## on his back, legs forward. Only the picture; the simulation keeps him in front.
+func _lift(delta: float) -> Vector3:
+	_carried = move_toward(_carried, 1.0 if carrier != null else 0.0, delta * (9.0 if carrier != null else 6.0))
+	if carrier != null: _seat = Vector3(carrier.facing * (CASE.x - 0.37), CASE.y - 0.47, 0.02) - Vector3(carrier.facing * 0.9, 0.55, 0.06)
+	return _seat * smoothstep(0.0, 1.0, _carried)
+
+
 func _echo_params(material: ShaderMaterial, plane: Vector4, depth: float, rect: Vector4, flip: float) -> void:
 	material.set_shader_parameter("plane", plane)
 	material.set_shader_parameter("plane_z", depth)
@@ -291,8 +307,12 @@ func hero_frame(clock: float) -> int:
 				return int(drop[mini(1, drop.size() - 1)]) if not actor.landed else int(drop[drop.size() - 1])
 			return _strike(str(move.pose), t, int(move.startup), active, int(move.recovery))
 		State.DODGE: return sheet.at("dodge", float(t) / 16.0)
-		State.HURT, State.HELD: return sheet.at("hurt", 0.0 if t < 8 else 0.99)
-		State.AIR: return sheet.at("hurt", 0.99) if actor.hp <= 0.0 or actor.iframes > 0 or absf(actor.vel.x) > 2.0 else sheet.at("air_light", 0.0)
+		State.HURT: return sheet.at("hurt", 0.0 if t < 8 else 0.99)
+		State.HELD: return sheet.at("hurt", 0.0) if _carried < 0.5 else sheet.at("down", 0.0)
+		State.AIR:
+			if actor.hp > 0.0 and actor.iframes <= 0 and absf(actor.vel.x) <= 2.0: return sheet.at("air_light", 0.0)
+			# Knocked off his feet: bent back while the blow still lifts him, then flat.
+			return sheet.at("hurt", 0.0) if actor.vel.y > 3.6 and _carried <= 0.0 else sheet.at("down", 0.0)
 		State.DOWN: return sheet.at("down", 0.0 if t < 7 else 0.99)
 		State.RISE: return sheet.at("rise", 0.0)
 		State.FINISH:

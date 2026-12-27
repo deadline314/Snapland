@@ -58,6 +58,7 @@ func _run() -> void:
 	await _check_last_lesson()
 	_check_steps()
 	_check_blows_bend_a_body()
+	_check_carried()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -262,3 +263,18 @@ func _check_blows_bend_a_body() -> void:
 	view.present(1.0, 1.0 / 60.0, 1.0)
 	check(float(view.skin.get_shader_parameter("body_dip")) > 0.0, "the knees take a landing")
 	_drop(view)
+
+
+## Whoever a porter has caught lies on his suitcase; nobody hangs in front of it.
+func _check_carried() -> void:
+	var porter := _picture("porter")
+	var hero := _picture("hero_night")
+	hero.actor.set_state(State.HELD)
+	hero.actor.pos = Vector3(0.9, 0.55, 0.06)
+	hero.actor.last = hero.actor.pos
+	hero.carrier = porter.actor
+	for index in range(20): hero.present(1.0, 1.0 / 60.0, index / 60.0)
+	check(hero.frame in hero.sheet.frames("down"), "he is on his back, not on his feet")
+	check(hero._drawn.y > 0.9 and hero._drawn.x > 1.0, "and up on the case: %s" % hero._drawn)
+	_drop(hero)
+	_drop(porter)

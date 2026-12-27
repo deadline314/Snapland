@@ -211,6 +211,7 @@ func present(alpha: float, delta: float, real: float) -> void:
 	_sync_views()
 	bits.advance(clock)
 	arena.advance(clock)
+	hero_view.carrier = _porter()
 	for view in views: view.present(alpha, delta, clock)
 	trails.advance(delta, alpha)
 	wrecks.advance(delta)
@@ -232,6 +233,14 @@ func present(alpha: float, delta: float, real: float) -> void:
 			_punch_goal = 0.0
 			_bars_goal = 0.0
 	_place_camera(real)
+
+
+## Whoever is holding the hero up right now, or null.
+func _porter() -> Actor:
+	if model.hero.state != State.HELD: return null
+	for foe: Actor in model.foes:
+		if foe.state == State.ATTACK and foe.attack.get("kind", "") == "grab": return foe
+	return null
 
 
 func _wanted_focus() -> float:
