@@ -57,6 +57,7 @@ func _run() -> void:
 	_check(is_equal_approx(pool.get_shader_parameter("clock"), frozen), "holding still freezes the reflections")
 	_check_plan()
 	_check_sites()
+	_check_playbill()
 	_check_reach(false, World.ENTRY)
 	_check_reach(true, World.DOWN_ARRIVAL)
 	var audit := SceneStandards.audit(_world, "theatre")
@@ -177,6 +178,18 @@ func _check_plan() -> void:
 ## Eight stand sites, four backstage and four in the stage's wings, wholly on
 ## their floors, clear of each other, the slopes, the landmarks and every
 ## interaction point; empty ones show a tag and are not interactive.
+## The notice at the bridge says something to whoever comes over from the island (ART-187).
+func _check_playbill() -> void:
+	var home: Vector3 = _world.player.position
+	var bill: Label3D = _world._scenery.playbill
+	_world.player.global_position = bill.global_position + Vector3(0.6, -1.4, 1.3)
+	_world.camera.global_position = _world.player.global_position + Vector3(3.5, 16.5, 25.0)
+	_world.camera.look_at(_world.player.global_position + Vector3.UP)
+	_world._update_district_label_visibility()
+	_check(bill.visible and not bill.text.is_empty(), "the playbill at the bridge can be read")
+	_world.player.position = home
+
+
 func _check_sites() -> void:
 	_check(World.STAND_SITES.size() == 8, "eight stand sites are kept for the theatre's short games")
 	var per_area := {}

@@ -588,8 +588,3 @@ func map_snapshot() -> Dictionary:
 		paths.append({"a": Vector2(strip.position.x, strip.get_center().y), "b": Vector2(strip.end.x, strip.get_center().y), "width": strip.size.y, "kind": "bridge"})
 	return {"bounds": BOUNDS if below else ISLET_PLAN, "land": land, "areas": areas, "links": paths, "points": stops, "sites": sites,
 		"player": at, "area": _area_at_position(at), "below": below, "region": "theatre"}
-
-
-## Every sign in the vault is painted on the set; none fades with distance.
-func _update_district_label_visibility() -> void:
-	pass

@@ -24,6 +24,8 @@ const DISTRICT_BUDGETS := {
 	"circus": {"nodes": 431, "drawn": 270, "casters": 145, "vertices": 181000},
 }
 const GRID := 0.5
+## The factory's games are machines on the floor, without a board.
+const WITHOUT_BOARDS := ["candy"]
 const REACH := 2.0
 
 var failures: Array[String] = []
@@ -51,6 +53,7 @@ func _run() -> void:
 	_check_shut_edges(world, host)
 	_check_reach(world, host)
 	_check_mechanics(world, host)
+	_check_stand_names(world, host)
 	_check_blend(world, host)
 	_check_streaming(world, host)
 	_check_saved_position(world, host)
@@ -67,6 +70,31 @@ func _run() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		failures.append(message)
+
+## Whoever stands in front of a stand reads its name on the board, in every
+## district: one that keeps its lettering switched off leaves blank boards (ART-187).
+func _check_stand_names(world: Node3D, host: Node) -> void:
+	var home: Vector3 = world.player.global_position
+	for region: String in DistrictSites.regions():
+		var district: Node3D = host.ensure(region)
+		if district == null: continue
+		var boards: Array = district.find_children("*", "Label3D", true, false).filter(func(label: Node) -> bool: return label.has_meta(&"stand_sign"))
+		_check(boards.size() >= 8 or region in WITHOUT_BOARDS, "%s has names over its stands, %d" % [region, boards.size()])
+		for board: Label3D in boards:
+			world.player.global_position = _nearest_point(world, region, board.global_position)
+			# The theatre shows the floor the walker is on.
+			district._process(0.0)
+			world._update_district_label_visibility()
+			_check(board.is_visible_in_tree() and not board.text.strip_edges().is_empty(), "%s: the board '%s' is blank to somebody in front of it" % [region, board.text])
+	world.player.global_position = home
+	host.track(home, 1.0)
+	world._update_district_label_visibility()
+
+func _nearest_point(world: Node3D, region: String, board: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for point: Dictionary in world.points:
+		if str(point.get("region", "")) == region and (best == Vector3.INF or best.distance_to(board) > board.distance_to(point.position)): best = point.position
+	return best
 
 ## Below the threshold a gate is shut, its approach cannot be walked and you
 ## still see in through the bars; reaching it opens the gate for good.
