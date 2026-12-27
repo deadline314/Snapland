@@ -57,6 +57,7 @@ func _run() -> void:
 	await _check_film()
 	await _check_last_lesson()
 	_check_steps()
+	_check_blows_bend_a_body()
 	if failures.is_empty(): print("COMBAT SESSION PASS (%d checks)" % checks)
 	else:
 		for message in failures: push_error(message)
@@ -233,3 +234,31 @@ func _check_steps() -> void:
 			var next := {}
 			for index in range(there.size() - 1): next[there[index]] = there[index + 1]
 			check(next.get(back[2], back[1]) == back[1], "%s steps backwards when he backs away" % kind)
+
+
+## A blow throws the chest back and a turn begins with the head: the picture
+## itself is never squeezed, shaken or flipped in one go.
+func _check_blows_bend_a_body() -> void:
+	var view := _picture("usher")
+	view.present(1.0, 1.0 / 60.0, 0.0)
+	var size := view.body.scale
+	var spot := view.body.position
+	view.hit(2.0, Color.WHITE, 1.0)
+	view.actor.stop = 6
+	var far := 0.0
+	for index in range(40):
+		if index == 6: view.actor.stop = 0
+		view.present(1.0, 1.0 / 60.0, index / 60.0)
+		far = maxf(far, float(view.skin.get_shader_parameter("body_lean")) * size.x)
+		check(view.body.scale.is_equal_approx(size) and view.body.position.is_equal_approx(spot), "a blow leaves the soles where they are")
+	check(far > 0.05 and far < 0.37, "a blow bends him away from it (%.2f m)" % far)
+	check(absf(float(view.skin.get_shader_parameter("body_lean"))) * size.x < 0.02, "and he comes upright again")
+	view.actor.facing = -1
+	view.present(1.0, 1.0 / 60.0, 1.0)
+	check(float(view.skin.get_shader_parameter("body_turn")) < 0.3, "a turn is not over in one picture")
+	for index in range(12): view.present(1.0, 1.0 / 60.0, 1.0)
+	check(is_equal_approx(float(view.skin.get_shader_parameter("body_turn")), 1.0), "and is over within a fifth of a second")
+	view.land()
+	view.present(1.0, 1.0 / 60.0, 1.0)
+	check(float(view.skin.get_shader_parameter("body_dip")) > 0.0, "the knees take a landing")
+	_drop(view)

@@ -550,7 +550,7 @@ func _take_one(event: Dictionary) -> void:
 			_sound("jump", at)
 		"land":
 			bits.dust(at, 4)
-			hero_view.squash_speed = 2.4
+			hero_view.land()
 			_sound("land", at, 0.6)
 		"slam":
 			bits.dust(at, 10, 1.9)
@@ -581,7 +581,7 @@ func _take_one(event: Dictionary) -> void:
 		"dismantle_hit":
 			bits.sparks(at, way, 16, Color("#ffb45a"), 9.0)
 			bits.scrap(at, -way, 6, Color("#7a7f82"), 4.0)
-			_bump(int(event.id), 1.6, Color("#ffd9a0"))
+			_bump(int(event.id), 1.6, Color("#ffd9a0"), way)
 			shake(0.35, way)
 			_sound("hit_heavy", at)
 		"dismantle": _on_dismantle(event, at, way)
@@ -611,7 +611,7 @@ func _take_one(event: Dictionary) -> void:
 			hurt = 1.0 if event.heavy else 0.7
 			split = 0.6
 			bits.sparks(at, way, 10, Color("#ff6a50"), 7.0)
-			hero_view.hit(2.6, Color("#ff5a48"))
+			hero_view.hit(2.6, Color("#ff5a48"), way)
 			shake(0.7 if event.heavy else 0.4, way)
 			_sound("hurt_heavy" if event.heavy else "hurt", at)
 		"grabbed": _sound("grab", at)
@@ -659,9 +659,9 @@ func _last_standing() -> bool:
 	return model.wave >= model.waves.size()
 
 
-func _bump(id: int, strength: float, color: Color) -> void:
+func _bump(id: int, strength: float, color: Color, way := 0.0) -> void:
 	var view := _view_of(id)
-	if view != null: view.hit(strength, color)
+	if view != null: view.hit(strength, color, way)
 
 
 func _on_swing(event: Dictionary, at: Vector3) -> void:
@@ -695,9 +695,9 @@ func _on_hit(event: Dictionary, at: Vector3, way: float) -> void:
 			bits.sparks(at, way, 8, hot, 8.0)
 			bits.star(at, Color("#fff4dc"), 0.85, 0.1)
 			shake(0.16, way)
-			_bump(int(event.id), 1.3, Color.WHITE)
+			_bump(int(event.id), 1.3, Color.WHITE, way)
 			_sound("hit_light", at)
-		"flash": _bump(int(event.id), 0.8, Color.WHITE)
+		"flash": _bump(int(event.id), 0.8, Color.WHITE, way)
 		_:
 			var big := weight == "finisher"
 			bits.sparks(at, way, 30 if big else 17, hot, 13.0 if big else 10.0)
@@ -707,7 +707,7 @@ func _on_hit(event: Dictionary, at: Vector3, way: float) -> void:
 			burst_light(at, Color("#ffd8a0"), 1.7 if big else 0.8, 4.5)
 			shake(0.8 if big else 0.42, way)
 			if big: split = 0.7
-			_bump(int(event.id), 2.8 if big else 2.0, Color.WHITE)
+			_bump(int(event.id), 2.8 if big else 2.0, Color.WHITE, way)
 			_sound("hit_finisher" if big else "hit_heavy", at)
 	if view != null and view.actor.state == State.AIR: bits.dust(Vector3(at.x, 0, at.z), 1)
 

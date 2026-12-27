@@ -11,6 +11,11 @@ const ECHO = preload("res://game/combat/stage/floor_echo.gdshader")
 const State = Actor.State
 ## The camera looks down a little; standing sprites are stretched back to square pixels.
 const UPRIGHT := 1.064
+## Metres a second at the crown for a blow of strength 1.
+const RECOIL := 3.4
+## Seconds to turn round: the head first, the feet last. Whoever decides, aims
+## and is hit already faces the other way; only the picture takes its time.
+const TURN := 0.13
 const ECHO_SIZE := Vector2(6.0, 4.4)
 
 static var _quad: QuadMesh
@@ -27,8 +32,12 @@ var pool: ShaderMaterial
 var frame := 0
 var flash := 0.0
 var flash_color := Color.WHITE
-var squash := 0.0
-var squash_speed := 0.0
+## The crown, in metres to the right of the soles; a blow throws it back.
+var lean := 0.0
+var lean_speed := 0.0
+## How far the knees have given way, in metres.
+var dip := 0.0
+var dip_speed := 0.0
 var calm := false
 var show_mirror := true
 ## Metres walked the way they face; backing away counts down.
@@ -36,6 +45,9 @@ var _stride := 0.0
 ## Where the last picture was drawn, and which share of that way ran across it.
 var _drawn := Vector3.INF
 var _across := -1.0
+## Which way the picture looked last, and how much of the turn is done.
+var _faced := 1
+var _turned := 1.0
 var _seen := 0.0
 var _mono := 0.0
 var _spawn := 0.0
@@ -81,8 +93,12 @@ func bind(who: Actor, sheet_id: String) -> void:
 		material.set_shader_parameter("sheet", sheet.texture)
 	skin.set_shader_parameter("texel", Vector2.ONE / sheet.texture.get_size())
 	flash = 0.0
-	squash = 0.0
-	squash_speed = 0.0
+	lean = 0.0
+	lean_speed = 0.0
+	dip = 0.0
+	dip_speed = 0.0
+	_faced = who.facing
+	_turned = 1.0
 	_mono = 0.0
 	_spawn = 0.0
 	frame = -1
@@ -97,10 +113,16 @@ func release() -> void:
 	hide()
 
 
-func hit(strength: float, color: Color) -> void:
+## Thrown back by a blow that travels `way`; the soles stay where they are.
+func hit(strength: float, color: Color, way := 0.0) -> void:
 	flash = 0.45 if calm else 0.9
 	flash_color = color
-	squash_speed = strength
+	lean_speed = strength * RECOIL * (signf(way) if way != 0.0 else -float(actor.facing)) * (0.4 if calm else 1.0)
+
+
+## Both feet hit the ground: the knees take it.
+func land(strength := 1.0) -> void:
+	dip_speed = 3.4 * strength
 
 
 ## World height of the sprite's middle, where sparks and rings belong.
@@ -114,25 +136,34 @@ func present(alpha: float, delta: float, clock: float) -> void:
 	_walk(at)
 	_seen += delta
 	_spawn = minf(1.0, _spawn + delta * 3.0)
-	# A short spring: hits stretch the body, then it settles.
-	squash_speed += (-squash * 420.0 - squash_speed * 22.0) * delta
-	squash = clampf(squash + squash_speed * delta, -0.16, 0.16)
+	# Two short springs: the back after a blow, the knees after a jump.
+	lean_speed += (-lean * 420.0 - lean_speed * 22.0) * delta
+	lean = clampf(lean + lean_speed * delta, -0.36, 0.36)
+	dip_speed += (-dip * 420.0 - dip_speed * 26.0) * delta
+	dip = clampf(dip + dip_speed * delta, 0.0, 0.16)
+	_turn(delta)
 	flash = maxf(0.0, flash - delta * (9.0 if actor.stop <= 0 else 4.0))
-	var shake := 0.0
-	if actor.stop > 0 and not actor.hero and not calm: shake = 0.045 if int(clock * 60.0) % 2 == 0 else -0.045
+	# While the blade is stuck in him his upper body trembles round it.
+	var tremble := 0.0
+	if actor.stop > 0 and not actor.hero and not calm: tremble = 0.035 if int(clock * 60.0) % 2 == 0 else -0.035
 	var size := sheet.size_m()
-	var wide := size.x * (1.0 + squash * 0.8)
-	var tall := size.y * UPRIGHT * (1.0 - squash)
+	var wide := size.x
+	var tall := size.y * UPRIGHT
 	var facing := actor.facing * sheet.faces
 	var foot_x := (0.5 - sheet.feet.x / float(sheet.cell.x)) * wide * float(facing)
 	var foot_y := (1.0 - sheet.feet.y / float(sheet.cell.y)) * tall
 	global_position = Vector3.ZERO
 	var float_bob := sin(clock * 2.6 + actor.sway) * 0.09 if actor.hover() > 0.0 and actor.state != State.FROZEN else 0.0
-	var stand := Vector3(at.x + shake + foot_x, at.y - foot_y + float_bob, at.z)
+	var stand := Vector3(at.x + foot_x, at.y - foot_y + float_bob, at.z)
 	body.position = stand
 	body.scale = Vector3(wide, tall, 1.0)
 	_pick_frame(clock)
 	_set_body(&"body_slip", _slip(wide))
+	# Somebody in the air or on the ground has nothing to lean on.
+	var standing := actor.state not in [State.AIR, State.DOWN]
+	_set_body(&"body_lean", (lean + tremble) / wide if standing else 0.0)
+	_set_body(&"body_dip", dip / tall if standing else 0.0)
+	_set_body(&"body_turn", _turned)
 	var rect := sheet.rect(frame)
 	var flip := 1.0 if facing < 0 else 0.0
 	_mono = move_toward(_mono, 1.0 if actor.state == State.FROZEN else 0.0, delta * 9.0)
@@ -165,7 +196,9 @@ func _walk(at: Vector3) -> void:
 	way.y = 0.0
 	var length := way.length()
 	# Nobody walks a metre in one picture; he was put somewhere else.
-	if length > 0.9: return
+	if length > 0.9:
+		_turned = 1.0
+		return
 	if length < 0.0005:
 		_across = -1.0
 		return
@@ -174,6 +207,14 @@ func _walk(at: Vector3) -> void:
 	# The first step after standing knows its way at once.
 	var share := absf(way.x) / length
 	_across = share if _across < 0.0 else lerpf(_across, share, 1.0 - exp(-length * 40.0))
+
+
+func _turn(delta: float) -> void:
+	if actor.facing != _faced:
+		_faced = actor.facing
+		_turned = 1.0 - _turned
+	# A blow may begin with the turn: then the hips follow at once.
+	_turned = minf(1.0, _turned + delta / TURN * (1.6 if actor.state in [State.MOVE, State.ATTACK, State.DODGE] else 1.0))
 
 
 func _slip(wide: float) -> float:
