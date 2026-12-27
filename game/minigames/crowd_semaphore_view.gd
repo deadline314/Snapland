@@ -346,11 +346,11 @@ func _card(part: String, feet: Vector3, tall: float, parent: Node = null, flat :
 	return card
 
 func _build_harbor() -> void:
-	var paving := _ground(FLAGSTONE, 3.2, Color(1.05, 1.2, 1.3))
-	var raised := _ground(FLAGSTONE, 2.6, Color(1.5, 1.72, 1.85))
-	var wall := _ground(FLAGSTONE, 2.0, Color(0.8, 0.92, 1.0))
-	var road := _ground(ASPHALT, 4.0, Color(1.35, 1.6, 1.75))
-	var paint := _ground(FLAGSTONE, 1.4, Color(4.2, 4.6, 4.6))
+	var paving := _ground(FLAGSTONE, 3.2, Color(0.66, 0.63, 0.62))
+	var raised := _ground(FLAGSTONE, 2.6, Color(0.8, 0.76, 0.73))
+	var wall := _ground(FLAGSTONE, 2.0, Color(0.5, 0.48, 0.48))
+	var road := _ground(ASPHALT, 4.0, Color(0.42, 0.45, 0.5))
+	var paint := _ground(FLAGSTONE, 1.4, Color.WHITE)
 	_add_box("QuayWall", Vector3(0.0, -0.28, 0.0), Vector3(11.3, 0.42, 7.65), "#7b8188").material_override = wall
 	_add_box("QuayTop", Vector3(0.0, -0.04, 0.0), Vector3(11.3, 0.14, 7.65), "#c9ccd0").material_override = paving
 	for x in [-3.35, 3.35]:

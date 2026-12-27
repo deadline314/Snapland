@@ -135,7 +135,7 @@ func set_water_level(water_y: float) -> void:
 
 ## How strongly the searchlight burns at this hour; dim but never off.
 func set_searchlight(lamp_level: float) -> void:
-	_pool_paint.set_shader_parameter("intensity", 0.13 + lamp_level * 0.30)
+	_pool_paint.set_shader_parameter("intensity", 0.02 + lamp_level * 0.44)
 	_posed_still = false
 
 ## Reduced motion: pose once, then leave everything alone.

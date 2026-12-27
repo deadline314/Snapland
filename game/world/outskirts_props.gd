@@ -38,7 +38,7 @@ static func build(kind: String, cold: ColdKit, at: Vector3, yaw: float, seed_val
 		"sandbags": _sandbags(cold, at, yaw)
 		"fallen_lamp": _fallen_lamp(cold, at, yaw)
 		"bench": _bench(cold, at, yaw)
-		"tape": cold.tape(at - Vector3(1, 0, 0), at + Vector3(1, 0, 0.2))
+		"tape": _broken_ground(cold, at)
 		"luggage": _luggage(cold, at, yaw)
 		_: push_warning("Outskirts: unknown prop %s." % kind)
 
@@ -170,8 +170,13 @@ static func _hoarding(cold: ColdKit, at: Vector3, yaw: float, seed_value: int) -
 	cold.kit.contact(at, 3.4, 0.8, turn)
 
 
+## The end of a warm water main: two risers on their concrete plinth, dripping
+## through a grating.
 static func _outfall(cold: ColdKit, at: Vector3, yaw: float) -> void:
 	var turn := Basis(Vector3.UP, yaw)
+	cold.slab("concrete", at + turn * Vector3(-0.05, 0.07, -0.55), Vector3(3.5, 0.14, 1.5), ColdKit.BONE, yaw)
+	cold.slab("grate", at + turn * Vector3(0.7, 0.15, 0.0), Vector3(0.9, 0.03, 0.5), ColdKit.STEEL, yaw)
+	for foot: float in [-1.5, -1.1, 1.4]: cold.drum("panel", at + turn * Vector3(foot, 0.2, -0.5 if foot == -1.5 else -0.9), 0.52, 0.12, ColdKit.STEEL)
 	cold.pipe([at + turn * Vector3(-1.5, 0.1, -0.5), at + turn * Vector3(-1.5, 1.5, -0.5), at + turn * Vector3(0.7, 1.5, -0.5), at + turn * Vector3(0.7, 0.75, -0.5), at + turn * Vector3(0.7, 0.75, 0.2)] as Array[Vector3], 0.2, ColdKit.RUST)
 	cold.pipe([at + turn * Vector3(-1.1, 0.1, -0.9), at + turn * Vector3(-1.1, 2.3, -0.9), at + turn * Vector3(1.4, 2.3, -0.9), at + turn * Vector3(1.4, 0.1, -0.9)] as Array[Vector3], 0.1, ColdKit.STEEL)
 	cold.kit.detail.tube(at + turn * Vector3(-0.3, 1.5, -0.24), 0.24, 0.24, 0.05, Color("#7d2f25"), 12, turn * Basis(Vector3.RIGHT, PI * 0.5))
@@ -320,3 +325,10 @@ static func _luggage(cold: ColdKit, at: Vector3, yaw: float) -> void:
 		cold.kit.detail.box(center, Vector3(size.x * 1.02, 0.04, size.z * 1.06), paint.lightened(0.25), turn)
 		cold.kit.detail.box(center + turn * Vector3(0, size.y * 0.5 + 0.04, 0), Vector3(0.18, 0.04, 0.05), ColdKit.DARK, turn)
 	cold.kit.contact(at, 1.7, 1.0)
+
+
+## A hole somebody filled with rubble and roped off on three sides.
+static func _broken_ground(cold: ColdKit, at: Vector3) -> void:
+	cold.rubble(at, 0.62, 9)
+	var corners: Array[Vector3] = [at + Vector3(-1.0, 0, 0.65), at + Vector3(-0.95, 0, -0.7), at + Vector3(1.0, 0, -0.75), at + Vector3(0.95, 0, 0.6)]
+	for index in 3: cold.tape(corners[index], corners[index + 1], 0.8)

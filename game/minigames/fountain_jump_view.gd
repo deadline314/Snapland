@@ -613,7 +613,7 @@ func _apply_time_phase(phase: String) -> void:
 	var palette: Dictionary = palettes[safe_phase]
 	_environment.ambient_light_color = palette["ambient"]
 	_environment.ambient_light_energy = float(palette["energy"])
-	_bay.albedo_color = Stage.hour(safe_phase)
+	_bay.albedo_color = Stage.sky(safe_phase)
 	_sky_material.sky_top_color = palette["top"]
 	_sky_material.sky_horizon_color = palette["horizon"]
 	_key_light.light_energy = float(palette["energy"])

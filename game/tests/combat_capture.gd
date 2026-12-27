@@ -3,6 +3,7 @@ extends Control
 ##   encounter=road_1  arena=road  quality=high  modules=a,b  frames=600  every=12
 ##   strip=light1      one hero move on a dummy, every second frame
 ##   foe=usher         one enemy attacking an idle hero
+##   hour=noon         the light outside; the default is night
 ##   hp=20 power=100   begin hurt, or with the big move ready
 ##   text=1.5          larger text, as in the settings
 ##   gpu=1             print the arena's GPU time instead of saving pictures
@@ -49,7 +50,7 @@ func _ready() -> void:
 	if options.has("foe"): encounter["waves"] = [[options.foe]]
 	fight = Session.new()
 	add_child(fight)
-	fight.prepare(encounter, {"quality": str(options.get("quality", "high")), "modules": Array(str(options.get("modules", "")).split(",", false)), "calm": options.has("calm")})
+	fight.prepare(encounter, {"quality": str(options.get("quality", "high")), "modules": Array(str(options.get("modules", "")).split(",", false)), "calm": options.has("calm"), "hour": str(options.get("hour", "night"))})
 	fight.ended.connect(func(outcome: Dictionary) -> void:
 		print("RESULT ", outcome)
 		began = -2)

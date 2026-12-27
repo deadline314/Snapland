@@ -14,10 +14,15 @@ func _init() -> void:
 	art_path = "res://assets/minigames/candy/%s.webp"
 
 
-## The backdrop with cold dusk in the corners.
+## The backdrop. A game may still ask for a darker wall behind pale pieces, but
+## the plant is lit by day, so it only gets part of what it asks for.
 func room(art: String, tint := Color.WHITE) -> void:
-	# The night grade on top of the scene swallows a third of the light.
-	scenery(art, tint * Color(1.42, 1.42, 1.42, 1.0))
+	scenery(art, tint.lerp(Color.WHITE, 0.45))
+
+
+## Day reaches the corners of the plant too.
+func vignette(strength := 0.5) -> void:
+	super(strength * 0.4)
 
 
 ## Molten syrup from `top` to the bottom edge, lit from inside. `glass` thins the

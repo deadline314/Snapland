@@ -32,7 +32,7 @@ func _bound() -> void:
 
 
 func _scene() -> void:
-	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, DESIGN), false, Color(1.25, 1.16, 1.2))
+	draw_texture_rect(BACKDROP, Rect2(Vector2.ZERO, DESIGN), false, Color.WHITE)
 	progress = "第 %d 張，一共 %d 張" % [round_state.shot + 1, round_state.SHOTS]
 	for seat in round_state.seats:
 		if round_state.rows[seat].fall > 0.0: _falling(seat, round_state.rows[seat])
@@ -146,7 +146,7 @@ func _hang_print(since: float) -> void:
 func paint_print(canvas: CanvasItem, picture: Dictionary) -> void:
 	var zoom: float = _print.size.y / (LENS.y - LENS.x)
 	var corner := Vector2(picture.x - picture.half, LENS.x)
-	canvas.draw_texture_rect(BACKDROP, Rect2(-corner * zoom, DESIGN * zoom), false, Color(1.5, 1.4, 1.45))
+	canvas.draw_texture_rect(BACKDROP, Rect2(-corner * zoom, DESIGN * zoom), false, Color(1.05, 1.05, 1.05))
 	Props.surface(canvas, Rect2((round_state.EDGE.x - 24.0 - corner.x) * zoom, (FLOOR - 12 - corner.y) * zoom, (round_state.EDGE.y - round_state.EDGE.x + 48.0) * zoom, 60), "planks", Color("#b9793f"))
 	for one: Dictionary in picture.people:
 		var inside: bool = one.seat in picture.inside

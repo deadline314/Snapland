@@ -160,7 +160,7 @@ func use_backdrop_art(path: String, region: Rect2, tint := Color.WHITE) -> bool:
 	if art != null:
 		# A place of its own is already painted in its own light.
 		region = Rect2(Vector2.ZERO, art.get_size())
-		tint = Color(0.86, 0.86, 0.9)
+		tint = Color.WHITE if StageSets.sunny(self) else Color(0.86, 0.86, 0.9)
 		_airy = true
 	elif ResourceLoader.exists(path): art = load(path) as Texture2D
 	if art == null:
@@ -200,15 +200,20 @@ func use_set_quadrant(path: String, location: int) -> bool:
 
 ## Stage boards from `top` to the bottom edge, with haze where they meet the wall.
 func stage_floor(top: float, wood: Color, seam: Color) -> void:
+	var haze := 1.0
+	if StageSets.sunny(self):
+		wood = wood.lerp(Color("#dba269"), 0.55)
+		seam = seam.lerp(Color("#8a5636"), 0.6)
+		haze = 0.35
 	for band in 4:
-		pen.draw_rect(Rect2(0, top - 96.0 + band * 24.0, DESIGN.x, 24), Color(0.09, 0.05, 0.14, 0.14 + band * 0.12))
+		pen.draw_rect(Rect2(0, top - 96.0 + band * 24.0, DESIGN.x, 24), Color(0.09, 0.05, 0.14, (0.14 + band * 0.12) * haze))
 	var rows := int((DESIGN.y - top) / TEXEL) + 1
 	var boards := Pixels.bake("stage|%s|%s|%d" % [wood.to_html(), seam.to_html(), rows], Vector2i(320, rows), func(x: int, y: int) -> Color:
 		return Pixels.stage_boards(wood, seam, x, y))
 	stamp(boards, Vector2(0, top))
 	# A moulded skirting board where the boards meet the wall.
 	panel(Rect2(-8, top - 14.0, DESIGN.x + 16.0, 18), "planks", wood.lightened(0.06))
-	pen.draw_rect(Rect2(0, top + 4.0, DESIGN.x, 8), Color(0.08, 0.03, 0.1, 0.3))
+	pen.draw_rect(Rect2(0, top + 4.0, DESIGN.x, 8), Color(0.08, 0.03, 0.1, 0.3 * haze))
 
 
 ## A baked material (see Pixels.surface) stretched over `rect`, outline included.
@@ -252,6 +257,7 @@ func cast_shadow(texture: Texture2D, at: Vector2, offset := Vector2(10, 14), sca
 
 ## Darkened side edges keep the eye on the middle and sink sprites into the painting.
 func vignette(strength := 0.5) -> void:
+	if StageSets.sunny(self): strength *= 0.4
 	Props.vignette(pen, Rect2(0, PLAY_TOP, DESIGN.x, DESIGN.y - PLAY_TOP), strength, Color(0.04, 0.02, 0.07))
 
 

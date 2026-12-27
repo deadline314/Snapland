@@ -23,7 +23,7 @@ func _draw_backdrop() -> void:
 			var number := first + index
 			var left := number * 1280.0 - drift
 			draw_set_transform(Vector2(left + (1280.0 if posmod(number, 2) == 1 else 0.0), 0), 0.0, Vector2(-1 if posmod(number, 2) == 1 else 1, 1))
-			draw_texture_rect(picture, Rect2(Vector2.ZERO, DESIGN), false, Color(1.2, 1.2, 1.26))
+			draw_texture_rect(picture, Rect2(Vector2.ZERO, DESIGN), false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 	# Nearer pillars, lit from the vats.
 	var near := float(state.camera) * 0.62

@@ -66,7 +66,9 @@ func _init(scenery_kit: Kit) -> void:
 
 ## One shared material per kind; paint it per instance with a colour.
 func material(kind: String, unrolled := false) -> Material:
-	var key := "cold:%s:%s" % [kind, unrolled]
+	# Every district paints its own; the districts share one cache.
+	var place := str(world.get("district")) if world.get("district") != null else ""
+	var key := "cold:%s:%s:%s" % [place, kind, unrolled]
 	if world.material_cache.has(key): return world.material_cache[key]
 	var row: Array = SURFACES.get(kind, SURFACES.concrete)
 	var path := "res://assets/world/cold/%s.png" % row[0]
@@ -83,7 +85,6 @@ func material(kind: String, unrolled := false) -> Material:
 	made.set_shader_parameter("unrolled", unrolled)
 	made.set_shader_parameter("rusting", 0.12 if kind in STONE else 1.0)
 	# The painted tiles already carry their own wear.
-	var place := str(world.get("district")) if world.get("district") != null else ""
 	made.set_shader_parameter("wear", 1.5 if place in Air.GLOOMY else 0.45)
 	if PAINT.has(place): made.set_shader_parameter("cheer", PAINT[place][0 if kind in STONE else 1])
 	world.material_cache[key] = made
@@ -93,7 +94,7 @@ func material(kind: String, unrolled := false) -> Material:
 ## A material of its own colour for one big piece: a floor, a yard, a hull. Give
 ## `rides` to parts that move, so the surface travels with them.
 func painted(kind: String, tint: Color, metres := 0.0, rides := false) -> Material:
-	var key := "cold:%s:%s:%.2f:%s" % [kind, tint.to_html(), metres, rides]
+	var key := "cold:%s:%s:%s:%.2f:%s" % [world.get("district"), kind, tint.to_html(), metres, rides]
 	if world.material_cache.has(key): return world.material_cache[key]
 	var made := material(kind).duplicate() as Material
 	if made is ShaderMaterial:
@@ -461,13 +462,13 @@ func flood_mast(at: Vector3, height := 4.2, color := Color("#ffd9a0"), yaw := 0.
 ## Glowing face in its own colour (lamp heads, indicator strips, lit glass); all of
 ## them share one batch and follow set_night(). `buzz` below 1 makes it stutter.
 func lit_panel(center: Vector3, size: Vector3, color: Color, turn := Basis.IDENTITY, buzz := 1.0) -> void:
-	const KEY := "cold:lit"
+	var key := "cold:lit:%s" % world.get("district")
 	if _lit == null:
-		_lit = world.material_cache.get(KEY) as ShaderMaterial
+		_lit = world.material_cache.get(key) as ShaderMaterial
 		if _lit == null:
-			_lit = _moving(NEON, KEY)
+			_lit = _moving(NEON, key)
 			_lit.set_shader_parameter("flicker", 0.8)
-	kit.batch(KEY, kit.unit_box, _lit).add(center, size, turn, Color(color, buzz))
+	kit.batch(key, kit.unit_box, _lit).add(center, size, turn, Color(color, buzz))
 
 
 ## Additive cone from a source to where it lands.
@@ -514,11 +515,11 @@ func haze(center: Vector3, size: Vector2, color: Color, strength := 0.2, drift :
 ## toward the camera where a mirror would put it. `steady` ones (neon) burn at
 ## every hour; the others follow set_night(). `foot` lies on the ground or water.
 func reflection(foot: Vector3, height: float, color: Color, width := 0.8, strength := 0.5, steady := true) -> void:
-	var key := "cold:streak:%s" % ("neon" if steady else "lamp")
+	var key := "cold:streak:neon" if steady else "cold:streak:lamp:%s" % world.get("district")
 	var lit := world.material_cache.get(key) as ShaderMaterial
 	if lit == null:
 		lit = _moving(REFLECTION, key)
-	# Regions share the cache, so another one may have made the streaks already.
+	# Districts share the cache but not the hour their lamps come on.
 	if not steady: _lamp_streaks = lit
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE
@@ -534,16 +535,16 @@ func reflection(foot: Vector3, height: float, color: Color, width := 0.8, streng
 ## Soft disc of light on the ground under a small fixture that has no light of
 ## its own; follows set_night().
 func pool(at: Vector3, radius: float, color: Color, strength := 0.4) -> void:
-	const KEY := "cold:pool"
+	var key := "cold:pool:%s" % world.get("district")
 	if _pools == null:
 		_pools = ShaderMaterial.new()
 		_pools.shader = POOL
 		_pools.set_shader_parameter("pool_color", Color.WHITE)
 		_pools.set_shader_parameter("falloff", 2.2)
-		world.material_cache[KEY] = _pools
+		world.material_cache[key] = _pools
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE
-	var discs := kit.batch(KEY, plane, _pools)
+	var discs := kit.batch(key, plane, _pools)
 	discs.painted = true
 	discs.add(at + Vector3(0, 0.03, 0), Vector3(radius * 2.0, 1.0, radius * 2.0), Basis.IDENTITY, Color(color, strength))
 

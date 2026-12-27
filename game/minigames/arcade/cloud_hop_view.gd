@@ -84,7 +84,7 @@ func _draw_pad(x: float, top: float, size: float, kind: String, index: int) -> v
 	var width := PAD_TEXELS.x * TEXEL * size
 	# Its shadow on the cloud deck far below.
 	ground_shadow(Vector2(x, DECK_Y + 10.0), Vector2(width * 0.4, 8), 0.18)
-	var tint := Color(1, 0.86, 0.92) if kind == "shrink" else LAMP
+	var tint := Color(1, 0.86, 0.92) if kind == "shrink" else Color(0.84, 0.82, 0.97)
 	var tilt := 0.0
 	if kind == "windy" and not reduced_motion:
 		tilt = 0.08 * sin(now * 5.0 + index)

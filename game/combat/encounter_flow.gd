@@ -172,6 +172,7 @@ func options() -> Dictionary:
 		"modules": Progress.refit.worn.duplicate(), "names_known": int(Progress.refit.names),
 		"half_damage": bool(settings.get("combat_half_damage", false)), "long_warning": bool(settings.get("combat_long_warning", false)),
 		"auto_combo": bool(settings.get("combat_auto_combo", false)), "calm": bool(settings.get("reduced_motion", false)), "quality": str(settings.get("graphics_quality", "high")),
+		"hour": str(settings.get("time_phase", "noon")),
 	}
 
 

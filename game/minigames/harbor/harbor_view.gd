@@ -36,6 +36,12 @@ func vignette(_strength := 0.5) -> void:
 	pass
 
 
+## The harbor's games are played in fine weather since the park turned sunny
+## (ART-180); their views still say where rain would fall.
+func rain(_area: Rect2, _strength := 0.22, _slant := -0.16, _speed := 1500.0) -> void:
+	pass
+
+
 ## Deep water from `left` to the right edge, its painted foam breathing.
 func water(left: float, top: float, tint := Color.WHITE) -> void:
 	still_water(left, DESIGN.x, top, 5.0, tint, 34.0)

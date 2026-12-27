@@ -106,9 +106,9 @@ func set_time_of_day(phase_id: Variant) -> void:
 		if embedded_in != null and embedded_in.welcome_sea_material != null: embedded_in.welcome_sea_material.set_shader_parameter("evening", Vector4(position.x, position.z, 52.0, sunset))
 	if _life != null: _life.set_searchlight(_port_light())
 
-## Under this cloud the lamps never go out; at noon they burn at about half.
+## The port keeps its lamps on through dawn and dusk; at noon the sun does it alone.
 func _port_light() -> float:
-	return maxf(lamp_energy_for_phase, 0.40)
+	return 0.0 if active_time_phase == "noon" else maxf(lamp_energy_for_phase, 0.40)
 
 func lamp_level(lamp: Light3D) -> float:
 	return _port_light() * (4.2 if lamp is SpotLight3D else 1.45)

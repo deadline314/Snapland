@@ -39,6 +39,13 @@ const AIR := {
 static var _held: Dictionary = {}
 
 
+## Under the open sky or behind big windows: bright paint and pale boards. The
+## hotel keeps its gloom.
+static func sunny(view: CanvasItem) -> bool:
+	var place := place_of(view)
+	return not place.is_empty() and not place.begins_with("hotel")
+
+
 ## The painted place of this view, or null.
 static func of(view: CanvasItem) -> Texture2D:
 	var place := place_of(view)

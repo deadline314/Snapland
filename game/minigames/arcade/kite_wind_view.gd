@@ -94,7 +94,7 @@ func _draw_window() -> void:
 	var centre := _x(float(state.wind_x))
 	var half := float(state.get("window_half", 0.12)) * WIDE
 	# Lit air that thins out toward its sides, its top and its foot.
-	var across := [[-1.06, 0.0], [-0.8, 0.3], [0.0, 0.2], [0.8, 0.3], [1.06, 0.0]]
+	var across := [[-1.06, 0.0], [-0.8, 0.44], [0.0, 0.26], [0.8, 0.44], [1.06, 0.0]]
 	var tall := _y(0.86) - TOP - 40.0
 	var down := [[0.0, 0.0], [0.18, 1.0], [0.82, 1.0], [1.0, 0.0]]
 	for column in across.size() - 1:
@@ -111,7 +111,7 @@ func _draw_window() -> void:
 		var lane := Pixels.noise(streak, 2, 9) * 2.0 - 1.0
 		var run := 0.5 if reduced_motion else fposmod(now * 0.9 + Pixels.noise(streak, 4, 9), 1.0)
 		var base := Vector2(centre + lane * half * 0.85, _y(0.86) - run * (_y(0.86) - TOP - 40.0))
-		draw_line(base + Vector2(2, 2), base + Vector2(2, -58), Color(NAVY, 0.2), 5.0)
+		draw_line(base + Vector2(2, 2), base + Vector2(2, -58), Color(NAVY, 0.5), 6.0)
 		draw_line(base, base + Vector2(0, -60), Color(WHITE, 0.9 * (1.0 - absf(lane) * 0.4)), 4.0)
 		if streak % 3 == 0:
 			draw_arc(base + Vector2(8, -66), 8.0, PI * 0.5, PI * 1.5, 8, Color(WHITE, 0.7), 3.0)
@@ -165,7 +165,7 @@ func _ring(at: Vector2, radius: float, tone: Color) -> void:
 	if tone.a <= 0.0:
 		return
 	draw_set_transform(at, 0.0, Vector2(1.0, 0.42))
-	draw_arc(Vector2(0, 6), radius, 0.0, TAU, 32, Color(NAVY, 0.25 * tone.a), 18.0)
+	draw_arc(Vector2(0, 6), radius, 0.0, TAU, 32, Color(NAVY, 0.6 * tone.a), 20.0)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(CLOUD_SHADE, tone.a), 16.0)
 	draw_arc(Vector2(0, -3), radius, PI * 1.05, PI * 1.95, 16, tone, 10.0)
 	for puff in 8:
