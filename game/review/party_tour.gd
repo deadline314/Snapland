@@ -4,12 +4,12 @@ extends Node
 ## are a script: this shows that the screens hang together and what they look like,
 ## not that anybody had fun.
 ## Arguments after `--`: `seed=4 people=3 lost=1 stop=score|booth|... speed=4 skip=2`
-## (skip: that many games are over at once).
+## (skip: that many games are over at once; games=chairs,duck,fish: these instead of a draw).
 ## With SNAPLAND_CAPTURE_DIR set, pictures of the interesting moments are kept there.
 const MainScene := preload("res://game/main.tscn")
 const LIMIT_SECONDS := 240.0
 
-var options := {"seed": "4", "people": "3", "lost": "1", "stop": "", "speed": "1", "skip": "0"}
+var options := {"seed": "4", "people": "3", "lost": "1", "stop": "", "speed": "1", "skip": "0", "games": ""}
 var main: Node
 var party: Control
 var out := ""
@@ -47,6 +47,9 @@ func _run() -> void:
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	Progress.settings["fullscreen"] = false
+	# A hero that nobody can take for one of the regulars.
+	Progress.appearance.merge({"hair": "bob", "hair_color": "ink"}, true)
+	Progress.equipped.merge({"outfit": "outfit-navy", "hat": "hat-straw"}, true)
 	main = MainScene.instantiate()
 	get_tree().root.add_child(main)
 	await _wait(0.6)
@@ -57,6 +60,10 @@ func _run() -> void:
 	(main.title_screen.find_child("TitleParty", true, false) as Button).pressed.emit()
 	party = main.ui.get_node("PartyScreen")
 	party._dice.seed = int(options.seed)
+	if not options.games.is_empty():
+		var wanted: Array[Dictionary] = party.Games.named(options.games.split(","))
+		wanted.reverse()
+		party.games._bag = wanted
 	await _wait(1.2)
 	for device in _devices:
 		await _tap(device, &"act")
@@ -66,6 +73,7 @@ func _run() -> void:
 	for device in _devices:
 		await _tap(device, &"act")
 		await _wait(0.25)
+	while party.mode == "lobby" and clock < LIMIT_SECONDS: await get_tree().process_frame
 	while is_instance_valid(party) and party.mode != "done" and clock < LIMIT_SECONDS:
 		await get_tree().process_frame
 		_play(get_process_delta_time())
@@ -83,7 +91,7 @@ func _run() -> void:
 
 func _name() -> String:
 	if not is_instance_valid(party): return ""
-	return ["balloon", "director", "squeeze"][party.game] if party.mode == "play" else party.mode
+	return party.evening[party.game].id if party.mode == "play" else party.mode
 
 
 func _process(delta: float) -> void: clock += delta
@@ -161,7 +169,7 @@ func _play_booth(delta: float) -> void:
 
 ## In the second game somebody trips over the cable, and plugs it in again.
 func _lose_a_pad() -> void:
-	if options.lost != "1" or not _devices.has("pad:0") or _name() != "director": return
+	if options.lost != "1" or not _devices.has("pad:0") or party.mode != "play" or party.game != 1: return
 	if not _dropped and party.round_state.play_time > 4.0:
 		_dropped = true
 		_down.erase("pad:0")
@@ -176,6 +184,11 @@ func _pictures() -> void:
 		"balloon": if party.round_state.play_time > 8.0: _shoot("balloon")
 		"director": if party.round_state.play_time > 5.0: _shoot("director")
 		"squeeze": if party.round_state.play_time > 15.0: _shoot("squeeze")
+		"chairs", "fish", "stare", "duck", "treats":
+			# A look every few seconds, and one of the first thing that goes wrong.
+			if party.round_state.clock < 3.0 and party.round_state.clock > 1.0: _shoot(_name() + "-0")
+			elif party.round_state.play_time > 0.5 and not party.round_state.word.good and party.round_state.clock - party.round_state.word.at > 0.5: _shoot(_name() + "-oops")
+			elif party.round_state.play_time > 0.5: _shoot("%s-%d" % [_name(), 1 + int(party.round_state.play_time / 5.0)])
 		"score": if _since > 2.6: _shoot("score-%d" % party.game)
 		"booth":
 			var state: RefCounted = party.booth

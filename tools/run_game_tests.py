@@ -353,7 +353,7 @@ PASS_MARKERS = {
     "photo park tests": "PASS: photo park",
     "first loop tests": "PASS: first loop, dark park to lit park by one print, reveal, skipping and earlier saves",
     "feature unlock tests": "PASS: feature unlocks, ",
-    "party rules tests": "PASS: people sit down, leave and are replaced, three games give points, and the winner stamps somebody (",
+    "party rules tests": "PASS: people sit down, leave and are replaced, the games give points, and the winner stamps somebody (",
     "party tests": "PASS: people play together from the title and back, and only the sticker is new in the save (",
     "island layout tests": "PASS: island layout contracts",
     "district tests": "PASS: districts build, gate, connect, blend, stream and restore",

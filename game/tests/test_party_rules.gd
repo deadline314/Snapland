@@ -1,7 +1,7 @@
 extends SceneTree
 ## The rules of people playing together on one computer (MAIN-117), without the
-## screen: who sits where, whose keys are whose, the three games, the points and
-## the group photograph.
+## screen: who sits where, whose keys are whose, the games and the draw of three, the
+## points and the group photograph.
 
 const Crew = preload("res://game/minigames/party/party_crew.gd")
 const Hands = preload("res://game/minigames/party/party_hands.gd")
@@ -20,10 +20,12 @@ func _initialize() -> void:
 	_check_takeover()
 	_check_hands()
 	_check_points()
+	_check_draw()
 	_check_rounds()
+	_check_mishaps()
 	_check_booth()
 	for failure in _failures: push_error("FAIL: " + failure)
-	if _failures.is_empty(): print("PASS: people sit down, leave and are replaced, three games give points, and the winner stamps somebody (%d checks)" % _checks)
+	if _failures.is_empty(): print("PASS: people sit down, leave and are replaced, the games give points, and the winner stamps somebody (%d checks)" % _checks)
 	quit(0 if _failures.is_empty() else 1)
 
 
@@ -162,6 +164,74 @@ func _check_rounds() -> void:
 		_check(_run_round(kind, pair, [3], 7, swap).phase == "over", "%s ends although somebody left with a key held" % kind)
 		var same := _run_round(kind, all, all, 9)
 		_check(same.scores == _run_round(kind, all, all, 9).scores, "%s plays the same from the same seed" % kind)
+
+
+## Three a time, nothing twice in one evening, and everything comes up before it repeats.
+func _check_draw() -> void:
+	var games := Games.new()
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 4
+	var first := games.draw(dice) + games.draw(dice)
+	var third := games.draw(dice)
+	for row: Dictionary in Games.LIST: _check(first.count(row) + third.count(row) >= 1 and first.count(row) <= 1, "%s comes up in three evenings, and not twice before the others" % row.id)
+	for evening in 40:
+		var drawn := games.draw(dice)
+		_check(drawn.size() == Games.EVENING and drawn[0] != drawn[1] and drawn[1] != drawn[2] and drawn[0] != drawn[2], "three different games every time")
+	for row: Dictionary in Games.LIST: _check(ResourceLoader.exists(row.rules) and ResourceLoader.exists(row.view), "%s has its rules and its picture" % row.id)
+
+
+func _begin(id: String, seats: Array[int]) -> Round:
+	var rules: Round = load(Games.named([id])[0].rules).new()
+	rules.begin(seats, 3)
+	while rules.phase == "ready": rules.step(TICK)
+	return rules
+
+
+func _tap(rules: Round, seat: int, button := &"act") -> void:
+	rules.command(seat, button, true)
+	rules.command(seat, button, false)
+
+
+## Steps until `done` says so; false when that never happens.
+func _wait(rules: Round, done: Callable) -> bool:
+	for step in 1800:
+		if done.call(): return true
+		rules.step(TICK)
+	return false
+
+
+## Each game's own way to lose, played by hand.
+func _check_mishaps() -> void:
+	var chairs := _begin("chairs", [0, 1, 2])
+	_tap(chairs, 0)
+	_check(chairs.rows[0].state == "floor" and chairs.scores[0] == 0 and not chairs.quiet, "chairs: too early means the floor")
+	_check(_wait(chairs, func() -> bool: return chairs.stage == "stop") and chairs.quiet, "chairs: the music really stops")
+	_tap(chairs, 1)
+	_tap(chairs, 2)
+	_check(chairs.scores[1] == 2 and chairs.scores[2] == 1 and chairs.stools.size() == 2, "chairs: the first one down gets more")
+	_check(_wait(chairs, func() -> bool: return chairs.go == 1) and chairs.rows[0].state == "walk" and not chairs.quiet, "chairs: everybody walks again, with music")
+	var fish := _begin("fish", [0, 1])
+	_wait(fish, func() -> bool: return fish.stage == "pass")
+	var holder: int = fish.bags[0].holder
+	var other := 1 - holder
+	_wait(fish, func() -> bool: return fish.bags[0].held > 1.0)
+	_tap(fish, holder)
+	_check(fish.bags[0].holder == other, "fish: one press throws it on")
+	_wait(fish, func() -> bool: return fish.stage == "show")
+	_check(fish.rows[other].wet >= 0.0 and fish.rows[other].pot == 0.0, "fish: whoever holds it at the end is soaked")
+	var stare := _begin("stare", [0, 1])
+	stare.command(0, &"act", true)
+	_check(_wait(stare, func() -> bool: return stare.face(0) == "cry"), "stare: nobody can keep the eyes open for ever")
+	var duck := _begin("duck", [0, 1])
+	for stroke in 12: _tap(duck, 0)
+	_check(duck.rows[0].state == "over" and duck.rows[1].state == "row", "duck: too fast turns the duck over")
+	_check(_wait(duck, func() -> bool: return duck.rows[0].state == "row"), "duck: and the swimmer climbs back on")
+	var treats := _begin("treats", [0, 1])
+	_tap(treats, 0, &"right")
+	for index in 5: treats.rows[0].stack.append(index % treats.SWEETS)
+	treats.falling.clear()
+	treats.falling.append({"kind": -1, "x": treats.rows[0].x, "y": treats.top(0) - 4.0, "v": 215.0, "out": -1.0, "caught": false})
+	_check(_wait(treats, func() -> bool: return treats.rows[0].stun > 0.0) and treats.rows[0].stack.size() == 2 and treats.spills[0].kinds.size() == 3, "treats: the iron takes half the tower")
 
 
 func _check_booth() -> void:

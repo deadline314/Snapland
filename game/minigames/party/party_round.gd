@@ -29,6 +29,10 @@ var touched: Dictionary = {}
 var cues: Array[String] = []
 ## What a seat should feel in its own pad: [seat, kind of shake].
 var knocks: Array[Array] = []
+## The music holds its breath while this is on.
+var quiet := false
+## What stands across the picture once it is over.
+var ending := "時間到！"
 var word := {"text": "", "good": true, "at": -9.0}
 var rng := RandomNumberGenerator.new()
 

@@ -16,8 +16,11 @@ const PIXELS := 3
 const SOURCE_SCALE := 6.0
 const STRIDE := Stride.SOURCE_STRIDE / SOURCE_SCALE
 const POSES := [&"idle", &"left", &"right", &"up", &"nose"]
-const MOODS := ["plain", "shocked", "tongue", "sorry", "stinky", "soaked"]
-const CACHE_LIMIT := 64
+const MOODS := ["plain", "shocked", "tongue", "sorry", "stinky", "soaked", "blink"]
+## Room for every pose with every mood.
+const CACHE_LIMIT := 72
+## Keys of walking frames start here, above every pose with every mood.
+const WALKS := 256
 var skin: Color = Renderer.SKIN_COLORS.warm
 var hair: Color = Renderer.HAIR_COLORS.ink
 var _artist: Renderer
@@ -105,7 +108,7 @@ func travel(view: String, frame: int, carry := false, startled := false) -> Text
 	if frame < -1 or frame >= Steps.KEYS: frame = -1
 	carry = carry and view in ["left", "right"]
 	var variant := int(startled) + 2 * int(carry)
-	var key := 128 + frame + 1 + (Steps.KEYS + 1) * (direction + Steps.VIEWS.size() * variant)
+	var key := WALKS + frame + 1 + (Steps.KEYS + 1) * (direction + Steps.VIEWS.size() * variant)
 	if _frames.has(key): return _frames[key]
 	var art := _render(view, frame)
 	if art == null:

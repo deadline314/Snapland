@@ -144,6 +144,10 @@ func _face(card: Image, mood: String) -> void:
 		_line(card, mouth, mouth + Vector2(0, 5), 5, INK)
 		_line(card, mouth, mouth + Vector2(0, 5), 3, Color("#ff7f91"))
 		_line(card, mouth, mouth + Vector2(0, 2), 1, Color("#ba4161"))
+	elif mood == "blink":
+		for x in [68, 85]:
+			_disk(card, Vector2(x, 84), 6, skin)
+			for step in range(-5, 6): _disk(card, Vector2(x + step, 87 - step * step / 9), 1, INK)
 	elif mood in ["sorry", "soaked", "stinky"]:
 		for side in [-1, 1]:
 			var eye := Vector2(68 if side == -1 else 85, 84)
