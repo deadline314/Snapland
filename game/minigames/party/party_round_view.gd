@@ -20,7 +20,7 @@ var round_state: Round
 var crew: Crew
 var cast: Cast
 var still := false
-## Which of the three games this is, for the count-in.
+## Which game of the evening this is, for the count-in.
 var number := 1
 ## Moves on even while the round waits, for things that only breathe.
 var age := 0.0
@@ -62,13 +62,13 @@ func _draw() -> void:
 	if not progress.is_empty() and round_state.phase == "play": _progress_tape()
 	if not news.is_empty() and age - _news_at < 2.6: _news_strip()
 	var said := round_state.clock - float(round_state.word.at)
-	if said < 1.3 and round_state.phase != "ready":
+	if said < 1.3 and round_state.phase == "play":
 		Caption.draw(self, Vector2(640, 196), str(round_state.word.text), 62, bool(round_state.word.good), said, still, clampf((1.3 - said) * 4.0, 0.0, 1.0))
 	match round_state.phase:
 		"ready": _count_in()
 		"play":
 			if round_state.play_time < 0.8: Caption.draw(self, Vector2(640, 330), "開始！", 104, true, round_state.play_time, still, clampf((0.8 - round_state.play_time) * 5.0, 0.0, 1.0))
-		"closing", "over": Caption.draw(self, Vector2(640, 330), "時間到！", 96, true, round_state.phase_time if round_state.phase == "closing" else 9.0, still)
+		"closing", "over": Caption.draw(self, Vector2(640, 330), round_state.ending, 96, true, round_state.phase_time if round_state.phase == "closing" else 9.0, still)
 
 
 func _bound() -> void: pass

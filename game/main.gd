@@ -351,7 +351,9 @@ func _show_party() -> void:
 		push_error("The party screen could not be loaded")
 		return
 	var party: Control=scene.new()
-	party.setup({"audio":audio,"save":Progress,"directory":_photo_directory(),"still":bool(Progress.settings.get("reduced_motion",false))})
+	# Before anybody has met their own hero, the first seat is one of the four regulars.
+	var hero: Array=[Progress.appearance,Progress.equipped] if Progress.prologue_seen or Progress.intro_seen else []
+	party.setup({"audio":audio,"save":Progress,"directory":_photo_directory(),"hero":hero,"still":bool(Progress.settings.get("reduced_motion",false))})
 	party.closed.connect(_hide_party.bind(party))
 	modal_kind="machine"
 	title_screen.hide()

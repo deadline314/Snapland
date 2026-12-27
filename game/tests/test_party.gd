@@ -32,6 +32,9 @@ func _run() -> void:
 	Progress.intro_seen = true
 	Progress.prologue_seen = true
 	Progress.coins = 37
+	# A hero in the same coat as one of the regulars.
+	Progress.appearance["hair"] = "bob"
+	Progress.equipped["outfit"] = "outfit-navy"
 	Progress.settings["reduced_motion"] = true
 	Progress.save_progress()
 	_main = MainScene.instantiate()
@@ -81,6 +84,7 @@ func _check_door() -> void:
 
 func _check_lobby() -> void:
 	var crew: RefCounted = _party.crew
+	_check_hero()
 	await _key(KEY_F)
 	await _key(KEY_ENTER)
 	await _pad(3, JOY_BUTTON_A)
@@ -99,6 +103,15 @@ func _check_lobby() -> void:
 	await _pad(3, JOY_BUTTON_A)
 	_party._process(1.0)
 	_check(_party.mode == "play" and crew.players().size() == 4 and crew.is_cpu(3), "all ready starts the first game, the computer in the last seat")
+
+
+## The first seat is the hero of the save, as a copy, and nobody else wears that coat.
+func _check_hero() -> void:
+	var cast: RefCounted = _party.cast
+	_check(cast.has_hero and cast._dressed[0] == [Progress.appearance, Progress.equipped], "the first seat looks like the hero")
+	_check(not is_same(cast._dressed[0][0], Progress.appearance) and not is_same(cast._dressed[0][1], Progress.equipped), "but only as a copy")
+	var coats: Array = cast._dressed.map(func(row: Array) -> String: return row[1].outfit)
+	for coat: String in coats: _check(coats.count(coat) == 1, "nobody wears the same coat: %s" % [coats])
 
 
 func _check_games() -> void:
@@ -121,7 +134,7 @@ func _check_games() -> void:
 		_check(_party.mode == "score" and _party.tally.games.size() == index + 1, "game %d gives points" % (index + 1))
 		await _frames(2)
 		_advance(func() -> bool: return _party.mode != "score")
-	_check(played.size() == 3 and played[0] != played[1] and played[1] != played[2], "three different games")
+	_check(played.size() == 3 and played[0] != played[1] and played[1] != played[2] and played[0] != played[2], "three different games")
 
 
 func _check_leaving(crew: RefCounted) -> void:
@@ -239,6 +252,11 @@ func _check_everybody_gone() -> void:
 	(_party.get_node("CenterContainer") if _party.has_node("CenterContainer") else _party).find_children("*", "Button", true, false)[-1].pressed.emit()
 	await _frames(3)
 	_check(_main.title_screen.visible and _main.ui.get_node_or_null("PartyScreen") == null, "the card leads out")
+	Progress.prologue_seen = false
+	Progress.intro_seen = false
+	await _open()
+	_check(not _party.cast.has_hero, "before the story has begun the first seat is one of the regulars")
+	await _key(KEY_ESCAPE)
 
 
 func _advance(until: Callable) -> void:

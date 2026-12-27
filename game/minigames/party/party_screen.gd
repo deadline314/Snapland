@@ -54,6 +54,9 @@ var crew := Crew.new()
 var hands := Hands.new()
 var cast := Cast.new()
 var tally := Tally.new()
+var games := Games.new()
+## Tonight's three, as rows of party_games.gd, and which of them is on.
+var evening: Array[Dictionary] = []
 var game := 0
 var round_state: Round
 var booth: Booth
@@ -69,6 +72,7 @@ var _directory := ""
 ## The picture file made of the last group photograph.
 var _copied := ""
 var _copying := false
+var _hushed := false
 var _still := false
 var _dice := RandomNumberGenerator.new()
 var _clock := 0.0
@@ -81,13 +85,16 @@ var _veil: Veil
 var _pause_card: Control
 
 
-## `config`: audio, save, directory, still, and seed for a repeatable evening.
+## `config`: audio, save, directory, still, hero ([look, worn], or nothing before there
+## is one), and seed for a repeatable evening.
 func setup(config: Dictionary) -> void:
 	name = "PartyScreen"
 	_audio = config.get("audio")
 	_save = config.get("save")
 	_directory = str(config.get("directory", ""))
 	_still = bool(config.get("still", false))
+	var hero: Array = config.get("hero", [])
+	if hero.size() == 2: cast.invite_hero(hero[0], hero[1])
 	if config.has("seed"): _dice.seed = int(config.seed)
 	else: _dice.randomize()
 
@@ -110,6 +117,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_hush(false)
 	if Input.joy_connection_changed.is_connected(_pad_changed): Input.joy_connection_changed.disconnect(_pad_changed)
 
 
@@ -272,6 +280,7 @@ func _process(delta: float) -> void:
 			round_state.step(delta)
 			for cue in round_state.take_cues(): _cue(cue)
 			for knock in round_state.take_knocks(): _shake(knock[0], knock[1])
+			_hush(round_state.quiet and round_state.phase == "play")
 			if round_state.phase == "over": _show_score()
 		"score":
 			_count_leaving(delta)
@@ -293,6 +302,7 @@ func _process(delta: float) -> void:
 
 ## Back to the seats; the people keep theirs.
 func _gather() -> void:
+	_hush(false)
 	resume()
 	_drop_view()
 	crew.gather()
@@ -306,12 +316,13 @@ func _start() -> void:
 	cast.prepare(crew.players())
 	tally = Tally.new(crew.players())
 	record = {}
+	evening = games.draw(_dice)
 	game = 0
 	_play()
 
 
 func _play() -> void:
-	var row: Dictionary = Games.LIST[game]
+	var row: Dictionary = evening[game]
 	round_state = load(row.rules).new()
 	round_state.begin(crew.players(), _dice.randi())
 	for seat in crew.players(): round_state.set_bot(seat, crew.is_cpu(seat))
@@ -330,11 +341,19 @@ func _play() -> void:
 	_music(row.music)
 
 
+## The music really stops, at once, and comes back the same way.
+func _hush(on: bool) -> void:
+	if on == _hushed: return
+	_hushed = on
+	if _audio != null: _audio.duck_music(0.0, 60.0 if on else 0.01, 0.3)
+
+
 func _show_score() -> void:
+	_hush(false)
 	_machine.gained = tally.add(round_state.scores)
 	_machine.tally = tally
 	_machine.number = game + 1
-	_machine.final = game == Games.LIST.size() - 1
+	_machine.final = game == evening.size() - 1
 	_drop_view()
 	_show("score")
 	_machine.hint = "拍合照的時候，贏的人可以在別人臉上蓋一個印章。" if _machine.final else "大家都按一下自己的按鍵，就會開始下一局。"
@@ -342,7 +361,7 @@ func _show_score() -> void:
 
 func _next() -> void:
 	game += 1
-	if game < Games.LIST.size():
+	if game < evening.size():
 		_play()
 		return
 	booth = Booth.new()
