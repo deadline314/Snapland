@@ -58,6 +58,8 @@ var _time_readout: HBoxContainer
 var _feedback: PanelContainer
 var _feedback_label: Label
 var _feedback_anchor_override: Variant = null
+## Exact place of a banner that must stand clear of the game: its middle and top edge.
+var _feedback_top: Variant = null
 ## Where the game last placed the feedback banner; layout keeps it there
 ## instead of snapping it back under the header.
 var _feedback_anchor: Variant = null
@@ -109,6 +111,7 @@ func _ready() -> void:
 
 func set_state(state: Dictionary) -> void:
 	_feedback_anchor_override = state.get("feedback_anchor") if state.get("feedback_anchor") is Vector2 else null
+	_feedback_top = state.get("feedback_top")
 	if _title == null:
 		return
 	var title_before := _title.text + _progress.text
@@ -651,7 +654,13 @@ func _layout() -> void:
 		panel.size=panel.get_meta("hud_design_size")
 	# A state anchor (launch notice, sign balance) wins while it lasts; a banner
 	# the game placed stays put; only an unplaced banner sits under the header.
-	if _feedback_anchor_override is Vector2:
+	if _feedback_top is Vector2:
+		_feedback.position = _feedback_top - Vector2(_feedback.size.x * 0.5, 0.0)
+		# Enlarged plates need that strip of the screen themselves.
+		if Paper.text_scale() / _effective_scale > 1.1:
+			_feedback.position = Vector2(maxf(24.0, _feedback.position.x), maxf(gameplay_top(), _feedback.position.y))
+		_feedback_on_state_anchor = true
+	elif _feedback_anchor_override is Vector2:
 		_place_feedback(_feedback_anchor_override)
 		_feedback_on_state_anchor = true
 	elif _feedback_anchor is Vector2:

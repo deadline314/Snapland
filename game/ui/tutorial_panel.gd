@@ -552,7 +552,7 @@ func _build_ui() -> void:
 	_text_panel.move_child(_step_title,0)
 	_goal_label = _section_label(text_column, "這一步", Paper.INK)
 	_input_label = _section_label(text_column, "操作", Paper.TEAL)
-	_success_label = _section_label(text_column, "怎樣算過關", Paper.GOLD.darkened(0.25))
+	_success_label = _section_label(text_column, "然後會怎樣", Paper.GOLD.darkened(0.25))
 	_ordinary_section=VBoxContainer.new()
 	_ordinary_section.name="TutorialOrdinarySection"
 	_ordinary_section.add_theme_constant_override("separation",3)

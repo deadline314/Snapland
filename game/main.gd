@@ -3186,10 +3186,12 @@ func _render_game_rules_page(parent: VBoxContainer, entry: Dictionary, index: in
 
 func _request_game_start(id: String, assist: bool) -> void:
 	# Arcade games teach with their opening countdown; the lesson stays optional.
-	if not bool(_definition(id).get("arcade",false)) and not Progress.has_seen_tutorial(id):
-		_open_tutorial(id,"first_entry",assist)
-		return
+	# The first twelve start at once as well and say one short line at a time.
+	var fresh := not bool(_definition(id).get("arcade",false)) and not Progress.has_seen_tutorial(id)
 	_launch_game(id,assist)
+	if not fresh or session==null: return
+	session.lead_in()
+	if not Progress.mark_game_tutorial_seen(str(_definition(id).get("id",id))): session.show_launch_notice("這次的紀錄沒有存到，下次還會再教一次。")
 
 ## The open-ended run is there once a game has been passed. An arcade game gives its
 ## ordinary sticker only for that; the welcome games keep a note of it.

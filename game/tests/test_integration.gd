@@ -116,17 +116,12 @@ func _test_cancel_and_successful_game_flow() -> void:
 	await _interact_at("game-001")
 	_check(main.modal_kind == "game_info", "interacting with a station opens game details")
 	_press_button_containing(main.overlay, "開始遊玩")
-	_check(await _wait_for_tutorial("game-001"), "first Start opens the unseen game's screenshot tutorial")
-	if not is_instance_valid(main.tutorial_panel): return
-	_check(main.session == null, "first-entry tutorial appears before a session exists")
-	await _frames(8)
-	_check(main.session == null, "reading first-entry tutorial does not advance or create a session")
-	_check(not progress.has_seen_tutorial("game-001"), "tutorial is not marked seen before the player chooses")
-	_press_button_containing(main.tutorial_panel, "開始挑戰")
-	_check(await _wait_for_session("game-001"), "choosing Begin from the tutorial launches the first session")
 	_check(await _wait_for_session("game-001"), "game details launch the first session")
 	_check(main.session != null and main.session.game_id == "game-001", "game details launch the canonical session ID")
-	_check(progress.has_seen_tutorial("game-001"), "choosing Begin records that the first-entry tutorial was learned")
+	_check(not is_instance_valid(main.tutorial_panel), "the first round starts without a lesson in front of it")
+	_check(progress.has_seen_tutorial("game-001"), "starting once counts as having begun this game")
+	await _test_first_round_lines()
+	if _abort_tests: return
 	await _test_live_session_help()
 	if _abort_tests: return
 	_key_down(KEY_ESCAPE)
@@ -148,16 +143,10 @@ func _test_cancel_and_successful_game_flow() -> void:
 
 	await _interact_at("game-011")
 	_press_button_containing(main.overlay, "開始遊玩")
-	_check(await _wait_for_tutorial("game-011"), "another unseen game's Start opens its screenshot tutorial")
-	if not is_instance_valid(main.tutorial_panel): return
-	_check(main.session == null, "second first-entry tutorial appears before its session exists")
-	await _frames(8)
-	_check(main.session == null, "reading second first-entry tutorial does not create a session")
-	_press_button_containing(main.tutorial_panel, "略過")
-	_check(await _wait_for_session("game-011"), "choosing Skip from the tutorial launches the second session")
 	_check(await _wait_for_session("game-011"), "second station starts a session")
 	_check(main.session != null and main.session.game_id == "game-011", "second station launches its own canonical ID")
-	_check(progress.has_seen_tutorial("game-011"), "choosing Skip records that the tutorial was learned")
+	_check(progress.has_seen_tutorial("game-011"), "the second first round is noted too")
+	_check(main.session._lead_wait and main.session.lead_line().contains("動了才會開始計時"), "a first round waits for the first press and says so")
 	await _test_live_session_help()
 	if _abort_tests: return
 	# Solve all three actual BenchSwap tables from their visible rules using real seat-key input.
@@ -423,6 +412,10 @@ func _wait_for_session(id: String, timeout_seconds := 1.0) -> bool:
 		await get_tree().process_frame
 		if main.session != null and main.session.game_id == id: return true
 	return false
+
+## 游雲送信 has its own untimed practice, so it opens on that instead of the short lines.
+func _test_first_round_lines() -> void:
+	_check(main.session.lead_line().is_empty() and not main.session._lead_wait, "the balloon keeps its own practice")
 
 func _wait_for_tutorial(id: String, timeout_seconds := 1.0) -> bool:
 	var started := Time.get_ticks_msec()

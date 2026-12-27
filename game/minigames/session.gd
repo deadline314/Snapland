@@ -36,6 +36,7 @@ const SEA := Color("#55b8ad")
 const GOLD := Color("#b77c45")
 const PAPER := Color("#fff2d4")
 const TimeOfDayScript = preload("res://game/core/time_of_day.gd")
+const FirstLines = preload("res://game/minigames/first_lines.gd")
 const MinigameHUDScript = preload("res://game/ui/minigame_hud.gd")
 const MinigameAtmosphereScript = preload("res://game/ui/minigame_atmosphere.gd")
 const WelcomeTwists = preload("res://game/minigames/welcome_twists.gd")
@@ -357,6 +358,12 @@ var phase_wash := Color(0.93,0.72,0.55,0.055)
 var phase_shadow_color := Color(0.12,0.22,0.24,0.24)
 var phase_shadow_x := 4.0
 var feedback_age := 99.0
+## The first round of a welcome game: its lines, which one is up, for how long, and
+## whether the round is still waiting for the first press.
+var _lead: Array = []
+var _lead_at := 0
+var _lead_clock := 0.0
+var _lead_wait := false
 var _launch_notice := ""
 var _launch_notice_until_msec := 0
 var feedback_origin := Vector2(640, 400)
@@ -383,6 +390,8 @@ func start(id: String, assisted_mode: bool = false) -> void:
 	_pending_result = {}
 	_launch_notice=""
 	_launch_notice_until_msec=0
+	_lead = []
+	_lead_wait = false
 	_focus_axis_guards.clear()
 	if active_driver != null: active_driver.clear_input()
 	active_driver = null
@@ -975,6 +984,9 @@ func _refresh_hud(force: bool = false) -> void:
 		feedback_text = prompt
 	elif feedback_age <= 1.2:
 		feedback_text = prompt
+	var lead := lead_line() if feedback_text.is_empty() else ""
+	if not lead.is_empty(): feedback_text = lead
+	if _lead_wait: time_text = "準備"
 	if active_driver != null:
 		time_text = str(_driver_state.get("time_text", ""))
 		# The driver view owns its feedback line below the controls.
@@ -990,7 +1002,8 @@ func _refresh_hud(force: bool = false) -> void:
 		"feedback_text": feedback_text,
 		"feedback_width": 540.0 if launch_notice else (240.0 if mode in ["flower_pipes", "sign_balance"] else (420.0 if mode == "kite_rings" else 540.0)),
 		"feedback_anchor": Vector2(640,200) if launch_notice else (SignBalanceViewScript.FEEDBACK_ANCHOR if mode == "sign_balance" else null),
-		"feedback_color": YELLOW if launch_notice else feedback_color,
+		"feedback_top": FirstLines.SPOTS.get(mode) if not lead.is_empty() and not launch_notice else null,
+		"feedback_color": YELLOW if launch_notice else (PAPER if not lead.is_empty() else feedback_color),
 		"assisted": assisted,
 		"practice": practice_mode,
 		"reduced_motion": reduced_motion,
@@ -1421,6 +1434,12 @@ func _advance(delta: float) -> void:
 		_refresh_hud()
 		queue_redraw()
 		return
+	if _lead_wait:
+		_sync_presentation()
+		_refresh_hud()
+		queue_redraw()
+		return
+	_turn_lead(delta)
 	if mode == "melody_memory" and melody_finale_pending:
 		_tick_melody_finale(minf(maxf(delta, 0.0), 0.1))
 		return
@@ -1927,6 +1946,7 @@ func _apply_kite_pointer_button(event: InputEventMouseButton) -> void:
 ## Ahead of the GUI, which would take the d-pad and A for moving between buttons.
 func _input(event: InputEvent) -> void:
 	if ended or paused or active_driver != null or mode.is_empty(): return
+	if _lead_wait: _start_on(event)
 	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion): return
 	# Somebody else's page is open on top of the round.
 	var focused := get_viewport().gui_get_focus_owner()
@@ -2673,6 +2693,35 @@ func _on_melody_replay_requested() -> void:
 	if int(melody_snapshot.get("replay_count", 0)) > before_replays:
 		_feedback(str(melody_snapshot.get("last_event", "再聽一次這句")), BLUE)
 	queue_redraw()
+
+## Somebody plays this game for the first time: the round stands still until the first
+## press, and three short lines come up one after the other.
+func lead_in() -> void:
+	if active_driver != null or not FirstLines.LINES.has(mode): return
+	_lead = FirstLines.LINES[mode]
+	_lead_at = 0
+	_lead_clock = 0.0
+	_lead_wait = mode not in FirstLines.NO_WAIT
+	_refresh_hud(true)
+
+func lead_line() -> String:
+	if _lead_at >= _lead.size() or ended: return ""
+	return Prompts.pick(_lead[_lead_at][0], _lead[_lead_at][1]) + (FirstLines.WAIT_NOTE if _lead_wait else "")
+
+func _turn_lead(delta: float) -> void:
+	if _lead_at >= _lead.size(): return
+	_lead_clock += maxf(delta, 0.0)
+	if _lead_clock < FirstLines.SECONDS: return
+	_lead_clock = 0.0
+	_lead_at += 1
+
+## The press that starts the round also counts as the first move.
+func _start_on(event: InputEvent) -> void:
+	var pressed: bool = event.is_pressed() and not event.is_echo() and (event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventKey and event.keycode != KEY_ESCAPE)
+	if not pressed and not (event is InputEventJoypadMotion and absf(event.axis_value) >= ArcadeDriver.AXIS_PRESS): return
+	_lead_wait = false
+	# What to press has been done; the next line comes soon.
+	_lead_clock = FirstLines.SECONDS - 1.2
 
 func show_launch_notice(message: String) -> void:
 	_launch_notice=message

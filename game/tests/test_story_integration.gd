@@ -200,17 +200,21 @@ func _start_first_entry_game(game_id: String, previous_id: int) -> Control:
 	await _interact_at(game_id)
 	_press_named_button(main.overlay, "InviteStart")
 	await _frames(2)
-	_check(not is_instance_valid(main.session), game_id + " first-entry tutorial precedes Session creation")
-	_check(is_instance_valid(main.tutorial_panel), game_id + " first-entry opens the actual tutorial")
-	if not is_instance_valid(main.tutorial_panel): return null
-	_check(main.tutorial_panel.target_id == game_id and main.tutorial_panel.visible, "actual tutorial is ready for " + game_id)
-	main.tutorial_panel._start_button.emit_signal("pressed")
-	await _frames(2)
-	_check(not is_instance_valid(main.tutorial_panel), "tutorial Start dismisses its panel for " + game_id)
-	_check(is_instance_valid(main.session), "tutorial Start creates a valid " + game_id + " Session")
+	_check(not is_instance_valid(main.tutorial_panel), game_id + " starts without a lesson in front of it")
+	_check(is_instance_valid(main.session), "Start creates a valid " + game_id + " Session")
 	if not is_instance_valid(main.session): return null
 	var fresh: Control = main.session
-	_check(not fresh.is_queued_for_deletion() and fresh.is_inside_tree() and fresh.game_id == game_id and fresh.get_instance_id() != previous_id, "tutorial Start creates a fresh live matching " + game_id + " instance")
+	_check(not fresh.is_queued_for_deletion() and fresh.is_inside_tree() and fresh.game_id == game_id and fresh.get_instance_id() != previous_id, "Start creates a fresh live matching " + game_id + " instance")
+	# The first round stands still until the first press.
+	_check(fresh._lead_wait, game_id + " waits for the first press")
+	var time_before: float = fresh.elapsed
+	await _frames(4)
+	_check(is_equal_approx(fresh.elapsed, time_before), game_id + " does not count down before the first press")
+	var press := InputEventKey.new()
+	press.keycode = KEY_SHIFT
+	press.pressed = true
+	fresh._input(press)
+	_check(not fresh._lead_wait, game_id + " starts with the first press")
 	return fresh
 
 func _press_named_button(node: Node, button_name: String) -> void:
