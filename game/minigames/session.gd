@@ -833,7 +833,9 @@ func _turn_film(play: float) -> void:
 	_film.from = mini(_film.frame_goal, score)
 	_film.strip_frame += 1
 	_film.frame_goal = _film.from + _film_price(_film.strip_frame)
-	_feedback("第 %d 格拍成了" % _film.strip_frame if _film.frame_good else "這一格沒拍成", MINT if _film.frame_good else PINK)
+	# The strip at the top lights or crosses out that picture; a note in the middle
+	# would lie on whatever is flying there.
+	feedback.emit("success" if _film.frame_good else "miss")
 	if _film.films <= 0:
 		_finish(_film.strip_kept >= ArcadeDriver.STRIP_GOALS[0])
 
@@ -844,7 +846,12 @@ func _next_lap() -> void:
 	_lap += 1
 	balloon_tutorial_seen = true
 	reset_round(true)
-	_feedback("第 %d 輪開始" % (_lap + 1), BLUE)
+	# Said up in the header band: the next hats are already coming down the middle.
+	feedback.emit("interact")
+	_lead = [["第 %d 輪開始" % (_lap + 1), "第 %d 輪開始" % (_lap + 1)]]
+	_lead_at = 0
+	_lead_clock = FirstLines.SECONDS - 1.6
+	_refresh_hud(true)
 
 
 ## 0..1 of an older round that has no picture count of its own.
