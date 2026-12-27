@@ -6,6 +6,9 @@ extends Node3D
 
 const Sheets = preload("res://game/combat/stage/sprite_sheets.gd")
 const Enemies = preload("res://game/combat/data/enemies.gd")
+const LIVING = preload("res://game/world/living_sprite.gdshader")
+## Seconds to turn round, as long as the people who live here take.
+const TURN := 0.24
 const CONE = preload("res://game/combat/stage/sight_cone.gdshader")
 const ActorShadowSilhouette = preload("res://game/world/actor_shadow_silhouette.gd")
 
@@ -42,6 +45,10 @@ var _leg := 1
 var _wait := 0.0
 var _clock := 0.0
 var _walked := 0.0
+var _skin: ShaderMaterial
+var _left := false
+## How much of the last turn is done.
+var _turned := 1.0
 var _chase := 0.0
 var _rules: Object
 
@@ -66,6 +73,19 @@ func setup(world: Node3D, rules: Object, encounter_id: String, foe: String, at: 
 	sprite.pixel_size = 1.0 / _sheet.density
 	sprite.offset = Vector2(_sheet.cell.x * 0.5 - _sheet.feet.x, _sheet.feet.y - _sheet.cell.y * 0.5)
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_skin = ShaderMaterial.new()
+	_skin.shader = LIVING
+	_skin.set_shader_parameter("texture_albedo", _sheet.texture)
+	_skin.set_shader_parameter("motion_kind", 1)
+	_skin.set_shader_parameter("motion", 0.0)
+	_skin.set_shader_parameter("lamp_edge", 0.0)
+	_skin.set_shader_parameter("body_room", 0.02)
+	var cell := Vector2(_sheet.cell)
+	var soles := _sheet.feet.y / cell.y
+	var tall := float(Enemies.body(kind).height) * _sheet.density / cell.y
+	_skin.set_shader_parameter("body_frame", Vector4(_sheet.feet.x / cell.x, soles, soles - tall * 0.42, soles - tall))
+	sprite.material_override = _skin
+	_left = _faces_left()
 	add_child(sprite)
 	_shadow = ActorShadowSilhouette.new()
 	_shadow.upright = true
@@ -191,6 +211,17 @@ func _step(move: Vector2) -> bool:
 	return true
 
 
+## Only the picture turns slowly, the head first; what he sees turns with `heading`.
+func _process(delta: float) -> void:
+	if _turned >= 1.0: return
+	_turned = minf(1.0, _turned + delta / TURN)
+	_skin.set_shader_parameter("body_turn", _turned)
+
+
+func _faces_left() -> bool:
+	return (heading.x < 0.0) == (_sheet.faces > 0)
+
+
 func _show(speed := 0.0) -> void:
 	var frame := 0
 	if state == State.CHASE: frame = _sheet.at("telegraph", 0.99) if _chase < 0.22 else _sheet.step("move", _walked)
@@ -198,7 +229,16 @@ func _show(speed := 0.0) -> void:
 	else: frame = _sheet.loop("idle", _clock, 2.0)
 	var cell := Vector2(_sheet.cell)
 	sprite.region_rect = Rect2(Vector2(frame % _sheet.columns, int(float(frame) / _sheet.columns)) * cell, cell)
-	sprite.flip_h = (heading.x < 0.0) == (_sheet.faces > 0)
+	# Looking almost straight up or down is no reason to turn round.
+	if absf(heading.x) > 0.12 and _faces_left() != _left:
+		_left = not _left
+		_turned = 1.0 - _turned
+		_skin.set_shader_parameter("body_turn", _turned)
+	sprite.flip_h = _left
+	sprite.offset.x = (_sheet.cell.x * 0.5 - _sheet.feet.x) * (-1.0 if _left else 1.0)
+	var area := _sheet.rect(frame)
+	_skin.set_shader_parameter("uv_rect", area)
+	_skin.set_shader_parameter("body_wide", cell.x / _sheet.density * (-1.0 if _left else 1.0))
 	_cone.rotation.y = -heading.angle()
 	_cone.visible = state != State.GIVE_UP and not waiting
 	_cone_skin.set_shader_parameter("alert", alert)

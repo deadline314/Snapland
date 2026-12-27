@@ -217,6 +217,14 @@ func _check_bosses() -> void:
 	var near := boss.position + Vector3(1.5, 0, 0)
 	for step in range(200): boss.advance(STEP, near, 3.0)
 	check(boss.state != Patrol.State.CHASE and boss.can_ambush(near) and boss.position.distance_to(boss.home) < 0.01, "a boss stands and lets the walker decide")
+	var side: bool = boss.sprite.flip_h
+	boss.heading = -boss.heading
+	boss._show()
+	check(boss.sprite.flip_h != side and boss._turned < 0.1, "a machine turning round begins with the old side")
+	boss._process(Patrol.TURN * 0.5)
+	check(boss._turned > 0.3 and boss._turned < 0.9, "is half way later")
+	boss._process(Patrol.TURN)
+	check(boss._turned == 1.0 and boss._skin.get_shader_parameter("body_turn") == 1.0, "and then has turned")
 	director._dismiss(director.patrols.size() - 1)
 
 
