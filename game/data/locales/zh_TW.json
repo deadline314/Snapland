@@ -26,6 +26,8 @@
     "combat.dodge": {"source": "閃避", "text": "閃避"},
     "combat.shutter": {"source": "快門", "text": "快門"},
     "settings.text": {"source": "語言與文字", "text": "語言與文字"},
+    "switch.off": {"source": "關", "text": "關"},
+    "switch.on": {"source": "開", "text": "開"},
     "settings.locale": {"source": "介面語言", "text": "介面語言"},
     "settings.font_style": {"source": "文字風格", "text": "文字風格"},
     "settings.audio.title": {"source": "音訊與文字速度", "text": "音訊與文字速度"},

@@ -33,6 +33,8 @@ const EMBEDDED_BASE_SOURCES := {
 	"combat.heavy": "重攻擊",
 	"combat.dodge": "閃避",
 	"combat.shutter": "快門",
+	"switch.off": "關",
+	"switch.on": "開",
 	"settings.locale": "介面語言",
 	"settings.font_style": "文字風格",
 	"settings.audio.title": "音訊與文字速度",

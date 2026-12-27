@@ -96,6 +96,14 @@
       "text": "Language and text",
       "source": "語言與文字"
     },
+    "switch.off": {
+      "text": "Off",
+      "source": "關"
+    },
+    "switch.on": {
+      "text": "On",
+      "source": "開"
+    },
     "settings.locale": {
       "text": "Interface language",
       "source": "介面語言"

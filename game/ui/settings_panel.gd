@@ -6,6 +6,7 @@ const Paper = preload("res://game/ui/paper_ui.gd")
 const KeysRow = preload("res://game/ui/combat_keys_row.gd")
 const Collage = preload("res://game/ui/collage_kit.gd")
 const Prompts = preload("res://game/ui/input_prompts.gd")
+const Switch = preload("res://game/ui/on_off_switch.gd")
 var host: Node
 var body: VBoxContainer
 var content: VBoxContainer
@@ -227,7 +228,7 @@ func _add_slider(key: String, title: String, low: float, high: float) -> void:
 	update_readout.call(slider.value)
 
 func _add_toggle(key: String, title: String) -> void:
-	var toggle := CheckButton.new()
+	var toggle := Switch.new()
 	toggle.name="Value_"+key
 	toggle.text=title
 	toggle.custom_minimum_size.y=44
